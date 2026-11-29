@@ -63,6 +63,8 @@ Where things live:
   CALLs return nil even on success (only explicit `false` = refusal).
 - ⚠️ `pcall` can't survive native faults: `Osi.SetLevel` hard-crashed bg3.exe — and it
   only set the level NUMBER anyway. Difficulty = pick-time gating.
+- ⚠️ Spawns are `_Temporary` actors (`CreateAtObject` arg 3, not offsets): deleting one is
+  CLEAN, but deleting a NON-temporary actor dumps its gear on the floor.
 - ⚠️ `pcall` also hides **nil out-params**: `GetPosition` on a dead/reaped actor returns
   `true, nil` (no error) → check the values / `Osi.IsDead` first (v3.48 crash).
 - ⚠️ Stats gotchas: real level = root-template **LevelOverride** (not `data "Level"`);
@@ -90,7 +92,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.48**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.49**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

@@ -919,30 +919,31 @@ Ext.RegisterConsoleCommand("chaos_force", function (_, a1, a2)
     end
 end)
 
--- !chaos_leak - "where do the gear piles come from?" probe (owner question 2026-11-29:
--- several spots held equipment on the floor with no mobs anywhere, one of them before a
--- fight from an earlier save).
--- Our spawns are created with CreateAtObject's _Temporary = 1 (story_header.div 573), so
--- the ENGINE may reap the actor at any time (our TTL expiry, or its own cleanup of
--- temporary actors such as corpses). The gear inside them comes from TemplateAddTo of
--- REAL ARM_*/WPN_*/consumable templates - those items are not themselves temporary, so a
--- reaped actor plausibly dumps its inventory on the ground instead of taking it with it.
--- This command makes that visible in ~10 s: it spawns ONE fully equipped mob at your feet
--- and deletes it again, so you can watch the ground where it stood.
---   !chaos_leak        -> temporary actor (what the mod ships)
---   !chaos_leak perm   -> _Temporary = 0 (tests the alternative fix: a real, saved actor
---                         whose corpse/gear behaves like a vanilla NPC's - also tells us
---                         whether RequestDeleteTemporary still removes a NON-temp actor)
+-- !chaos_leak - "where do the gear piles come from?" probe (owner reports 2026-11-29).
+-- Findings so far (owner ran it in-game): deleting a TEMPORARY actor (what both engines
+-- spawn) leaves NOTHING behind, deleting a NON-temporary one leaves its equipment on the
+-- ground. So our delete paths are exonerated and the piles must come from the DEATH path -
+-- a killed spawn leaves a corpse, and when that body is reaped its gear stays. The owner
+-- could not eyeball whether the temp mob was even equipped, so this version reports ITEM
+-- FATES in the log instead (IsDestroyed + GetPosition per tracked item): no inspection
+-- window needed, just read ChaosReinforcements.log.
+--   !chaos_leak         -> temporary actor, delete it            (control: expect clean)
+--   !chaos_leak perm    -> non-temporary actor, delete it        (expect gear on the ground)
+--   !chaos_leak kill    -> temporary actor, KILL it, then reap the body
+--                          (the real-world case: does loot survive the body's cleanup?)
+-- Every run also logs what the mob actually carried, so "equip never landed" can be
+-- told apart from "the gear vanished with the actor".
 Ext.RegisterConsoleCommand("chaos_leak", function (_, arg)
+    local mode = tostring(arg or "temp"):lower()
+    if mode ~= "perm" and mode ~= "kill" then mode = "temp" end
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_leak: no host character") return end
-    local temporary = 1
-    if tostring(arg or ""):lower() == "perm" then temporary = 0 end
-    local okP, px, py, pz = pcall(Osi.GetPosition, host)
-    if not okP or not tonumber(px) then log("chaos_leak: host position unreadable") return end
+    local okHP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okHP or not tonumber(px) then log("chaos_leak: host position unreadable") return end
     local base = 5
     local entry = teamEntry("melee_dps", base, nil)
     if not entry then log("chaos_leak: no melee_dps template at level", base) return end
+    local temporary = (mode == "perm") and 0 or 1
     local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, temporary, 0, "", 1)
     if not okC or not mob or mob == "" then
         log("chaos_leak: CreateAtObject FAILED -", tostring(mob))
@@ -952,13 +953,69 @@ Ext.RegisterConsoleCommand("chaos_leak", function (_, arg)
     markSpawned(mob)
     tagAsOurs(mob)
     EquipMob(mob, base, entry, 1, false, false)   -- groupTier 1, no boss/leader
-    log("chaos_leak: spawned", entry.nm, "temporary =", temporary, "->", mob)
-    log("chaos_leak: gear rolls above; watch the ground at your feet - deleting in 8 s")
-    pcall(Ext.Timer.WaitFor, 8000, function ()
-        pcall(Osi.RequestDeleteTemporary, mob)
-        local okPos, still = pcall(Osi.GetPosition, mob)
-        log("chaos_leak: RequestDeleteTemporary sent for", mob,
-            "| actor still has a position:", tostring(okPos and tonumber(still) ~= nil),
-            "| gear lying there = items spill when the actor is reaped")
+    log("chaos_leak: [" .. mode .. "] spawned", entry.nm, "_Temporary =", temporary, "->", mob)
+
+    local tracked, seenItem = {}, {}
+    local function track(label, guid)
+        if guid and guid ~= "" and not seenItem[guid] then
+            seenItem[guid] = true
+            tracked[#tracked + 1] = { label = label, guid = guid }
+        end
+    end
+    -- what does it actually carry? (weapon + body armor are the two gear slots the
+    -- equip pipeline reports on; potions/arrows sit in the inventory and are not
+    -- visible to the server at all - GOTCHAS 5)
+    local function snapshot()
+        local okW, w = pcall(Osi.GetEquippedWeapon, mob)
+        if okW then track("weapon", w) end
+        local okB, b = pcall(Osi.GetEquippedItem, mob, "Breast")
+        if okB then track("breast", b) end
+        if #tracked == 0 then
+            log("chaos_leak: WARNING - no weapon/armor on the mob, equip never landed;",
+                "this run cannot judge the gear question")
+        else
+            for _, it in ipairs(tracked) do
+                log("chaos_leak: carries", it.label, it.guid)
+            end
+        end
+    end
+    local function itemFates(tag)
+        for _, it in ipairs(tracked) do
+            local okD, destroyed = pcall(Osi.IsDestroyed, it.guid)
+            local okP, ix, iy, iz = pcall(Osi.GetPosition, it.guid)
+            local where = (okP and tonumber(ix)) and
+                string.format("IN WORLD at %.0f,%.0f,%.0f", ix, iy, iz) or "not in world"
+            log("chaos_leak: [" .. tag .. "]", it.label, it.guid,
+                "destroyed =", tostring(okD and destroyed or "?"), "|", where)
+        end
+    end
+    local function actorState(tag)
+        local okA, ax = pcall(Osi.GetPosition, mob)
+        log("chaos_leak: [" .. tag .. "] actor still in world:",
+            tostring(okA and tonumber(ax) ~= nil))
+    end
+
+    pcall(Ext.Timer.WaitFor, 2000, function ()   -- let TemplateAddedTo auto-equip settle
+        snapshot()
+        if mode == "kill" then
+            local okK, errK = pcall(Osi.ApplyDamage, mob, 9999, "Bludgeoning", host)
+            log("chaos_leak: killed it (corpse test):", okK and "sent" or tostring(errK))
+            pcall(Ext.Timer.WaitFor, 3000, function ()
+                actorState("corpse")
+                itemFates("corpse")            -- loot should still exist, in the body
+                pcall(Osi.RequestDeleteTemporary, mob)   -- stand-in for the engine's cleanup
+                log("chaos_leak: body reaped - checking what the loot did")
+                pcall(Ext.Timer.WaitFor, 3000, function ()
+                    actorState("body reaped")
+                    itemFates("body reaped")   -- IN WORLD = the gear piles, explained
+                end)
+            end)
+        else
+            pcall(Osi.RequestDeleteTemporary, mob)
+            pcall(Ext.Timer.WaitFor, 3000, function ()
+                actorState("after delete")
+                itemFates("after delete")
+            end)
+        end
     end)
 end)

@@ -107,11 +107,12 @@ local function rand(lo, hi) return math.random(lo, hi) end
 -- spawn ----------------------------------------------------------------------
 local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
     local ok, created = pcall(function ()
-        local dx, dy = rand(1, 3), rand(1, 3)
-        local created = Osi.CreateAtObject(entry.id, anchor, dx, dy, "", 1)
-        if (not created or created == "") and (dx ~= 1 or dy ~= 1) then
-            created = Osi.CreateAtObject(entry.id, anchor, 1, 1, "", 1)
-        end
+        -- v3.49 arg FIX: CreateAtObject is (TemplateId, Anchor, Temporary, PlaySpawn,
+        -- SpawnFinishEvent, MatchOrientation) - this call used to pass rand(1,3) dx/dy
+        -- (the pre-2026-11-01 belief that args 3/4 were offsets), so every reinforcement
+        -- spawn got _Temporary = 1..3 and PlaySpawn = 1..3 instead of flags. Now matches
+        -- the wild engine: temporary actor, no play-spawn animation.
+        local created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
         if created and created ~= "" then
             -- NO Osi.SetLevel here (game hard-crash 2026-11-01: SetLevel faulted inside
             -- bg3se OsirisWrappers::CallWrapper -> bg3.exe; pcall cannot survive engine

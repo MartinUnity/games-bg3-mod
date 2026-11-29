@@ -1,5 +1,27 @@
 # HANDOVER — state of play (2026-11-29)
 
+## 2026-11-29 (later) — v3.49: leak probe verdict, reinforcement spawn-arg bug
+
+**Probe verdict (owner, in-game):** deleting a TEMPORARY actor leaves nothing behind;
+deleting a NON-temporary one leaves its equipment on the floor. So the earlier hypothesis
+was backwards and our despawn paths (wild TTL expiry, over-level ladder) are **clean** —
+nothing to strip there. Gear piles therefore come from the **death path**: a killed spawn
+leaves a corpse, and when the body is reaped its contents stay behind. That is exactly the
+owner's "gear before a fight from an earlier save" spot. Open question (armed, cheap):
+`!chaos_leak kill` — kill -> report per-item fates -> reap body -> report again. If the loot
+reads `IN WORLD` after the body is reaped, the mechanism is proven and the fix choices are
+(a) leave it (piles = what the fallen left) or (b) convert spawns to non-temporary, which
+would trade corpse piles for delete piles — not obviously better.
+
+**v3.49 bug fixed while chasing it:** the reinforcement engine called
+`CreateAtObject(id, anchor, dx, dy, "", 1)` with `dx/dy = rand(1,3)` — the pre-2026-11-01
+"args 3/4 are offsets" belief — so every reinforcement spawn got `_Temporary = 1..3` and
+`PlaySpawn = 1..3` instead of flags (wild engine was already correct). Now `1, 0`.
+
+**Probe v2** (`!chaos_leak [temp|perm|kill]`) reports item fates from the log
+(`IsDestroyed` + `GetPosition` per equipped item), because the owner could not inspect the
+mob in the 8 s window — and it also says whether the equip landed at all.
+
 ## 2026-11-29 — v3.48 crash + dead-group fixes; gear-pile question armed
 
 Owner playtest log (`docs/disposable-text/`, kept as evidence) had two defects, both fixed
@@ -47,11 +69,12 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **Gear piles on the floor (2026-11-29 owner report, v3.48)**: run `!chaos_leak` +
-  `!chaos_leak perm` and say where the gear ended up — that verdict picks the fix (strip
-  gear at expiry vs. spawn non-temporary). See the entry above / `console-commands.md` §3.8.
-- **v3.48 needs a playtest restart**: the pak must be rebuilt+installed
-  (`tools/pack_mod.sh`) before the crash fix is live; the log's crash is from v3.47b.
+- **Gear piles — one command left (v3.49)**: `!chaos_leak kill`, then read the
+  `[corpse]` / `[body reaped]` item lines in `ChaosReinforcements.log`. `IN WORLD` after the
+  reap = the death path is the source and the only choice left is accept/convert (see the
+  top entry; `console-commands.md` §3.8).
+- **v3.49 needs the pak re-installed** and a game restart (chaos_leak v2 + the
+  reinforcement spawn-arg fix).
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.

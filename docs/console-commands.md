@@ -30,7 +30,7 @@ game restart, nothing persisted).
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
-| `!chaos_leak [perm]` | Spawn one equipped mob at your feet, delete it after 8 s — "does despawning leave the gear on the ground?" probe (§3.7) | n/a (direct spawn) |
+| `!chaos_leak [temp\|perm\|kill]` | Spawn one equipped mob at your feet, then delete (or kill + reap) it and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
 
 ## 2. Non-console equivalent
 
@@ -93,23 +93,30 @@ Same flip as the shouts; argument-less call prints usage.
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
 
-### 3.8 `!chaos_leak [perm]` — "gear on the floor with no mobs" probe (v3.48)
-Spawns **one** fully equipped CHAOST_* mob 2 m from the host, logs the gear rolls and
-then calls `RequestDeleteTemporary` on it after 8 s. Watch the ground where it stood:
+### 3.8 `!chaos_leak [temp|perm|kill]` — "gear on the floor with no mobs" probe (v3.48/49)
+Spawns **one** fully equipped CHAOST_* mob 2 m from the host, logs what it carries, then
+deletes it 8 s later. Everything is **logged per item** (`IsDestroyed` + `GetPosition`), so
+the answer is in `ChaosReinforcements.log` — no need to catch the moment in-game:
 
-``` 
-!chaos_leak          # temporary actor (what the mod ships: CreateAtObject _Temporary=1)
-!chaos_leak perm     # non-temporary actor (_Temporary=0) — tests the alternative fix
+```
+!chaos_leak          # temporary actor, delete it        (control: expect clean)
+!chaos_leak perm     # non-temporary actor, delete it    (expect gear left on the ground)
+!chaos_leak kill     # temporary actor: kill it, then reap the body (the real-world case)
 ```
 
-Reading the result:
-- **gear stays on the ground** → the engine spills a reaped actor's inventory; every
-  despawning path (our wild TTL expiry, the engine's own cleanup of temporary corpses)
-  leaves piles behind, which is the owner-observed symptom.
-- **ground is clean** → despawning is innocent; look at the death/loot path instead.
-- `perm` additionally answers whether `RequestDeleteTemporary` still removes a
-  NON-temporary actor (if it does not, `_Temporary=0` is not a viable global fix —
-  expired packs would become permanent residents of the save).
+Lines to read:
+- `chaos_leak: carries weapon <guid>` / `carries breast <guid>` — proof the equip landed
+  (`WARNING - no weapon/armor on the mob` means the run cannot judge the question; the
+  server cannot see inventory items like potions/arrows at all).
+- `[after delete] … destroyed = 1 | not in world` → the gear went with the actor (clean).
+- `[after delete] … destroyed = 0 | IN WORLD at x,y,z` → the deletion dropped the gear.
+- `kill` mode prints `[corpse] …` (loot still inside the body) and then `[body reaped] …`
+  (where the loot ended up after the body was reaped) — that is the sequence behind the
+  owner's fight-location piles.
+
+**Owner verdicts (2026-11-29):** `temp` leaves nothing behind; `perm` leaves the
+equipment. So our despawn paths are clean — gear piles come from the death path, where the
+body is reaped after a kill (details in `docs/GOTCHAS.md` §3).
 
 ## 4. Raw Lua (not a command, but powerful)
 
