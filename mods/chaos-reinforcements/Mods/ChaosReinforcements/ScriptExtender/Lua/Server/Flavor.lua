@@ -61,6 +61,9 @@ end
 local function renameViaStory(created, name)
     local ok, err = pcall(Osi.SetStoryDisplayName, created, name)
     log("rename(SetStoryDisplayName):", ok and "called" or ("threw: " .. tostring(err)))
+    -- v3.57: the name lives in the SESSION's loca repository only, so remember the roll in
+    -- the savegame-persistent ledger (Common.lua) and re-apply it on the next load.
+    if ok then pcall(RememberLeaderName, created, name) end
     -- once per session: dump the DisplayName component to learn its real fields
     if ok and not dnDumped then
         dnDumped = true
@@ -175,6 +178,16 @@ pcall(function ()
                 log("repair:", guid, "->", proper, okR and "ok" or ("threw: " .. tostring(eR)))
             end
         end
+    end)
+end)
+
+-- v3.57: put the villain names back on the leaders that came back with the save. Their
+-- rename was a runtime loca string (gone in a new session -> "Unknown"/class name); the
+-- rolled name sits in Common.lua's persistent ledger, so re-apply it once the world is up
+-- (6s: after the gear sweep, and entities are settled by then).
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitFor, 6000, function () pcall(RestoreLeaderNames) end)
     end)
 end)
 

@@ -492,3 +492,66 @@ pcall(function ()
         pcall(Ext.Timer.WaitFor, 5000, function () pcall(SweepLeakedGear) end)
     end)
 end)
+
+-- v3.57 LEADER NAME LEDGER. Osi.SetStoryDisplayName writes into the SESSION's
+-- TranslatedStringRepository (the log's DisplayName dump shows a freshly minted h... handle),
+-- so a leader saved with its villain name reloads as "Unknown" (see GOTCHAS 5 - the v3.56
+-- template DisplayName gives it its class name back, but the villain name is per-session
+-- random and cannot be baked into a template). Keep the rolled name next to the guid in a
+-- savegame-persistent variable and re-apply it on load, same pattern as the gear ledger.
+local NAME_LEDGER_VAR = "ChaosLeaderNames"
+local NAME_LEDGER_LIMIT = 400   -- leaders are rare (one per wave); oldest dropped
+
+local function nameLedger()
+    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
+    if not ok or type(vars) ~= "table" then return nil end
+    local ledger = vars[NAME_LEDGER_VAR]
+    if type(ledger) ~= "table" then ledger = {} end
+    return vars, ledger
+end
+
+-- called by Flavor.lua whenever a leader was renamed: `guid|name` per entry
+function RememberLeaderName(guid, name)
+    if not guid or guid == "" or not name or name == "" then return end
+    local vars, ledger = nameLedger()
+    if not vars then return end
+    local out = {}
+    for _, entry in ipairs(ledger) do
+        local g = tostring(entry):match("^([^|]+)|")
+        if g ~= guid then out[#out + 1] = entry end   -- re-rename replaces, never duplicates
+    end
+    out[#out + 1] = tostring(guid) .. "|" .. tostring(name)
+    while #out > NAME_LEDGER_LIMIT do table.remove(out, 1) end
+    vars[NAME_LEDGER_VAR] = out   -- whole-table assign: sub-property writes are not dirtied
+end
+
+-- load-time restore: put the villain names back on the leaders that came back with the save
+function RestoreLeaderNames()
+    local vars, ledger = nameLedger()
+    if not vars or #ledger == 0 then return end
+    local kept, restored, forgotten, failed = {}, 0, 0, 0
+    for _, entry in ipairs(ledger) do
+        local guid, name = tostring(entry):match("^([^|]+)|(.+)$")
+        if not guid then
+            forgotten = forgotten + 1                 -- malformed: drop it
+        else
+            -- Ext.Entity.Get is nil for actors that are gone and still returns the entity for
+            -- a corpse (a dead leader keeps its name on the body). Osi.GetPosition would hide
+            -- that difference: it returns true, nil for dead actors too (v3.48).
+            local okE, ent = pcall(Ext.Entity.Get, guid)
+            if not okE then
+                kept[#kept + 1] = entry               -- unknown state: never guess
+            elseif not ent then
+                forgotten = forgotten + 1             -- leader really gone (despawned/removed)
+            else
+                local okR = pcall(Osi.SetStoryDisplayName, guid, name)
+                if okR then restored = restored + 1 else failed = failed + 1 end
+                kept[#kept + 1] = entry
+            end
+        end
+    end
+    vars[NAME_LEDGER_VAR] = kept
+    log("names: restored", restored, "leader name(s) (", #kept, "tracked",
+        forgotten > 0 and (", " .. forgotten .. " forgotten") or "",
+        failed > 0 and (", " .. failed .. " failed") or "", ")")
+end

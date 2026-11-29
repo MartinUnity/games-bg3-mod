@@ -261,6 +261,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   `gen_teams.py`; `pack_mod.sh` rebuilds the `.loca` from that XML at pack time — a stale
   `.loca` means "Unknown" names again). Keep the text equal to `Common.lua` `teamEntry`'s
   `RACE_LABEL.." "..BUILD_LABEL` so the runtime relabel stays a no-op.
+- **Rolled names must be remembered, not just applied** (v3.57). A villain name is random
+  per spawn, so it cannot be baked into a template; the reusable pattern is a
+  savegame-persistent mod variable (`ChaosLeaderNames`, `RememberLeaderName` /
+  `RestoreLeaderNames` in `Common.lua`, registered in BOTH bootstraps, `Server`+`Client`+
+  `Persistent`, whole-table assign on write — sub-property writes are not dirtied) plus a
+  `SessionLoaded` → `Ext.Timer.WaitFor(6000, …)` re-apply. Existence check: use
+  `Ext.Entity.Get(guid)` (nil = gone, still returns a DEAD actor so a corpse keeps its name);
+  `Osi.GetPosition` cannot be used for this — it returns `true, nil` for dead actors too
+  (v3.48). On a failed query or a throwing rename, KEEP the entry (never guess/drop); it is
+  retried next load. Verified in `tools/sim_leader_names.py` (18 checks).
 - Gear lives on **level instances**, NOT root templates. Non-humanoids keep innate
   attacks — equipping would replace them.
 - `Osi.Equip(char, item, 1, 0, 1)` — trailing args are HAND args (vanilla offhand uses

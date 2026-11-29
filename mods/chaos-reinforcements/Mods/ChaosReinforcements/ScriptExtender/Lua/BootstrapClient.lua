@@ -6,6 +6,12 @@ pcall(function ()
     Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosLeakedGear", {
         Server = true, Client = true, Persistent = true,
     })
+    -- v3.57: same for the rolled LEADER names (Common.lua RememberLeaderName /
+    -- RestoreLeaderNames): a SetStoryDisplayName rename is a session-local loca string, so a
+    -- reloaded leader would show its class name instead of "Vex the Devil-Debt Collector".
+    Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosLeaderNames", {
+        Server = true, Client = true, Persistent = true,
+    })
 end)
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Client/AnnounceClient.lua")

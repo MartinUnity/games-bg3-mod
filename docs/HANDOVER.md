@@ -1,5 +1,29 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (eighth) — v3.57 leader villain names survive a load
+
+Owner picked the persisted-name option. Same ledger pattern as the gear sweep:
+
+- `ChaosLeaderNames` (ModVar, `Server`+`Client`+`Persistent`, registered in both bootstraps,
+  400-entry cap). `RememberLeaderName` is called from `Flavor.renameViaStory` right after a
+  successful `Osi.SetStoryDisplayName`, so BOTH engines are covered (combat-reinforcement
+  leaders via `FlavorLeader`, wild leaders/bosses via `FlavorLeaderCommon`).
+- `RestoreLeaderNames` runs 6 s after `SessionLoaded` (after the gear sweep) and re-applies
+  every recorded name. Existence is checked with `Ext.Entity.Get` — nil means the leader is
+  really gone (entry dropped); a DEAD actor still returns an entity, so a corpse keeps the
+  name too. `Osi.GetPosition` was rejected for this: it returns `true, nil` for dead actors
+  (the v3.48 trap). A failed entity query or a throwing rename KEEPS the entry (retry next
+  load), never deletes it.
+- Why it can't be simpler: the villain name is rolled per spawn, so unlike the v3.56 class
+  names it cannot be baked into a template's `DisplayName`/`.loca`.
+
+Verification: new `tools/sim_leader_names.py` 18/18 (dedupe on re-rename, cap/oldest-drop,
+restore/forget/drop-malformed, fault branches, re-run on a second load); regressions green —
+sim_gear_sweep 15/15, sim_wild_monitor 41/41, 13/13 Lua files parse.
+
+Expected in the log on load: `names: restored N leader name(s) ( M tracked )`. `restored 0` with
+a stale evil name on screen means the mod variable never wrote (a save made before this build).
+
 ## 2026-11-30 (seventh) — v3.56 static mob names ("Unknown" after a load, explained + fixed)
 
 Owner follow-up on the surviving packs: the mobs keep gear/talents/skills but tooltip as

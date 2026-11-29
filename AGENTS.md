@@ -70,7 +70,8 @@ Where things live:
 - ⚠️ Display names: character names come from the root template's `DisplayName`
   (loca handle) — stats has none. `Osi.SetStoryDisplayName` writes a SESSION-LOCAL
   loca entry, so a saved spawn reloads as tooltip **"Unknown"** (stats/gear intact);
-  only a handle shipped in the pak's `.loca` is durable (v3.56).
+  only a handle shipped in the pak's `.loca` is durable (v3.56); ROLLED names go in a
+  persistent ModVar ledger + a SessionLoaded re-apply (v3.57 `ChaosLeaderNames`).
 - ⚠️ Stats gotchas: real level = root-template **LevelOverride** (not `data "Level"`);
   ability tokens must be spelled out (`Strength`, NOT `STR` — abbreviations silently
   dropped); `Progressions` refs UCL **TableUUIDs** exactly; LevelOverride+Progressions
@@ -96,7 +97,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.56**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.57**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
