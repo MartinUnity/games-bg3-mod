@@ -48,7 +48,10 @@ Ext.Vars.GetModVariables = function (uuid)
 end
 Ext.RegisterConsoleCommand = function (name, fn) rec.commands[name] = fn end
 Ext.Entity = proxy()
-Ext.Entity.Get = function (guid) if present[guid] then return {} end return nil end
+Ext.Entity.Get = function (guid)
+    if not present[guid] then return nil end
+    return { DisplayName = { Name = { Get = function () return "Human Hunter" end } } }
+end
 
 present = {}
 host = "host-guid"
@@ -153,6 +156,8 @@ def main():
     check("reports the surviving actor ALIVE with its position",
           "probe: ALIVE CHAOST_ranger_L5_human_m mob-alive at 12.5 3.0 -44.3" in text
           or ("probe: ALIVE CHAOST_ranger_L5_human_m mob-alive at 12.5 3.0 -44.2" in text), text)
+    check("reports the rendered name (validates the v3.56 static DisplayName)",
+          "name: Human Hunter" in text, text)
     check("reports the vanished actor GONE", "probe: GONE CHAOST_ranger_L5_human_m mob-gone" in text,
           text)
     check("keeps only the surviving entry", var("ChaosProbeSpawns") ==

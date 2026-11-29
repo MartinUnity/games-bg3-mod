@@ -153,10 +153,11 @@ Two questions in one save/load cycle, because the answers stopped being obvious:
 - `!chaos_persist spawn` — spawns one CHAOST melee mob next to the host (level 5, temporary),
   appends `guid|templateId` to the persistent var `ChaosProbeSpawns` (a `\n`-joined STRING),
   and logs `probe: spawned CHAOST_… -> <guid>`. Then: **save, quit the game, restart, load.**
-- `!chaos_persist` — on every load the mod logs, without asking:
+- `!chaos_persist` / `!chaos_persist status|list` — on every load the mod logs, without asking:
   - `vars: gear N | leader names M | probes K entry(ies)` (an empty ledger is the tell that
     persistence itself is broken — that is how v3.53-v3.57 hid),
-  - `probe: ALIVE <tpl> <guid> at x y z` or `probe: GONE <tpl> <guid> no position` per record.
+  - `probe: ALIVE <tpl> <guid> at x y z name: <rendered name>` or `probe: GONE <tpl> <guid>
+    no position` per record (the name validates v3.56's static `.loca` DisplayName).
 - `!chaos_persist clear` — wipe the probe ledger.
 
 Reading the verdict: `ALIVE` → template identity + save restore both work, so a lost pack means

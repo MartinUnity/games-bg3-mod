@@ -21,12 +21,16 @@ by entry count AND bytes (gear 2000 / 96 KB, names 400 / 24 KB, probes 8 KB). Ev
 logs `vars: gear N | leader names M | probes K entry(ies)` unconditionally — an empty ledger is
 now visible instead of inferred.
 
-Still open: **whether a `_Temporary` actor survives a save at all.** `!chaos_persist spawn`
-spawns one CHAOST mob next to the host and records `guid|templateId`; the next load logs
-`probe: ALIVE <tpl> <guid> at x y z` or `probe: GONE <tpl> <guid>`. Owner run needed:
-`!chaos_persist spawn` → save → quit → restart → load → read the log. `ALIVE` = template-identity
-theory; `GONE` = temporary actors never serialize (then persistence needs a respawn-from-ledger
-feature, not stable ids).
+**Settled by the owner (2026-11-30, double-checked): `_Temporary` actors DO come back** — the
+three packs at the v3.55 load were the same mobs, spots, weapons, HP, skills and talents, only
+the tooltips read "Unknown", and no wild spawn had fired yet. So the v3.55 MapKey theory stands
+for the original piles.
+
+Open: **why the later load (v3.57 pak) dropped them anyway** — identical mapkeys, `.lsf`
+re-extracts to the same 1958 ids. Narrow it with `!chaos_root` (expect 1958) plus
+`!chaos_persist spawn` → save → quit → load (logs `probe: ALIVE <tpl> <guid> at x y z
+name: <rendered>` / `probe: GONE <tpl> <guid>`; the name field also validates v3.56's loca
+handles).
 
 Verification: sim_gear_sweep 18/18 (now asserts string storage), sim_leader_names 21/21,
 new sim_persist_probe 14/14 (drives the real `!chaos_persist` command: temp arg, CHAOST id,

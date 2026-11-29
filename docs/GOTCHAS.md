@@ -162,15 +162,17 @@ promote to AGENTS.md if a session could trip over it without looking.
   Not yet observed: scroll casting, poison application, NPC-initiated javelin throws
   (a barbarian grabbed an environment rock instead — the vanilla throw trigger exists,
   our javelin kit did not fire).
-- ⚠️ **Does a `_Temporary` actor survive a save/load? OPEN — the v3.55 "stable MapKey"
-  claim is unproven.** 2026-11-30: three saved packs vanished and left their gear, and every
-  one of the 1958 MapKeys was IDENTICAL across v3.55→v3.57 (`git show <v>:…ChaosTeams.lsx`),
-  so id churn cannot explain that load. Both earlier readings remain possible: actors restored
-  from a template that no longer resolves (v3.55 theory) or temporary actors simply never
-  serialized (the original 2026-10-31 reading, where "the packs were still there after a load"
-  may have been fresh wild spawns at the same spots). `!chaos_persist spawn` settles it: it
-  records `guid|templateId` in a persistent string and the next load logs `probe: ALIVE <tpl>
-  <guid> at x y z` or `probe: GONE …`.
+- ⚠️ **A `_Temporary` actor DOES survive a save/load** (owner, double-checked 2026-11-30: three
+  saved packs came back as the same mobs at the same spots with the same weapons/HP/skills/
+  talents — only the tooltips read "Unknown", and no fresh wild spawn had fired yet). So the
+  v3.55 MapKey theory still explains the ORIGINAL week-old gear piles.
+  **Unexplained:** a later load (v3.57 pak) lost the same packs and left their gear, although
+  all 1958 MapKeys were IDENTICAL v3.55→v3.57 (`git show <v>:…ChaosTeams.lsx`, sorted key
+  lists, same md5) and the packed `.lsf` re-extracts to those same 1958 keys. Not yet excluded:
+  a template that parses but is rejected at load, a stats entry that fails to resolve at
+  restore, or non-determinism in actor restore. Narrow it with `!chaos_root` (expect
+  **1958** registered) and `!chaos_persist spawn` → save → quit → load, which logs
+  `probe: ALIVE <tpl> <guid> at x y z name: <rendered name>` or `probe: GONE <tpl> <guid>`.
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (`Gustav/.../TUT_Helm.txt:896-1010`).
 - Leader flavor: `OpenMessageBox` popups break immersion AND halt combat — use vanilla

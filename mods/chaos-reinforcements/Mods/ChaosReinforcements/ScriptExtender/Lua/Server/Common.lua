@@ -606,7 +606,14 @@ function ReportProbeSpawns()
             local alive = okE and ent ~= nil
             local pos = (okP and tonumber(px))
                 and string.format("at %.1f %.1f %.1f", px, py, pz) or "no position"
-            log("probe:", alive and "ALIVE" or "GONE", tpl, guid, pos)
+            -- the rendered name is the second half of the question: a returned actor shows
+            -- the template's static DisplayName ("Human Hunter") if v3.56's loca handles work,
+            -- "Unknown" if they do not (runtime renames do not survive a session)
+            local nm = "?"
+            if alive then
+                pcall(function () nm = tostring(ent.DisplayName.Name:Get()) end)
+            end
+            log("probe:", alive and "ALIVE" or "GONE", tpl, guid, pos, "name:", nm)
             if alive then kept[#kept + 1] = entry end
         end
     end
@@ -621,7 +628,7 @@ pcall(function ()
             log("probe: ledger cleared")
             return
         end
-        if arg == "status" then
+        if arg == "status" or arg == "list" then
             ReportLedgerSizes()
             ReportProbeSpawns()
             return
