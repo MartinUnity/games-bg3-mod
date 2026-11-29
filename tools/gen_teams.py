@@ -38,6 +38,11 @@ OUT_LUA = pathlib.Path("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
 
 XP_CURVE = "206b753f-bc3b-46af-98b9-0c711d98c678"   # vanilla goblin XP curve
 
+# v3.55: fixed namespace for the deterministic template MapKeys (see the DONORS loop).
+# Never change this value - it would re-mint every template id again and orphan the spawns
+# of every existing save (the v3.55 bug). uuid.NAMESPACE_URL is a stable, standard UUID.
+TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/CHAOST")
+
 # UCL progression TABLE guids (verified against the installed UtutsCoreLibrary)
 # v3.44 additions extracted from the UCL pak's Progressions.lsx (name scan) and
 # vanilla Shared pak tables for monk (UCL has no monk). Contents forensics:
@@ -579,7 +584,17 @@ def main():
                 stats_lines.append('data "DefaultBoosts" "' + ";".join(boosts) + '"')
             stats_lines.append("")
             for tag, donor in DONORS:
-                mapkey = str(uuid.uuid4())
+                # v3.55 STABLE TEMPLATE IDENTITY (root cause of the "gear piles with no
+                # bodies", owner 2026-11-30): this used to be uuid.uuid4(), so EVERY
+                # regeneration re-minted all 1958 MapKeys. CreateAtObject resolves a
+                # template by Name_GUID, so a save made with an older pak referenced keys
+                # that no longer existed -> the spawned actor could not be restored and was
+                # dropped on load, while its gear (its own entities) stayed behind in the
+                # pack's exact formation. uuid5 keeps a template's identity forever, so
+                # saved spawns survive mod updates (and the old 2026-10-31 "orphan pack
+                # survived save/load" observation finally makes sense: same-pak loads keep
+                # them). Do NOT go back to uuid4.
+                mapkey = str(uuid.uuid5(TEMPLATE_NS, f"CHAOST_{build}_L{lvl}_{tag}"))
                 name = f"CHAOST_{build}_L{lvl}_{tag}"
                 lookup[build][lvl].append(f"{name}_{mapkey}")
                 vis = RACE_VISUALS.get(tag, {}).get(cfg["vis"])

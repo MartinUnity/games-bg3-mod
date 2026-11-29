@@ -96,19 +96,27 @@ promote to AGENTS.md if a session could trip over it without looking.
   offsets" belief). "Temporary" actors are saved with the game (in-game 2026-10-31: a wild
   pack survived a save/load as an untracked orphan) but the ENGINE may reap them on its own
   schedule.
-- **A temporary actor that is ALIVE at save time does NOT come back on load — but its items
-  do.** Owner-verified 2026-11-29 (three wild groups = the `WILD_MAX_GROUPS` cap became three
-  neat gear piles, gear standing where the mobs stood, **no bodies**; the remembered case was
-  an undiscovered tier-2 pack ~40 m away at save time, loaded weeks and a game restart
-  later). DEAD temp actors (corpses) DO survive a load, with their loot inside — that
-  asymmetry is what made the first probes look clean. Items handed out with `TemplateAddTo`
-  are ordinary saved entities, so a vanished actor leaves them at its last position.
-  Fix in use (v3.53, owner's choice): `Common.lua RememberGear` records every item guid plus
-  its owner in the savegame-persistent mod variable `ChaosLeakedGear`
-  (`Ext.Vars.RegisterModVariable`, registered in both bootstraps — mod vars, not the
-  deprecated `PersistentVars`); `SweepLeakedGear` runs 5 s after `SessionLoaded` and
-  `RequestDelete`s recorded items whose **owner is gone** and that sit in **no inventory**.
-  Never guesses: an errored owner query or an item inside a container is kept.
+- **"Gear piles with no bodies" = TEMPLATE MAPKEY CHURN, not actor lifetime** (root cause,
+  v3.55). `gen_teams.py` used `uuid.uuid4()` for every template MapKey, so each regeneration
+  re-minted all 1958 ids (`CHAOST_ranger_L8_human_m` had `268bac29…` at v3.47b and
+  `b59be96d…` at v3.54). `CreateAtObject` resolves a template by `Name_GUID`, so a save made
+  with an older pak referenced ids that no longer existed: the actor could not be restored
+  and was dropped on load, while its gear — real `TemplateAddTo` item entities — stayed
+  behind in the pack's exact formation. That is the owner's three neat piles (weeks-old save,
+  several repacks in between). Proof of the mechanism: with the SAME pak that spawned them,
+  three live humanoid packs survived a full quit + restart + load, intact (owner, 2026-11-30)
+  — temporary actors DO persist across saves, which also vindicates the old 2026-10-31
+  "orphan pack survived save/load" note. Fixed by `uuid.uuid5(TEMPLATE_NS, name)` —
+  regeneration is now byte-identical, so template ids are permanent. **Never go back to
+  uuid4, and never change `TEMPLATE_NS`**: either would orphan every spawn in every existing
+  save again.
+  Safety net kept from v3.53 (owner's choice): `Common.lua RememberGear` records each gear
+  item guid + owner in the savegame-persistent mod variable `ChaosLeakedGear`
+  (`Ext.Vars.RegisterModVariable`, both bootstraps — mod vars, not the deprecated
+  `PersistentVars`); `SweepLeakedGear` runs 5 s after `SessionLoaded` and `RequestDelete`s
+  recorded items whose **owner is gone** and that sit in **no inventory** — i.e. it cleans up
+  gear orphaned by removed/renamed templates. Never guesses: an errored owner query, a
+  surviving actor or anything inside a container is kept.
 - **Deleting a TEMPORARY actor is CLEAN — its gear goes with it.** Owner-verified in-game
   2026-11-29 (`!chaos_leak`): `RequestDeleteTemporary` on a `_Temporary = 1` spawn removed it
   and left nothing on the floor. The SAME call on a `_Temporary = 0` actor did **not** remove

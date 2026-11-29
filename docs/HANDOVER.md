@@ -1,5 +1,30 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (sixth) — v3.55 ROOT CAUSE of the gear piles: template MapKey churn
+
+Owner test: 3 live humanoid packs, stealth character next to each, save, **quit the game**,
+restart, load → **all three packs were still there, intact**. That kills the previous theory
+(temporary actors dying on load) and nails the real mechanism:
+
+- `gen_teams.py` minted a fresh `uuid.uuid4()` MapKey for every template on every
+  regeneration (`CHAOST_ranger_L8_human_m` = `268bac29…` at v3.47b, `b59be96d…` at v3.54).
+- `CreateAtObject` resolves a template by `Name_GUID`, so a save made under an older pak
+  referenced ids that no longer existed → the actor could not be restored, was dropped, and
+  its gear (its own item entities) stayed exactly where the pack stood. Three groups ≈
+  `WILD_MAX_GROUPS` = the three neat piles, weeks-old save, numerous repacks in between.
+- Temporary actors therefore DO survive saves — the old 2026-10-31 orphan note was right, and
+  the v3.53 "live pack lost on load" write-up was wrong (corrected in GOTCHAS §3).
+
+**Fix:** MapKeys are now `uuid.uuid5(TEMPLATE_NS, "CHAOST_<build>_L<lvl>_<race>")` with a
+pinned namespace — regeneration is byte-identical (verified by running the generator twice),
+so a template's identity is permanent and saves keep their spawns across mod updates. That
+also restores the intended gameplay: save in front of a warband, load, and it is still there.
+
+**One-time cost:** this repack re-mints all keys once more (random → deterministic), so packs
+spawned by ≤ v3.54 vanish on their first load under v3.55 — and the v3.53 sweep should delete
+their gear at that moment (`gear: swept N …`), which doubles as the end-to-end test of the
+sweep. The sweep stays as the safety net for genuinely removed/renamed templates.
+
 ## 2026-11-30 (fifth) — v3.54 SHIPPED: level-8 double ASI removed, no build jumps > +2
 
 Option 3 (owner's pick) done, with the owner's fighter remark folded in:
@@ -239,16 +264,10 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
   only) curves, and "they all have appropriate feats", so the `UnlockPassive` route lands.
   No build jumps > +2 per `tools/prog_abilities.py`. Closed unless a later playtest says
   otherwise.
-- **v3.53 sweep in flight (2026-11-30)**: three humanoid wild groups spawned with a stealth
-  character parked next to each, then save + full game restart. Expected on load, ~5 s in:
-  `gear: swept N leaked item(s) from vanished spawns ( M still tracked )` and three clean
-  spots where the packs stood. Piles instead of a sweep line = the ledger/sweep did not fire;
-  a sweep line *plus* piles would mean the recorded guids no longer resolve.
-- **v3.53 sweep needs an in-game check**: load a save that had a live wild pack standing at
-  save time (spawn one with `!chaos_force spawn on` + `type Humanoid` if needed, save, quit,
-  restart, load) — the log must show `gear: swept N leaked item(s) from vanished spawns` and
-  no pile on the ground. Anything unexpected (loot the player legitimately moved getting
-  swept) is a stop-the-line bug.
+- **v3.55 identity migration is one load away**: the three packs currently in the owner's save
+  were spawned by ≤ v3.54, so their MapKeys disappear with this repack — they will vanish on
+  the next load and the sweep should delete their gear (`gear: swept N`). That is the expected
+  end-to-end test, not a regression. Everything spawned from v3.55 on is permanent.
 - **Existing piles are not retro-cleaned** (the ledger starts empty for pre-v3.53 saves).
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
