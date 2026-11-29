@@ -1,0 +1,15 @@
+Entering server Lua console.ender Logs\Extender Runtime 2026-11-29 13-07-53.log'
+S >> S >> chaos_force user function call (ChaosReinforcements/Server/Wild.lua:508) took 11.06 msives.lua:49) took 10.01 ms
+[string "chaos_force"]:1: syntax error near <eof>
+S >> !chaos_forcerary': SE v12; flags: Lua
+S >> !chaos_force type Humanoid2; flags: Lua
+S >> !chaosecl::ScriptExtender::OnGameStateChanged(): Unloading sessionild.lua:508) took 9.18 mss
+Error while dispatching user function call: [string "ChaosReinforcements/Server/Wild.lua"]:647: attempt to perform arithmetic on a nil value (local 'mx')
+stack traceback: You': SE v2; flags: Lua
+        ChaosReinforcements/Server/Wild.lua:647: in function <ChaosReinforcements/Server/Wild.lua:582>
+        [C++ Code]: in ? target context Game
+esv::ScriptExtender::OnGameStateChanged(): Unloading session
+CustomFunctionManager::ClearDynamicEntries(): Clearing dynamic functionsootstrapClient.lua
+CustomFunctionManager::ClearDynamicEntries(): Clearing dynamic functionsotstrapClient.lua
+    'Automated Summons SE': SE v15; flags: Osiris Lua Extender/Lua/BootstrapClient.lua
+    'Chaos Reinforcements': SE v33; flags: Lua ed module

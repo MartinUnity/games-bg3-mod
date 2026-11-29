@@ -243,6 +243,9 @@ end
 -- ⚠️ playtest: scrolls may need the spell known by the caster kit, and NPC AI may
 -- ignore arrows/scrolls - the log lines mark who got what for that follow-up.
 -- ids = Name_<guid> from the live root-template dump.
+-- v3.48: Smokepowder arrows are the one arrow with a LEVEL GATE (see supportSlot).
+local SMOKEPOWDER = "ARR_Arrow_Of_Smokepowder_0788a2bb-c732-4ebb-abf9-2ef150f509be"
+local SMOKEPOWDER_MIN_MLVL = 11
 local SUPPORT_POOLS = {
     caster = {
         { "LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e",
@@ -295,7 +298,7 @@ local function supportRoleFor(entry)
     return weaponRoleFor(entry)
 end
 
-local function supportSlot(entry, groupTier, tier)
+local function supportSlot(entry, groupTier, tier, mlvl)
     local gt = groupTier or 1
     local band = gt + (tier >= 3 and 1 or 0)
     band = math.max(1, math.min(band, 3))
@@ -312,6 +315,16 @@ local function supportSlot(entry, groupTier, tier)
     local qty = 1
     for _ = 1, n do
         local t = pool[rand(1, #pool)]
+        if t == SMOKEPOWDER and (mlvl or 0) < SMOKEPOWDER_MIN_MLVL then
+            -- v3.48 owner ruling (2026-11-29): keep the arrow, gate it. Two lvl-8 hunters
+            -- put 2x Smokepowder per round into a lvl-7 party and wiped it in two rounds
+            -- (8-48 damage each). From mlvl 11 the party is 9+ and can absorb/disable it.
+            local alt = {}
+            for _, cand in ipairs(pool) do
+                if cand ~= SMOKEPOWDER then alt[#alt + 1] = cand end
+            end
+            if #alt > 0 then t = alt[rand(1, #alt)] end
+        end
         if role == "ranged" then
             qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- arrows come in stacks
         end
@@ -565,7 +578,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     end
     -- class-appropriate support slot (v3.28: the ranged bow is now the PRIMARY weapon
     -- via equipmentFor, no separate bow roll here - the special arrows need it)
-    local role, band, support = supportSlot(entry, groupTier, tier)
+    local role, band, support = supportSlot(entry, groupTier, tier, mlvl)
     if support then
         for _, s in ipairs(support) do
             pcall(Osi.TemplateAddTo, s[1], created, s[2], 0)

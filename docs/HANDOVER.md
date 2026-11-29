@@ -1,6 +1,44 @@
-# HANDOVER — state of play (2026-11-11)
+# HANDOVER — state of play (2026-11-29)
 
-Rotation rule: fresh sessions append a dated entry HERE, newest on top; when an entry is
+## 2026-11-29 — v3.48 crash + dead-group fixes; gear-pile question armed
+
+Owner playtest log (`docs/disposable-text/`, kept as evidence) had two defects, both fixed
+in `Server/Wild.lua` and proven offline by a new harness (`tools/sim_wild_monitor.py`,
+29/29 checks, includes a reproduction of the pre-fix throw):
+
+- **CRASH** `Wild.lua:647: attempt to perform arithmetic on a nil value (local 'mx')` —
+  `Osi.GetPosition` answers `true, nil` (no error!) for a dead/reaped actor, so the
+  `pcall` guard let nil reach the distance math. Monitor now type-checks the returned
+  coordinates and asks `Osi.IsDead` first. Full finding in `docs/GOTCHAS.md` §2 ("pcall
+  does NOT protect you from nil out-params") — one-liner promoted to `AGENTS.md`.
+- **AGGRO/FIZZLE PING-PONG** — group 2 "aggroed → never engaged → re-tracked" every 6 s
+  for minutes (65 log lines, zero gameplay effect; the same dead/corpse members explain
+  it: corpses answer `IsDead == 1` and never enter combat, and `aggroGroup` was re-poking
+  them). Now: dead members never count for aggro, are never poked, are never TTL-deleted
+  (corpses = the loot), a fully dead group is untracked ("wiped"), and a live group that
+  fizzles one aggro is re-tracked **for expiry only** (`aggroBlocked`) instead of being
+  re-armed every grace period. Expiry now logs the spot it deleted.
+
+- **SMOKEPOWDER ARROWS GATED** to mob level 11+ (`Equip.lua` `SMOKEPOWDER_MIN_MLVL`),
+  per the owner's own note in `docs/disposable-text/observations_playing.md`: two lvl-8
+  hunters put 2 arrows/round (8d6 each) into a lvl-7 party and wiped it in two rounds.
+  Arrow kept, just out of reach until the party is 9+. Verified by simulation: 0/400 rolls
+  below 11, ~30% at 11-12; pre-fix source hands them out at 7 (103/400) — the wipe case.
+
+**Open (owner-held): the gear piles.** Owner reports several spots with equipment on the
+floor and no mobs, one of them where an earlier save's fight happened. Prime suspect: our
+spawns are **temporary actors** (`CreateAtObject` `_Temporary = 1`) while their gear is
+real `TemplateAddTo` item templates — a reaped actor (our TTL expiry, or the engine
+cleaning up temporary corpses) plausibly dumps the gear on the ground. Evidence chain in
+`docs/GOTCHAS.md` §3. **Next playtest, 10 s:** `!chaos_leak` then `!chaos_leak perm` (see
+`docs/console-commands.md` §3.8) and report where the gear ended up. Verdict picks the
+fix: strip/delete the gear in the expiry path (`RequestDelete(item)` per tracked template,
+`ScatterStoryItems` shows the channel) vs. making spawns non-temporary (`_Temporary = 0`,
+only if the `perm` probe proves `RequestDeleteTemporary` still removes them).
+
+## Rotation rule
+
+Fresh sessions append a dated entry HERE, newest on top; when an entry is
 fully superseded, cut it — the archive is git (`git log --grep=v3.NN`; commit messages are
 full changelog entries). Durable API/engine findings go to `docs/GOTCHAS.md`, not here.
 The previous full snapshot (2026-10-31: E1/E7/E8 forensics, pak-toolchain hunt, v3.1–v3.21
@@ -9,6 +47,11 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
+- **Gear piles on the floor (2026-11-29 owner report, v3.48)**: run `!chaos_leak` +
+  `!chaos_leak perm` and say where the gear ended up — that verdict picks the fix (strip
+  gear at expiry vs. spawn non-temporary). See the entry above / `console-commands.md` §3.8.
+- **v3.48 needs a playtest restart**: the pak must be rebuilt+installed
+  (`tools/pack_mod.sh`) before the crash fix is live; the log's crash is from v3.47b.
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.

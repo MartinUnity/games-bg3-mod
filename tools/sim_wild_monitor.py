@@ -1,0 +1,356 @@
+"""Offline simulation of Wild.lua's monitor() with stubbed Osiris/Ext (lupa + LuaJIT/Lua).
+
+Why: the 2026-11-29 playtest log showed
+  [string "ChaosReinforcements/Server/Wild.lua"]:647: attempt to perform arithmetic on a
+  nil value (local 'mx')
+and a group that re-aggroed / "never engaged" every 6 s for minutes. Both live in
+monitor(), which only runs as a 2 s Osiris timer - so this harness loads the REAL Wild.lua
+with stubbed Ext/Osi and drives monitor() directly.
+
+Checks:
+  1. GetPosition answering `true, nil` (no throw) - the crash shape - must not throw now
+     (and DOES throw on the pre-fix source, proving the harness reproduces the log).
+  2. A fully dead group is untracked instead of aggroing forever (no delete: corpses loot).
+  3. A dead member never counts for aggro; live members still do.
+  4. One fizzled aggro -> re-tracked once, then aggro-blocked (no 6 s ping-pong).
+  5. A fizzle where the whole group is dead -> corpses left, never re-tracked.
+  6. TTL expiry deletes live members only and logs the spot.
+  7. Watched range / settle guard behave as before.
+
+Usage:
+  python3 -m venv /tmp/luachk && /tmp/luachk/bin/pip install lupa      # once
+  /tmp/luachk/bin/python tools/sim_wild_monitor.py
+  # optionally also prove the pre-fix crash:
+  git show HEAD:mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/Wild.lua \
+      > /tmp/Wild.prefix.lua
+  /tmp/luachk/bin/python tools/sim_wild_monitor.py \
+      mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/Wild.lua \
+      /tmp/Wild.prefix.lua
+
+The harness rewrites four `local` declarations to globals so it can inject a fake `groups`
+list and a fake `pendingEngage`; everything else is the shipped code path.
+"""
+import sys
+import lupa
+
+DEFAULT_TARGET = ("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
+                  "ScriptExtender/Lua/Server/Wild.lua")
+
+LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
+
+PRELUDE = r"""
+rec = { logs = {}, commands = {}, osiris = {}, events = {}, timers = {} }
+
+local function proxy()
+    return setmetatable({}, { __index = function (t, k)
+        local f = function () end
+        rawset(t, k, f)
+        return f
+    end })
+end
+
+Ext = proxy()
+Ext.RegisterConsoleCommand = function (name, fn) rec.commands[name] = fn end
+Ext.Osiris = proxy()
+Ext.Osiris.RegisterListener = function (ev, arity, timing, fn) rec.osiris[ev] = fn end
+Ext.Events = proxy()
+Ext.Events.RegisterListener = function (ev, fn) rec.events[ev] = fn end
+Ext.Timer = proxy()
+Ext.Timer.WaitFor = function (ms, fn)
+    rec.timers[#rec.timers + 1] = { ms = ms, fn = fn }
+    return #rec.timers
+end
+
+world = {
+    pos = {},        -- guid -> {x=,y=,z=} | "nilpos" | "error"
+    dead = {},       -- guid -> true
+    combat = {},     -- guid -> true
+    players = { "player-1" },
+    host = "player-1",
+    playerPos = { x = 0, y = 0, z = 0 },
+    deleted = {},
+    aggro = {},
+}
+
+Osi = proxy()
+Osi.GetPosition = function (guid)
+    -- NOTE: no leading `true` - the caller pcalls us, pcall adds the status itself.
+    if guid == world.host then
+        local p = world.playerPos
+        return p.x, p.y, p.z
+    end
+    local p = world.pos[guid]
+    if p == "error" then error("native getposition fault") end
+    if p == nil or p == "nilpos" then return end          -- `true, nil` after pcall
+    return p.x, p.y, p.z
+end
+Osi.IsDead = function (guid) return world.dead[guid] and 1 or 0 end
+Osi.IsInCombat = function (guid) return world.combat[guid] and 1 or 0 end
+Osi.RequestDeleteTemporary = function (guid) world.deleted[#world.deleted + 1] = guid end
+Osi.GetHostCharacter = function () return world.host end
+Osi.SetFaction = function () end
+Osi.SetHostileAndEnterCombat = function (_, _, guid) world.aggro[#world.aggro + 1] = guid end
+
+log = function (...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[#parts + 1] = tostring(select(i, ...)) end
+    rec.logs[#rec.logs + 1] = table.concat(parts, " ")
+end
+rand = function (a, b) return a end
+hostAtCamp = function () return false end
+factGuids = function () local t = {}; for i, g in ipairs(world.players) do t[i] = g end; return t end
+MonotonicMs = function () return 0 end
+EVIL = "Evil NPC_test"
+HERO = "Hero"
+"""
+
+INSTRUMENT = [
+    ("local groups = {}", "groups = {}"),
+    ("local backoffMs = 0", "backoffMs = 0"),
+    ("local pendingEngage = nil", "pendingEngage = nil"),
+    ("local function monitor()", "function monitor()"),
+]
+
+CLEAR = LUA.eval("function (t) for k in pairs(t) do t[k] = nil end end")
+NEW = LUA.eval("function () return {} end")
+LOAD = LUA.eval("function (src, chunkname) return load(src, chunkname) end")
+
+results = []
+
+
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+    print(("PASS  " if cond else "FAIL  ") + name +
+          (("  [" + str(detail) + "]") if detail and not cond else ""))
+
+
+def lua_map(d):
+    t = NEW()
+    for k, v in d.items():
+        if isinstance(v, dict):
+            sub = NEW()
+            for k2, v2 in v.items():
+                sub[k2] = v2
+            t[k] = sub
+        else:
+            t[k] = v
+    return t
+
+
+def lua_obj(**kw):
+    t = NEW()
+    for k, v in kw.items():
+        t[k] = v
+    return t
+
+
+def lua_list(items):
+    t = NEW()
+    for i, v in enumerate(items):
+        t[i + 1] = v
+    return t
+
+
+def vals(t):
+    """Sequence VALUES of a Lua table (lupa's __iter__ yields keys)."""
+    return [t[i] for i in range(1, len(t) + 1)]
+
+
+def load_module(path):
+    src = open(path, encoding="utf-8").read()
+    for old, new in INSTRUMENT:
+        assert old in src, "instrumentation anchor missing: " + old
+        src = src.replace(old, new, 1)
+    LUA.execute(PRELUDE)
+    fn = LOAD(src, "@" + path)
+    assert fn is not None, "load() returned nil - syntax error in " + path
+    fn()
+
+
+def reset_world():
+    g = LUA.globals()
+    for name in ("pos", "dead", "combat", "deleted", "aggro"):
+        CLEAR(g.world[name])
+    CLEAR(g.rec.logs)
+    CLEAR(g.rec.timers)
+    g.groups = None
+    g.pendingEngage = None
+    g.backoffMs = 0
+
+
+def set_world(**kw):
+    g = LUA.globals()
+    for k, v in kw.items():
+        if isinstance(v, dict):
+            if k == "pos":
+                g.world[k] = lua_map(v)
+            else:
+                CLEAR(g.world[k])
+                for kk, vv in v.items():
+                    g.world[k][kk] = vv
+        else:
+            g.world[k] = v
+
+
+def logs():
+    g = LUA.globals()
+    return [str(g.rec.logs[i]) for i in range(1, len(g.rec.logs) + 1)]
+
+
+def call_monitor():
+    try:
+        LUA.globals().monitor()
+        return None
+    except lupa.LuaError as e:
+        return str(e)
+
+
+def make_group(members, **kw):
+    grp = NEW()
+    grp["id"] = kw.get("id", 2)
+    grp["members"] = lua_list(members)
+    grp["faction"] = kw.get("faction", "EVIL")
+    grp["cx"] = kw.get("cx", 0)
+    grp["cy"] = kw.get("cy", 0)
+    grp["cz"] = kw.get("cz", 0)
+    grp["ttlMs"] = kw.get("ttlMs", 600000)
+    grp["settleMs"] = kw.get("settleMs", 0)
+    grp["aggroBlocked"] = kw.get("aggroBlocked", False)
+    return grp
+
+
+def set_groups(groups):
+    LUA.globals().groups = lua_list(groups)
+
+
+def pos(x, y=0, z=0):
+    return {"x": x, "y": y, "z": z}
+
+
+def scenario_nil_position():
+    reset_world()
+    set_world(pos={"m1": "nilpos", "m2": pos(1)}, dead={}, combat={})
+    set_groups([make_group(["m1", "m2"])])
+    return call_monitor()
+
+
+def main():
+    target = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TARGET
+    prefix = sys.argv[2] if len(sys.argv) > 2 else None
+
+    print("== load ==")
+    load_module(target)
+    check("Wild.lua loads under the stubs (syntax OK)", True)
+    g = LUA.globals()
+    check("!chaos_leak probe command registered", g.rec.commands["chaos_leak"] is not None)
+    check("!chaos_force still registered", g.rec.commands["chaos_force"] is not None)
+
+    print("\n== 1. GetPosition -> `true, nil` (the reported crash shape) ==")
+    err = scenario_nil_position()
+    check("fixed code does not throw", err is None, err)
+    if prefix:
+        load_module(prefix)
+        err_old = scenario_nil_position()
+        check("pre-fix source DOES throw arithmetic-on-nil (reproduces owner log)",
+              err_old is not None and "nil value" in err_old, err_old)
+        load_module(target)
+
+    print("\n== 2. all members dead -> untracked, not re-aggroed ==")
+    reset_world()
+    set_world(pos={"m1": pos(1), "m2": pos(2)}, dead={"m1": True, "m2": True}, combat={})
+    set_groups([make_group(["m1", "m2"])])
+    err = call_monitor()
+    g = LUA.globals()
+    check("no throw", err is None, err)
+    check("nothing aggroed", len(g.world.aggro) == 0, vals(g.world.aggro))
+    check("nothing deleted (corpses keep their loot)", len(g.world.deleted) == 0,
+          vals(g.world.deleted))
+    check("group dropped from tracking", len(g.groups) == 0, len(g.groups))
+    check("logged as wiped", any("wiped" in l for l in logs()), logs())
+
+    print("\n== 3. mixed dead + live: dead member never aggroes, live one does ==")
+    reset_world()
+    set_world(pos={"m1": pos(1), "m2": pos(2)}, dead={"m1": True}, combat={})
+    set_groups([make_group(["m1", "m2"])])
+    err = call_monitor()
+    g = LUA.globals()
+    check("no throw", err is None, err)
+    check("only the live member aggroed", vals(g.world.aggro) == ["m2"], vals(g.world.aggro))
+    # an aggroed group leaves proximity tracking by design - pendingEngage owns the
+    # verdict from then on (this is where the 6 s fizzle loop started)
+    check("aggroed group handed to pendingEngage", len(g.groups) == 0 and g.pendingEngage is not None,
+          (len(g.groups), g.pendingEngage))
+
+    print("\n== 4. fizzle on a live group: re-tracked once, aggro blocked after ==")
+    reset_world()
+    set_world(pos={"m1": pos(1), "m2": pos(2)}, dead={}, combat={})
+    grp = make_group(["m1", "m2"])
+    set_groups([])
+    LUA.globals().pendingEngage = lua_obj(id=2, members=grp["members"], combatMs=0,
+                                          goneMs=5900, group=grp)
+    err = call_monitor()
+    g = LUA.globals()
+    check("no throw", err is None, err)
+    check("fizzled group re-tracked", len(g.groups) == 1, len(g.groups))
+    check("group flagged aggroBlocked", g.groups[1]["aggroBlocked"] is True)
+    check("no aggro on the re-track tick", len(g.world.aggro) == 0, vals(g.world.aggro))
+    for _ in range(5):
+        call_monitor()
+    check("no re-aggro over 5 further ticks (ping-pong gone)",
+          len(g.world.aggro) == 0, vals(g.world.aggro))
+    check("group still tracked (TTL keeps running)", len(g.groups) == 1, len(g.groups))
+
+    print("\n== 5. fizzle where the whole group is dead: corpses left, no re-track ==")
+    reset_world()
+    set_world(pos={"m1": pos(1), "m2": pos(2)}, dead={"m1": True, "m2": True}, combat={})
+    grp = make_group(["m1", "m2"])
+    set_groups([])
+    LUA.globals().pendingEngage = lua_obj(id=2, members=grp["members"], combatMs=0,
+                                          goneMs=5900, group=grp)
+    err = call_monitor()
+    g = LUA.globals()
+    check("no throw", err is None, err)
+    check("not re-tracked", len(g.groups) == 0, len(g.groups))
+    check("nothing aggroed", len(g.world.aggro) == 0, vals(g.world.aggro))
+    check("nothing deleted", len(g.world.deleted) == 0, vals(g.world.deleted))
+    check("logged corpses left to loot",
+          any("corpses left to loot" in l for l in logs()), logs())
+
+    print("\n== 6. TTL expiry far from the player: live deleted, corpse kept ==")
+    reset_world()
+    set_world(pos={"m1": pos(500), "m2": pos(500), "m3": pos(500)},
+              dead={"m2": True}, combat={})
+    set_groups([make_group(["m1", "m2", "m3"], ttlMs=0, cx=12, cy=34)])
+    err = call_monitor()
+    g = LUA.globals()
+    check("no throw", err is None, err)
+    check("live members deleted, corpse skipped",
+          sorted(vals(g.world.deleted)) == ["m1", "m3"], vals(g.world.deleted))
+    check("group untracked after expiry", len(g.groups) == 0, len(g.groups))
+    check("expiry log carries the spot",
+          any("expired" in l and "12" in l and "34" in l for l in logs()), logs())
+
+    print("\n== 7. watched range / settle guard unchanged ==")
+    reset_world()
+    set_world(pos={"m1": pos(13)}, dead={}, combat={})
+    set_groups([make_group(["m1"], ttlMs=600000)])
+    call_monitor()
+    g = LUA.globals()
+    check("group watched at 13m: not aggroed, kept",
+          len(g.world.aggro) == 0 and len(g.groups) == 1)
+    reset_world()
+    set_world(pos={"m1": pos(1)}, dead={}, combat={})
+    set_groups([make_group(["m1"], settleMs=5000)])
+    call_monitor()
+    g = LUA.globals()
+    check("settling group: no aggro, kept",
+          len(g.world.aggro) == 0 and len(g.groups) == 1)
+
+    print("\n== summary ==")
+    failed = [r for r in results if not r[1]]
+    print("%d/%d checks passed" % (len(results) - len(failed), len(results)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

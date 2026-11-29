@@ -1,0 +1,158 @@
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:18] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:18] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:18] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:18] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:26] toggle: shouts granted to Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80
+[CHAOS +00:00:26] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:26] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:26] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:26] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:26] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:30] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:30] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:01:56] wild: no spawn - chance roll 56 (need <=25, miss 1)
+[CHAOS +00:03:26] wild: no spawn - chance roll 79 (need <=28, miss 2)
+[CHAOS +00:04:56] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + medium-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:04:56] equip: armor ARM_ChainShirt_921cd1e1 (medium)
+[CHAOS +00:04:56] support: melee band 2 2 item rolls on a7a5f103-de8a-4621-0b02-e1eb80774a4b
+[CHAOS +00:04:56] equip: potions 1
+[CHAOS +00:04:56] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + medium-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:04:56] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:04:56] support: melee band 2 2 item rolls on cf5f53d6-fe3b-8756-8a46-cbfe78745f9d
+[CHAOS +00:04:56] equip: potions 1
+[CHAOS +00:04:56] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + light-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:04:56] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:04:56] support: melee band 2 1 item rolls on 941378e2-9342-d8b8-3200-fa8cc6ca26d5
+[CHAOS +00:04:56] equip: potions 1
+[CHAOS +00:04:56] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + medium-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:04:56] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:04:56] support: melee band 2 2 item rolls on a751d72b-c61a-f10c-b616-d4499bad0cea
+[CHAOS +00:04:56] equip: potions 1
+[CHAOS +00:04:56] wild: spawned group 1 tier 1 (roll 45) 5 mobs, (evil pack) type Fiend at ~ 75m map (1, 176) h 0
+[CHAOS +00:04:56] announce: A hostile warband prowls nearby...
+[CHAOS +00:04:56] wild: stack reset (spawned after 2 misses)
+[CHAOS +00:04:57] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:57] namefix: ff72880b-50c0-3012-12e4-50dd4796fa0c (Imp) -> Imp Weak No XP
+[CHAOS +00:04:57] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:57] namefix: a7a5f103-de8a-4621-0b02-e1eb80774a4b (nil) -> Cambion
+[CHAOS +00:04:57] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:57] namefix: cf5f53d6-fe3b-8756-8a46-cbfe78745f9d (nil) -> Cambion
+[CHAOS +00:04:57] namefix: a751d72b-c61a-f10c-b616-d4499bad0cea (nil) -> Cambion
+[CHAOS +00:04:57] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:57] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:58] arm check: e8083108-b49f-ff45-f63e-19e7432e4210 on a751d72b-c61a-f10c-b616-d4499bad0cea
+[CHAOS +00:04:58] arm check: 46557140-bd6b-d4f9-26df-8d5585d6af33 on cf5f53d6-fe3b-8756-8a46-cbfe78745f9d
+[CHAOS +00:04:58] arm check: 4c8ad66a-9463-b394-ebac-9f8e969eb736 on a7a5f103-de8a-4621-0b02-e1eb80774a4b
+[CHAOS +00:04:58] arm check: fa1963d7-2eb3-566d-6cf4-f36b9b6c1903 on 941378e2-9342-d8b8-3200-fa8cc6ca26d5
+[CHAOS +00:06:26] wild: no spawn - chance roll 98 (need <=25, miss 1)
+[CHAOS +00:07:01] wild: group 1 despawns in ~ 18 min
+[CHAOS +00:07:25] chaos_force: (nothing forced) | usage: !chaos_force spawn on|off | type <Type>|off | tier 1-3|off | off
+[CHAOS +00:07:37] chaos_force: type forced to Humanoid (valid: Beast/Monstrosity/Humanoid/Undead/Fiend - evil packs, no theme)
+[CHAOS +00:07:56] wild: forced type Humanoid (!chaos_force)
+[CHAOS +00:07:56] wild: team mode - tank/melee_dps/ranged/healer/ranged race halfling
+[CHAOS +00:07:56] equip: tier 3 (group 1) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:07:56] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:07:56] equip: class kit 2 template(s) on ad242288-6e3e-dab9-b1a4-5781239cd073
+[CHAOS +00:07:56] support: melee band 2 2 item rolls on ad242288-6e3e-dab9-b1a4-5781239cd073
+[CHAOS +00:07:56] equip: potions 2
+[CHAOS +00:07:56] equip: tier 3 (group 1) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:07:56] equip: armor ARM_ChainShirt_921cd1e1 (medium)
+[CHAOS +00:07:56] equip: class kit 1 template(s) on 42bb80cc-8a57-b0d7-0f15-55e4cf5aa19a
+[CHAOS +00:07:56] support: melee band 2 2 item rolls on 42bb80cc-8a57-b0d7-0f15-55e4cf5aa19a
+[CHAOS +00:07:56] equip: potions 2
+[CHAOS +00:07:56] equip: tier 3 (group 1) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:07:56] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:07:56] support: ranged band 2 1 item rolls on d5cbcdd4-156a-650e-0c46-559b26689934
+[CHAOS +00:07:56] equip: potions 2
+[CHAOS +00:07:56] equip: tier 3 (group 1) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:07:56] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:07:56] equip: class kit 2 template(s) on e86a4cf5-735d-7175-8e33-13167f39a7a8
+[CHAOS +00:07:56] support: melee band 2 2 item rolls on e86a4cf5-735d-7175-8e33-13167f39a7a8
+[CHAOS +00:07:56] equip: potions 2
+[CHAOS +00:07:56] equip: tier 3 (group 1) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:07:56] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:07:56] support: ranged band 2 2 item rolls on ad24aa6f-5022-5864-c401-7332c984ac3a
+[CHAOS +00:07:56] equip: potions 1
+[CHAOS +00:07:56] wild: spawned group 2 tier 1 (roll 62) 5 mobs, (evil pack) type Humanoid at ~ 51m map (80, 248) h -0
+[CHAOS +00:07:56] announce: A hostile warband prowls nearby...
+[CHAOS +00:07:56] wild: stack reset (spawned after 1 misses)
+[CHAOS +00:07:57] wild: member placed, drift 1.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:07:57] wild: member placed, drift 0.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:07:57] namefix: d5cbcdd4-156a-650e-0c46-559b26689934 (Refugee) -> Halfling Hunter
+[CHAOS +00:07:57] namefix: ad242288-6e3e-dab9-b1a4-5781239cd073 (Refugee) -> Halfling Duelist
+[CHAOS +00:07:57] namefix: 42bb80cc-8a57-b0d7-0f15-55e4cf5aa19a (Refugee) -> Halfling Shapechanger
+[CHAOS +00:07:57] wild: member placed, drift 0.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:07:57] wild: member placed, drift 0.7m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:07:57] wild: member placed, drift 2.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:07:57] namefix: ad24aa6f-5022-5864-c401-7332c984ac3a (Refugee) -> Halfling Hunter
+[CHAOS +00:07:57] namefix: e86a4cf5-735d-7175-8e33-13167f39a7a8 (Refugee) -> Halfling Druid
+[CHAOS +00:07:58] arm check: 5775f38f-096a-faec-15d9-aa63c509b518 on d5cbcdd4-156a-650e-0c46-559b26689934
+[CHAOS +00:07:58] arm check: c07054c2-32f2-ae3c-da5f-dad1eef43504 on ad24aa6f-5022-5864-c401-7332c984ac3a
+[CHAOS +00:07:58] arm check: b8caaeed-53ac-39d5-c592-c50ff3b67abb on 42bb80cc-8a57-b0d7-0f15-55e4cf5aa19a
+[CHAOS +00:09:02] wild: group 1 despawns in ~ 16 min
+[CHAOS +00:09:28] wild: forced type Humanoid (!chaos_force)
+[CHAOS +00:09:28] wild: team mode - tank/melee_dps/ranged race elf
+[CHAOS +00:09:28] equip: tier 3 (group 1) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:28] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:09:28] equip: class kit 1 template(s) on b9f7b55e-a560-533a-e415-fbb1dabf3e17
+[CHAOS +00:09:28] support: melee band 2 1 item rolls on b9f7b55e-a560-533a-e415-fbb1dabf3e17
+[CHAOS +00:09:28] equip: potions 2
+[CHAOS +00:09:28] equip: tier 3 (group 1) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:28] equip: armor ARM_ChainShirt_921cd1e1 (medium)
+[CHAOS +00:09:28] equip: class kit 1 template(s) on 04ca86ae-2cab-7e18-269c-eb5f5e90be17
+[CHAOS +00:09:28] support: melee band 2 1 item rolls on 04ca86ae-2cab-7e18-269c-eb5f5e90be17
+[CHAOS +00:09:28] equip: potions 2
+[CHAOS +00:09:28] equip: tier 3 (group 1) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:28] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:09:28] support: ranged band 2 1 item rolls on 19ce9f4f-6697-3ba4-e995-a608118ec3dd
+[CHAOS +00:09:28] equip: potions 2
+[CHAOS +00:09:28] wild: spawned group 3 tier 1 (roll 72) 3 mobs, (evil pack) type Humanoid at ~ 50m map (36, 299) h 0
+[CHAOS +00:09:28] announce: A hostile warband prowls nearby...
+[CHAOS +00:09:29] wild: member placed, drift 8.3m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:29] namefix: 19ce9f4f-6697-3ba4-e995-a608118ec3dd (Drow) -> Elf Hunter
+[CHAOS +00:09:29] namefix: b9f7b55e-a560-533a-e415-fbb1dabf3e17 (Drow) -> Elf Guardian
+[CHAOS +00:09:29] namefix: 04ca86ae-2cab-7e18-269c-eb5f5e90be17 (Drow) -> Elf Berserker
+[CHAOS +00:09:29] wild: member placed, drift 8.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:29] wild: member placed, drift 7.7m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:30] arm check: 01515dad-b5d5-5025-41b8-8c63163b1acc on 19ce9f4f-6697-3ba4-e995-a608118ec3dd
+[CHAOS +00:10:03] wild: group 2 despawns in ~ 22 min
+[CHAOS +00:10:58] wild: no spawn - max groups (3)
+[CHAOS +00:11:03] wild: group 1 despawns in ~ 14 min
+[CHAOS +00:11:33] wild: group 3 despawns in ~ 27 min
+[CHAOS +00:12:03] wild: group 2 despawns in ~ 20 min
+[CHAOS +00:12:09] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:12:15] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:12:21] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:12:27] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:12:33] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:12:40] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:12:46] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:12:52] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:12:58] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:04] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:13:04] wild: group 1 despawns in ~ 12 min
+[CHAOS +00:13:10] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:16] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:13:22] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:28] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:13:34] wild: group 3 despawns in ~ 25 min
+[CHAOS +00:13:34] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:40] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:13:46] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:52] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:13:58] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:13:59] wild: no spawn - chance roll 57 (need <=25, miss 1)
+[CHAOS +00:14:04] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:14:10] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:14:16] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:14:22] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:14:28] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:14:34] wild: group 2 aggroed by Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80 ( 5 mobs ); backoff arms only after a real fight
+[CHAOS +00:14:40] wild: group 2 never engaged (aggro fizzled) - anomaly, no backoff; re-tracked
+[CHAOS +00:15:04] wild: group 1 despawns in ~ 10 min
+[CHAOS +00:15:29] wild: no spawn - max groups (3)
+[CHAOS +00:15:34] wild: group 3 despawns in ~ 23 min

@@ -70,7 +70,15 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Lua gotcha hit: an early-return of `0` is truthy — `ipairs(0)` throws; return `nil`
   for empty picked lists.
 - Offline compile-checks: python+lupa, venv `/tmp/opencode/luachk` — runs under LuaJIT,
-  so nested `...` in closures is a syntax error (pass varargs explicitly).
+  so nested `...` in closures is a syntax error (pass varargs explicitly). A ready-made
+  harness for the wild monitor lives at `tools/sim_wild_monitor.py` (stubs Ext/Osi,
+  loads the real `Wild.lua`); `/tmp` is wiped between sessions — recreate the venv first.
+- **`pcall` does NOT protect you from nil out-params.** `Osi.GetPosition` on a dead or
+  reaped actor returns **no error and a nil X** (`pcall` → `true, nil, nil, nil`), so a
+  bare `if okM then` lets nil reach the arithmetic (v3.48 crash: `Wild.lua:647
+  attempt to perform arithmetic on a nil value (local 'mx')`, 2026-11-29 log). Guard the
+  VALUES (`tonumber(mx)`) whenever a query reports a position/level for a guid that can
+  die or be deleted, or gate on `Osi.IsDead(guid)` first.
 
 ## 3. Osiris / spawn & combat behaviour
 
@@ -82,6 +90,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   `CHARACTERROOT_` literals — spawn only from **global root templates** (`Name_GUID`),
   as enumerated by the live template dump.
 - `GetHostCharacter` = the network host's PLAYER — spawning "on" it drops mobs on the party.
+- **Every spawn we make is a TEMPORARY actor**: `CreateAtObject`'s 3rd arg is
+  `_Temporary` and both engines pass `1`. "Temporary" actors are saved with the game
+  (in-game 2026-10-31: a wild pack survived a save/load as an untracked orphan) but the
+  ENGINE may reap them on its own schedule — and the items they carry do not go with them:
+  gear arrives via `TemplateAddTo` of real `ARM_*`/`WPN_*`/consumable templates, i.e. the
+  item entities are ordinary, so a reaped actor leaves its equipment lying on the ground
+  (owner report 2026-11-29: several spots with gear and no mobs; suspected sources are our
+  own TTL expiry delete and the engine's cleanup of temporary corpses). Vanilla proves the
+  channel exists: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` is a story call that
+  deliberately dumps a holder's items to the floor, and `RequestDelete((ITEM)_Item)`
+  deletes a single item. A corpse answers `IsDead == 1` while `GetPosition` still works —
+  never aggro, move or TTL-delete a dead member (its body is the loot).
 - Spawn position is UNSETTLED briefly after `CreateAtObject`/`AppearAtPosition`:
   `GetPosition` keeps reading the host-adjacent create spot (the AppearAtPosition
   fallback spot is ~937m away). A 2s monitor phase-locked to a 90s heartbeat

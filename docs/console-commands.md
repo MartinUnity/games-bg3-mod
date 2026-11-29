@@ -30,6 +30,7 @@ game restart, nothing persisted).
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
+| `!chaos_leak [perm]` | Spawn one equipped mob at your feet, delete it after 8 s — "does despawning leave the gear on the ground?" probe (§3.7) | n/a (direct spawn) |
 
 ## 2. Non-console equivalent
 
@@ -91,6 +92,24 @@ Same flip as the shouts; argument-less call prints usage.
 ### 3.7 `!chaos_rename <text>`
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
+
+### 3.8 `!chaos_leak [perm]` — "gear on the floor with no mobs" probe (v3.48)
+Spawns **one** fully equipped CHAOST_* mob 2 m from the host, logs the gear rolls and
+then calls `RequestDeleteTemporary` on it after 8 s. Watch the ground where it stood:
+
+``` 
+!chaos_leak          # temporary actor (what the mod ships: CreateAtObject _Temporary=1)
+!chaos_leak perm     # non-temporary actor (_Temporary=0) — tests the alternative fix
+```
+
+Reading the result:
+- **gear stays on the ground** → the engine spills a reaped actor's inventory; every
+  despawning path (our wild TTL expiry, the engine's own cleanup of temporary corpses)
+  leaves piles behind, which is the owner-observed symptom.
+- **ground is clean** → despawning is innocent; look at the death/loot path instead.
+- `perm` additionally answers whether `RequestDeleteTemporary` still removes a
+  NON-temporary actor (if it does not, `_Temporary=0` is not a viable global fix —
+  expired packs would become permanent residents of the save).
 
 ## 4. Raw Lua (not a command, but powerful)
 
