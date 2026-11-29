@@ -153,6 +153,15 @@ the reinforcement engine skips fights against anything matching either. The
 "wipe-on-exit" expectation above is wrong; the owner decision (keep Temporary=1)
 stands unchanged.
 
+**RE-CORRECTION v3.52/v3.53 (2026-11-30, owner playtest + probes):** the picture is finer —
+DEAD temporary actors (corpses) survive a load with their loot inside, but a temporary actor
+still ALIVE at save time does NOT come back, while the items in its inventory do, left lying
+where the pack stood (owner: 3 neat gear piles == the 3-group cap, no bodies). Orphan packs
+after a reload therefore really only come from corpses; the live-pack case is what v3.53's
+leaked-gear ledger + load-time sweep now cleans up. The Temporary=1 decision still stands
+(`RequestDeleteTemporary` is refused on non-temporary actors, so it is our only cleanup
+route) — but treat "a live pack that was saved" as gone, not as a future orphan.
+
 ## Reinforcements never got the team/group composition treatment (owner feedback, 2026-11-01)
 
 Owner playtest vs the ambush goblins: human reinforcements looked "kinda half-done":
