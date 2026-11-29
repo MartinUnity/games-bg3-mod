@@ -168,6 +168,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Divine -a extract-package -g bg3 -s <UtutsCoreLibrary.pak> -d DIR -x "*Progressions*"`.
   Affected builds as of v3.47b: `ranger` (sharpshooter + asi_dex), `fighter_brute`
   (prog_twohander + asi_str), `fighter_dual` (feat_dualwielder + asi_dex).
+  **v3.54 resolution** — no UCL/vanilla table grants Sharpshooter, GreatWeaponMaster or
+  DualWielder passives WITHOUT an `Ability(...)` boost (checked all 5 Progressions.lsx:
+  UCL + Shared + SharedDev + Gustav + GustavDev), so the feats are granted directly instead:
+  `DefaultBoosts` gets `UnlockPassive(<passive>)` from the level the table used to grant them
+  (`feat_at`/`feat_passives` in `gen_teams.py` BUILDS). `ranger`/`fighter_dual` dropped their
+  feat table and keep our `asi_*` (16 -> 18@4 -> 20@8); `fighter_brute` dropped our `asi_str`
+  and kept `UCL_Fighter_TwoHander`, because that table carries the **Fighter's own extra ASIs
+  at L6 *and* L8** (a vanilla class feature — the generic two-hander table only boosts at L8),
+  giving 16 -> 18@6 -> 20@8. `tools/prog_abilities.py` now reports "no build jumps >+2".
   The third `Ability(...)` argument is a cap that does **not** limit the cumulative result —
   the owner reads 22 DEX in-game on a 16-base build (cap 20 not enforced across sources).
 

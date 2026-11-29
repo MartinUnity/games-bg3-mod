@@ -113,16 +113,24 @@ PROF_MARTIAL_SH = ("SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArm
 BUILDS = {
     # ---- tank slot ----
     "fighter_brute": dict(  # the big brawny 2h: GreatWeaponFighting + GreatWeaponMaster
+        # v3.54: UCL_Fighter_TwoHander is the FIGHTER's own table - it grants GWM passives at
+        # L4 plus the Fighter's extra ASIs (Ability(Strength,2,20) at L6 *and* L8), which the
+        # owner wants kept ("that's a special treat for fighters"). The +4 at L8 came from
+        # OUR asi_str stacking on top, so our table is what goes: 16 -> 18@6 -> 20@8.
         label="Guardian", vis="melee", wp="twohanded", min=1,
-        prog=["Fighter", "prog_twohander", "style2_gwf", "ActionSurge_Melee", "asi_str"],
+        prog=["Fighter", "prog_twohander", "style2_gwf", "ActionSurge_Melee"],
         stats={"STR": 16, "DEX": 10, "CON": 15, "INT": 8, "WIS": 12, "CHA": 8},
         hp=lambda lvl: 10 + 9 * lvl, prof=PROF_MARTIAL_SH, armor=14, armor_type="Heavy",
         cast=None),
     "fighter_dual": dict(   # the agile dex dual-wielder: TWF + Dual Wielder, LIGHT armor only
         # (v3.45: TWF comes from style2_twf - the DualWielder feat table alone does NOT
         # grant it, owner-verified in-game)
+        # v3.54: UCL_Generic_DualWielder also carries Ability(Dexterity,2,20)@8, which
+        # stacked with asi_dex@8 (= +4). Passives now granted directly from L4; the feat
+        # table is out, so asi_dex is the only ability source: 16 -> 18@4 -> 20@8.
         label="Duelist", vis="melee", wp="dual", min=1,
-        prog=["Fighter", "style2_twf", "feat_dualwielder", "asi_dex"],
+        prog=["Fighter", "style2_twf", "asi_dex"],
+        feat_at=4, feat_passives=["DualWielder_BonusAC", "DualWielder_PassiveBonuses"],
         stats={"STR": 10, "DEX": 16, "CON": 14, "INT": 8, "WIS": 12, "CHA": 8},
         hp=lambda lvl: 10 + 9 * lvl, prof=PROF_MARTIAL_SH, armor=13, armor_type="Light",
         cast=None),
@@ -176,7 +184,14 @@ BUILDS = {
     # ---- ranged slot ----
     "ranger": dict(
         label="Hunter", vis="ranged", wp="table", min=1,
-        prog=["Ranger", "Hunter", "style1_archery", "feat_sharpshooter", "asi_dex"],
+        # v3.54 LEVEL-8 DOUBLE-ASI FIX (owner 2026-11-30: "lvl-7 hunter 18 dex, lvl-8 22"):
+        # UCL_Generic_Sharpshooter grants the passives at L4 AND its own
+        # Ability(Dexterity,2,20) at L8, which stacked with our asi_dex L8 step = +4 in one
+        # level. No UCL/vanilla sharpshooter table exists without that ASI, so the feat is
+        # granted DIRECTLY from L4 (both passives exist in Shared Passive.txt) and our
+        # asi_dex stays the only ability source: 16 -> 18@4 -> 20@8.
+        prog=["Ranger", "Hunter", "style1_archery", "asi_dex"],
+        feat_at=4, feat_passives=["Sharpshooter_AllIn", "Sharpshooter_Bonuses"],
         stats={"STR": 10, "DEX": 16, "CON": 13, "INT": 10, "WIS": 14, "CHA": 8},
         hp=lambda lvl: 8 + 7 * lvl, prof=PROF_MARTIAL_SH, armor=12, armor_type="Medium",
         cast="Wisdom"),
@@ -554,6 +569,12 @@ def main():
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for need, sid in spells if lvl >= need]
             boosts += extra_boosts   # v3.44 build-specific (e.g. hexblade CHA attacks)
+            # v3.54: feats granted as passives instead of a UCL feat table, so their
+            # Ability(...) boost cannot stack with our asi_* step (see the ranger comment).
+            # Applied from feat_at on, which is when the table used to grant them.
+            feat_at = cfg.get("feat_at")
+            if feat_at and lvl >= feat_at:
+                boosts += [f"UnlockPassive({p})" for p in (cfg.get("feat_passives") or [])]
             if boosts:
                 stats_lines.append('data "DefaultBoosts" "' + ";".join(boosts) + '"')
             stats_lines.append("")

@@ -1,5 +1,29 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (fifth) — v3.54 SHIPPED: level-8 double ASI removed, no build jumps > +2
+
+Option 3 (owner's pick) done, with the owner's fighter remark folded in:
+
+- **No replacement table exists**: every UCL/vanilla table that grants `Sharpshooter_*`,
+  `GreatWeaponMaster_*` or `DualWielder_*` passives also carries an `Ability(...)` boost
+  (checked UCL + Shared + SharedDev + Gustav + GustavDev `Progressions.lsx`). So the feats are
+  now granted as **passives** instead of via the feat table: new BUILDS keys `feat_at` +
+  `feat_passives` emit `UnlockPassive(<passive>)` in `DefaultBoosts` from that level on (all
+  six passive names verified in `Shared/Stats/Generated/Data/Passive.txt`).
+- `ranger`: dropped `UCL_Generic_Sharpshooter`, keeps `asi_dex` → **16 → 18@4 → 20@8**
+  (`Sharpshooter_AllIn`+`Sharpshooter_Bonuses` from L4).
+- `fighter_dual`: dropped `UCL_Generic_DualWielder`, keeps `asi_dex` → **16 → 18@4 → 20@8**
+  (`DualWielder_BonusAC`+`DualWielder_PassiveBonuses` from L4; TWF still from `style2_twf`).
+- `fighter_brute`: dropped OUR `asi_str` and kept `UCL_Fighter_TwoHander`, because that is the
+  Fighter's own table — GWM passives at L4 **plus the Fighter's extra ASIs at L6 and L8**,
+  which the owner wants ("special treat for fighters only"; the generic two-hander table only
+  boosts at L8). Curve: **16 → 18@6 → 20@8**.
+
+Verified: regenerated (178 stat entries, **1958 templates** unchanged, so `!chaos_root` still
+expects 1958) and `tools/prog_abilities.py` now prints "no >+2 jump in a single level";
+13/13 Lua files parse, sim harnesses 41/41 + 15/15. In-game re-verdict pending (look at a
+lvl-8 hunter: 20 DEX, and a lvl-6/8 Guardian: 18/20 STR, with the feats still active).
+
 ## 2026-11-30 (fourth) — ability-score jump at level 8: real, quantified, fix = owner's call
 
 Owner: "a lvl-7 hunter has 18 dex, a lvl-8 one 22 — that looks like +4 in one level, and a
@@ -209,6 +233,10 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
+- **v3.54 stat-curve re-verdict**: lvl-8 hunter should now read **20 DEX** (was 22) and a
+  lvl-6/lvl-8 Guardian **18/20 STR** (was 20/24), with Sharpshooter / GWM / DualWielder
+  still active from level 4 (now via `UnlockPassive` in `DefaultBoosts` instead of the feat
+  table — worth confirming the passives actually land in game).
 - **v3.53 sweep needs an in-game check**: load a save that had a live wild pack standing at
   save time (spawn one with `!chaos_force spawn on` + `type Humanoid` if needed, save, quit,
   restart, load) — the log must show `gear: swept N leaked item(s) from vanished spawns` and
