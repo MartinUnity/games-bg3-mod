@@ -243,6 +243,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   now hard-fails non-MapKey donors).
 - Blank-name templates render NAMELESS mobs — flavor-name fixing must run BEFORE any
   despawn branch (Orthon mystery, v3.30).
+- **Names come from the root template**, not from stats: character stats entries have no
+  usable `DisplayName` (`data "DisplayName"` exists only in Passive/Spell_* files), a
+  character template uses `<attribute id="DisplayName" type="TranslatedString"
+  handle="h…" version="1" />` (597 vanilla Gustav `_merged` templates carry one). A
+  template WITHOUT it inherits its parent's name — that is why our spawns used to show the
+  donor's name ("Skeleton", "Apostate Librarian").
+- **Runtime naming does not survive a save.** `Osi.SetStoryDisplayName` (and any runtime
+  loca write) registers a SESSION-LOCAL `TranslatedStringRepository` entry — the log's
+  `DisplayName` dump shows the fresh `h…` handle — while the save stores only that handle.
+  After a restart the handle is unregistered and resolves to
+  `ls::TranslatedStringRepository::s_HandleUnknown` → the mob tooltips as **"Unknown"**
+  with gear/talents/skills perfectly intact (owner 2026-11-30; not a restore failure).
+  Only a handle shipped in a pak's `.loca` is durable → v3.56 stamps a static
+  `DisplayName` on every CHAOST template (handle = `uuid5(LOCA_NS, "<Race> <Class>")` in
+  loca spelling, text written into `Localization/English/ChaosReinforcements.xml` by
+  `gen_teams.py`; `pack_mod.sh` rebuilds the `.loca` from that XML at pack time — a stale
+  `.loca` means "Unknown" names again). Keep the text equal to `Common.lua` `teamEntry`'s
+  `RACE_LABEL.." "..BUILD_LABEL` so the runtime relabel stays a no-op.
 - Gear lives on **level instances**, NOT root templates. Non-humanoids keep innate
   attacks — equipping would replace them.
 - `Osi.Equip(char, item, 1, 0, 1)` — trailing args are HAND args (vanilla offhand uses

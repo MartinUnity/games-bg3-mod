@@ -1,5 +1,30 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (seventh) — v3.56 static mob names ("Unknown" after a load, explained + fixed)
+
+Owner follow-up on the surviving packs: the mobs keep gear/talents/skills but tooltip as
+**"Unknown"**. Mechanism (evidence in the session log's `DisplayName component dump`):
+
+- Our templates shipped **no** `DisplayName` attribute, so at spawn the engine showed the
+  DONOR's loca name ("Skeleton", "Apostate Librarian") — the v3.38 complaint exactly.
+- `FlavorNameFix` then relabelled via `Osi.SetStoryDisplayName`, which registers a
+  **session-local** loca entry (dump: `Handle h10a67ff3…`, `Version 4`) while the save stores
+  only that handle. Next session the handle is gone → `s_HandleUnknown` → "Unknown".
+  So it is cosmetic: the actor restored fully (hence gear/talents/skills), only the label died.
+- **Fix:** every CHAOST template now carries a real translated `DisplayName` handle
+  (`uuid5` of `"<Race> <Class>"`, 144 distinct texts, "Human Guardian"/"Dwarf Cleric"/…) served
+  by the mod's own `.loca`; `pack_mod.sh` now rebuilds that `.loca` from the `.xml` master at
+  pack time (never-stale rule, same as RootTemplates lsx→lsf). Text mirrors `teamEntry`'s
+  `RACE_LABEL.." "..BUILD_LABEL`, so the runtime relabel becomes a no-op.
+- Verified offline: 1958/1958 templates have a handle, all 1958 resolve in the **packed**
+  `.loca`, generation is byte-identical across runs, 152 loca entries (8 hand-written shouts +
+  144 names). Caveat: leader villain names are still runtime-only, so a loaded leader falls
+  back to its class name (e.g. "Dwarf Cleric") instead of "Unknown" — acceptable unless the
+  owner wants a persisted name ledger.
+
+Also answered: with the v3.55 uuid5 keys, a future release will **not** orphan saved packs any
+more (ids only change if a build/race key is renamed). The one-time churn was v3.54→v3.55.
+
 ## 2026-11-30 (sixth) — v3.55 ROOT CAUSE of the gear piles: template MapKey churn
 
 Owner test: 3 live humanoid packs, stealth character next to each, save, **quit the game**,

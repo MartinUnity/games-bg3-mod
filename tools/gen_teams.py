@@ -35,6 +35,10 @@ OUT_TEMPLATES = pathlib.Path("mods/chaos-reinforcements/Public/ChaosReinforcemen
                              "RootTemplates/ChaosTeams.lsx")
 OUT_LUA = pathlib.Path("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
                        "ScriptExtender/Lua/Server/TeamTemplates.lua")
+# v3.56: static DisplayName handles. The .loca is built from this .xml source by
+# pack_mod.sh (same idea as RootTemplates: rebuild from the master, never ship stale).
+OUT_LOCA_XML = pathlib.Path("mods/chaos-reinforcements/Localization/English/"
+                            "ChaosReinforcements.xml")
 
 XP_CURVE = "206b753f-bc3b-46af-98b9-0c711d98c678"   # vanilla goblin XP curve
 
@@ -42,6 +46,31 @@ XP_CURVE = "206b753f-bc3b-46af-98b9-0c711d98c678"   # vanilla goblin XP curve
 # Never change this value - it would re-mint every template id again and orphan the spawns
 # of every existing save (the v3.55 bug). uuid.NAMESPACE_URL is a stable, standard UUID.
 TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/CHAOST")
+
+# v3.56 STATIC DISPLAY NAMES (owner: team mobs showed "Unknown" after a save/load).
+# Root templates carry a DisplayName TranslatedString handle; ours shipped none, so
+# the engine inherited the donor's name at spawn ("Skeleton", "Apostate Librarian")
+# and FlavorNameFix overwrote it with Osi.SetStoryDisplayName - which registers a
+# SESSION-LOCAL loca entry. The save stores only the handle, so after a restart the
+# handle resolves to ls::TranslatedStringRepository::s_HandleUnknown -> "Unknown".
+# Fix: bake a handle from our own .loca into every template, so the name is a normal
+# static string that survives every load. Keep the text identical to Common.lua's
+# teamEntry nm (RACE_LABEL .. " " .. BUILD_LABEL) so the runtime relabel becomes a
+# no-op instead of fighting the static name.
+RACE_DISPLAY = {
+    "human_m": "Human", "elf_f": "Elf", "halfelf_m": "Half-Elf",
+    "halfling_m": "Halfling", "dwarf_f": "Dwarf", "tiefling_m": "Tiefling",
+    "gith_m": "Githyanki", "goblin_m": "Goblin", "goblin_f": "Goblin",
+    "halforc_m": "Half-Orc", "halforc_f": "Half-Orc",
+}
+LOCA_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/CHAOST-loca")
+LOCA_BEGIN = "\t<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->"
+LOCA_END = "\t<!-- END GENERATED team names -->"
+
+
+def loca_handle(key):
+    """Stable contentuid in loca spelling: 'h' + uuid hex with 'g' for '-'."""
+    return "h" + str(uuid.uuid5(LOCA_NS, key)).replace("-", "g")
 
 # UCL progression TABLE guids (verified against the installed UtutsCoreLibrary)
 # v3.44 additions extracted from the UCL pak's Progressions.lsx (name scan) and
@@ -512,6 +541,35 @@ def validate_donors():
         raise SystemExit("DONOR VALIDATION FAILED - refusing to generate:\n" + "\n".join(bad))
 
 
+def write_loca_names(entries):
+    """Refresh the generated block of the .loca XML master (hand-written entries stay).
+
+    The block is delimited by LOCA_BEGIN/LOCA_END so a regen never touches the shout
+    strings above it; if the markers are gone (e.g. a converted loca lost the comments)
+    the block is appended before </contentList>.
+    """
+    text = OUT_LOCA_XML.read_text(encoding="utf-8")
+    lines = [LOCA_BEGIN]
+    for handle, txt in sorted(entries.items()):
+        esc = (txt.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+        lines.append(f'\t<content contentuid="{handle}" version="1">{esc}</content>')
+    lines.append(LOCA_END)
+    block = "\n".join(lines)
+    begin = text.find(LOCA_BEGIN)
+    if begin >= 0:
+        end = text.find(LOCA_END, begin)
+        if end < 0:
+            raise SystemExit(f"{OUT_LOCA_XML}: generated block has BEGIN but no END marker")
+        text = text[:begin] + block + text[end + len(LOCA_END):]
+    else:
+        close = text.rfind("</contentList>")
+        if close < 0:
+            raise SystemExit(f"{OUT_LOCA_XML}: no </contentList> to insert the name block")
+        text = text[:close].rstrip("\n") + "\n" + block + "\n" + text[close:]
+    OUT_LOCA_XML.write_text(text, encoding="utf-8")
+    return len(entries)
+
+
 def main():
     # v3.47 SPELL REGISTRY GATE (tools/spell_registry.py): unknown id, BG3-level
     # mismatch or wrong-class kit entry = HARD error before anything is baked
@@ -523,6 +581,7 @@ def main():
     stats_lines = []
     tpl_lines = []
     lookup = {b: {l: [] for l in range(1, MAX_LEVEL + 1)} for b in BUILDS}
+    loca_entries = {}
     for build, cfg in BUILDS.items():
         prog = ";".join(UCL[k] for k in cfg["prog"])
         kit = SPELLS.get(build)
@@ -613,6 +672,14 @@ def main():
                 if vis:
                     tpl_lines.append(
                         f'\t\t\t\t\t\t<attribute id="CharacterVisualResourceID" type="FixedString" value="{vis}" />')
+                # v3.56 static display name (see RACE_DISPLAY above): one loca entry per
+                # distinct race+build text, shared by all 11 donors of that template.
+                tpl_name = f"{RACE_DISPLAY.get(tag, 'Chaos')} {cfg['label']}"
+                handle = loca_handle(tpl_name)
+                loca_entries[handle] = tpl_name
+                tpl_lines.append(
+                    f'\t\t\t\t\t\t<attribute id="DisplayName" type="TranslatedString" '
+                    f'handle="{handle}" version="1" />')
                 tpl_lines.append("\t\t\t\t\t</node>")
 
     OUT_STATS.parent.mkdir(parents=True, exist_ok=True)
@@ -662,9 +729,11 @@ def main():
 
     n_entries = sum(MAX_LEVEL - cfg["min"] + 1 for cfg in BUILDS.values())
     n_tpl = n_entries * len(DONORS)
+    n_names = write_loca_names(loca_entries)
     print(f"stat entries: {n_entries} -> {OUT_STATS}")
     print(f"templates:    {n_tpl} -> {OUT_TEMPLATES}")
     print(f"lua lookup:  -> {OUT_LUA}")
+    print(f"display names: {n_names} loca entries -> {OUT_LOCA_XML}")
     print("rolled-kit samples (re-roll every regen):")
     for ck in ("cleric", "druid"):
         for L in (5, 8):

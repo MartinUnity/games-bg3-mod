@@ -8,4 +8,150 @@
 	<content contentuid="h9d4f2a8bg3e71g4c5agb8f6g2a9d0e5c1b83" version="1">Currently DISABLED: no new wild encounter groups will spawn (existing patrols stay until they expire). Cast to enable them.</content>
 	<content contentuid="h4c8b1e6fg2d93g4a7eg9f5cg6a1b7d3e9c24" version="1">Currently ENABLED: combat reinforcements (extra mobs joining fights) are rolling. Cast to disable them.</content>
 	<content contentuid="h6f3a7c5dg8e42g4b19ga2d7g4f8c1e6b9a35" version="1">Currently DISABLED: no extra mobs will join fights. Cast to enable them.</content>
+	<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->
+	<content contentuid="h032a584ag22fdg5b30gbd7bg902dd5aeee5b" version="1">Halfling Hunter</content>
+	<content contentuid="h0380afbdge8fbg5879g8586gb4e09fff2068" version="1">Half-Orc Paladin</content>
+	<content contentuid="h04ccc768g1696g5745g859cg8560e3894ad2" version="1">Tiefling Bard</content>
+	<content contentuid="h0c26f159g4649g5107ga673g862ea805d57b" version="1">Tiefling Sky Guardian</content>
+	<content contentuid="h0ff867e5g3f28g5d3egafa8g12c8ceb5e8ce" version="1">Half-Elf Cleric</content>
+	<content contentuid="h11a7fef5ge3ccg5561gb104g1790aa53f856" version="1">Goblin Hexblade</content>
+	<content contentuid="h14243099g495ag5cb9g99e0g641837497c49" version="1">Human Guardian</content>
+	<content contentuid="h18ca5006gda34g5ee2g854fgd27744c1e854" version="1">Githyanki Sky Guardian</content>
+	<content contentuid="h18cb6a53gd2e4g55a4g850bg6d6a18804033" version="1">Half-Orc Sorcerer</content>
+	<content contentuid="h1a5959aagf261g5b54ga535gcb6df82480bc" version="1">Dwarf Sorcerer</content>
+	<content contentuid="h1a5dfa41g6afcg5a96g8327gb4cdbbf07df6" version="1">Half-Orc Wizard</content>
+	<content contentuid="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1">Halfling Guardian</content>
+	<content contentuid="h20cbc677gf300g57c5g9f5dga2aae4fec953" version="1">Dwarf Monk</content>
+	<content contentuid="h245a34b2g1d3eg5149g927dg2503c8aeb2b7" version="1">Half-Elf Wizard</content>
+	<content contentuid="h2589e74cgc780g536agb98agf942de75031a" version="1">Tiefling Wizard</content>
+	<content contentuid="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1">Tiefling Sorcerer</content>
+	<content contentuid="h324e8433g1ae4g5b7fgb72cgce8cf2cef2bf" version="1">Dwarf Rogue</content>
+	<content contentuid="h329167edg5208g5046gbf9bg5dc3ef949f38" version="1">Githyanki Rogue</content>
+	<content contentuid="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1">Tiefling Cleric</content>
+	<content contentuid="h347aefa3g49b2g5ac9g993ag5d447a6e068d" version="1">Dwarf Paladin</content>
+	<content contentuid="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1">Halfling Duelist</content>
+	<content contentuid="h37f52c97g785ag544aga35dg944f640952f1" version="1">Githyanki Hexblade</content>
+	<content contentuid="h38cb6203g526bg54f0g8eefgc1ab2c8e8723" version="1">Goblin Shapechanger</content>
+	<content contentuid="h3ad6a4c4gf48fg56aeg9791ge00bb580b1e9" version="1">Halfling Cleric</content>
+	<content contentuid="h3b7dd0eag4b38g5fc5g8770g8266187b895c" version="1">Githyanki Hunter</content>
+	<content contentuid="h3dba73f9gc6abg5a2dgaaa3gd7e029f02367" version="1">Half-Orc Druid</content>
+	<content contentuid="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1">Halfling Paladin</content>
+	<content contentuid="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1">Half-Elf Guardian</content>
+	<content contentuid="h420b61fag556fg53f5g9f93g2352101ebb44" version="1">Halfling Hexblade</content>
+	<content contentuid="h42197633ge80bg59eeg8347ge1f3fbdf7faf" version="1">Human Bard</content>
+	<content contentuid="h43d765f9gcbb5g5f9eg8db0gddb822b94acd" version="1">Halfling Warlock</content>
+	<content contentuid="h440f1829g11b4g5717g9457g56b6bfe46cf7" version="1">Githyanki Cleric</content>
+	<content contentuid="h45177148g335fg54e7g80cagd443472f148b" version="1">Elf Monk</content>
+	<content contentuid="h46a5248bg73feg506cg8a13g3950385001a6" version="1">Tiefling Monk</content>
+	<content contentuid="h493d0743g0e3cg5a53g8613g83e596363eb8" version="1">Halfling Wizard</content>
+	<content contentuid="h4abb7aecg7e85g5954g9af6g8caddec96a65" version="1">Goblin Paladin</content>
+	<content contentuid="h4f2f7a55g4fb3g5639g8038gf56962541029" version="1">Githyanki Shapechanger</content>
+	<content contentuid="h4f310061g1182g5d13g98d1gfdd8ee919fe1" version="1">Githyanki Druid</content>
+	<content contentuid="h51bed08fg6242g55d8g93bdg2c7505717e24" version="1">Elf Guardian</content>
+	<content contentuid="h53961079g1590g50cdg8eb5gf1095ad46ce3" version="1">Human Cleric</content>
+	<content contentuid="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1">Tiefling Hunter</content>
+	<content contentuid="h54352454g3665g545bgbb26g304228cdc8d1" version="1">Half-Elf Sorcerer</content>
+	<content contentuid="h5661ce3dgbe80g5f4fg80b2g1f9cde7570dd" version="1">Githyanki Wizard</content>
+	<content contentuid="h56bf7b73ged49g5df5g9f93ge04f0746c923" version="1">Elf Sorcerer</content>
+	<content contentuid="h5cfcc27dgdbddg5bdag91b7g5c1132634a9f" version="1">Half-Orc Berserker</content>
+	<content contentuid="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1">Half-Elf Monk</content>
+	<content contentuid="h602df51bg1ee8g513dg8e0dga4320bbf811f" version="1">Dwarf Druid</content>
+	<content contentuid="h627d939dgebb7g5ee9ga3dfg0ec7546b85a5" version="1">Human Warlock</content>
+	<content contentuid="h629a1bebge445g57a0gafa9ge5ec6d35e078" version="1">Human Paladin</content>
+	<content contentuid="h62e61010g1822g59cbgbbffg3d673cf7c679" version="1">Half-Orc Cleric</content>
+	<content contentuid="h63e46685g2a95g5917g936bgc5d7bbba2417" version="1">Human Shapechanger</content>
+	<content contentuid="h63ebdb55gb17bg5eefgbeb8ga6f6602de068" version="1">Half-Orc Hunter</content>
+	<content contentuid="h664aae70g2314g5bebgad54g2692225b8abf" version="1">Githyanki Duelist</content>
+	<content contentuid="h697824eag87f4g5478g895bg9eff415d1cb2" version="1">Human Sorcerer</content>
+	<content contentuid="h69bc9673ga717g5f7cga074gd4d222852cef" version="1">Half-Elf Duelist</content>
+	<content contentuid="h6aaa4ec0gc19eg591bgb3aag4fa0b0e47da9" version="1">Half-Orc Warlock</content>
+	<content contentuid="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1">Tiefling Warlock</content>
+	<content contentuid="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1">Half-Elf Sky Guardian</content>
+	<content contentuid="h725304bbg40bcg5d85g882cg36470a488ed8" version="1">Half-Orc Hexblade</content>
+	<content contentuid="h73e150dega967g5216gac65g7eca69675420" version="1">Githyanki Guardian</content>
+	<content contentuid="h744178a1gd3c5g5e39g9706gfc49097ec8ef" version="1">Githyanki Sorcerer</content>
+	<content contentuid="h7879b92bga096g55e5g9f8eg99906d3dfc43" version="1">Dwarf Wizard</content>
+	<content contentuid="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1">Half-Elf Paladin</content>
+	<content contentuid="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1">Halfling Rogue</content>
+	<content contentuid="h7bbd79eag2db4g508dga42ag68b960447e79" version="1">Tiefling Rogue</content>
+	<content contentuid="h7e675fe0gea14g5fc7gbc72gaefa5f8fcd08" version="1">Goblin Sky Guardian</content>
+	<content contentuid="h8001092fg93a5g5703g814dg29c3e169e7e8" version="1">Dwarf Cleric</content>
+	<content contentuid="h81ed45adg3382g5d41g9037gb78757f48587" version="1">Githyanki Monk</content>
+	<content contentuid="h82b5f833g5317g51aeg8a48g6bfd1b70df02" version="1">Dwarf Guardian</content>
+	<content contentuid="h84664dd3g2d8ag504dg8d30g951b97ff9e39" version="1">Half-Orc Monk</content>
+	<content contentuid="h863c0e0ag9d68g5de6g9dc5g0bf5ff7b479b" version="1">Human Duelist</content>
+	<content contentuid="h8bfb7018g9d88g5259ga7e2g8a1a776c0391" version="1">Halfling Druid</content>
+	<content contentuid="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1">Half-Elf Berserker</content>
+	<content contentuid="h8cce5315g7b33g5f87gbe83g9c7ee6a16c09" version="1">Elf Cleric</content>
+	<content contentuid="h8dda2f8bg6cf8g548cga65cg2999fc000dfd" version="1">Elf Hexblade</content>
+	<content contentuid="h8ed279c7gaafdg51e3g8a0cg213aa8b31d82" version="1">Human Hexblade</content>
+	<content contentuid="h8eefabe8g98eeg5136g8659ge49140b0bcd1" version="1">Elf Sky Guardian</content>
+	<content contentuid="h902c4f37g72aeg567cg8280g02380bd61196" version="1">Halfling Sky Guardian</content>
+	<content contentuid="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1">Half-Elf Hunter</content>
+	<content contentuid="h93477571g027fg5db9g8a37g6402b30d2a99" version="1">Halfling Shapechanger</content>
+	<content contentuid="h988dd997g1967g59c2g8187g8521c049ae17" version="1">Goblin Hunter</content>
+	<content contentuid="h98d138deg1badg580fgbc3dgea67f85de36a" version="1">Tiefling Paladin</content>
+	<content contentuid="h9b9123edg1a8eg5bf6g8d38g2fe3757824c3" version="1">Goblin Druid</content>
+	<content contentuid="h9f2e220eg27cag5984ga046g07e94cf39e32" version="1">Human Sky Guardian</content>
+	<content contentuid="h9fc5418cg4d30g5f5ega1e6g2e338a89ced2" version="1">Half-Orc Rogue</content>
+	<content contentuid="ha00d0ef2g19c1g5b43g9ba1g6e5b2b95beb3" version="1">Elf Berserker</content>
+	<content contentuid="ha0e215bdg0967g5799g8027gd979c7703e95" version="1">Human Rogue</content>
+	<content contentuid="ha1b808f8gffb8g5d2aga6adg9f4f180e1bfe" version="1">Human Wizard</content>
+	<content contentuid="ha1dfe14bg5ccag5f79gb730ga142c934f6b8" version="1">Goblin Warlock</content>
+	<content contentuid="ha61bf13fgd6f9g5497ga26bg09b579a2b4e9" version="1">Dwarf Warlock</content>
+	<content contentuid="ha6d6a619g3c75g51c1gb5a0g485598323b6f" version="1">Goblin Rogue</content>
+	<content contentuid="ha824b7f4gc127g562ag9bb3gbea78e720fe9" version="1">Goblin Wizard</content>
+	<content contentuid="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1">Half-Elf Hexblade</content>
+	<content contentuid="haebc1481g517eg5657g9dcbg9edb8907a40b" version="1">Githyanki Berserker</content>
+	<content contentuid="haee1dec4ga0d7g5b37g9509g1a6e040f1bc8" version="1">Githyanki Bard</content>
+	<content contentuid="hb0c073acge932g5c65gb8bag8e269d0b78f7" version="1">Elf Shapechanger</content>
+	<content contentuid="hb1ffe6a6g099eg51d6g8330ge860419f0a9c" version="1">Half-Orc Duelist</content>
+	<content contentuid="hb6b434d3g7513g58dfgbf09gfde257b78eb1" version="1">Half-Elf Warlock</content>
+	<content contentuid="hb85ce89eg8edeg5b52g9edbga41d3b921d6a" version="1">Half-Elf Druid</content>
+	<content contentuid="hba583686g9bbdg5ab1gb875g3148b639ea58" version="1">Dwarf Sky Guardian</content>
+	<content contentuid="hbc42cae6gf1eag5be8gb743g556a4b2415b9" version="1">Dwarf Bard</content>
+	<content contentuid="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1">Tiefling Duelist</content>
+	<content contentuid="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1">Half-Elf Bard</content>
+	<content contentuid="hc1fd7acegd6cdg570agba38gdce0c01daa39" version="1">Goblin Bard</content>
+	<content contentuid="hc2e7d1f5g5c91g5ceega425g0a2c81cf7f65" version="1">Elf Warlock</content>
+	<content contentuid="hc683c7bbge71bg506fg8982g514c46c1d0c2" version="1">Githyanki Warlock</content>
+	<content contentuid="hc7d0b18cg3d87g538dg926agf5acbd88cdbe" version="1">Elf Paladin</content>
+	<content contentuid="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1">Tiefling Hexblade</content>
+	<content contentuid="hcd4482d9g4ef2g5732g82cdg4352c189f059" version="1">Elf Wizard</content>
+	<content contentuid="hd0c6fd9bg184ag51b1g96bdg80f6586adc00" version="1">Elf Duelist</content>
+	<content contentuid="hd38eb755g50bbg5be0gbcc0gf9c8f50d2810" version="1">Dwarf Hunter</content>
+	<content contentuid="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1">Halfling Bard</content>
+	<content contentuid="hd80db081gf4cag5892g8e43g93c33db9524e" version="1">Dwarf Duelist</content>
+	<content contentuid="hd8256677ga371g5f3bgb2deg69aa6215d623" version="1">Dwarf Berserker</content>
+	<content contentuid="hd8c146b7g54e3g5d51gafdag8d1356f77b9a" version="1">Goblin Berserker</content>
+	<content contentuid="hdc29769cg8208g528dgba05g326c5962c047" version="1">Elf Druid</content>
+	<content contentuid="hdc870f12g005bg5a96gba9bge2fd988bca40" version="1">Githyanki Paladin</content>
+	<content contentuid="hdf5c9d02g0399g5491gbf62ga5839f9895dd" version="1">Half-Orc Sky Guardian</content>
+	<content contentuid="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1">Tiefling Druid</content>
+	<content contentuid="he1a8cc5fge265g519fga9e6g386aec408786" version="1">Halfling Berserker</content>
+	<content contentuid="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1">Half-Elf Shapechanger</content>
+	<content contentuid="he2927714gbd31g5ee5g918age56796a858bc" version="1">Tiefling Guardian</content>
+	<content contentuid="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1">Half-Elf Rogue</content>
+	<content contentuid="he3f50dcdg2d48g53b2g9aaeg67502393a256" version="1">Elf Bard</content>
+	<content contentuid="he5f0fcedgaa7dg5ca7gaec8geb9f3e498dc9" version="1">Human Monk</content>
+	<content contentuid="he6bb959cga6d3g5fc4gae59gd5a7a0aa5926" version="1">Dwarf Shapechanger</content>
+	<content contentuid="he7d508a8g3cf0g5e95ga75dg013516dcfac2" version="1">Half-Orc Bard</content>
+	<content contentuid="hea4acf36gca2fg5217g90cegab56b4139637" version="1">Halfling Sorcerer</content>
+	<content contentuid="hea6cd082gc569g581cga867gae0bc8a0149b" version="1">Halfling Monk</content>
+	<content contentuid="heb1da34ag4d7eg5345ga0cag0c5278d158f7" version="1">Goblin Guardian</content>
+	<content contentuid="heb9512cfg995dg53b7gae8cgc50a916eae55" version="1">Half-Orc Shapechanger</content>
+	<content contentuid="hef57a45egd091g5f71gb15ag65b371e55a0e" version="1">Elf Hunter</content>
+	<content contentuid="hf24e7dcagb0bbg5b50gaba2g2df6899c1686" version="1">Human Druid</content>
+	<content contentuid="hf3352aa5gc369g57adgb118g847c1f966124" version="1">Half-Orc Guardian</content>
+	<content contentuid="hf4b1a006gb2dag5feega768gf68844a0bec6" version="1">Human Berserker</content>
+	<content contentuid="hf5266a5cg98dbg5222gb01fg356d4c1037c2" version="1">Goblin Duelist</content>
+	<content contentuid="hf544d364g671bg5643g9215gac4931040efc" version="1">Dwarf Hexblade</content>
+	<content contentuid="hf574d0b5gc34ag5006g8133g2bd852380560" version="1">Tiefling Shapechanger</content>
+	<content contentuid="hf67771ebg10f4g5058g96e3gacde52e75812" version="1">Goblin Sorcerer</content>
+	<content contentuid="hf6b14bcdgc477g53aag88f0g38f378821e62" version="1">Human Hunter</content>
+	<content contentuid="hf9bd22bdgdf14g5e49gbc18g57650efc6d5d" version="1">Elf Rogue</content>
+	<content contentuid="hfd58eddeg371cg5e43g9a1agdaddd21f58ce" version="1">Goblin Monk</content>
+	<content contentuid="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1">Tiefling Berserker</content>
+	<content contentuid="hffd49eb5g340eg537cgadd1gc633ca3593f9" version="1">Goblin Cleric</content>
+	<!-- END GENERATED team names -->
 </contentList>

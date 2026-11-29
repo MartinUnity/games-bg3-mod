@@ -63,6 +63,15 @@ if [ -d "$stage/Public" ]; then
         "$DIVINE" -g bg3 -a convert-resource -i lsx -o lsf -s "$x" -d "${x%.lsx}.lsf" >/dev/null
     done < <(find "$stage/Public" -path "*/RootTemplates/*.lsx" 2>/dev/null)
 fi
+# localization: build the shipped .loca from its .xml master at build time (same
+# never-ship-stale rule as the RootTemplates .lsx -> .lsf step; divine infers the
+# formats from the -s/-d extensions). The template DisplayName handles in
+# ChaosTeams.lsx resolve through this file, so a stale .loca = "Unknown" mob names.
+if [ -d "$stage/Localization" ]; then
+    while IFS= read -r x; do
+        "$DIVINE" -g bg3 -a convert-loca -s "$x" -d "${x%.xml}.loca" >/dev/null
+    done < <(find "$stage/Localization" -name "*.xml" 2>/dev/null)
+fi
 expected="$(find "$stage" -type f | wc -l)"
 "$DIVINE" -g bg3 -a create-package -s "$stage" -d "$stage/$folder.pak" >/dev/null
 # guard: Divine can silently emit a header-only pak
