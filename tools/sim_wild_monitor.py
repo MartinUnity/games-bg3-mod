@@ -69,6 +69,8 @@ world = {
     dead = {},       -- guid -> true
     combat = {},     -- guid -> true
     destroyed = {},  -- guid (usually an item) -> true
+    owner = {},      -- item guid -> inventory holder guid (item is inside a container)
+    now = 0,         -- MonotonicMs clock, harness-controlled
     players = { "player-1" },
     host = "player-1",
     playerPos = { x = 0, y = 0, z = 0 },
@@ -90,6 +92,8 @@ Osi.GetPosition = function (guid)
 end
 Osi.IsDead = function (guid) return world.dead[guid] and 1 or 0 end
 Osi.IsInCombat = function (guid) return world.combat[guid] and 1 or 0 end
+Osi.IsInInventory = function (guid) return world.owner[guid] and 1 or 0 end
+Osi.GetInventoryOwner = function (guid) return world.owner[guid] or "" end
 Osi.IsDestroyed = function (guid) return world.destroyed[guid] and 1 or 0 end
 Osi.RequestDeleteTemporary = function (guid) world.deleted[#world.deleted + 1] = guid end
 Osi.GetHostCharacter = function () return world.host end
@@ -104,7 +108,7 @@ end
 rand = function (a, b) return a end
 hostAtCamp = function () return false end
 factGuids = function () local t = {}; for i, g in ipairs(world.players) do t[i] = g end; return t end
-MonotonicMs = function () return 0 end
+MonotonicMs = function () return world.now end
 EVIL = "Evil NPC_test"
 HERO = "Hero"
 """
@@ -114,7 +118,7 @@ INSTRUMENT = [
     ("local backoffMs = 0", "backoffMs = 0"),
     ("local pendingEngage = nil", "pendingEngage = nil"),
     ("local function monitor()", "function monitor()"),
-    ("local function checkLeakPersist()", "function checkLeakPersist()"),
+    ("local function checkLeakPersist(origin)", "function checkLeakPersist(origin)"),
 ]
 
 CLEAR = LUA.eval("function (t) for k in pairs(t) do t[k] = nil end end")
@@ -175,7 +179,7 @@ def load_module(path):
 
 def reset_world():
     g = LUA.globals()
-    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed"):
+    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed", "owner"):
         CLEAR(g.world[name])
     CLEAR(g.rec.logs)
     CLEAR(g.rec.timers)
@@ -355,39 +359,53 @@ def main():
     print("\n== 8. !chaos_leak persist - the cross-reload report ==")
     reset_world()
     g = LUA.globals()
-    # what the persist arm writes on save: one actor that is gone after the load, its
-    # weapon destroyed with it, one actor that is still here, one item left IN WORLD.
+    # what the persist arm writes: one actor gone after the load with a weapon destroyed
+    # along with it, one corpse still there holding a breast item, and one item that has no
+    # holder at all - the "loose on the ground" case we are hunting
     probe = "\n".join([
         "placed|100.0|200.0|5.0",
         "actor|alive|actor-gone|100.0|200.0|5.0",
         "item|alive|weapon|item-destroyed",
-        "item|alive|breast|item-spilled",
+        "item|alive|breast|item-held",
+        "item|alive|ring|item-loose",
         "actor|corpse|actor-body|106.0|200.0|5.0",
     ])
     g.rec.files["Chaos_leak_persist.txt"] = probe
     set_world(pos={"actor-gone": "nilpos", "actor-body": pos(106, 200, 5),
-                   "item-destroyed": "nilpos", "item-spilled": pos(101, 200, 5)},
-              dead={"actor-body": True}, destroyed={"item-destroyed": True}, combat={})
+                   "item-destroyed": "nilpos", "item-held": pos(106, 200, 5),
+                   "item-loose": pos(104, 201, 5)},
+              dead={"actor-body": True}, destroyed={"item-destroyed": True},
+              owner={"item-held": "actor-body"}, combat={})
+    g.world.now = 1000
     err = None
     try:
-        g.checkLeakPersist()
+        g.checkLeakPersist("session load")
     except lupa.LuaError as e:
         err = str(e)
     text = "\n".join(logs())
     check("no throw", err is None, err)
+    check("names the trigger", "probe report ( session load )" in text, text)
     check("reports the vanished actor", "actor alive actor-gone present: false" in text, text)
     check("reports the surviving corpse", "actor corpse actor-body present: true" in text, text)
     check("reports the item destroyed with its actor",
-          "item of the alive actor - weapon item-destroyed destroyed = 1" in text, text)
-    check("reports the spilled item IN WORLD",
-          "IN WORLD at 101" in text, text)
+          "weapon item-destroyed -> destroyed" in text, text)
+    check("reports an item inside a container as such",
+          "item-held -> inside holder actor-body" in text, text)
+    check("reports the holder-less item as LOOSE ON THE GROUND",
+          "item-loose -> LOOSE ON THE GROUND at 104,201,5" in text, text)
     check("logs the probe spot for a walk-over", "probe spot was" in text, text)
-    check("file emptied (fires exactly once)",
-          g.rec.files["Chaos_leak_persist.txt"] == "", repr(g.rec.files["Chaos_leak_persist.txt"]))
-    # second call must be a no-op
+    check("file kept for the next report (no self-empty)",
+          g.rec.files["Chaos_leak_persist.txt"] == probe, repr(g.rec.files["Chaos_leak_persist.txt"]))
+    # dedupe: a second trigger inside 10 s must stay silent (session + level timers)
     CLEAR(g.rec.logs)
-    g.checkLeakPersist()
-    check("second load does nothing", logs() == [], logs())
+    g.world.now = 5000
+    g.checkLeakPersist("level entry")
+    check("deduped within 10 s", logs() == [], logs())
+    # ...but a later load must report again
+    g.world.now = 30000
+    g.checkLeakPersist("level entry")
+    check("reports again after the dedupe window",
+          any("level entry" in l for l in logs()), logs())
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

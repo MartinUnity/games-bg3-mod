@@ -102,7 +102,9 @@ the answer is in `ChaosReinforcements.log` — no need to catch the moment in-ga
 !chaos_leak          # temporary actor, delete it        (control: expect clean)
 !chaos_leak perm     # non-temporary actor, delete it    (call is refused - see below)
 !chaos_leak kill     # temporary actor: kill it, then reap the body
-!chaos_leak persist  # leave two spawns behind (one alive, one corpse), then SAVE + RELOAD
+!chaos_leak persist  # leave two spawns behind (one alive, one killed), report on every
+                     #   save/load AND every level entry until cleared
+!chaos_leak clear    # stop the persist reports
 ```
 
 Lines to read:
@@ -114,21 +116,25 @@ Lines to read:
 - `kill` mode prints `[corpse] …` and then `[body reaped] …` (what the loot did when the
   body went away).
 - `persist` mode writes actor + item guids to profile
-  `Script Extender/Chaos_leak_persist.txt` and the next `SessionLoaded` (+3 s) reports
-  `[reload] actor … present: …` / `[reload] item … IN WORLD at …` and empties the file, so
-  it fires exactly once. That is the arm that tests the **save/load (session teardown)**
-  reaper.
+  `Script Extender/Chaos_leak_persist.txt`; after that **every** session load and level
+  entry (+3 s, deduped over 10 s) logs a `[reload]` block and the file is kept, so you can
+  simply keep playing and read the log later. Per item it now says one of:
+  `destroyed - went with its actor`, `inside holder <guid>` (normal corpse loot) or
+  `LOOSE ON THE GROUND at x,y,z` — the last one, with its actor gone, *is* the bug.
+  `!chaos_leak clear` stops it.
 
-**Owner verdicts (2026-11-29):**
+**Owner verdicts (2026-11-29/30):**
 - `temp` — despawns, leaves nothing behind. Our delete paths (wild TTL expiry, over-level
   ladder) are **clean**; no gear stripping needed.
 - `perm` — did **not** despawn at all: `RequestDeleteTemporary` is ignored for a
   non-temporary actor, and the gear was then looted from its ordinary corpse. So
   `_Temporary = 0` is no cleanup route for us.
-- `kill` — the corpse despawns quickly and leaves **no** loot behind. The immediate death
-  path is clean too.
-- Therefore the **save/load teardown** is the only untested reaper left (it is what an
-  "earlier save" would have done to our actors) — that is what `persist` measures.
+- `kill` — our own reap of the corpse takes the loot with it. Clean.
+- `persist` (save/reload) — both actors came back `present: true dead: 1` with all four
+  items sitting at their actors' exact coordinates, i.e. **inside the corpses**: the save
+  load does not reap them and spills nothing. (That run's "IN WORLD" wording was
+  misleading — it only meant "exists"; the new wording tells the two apart.)
+- Left to test: the **level/area change** reaper — the persistent reports now cover it.
 
 ## 4. Raw Lua (not a command, but powerful)
 

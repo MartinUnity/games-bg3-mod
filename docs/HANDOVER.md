@@ -1,4 +1,28 @@
-# HANDOVER — state of play (2026-11-29)
+# HANDOVER — state of play (2026-11-30)
+
+## 2026-11-30 — v3.51: save/load is clean too; my report wording was the problem
+
+Owner ran `persist`, saved, reloaded (the corpse arm aggroed its neighbour, so they killed
+that one too — both arms ended up as corpses). Log verdict: `actor alive … present: true
+dead: 1 at 37,32,395`, `actor corpse … present: true dead: 1 at 33,32,395`, and all four
+items at their **actors' exact coordinates** — i.e. still inside the corpses. So the save
+load reaps nothing and spills nothing; it was my `IN WORLD` label (meaning only "exists")
+that made a clean result look alarming. **New inference: a bare gear pile with no body is
+probably not ours** — our corpses persist with their loot in them, across saves.
+
+Probe improvements (v3.51): per item it now reports `destroyed - went with its actor` /
+`inside holder <guid>` / `LOOSE ON THE GROUND at x,y,z` using `IsInInventory` +
+`GetInventoryOwner` (the discriminator the first version lacked); the report no longer
+self-empties — it fires on every session load AND every level entry (+3 s, deduped 10 s)
+until `!chaos_leak clear`, which covers the **level/area-change** reaper (the one path still
+unobserved); the two probe spawns are now 10 m apart and killed with no player attribution
+so they stop starting a fight.
+
+**Next:** keep `persist` armed while playing, and when a pile turns up, note whether our
+corpses are lying there too. If the reports stay clean (`inside holder` / `destroyed`), the
+piles are most likely another spawn source (EncountersOverhaul / ManyMoreMonsters /
+extra_enemies_honour are installed and also create temporary actors) or vanilla loot — then
+the useful next step is inspecting a pile's actual items, not more Lua.
 
 ## 2026-11-29 (third round) — v3.50: every deliberate reaper is clean, `persist` arm armed
 
@@ -97,10 +121,12 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **Gear piles — `persist` arm is the last measurement (v3.50)**: `!chaos_leak persist`,
-  then save + reload, then read the `[reload]` lines. `IN WORLD` with its actor gone = the
-  save/load teardown spills loot. See the top entry / `console-commands.md` §3.8.
-- **v3.50 needs the pak re-installed** and a game restart (persist arm).
+- **Gear piles (v3.51)**: `persist` is armed-safe to leave running — it reports on every
+  load/level entry until `!chaos_leak clear`. All deliberate paths are clean and the save
+  load is clean, so the open question is now "whose gear is it?": check a pile for our
+  corpses and for our characteristic kit (ARM_* armor + potions/arrows) before suspecting
+  the mod. Other spawn mods are installed.
+- **v3.51 needs the pak re-installed** and a game restart.
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.
