@@ -80,6 +80,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   VALUES (`tonumber(mx)`) whenever a query reports a position/level for a guid that can
   die or be deleted, or gate on `Osi.IsDead(guid)` first.
 
+- ⚠️ **A mod/user variable holds ONE PRIMITIVE value.** `Ext.Vars.GetModVariables(uuid)` gives a
+  table whose fields are typed values (bool / number / string), NOT Lua containers: assigning a
+  TABLE stores nothing, reads back `nil`, and throws no error. Both of our savegame ledgers did
+  exactly that, so `SweepLeakedGear` and `RestoreLeaderNames` silently saw empty ledgers for
+  their whole life (v3.53–v3.57; owner's 2026-11-30 load showed no `gear: swept` line at all).
+  Serialize to ONE string (`"\n"`-joined, capped by count AND bytes) — see `readLedger` /
+  `writeLedger` in `Common.lua`. Always log the ledger sizes on load (`vars: gear N …`) so an
+  empty ledger is visible instead of inferred.
+
 ## 3. Osiris / spawn & combat behaviour
 
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
@@ -153,6 +162,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   Not yet observed: scroll casting, poison application, NPC-initiated javelin throws
   (a barbarian grabbed an environment rock instead — the vanilla throw trigger exists,
   our javelin kit did not fire).
+- ⚠️ **Does a `_Temporary` actor survive a save/load? OPEN — the v3.55 "stable MapKey"
+  claim is unproven.** 2026-11-30: three saved packs vanished and left their gear, and every
+  one of the 1958 MapKeys was IDENTICAL across v3.55→v3.57 (`git show <v>:…ChaosTeams.lsx`),
+  so id churn cannot explain that load. Both earlier readings remain possible: actors restored
+  from a template that no longer resolves (v3.55 theory) or temporary actors simply never
+  serialized (the original 2026-10-31 reading, where "the packs were still there after a load"
+  may have been fresh wild spawns at the same spots). `!chaos_persist spawn` settles it: it
+  records `guid|templateId` in a persistent string and the next load logs `probe: ALIVE <tpl>
+  <guid> at x y z` or `probe: GONE …`.
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (`Gustav/.../TUT_Helm.txt:896-1010`).
 - Leader flavor: `OpenMessageBox` popups break immersion AND halt combat — use vanilla

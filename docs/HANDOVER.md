@@ -1,5 +1,37 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (ninth) — v3.58 the ledgers never persisted (mod vars hold ONE primitive)
+
+Owner: after the v3.56/v3.57 repack the three packs vanished again and left their gear. Two hard
+facts killed the v3.55 story as the explanation **for this load**:
+
+- All **1958 MapKeys are byte-identical** v3.55 → v3.56 → v3.57 (`git show <v>:…ChaosTeams.lsx`
+  → sorted key list, same md5). No template identity changed, yet the actors went away.
+- The mod log has **no `gear: swept` line and no `names: restored` line** — both load paths
+  early-return on an empty ledger. So the ledgers were empty despite many spawns since v3.53.
+
+Root cause of the empty ledgers: **an SE mod variable stores ONE primitive value** (bool /
+number / string). Our ledgers assigned a Lua TABLE (`vars["ChaosLeakedGear"] = {…}`), which
+stores nothing, reads back nil and throws no error — so the gear sweep and the leader-name
+restore have been no-ops their entire life. Femto-second classic: no error, no log, feature
+quietly dead.
+
+Fixed: `readLedger` / `writeLedger` in `Common.lua` serialize to ONE `\n`-joined string, capped
+by entry count AND bytes (gear 2000 / 96 KB, names 400 / 24 KB, probes 8 KB). Every load now
+logs `vars: gear N | leader names M | probes K entry(ies)` unconditionally — an empty ledger is
+now visible instead of inferred.
+
+Still open: **whether a `_Temporary` actor survives a save at all.** `!chaos_persist spawn`
+spawns one CHAOST mob next to the host and records `guid|templateId`; the next load logs
+`probe: ALIVE <tpl> <guid> at x y z` or `probe: GONE <tpl> <guid>`. Owner run needed:
+`!chaos_persist spawn` → save → quit → restart → load → read the log. `ALIVE` = template-identity
+theory; `GONE` = temporary actors never serialize (then persistence needs a respawn-from-ledger
+feature, not stable ids).
+
+Verification: sim_gear_sweep 18/18 (now asserts string storage), sim_leader_names 21/21,
+new sim_persist_probe 14/14 (drives the real `!chaos_persist` command: temp arg, CHAOST id,
+ALIVE/GONE verdicts, size report, clear), sim_wild_monitor 41/41, 13/13 Lua parse.
+
 ## 2026-11-30 (eighth) — v3.57 leader villain names survive a load
 
 Owner picked the persisted-name option. Same ledger pattern as the gear sweep:

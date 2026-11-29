@@ -426,33 +426,58 @@ end
 -- only when their owner has vanished, so a surviving pack (or anything the player looted
 -- into a container) is left alone.
 local GEAR_LEDGER_VAR = "ChaosLeakedGear"
-local GEAR_LEDGER_LIMIT = 2000   -- entries kept (~5-8 per spawn, ~74 B each); oldest dropped
 
-local function gearLedger()
+-- v3.58 ⚠️ ONE PRIMITIVE PER MOD VARIABLE. An SE mod variable holds a single bool / number /
+-- string (a typed value union), NOT a Lua table: assigning a table stores nothing and reads
+-- back nil, with no error. That is why the v3.53 gear ledger always looked empty on load and
+-- the sweep never logged a single line, and why v3.57's names never restored. Ledgers are
+-- therefore ONE "\n"-joined STRING per variable, capped by both entry count and byte size.
+local LEDGER_SEP = "\n"
+local GEAR_LEDGER_LIMIT = 2000   -- entries (~5-8 per spawn, ~74 B each); oldest dropped first
+local GEAR_LEDGER_BYTES = 96 * 1024
+
+local function readLedger(varName)
     local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
-    if not ok or type(vars) ~= "table" then return nil end
-    local ledger = vars[GEAR_LEDGER_VAR]
-    if type(ledger) ~= "table" then ledger = {} end
-    return vars, ledger
+    if not ok or type(vars) ~= "table" then return nil, nil end
+    local raw = vars[varName]
+    local out = {}
+    if type(raw) == "string" and raw ~= "" then
+        for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
+    end
+    return vars, out
+end
+
+-- drop the oldest entries until the blob fits; returns the number of entries dropped
+local function writeLedger(varName, entries, maxCount, maxBytes)
+    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
+    if not ok or type(vars) ~= "table" then return 0 end
+    local first, dropped = 1, 0
+    while (maxCount and #entries - first + 1 > maxCount) do first = first + 1; dropped = dropped + 1 end
+    local blob = table.concat(entries, LEDGER_SEP, first)
+    while #blob > maxBytes and first < #entries do
+        first = first + 1
+        dropped = dropped + 1
+        blob = table.concat(entries, LEDGER_SEP, first)
+    end
+    local okW, err = pcall(function () vars[varName] = blob end)
+    if not okW then log("vars: write FAILED for", varName, "-", tostring(err)) end
+    return dropped
 end
 
 -- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
 function RememberGear(ownerGuid, itemGuids)
     if not ownerGuid or ownerGuid == "" or type(itemGuids) ~= "table" then return end
-    local vars, ledger = gearLedger()
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
     if not vars then return end
-    local out = {}
-    for _, entry in ipairs(ledger) do out[#out + 1] = entry end
     for _, item in ipairs(itemGuids) do
-        if item and item ~= "" then out[#out + 1] = tostring(item) .. "|" .. tostring(ownerGuid) end
+        if item and item ~= "" then ledger[#ledger + 1] = tostring(item) .. "|" .. tostring(ownerGuid) end
     end
-    while #out > GEAR_LEDGER_LIMIT do table.remove(out, 1) end
-    vars[GEAR_LEDGER_VAR] = out   -- whole-table assign: sub-property writes are not dirtied
+    writeLedger(GEAR_LEDGER_VAR, ledger, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
 end
 
 -- load-time sweep: delete our gear that lost its owner and is lying loose in the world
 function SweepLeakedGear()
-    local vars, ledger = gearLedger()
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
     if not vars or #ledger == 0 then return end
     local kept, swept, freed = {}, 0, 0
     for _, entry in ipairs(ledger) do
@@ -480,7 +505,7 @@ function SweepLeakedGear()
             freed = freed + 1
         end
     end
-    vars[GEAR_LEDGER_VAR] = kept
+    writeLedger(GEAR_LEDGER_VAR, kept, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
     log("gear: swept", swept, "leaked item(s) from vanished spawns (", #kept, "still tracked",
         freed > 0 and (", " .. freed .. " malformed dropped") or "", ")")
 end
@@ -500,20 +525,13 @@ end)
 -- random and cannot be baked into a template). Keep the rolled name next to the guid in a
 -- savegame-persistent variable and re-apply it on load, same pattern as the gear ledger.
 local NAME_LEDGER_VAR = "ChaosLeaderNames"
-local NAME_LEDGER_LIMIT = 400   -- leaders are rare (one per wave); oldest dropped
-
-local function nameLedger()
-    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
-    if not ok or type(vars) ~= "table" then return nil end
-    local ledger = vars[NAME_LEDGER_VAR]
-    if type(ledger) ~= "table" then ledger = {} end
-    return vars, ledger
-end
+local NAME_LEDGER_LIMIT = 400   -- leaders are rare (one per wave); oldest dropped first
+local NAME_LEDGER_BYTES = 24 * 1024
 
 -- called by Flavor.lua whenever a leader was renamed: `guid|name` per entry
 function RememberLeaderName(guid, name)
     if not guid or guid == "" or not name or name == "" then return end
-    local vars, ledger = nameLedger()
+    local vars, ledger = readLedger(NAME_LEDGER_VAR)
     if not vars then return end
     local out = {}
     for _, entry in ipairs(ledger) do
@@ -521,13 +539,12 @@ function RememberLeaderName(guid, name)
         if g ~= guid then out[#out + 1] = entry end   -- re-rename replaces, never duplicates
     end
     out[#out + 1] = tostring(guid) .. "|" .. tostring(name)
-    while #out > NAME_LEDGER_LIMIT do table.remove(out, 1) end
-    vars[NAME_LEDGER_VAR] = out   -- whole-table assign: sub-property writes are not dirtied
+    writeLedger(NAME_LEDGER_VAR, out, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
 end
 
 -- load-time restore: put the villain names back on the leaders that came back with the save
 function RestoreLeaderNames()
-    local vars, ledger = nameLedger()
+    local vars, ledger = readLedger(NAME_LEDGER_VAR)
     if not vars or #ledger == 0 then return end
     local kept, restored, forgotten, failed = {}, 0, 0, 0
     for _, entry in ipairs(ledger) do
@@ -550,8 +567,92 @@ function RestoreLeaderNames()
             end
         end
     end
-    vars[NAME_LEDGER_VAR] = kept
+    writeLedger(NAME_LEDGER_VAR, kept, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
     log("names: restored", restored, "leader name(s) (", #kept, "tracked",
         forgotten > 0 and (", " .. forgotten .. " forgotten") or "",
         failed > 0 and (", " .. failed .. " failed") or "", ")")
 end
+
+-- v3.58 PERSISTENCE PROBE (`!chaos_persist [spawn|status|clear]`) ------------------
+-- Question it answers in ONE save/load cycle: does an actor created by
+-- Osi.CreateAtObject(..., Temporary=1) come back with the save? The v3.55 "stable MapKey"
+-- theory said yes; the 2026-11-30 load lost three packs whose template ids had NOT changed
+-- (all 1958 mapkeys identical v3.55 -> v3.57), so that prediction failed and the question is
+-- open again. The probe records `guid|templateId`, and after a load reports ALIVE/GONE (with
+-- position) per recorded actor - and, because it goes through readLedger/writeLedger, it also
+-- proves whether a mod variable survives a session at all.
+local PROBE_VAR = "ChaosProbeSpawns"
+local PROBE_BYTES = 8 * 1024
+
+-- unconditional on every load: are the ledgers actually there? (an empty ledger = the
+-- variable did not persist, which is exactly how the v3.53/v3.57 bugs hid)
+function ReportLedgerSizes()
+    local _, gear = readLedger(GEAR_LEDGER_VAR)
+    local _, names = readLedger(NAME_LEDGER_VAR)
+    local _, probes = readLedger(PROBE_VAR)
+    log("vars: gear", #gear, "| leader names", #names, "| probes", #probes, "entry(ies)")
+    return #gear, #names, #probes
+end
+
+function ReportProbeSpawns()
+    local vars, entries = readLedger(PROBE_VAR)
+    if not vars or #entries == 0 then return end
+    local kept = {}
+    for _, entry in ipairs(entries) do
+        local guid, tpl = tostring(entry):match("^([^|]+)|(.+)$")
+        if guid then
+            local okE, ent = pcall(Ext.Entity.Get, guid)
+            local okP, px, py, pz = pcall(Osi.GetPosition, guid)
+            local alive = okE and ent ~= nil
+            local pos = (okP and tonumber(px))
+                and string.format("at %.1f %.1f %.1f", px, py, pz) or "no position"
+            log("probe:", alive and "ALIVE" or "GONE", tpl, guid, pos)
+            if alive then kept[#kept + 1] = entry end
+        end
+    end
+    writeLedger(PROBE_VAR, kept, nil, PROBE_BYTES)
+end
+
+pcall(function ()
+    Ext.RegisterConsoleCommand("chaos_persist", function (arg)
+        arg = tostring(arg or ""):lower()
+        if arg == "clear" then
+            writeLedger(PROBE_VAR, {}, nil, PROBE_BYTES)
+            log("probe: ledger cleared")
+            return
+        end
+        if arg == "status" then
+            ReportLedgerSizes()
+            ReportProbeSpawns()
+            return
+        end
+        local host = Osi.GetHostCharacter()
+        if not host or host == "" then log("probe: no host character") return end
+        local entry = teamEntry and teamEntry("melee_dps", 5, nil)
+        if not entry then log("probe: teamEntry returned no template") return end
+        local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+        if not okC or not mob or mob == "" then
+            log("probe: CreateAtObject FAILED -", tostring(mob))
+            return
+        end
+        local vars, entries = readLedger(PROBE_VAR)
+        if vars then
+            entries[#entries + 1] = tostring(mob) .. "|" .. tostring(entry.id)
+            writeLedger(PROBE_VAR, entries, nil, PROBE_BYTES)
+        end
+        log("probe: spawned", entry.id, "->", mob,
+            "| now SAVE, QUIT the game, restart, LOAD: the next load reports ALIVE/GONE for it")
+        ReportLedgerSizes()
+    end)
+end)
+
+-- on load: report ledger sizes + probe verdicts (5s: after the persistent vars are restored and
+-- entities have settled; the sweep runs on its own 5s timer next to this)
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitFor, 5000, function ()
+            pcall(ReportLedgerSizes)
+            pcall(ReportProbeSpawns)
+        end)
+    end)
+end)

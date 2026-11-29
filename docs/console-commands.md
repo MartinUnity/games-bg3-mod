@@ -31,6 +31,7 @@ game restart, nothing persisted).
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
 | `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
+| `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 
 ## 2. Non-console equivalent
 
@@ -140,6 +141,28 @@ Lines to read:
   load does not reap them and spills nothing. (That run's "IN WORLD" wording was
   misleading — it only meant "exists"; the new wording tells the two apart.)
 - Left to test: the **level/area change** reaper — the persistent reports now cover it.
+
+### 3.9 `!chaos_persist [spawn|status|clear]` — savegame-persistence probe (v3.58)
+
+Two questions in one save/load cycle, because the answers stopped being obvious:
+
+1. does a `_Temporary` actor created by `Osi.CreateAtObject` come back with the save?
+2. does a mod-variable ledger survive a session at all? (v3.53-v3.57 answer was *no*, silently:
+   SE mod variables hold ONE primitive, so the ledgers' Lua tables were never stored)
+
+- `!chaos_persist spawn` — spawns one CHAOST melee mob next to the host (level 5, temporary),
+  appends `guid|templateId` to the persistent var `ChaosProbeSpawns` (a `\n`-joined STRING),
+  and logs `probe: spawned CHAOST_… -> <guid>`. Then: **save, quit the game, restart, load.**
+- `!chaos_persist` — on every load the mod logs, without asking:
+  - `vars: gear N | leader names M | probes K entry(ies)` (an empty ledger is the tell that
+    persistence itself is broken — that is how v3.53-v3.57 hid),
+  - `probe: ALIVE <tpl> <guid> at x y z` or `probe: GONE <tpl> <guid> no position` per record.
+- `!chaos_persist clear` — wipe the probe ledger.
+
+Reading the verdict: `ALIVE` → template identity + save restore both work, so a lost pack means
+its template id changed; `GONE` → temporary actors never serialize, and persistence needs a
+respawn-from-ledger feature instead of stable ids. The probe prunes `GONE` records, so each
+`spawn` is a one-shot experiment.
 
 ## 4. Raw Lua (not a command, but powerful)
 

@@ -112,9 +112,18 @@ def reset(world_pos, destroyed=None, owner=None):
 
 
 def ledger():
+    """Ledger entries as a list; storage is ONE newline-joined STRING (v3.58: SE mod vars
+    hold a single primitive, so a Lua table silently stored nothing)."""
     g = LUA.globals()
     v = g.rec.vars["ChaosLeakedGear"]
-    return None if v is None else vals(v)
+    if v is None:
+        return None
+    assert isinstance(v, str), "ledger must be stored as a string, got %r" % type(v)
+    return [line for line in v.split("\n") if line] or None
+
+
+def raw_ledger():
+    return LUA.globals().rec.vars["ChaosLeakedGear"]
 
 
 def remember(owner, items):
@@ -166,8 +175,7 @@ def main():
     remember("owner-gone", ["item-in-corpse"])
     remember("owner-gone", ["item-destroyed"])
     remember("owner-unknown", ["item-unknown"])
-    g.rec.vars["ChaosLeakedGear"] = lua_list(
-        vals(g.rec.vars["ChaosLeakedGear"]) + ["malformed-entry"])
+    g.rec.vars["ChaosLeakedGear"] = raw_ledger() + "\nmalformed-entry"
     g.SweepLeakedGear()
     deleted = vals(g.rec.deleted)
     check("deletes the ownerless item of a vanished spawn", deleted == ["item-loose"], deleted)
@@ -190,6 +198,15 @@ def main():
     reset({})
     g.SweepLeakedGear()
     check("empty ledger does not throw or delete", vals(g.rec.deleted) == [])
+
+    print("\n== string storage (v3.58) ==")
+    reset({})
+    remember("mob-1", ["item-a", "item-b"])
+    check("ledger stored as ONE string primitive", isinstance(raw_ledger(), str), type(raw_ledger()))
+    check("entries are newline separated", raw_ledger() == "item-a|mob-1\nitem-b|mob-1",
+          raw_ledger())
+    check("byte cap keeps the blob bounded", len(raw_ledger()) < 96 * 1024 + 128,
+          len(raw_ledger()))
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

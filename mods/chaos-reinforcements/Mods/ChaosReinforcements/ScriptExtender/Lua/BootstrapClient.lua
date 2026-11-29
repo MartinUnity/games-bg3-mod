@@ -12,6 +12,10 @@ pcall(function ()
     Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosLeaderNames", {
         Server = true, Client = true, Persistent = true,
     })
+    -- v3.58: probe ledger for `!chaos_persist` (does a temporary actor survive a save/load?)
+    Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosProbeSpawns", {
+        Server = true, Client = true, Persistent = true,
+    })
 end)
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Client/AnnounceClient.lua")
