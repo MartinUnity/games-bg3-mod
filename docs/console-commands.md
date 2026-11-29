@@ -93,18 +93,20 @@ Same flip as the shouts; argument-less call prints usage.
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
 
-### 3.8 `!chaos_leak [temp|perm|kill|persist]` — "gear on the floor with no mobs" probe
-Spawns **one** fully equipped CHAOST_* mob 2 m from the host, logs what it carries, then
-deletes it 8 s later. Everything is **logged per item** (`IsDestroyed` + `GetPosition`), so
-the answer is in `ChaosReinforcements.log` — no need to catch the moment in-game:
+### 3.8 `!chaos_leak [temp|perm|kill|persist|clear]` — "gear on the floor with no mobs" probe
+Spawns fully equipped CHAOST_* mob(s) next to the host and then reports what happens to each
+item. Everything is **logged per item** (`IsDestroyed`, `IsInInventory`, `GetInventoryOwner`,
+`GetPosition`), so the answer is in `ChaosReinforcements.log` — no need to catch the moment
+in-game:
 
 ```
 !chaos_leak          # temporary actor, delete it        (control: expect clean)
 !chaos_leak perm     # non-temporary actor, delete it    (call is refused - see below)
 !chaos_leak kill     # temporary actor: kill it, then reap the body
-!chaos_leak persist  # leave two spawns behind (one alive, one killed), report on every
-                     #   save/load AND every level entry until cleared
-!chaos_leak clear    # stop the persist reports
+!chaos_leak persist       # leave two LIVE temporary spawns behind (nothing is killed);
+                          #   reports on every save/load AND level entry until cleared
+!chaos_leak persist perm  # same, but the pair is spawned with _Temporary = 0
+!chaos_leak clear         # stop the persist reports
 ```
 
 Lines to read:
@@ -115,13 +117,16 @@ Lines to read:
 - `[after delete] … destroyed = 0 | IN WORLD at x,y,z` → the deletion dropped the gear.
 - `kill` mode prints `[corpse] …` and then `[body reaped] …` (what the loot did when the
   body went away).
-- `persist` mode writes actor + item guids to profile
-  `Script Extender/Chaos_leak_persist.txt`; after that **every** session load and level
-  entry (+3 s, deduped over 10 s) logs a `[reload]` block and the file is kept, so you can
-  simply keep playing and read the log later. Per item it now says one of:
+- `persist` mode leaves **two LIVE spawns** (nothing is killed — the failing case is a pack
+  standing there when you saved) and writes actor + item guids plus `mode|temporary=N` to
+  profile `Script Extender/Chaos_leak_persist.txt`. After that **every** session load and
+  level entry (+3 s, deduped over 10 s) logs a `[reload]` block and the file is kept, so you
+  can keep playing and read the log later. Per item it says one of:
   `destroyed - went with its actor`, `inside holder <guid>` (normal corpse loot) or
   `LOOSE ON THE GROUND at x,y,z` — the last one, with its actor gone, *is* the bug.
-  `!chaos_leak clear` stops it.
+  `persist perm` repeats it with `_Temporary = 0`. `!chaos_leak clear` stops it.
+  Run it, then **save, quit the game, restart and load** (an in-session reload is not the
+  same test — corpses survive that, which is what fooled the first attempt).
 
 **Owner verdicts (2026-11-29/30):**
 - `temp` — despawns, leaves nothing behind. Our delete paths (wild TTL expiry, over-level

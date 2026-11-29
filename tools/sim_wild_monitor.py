@@ -363,6 +363,7 @@ def main():
     # along with it, one corpse still there holding a breast item, and one item that has no
     # holder at all - the "loose on the ground" case we are hunting
     probe = "\n".join([
+        "mode|temporary=1",
         "placed|100.0|200.0|5.0",
         "actor|alive|actor-gone|100.0|200.0|5.0",
         "item|alive|weapon|item-destroyed",
@@ -394,6 +395,7 @@ def main():
     check("reports the holder-less item as LOOSE ON THE GROUND",
           "item-loose -> LOOSE ON THE GROUND at 104,201,5" in text, text)
     check("logs the probe spot for a walk-over", "probe spot was" in text, text)
+    check("states the probe mode (live actors)", "probe was written with temporary=1" in text, text)
     check("file kept for the next report (no self-empty)",
           g.rec.files["Chaos_leak_persist.txt"] == probe, repr(g.rec.files["Chaos_leak_persist.txt"]))
     # dedupe: a second trigger inside 10 s must stay silent (session + level timers)

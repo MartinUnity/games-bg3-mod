@@ -1,5 +1,44 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (second) — v3.52: the mechanism is a LIVE pack lost on load
+
+Owner evidence is decisive and rules out every alternative source: exactly **3 gear piles
+≈ `WILD_MAX_GROUPS` = 3** within ~100 m of one load point, one pile laid out in the shape of
+5 standing mobs, **no corpses anywhere**, and the case they remember is a **tier-2 humanoid
+group standing undiscovered ~40 m away when the game was saved**, loaded weeks later (game
+restarted): mobs gone, only their gear. Not the other spawn mods (static spawns only).
+
+Synthesis of all observations so far:
+
+| what was saved | after load |
+|---|---|
+| DEAD temp actor (corpse) — probe `persist`, `kill` | present, loot inside, nothing spills |
+| deleting temp actor, or its corpse | clean: items go with the actor |
+| **LIVE temp actor (standing pack)** | **actor gone, its items left in the world** |
+
+So temporary actors that are ALIVE at save time do not come back, while their gear (real
+`TemplateAddTo` item entities) does — at the actor's exact position, which is why a 5-mob
+group becomes 5 neat gear piles. That also explains the old 2026-10-31 "orphan" note only
+partially: a corpse survives, a live pack does not.
+
+Probe v3.52 tests exactly this: `!chaos_leak persist` now leaves **two LIVE** temporary
+spawns (nothing is killed), records actor + item guids, and `!chaos_leak persist perm` does
+the same with `_Temporary = 0`. Workflow: run it, **save, quit the game, restart, load** —
+the `[reload]` block then says per actor `present: false` and per item
+`LOOSE ON THE GROUND` (bug confirmed) or `inside holder <guid>` (pack survived).
+
+**Fix direction (owner decision):**
+- **A) keep temporary spawns + sweep the leak** — record the gear guids the mod handed out
+  (`GetEquippedWeapon`/`GetEquippedItem` per member, plus the known potion/arrow templates)
+  in `Ext.Vars` `PersistentVars` (documented: written with the savegame, restored before
+  `SessionLoaded`), then on load delete every recorded item that no longer has an inventory
+  owner. No more piles; packs still vanish on load as today.
+- **B) make packs persist** — spawn with `_Temporary = 0` so the warband you saved in front
+  of is still there after loading (arguably the better game). Cost: the `perm` probe showed
+  `RequestDeleteTemporary` is refused for non-temporary actors, so the "wandered on" cleanup
+  needs another route (kill with `GenerateTreasure = 0` leaves a corpse; there is no Osi
+  character-destroy call). Pending the `persist perm` probe.
+
 ## 2026-11-30 — v3.51: save/load is clean too; my report wording was the problem
 
 Owner ran `persist`, saved, reloaded (the corpse arm aggroed its neighbour, so they killed
@@ -121,12 +160,13 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **Gear piles (v3.51)**: `persist` is armed-safe to leave running — it reports on every
-  load/level entry until `!chaos_leak clear`. All deliberate paths are clean and the save
-  load is clean, so the open question is now "whose gear is it?": check a pile for our
-  corpses and for our characteristic kit (ARM_* armor + potions/arrows) before suspecting
-  the mod. Other spawn mods are installed.
-- **v3.51 needs the pak re-installed** and a game restart.
+- **Gear piles = live wild packs lost on load (v3.52, owner-confirmed source)**: mechanism
+  identified, fix options A (sweep the leaked gear on load, packs still vanish) and B (make
+  packs survive the save) in the top entry — needs the owner's call.
+- **Probe to run once (v3.52)**: `!chaos_leak persist` (temp) and `!chaos_leak persist perm`,
+  then save → **quit the game** → restart → load, and read the `[reload]` block. Reports keep
+  coming on every load/level entry until `!chaos_leak clear`.
+- **v3.52 needs the pak re-installed** and a game restart.
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.

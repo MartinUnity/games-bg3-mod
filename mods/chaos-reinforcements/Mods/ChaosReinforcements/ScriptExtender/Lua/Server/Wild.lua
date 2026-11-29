@@ -937,10 +937,17 @@ end)
 --                          written to the profile; the next SessionLoaded reports what
 --                          survived. This is the only reaper left that has not been
 --                          cleared and it matches the owner's "earlier save" spot.
-Ext.RegisterConsoleCommand("chaos_leak", function (_, arg)
+Ext.RegisterConsoleCommand("chaos_leak", function (_, arg, arg2)
     local mode = tostring(arg or "temp"):lower()
     if mode == "persist" then
-        if LEAK_PERSIST_START then LEAK_PERSIST_START() else log("chaos_leak: persist arm missing") end
+        -- optional second word: `perm` leaves NON-temporary actors behind instead, which is
+        -- the other candidate fix (a saved, permanent pack would survive the load)
+        local temporary = (tostring(arg2 or ""):lower() == "perm") and 0 or 1
+        if LEAK_PERSIST_START then
+            LEAK_PERSIST_START(temporary)
+        else
+            log("chaos_leak: persist arm missing")
+        end
         return
     end
     if mode == "clear" then
@@ -1054,7 +1061,8 @@ end)
 LEAK_PERSIST_FILE = "Chaos_leak_persist.txt"
 local leakReportedAt = -100000   -- MonotonicMs of the last report (dedupes the +3s timers)
 
-LEAK_PERSIST_START = function ()
+LEAK_PERSIST_START = function (temporary)
+    temporary = temporary or 1
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_leak: persist - no host character") return end
     local okHP, px, py, pz = pcall(Osi.GetPosition, host)
@@ -1064,9 +1072,11 @@ LEAK_PERSIST_START = function ()
     if not entry then log("chaos_leak: persist - no melee_dps template at level", base) return end
 
     local actors = {}
-    -- two spots 10 m apart so the pair cannot aggro each other this time
-    local function spawnOne(label, offX, offY, killIt)
-        local okC, m = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+    -- two LIVE spawns 10 m apart, nothing is killed: the owner's failing case is a wild
+    -- group that was standing there when the game was saved (a dead pack survives - that is
+    -- already proven - so only a live one can produce "gear with no bodies")
+    local function spawnOne(label, offX, offY)
+        local okC, m = pcall(Osi.CreateAtObject, entry.id, host, temporary, 0, "", 1)
         if not okC or not m or m == "" then
             log("chaos_leak: persist - CreateAtObject FAILED for", label)
             return nil
@@ -1075,26 +1085,21 @@ LEAK_PERSIST_START = function ()
         markSpawned(m)
         tagAsOurs(m)
         EquipMob(m, base, entry, 1, false, false)
-        actors[#actors + 1] = { label = label, guid = m, kill = killIt, items = {} }
+        actors[#actors + 1] = { label = label, guid = m, items = {} }
         return m
     end
-    spawnOne("alive", 10, 0, false)
-    spawnOne("corpse", -10, 0, true)
+    spawnOne("liveA", 10, 0)
+    spawnOne("liveB", -10, 3)
 
     pcall(Ext.Timer.WaitFor, 2000, function ()   -- let the auto-equip settle first
         local lines = {}
+        lines[#lines + 1] = string.format("mode|temporary=%d", temporary)
         lines[#lines + 1] = string.format("placed|%.1f|%.1f|%.1f", px, py, pz)
         for _, a in ipairs(actors) do
             local okW, w = pcall(Osi.GetEquippedWeapon, a.guid)
             if okW and w and w ~= "" then a.items[#a.items + 1] = { label = "weapon", guid = w } end
             local okB, b = pcall(Osi.GetEquippedItem, a.guid, "Breast")
             if okB and b and b ~= "" then a.items[#a.items + 1] = { label = "breast", guid = b } end
-            if a.kill then
-                -- source "" (fallback: the mob itself): no PLAYER attribution, so killing the
-                -- probe does not drag the party into a fight with its neighbour
-                local okK = pcall(Osi.ApplyDamage, a.guid, 9999, "Bludgeoning", "")
-                if not okK then pcall(Osi.ApplyDamage, a.guid, 9999, "Bludgeoning", a.guid) end
-            end
             local okP, ax, ay, az = pcall(Osi.GetPosition, a.guid)
             lines[#lines + 1] = string.format("actor|%s|%s|%.1f|%.1f|%.1f", a.label, a.guid,
                 okP and tonumber(ax) or 0, okP and tonumber(ay) or 0, okP and tonumber(az) or 0)
@@ -1150,6 +1155,9 @@ local function checkLeakPersist(origin)
             log("chaos_leak: [reload] item of the", owner, "actor -", label, guid, "->", state)
         elseif kind == "placed" then
             log("chaos_leak: [reload] probe spot was", a, b, c, "- walk there and look")
+        elseif kind == "mode" then
+            log("chaos_leak: [reload] probe was written with", a,
+                "- both actors LIVE, so a live pack's fate is what this report shows")
         end
     end
     log("chaos_leak: [reload] LOOSE ON THE GROUND while its actor is gone = the gear piles")
