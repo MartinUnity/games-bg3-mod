@@ -90,6 +90,17 @@ local WILD_SPOT_TRIES = 6       -- angle attempts before giving up on a spot
 local WILD_CLUSTER = 4               -- max meters between group members
 local WILD_AGGRO_RANGE = 12          -- meters: player this close -> the group attacks
 local WILD_MONITOR_MS = 2000        -- proximity check interval
+-- v3.59 GROUP PERSISTENCE (owner 2026-11-30). Saved packs survive a load, but `groups` did
+-- not: the concurrency cap reset every session, so every load could add 3 more packs (and the
+-- ones that were eventually lost are what left the gear piles). Groups are now stored in a
+-- savegame-persistent string (Common.lua ledger helpers), ADOPTED back into `groups` on load -
+-- so they count against WILD_MAX_GROUPS again - and an idle reaper hands the slot back,
+-- deleting the group's mobs AND their recorded gear, once no fight has touched them for
+-- WILD_IDLE_MS. That way nothing is left behind and the player is never slot-locked by packs
+-- parked in an old area.
+local GROUP_LEDGER_VAR = "ChaosGroups"
+local GROUP_LEDGER_BYTES = 8 * 1024
+local WILD_IDLE_MS = 5 * 60 * 1000   -- idle budget per tracked group (holds during any fight)
 
 local currentLevel = ""
 local groups = {}   -- { { members = { guid, ... }, type = "..." } }
@@ -340,10 +351,106 @@ local function aggroGroup(group, player)
     end
     -- no instant backoff (owner 2026-11-01): arm only if the monitor later
     -- confirms a REAL fight (see pendingEngage note at the constants)
+    group.idleMs = WILD_IDLE_MS   -- a fight counts: the idle reaper starts over
     pendingEngage = { id = group.id, members = group.members, combatMs = 0, goneMs = 0,
                       group = group }
     log("wild: group", group.id, "aggroed by", player, "(", #group.members,
         "mobs ); backoff arms only after a real fight")
+end
+
+-- one line per group: id|tier|faction|centre|members
+local function groupLine(g)
+    if not g.members or #g.members == 0 then return nil end
+    local ids = {}
+    for _, guid in ipairs(g.members) do ids[#ids + 1] = tostring(guid) end
+    return table.concat({ tostring(g.id or 0), tostring(g.tier or 0), g.faction and "1" or "0",
+        string.format("%.0f,%.0f,%.0f", g.cx or 0, g.cy or 0, g.cz or 0),
+        table.concat(ids, ",") }, "|")
+end
+
+local function persistGroups()
+    if not LedgerWrite then return end
+    local out = {}
+    for _, g in ipairs(groups) do
+        local line = groupLine(g)
+        if line then out[#out + 1] = line end
+    end
+    pcall(LedgerWrite, GROUP_LEDGER_VAR, out, nil, GROUP_LEDGER_BYTES)
+end
+
+-- delete a whole group on purpose: live members go, their recorded gear is cleaned up with
+-- them, corpses stay (they are loot). Caller marks the ledger dirty.
+local function reapGroup(group, why)
+    local mobs, gear, kept = 0, 0, 0
+    for _, guid in ipairs(group.members) do
+        if isDeadGuid(guid) then
+            kept = kept + 1
+        else
+            pcall(Osi.RequestDeleteTemporary, guid)
+            mobs = mobs + 1
+            if ReapOwnedGear then
+                local okG, n = pcall(ReapOwnedGear, guid)
+                if okG and tonumber(n) then gear = gear + n end
+            end
+        end
+    end
+    log("wild: group", group.id, "reaped (", why, ") at",
+        math.floor(group.cx or 0), math.floor(group.cy or 0), "-", mobs, "mob(s) gone,",
+        gear, "loose item(s) deleted,", kept, "corpse(s) left")
+    return true
+end
+
+-- rebuild `groups` from the save so the cap counts what the world really holds
+local function adoptPersistedGroups()
+    if not LedgerRead then return end
+    local ok, vars, lines = pcall(LedgerRead, GROUP_LEDGER_VAR)
+    if not ok or not vars or type(lines) ~= "table" or #lines == 0 then return end
+    local adopted, dropped, corpses, maxId = 0, 0, 0, nextGroupId
+    for _, line in ipairs(lines) do
+        local id, tier, fac, centre, members = tostring(line):match(
+            "^(%d+)|(%d+)|(%d+)|([^|]*)|(.+)$")
+        local live = {}
+        if id then
+            for guid in tostring(members):gmatch("[^,]+") do
+                local okE, ent = pcall(Ext.Entity.Get, guid)
+                if okE and ent then
+                    if isDeadGuid(guid) then
+                        corpses = corpses + 1   -- a corpse is loot, not a governed group
+                    else
+                        live[#live + 1] = guid
+                    end
+                end
+            end
+        end
+        -- ⚠️ parse into locals FIRST: `cond and f()` keeps only f's FIRST return value, which
+        -- silently lost cy/cz here (caught by tools/sim_wild_monitor.py)
+        local cx, cy, cz = tostring(centre or ""):match("^(-?[%d%.]+),(-?[%d%.]+),(-?[%d%.]+)")
+        if not id or #live == 0 then
+            dropped = dropped + 1
+        else
+            local n = tonumber(id) or 0
+            if n > maxId then maxId = n end
+            groups[#groups + 1] = { id = n, tier = tonumber(tier) or 0,
+                faction = tonumber(fac) == 1, members = live, adopted = true,
+                cx = tonumber(cx), cy = tonumber(cy), cz = tonumber(cz),
+                ttlMs = WILD_EXPIRE_MIN * 60000,   -- the ordinary out-of-sight expiry too
+                idleMs = WILD_IDLE_MS,             -- v3.59 idle budget, restarted on load
+                settleMs = WILD_SETTLE_MS }
+            adopted = adopted + 1
+        end
+    end
+    nextGroupId = maxId
+    persistGroups()   -- rewrite: stale / corpse-only lines are gone for good
+    log("wild: adopted", adopted, "persisted group(s) from the save (", #groups, "/",
+        WILD_MAX_GROUPS, "slots now used,", corpses, "corpse(s) left as loot,",
+        dropped, "stale line(s) dropped )")
+    if adopted > 0 then
+        Announce(adopted == 1
+            and "A stray pack still roams the area - no fight within 5 min and it fades away."
+            or (tostring(adopted) .. " stray packs still roam the area - no fight within 5 min "
+                .. "and they fade away."))
+    end
+    return adopted
 end
 
 local function spawnWildGroup(host, base)
@@ -425,7 +532,7 @@ local function spawnWildGroup(host, base)
     end
 
     nextGroupId = nextGroupId + 1
-    local group = { id = nextGroupId, members = {}, type = etype,
+    local group = { id = nextGroupId, members = {}, type = etype, tier = tier,
                     faction = groupFaction, cx = x, cy = y, cz = z,
                     ttlMs = rand(WILD_EXPIRE_MIN, WILD_EXPIRE_MAX) * 60000,
                     settleMs = WILD_SETTLE_MS }   -- v3.34: no aggro/expiry until placed
@@ -509,6 +616,7 @@ local function spawnWildGroup(host, base)
         groupFaction and "(evil pack)" or "(neutral travelers)",
         "type", etype, "at ~", radius .. "m",
         string.format("map (%.0f, %.0f) h %.0f", x, z, y))
+    persistGroups()   -- v3.59: the save must know which packs exist
     -- subtle world-flavor announcement (client toast); tier 3 earns the scary wording
     if tier == 3 then
         Announce("The wilds stir - a dangerous horde gathers nearby...")
@@ -666,6 +774,7 @@ local function monitor()
                         g.settleMs = WILD_SETTLE_MS
                         g.aggroBlocked = true
                         groups[#groups + 1] = g
+                        persistGroups()   -- v3.59: back under governance, so re-record it
                     else
                         log("wild: group", pendingEngage.id, "never engaged (aggro fizzled)",
                             "- anomaly, no backoff")
@@ -683,6 +792,7 @@ local function monitor()
     if #players == 0 then return end
 
     local remaining = {}
+    local changed = false
     for _, group in ipairs(groups) do
         local nearest, nearDist = nil, math.huge
         local sanity2 = WILD_MEMBER_SANITY_M * WILD_MEMBER_SANITY_M
@@ -717,12 +827,40 @@ local function monitor()
                 end
             end
         end
-        if deadCount > 0 and deadCount >= #group.members then
+        -- v3.59 idle budget (see the constants): the clock only runs while no member and no
+        -- party member is fighting, so a group in an ongoing battle is never reaped; an aggro
+        -- resets it. This is what hands the slot back and keeps old areas from hoarding it.
+        local anyFight = false
+        for _, guid in ipairs(group.members) do
+            local okI, ic = pcall(Osi.IsInCombat, guid)
+            if okI and ic == 1 then anyFight = true break end
+        end
+        if not anyFight then
+            for _, p in ipairs(players) do
+                local okI, ic = pcall(Osi.IsInCombat, p)
+                if okI and ic == 1 then anyFight = true break end
+            end
+        end
+        if group.idleMs == nil then group.idleMs = WILD_IDLE_MS end
+        if not anyFight and not (group.settleMs and group.settleMs > 0) then
+            local before = group.idleMs
+            group.idleMs = before - WILD_MONITOR_MS
+            if math.floor(math.max(before, 0) / 60000)
+               ~= math.floor(math.max(group.idleMs, 0) / 60000) then
+                log("wild: group", group.id, "idle - fades in ~",
+                    math.max(1, math.ceil(group.idleMs / 60000)), "min unless a fight starts")
+            end
+        end
+        if group.idleMs <= 0 and not anyFight then
+            reapGroup(group, "idle timeout")
+            changed = true
+        elseif deadCount > 0 and deadCount >= #group.members then
             -- 2026-11-29 log: a fully-dead group kept re-aggroing for minutes (corpses
             -- read as "5 mobs" and answered no combat). Untrack: corpses stay where
             -- they fell, with their gear inside them.
             log("wild: group", group.id, "wiped (", deadCount,
                 "corpses ) - untracked, loot left in place")
+            changed = true
         elseif group.settleMs and group.settleMs > 0 then
             group.settleMs = group.settleMs - WILD_MONITOR_MS
             remaining[#remaining + 1] = group   -- settling: no aggro, expiry holds
@@ -733,6 +871,7 @@ local function monitor()
             -- stays red and fights natively; it just falls through to the plain
             -- watched/expiry path below so its TTL keeps running.
             aggroGroup(group, nearest)   -- neutral travelers never auto-aggro
+            changed = true              -- v3.59: it left `groups`; the ledger follows
         elseif nearDist <= WILD_WATCHED_M * WILD_WATCHED_M then
             remaining[#remaining + 1] = group   -- watched: expiry clock holds
         else
@@ -766,12 +905,14 @@ local function monitor()
                 -- so this line lets a playtest check the exact spot afterwards.
                 log("wild: group", group.id, "expired (", deleted, "mobs wandered on,",
                     kept, "corpses left ) at", math.floor(group.cx or 0), math.floor(group.cy or 0))
+                changed = true
             else
                 remaining[#remaining + 1] = group
             end
         end
     end
     groups = remaining
+    if changed then persistGroups() end
 end
 
 -- one-line wild-pipeline snapshot for the !chaos_status console command (Chaos.lua):
@@ -1171,6 +1312,15 @@ pcall(function ()
     -- a level change is the one reaper we have not observed yet (actors of an earlier area)
     Ext.Osiris.RegisterListener("LevelLoaded", 1, "after", function ()
         delayed("level entry")
+    end)
+end)
+
+-- v3.59: adopt the packs that came back with the save, so the concurrency cap sees them and
+-- the idle reaper governs them (5s: entities have settled by then; the heartbeat may fire
+-- first, which at worst means one extra group in that window).
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitFor, 5000, function () pcall(adoptPersistedGroups) end)
     end)
 end)
 

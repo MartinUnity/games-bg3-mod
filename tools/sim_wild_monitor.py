@@ -64,6 +64,29 @@ Ext.IO = proxy()
 Ext.IO.SaveFile = function (name, content) rec.files[name] = content return true end
 Ext.IO.LoadFile = function (name) return rec.files[name] end
 
+-- v3.59: group ledger + gear reaper (real ones live in Common.lua; here they are recorded so a
+-- test can assert what Wild.lua asked for). Storage shape = one newline-joined string.
+ledgers = {}
+LedgerRead = function (varName)
+    local raw = ledgers[varName]
+    local out = {}
+    if type(raw) == "string" and raw ~= "" then
+        for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
+    end
+    return {}, out
+end
+LedgerWrite = function (varName, entries)
+    ledgers[varName] = table.concat(entries or {}, "\n")
+    return 0
+end
+announced = {}
+Announce = function (text) announced[#announced + 1] = tostring(text) end
+gearReaped = {}
+ReapOwnedGear = function (owner)
+    gearReaped[#gearReaped + 1] = owner
+    return 1
+end
+
 world = {
     pos = {},        -- guid -> {x=,y=,z=} | "nilpos" | "error"
     dead = {},       -- guid -> true
@@ -76,6 +99,7 @@ world = {
     playerPos = { x = 0, y = 0, z = 0 },
     deleted = {},
     aggro = {},
+    entities = {},   -- guid -> true (actor restore: does the entity exist?)
 }
 
 Osi = proxy()
@@ -90,6 +114,8 @@ Osi.GetPosition = function (guid)
     if p == nil or p == "nilpos" then return end          -- `true, nil` after pcall
     return p.x, p.y, p.z
 end
+Ext.Entity = proxy()
+Ext.Entity.Get = function (guid) return world.entities[guid] and {} or nil end
 Osi.IsDead = function (guid) return world.dead[guid] and 1 or 0 end
 Osi.IsInCombat = function (guid) return world.combat[guid] and 1 or 0 end
 Osi.IsInInventory = function (guid) return world.owner[guid] and 1 or 0 end
@@ -115,6 +141,10 @@ HERO = "Hero"
 
 INSTRUMENT = [
     ("local groups = {}", "groups = {}"),
+    ("local nextGroupId = 0", "nextGroupId = 0"),
+    ("local function persistGroups()", "function persistGroups()"),
+    ("local function reapGroup(group, why)", "function reapGroup(group, why)"),
+    ("local function adoptPersistedGroups()", "function adoptPersistedGroups()"),
     ("local backoffMs = 0", "backoffMs = 0"),
     ("local pendingEngage = nil", "pendingEngage = nil"),
     ("local function monitor()", "function monitor()"),
@@ -179,7 +209,10 @@ def load_module(path):
 
 def reset_world():
     g = LUA.globals()
-    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed", "owner"):
+    CLEAR(g.ledgers)
+    CLEAR(g.gearReaped)
+    CLEAR(g.announced)
+    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed", "owner", "entities"):
         CLEAR(g.world[name])
     CLEAR(g.rec.logs)
     CLEAR(g.rec.timers)
@@ -409,10 +442,104 @@ def main():
     check("reports again after the dedupe window",
           any("level entry" in l for l in logs()), logs())
 
+    group_ledger_tests()
+
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]
     print("%d/%d checks passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0
+
+
+def ledger_lines():
+    v = LUA.globals().ledgers["ChaosGroups"]
+    return [] if v is None else [l for l in str(v).split("\n") if l]
+
+
+def scenario_idle(idle_ms, combat=None, dead=None):
+    reset_world()
+    set_world(pos={"m1": pos(50)}, combat=combat or {}, dead=dead or {})
+    grp = make_group(["m1"], ttlMs=600000)
+    grp["idleMs"] = idle_ms
+    set_groups([grp])
+    return grp
+
+
+def group_ledger_tests():
+    g = LUA.globals()
+
+    print("\n== 9. group ledger: serialization ==")
+    reset_world()
+    g1 = make_group(["m1", "m2"], id=2)
+    g1["tier"] = 2
+    g2 = make_group(["m3"], id=3, faction=None, cx=10, cz=5)
+    g2["tier"] = 3
+    set_groups([g1, g2])
+    g.persistGroups()
+    check("one line per group, id|tier|faction|centre|members",
+          ledger_lines() == ["2|2|1|0,0,0|m1,m2", "3|3|0|10,0,5|m3"], ledger_lines())
+
+    print("\n== 10. adoption after a load ==")
+    reset_world()
+    set_groups([])
+    set_world(entities={"m1": True, "m2": True})
+    g.ledgers["ChaosGroups"] = "2|2|1|10,0,5|m1,m2\n5|1|1|0,0,0|m9"
+    adopted = g.adoptPersistedGroups()
+    check("adopts the group whose actors came back", adopted == 1, adopted)
+    groups = g.groups
+    check("adopted group is tracked again (cap sees it)", len(groups) == 1, len(groups))
+    grp = groups[1] if len(groups) == 1 else None
+    check("id/tier/faction/centre restored",
+          grp is not None and (grp["id"], grp["tier"], grp["faction"], grp["cx"]) == (2, 2, True, 10),
+          grp and (grp["id"], grp["tier"], grp["faction"], grp["cx"]))
+    check("idle budget restarted on load",
+          grp is not None and grp["idleMs"] == 300000, grp and grp["idleMs"])
+    check("nextGroupId continues after the adopted ids", g.nextGroupId >= 2, g.nextGroupId)
+    check("stale line (actors gone) dropped from the ledger",
+          ledger_lines() == ["2|2|1|10,0,5|m1,m2"], ledger_lines())
+    check("player is told the stray pack will fade",
+          any("5 min" in str(a) for a in vals(g.announced)), vals(g.announced))
+
+    print("\n== 11. adoption leaves corpses alone ==")
+    reset_world()
+    set_groups([])
+    set_world(entities={"m1": True, "m2": True}, dead={"m2": True})
+    g.ledgers["ChaosGroups"] = "7|2|1|0,0,0|m1,m2"
+    adopted = g.adoptPersistedGroups()
+    grp = g.groups[1] if len(g.groups) == 1 else None
+    check("only live members are tracked", grp is not None and vals(grp["members"]) == ["m1"],
+          grp and vals(grp["members"]))
+    check("the corpse is reported, not deleted", "1 corpse(s) left as loot" in " ".join(logs()),
+          logs()[-2:])
+    check("corpse-only group is dropped entirely", adopted == 1, adopted)
+
+    print("\n== 12. idle reaper ==")
+    grp = scenario_idle(2000)
+    call_monitor()
+    check("idle group reaped: mob deleted", vals(g.world.deleted) == ["m1"], vals(g.world.deleted))
+    check("its gear is cleaned up with it", vals(g.gearReaped) == ["m1"], vals(g.gearReaped))
+    check("group untracked", len(g.groups) == 0, len(g.groups))
+    check("ledger emptied so the next load does not re-adopt",
+          ledger_lines() == [], ledger_lines())
+    check("reap is logged", "reaped ( idle timeout )" in " ".join(logs()), logs()[-1])
+
+    print("\n== 13. idle clock holds during combat ==")
+    grp = scenario_idle(2000, combat={"m1": True})
+    call_monitor()
+    check("member in combat: nothing deleted", vals(g.world.deleted) == [], vals(g.world.deleted))
+    check("member in combat: idle budget untouched", grp["idleMs"] == 2000, grp["idleMs"])
+
+    grp = scenario_idle(2000, combat={"player-1": True})
+    call_monitor()
+    check("party in combat: nothing deleted", vals(g.world.deleted) == [], vals(g.world.deleted))
+    check("party in combat: idle budget untouched", grp["idleMs"] == 2000, grp["idleMs"])
+
+    print("\n== 14. ledger tracks groups leaving the list ==")
+    reset_world()
+    set_world(pos={"m1": pos(50)}, dead={"m1": True})
+    set_groups([make_group(["m1"])])
+    g.ledgers["ChaosGroups"] = "2|0|1|0,0,0|m1"
+    call_monitor()
+    check("wiped group removed from the ledger", ledger_lines() == [], ledger_lines())
 
 
 if __name__ == "__main__":

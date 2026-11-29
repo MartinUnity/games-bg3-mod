@@ -80,6 +80,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   VALUES (`tonumber(mx)`) whenever a query reports a position/level for a guid that can
   die or be deleted, or gate on `Osi.IsDead(guid)` first.
 
+- ⚠️ **`cond and f()` keeps only f's FIRST return value.** `local a, b, c = ok and str:match(...)`
+  silently left b/c nil (v3.59 group-centre parsing: every adopted pack lost its y/z); assign the
+  call to locals first, or use an `if` block.
 - ⚠️ **A mod/user variable holds ONE PRIMITIVE value.** `Ext.Vars.GetModVariables(uuid)` gives a
   table whose fields are typed values (bool / number / string), NOT Lua containers: assigning a
   TABLE stores nothing, reads back `nil`, and throws no error. Both of our savegame ledgers did
@@ -177,6 +180,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   intent: spawn standing wild groups with `Temporary = 0` (they persist like real NPCs, but lose
   the clean-delete route - `RequestDeleteTemporary` is ignored for them), re-spawn packs from a
   ledger after a rest, or keep the ledger sweep as the cleanup.
+- **Persistent world state must be ADOPTED, not just restored** (v3.59). Saved wild packs do come
+  back, but the mod's in-memory `groups` list does not — so the `WILD_MAX_GROUPS` cap reset every
+  session and each load could add three more packs (owner spotted the stacking). Pattern now used:
+  one ledger line per group (`id|tier|faction|centre|members` in `ChaosGroups`), rewritten on every
+  spawn/aggro/re-track/expiry/wipe; on load (`SessionLoaded` + 5 s) `adoptPersistedGroups` verifies
+  each member with `Ext.Entity.Get`, rebuilds `groups` (so the cap sees them), leaves corpses out
+  (they are loot), drops stale lines and restarts an idle budget. An **idle reaper** in `monitor()`
+  then deletes a whole group — members AND their recorded gear via `ReapOwnedGear` — after
+  `WILD_IDLE_MS` (5 min) with no fight, pausing while any member or any party member is in combat;
+  an aggro resets the clock. Tunables live at the top of `Wild.lua`.
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (`Gustav/.../TUT_Helm.txt:896-1010`).
 - Leader flavor: `OpenMessageBox` popups break immersion AND halt combat — use vanilla

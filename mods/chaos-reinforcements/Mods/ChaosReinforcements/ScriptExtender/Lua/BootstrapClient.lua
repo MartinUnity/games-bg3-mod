@@ -16,6 +16,10 @@ pcall(function ()
     Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosProbeSpawns", {
         Server = true, Client = true, Persistent = true,
     })
+    -- v3.59: the wild-group ledger (which packs this save still has out there)
+    Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosGroups", {
+        Server = true, Client = true, Persistent = true,
+    })
 end)
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Client/AnnounceClient.lua")

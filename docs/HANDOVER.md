@@ -1,5 +1,32 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (tenth) — v3.59 packs are stored + adopted, idle reaper frees the slots
+
+Owner finding: forced packs now survive save/load WITH their static names (v3.56 works) and a single
+long rest did not remove them — the rest-purge theory is dead. What the owner did spot is the real
+bug: `groups` is session memory, so each load resets the 3-group cap and the world stacks another
+three packs per load, forever.
+
+v3.59 implements the owner's design:
+- **Store**: `ChaosGroups` (persistent string, one line per group: `id|tier|faction|centre|members`),
+  rewritten on spawn, aggro, re-track, expiry and wipe.
+- **Adopt on load** (SessionLoaded + 5 s): verify each member with `Ext.Entity.Get`, rebuild
+  `groups` so `WILD_MAX_GROUPS` counts what the world really holds, drop corpses from the group
+  (they stay as loot), drop stale lines, restart the idle budget, and tell the player
+  ("A stray pack still roams the area - no fight within 5 min and it fades away.").
+- **Idle reaper**: no fight touching the group (no member and no party member in combat) for
+  `WILD_IDLE_MS` (5 min) → delete the members AND their recorded gear (`ReapOwnedGear`), freeing the
+  slot. Aggro resets the clock; settling groups are exempt. No slot lock from packs parked in an old
+  area, and no gear left behind.
+
+Tunables at the top of `Wild.lua`: `WILD_IDLE_MS`, `GROUP_LEDGER_BYTES`. Watch in play whether 5 min
+reaps a pack the player was walking toward — raise it if that feels wrong.
+
+Verification: sim_wild_monitor 62/62 (new: ledger round-trip, adoption of live/corpse/stale lines,
+cap accounting, idle reap deleting members+gear, idle clock frozen during PvE and party combat,
+ledger emptied when a group leaves), sim_gear_sweep 18/18, sim_leader_names 21/21,
+sim_persist_probe 16/16, 13/13 Lua parse.
+
 ## 2026-11-30 (ninth) — v3.58 the ledgers never persisted (mod vars hold ONE primitive)
 
 Owner: after the v3.56/v3.57 repack the three packs vanished again and left their gear. Two hard

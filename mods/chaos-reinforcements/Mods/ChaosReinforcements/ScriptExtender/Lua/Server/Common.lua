@@ -464,6 +464,10 @@ local function writeLedger(varName, entries, maxCount, maxBytes)
     return dropped
 end
 
+-- Wild.lua's group ledger uses the same storage (v3.59): expose the helpers.
+LedgerRead = readLedger
+LedgerWrite = writeLedger
+
 -- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
 function RememberGear(ownerGuid, itemGuids)
     if not ownerGuid or ownerGuid == "" or type(itemGuids) ~= "table" then return end
@@ -508,6 +512,39 @@ function SweepLeakedGear()
     writeLedger(GEAR_LEDGER_VAR, kept, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
     log("gear: swept", swept, "leaked item(s) from vanished spawns (", #kept, "still tracked",
         freed > 0 and (", " .. freed .. " malformed dropped") or "", ")")
+end
+
+-- v3.59: delete the recorded gear of ONE actor (used when we delete a whole wild group on
+-- purpose, so its kit does not become the next load's "gear on the floor"). Only items this
+-- mod created are touched; anything carried or already destroyed is left alone.
+function ReapOwnedGear(ownerGuid)
+    if not ownerGuid or ownerGuid == "" then return 0 end
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars or #ledger == 0 then return 0 end
+    local kept, removed = {}, 0
+    for _, entry in ipairs(ledger) do
+        local item, owner = tostring(entry):match("^([^|]+)|(.+)$")
+        if not item then
+            -- malformed: drop it
+        elseif owner ~= ownerGuid then
+            kept[#kept + 1] = entry
+        else
+            local okD, destroyed = pcall(Osi.IsDestroyed, item)
+            if okD and tonumber(destroyed) == 1 then
+                -- went with its actor: nothing to delete
+            else
+                local okI, inInv = pcall(Osi.IsInInventory, item)
+                if okI and tonumber(inInv) == 1 then
+                    kept[#kept + 1] = entry      -- still carried (live actor or corpse)
+                else
+                    pcall(Osi.RequestDelete, item)
+                    removed = removed + 1
+                end
+            end
+        end
+    end
+    writeLedger(GEAR_LEDGER_VAR, kept, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
+    return removed
 end
 
 -- on every load: give the world a moment, then sweep (5s: entities are still settling

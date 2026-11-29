@@ -82,6 +82,9 @@ Where things live:
   attaches body gear to NPC bodies (hand props only); explicit `VisualTemplate=""` +
   no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
   (runtime instance GUIDs → invisible).
+- ⚠️ Saved spawns come back but `groups` does not → the wild cap must be rebuilt by ADOPTION on
+  load (`ChaosGroups` ledger, v3.59) or every load stacks another 3 packs; the idle reaper (5 min
+  without a fight) then frees the slot and deletes their gear.
 - ⚠️ Behaviour: making camp fires NO `LevelLoaded` — only `TeleportedToCamp`/
   `TeleportedFromCamp`; loading a save into a fight re-fires `CombatStarted` (~12s after
   SessionLoaded); spawn positions are unsettled briefly after creation (settle guard).
@@ -99,7 +102,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.58**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.59**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
