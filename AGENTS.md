@@ -64,7 +64,7 @@ Where things live:
 - ⚠️ `pcall` can't survive native faults: `Osi.SetLevel` hard-crashed bg3.exe — and it
   only set the level NUMBER anyway. Difficulty = pick-time gating.
 - ⚠️ Spawns are `_Temporary` actors (`CreateAtObject` arg 3, not offsets): deleting one is
-  CLEAN, but deleting a NON-temporary actor dumps its gear on the floor.
+  CLEAN, while `RequestDeleteTemporary` does NOT remove a non-temporary actor.
 - ⚠️ `pcall` also hides **nil out-params**: `GetPosition` on a dead/reaped actor returns
   `true, nil` (no error) → check the values / `Osi.IsDead` first (v3.48 crash).
 - ⚠️ Stats gotchas: real level = root-template **LevelOverride** (not `data "Level"`);

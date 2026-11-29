@@ -2,16 +2,17 @@
 
 ## 2026-11-29 (later) — v3.49: leak probe verdict, reinforcement spawn-arg bug
 
-**Probe verdict (owner, in-game):** deleting a TEMPORARY actor leaves nothing behind;
-deleting a NON-temporary one leaves its equipment on the floor. So the earlier hypothesis
-was backwards and our despawn paths (wild TTL expiry, over-level ladder) are **clean** —
-nothing to strip there. Gear piles therefore come from the **death path**: a killed spawn
-leaves a corpse, and when the body is reaped its contents stay behind. That is exactly the
-owner's "gear before a fight from an earlier save" spot. Open question (armed, cheap):
-`!chaos_leak kill` — kill -> report per-item fates -> reap body -> report again. If the loot
-reads `IN WORLD` after the body is reaped, the mechanism is proven and the fix choices are
-(a) leave it (piles = what the fallen left) or (b) convert spawns to non-temporary, which
-would trade corpse piles for delete piles — not obviously better.
+**Probe verdict (owner, in-game; corrected 2026-11-29):** deleting a TEMPORARY actor
+removes it and leaves nothing behind — our despawn paths (wild TTL expiry, over-level
+ladder) are **clean**, nothing to strip there. The `perm` arm did NOT despawn: on a
+`_Temporary = 0` actor `RequestDeleteTemporary` was simply ignored, and the gear the owner
+looted came from its **ordinary corpse** (death path), not from a delete. Takeaway:
+`_Temporary = 0` is not a viable fix for anything — our cleanup depends on that call
+working. **Still open:** the no-mob gear piles. Prime suspect is the death path — a killed
+spawn leaves a corpse, and when the engine reaps that body its contents may stay behind
+(exactly the owner's "gear before a fight from an earlier save" spot). Armed and cheap:
+`!chaos_leak kill` — kill -> per-item fates -> reap body -> per-item fates; `IN WORLD` after
+the reap would prove it. Then the choice is accept the piles vs. some other handling.
 
 **v3.49 bug fixed while chasing it:** the reinforcement engine called
 `CreateAtObject(id, anchor, dx, dy, "", 1)` with `dx/dy = rand(1,3)` — the pre-2026-11-01

@@ -114,9 +114,11 @@ Lines to read:
   (where the loot ended up after the body was reaped) — that is the sequence behind the
   owner's fight-location piles.
 
-**Owner verdicts (2026-11-29):** `temp` leaves nothing behind; `perm` leaves the
-equipment. So our despawn paths are clean — gear piles come from the death path, where the
-body is reaped after a kill (details in `docs/GOTCHAS.md` §3).
+**Owner verdicts (2026-11-29):** `temp` despawns and leaves nothing behind — our delete
+paths are clean. `perm` did **not** despawn at all (`RequestDeleteTemporary` is ignored for a
+non-temporary actor); the gear the owner looted came from its ordinary corpse, i.e. the
+death path, not from a delete. So `_Temporary = 0` is no fix for anything. What is still
+open is where the no-mob piles come from — that is the `kill` arm below.
 
 ## 4. Raw Lua (not a command, but powerful)
 

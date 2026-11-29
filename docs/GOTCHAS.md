@@ -97,18 +97,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   pack survived a save/load as an untracked orphan) but the ENGINE may reap them on its own
   schedule.
 - **Deleting a TEMPORARY actor is CLEAN — its gear goes with it.** Owner-verified in-game
-  2026-11-29 with `!chaos_leak`: `RequestDeleteTemporary` on a `_Temporary = 1` spawn left
-  nothing on the floor. `!chaos_leak perm` (`_Temporary = 0`) **did** leave the equipment
-  lying there — so the inverse of the first guess holds: a non-temporary actor's items spill
-  when it is deleted. Consequence: our delete paths (wild TTL expiry, over-level ladder)
-  are exonerated, and any gear pile somebody finds comes from the DEATH path — a killed
-  spawn leaves a corpse, and when the engine reaps that body its contents stay behind.
-  `!chaos_leak kill` traces exactly that (kill -> item fates -> reap body -> item fates,
-  reported via `IsDestroyed` + `GetPosition`, no visual inspection needed).
-  Vanilla context: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` deliberately dumps a
-  holder's items to the floor, and `RequestDelete((ITEM)_Item)` deletes one item.
-  A corpse answers `IsDead == 1` while `GetPosition` still works — never aggro, move or
-  TTL-delete a dead member (its body is the loot).
+  2026-11-29 (`!chaos_leak`): `RequestDeleteTemporary` on a `_Temporary = 1` spawn removed it
+  and left nothing on the floor. The SAME call on a `_Temporary = 0` actor did **not** remove
+  it (owner: "they did not despawn"; the gear was then looted from its ordinary corpse) — so
+  `_Temporary = 0` is **not** an alternative cleanup route: wild TTL expiry and the over-level
+  ladder both rely on `RequestDeleteTemporary` actually working. Our delete paths are
+  therefore clean and need no gear stripping.
+- **Where the no-mob gear piles come from is still open** (owner report 2026-11-29: several
+  spots with equipment and no mobs, one where an earlier save's fight happened). Prime suspect
+  is the DEATH path — a killed spawn leaves a corpse, and when the engine reaps that body its
+  contents may stay behind. `!chaos_leak kill` traces exactly that: kill -> per-item fates ->
+  reap the body -> per-item fates, all via `IsDestroyed` + `GetPosition` (no visual
+  inspection). Vanilla context: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` deliberately
+  dumps a holder's items to the floor, `RequestDelete((ITEM)_Item)` deletes one item. A corpse
+  answers `IsDead == 1` while `GetPosition` still works — never aggro, move or TTL-delete a
+  dead member (its body is the loot).
 - Spawn position is UNSETTLED briefly after `CreateAtObject`/`AppearAtPosition`:
   `GetPosition` keeps reading the host-adjacent create spot (the AppearAtPosition
   fallback spot is ~937m away). A 2s monitor phase-locked to a 90s heartbeat
