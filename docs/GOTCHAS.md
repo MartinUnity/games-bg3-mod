@@ -157,6 +157,20 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 4. Stats / progressions / spells
 
+- **Progression tables grant ability score boosts themselves — and they stack with ours.**
+  UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific
+  levels (e.g. `UCL_Generic_Dex_Asi` at L4 and L8, `UCL_Generic_Sharpshooter` **also** at L8,
+  `UCL_Generic_GWMBonusDamage` at L6 and L8). Our own `asi_*` table adds its own L4/L8 boost,
+  so a build whose chain already boosts that stat at L8 jumps **+4 in one level**
+  (owner-observed 2026-11-30: lvl-7 hunter 18 DEX -> lvl-8 22; a 2h fighter reaches 24 STR).
+  Audit with `tools/prog_abilities.py <Progressions.lsx>` (it reads BUILDS/UCL from
+  `tools/gen_teams.py`); unpack the source first:
+  `Divine -a extract-package -g bg3 -s <UtutsCoreLibrary.pak> -d DIR -x "*Progressions*"`.
+  Affected builds as of v3.47b: `ranger` (sharpshooter + asi_dex), `fighter_brute`
+  (prog_twohander + asi_str), `fighter_dual` (feat_dualwielder + asi_dex).
+  The third `Ability(...)` argument is a cap that does **not** limit the cumulative result —
+  the owner reads 22 DEX in-game on a 16-base build (cap 20 not enforced across sources).
+
 - **LevelOverride + Progressions grant REAL class levels on top of the cumulative
   Vitality curve** → observed HP = curve + max hit dice. Custom stat blocks must set
   Vitality = level-1 pool only; the engine rolls real hit dice per level (v3.37

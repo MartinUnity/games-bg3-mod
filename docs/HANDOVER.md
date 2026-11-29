@@ -1,5 +1,29 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (fourth) — ability-score jump at level 8: real, quantified, fix = owner's call
+
+Owner: "a lvl-7 hunter has 18 dex, a lvl-8 one 22 — that looks like +4 in one level, and a
+2h fighter at lvl 8 had 24 STR". Confirmed from the actual tables, not from memory:
+
+- `!chaos` build chains carry our own `asi_*` table (`UCL_Generic_Dex_Asi` etc.), which grants
+  `Ability(X,2,20)` at **L4 and L8** — that is the 16 -> 18 at L7.
+- Some class/feat tables grant their OWN boost at the SAME level: `UCL_Generic_Sharpshooter`
+  DEX+2@8 and `UCL_Generic_GWMBonusDamage` STR+2@6 + STR+2@8. So L8 = two sources = **+4**.
+- Three builds double-dip: `ranger` (16 -> 18 @4 -> **22 @8**), `fighter_brute`
+  (16 -> 18 @4 -> 20 @6 -> **24 @8**), `fighter_dual` (16 -> 18 @4 -> **22 @8**). Every other
+  build is a clean +2 per step. The `Ability(...,2,20)` cap does NOT clamp the sum (22 observed).
+
+Tool: `tools/prog_abilities.py <Progressions.lsx>` audits every build (L1-12, per-source,
+`--verbose`); it reads BUILDS/UCL from `tools/gen_teams.py`. Getting the source lsx:
+`Divine -a extract-package -g bg3 -s <UtutsCoreLibrary.pak> -d DIR -x "*Progressions*"`
+(pak lives in the profile `Mods/` folder). Documented in `docs/GOTCHAS.md` §4.
+
+**Decision for the owner** (each needs `tools/gen_teams.py` + `pack_mod.sh`, regeneration
+inputs are present): (a) leave the spike — mobs get a difficulty bump at 8; (b) smooth it by
+dropping `asi_*` from the three builds whose chain already boosts that stat at L8 (curve
+becomes +2 L6/+2 L8 jumps instead of doubling, mobs ~2 points weaker at 8+); (c) re-tune the
+base stats of exactly those three builds so the L8 total lands where the owner wants it.
+
 ## 2026-11-30 (third) — v3.53 SHIPPED: leaked-gear ledger + load-time sweep
 
 Owner picked **sweep the leaked gear** over making packs persist. So a pack saved while
