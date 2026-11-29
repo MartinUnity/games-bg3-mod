@@ -162,17 +162,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   Not yet observed: scroll casting, poison application, NPC-initiated javelin throws
   (a barbarian grabbed an environment rock instead — the vanilla throw trigger exists,
   our javelin kit did not fire).
-- ⚠️ **A `_Temporary` actor DOES survive a save/load** (owner, double-checked 2026-11-30: three
-  saved packs came back as the same mobs at the same spots with the same weapons/HP/skills/
-  talents — only the tooltips read "Unknown", and no fresh wild spawn had fired yet). So the
-  v3.55 MapKey theory still explains the ORIGINAL week-old gear piles.
-  **Unexplained:** a later load (v3.57 pak) lost the same packs and left their gear, although
-  all 1958 MapKeys were IDENTICAL v3.55→v3.57 (`git show <v>:…ChaosTeams.lsx`, sorted key
-  lists, same md5) and the packed `.lsf` re-extracts to those same 1958 keys. Not yet excluded:
-  a template that parses but is rejected at load, a stats entry that fails to resolve at
-  restore, or non-determinism in actor restore. Narrow it with `!chaos_root` (expect
-  **1958** registered) and `!chaos_persist spawn` → save → quit → load, which logs
-  `probe: ALIVE <tpl> <guid> at x y z name: <rendered name>` or `probe: GONE <tpl> <guid>`.
+- ⚠️ **A `_Temporary` actor survives a save/load — but something purges it later, and its gear
+  stays.** Owner evidence (double-checked): (a) three saved packs came back as the same mobs,
+  same spots, same weapons/HP/skills/talents (only tooltips read "Unknown", no fresh wild spawn
+  had fired); (b) KILLED spawns keep ordinary corpses for 1-2 **long rests**, like vanilla
+  bodies. So the save does hold these actors. What still loses them, and leaves their equipment
+  in formation on the ground, is most likely the long-rest/corpse cleanup cycle reaping
+  `_Temporary` actors whose owned items stay behind (the v3.53 leak premise). That single
+  mechanism explains the recent packs AND the original week-old piles; the MapKey churn of
+  ≤ v3.55 was real but is no longer needed to explain them.
+  Test it in one minute, no quit needed: `!chaos_persist spawn` → `!chaos_persist` (ALIVE) →
+  **long rest** → `!chaos_persist` again. ALIVE → GONE means a rest purges temporary actors;
+  `DEAD (corpse)` means the actor died and only corpse cleanup removed it. Fixes then depend on
+  intent: spawn standing wild groups with `Temporary = 0` (they persist like real NPCs, but lose
+  the clean-delete route - `RequestDeleteTemporary` is ignored for them), re-spawn packs from a
+  ledger after a rest, or keep the ledger sweep as the cleanup.
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (`Gustav/.../TUT_Helm.txt:896-1010`).
 - Leader flavor: `OpenMessageBox` popups break immersion AND halt combat — use vanilla

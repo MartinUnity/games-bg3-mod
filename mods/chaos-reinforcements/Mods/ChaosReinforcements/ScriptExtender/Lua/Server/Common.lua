@@ -603,18 +603,26 @@ function ReportProbeSpawns()
         if guid then
             local okE, ent = pcall(Ext.Entity.Get, guid)
             local okP, px, py, pz = pcall(Osi.GetPosition, guid)
-            local alive = okE and ent ~= nil
+            local present = okE and ent ~= nil
+            -- "still there" is not the same as "still alive": the owner's playtest shows
+            -- killed spawns keep ordinary corpses for 1-2 long rests, so a DEAD verdict means
+            -- the save kept the actor and something reaped it, while GONE means the actor
+            -- itself was purged (the leading suspect for the vanishing packs: _Temporary
+            -- actors may be cleared on a long rest - the same cycle that removes corpses).
+            local dead = 0
+            if present then pcall(function () dead = tonumber(Osi.IsDead(guid)) or 0 end) end
+            local verdict = not present and "GONE" or (dead == 1 and "DEAD (corpse)" or "ALIVE")
             local pos = (okP and tonumber(px))
                 and string.format("at %.1f %.1f %.1f", px, py, pz) or "no position"
             -- the rendered name is the second half of the question: a returned actor shows
             -- the template's static DisplayName ("Human Hunter") if v3.56's loca handles work,
             -- "Unknown" if they do not (runtime renames do not survive a session)
             local nm = "?"
-            if alive then
+            if present then
                 pcall(function () nm = tostring(ent.DisplayName.Name:Get()) end)
             end
-            log("probe:", alive and "ALIVE" or "GONE", tpl, guid, pos, "name:", nm)
-            if alive then kept[#kept + 1] = entry end
+            log("probe:", verdict, tpl, guid, pos, "name:", nm)
+            if present then kept[#kept + 1] = entry end
         end
     end
     writeLedger(PROBE_VAR, kept, nil, PROBE_BYTES)

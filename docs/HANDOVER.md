@@ -26,11 +26,19 @@ three packs at the v3.55 load were the same mobs, spots, weapons, HP, skills and
 the tooltips read "Unknown", and no wild spawn had fired yet. So the v3.55 MapKey theory stands
 for the original piles.
 
-Open: **why the later load (v3.57 pak) dropped them anyway** — identical mapkeys, `.lsf`
-re-extracts to the same 1958 ids. Narrow it with `!chaos_root` (expect 1958) plus
-`!chaos_persist spawn` → save → quit → load (logs `probe: ALIVE <tpl> <guid> at x y z
-name: <rendered>` / `probe: GONE <tpl> <guid>`; the name field also validates v3.56's loca
-handles).
+**New owner evidence (telling):** killed spawns keep ordinary corpses for 1-2 long rests, like
+vanilla bodies — the save really does hold these actors.
+
+Best remaining explanation: the **long-rest / corpse-cleanup cycle purges `_Temporary` actors**
+and their owned items stay on the ground in formation. That fits the recent packs AND the
+original week-old piles, and it makes the ≤ v3.55 MapKey churn unnecessary (real, but no longer
+the explanation).
+
+One-minute test, no restart needed: `!chaos_persist spawn` → `!chaos_persist` (expect ALIVE) →
+**long rest** → `!chaos_persist`. ALIVE → GONE confirms the rest purge; `DEAD (corpse)` means it
+died instead. Then pick the fix: standing wild groups spawned with `Temporary = 0` (persist like
+real NPCs; loses the clean-delete route), re-spawn packs from a ledger after a rest, or leave the
+now-working gear sweep to clean up.
 
 Verification: sim_gear_sweep 18/18 (now asserts string storage), sim_leader_names 21/21,
 new sim_persist_probe 14/14 (drives the real `!chaos_persist` command: temp arg, CHAOST id,

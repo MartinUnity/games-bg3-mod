@@ -54,6 +54,7 @@ Ext.Entity.Get = function (guid)
 end
 
 present = {}
+dead = {}
 host = "host-guid"
 
 Osi = proxy()
@@ -63,6 +64,7 @@ Osi.GetPosition = function (guid)
     if p then return p[1], p[2], p[3] end
     return nil
 end
+Osi.IsDead = function (guid) return dead[guid] and 1 or 0 end
 Osi.CreateAtObject = function (templateId, anchor, temporary, playSpawn, spawnName, arg)
     local guid = "mob-" .. tostring(#rec.created + 1)
     rec.created[#rec.created + 1] = { templateId, anchor, temporary, guid }
@@ -100,6 +102,7 @@ def reset():
     CLEAR(g.rec.created)
     CLEAR(g.rec.position)
     CLEAR(g.present)
+    CLEAR(g.dead)
 
 
 def var(name):
@@ -148,8 +151,12 @@ def main():
 
     print("\n== next load reports ALIVE/GONE ==")
     reset()
-    set_var("ChaosProbeSpawns", "mob-alive|CHAOST_ranger_L5_human_m\nmob-gone|CHAOST_ranger_L5_human_m")
+    set_var("ChaosProbeSpawns",
+            "mob-alive|CHAOST_ranger_L5_human_m\nmob-corpse|CHAOST_ranger_L5_human_m\n"
+            "mob-gone|CHAOST_ranger_L5_human_m")
     LUA.globals().present["mob-alive"] = True
+    LUA.globals().present["mob-corpse"] = True
+    LUA.globals().dead["mob-corpse"] = True
     LUA.globals().rec.position["mob-alive"] = LUA.eval("{ 12.5, 3.0, -44.25 }")
     LUA.globals().ReportProbeSpawns()
     text = logtext()
@@ -160,8 +167,12 @@ def main():
           "name: Human Hunter" in text, text)
     check("reports the vanished actor GONE", "probe: GONE CHAOST_ranger_L5_human_m mob-gone" in text,
           text)
-    check("keeps only the surviving entry", var("ChaosProbeSpawns") ==
-          "mob-alive|CHAOST_ranger_L5_human_m", var("ChaosProbeSpawns"))
+    check("tells a corpse from a live actor (owner: corpses last 1-2 long rests)",
+          "probe: DEAD (corpse) CHAOST_ranger_L5_human_m mob-corpse" in text, text)
+    check("keeps the surviving and corpse entries, drops the purged one",
+          var("ChaosProbeSpawns") ==
+          "mob-alive|CHAOST_ranger_L5_human_m\nmob-corpse|CHAOST_ranger_L5_human_m",
+          var("ChaosProbeSpawns"))
 
     print("\n== ledger size report ==")
     reset()

@@ -156,8 +156,11 @@ Two questions in one save/load cycle, because the answers stopped being obvious:
 - `!chaos_persist` / `!chaos_persist status|list` — on every load the mod logs, without asking:
   - `vars: gear N | leader names M | probes K entry(ies)` (an empty ledger is the tell that
     persistence itself is broken — that is how v3.53-v3.57 hid),
-  - `probe: ALIVE <tpl> <guid> at x y z name: <rendered name>` or `probe: GONE <tpl> <guid>
-    no position` per record (the name validates v3.56's static `.loca` DisplayName).
+  - `probe: ALIVE|DEAD (corpse)|GONE <tpl> <guid> at x y z name: <rendered name>` per record.
+    `ALIVE` = restored and running, `DEAD (corpse)` = restored body (vanilla corpses last 1-2
+    long rests), `GONE` = purged; the name field validates v3.56's static `.loca` DisplayName.
+  - the verdicts also run **on demand in the same session** (`!chaos_persist`), which is how the
+    long-rest question gets tested: spawn → status (ALIVE) → long rest → status again.
 - `!chaos_persist clear` — wipe the probe ledger.
 
 Reading the verdict: `ALIVE` → template identity + save restore both work, so a lost pack means
