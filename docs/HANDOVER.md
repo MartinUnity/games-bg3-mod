@@ -233,10 +233,17 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **v3.54 stat-curve re-verdict**: lvl-8 hunter should now read **20 DEX** (was 22) and a
-  lvl-6/lvl-8 Guardian **18/20 STR** (was 20/24), with Sharpshooter / GWM / DualWielder
-  still active from level 4 (now via `UnlockPassive` in `DefaultBoosts` instead of the feat
-  table — worth confirming the passives actually land in game).
+- **v3.54 stat-curve verdict ✅ (owner, 2026-11-30)**: lvl-8 hunter reads **20 DEX** (was 22)
+  and the lvl-8 Guardian **20 STR / 15 CON** with a halberd and GWM — exactly the intended
+  16→18@4→20@8 (ranger, `asi_dex` only) and 16→18@6→20@8 (Guardian, `UCL_Fighter_TwoHander`
+  only) curves, and "they all have appropriate feats", so the `UnlockPassive` route lands.
+  No build jumps > +2 per `tools/prog_abilities.py`. Closed unless a later playtest says
+  otherwise.
+- **v3.53 sweep in flight (2026-11-30)**: three humanoid wild groups spawned with a stealth
+  character parked next to each, then save + full game restart. Expected on load, ~5 s in:
+  `gear: swept N leaked item(s) from vanished spawns ( M still tracked )` and three clean
+  spots where the packs stood. Piles instead of a sweep line = the ledger/sweep did not fire;
+  a sweep line *plus* piles would mean the recorded guids no longer resolve.
 - **v3.53 sweep needs an in-game check**: load a save that had a live wild pack standing at
   save time (spawn one with `!chaos_force spawn on` + `type Humanoid` if needed, save, quit,
   restart, load) — the log must show `gear: swept N leaked item(s) from vanished spawns` and
