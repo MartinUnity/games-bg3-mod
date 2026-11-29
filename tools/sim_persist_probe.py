@@ -180,9 +180,25 @@ def main():
     set_var("ChaosLeaderNames", "mob-2|Vex the Unmourned")
     counts = LUA.globals().ReportLedgerSizes()
     got = list(counts.values()) if hasattr(counts, "values") else list(counts)
-    check("reports 2 gear / 1 name / 0 probe entries", got == [2, 1, 0], got)
+    check("reports 2 gear / 1 name / 0 probe / 0 group entries", got == [2, 1, 0, 0], got)
     check("the load-time line is logged",
-          "vars: gear 2 | leader names 1 | probes 0 entry(ies)" in logtext(), logtext())
+          "vars: OK | gear 2 | leader names 1 | probes 0 | groups 0 entry(ies)" in logtext(),
+          logtext())
+
+    print("\n== unavailable variable manager (the v3.59 silent no-op) ==")
+    reset()
+    saved = LUA.globals().Ext.Vars.GetModVariables
+    LUA.execute("Ext.Vars.GetModVariables = function () return nil end")
+    before = logtext()
+    counts = LUA.globals().ReportLedgerSizes()
+    got = list(counts.values()) if hasattr(counts, "values") else list(counts)
+    text = logtext()
+    check("no throw, all sizes zero", got == [0, 0, 0, 0], got)
+    check("says the variables are UNAVAILABLE",
+          "vars: UNAVAILABLE | gear 0" in text, text)
+    check("names the cause when the manager goes away",
+          "vars: GetModVariables -> nil" in text, text)
+    LUA.execute("Ext.Vars.GetModVariables = function (uuid) return rec.vars end")
 
     print("\n== empty / clear ==")
     reset()
@@ -192,7 +208,7 @@ def main():
     # with an empty ledger the size report must be the final line, with no verdict after it.
     lines = [ln for ln in logtext().splitlines() if ln.strip()]
     check("no probe entries -> no verdict line logged last",
-          bool(lines) and "vars: gear 0 | leader names 0 | probes 0 entry(ies)" in lines[-1],
+          bool(lines) and "vars: OK | gear 0 | leader names 0 | probes 0 | groups 0" in lines[-1],
           lines[-1] if lines else "<empty log>")
     set_var("ChaosProbeSpawns", "mob-x|CHAOST_ranger_L5_human_m")
     run("chaos_persist", "clear")

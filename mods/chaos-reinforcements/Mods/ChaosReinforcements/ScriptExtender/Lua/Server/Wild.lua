@@ -402,9 +402,20 @@ end
 
 -- rebuild `groups` from the save so the cap counts what the world really holds
 local function adoptPersistedGroups()
-    if not LedgerRead then return end
+    if not LedgerRead then
+        log("wild: adopt SKIPPED - no ledger helper (Common.lua not loaded?)")
+        return
+    end
     local ok, vars, lines = pcall(LedgerRead, GROUP_LEDGER_VAR)
-    if not ok or not vars or type(lines) ~= "table" or #lines == 0 then return end
+    if not ok or not vars or type(lines) ~= "table" then
+        -- says so out loud: silence here is what made the v3.53-v3.59 ledgers look "empty"
+        log("wild: adopt SKIPPED - group ledger unavailable (vars =", tostring(vars), ")")
+        return
+    end
+    if #lines == 0 then
+        log("wild: no persisted groups in this save (ledger empty) - nothing to adopt")
+        return
+    end
     local adopted, dropped, corpses, maxId = 0, 0, 0, nextGroupId
     for _, line in ipairs(lines) do
         local id, tier, fac, centre, members = tostring(line):match(

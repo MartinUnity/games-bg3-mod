@@ -83,6 +83,14 @@ promote to AGENTS.md if a session could trip over it without looking.
 - ⚠️ **`cond and f()` keeps only f's FIRST return value.** `local a, b, c = ok and str:match(...)`
   silently left b/c nil (v3.59 group-centre parsing: every adopted pack lost its y/z); assign the
   call to locals first, or use an `if` block.
+- ⚠️ **Never let a ledger failure be silent.** A `pcall` around a load-time report swallowed a
+  `#nil` and produced *no log line at all*, which looked exactly like "the ledger is empty" for
+  three versions (v3.53-v3.59; owner's logs simply had no `vars:` line). The variable layer now
+  goes through one `modVars()` helper that logs whenever the state CHANGES (`vars:
+  GetModVariables -> ok (table …)` / `-> nil (ModuleUUID = …)` / `-> THREW: …`), and the load-time
+  report is nil-safe and prints `vars: OK|UNAVAILABLE | gear N | leader names N | probes N |
+  groups N`. Absence of a `vars:` line now means the running pak predates v3.60 - i.e. the game
+  was started before the install (paks load at game start, not at save load).
 - ⚠️ **A mod/user variable holds ONE PRIMITIVE value.** `Ext.Vars.GetModVariables(uuid)` gives a
   table whose fields are typed values (bool / number / string), NOT Lua containers: assigning a
   TABLE stores nothing, reads back `nil`, and throws no error. Both of our savegame ledgers did

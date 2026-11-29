@@ -436,10 +436,41 @@ local LEDGER_SEP = "\n"
 local GEAR_LEDGER_LIMIT = 2000   -- entries (~5-8 per spawn, ~74 B each); oldest dropped first
 local GEAR_LEDGER_BYTES = 96 * 1024
 
+-- v3.60: ONE place that talks to the variable manager, and it NEVER fails silently.
+-- The owner's load after v3.59 showed no `vars:` line at all - that line is unconditional, so
+-- either GetModVariables is missing/returning something unusable, or the old
+-- `type(vars) ~= "table"` guard rejected a non-table proxy and the whole ledger layer turned
+-- into a no-op (a nil ledger also made #gear throw inside the load-time report, which the
+-- outer pcall swallowed). Diagnose once per session, then carry on with whatever we got.
+local varsState = nil   -- last seen state; log whenever it CHANGES, not just once
+local function modVars()
+    local ok, vars = pcall(function ()
+        return Ext.Vars and Ext.Vars.GetModVariables and Ext.Vars.GetModVariables(ModuleUUID)
+    end)
+    local state
+    if not ok then
+        state = "THREW: " .. tostring(vars)
+    elseif vars == nil then
+        state = "nil (ModuleUUID = " .. tostring(ModuleUUID) .. ")"
+    else
+        state = "ok (" .. type(vars) .. " " .. tostring(vars) .. ")"
+    end
+    if state ~= varsState then
+        varsState = state
+        log("vars: GetModVariables ->", state)
+    end
+    if not ok or vars == nil then return nil end
+    return vars   -- proxies are not always `type(vars) == "table"`; index it anyway
+end
+
 local function readLedger(varName)
-    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
-    if not ok or type(vars) ~= "table" then return nil, nil end
-    local raw = vars[varName]
+    local vars = modVars()
+    if not vars then return nil, nil end
+    local okR, raw = pcall(function () return vars[varName] end)
+    if not okR then
+        log("vars: read FAILED for", varName, "-", tostring(raw))
+        return nil, nil
+    end
     local out = {}
     if type(raw) == "string" and raw ~= "" then
         for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
@@ -449,8 +480,8 @@ end
 
 -- drop the oldest entries until the blob fits; returns the number of entries dropped
 local function writeLedger(varName, entries, maxCount, maxBytes)
-    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
-    if not ok or type(vars) ~= "table" then return 0 end
+    local vars = modVars()
+    if not vars then return 0 end
     local first, dropped = 1, 0
     while (maxCount and #entries - first + 1 > maxCount) do first = first + 1; dropped = dropped + 1 end
     local blob = table.concat(entries, LEDGER_SEP, first)
@@ -624,11 +655,19 @@ local PROBE_BYTES = 8 * 1024
 -- unconditional on every load: are the ledgers actually there? (an empty ledger = the
 -- variable did not persist, which is exactly how the v3.53/v3.57 bugs hid)
 function ReportLedgerSizes()
-    local _, gear = readLedger(GEAR_LEDGER_VAR)
-    local _, names = readLedger(NAME_LEDGER_VAR)
-    local _, probes = readLedger(PROBE_VAR)
-    log("vars: gear", #gear, "| leader names", #names, "| probes", #probes, "entry(ies)")
-    return #gear, #names, #probes
+    local function size(varName)
+        local okL, vars, entries = pcall(readLedger, varName)
+        if not okL or not vars then return 0, false end
+        return #entries, true
+    end
+    local gear, gearOk = size(GEAR_LEDGER_VAR)
+    local names = size(NAME_LEDGER_VAR)
+    local probes = size(PROBE_VAR)
+    local groups = size("ChaosGroups")
+    log("vars:", gearOk and "OK" or "UNAVAILABLE",
+        "| gear", gear, "| leader names", names, "| probes", probes, "| groups", groups,
+        "entry(ies)")
+    return gear, names, probes, groups
 end
 
 function ReportProbeSpawns()
