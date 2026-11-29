@@ -29,6 +29,17 @@
 
 local EQUIP_MOBS = true
 
+-- v3.53 leaked-gear tracking: every template we hand a spawn is noted here and resolved to
+-- item guids a moment later (Common.lua RememberGear), so the load-time sweep can delete the
+-- gear of a temporary actor that did not survive the savegame. Details in Common.lua.
+local GEAR_ADDED = {}   -- mob guid -> { templateId, ... }
+local function noteGear(mob, template)
+    if not mob or not template then return end
+    local t = GEAR_ADDED[mob]
+    if not t then t = {}; GEAR_ADDED[mob] = t end
+    t[#t + 1] = template
+end
+
 -- vanilla random treasure tables (Shared TreasureTable.txt)
 local T_SIMPLE = "ST_SimpleMeleeWeapons"          -- club/dagger/mace/spear/...
 local T_SIMPLE_1 = "ST_SimpleMeleeWeapons_1"      -- level-scaled variant
@@ -512,6 +523,7 @@ function magicGear(mob, mlvl, entry, weapon, armor, extras, isBoss, isLeader)
             local pick = pool[rand(1, #pool)]
             local okM, errM = pcall(Osi.TemplateAddTo, pick, mob, 1, 0)
             if okM then
+                noteGear(mob, pick)
                 given = given + 1
                 names[#names + 1] = tostring(pick):match("^([%w_]+)_") or pick
             else
@@ -563,7 +575,9 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
         local band = ARMOR_BANDS[armor]
         local pick = band[rand(1, #band)]
         local okA, errA = pcall(Osi.TemplateAddTo, pick, created, 1, 0)
-        if okA then log("equip: armor", pick:match("^[%w_]+") .. " (" .. armor .. ")")
+        if okA then
+            noteGear(created, pick)
+            log("equip: armor", pick:match("^[%w_]+") .. " (" .. armor .. ")")
         else log("equip: armor TemplateAddTo FAILED", pick, "-", tostring(errA)) end
     end
     if clothes then
@@ -573,6 +587,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     if extras then
         for _, t in ipairs(extras) do
             pcall(Osi.TemplateAddTo, t, created, 1, 0)
+            noteGear(created, t)
         end
         log("equip: class kit", #extras, "template(s) on", created)
     end
@@ -582,6 +597,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     if support then
         for _, s in ipairs(support) do
             pcall(Osi.TemplateAddTo, s[1], created, s[2], 0)
+            noteGear(created, s[1])
         end
         log("support:", role, "band", band, #support, "item rolls on", created)
     end
@@ -605,6 +621,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     end
     for _, p in ipairs(potions) do
         pcall(Osi.TemplateAddTo, p, created, 1, 0)
+        noteGear(created, p)
     end
     if #potions > 0 then log("equip: potions", #potions) end
     -- deferred ground-truth probe: did the weapon actually reach the slot?
@@ -619,6 +636,29 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
         end)
     end
     magicGear(created, mlvl, entry, weapon, armor, extras, isBoss, isLeader)
+    -- v3.53 ledger: resolve the templates noted above into ITEM guids and remember them with
+    -- their owner, so a later load can delete gear whose owner (a temporary actor standing
+    -- there at save time) did not survive - the "gear piles with no bodies" bug. Deferred:
+    -- the TemplateAddedTo auto-equip is asynchronous, and a template may be added twice
+    -- (identical potions), where the query returns one instance - the equipped slots cover
+    -- the weapon/body-armor case that matters most.
+    pcall(Ext.Timer.WaitFor, 1500, function ()
+        local templates = GEAR_ADDED[created]
+        GEAR_ADDED[created] = nil
+        local guids, seen = {}, {}
+        local function add(g)
+            if g and g ~= "" and not seen[g] then seen[g] = true; guids[#guids + 1] = g end
+        end
+        for _, t in ipairs(templates or {}) do
+            local okI, item = pcall(Osi.GetItemByTemplateInInventory, t, created)
+            if okI then add(item) end
+        end
+        local okW, w = pcall(Osi.GetEquippedWeapon, created)
+        if okW then add(w) end
+        local okB, b = pcall(Osi.GetEquippedItem, created, "Breast")
+        if okB then add(b) end
+        if #guids > 0 then RememberGear(created, guids) end
+    end)
     probeGear(created, armor ~= nil)
 end
 

@@ -3,6 +3,18 @@
 -- Require order matters: Common (log + shared helpers) -> CreatureDB (CHAOS_DB) -> Equip
 -- -> Flavor -> Toggle (CHAOS_STATE, before the engines read it) -> Chaos (reinforcement
 -- engine) -> Wild (standing world encounters).
+-- v3.53: persistent ledger of the gear our spawns carry (Common.lua RememberGear /
+-- SweepLeakedGear). A temporary actor that is ALIVE when the game is saved does not come
+-- back on load, but the items in its inventory do - they stay in the world at the actor's
+-- exact position (owner playtest 2026-11-29: a 5-mob warband became 5 neat gear piles, no
+-- corpses, 3 piles ~ the 3-group cap). The ledger is what lets a load-time sweep delete
+-- exactly those items. SE needs the prototype registered BEFORE a savegame is deserialized,
+-- hence here and not in Common.lua.
+pcall(function ()
+    Ext.Vars.RegisterModVariable(ModuleUUID, "ChaosLeakedGear", {
+        Server = true, Client = true, Persistent = true,
+    })
+end)
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Server/Common.lua")
 Ext.Require("Server/CreatureDB.lua")

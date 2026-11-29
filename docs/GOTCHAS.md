@@ -96,22 +96,31 @@ promote to AGENTS.md if a session could trip over it without looking.
   offsets" belief). "Temporary" actors are saved with the game (in-game 2026-10-31: a wild
   pack survived a save/load as an untracked orphan) but the ENGINE may reap them on its own
   schedule.
+- **A temporary actor that is ALIVE at save time does NOT come back on load — but its items
+  do.** Owner-verified 2026-11-29 (three wild groups = the `WILD_MAX_GROUPS` cap became three
+  neat gear piles, gear standing where the mobs stood, **no bodies**; the remembered case was
+  an undiscovered tier-2 pack ~40 m away at save time, loaded weeks and a game restart
+  later). DEAD temp actors (corpses) DO survive a load, with their loot inside — that
+  asymmetry is what made the first probes look clean. Items handed out with `TemplateAddTo`
+  are ordinary saved entities, so a vanished actor leaves them at its last position.
+  Fix in use (v3.53, owner's choice): `Common.lua RememberGear` records every item guid plus
+  its owner in the savegame-persistent mod variable `ChaosLeakedGear`
+  (`Ext.Vars.RegisterModVariable`, registered in both bootstraps — mod vars, not the
+  deprecated `PersistentVars`); `SweepLeakedGear` runs 5 s after `SessionLoaded` and
+  `RequestDelete`s recorded items whose **owner is gone** and that sit in **no inventory**.
+  Never guesses: an errored owner query or an item inside a container is kept.
 - **Deleting a TEMPORARY actor is CLEAN — its gear goes with it.** Owner-verified in-game
   2026-11-29 (`!chaos_leak`): `RequestDeleteTemporary` on a `_Temporary = 1` spawn removed it
   and left nothing on the floor. The SAME call on a `_Temporary = 0` actor did **not** remove
   it (owner: "they did not despawn"; the gear was then looted from its ordinary corpse) — so
   `_Temporary = 0` is **not** an alternative cleanup route: wild TTL expiry and the over-level
-  ladder both rely on `RequestDeleteTemporary` actually working. Our delete paths are
-  therefore clean and need no gear stripping.
-- **Where the no-mob gear piles come from is still open** (owner report 2026-11-29: several
-  spots with equipment and no mobs, one where an earlier save's fight happened). Prime suspect
-  is the DEATH path — a killed spawn leaves a corpse, and when the engine reaps that body its
-  contents may stay behind. `!chaos_leak kill` traces exactly that: kill -> per-item fates ->
-  reap the body -> per-item fates, all via `IsDestroyed` + `GetPosition` (no visual
-  inspection). Vanilla context: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` deliberately
-  dumps a holder's items to the floor, `RequestDelete((ITEM)_Item)` deletes one item. A corpse
-  answers `IsDead == 1` while `GetPosition` still works — never aggro, move or TTL-delete a
-  dead member (its body is the loot).
+  ladder both rely on `RequestDeleteTemporary` actually working. Deleting a corpse is clean
+  too (loot goes with it).
+  Vanilla context: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` deliberately dumps a
+  holder's items to the floor, `RequestDelete((ITEM)_Item)` deletes one item, and
+  `IsInInventory` / `GetInventoryOwner` are what tell "inside a container" from "loose in the
+  world". A corpse answers `IsDead == 1` while `GetPosition` still works — never aggro, move
+  or TTL-delete a dead member (its body is the loot).
 - Spawn position is UNSETTLED briefly after `CreateAtObject`/`AppearAtPosition`:
   `GetPosition` keeps reading the host-adjacent create spot (the AppearAtPosition
   fallback spot is ~937m away). A 2s monitor phase-locked to a 90s heartbeat

@@ -1,5 +1,30 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (third) — v3.53 SHIPPED: leaked-gear ledger + load-time sweep
+
+Owner picked **sweep the leaked gear** over making packs persist. So a pack saved while
+still undiscovered keeps vanishing on load (unchanged), and its gear no longer stays behind:
+
+- `Equip.lua` notes every template it hands a spawn (`GEAR_ADDED`, all add sites incl.
+  magicGear), then 1.5 s later resolves them to **item guids** via
+  `GetItemByTemplateInInventory` plus `GetEquippedWeapon`/`GetEquippedItem("Breast")` (the
+  GenerateTreasure weapon/clothes have no known template, the slots cover them).
+- `Common.lua RememberGear` writes `item|owner` into the savegame-persistent mod variable
+  `ChaosLeakedGear` (`Ext.Vars.RegisterModVariable` in BOTH bootstraps, 2000-entry cap,
+  ~74 B per entry; whole-table assignment because sub-property writes are not dirtied).
+- `SweepLeakedGear` runs 5 s after `SessionLoaded`: deletes a recorded item **only** when its
+  owner has no position AND `IsInInventory` is 0. Errored owner query, surviving actor or
+  any container => kept.
+
+Verified offline (`tools/sim_gear_sweep.py`, 15/15: pairs, cap/eviction, delete-only-loose,
+keeps actor gear / container gear / already-destroyed-malformed handling, idempotent) plus
+41/41 in `sim_wild_monitor.py` and all 13 Lua files parsing. **Not yet in-game verified.**
+
+Two limits worth remembering: the ledger starts empty for a save made before v3.53, so
+**existing piles will not be cleaned** (nothing was recorded) — they stay as loot; and packs
+saved alive are still lost, which is now the remaining design question if the owner ever
+wants the ambush to survive a load.
+
 ## 2026-11-30 (second) — v3.52: the mechanism is a LIVE pack lost on load
 
 Owner evidence is decisive and rules out every alternative source: exactly **3 gear piles
@@ -160,13 +185,12 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **Gear piles = live wild packs lost on load (v3.52, owner-confirmed source)**: mechanism
-  identified, fix options A (sweep the leaked gear on load, packs still vanish) and B (make
-  packs survive the save) in the top entry — needs the owner's call.
-- **Probe to run once (v3.52)**: `!chaos_leak persist` (temp) and `!chaos_leak persist perm`,
-  then save → **quit the game** → restart → load, and read the `[reload]` block. Reports keep
-  coming on every load/level entry until `!chaos_leak clear`.
-- **v3.52 needs the pak re-installed** and a game restart.
+- **v3.53 sweep needs an in-game check**: load a save that had a live wild pack standing at
+  save time (spawn one with `!chaos_force spawn on` + `type Humanoid` if needed, save, quit,
+  restart, load) — the log must show `gear: swept N leaked item(s) from vanished spawns` and
+  no pile on the ground. Anything unexpected (loot the player legitimately moved getting
+  swept) is a stop-the-line bug.
+- **Existing piles are not retro-cleaned** (the ledger starts empty for pre-v3.53 saves).
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.

@@ -412,3 +412,83 @@ function poolForRace(pool, raceKey)
     end
     return #out > 0 and out or nil
 end
+
+-- leaked-gear ledger and load-time sweep (v3.53) ------------------------------
+-- Problem (owner playtest 2026-11-29, mechanism synthesised from six probe runs): a
+-- TEMPORARY actor that is still ALIVE when the game is saved does NOT come back on load -
+-- but the items in its inventory DO, as ordinary world entities at the actor's exact
+-- position. Three wild groups (the WILD_MAX_GROUPS cap) became three neat piles of gear
+-- with no bodies at all, laid out the way the mobs stood. Deleting an actor or a corpse is
+-- clean, so this is the one leaky path.
+-- Fix: remember every item guid we hand to a spawn (Equip.lua) together with its owner, in
+-- a savegame-persistent mod variable; on load, delete the recorded items whose OWNER IS
+-- GONE and that no longer sit in any inventory. Only items this mod created are touched, and
+-- only when their owner has vanished, so a surviving pack (or anything the player looted
+-- into a container) is left alone.
+local GEAR_LEDGER_VAR = "ChaosLeakedGear"
+local GEAR_LEDGER_LIMIT = 2000   -- entries kept (~5-8 per spawn, ~74 B each); oldest dropped
+
+local function gearLedger()
+    local ok, vars = pcall(Ext.Vars.GetModVariables, ModuleUUID)
+    if not ok or type(vars) ~= "table" then return nil end
+    local ledger = vars[GEAR_LEDGER_VAR]
+    if type(ledger) ~= "table" then ledger = {} end
+    return vars, ledger
+end
+
+-- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
+function RememberGear(ownerGuid, itemGuids)
+    if not ownerGuid or ownerGuid == "" or type(itemGuids) ~= "table" then return end
+    local vars, ledger = gearLedger()
+    if not vars then return end
+    local out = {}
+    for _, entry in ipairs(ledger) do out[#out + 1] = entry end
+    for _, item in ipairs(itemGuids) do
+        if item and item ~= "" then out[#out + 1] = tostring(item) .. "|" .. tostring(ownerGuid) end
+    end
+    while #out > GEAR_LEDGER_LIMIT do table.remove(out, 1) end
+    vars[GEAR_LEDGER_VAR] = out   -- whole-table assign: sub-property writes are not dirtied
+end
+
+-- load-time sweep: delete our gear that lost its owner and is lying loose in the world
+function SweepLeakedGear()
+    local vars, ledger = gearLedger()
+    if not vars or #ledger == 0 then return end
+    local kept, swept, freed = {}, 0, 0
+    for _, entry in ipairs(ledger) do
+        local item, owner = tostring(entry):match("^([^|]+)|(.+)$")
+        if item and owner then
+            local okP, ax = pcall(Osi.GetPosition, owner)
+            local ownerAlive = okP and tonumber(ax) ~= nil
+            local okD, destroyed = pcall(Osi.IsDestroyed, item)
+            if (okD and tonumber(destroyed) == 1) then
+                -- already gone with its actor: nothing to do, stop tracking it
+            elseif not okP then
+                kept[#kept + 1] = entry      -- unknown state: never delete on a guess
+            elseif ownerAlive then
+                kept[#kept + 1] = entry      -- pack survived / still standing: its gear stays
+            else
+                local okI, inInv = pcall(Osi.IsInInventory, item)
+                if okI and tonumber(inInv) == 1 then
+                    kept[#kept + 1] = entry  -- inside some container (corpse, player, chest)
+                else
+                    pcall(Osi.RequestDelete, item)
+                    swept = swept + 1
+                end
+            end
+        else
+            freed = freed + 1
+        end
+    end
+    vars[GEAR_LEDGER_VAR] = kept
+    log("gear: swept", swept, "leaked item(s) from vanished spawns (", #kept, "still tracked",
+        freed > 0 and (", " .. freed .. " malformed dropped") or "", ")")
+end
+
+-- on every load: give the world a moment, then sweep (5s: entities are still settling
+-- right after SessionLoaded, and the persistent var is restored before that event anyway)
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitFor, 5000, function () pcall(SweepLeakedGear) end)
+    end)
+end)
