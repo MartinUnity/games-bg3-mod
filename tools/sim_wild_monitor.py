@@ -39,7 +39,7 @@ DEFAULT_TARGET = ("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
 LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
 
 PRELUDE = r"""
-rec = { logs = {}, commands = {}, osiris = {}, events = {}, timers = {} }
+rec = { logs = {}, commands = {}, osiris = {}, events = {}, timers = {}, files = {} }
 
 local function proxy()
     return setmetatable({}, { __index = function (t, k)
@@ -60,11 +60,15 @@ Ext.Timer.WaitFor = function (ms, fn)
     rec.timers[#rec.timers + 1] = { ms = ms, fn = fn }
     return #rec.timers
 end
+Ext.IO = proxy()
+Ext.IO.SaveFile = function (name, content) rec.files[name] = content return true end
+Ext.IO.LoadFile = function (name) return rec.files[name] end
 
 world = {
     pos = {},        -- guid -> {x=,y=,z=} | "nilpos" | "error"
     dead = {},       -- guid -> true
     combat = {},     -- guid -> true
+    destroyed = {},  -- guid (usually an item) -> true
     players = { "player-1" },
     host = "player-1",
     playerPos = { x = 0, y = 0, z = 0 },
@@ -86,6 +90,7 @@ Osi.GetPosition = function (guid)
 end
 Osi.IsDead = function (guid) return world.dead[guid] and 1 or 0 end
 Osi.IsInCombat = function (guid) return world.combat[guid] and 1 or 0 end
+Osi.IsDestroyed = function (guid) return world.destroyed[guid] and 1 or 0 end
 Osi.RequestDeleteTemporary = function (guid) world.deleted[#world.deleted + 1] = guid end
 Osi.GetHostCharacter = function () return world.host end
 Osi.SetFaction = function () end
@@ -109,6 +114,7 @@ INSTRUMENT = [
     ("local backoffMs = 0", "backoffMs = 0"),
     ("local pendingEngage = nil", "pendingEngage = nil"),
     ("local function monitor()", "function monitor()"),
+    ("local function checkLeakPersist()", "function checkLeakPersist()"),
 ]
 
 CLEAR = LUA.eval("function (t) for k in pairs(t) do t[k] = nil end end")
@@ -169,7 +175,7 @@ def load_module(path):
 
 def reset_world():
     g = LUA.globals()
-    for name in ("pos", "dead", "combat", "deleted", "aggro"):
+    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed"):
         CLEAR(g.world[name])
     CLEAR(g.rec.logs)
     CLEAR(g.rec.timers)
@@ -345,6 +351,43 @@ def main():
     g = LUA.globals()
     check("settling group: no aggro, kept",
           len(g.world.aggro) == 0 and len(g.groups) == 1)
+
+    print("\n== 8. !chaos_leak persist - the cross-reload report ==")
+    reset_world()
+    g = LUA.globals()
+    # what the persist arm writes on save: one actor that is gone after the load, its
+    # weapon destroyed with it, one actor that is still here, one item left IN WORLD.
+    probe = "\n".join([
+        "placed|100.0|200.0|5.0",
+        "actor|alive|actor-gone|100.0|200.0|5.0",
+        "item|alive|weapon|item-destroyed",
+        "item|alive|breast|item-spilled",
+        "actor|corpse|actor-body|106.0|200.0|5.0",
+    ])
+    g.rec.files["Chaos_leak_persist.txt"] = probe
+    set_world(pos={"actor-gone": "nilpos", "actor-body": pos(106, 200, 5),
+                   "item-destroyed": "nilpos", "item-spilled": pos(101, 200, 5)},
+              dead={"actor-body": True}, destroyed={"item-destroyed": True}, combat={})
+    err = None
+    try:
+        g.checkLeakPersist()
+    except lupa.LuaError as e:
+        err = str(e)
+    text = "\n".join(logs())
+    check("no throw", err is None, err)
+    check("reports the vanished actor", "actor alive actor-gone present: false" in text, text)
+    check("reports the surviving corpse", "actor corpse actor-body present: true" in text, text)
+    check("reports the item destroyed with its actor",
+          "item of the alive actor - weapon item-destroyed destroyed = 1" in text, text)
+    check("reports the spilled item IN WORLD",
+          "IN WORLD at 101" in text, text)
+    check("logs the probe spot for a walk-over", "probe spot was" in text, text)
+    check("file emptied (fires exactly once)",
+          g.rec.files["Chaos_leak_persist.txt"] == "", repr(g.rec.files["Chaos_leak_persist.txt"]))
+    # second call must be a no-op
+    CLEAR(g.rec.logs)
+    g.checkLeakPersist()
+    check("second load does nothing", logs() == [], logs())
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

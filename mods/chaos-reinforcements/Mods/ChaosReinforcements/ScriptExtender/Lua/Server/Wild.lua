@@ -928,13 +928,21 @@ end)
 -- FATES in the log instead (IsDestroyed + GetPosition per tracked item): no inspection
 -- window needed, just read ChaosReinforcements.log.
 --   !chaos_leak         -> temporary actor, delete it            (control: expect clean)
---   !chaos_leak perm    -> non-temporary actor, delete it        (expect gear on the ground)
+--   !chaos_leak perm    -> non-temporary actor, delete it        (predictably refused: the
+--                          call does not remove a non-temporary actor - verified in-game)
 --   !chaos_leak kill    -> temporary actor, KILL it, then reap the body
---                          (the real-world case: does loot survive the body's cleanup?)
--- Every run also logs what the mob actually carried, so "equip never landed" can be
--- told apart from "the gear vanished with the actor".
+--                          (verified in-game: corpse + loot are both gone - CLEAN)
+--   !chaos_leak persist -> the SAVE/LOAD arm (see LEAK_PERSIST below): two temporary
+--                          spawns left behind on purpose (one alive, one corpse), guids
+--                          written to the profile; the next SessionLoaded reports what
+--                          survived. This is the only reaper left that has not been
+--                          cleared and it matches the owner's "earlier save" spot.
 Ext.RegisterConsoleCommand("chaos_leak", function (_, arg)
     local mode = tostring(arg or "temp"):lower()
+    if mode == "persist" then
+        if LEAK_PERSIST_START then LEAK_PERSIST_START() else log("chaos_leak: persist arm missing") end
+        return
+    end
     if mode ~= "perm" and mode ~= "kill" then mode = "temp" end
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_leak: no host character") return end
@@ -1017,5 +1025,112 @@ Ext.RegisterConsoleCommand("chaos_leak", function (_, arg)
                 itemFates("after delete")
             end)
         end
+    end)
+end)
+
+-- !chaos_leak persist - the SAVE/LOAD arm (owner reports 2026-11-29, third round).
+-- Cleared so far, in-game: deleting a temporary actor takes its gear with it, and a corpse
+-- reaped right after death takes its loot with it. Both clean. The only reaper left
+-- untested is the SESSION/LEVEL teardown - what happens to the actors of a previous save,
+-- which is exactly where the owner found gear lying about with no mobs ("before a fight I
+-- know happened in an earlier save"). So this arm deliberately LEAVES actors behind:
+--   !chaos_leak persist   -> spawns two temporary spawns ~6 m out (one left alive, one
+--                            killed), equips them, and writes actor + item guids plus
+--                            positions to profile Script Extender/Chaos_leak_persist.txt
+--   then SAVE and RELOAD (or leave the area and come back)
+--   -> the next SessionLoaded+3s reads that file back and logs, per actor and per item,
+--      whether it still exists and where. An item reading `IN WORLD` while its actor is
+--      gone is the gear pile, and the teardown is the culprit.
+-- The file is emptied after the report, so it fires exactly once.
+local LEAK_PERSIST_FILE = "Chaos_leak_persist.txt"
+
+LEAK_PERSIST_START = function ()
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_leak: persist - no host character") return end
+    local okHP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okHP or not tonumber(px) then log("chaos_leak: persist - host position unreadable") return end
+    local base = 5
+    local entry = teamEntry("melee_dps", base, nil)
+    if not entry then log("chaos_leak: persist - no melee_dps template at level", base) return end
+
+    local actors = {}
+    local function spawnOne(label, offX, killIt)
+        local okC, m = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+        if not okC or not m or m == "" then
+            log("chaos_leak: persist - CreateAtObject FAILED for", label)
+            return nil
+        end
+        pcall(Osi.AppearAtPosition, m, px + offX, py, pz, 0, "", "", 0)
+        markSpawned(m)
+        tagAsOurs(m)
+        EquipMob(m, base, entry, 1, false, false)
+        actors[#actors + 1] = { label = label, guid = m, kill = killIt, items = {} }
+        return m
+    end
+    spawnOne("alive", 6, false)
+    spawnOne("corpse", -6, true)
+
+    pcall(Ext.Timer.WaitFor, 2000, function ()   -- let the auto-equip settle first
+        local lines = {}
+        lines[#lines + 1] = string.format("placed|%.1f|%.1f|%.1f", px, py, pz)
+        for _, a in ipairs(actors) do
+            local okW, w = pcall(Osi.GetEquippedWeapon, a.guid)
+            if okW and w and w ~= "" then a.items[#a.items + 1] = { label = "weapon", guid = w } end
+            local okB, b = pcall(Osi.GetEquippedItem, a.guid, "Breast")
+            if okB and b and b ~= "" then a.items[#a.items + 1] = { label = "breast", guid = b } end
+            if a.kill then pcall(Osi.ApplyDamage, a.guid, 9999, "Bludgeoning", host) end
+            local okP, ax, ay, az = pcall(Osi.GetPosition, a.guid)
+            lines[#lines + 1] = string.format("actor|%s|%s|%.1f|%.1f|%.1f", a.label, a.guid,
+                okP and tonumber(ax) or 0, okP and tonumber(ay) or 0, okP and tonumber(az) or 0)
+            log("chaos_leak: persist - left", a.label, "actor", a.guid, "carrying",
+                #a.items, "tracked item(s)")
+            for _, it in ipairs(a.items) do
+                lines[#lines + 1] = string.format("item|%s|%s|%s", a.label, it.label, it.guid)
+            end
+        end
+        local okS, errS = pcall(Ext.IO.SaveFile, LEAK_PERSIST_FILE, table.concat(lines, "\n"))
+        if okS then
+            log("chaos_leak: persist - recorded", #actors, "actor(s) to", LEAK_PERSIST_FILE)
+            log("chaos_leak: persist - NOW SAVE and RELOAD, then read this log for the verdict")
+        else
+            log("chaos_leak: persist - SaveFile FAILED:", tostring(errS))
+        end
+    end)
+end
+
+-- session arm: runs once after a load if the persist file exists, then clears it
+local function checkLeakPersist()
+    local ok, text = pcall(Ext.IO.LoadFile, LEAK_PERSIST_FILE)
+    if not ok or type(text) ~= "string" or text == "" then return end
+    log("chaos_leak: [reload] persist probe found - actor/item fates after the load:")
+    for line in text:gmatch("[^\r\n]+") do
+        local kind, a, b, c = line:match("^(%w+)|([^|]*)|?([^|]*)|?(.*)$")
+        if kind == "actor" then
+            local guid = b
+            local okP, ax, ay, az = pcall(Osi.GetPosition, guid)
+            local okD, dead = pcall(Osi.IsDead, guid)
+            log("chaos_leak: [reload] actor", a, guid, "present:",
+                tostring(okP and tonumber(ax) ~= nil), "dead:", tostring(okD and dead or "?"),
+                (okP and tonumber(ax)) and string.format("at %.0f,%.0f,%.0f", ax, ay, az) or "")
+        elseif kind == "item" then
+            local owner, label, guid = a, b, c
+            local okD, destroyed = pcall(Osi.IsDestroyed, guid)
+            local okP, ix, iy, iz = pcall(Osi.GetPosition, guid)
+            local where = (okP and tonumber(ix)) and
+                string.format("IN WORLD at %.0f,%.0f,%.0f", ix, iy, iz) or "not in world"
+            log("chaos_leak: [reload] item of the", owner, "actor -", label, guid,
+                "destroyed =", tostring(okD and destroyed or "?"), "|", where)
+        elseif kind == "placed" then
+            log("chaos_leak: [reload] probe spot was", a, b, c, "- walk there and look")
+        end
+    end
+    log("chaos_leak: [reload] IN WORLD items = the load/teardown left the gear behind")
+    pcall(Ext.IO.SaveFile, LEAK_PERSIST_FILE, "")
+end
+
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        -- +3 s: actors and items are still settling right after a load
+        pcall(Ext.Timer.WaitFor, 3000, function () pcall(checkLeakPersist) end)
     end)
 end)

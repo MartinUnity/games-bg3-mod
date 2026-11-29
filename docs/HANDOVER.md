@@ -1,5 +1,32 @@
 # HANDOVER — state of play (2026-11-29)
 
+## 2026-11-29 (third round) — v3.50: every deliberate reaper is clean, `persist` arm armed
+
+`!chaos_leak kill` (owner, in-game): the corpse despawns quickly and leaves **no loot**
+behind. Together with the earlier runs that clears **all three** deliberate paths:
+
+| path | result |
+|---|---|
+| `temp` — our TTL expiry / over-level delete | clean, gear goes with the actor |
+| `perm` — `_Temporary = 0` + delete | call ignored, actor stays (no cleanup route for us) |
+| `kill` — death, corpse reaped | clean, loot goes with the body |
+
+So nothing we do on purpose leaves gear, and the wild expiry code needs no stripping. The
+only reaper left untested is **session/level teardown — what an "earlier save" did to our
+actors**, which is exactly where the owner found the piles. New arm `!chaos_leak persist`:
+leaves two temporary spawns behind (one alive, one corpse), writes actor + item guids to
+profile `Script Extender/Chaos_leak_persist.txt`, and the next `SessionLoaded` (+3 s) reports
+per actor/item whether it survived and where, then empties the file (fires once). Parsing is
+covered by `tools/sim_wild_monitor.py` §8 (37/37 checks overall).
+
+**Next playtest, ~1 min:** `!chaos_leak persist` → save → reload → read the
+`chaos_leak: [reload]` lines. `item … IN WORLD at x,y,z` while its actor reads
+`present: false` = the teardown spills loot, i.e. the piles are explained and the only
+decision left is accept-vs-handle. If everything reads `destroyed = 1 | not in world`, the
+actors' items are innocent too and the hunt moves to gear that never attached (equip-leak) or
+to another mod's spawns (EncountersOverhaul / ManyMoreMonsters / extra_enemies_honour are
+installed and also spawn temporary actors).
+
 ## 2026-11-29 (later) — v3.49: leak probe verdict, reinforcement spawn-arg bug
 
 **Probe verdict (owner, in-game; corrected 2026-11-29):** deleting a TEMPORARY actor
@@ -70,12 +97,10 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **Gear piles — one command left (v3.49)**: `!chaos_leak kill`, then read the
-  `[corpse]` / `[body reaped]` item lines in `ChaosReinforcements.log`. `IN WORLD` after the
-  reap = the death path is the source and the only choice left is accept/convert (see the
-  top entry; `console-commands.md` §3.8).
-- **v3.49 needs the pak re-installed** and a game restart (chaos_leak v2 + the
-  reinforcement spawn-arg fix).
+- **Gear piles — `persist` arm is the last measurement (v3.50)**: `!chaos_leak persist`,
+  then save + reload, then read the `[reload]` lines. `IN WORLD` with its actor gone = the
+  save/load teardown spills loot. See the top entry / `console-commands.md` §3.8.
+- **v3.50 needs the pak re-installed** and a game restart (persist arm).
 - **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
   (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
   environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.

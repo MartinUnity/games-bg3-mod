@@ -30,7 +30,7 @@ game restart, nothing persisted).
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
-| `!chaos_leak [temp\|perm\|kill]` | Spawn one equipped mob at your feet, then delete (or kill + reap) it and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
+| `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
 
 ## 2. Non-console equivalent
 
@@ -93,15 +93,16 @@ Same flip as the shouts; argument-less call prints usage.
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
 
-### 3.8 `!chaos_leak [temp|perm|kill]` — "gear on the floor with no mobs" probe (v3.48/49)
+### 3.8 `!chaos_leak [temp|perm|kill|persist]` — "gear on the floor with no mobs" probe
 Spawns **one** fully equipped CHAOST_* mob 2 m from the host, logs what it carries, then
 deletes it 8 s later. Everything is **logged per item** (`IsDestroyed` + `GetPosition`), so
 the answer is in `ChaosReinforcements.log` — no need to catch the moment in-game:
 
 ```
 !chaos_leak          # temporary actor, delete it        (control: expect clean)
-!chaos_leak perm     # non-temporary actor, delete it    (expect gear left on the ground)
-!chaos_leak kill     # temporary actor: kill it, then reap the body (the real-world case)
+!chaos_leak perm     # non-temporary actor, delete it    (call is refused - see below)
+!chaos_leak kill     # temporary actor: kill it, then reap the body
+!chaos_leak persist  # leave two spawns behind (one alive, one corpse), then SAVE + RELOAD
 ```
 
 Lines to read:
@@ -110,15 +111,24 @@ Lines to read:
   server cannot see inventory items like potions/arrows at all).
 - `[after delete] … destroyed = 1 | not in world` → the gear went with the actor (clean).
 - `[after delete] … destroyed = 0 | IN WORLD at x,y,z` → the deletion dropped the gear.
-- `kill` mode prints `[corpse] …` (loot still inside the body) and then `[body reaped] …`
-  (where the loot ended up after the body was reaped) — that is the sequence behind the
-  owner's fight-location piles.
+- `kill` mode prints `[corpse] …` and then `[body reaped] …` (what the loot did when the
+  body went away).
+- `persist` mode writes actor + item guids to profile
+  `Script Extender/Chaos_leak_persist.txt` and the next `SessionLoaded` (+3 s) reports
+  `[reload] actor … present: …` / `[reload] item … IN WORLD at …` and empties the file, so
+  it fires exactly once. That is the arm that tests the **save/load (session teardown)**
+  reaper.
 
-**Owner verdicts (2026-11-29):** `temp` despawns and leaves nothing behind — our delete
-paths are clean. `perm` did **not** despawn at all (`RequestDeleteTemporary` is ignored for a
-non-temporary actor); the gear the owner looted came from its ordinary corpse, i.e. the
-death path, not from a delete. So `_Temporary = 0` is no fix for anything. What is still
-open is where the no-mob piles come from — that is the `kill` arm below.
+**Owner verdicts (2026-11-29):**
+- `temp` — despawns, leaves nothing behind. Our delete paths (wild TTL expiry, over-level
+  ladder) are **clean**; no gear stripping needed.
+- `perm` — did **not** despawn at all: `RequestDeleteTemporary` is ignored for a
+  non-temporary actor, and the gear was then looted from its ordinary corpse. So
+  `_Temporary = 0` is no cleanup route for us.
+- `kill` — the corpse despawns quickly and leaves **no** loot behind. The immediate death
+  path is clean too.
+- Therefore the **save/load teardown** is the only untested reaper left (it is what an
+  "earlier save" would have done to our actors) — that is what `persist` measures.
 
 ## 4. Raw Lua (not a command, but powerful)
 
