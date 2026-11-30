@@ -1,28 +1,37 @@
 # HANDOVER — state of play (2026-11-30)
 
-## 2026-11-30 (eleventh) — v3.60 the ledger layer reports itself (no more silent no-ops)
+## 2026-11-30 (twelfth) — v3.61 the ledgers get a second backend (mod vars are broken here)
 
-Owner loaded a save made with one pack: mobs present and properly named, but **no adoption toast
-and no `vars:` line** - and that line is unconditional since v3.58. So the ledger layer did not run
-in that session at all. Three explanations, and the log now distinguishes them:
+The fresh-start log answered it: `vars: UNAVAILABLE | gear 0 | leader names 0 | probes 0 | groups 0`
+plus `wild: adopt SKIPPED - group ledger unavailable (vars = …Common.lua:453: attempt to call a nil
+value)`. So **`Ext.Vars.GetModVariables` is unusable in this runtime**, and it fails before our own
+diagnostics can log (`vars: GetModVariables ->` never appears; line 453 of our Common.lua is a
+comparison, not a call). Goon's Library and EncountersOverhaul use the identical call on this same
+install and work, and our registration goes through one silent `pcall` — cause unresolved, so the
+fix stops depending on that API.
 
-1. the running pak predates v3.60 (paks are read at GAME START, not at save load - a game started
-   before `pack_mod.sh --install` keeps the old Lua),
-2. `Ext.Vars.GetModVariables` is unavailable / returns nil on this build,
-3. it returns something that is not a Lua table (the old `type(vars) ~= "table"` guard rejected it,
-   turning every ledger into a no-op - and the nil ledger then made `#gear` throw inside the
-   pcall'd report, producing exactly the observed silence).
+- `resolveBackend()` decides ONCE per session by a **write/read round trip** (registered probe var
+  `ChaosStoreProbe`) and logs `vars: backend = modvar | host-entity | <nothing>`, including the
+  traceback when the mod-var path throws.
+- Fallback store: a **user variable on the host character** (`ChaosLedgerStore`, Server+Client+
+  Persistent) holding a table keyed by ledger name — same blobs, restored with the savegame.
+- Registration is now logged per name (`vars: register FAILED for X - …`,
+  `RegisterModVariable MISSING`), on both bootstraps.
+- Persistence proof without guesswork: the probe marker the previous session wrote is logged on
+  load (`vars: backend host | previous-session probe marker: probe 1534022`).
+- `adoptPersistedGroups` retries 3×3 s while the backend is still undecided (a host character that
+  is not there yet must not look like "no ledger"), and the size report now names the backend:
+  `vars: OK | backend host | gear N | leader names N | probes N | groups N entry(ies)`.
 
-Changes: one `modVars()` helper owns the variable manager and logs on every state CHANGE
-(`vars: GetModVariables -> ok (table …)` / `-> nil (ModuleUUID = …)` / `-> THREW: …`); it no longer
-requires `type(vars) == "table"`; `ReportLedgerSizes` is nil-safe, prints
-`vars: OK|UNAVAILABLE | gear N | leader names N | probes N | groups N`, and `adoptPersistedGroups`
-now says out loud when the group ledger is empty or unavailable instead of returning silently.
+Verified offline: new `tools/sim_storage_backend.py` 21/21 (modvar happy path, host fallback across
+a simulated save/load, no-storage, unwritable-store), `sim_wild_monitor` 67/67 (incl. the new retry
+scenario), `sim_gear_sweep` 18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19, 13/13 Lua
+parse; pak repacked + installed.
 
-Next: owner starts the game FRESH (not just loading a save) and sends the first ~15 log lines. With
-`vars: … ok` + `groups 0` the storage is fine and the pack simply predates the ledger; with
-`-> nil`/`THREW` we have an SE API problem; with no `vars:` line at all the pak in the running game
-is older than v3.60.
+Next (one fresh game start, then load the same save): the `vars: backend …` line decides everything.
+`backend = host-entity` (or `modvar`) + `groups N > 0` = the persistence story is closed; bring the
+save that has the three stray packs. `backend <nothing>` = neither store works, send me the
+`modvar store unusable - write … | read …` line.
 
 ## 2026-11-30 (tenth) — v3.59 packs are stored + adopted, idle reaper frees the slots
 

@@ -79,6 +79,8 @@ LedgerWrite = function (varName, entries)
     ledgers[varName] = table.concat(entries or {}, "\n")
     return 0
 end
+-- v3.61: which storage backend Common.lua settled on; nil = not decided yet (still probing)
+LedgerBackend = function () return "modvar" end
 announced = {}
 Announce = function (text) announced[#announced + 1] = tostring(text) end
 gearReaped = {}
@@ -144,7 +146,7 @@ INSTRUMENT = [
     ("local nextGroupId = 0", "nextGroupId = 0"),
     ("local function persistGroups()", "function persistGroups()"),
     ("local function reapGroup(group, why)", "function reapGroup(group, why)"),
-    ("local function adoptPersistedGroups()", "function adoptPersistedGroups()"),
+    ("local function adoptPersistedGroups(attempt)", "function adoptPersistedGroups(attempt)"),
     ("local backoffMs = 0", "backoffMs = 0"),
     ("local pendingEngage = nil", "pendingEngage = nil"),
     ("local function monitor()", "function monitor()"),
@@ -498,6 +500,24 @@ def group_ledger_tests():
           ledger_lines() == ["2|2|1|10,0,5|m1,m2"], ledger_lines())
     check("player is told the stray pack will fade",
           any("5 min" in str(a) for a in vals(g.announced)), vals(g.announced))
+
+    print("\n== 10b. storage not decided yet -> retry, do not drop the packs ==")
+    reset_world()
+    set_groups([])
+    set_world(entities={"m1": True, "m2": True})
+    g.ledgers["ChaosGroups"] = "2|2|1|10,0,5|m1,m2"
+    LUA.execute("LedgerBackend = function () return nil end")
+    adopted = g.adoptPersistedGroups()
+    check("no adoption and no 'unavailable' verdict while the backend is undecided",
+          adopted is None and not any("unavailable" in str(l) for l in logs()), logs()[-2:])
+    check("says it will retry", "adopt retry 1 of 3" in " ".join(logs()), logs()[-1])
+    check("ledger left untouched for the retry", ledger_lines() == ["2|2|1|10,0,5|m1,m2"],
+          ledger_lines())
+    timers = vals(g.rec.timers)
+    check("a 3 s retry is scheduled", len(timers) == 1 and timers[0]["ms"] == 3000, timers)
+    LUA.execute("LedgerBackend = function () return 'modvar' end")
+    timers[0]["fn"]()   # the retry itself must now adopt
+    check("the retry adopts once storage answers", len(g.groups) == 1, len(g.groups))
 
     print("\n== 11. adoption leaves corpses alone ==")
     reset_world()

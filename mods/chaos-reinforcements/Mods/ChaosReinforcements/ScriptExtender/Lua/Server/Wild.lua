@@ -401,9 +401,18 @@ local function reapGroup(group, why)
 end
 
 -- rebuild `groups` from the save so the cap counts what the world really holds
-local function adoptPersistedGroups()
+local function adoptPersistedGroups(attempt)
+    attempt = tonumber(attempt) or 1
     if not LedgerRead then
         log("wild: adopt SKIPPED - no ledger helper (Common.lua not loaded?)")
+        return
+    end
+    -- v3.61: the storage backend is a write/read probe, and the fallback store lives on the
+    -- HOST CHARACTER - which may simply not be there 5 s after SessionLoaded. "Not decided
+    -- yet" is not "no ledger": retry a couple of times before giving up on this load.
+    if LedgerBackend and LedgerBackend() == nil and attempt <= 3 then
+        log("wild: ledger storage not reachable yet - adopt retry", attempt, "of 3 in 3 s")
+        pcall(Ext.Timer.WaitFor, 3000, function () pcall(adoptPersistedGroups, attempt + 1) end)
         return
     end
     local ok, vars, lines = pcall(LedgerRead, GROUP_LEDGER_VAR)

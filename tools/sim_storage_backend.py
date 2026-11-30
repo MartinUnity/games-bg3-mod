@@ -1,0 +1,184 @@
+"""Offline check of the v3.61 ledger STORAGE BACKENDS (Common.lua).
+
+Why: the owner's 2026-11-30 (v3.60) load logged
+    vars: UNAVAILABLE | gear 0 | ... | groups 0 entry(ies)
+    wild: adopt SKIPPED - group ledger unavailable (vars = ...Common.lua:453: attempt to call a nil value)
+i.e. `Ext.Vars.GetModVariables` is unusable in that runtime even though two other mods on the
+same install use it. The ledgers therefore have two backends: the mod variable (preferred) and a
+USER variable on the host character (fallback), chosen once per session by a write/read round
+trip. This drives all three outcomes with stubbed Ext/Osi.
+
+Usage: /tmp/luachk/bin/python tools/sim_storage_backend.py
+"""
+import sys
+import lupa
+
+TARGET = ("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
+          "ScriptExtender/Lua/Server/Common.lua")
+
+LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
+
+PRELUDE = r"""
+rec = { files = {}, modvars = {}, hostvars = {}, useMod = true, useHost = true,
+        hostVarsThrowsWrite = false }
+ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+
+local function proxy()
+    return setmetatable({}, { __index = function (t, k)
+        local f = function () end
+        rawset(t, k, f)
+        return f
+    end })
+end
+
+Ext = proxy()
+Ext.IO = proxy()
+Ext.IO.SaveFile = function (name, content) rec.files[name] = content return true end
+Ext.IO.GetCurrentDateTime = function () return "00:00:00" end
+Ext.Timer = proxy()
+Ext.Timer.MonotonicTime = function () return 1000 end
+Ext.Timer.WaitFor = function () end
+Ext.Events = proxy()
+Ext.Events.SessionLoaded = proxy()
+Ext.Events.SessionLoaded.Subscribe = function () end
+Ext.RegisterConsoleCommand = function () end
+Ext.Vars = proxy()
+Ext.Vars.GetModVariables = function (uuid)
+    if not rec.useMod then return nil end
+    return rec.modvars
+end
+
+-- the host character, with the ledger blob in a USER variable. When
+-- rec.hostVarsThrowsWrite is set the __newindex metamethod throws, which is how a broken
+-- variable manager would look from Lua.
+hostStore = setmetatable({}, {
+    __index = function (t, k) return rawget(t, k) end,
+    __newindex = function (t, k, v)
+        if rec.hostVarsThrowsWrite then error("variable manager is not available") end
+        rawset(t, k, v)
+    end,
+})
+
+Ext.Entity = proxy()
+Ext.Entity.Get = function (guid)
+    if guid ~= "host-guid" or not rec.useHost then return nil end
+    return { Vars = hostStore }
+end
+
+Osi = proxy()
+Osi.GetHostCharacter = function () return "host-guid" end
+Osi.GetPosition = function () return nil end
+Osi.IsDead = function () return 0 end
+Osi.IsDestroyed = function () return 0 end
+Osi.IsInInventory = function () return 0 end
+Osi.RequestDelete = function () end
+
+log = function (...) end
+"""
+
+LOAD = LUA.eval("function (src) return load(src, '@Common.lua') end")
+
+results = []
+
+
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+    print(("PASS  " if cond else "FAIL  ") + name +
+          (("  [" + str(detail) + "]") if detail and not cond else ""))
+
+
+def boot():
+    """One 'session': fresh chunk (fresh backend state), fresh log file."""
+    g = LUA.globals()
+    g.rec.files["ChaosReinforcements.log"] = ""
+    src = open(TARGET, encoding="utf-8").read()
+    fn = LOAD(src)
+    assert fn is not None, "Common.lua does not parse"
+    fn()
+
+
+def logtext():
+    v = LUA.globals().rec.files["ChaosReinforcements.log"]
+    return "" if v is None else str(v)
+
+
+def g():
+    return LUA.globals()
+
+
+def main():
+    LUA.execute(PRELUDE)
+    src = open(TARGET, encoding="utf-8").read()
+    check("Common.lua parses", LOAD(src) is not None)
+
+    print("\n== A. mod variables work (the happy path) ==")
+    boot()
+    check("backend resolves to modvar", str(g().LedgerBackend()) == "modvar", g().LedgerBackend())
+    g().RememberGear("mob-1", LUA.eval("{ 'item-a', 'item-b' }"))
+    stored = g().rec.modvars["ChaosLeakedGear"]
+    check("gear ledger written to the mod variable",
+          str(stored) == "item-a|mob-1\nitem-b|mob-1", stored)
+    check("nothing written to the host character",
+          g().hostStore["ChaosLedgerStore"] is None, g().hostStore["ChaosLedgerStore"])
+    counts = list(g().ReportLedgerSizes())
+    check("size report counts 2 gear entries", counts[0] == 2, counts)
+    check("size report names the backend",
+          "backend modvar" in logtext(), logtext())
+
+    print("\n== B. mod variables dead -> host-character user variable ==")
+    g().rec.useMod = False
+    LUA.execute("for k in pairs(rec.modvars) do rec.modvars[k] = nil end")
+    g().hostStore["ChaosLedgerStore"] = None
+    boot()
+    check("backend falls back to the host entity", str(g().LedgerBackend()) == "host",
+          g().LedgerBackend())
+    check("log says why", "backend = host-entity user var" in logtext(), logtext())
+    g().RememberGear("mob-9", LUA.eval("{ 'item-x' }"))
+    blob = g().hostStore["ChaosLedgerStore"]
+    check("blob is ONE user variable holding a table", blob is not None, blob)
+    check("gear ledger written inside the blob",
+          blob is not None and str(blob["ChaosLeakedGear"]) == "item-x|mob-9",
+          blob and blob["ChaosLeakedGear"])
+    counts = list(g().ReportLedgerSizes())
+    check("size report reads the blob back", counts[0] == 1, counts)
+    # the same save/reload cycle: a fresh chunk must see the blob the previous session wrote
+    boot()
+    counts = list(g().ReportLedgerSizes())
+    check("next session still sees the gear entry", counts[0] == 1, counts)
+    g().ReportStorePersistence()
+    check("persistence marker from the previous session is reported",
+          "previous-session probe marker: probe 1000" in logtext(), logtext())
+
+    print("\n== C. no storage at all: must never throw ==")
+    g().rec.useMod = False
+    g().rec.useHost = False
+    boot()
+    check("no backend is claimed", g().LedgerBackend() is None, g().LedgerBackend())
+    check("ledger read returns nothing", g().LedgerRead("ChaosGroups")[0] is None,
+          g().LedgerRead("ChaosGroups"))
+    check("write is a silent no-op (returns 0)", int(g().LedgerWrite("ChaosGroups",
+          LUA.eval("{ '1|1|1|1 2 3|a' }"))) == 0)
+    counts = list(g().ReportLedgerSizes())
+    check("size report degrades to zeros", counts == [0, 0, 0, 0], counts)
+    check("log says the store is not reachable yet",
+          "host-entity store not reachable yet" in logtext(), logtext())
+
+    print("\n== D. host store exists but cannot be written ==")
+    g().rec.useHost = True
+    g().rec.hostVarsThrowsWrite = True
+    g().hostStore["ChaosLedgerStore"] = None   # __newindex only fires for a MISSING key
+    boot()
+    check("backend is a hard false, not a maybe", g().LedgerBackend() is False, g().LedgerBackend())
+    check("says the ledgers will not survive the save",
+          "NO WORKING STORAGE" in logtext(), logtext())
+    check("reads stay empty instead of throwing", g().LedgerRead("ChaosGroups")[0] is None,
+          g().LedgerRead("ChaosGroups"))
+
+    print("\n== summary ==")
+    failed = [r for r in results if not r[1]]
+    print("%d/%d checks passed" % (len(results) - len(failed), len(results)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

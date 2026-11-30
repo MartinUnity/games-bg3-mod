@@ -99,6 +99,22 @@ promote to AGENTS.md if a session could trip over it without looking.
   Serialize to ONE string (`"\n"`-joined, capped by count AND bytes) — see `readLedger` /
   `writeLedger` in `Common.lua`. Always log the ledger sizes on load (`vars: gear N …`) so an
   empty ledger is visible instead of inferred.
+- ⚠️ **Mod variables are not guaranteed to work here, and the failure is pre-log.** Owner's
+  2026-11-30 log: `vars: UNAVAILABLE | gear 0 | …` plus
+  `vars = [string "…/Server/Common.lua"]:453: attempt to call a nil value` — line 453 of our file
+  is a comparison, not a call, and the `vars: GetModVariables ->` state line never appeared, so the
+  throw happens before any of our diagnostics run. Two other SE mods on this install (Goon's
+  Library, EncountersOverhaul) call `Ext.Vars.GetModVariables(ModuleUUID)` the same way and work,
+  and `RegisterModVariable` is the same pattern — cause unresolved. **Do not build persistence on
+  one API**: v3.61 probes with a write/read round trip and falls back to a USER variable on the
+  host character (`Ext.Vars.RegisterUserVariable("ChaosLedgerStore", {Server, Client, Persistent})`
+  → `Ext.Entity.Get(Osi.GetHostCharacter()).Vars.ChaosLedgerStore` holding a table keyed by ledger
+  name), logging `vars: backend = modvar|host-entity|<nothing>`. Registrations must be logged
+  per name — one wrapping `pcall` around four `RegisterModVariable` calls hides which failed.
+- ⚠️ Lua trap met while testing that fallback: `__newindex` on a variable proxy fires only for a
+  key that is **absent**; after the first successful write, assigning the same key again bypasses
+  the metamethod entirely (plain rawset). Not a problem for us (`Persistent` writes still hit the
+  real proxy), but it makes "does writing throw?" tests lie unless the key is cleared first.
 
 ## 3. Osiris / spawn & combat behaviour
 

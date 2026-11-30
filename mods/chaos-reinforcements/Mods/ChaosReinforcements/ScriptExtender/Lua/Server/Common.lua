@@ -427,7 +427,7 @@ end
 -- into a container) is left alone.
 local GEAR_LEDGER_VAR = "ChaosLeakedGear"
 
--- v3.58 ⚠️ ONE PRIMITIVE PER MOD VARIABLE. An SE mod variable holds a single bool / number /
+-- v3.58 ⚠️ ONE PRIMITIVE PER MOD VARIABLE. A mod/user variable holds a single bool / number /
 -- string (a typed value union), NOT a Lua table: assigning a table stores nothing and reads
 -- back nil, with no error. That is why the v3.53 gear ledger always looked empty on load and
 -- the sweep never logged a single line, and why v3.57's names never restored. Ledgers are
@@ -436,17 +436,38 @@ local LEDGER_SEP = "\n"
 local GEAR_LEDGER_LIMIT = 2000   -- entries (~5-8 per spawn, ~74 B each); oldest dropped first
 local GEAR_LEDGER_BYTES = 96 * 1024
 
--- v3.60: ONE place that talks to the variable manager, and it NEVER fails silently.
--- The owner's load after v3.59 showed no `vars:` line at all - that line is unconditional, so
--- either GetModVariables is missing/returning something unusable, or the old
--- `type(vars) ~= "table"` guard rejected a non-table proxy and the whole ledger layer turned
--- into a no-op (a nil ledger also made #gear throw inside the load-time report, which the
--- outer pcall swallowed). Diagnose once per session, then carry on with whatever we got.
-local varsState = nil   -- last seen state; log whenever it CHANGES, not just once
-local function modVars()
-    local ok, vars = pcall(function ()
-        return Ext.Vars and Ext.Vars.GetModVariables and Ext.Vars.GetModVariables(ModuleUUID)
+-- v3.61 TWO STORAGE BACKENDS, one interface. Owner log 2026-11-30 (v3.60) ended with
+--     vars: UNAVAILABLE | gear 0 | leader names 0 | probes 0 | groups 0 entry(ies)
+--     wild: adopt SKIPPED - group ledger unavailable (vars = ...Common.lua:453: attempt to call
+--                                                           a nil value )
+-- i.e. the mod-variable path itself fails in this runtime - and it fails BEFORE the
+-- `vars: GetModVariables ->` state line can be written, which is why v3.60 still reported
+-- nothing. Two other SE mods on this install (Goon's Library, EncountersOverhaul) call
+-- GetModVariables the same way and work, so this is not a missing API; we could not pin it
+-- down from source either (line 453 of our Common.lua is a comparison, not a call).
+-- So the ledgers stop depending on ONE api: if the mod-variable table cannot be written AND
+-- read back, the same blobs live in a USER VARIABLE on the host character
+-- (`Ext.Vars.RegisterUserVariable`, Persistent -> restored with the savegame; vendor doc
+-- "Persistence"). Which backend is live is decided ONCE per session by a write/read round
+-- trip and logged, so every load says `backend = modvar` or `backend = host-entity`.
+local STORE_PROBE = "ChaosStoreProbe"   -- registered MOD var: only ever used for the probe
+local USER_STORE = "ChaosLedgerStore"   -- registered USER var on the host character
+
+-- debug.traceback may be missing in a stripped runtime: never assume it
+local function tracebackText()
+    local ok, tb = pcall(function ()
+        return debug and debug.traceback and debug.traceback("", 2)
     end)
+    if ok and type(tb) == "string" and tb ~= "" then return tb end
+    return "(no traceback available)"
+end
+
+-- last seen state of the mod-variable table; log whenever it CHANGES, not on every call
+local varsState = nil
+local function modVars()
+    local ok, vars = xpcall(function ()
+        return Ext.Vars and Ext.Vars.GetModVariables and Ext.Vars.GetModVariables(ModuleUUID)
+    end, function (e) return tostring(e) .. "\n" .. tracebackText() end)
     local state
     if not ok then
         state = "THREW: " .. tostring(vars)
@@ -463,25 +484,144 @@ local function modVars()
     return vars   -- proxies are not always `type(vars) == "table"`; index it anyway
 end
 
-local function readLedger(varName)
+-- the other backend: a user variable on the host character. One variable holding a table
+-- keyed by ledger name, because user variables are per-entity and this keeps the number of
+-- registered names at one.
+local function hostVars()
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH then return nil, "GetHostCharacter threw: " .. tostring(host) end
+    if type(host) ~= "string" or host == "" then return nil, "no host character" end
+    local okE, ent = pcall(Ext.Entity.Get, host)
+    if not okE then return nil, "Ext.Entity.Get threw: " .. tostring(ent) end
+    if not ent then return nil, "host entity " .. host .. " not found" end
+    local okV, vars = pcall(function () return ent.Vars end)
+    if not okV then return nil, "ent.Vars threw: " .. tostring(vars) end
+    if not vars then return nil, "host entity has no Vars" end
+    return vars
+end
+
+local function hostRead(vars, name)
+    local ok, blob = pcall(function () return vars[USER_STORE] end)
+    if not ok then return nil, tostring(blob) end
+    if type(blob) ~= "table" then return nil end
+    return blob[name], nil, blob
+end
+
+local function hostWrite(vars, name, raw)
+    local ok, blob = pcall(function () return vars[USER_STORE] end)
+    if not ok then return false, tostring(blob) end
+    if type(blob) ~= "table" then blob = {} end
+    blob[name] = raw
+    -- reassigning the WHOLE table is what dirties the variable; a sub-property write is
+    -- invisible to the variable manager (vendor doc, "Synchronization")
+    local okW, err = pcall(function () vars[USER_STORE] = blob end)
+    if not okW then return false, tostring(err) end
+    return true
+end
+
+-- nil = undecided (retry later), "modvar", "host", or false = nothing works this session
+local backend = nil
+local probeSeen = nil   -- the marker the PREVIOUS session left behind (persistence proof)
+local reachWarned = false   -- "host entity not there yet" is logged once, not on every retry
+
+local function resolveBackend()
+    if backend ~= nil then return backend end
+    local stamp = "probe " .. tostring(MonotonicMs() or 0)
     local vars = modVars()
-    if not vars then return nil, nil end
-    local okR, raw = pcall(function () return vars[varName] end)
-    if not okR then
-        log("vars: read FAILED for", varName, "-", tostring(raw))
+    if vars then
+        -- read the PREVIOUS session's marker before overwriting it: "stored and restored" and
+        -- "stored and lost" look identical otherwise
+        local okP, prev = pcall(function () return vars[STORE_PROBE] end)
+        if okP and prev ~= nil then probeSeen = tostring(prev) end
+        local okW, errW = pcall(function () vars[STORE_PROBE] = stamp end)
+        local okR, back = pcall(function () return vars[STORE_PROBE] end)
+        if okW and okR and back == stamp then
+            backend = "modvar"
+            log("vars: backend = modvar (mod variable round trip works)")
+            return backend
+        end
+        log("vars: modvar store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+            "| read", okR and ("returned " .. tostring(back)) or "threw", "(wanted", stamp .. ")")
+    end
+    local hvars, why = hostVars()
+    if not hvars then
+        -- early (module load, before the host character exists) is NOT a verdict: retry later
+        if not reachWarned then
+            reachWarned = true
+            log("vars: host-entity store not reachable yet -", tostring(why))
+        end
+        return nil
+    end
+    local prev = hostRead(hvars, "probe")
+    if prev ~= nil then probeSeen = tostring(prev) end
+    local okW, errW = hostWrite(hvars, "probe", stamp)
+    local back = hostRead(hvars, "probe")
+    if okW and back == stamp then
+        backend = "host"
+        log("vars: backend = host-entity user var '" .. USER_STORE .. "' (mod variables unusable)")
+        return backend
+    end
+    log("vars: host-entity store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+        "| read returned", tostring(back))
+    backend = false
+    log("vars: NO WORKING STORAGE - ledgers are memory-only this session (gear leak sweep,",
+        "leader names and group adoption will not survive a save)")
+    return backend
+end
+
+-- read/write ONE named blob; returns the raw string (or nil) plus an error string
+local function storeRead(name)
+    local b = resolveBackend()
+    if b == "modvar" then
+        local vars = modVars()
+        if not vars then return nil, "mod variables vanished" end
+        local ok, raw = pcall(function () return vars[name] end)
+        if not ok then return nil, tostring(raw) end
+        return raw, nil
+    elseif b == "host" then
+        local hvars, why = hostVars()
+        if not hvars then return nil, why end
+        return hostRead(hvars, name)
+    end
+    return nil, nil
+end
+
+local function storeWrite(name, raw)
+    local b = resolveBackend()
+    if b == "modvar" then
+        local vars = modVars()
+        if not vars then return false, "mod variables vanished" end
+        local ok, err = pcall(function () vars[name] = raw end)
+        return ok, err
+    elseif b == "host" then
+        local hvars, why = hostVars()
+        if not hvars then return false, why end
+        return hostWrite(hvars, name, raw)
+    end
+    return false, "no working storage"
+end
+
+local function readLedger(varName)
+    local raw, err = storeRead(varName)
+    if err then
+        log("vars: read FAILED for", varName, "-", tostring(err))
+        return nil, nil
+    end
+    if raw == nil then
+        -- no value stored: an EMPTY ledger, unless no backend exists at all
+        if resolveBackend() then return true, {} end
         return nil, nil
     end
     local out = {}
     if type(raw) == "string" and raw ~= "" then
         for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
     end
-    return vars, out
+    return true, out
 end
 
 -- drop the oldest entries until the blob fits; returns the number of entries dropped
 local function writeLedger(varName, entries, maxCount, maxBytes)
-    local vars = modVars()
-    if not vars then return 0 end
+    if not resolveBackend() then return 0 end
     local first, dropped = 1, 0
     while (maxCount and #entries - first + 1 > maxCount) do first = first + 1; dropped = dropped + 1 end
     local blob = table.concat(entries, LEDGER_SEP, first)
@@ -490,14 +630,23 @@ local function writeLedger(varName, entries, maxCount, maxBytes)
         dropped = dropped + 1
         blob = table.concat(entries, LEDGER_SEP, first)
     end
-    local okW, err = pcall(function () vars[varName] = blob end)
-    if not okW then log("vars: write FAILED for", varName, "-", tostring(err)) end
+    local ok, err = storeWrite(varName, blob)
+    if not ok then log("vars: write FAILED for", varName, "-", tostring(err)) end
     return dropped
+end
+
+-- the previous session's probe marker, if the backend really persists: one cheap line that
+-- separates "stored and restored" from "stored and lost" on the very next load
+function ReportStorePersistence()
+    local b = resolveBackend()
+    if not b then return end
+    log("vars: backend", b, "| previous-session probe marker:", tostring(probeSeen))
 end
 
 -- Wild.lua's group ledger uses the same storage (v3.59): expose the helpers.
 LedgerRead = readLedger
 LedgerWrite = writeLedger
+LedgerBackend = function () return resolveBackend() end
 
 -- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
 function RememberGear(ownerGuid, itemGuids)
@@ -664,7 +813,8 @@ function ReportLedgerSizes()
     local names = size(NAME_LEDGER_VAR)
     local probes = size(PROBE_VAR)
     local groups = size("ChaosGroups")
-    log("vars:", gearOk and "OK" or "UNAVAILABLE",
+    local b = LedgerBackend and LedgerBackend()   -- v3.61: WHICH store answered
+    log("vars:", gearOk and "OK" or "UNAVAILABLE", "| backend", tostring(b),
         "| gear", gear, "| leader names", names, "| probes", probes, "| groups", groups,
         "entry(ies)")
     return gear, names, probes, groups
@@ -742,6 +892,7 @@ end)
 pcall(function ()
     Ext.Events.SessionLoaded:Subscribe(function ()
         pcall(Ext.Timer.WaitFor, 5000, function ()
+            pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
             pcall(ReportLedgerSizes)
             pcall(ReportProbeSpawns)
         end)
