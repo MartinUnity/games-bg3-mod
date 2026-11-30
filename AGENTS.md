@@ -128,7 +128,8 @@ Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!cha
   the E8b story-mount probe tool (restores from gitignored `tools/e8b_backup/`).
 - Team templates / spells: `tools/gen_teams.py` hard-validates against
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
-  offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
+  boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
+  digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 

@@ -1,5 +1,31 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-sixth) — full boost-overlap audit: CLEAN; `tools/audit_boost_overlap.py` is the standing gate
+
+Owner verified the v3.72 fix in play (L6 shifter: Panther form + its extra attack — which comes from
+UCL's ExtraAttack progression, not from us — plus sane spell volume) and asked whether the
+doubled-slot class of bug warranted inspecting ALL boosts. Did the full audit:
+
+- **Our side (DefaultBoosts, all 178 CHAOST entries, 891 tokens):** only 4 categories —
+  UnlockSpell (819), UnlockPassive (44, five distinct feat passives), ActionResource (20, only the
+  deliberate EXTRA_SLOTS residuals), WeaponAttackRollAbilityOverride (8, hexblade).
+- **UCL side (the 34 progression tables our entries reference, 161 entries):** grants slots, class
+  resources (Rage/Ki/Sorcery/WildShape/BardicInspiration/ChannelDivinity…), per-level
+  IncreaseMaxHP (the known Vitality=level-1-pool compensation), ASI `Ability(...)` only in the
+  dedicated ASi/subclass tables, proficiencies, saves/skills, tags, passives (ExtraAttack at L5,
+  fighting styles, SneakAttack…).
+- **Verdict: zero stacking overlaps.** UnlockSpell/UnlockPassive/Tag/Proficiency are idempotent
+  anyway; near-miss worth knowing: UCL's `UCL_2_FightingStyle_TwoWeaponFighting` table adds the
+  passive our kit also unlocks — but the kit unlock is on ROGUES only, which never reference that
+  fighter table. Equip.lua grants no boosts at all (proficiency groups + item equips); leader
+  buffs are one-shot statuses (CHAOS_VIT_% / CHAOS_STAT_N) by design.
+- **`tools/audit_boost_overlap.py`** now makes this a re-runnable gate: diffs every CHAOST
+  DefaultBoosts + UnlockPassive against the UCL tables that entry references; fails on any
+  stackable category appearing on both sides; allowlists the two EXTRA_SLOTS residual tokens.
+  UCL data lives in committed `tools/ucl_progressions_digest.json` (99 tables, rebuilt from the
+  extracted UtutsCoreLibrary Progressions.lsx via `--refresh <lsx>` — do that after ever updating
+  that mod). No mod-version bump: no game-data change, tool + digest only.
+
 ## 2026-11-30 (twenty-fifth) — v3.72 found the "too many spells": our slot boosts doubled the
 ## progression's slots
 
