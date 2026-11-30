@@ -376,6 +376,23 @@ ROLL_KITS = {
     "druid_shifter": ("Wisdom", FULL_SLOTS, "druid"),
     "druid_caster": ("Wisdom", FULL_SLOTS, "druid"),
 }
+
+# v3.70 WILD SHAPE, option A (owner 2026-11-30: "let's go with A -- it's a quick test; if that
+# doesn't work, we try B"). Owner verdict first: a rolled CircleOfTheMoon druid cast all fight
+# and never shifted, because the mod granted ZERO WildShape spells - the progression only hands
+# over the WildShape resource + the WildShape_Combat passive. These are the vanilla *_NPC_Moon
+# forms: AI_ONLY AI_HELPER_WILDSHAPE_MELEE tells the AI this is a melee option, IsEnemySpell,
+# and the Moon variants cost a BONUS action (Circle of the Moon identity). The player-facing
+# Shout_WildShape container is deliberately not used (no AI wiring). Validated by
+# spell_registry.validate(FORM_KITS) like every other kit.
+FORM_KITS = {
+    "druid_shifter": [
+        (2, "Shout_WildShape_Bear_NPC_Moon"),
+        (2, "Shout_WildShape_Wolf_Dire_NPC_Moon"),
+        (2, "Shout_WildShape_Spider_NPC_Moon"),
+    ],
+}
+
 PRI_WEIGHT = {1: 6, 2: 3, 3: 1}
 
 def _wpick(pool):
@@ -632,6 +649,11 @@ def main():
                            for slvl, cnt in sorted(curve.get(lvl, {}).items())]
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for need, sid in spells if lvl >= need]
+            # v3.70: class features that are SPELLS (Wild Shape forms) - level-gated like
+            # the kits, but separate from the rolled spell roll so a shifter ALWAYS has them
+            for need, sid in FORM_KITS.get(build, []):
+                if lvl >= need:
+                    boosts.append(f'UnlockSpell({sid},,,,{cfg["cast"] or "Wisdom"})')
             boosts += extra_boosts   # v3.44 build-specific (e.g. hexblade CHA attacks)
             # v3.54: feats granted as passives instead of a UCL feat table, so their
             # Ability(...) boost cannot stack with our asi_* step (see the ranger comment).

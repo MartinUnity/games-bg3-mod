@@ -158,6 +158,11 @@ Vanilla wiring (extracted from Shared.pak):
   (Emerald Grove druids Wren / Olodan / Pinta, who shift mid-combat instead of casting) come
   through this path.
 
-Next lever (needs owner's call + the two spell gates): grant the "Wild Shape Combat" list to
-`druid_shifter` (or point its `prog` at the `NPC_Druid` table), then check in play whether the AI
-actually picks it over Call of Lightning.
+**Implemented, v3.70 (owner chose option A).** Refined on reading the data: instead of the
+`_Combat` container, the kit grants the vanilla **`*_NPC_Moon` form spells**
+(`Shout_WildShape_Bear_NPC_Moon`, `_Wolf_Dire_NPC_Moon`, `_Spider_NPC_Moon`) — those are the
+AI-wired NPC variants (`AI_ONLY ApplyStatus(SELF,AI_HELPER_WILDSHAPE_MELEE,100,2)`,
+`IsEnemySpell`, and the Moon variants cost only a **bonus action**). They are granted as
+`UnlockSpell(...)` boosts through a new, gate-validated `FORM_KITS` table (registry entries as
+druid/2 + `FEATURE_IDS`, so both gates pass). Playtest pending: does the AI pick a form over
+Call of Lightning? If not, option B remains (point `druid_shifter`'s prog at `NPC_Druid`).

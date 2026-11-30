@@ -1,5 +1,26 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-third) — v3.70 Wild Shape option A shipped: *_NPC_Moon forms for the shifter
+
+Owner picked option A ("I have this save game for the shapeshifter ready to replay - quick test; if
+that doesn't work, we try B"). Reading the vanilla data sharpened it: instead of the
+`Shout_WildShape_Combat` container, the grant is the three vanilla **`*_NPC_Moon` form spells**
+(Bear / Dire Wolf / Spider) — the variants actual NPC druids carry, with
+`AI_ONLY ApplyStatus(SELF,AI_HELPER_WILDSHAPE_MELEE,…)` AI wiring, `IsEnemySpell`, and a
+**bonus-action** cost (Circle of the Moon identity; the player container has no AI wiring at all).
+
+- `gen_teams.py`: new `FORM_KITS` table (build → [(min level, sid)]) granted as `UnlockSpell`
+  boosts level-gated like the kits, separate from the rolled spell roll so a shifter ALWAYS has
+  the forms.
+- `spell_registry.py`: the three ids registered as druid/2 class features + `FEATURE_IDS` (absent
+  from the wiki spell tables by design), and `validate()` now gates `FORM_KITS` like every other
+  kit - both gates pass (69 spells, cross-check clean).
+- Regeneration: only `CHAOS_Teams.txt` changed (11 shifter level entries × the three forms);
+  root templates and all 1958 MapKeys untouched (uuid5), roster count unchanged.
+
+Pak repacked + installed. Test: replay the shapeshifter save - expect the shifter to spend a bonus
+action on a form instead of only casting. If the AI still refuses, option B (point `prog` at the
+vanilla `NPC_Druid` table) is the next lever.
 ## 2026-11-30 (twenty-second) — combat-kit verdicts: Wild Shape root-caused; poison ✅; HP ✅
 
 Owner playtest verdicts (druid encountered with the Wild Shape passives — he cast Call of
