@@ -20,7 +20,8 @@ LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
 
 PRELUDE = r"""
 rec = { files = {}, modvars = {}, hostvars = {}, useMod = true, useHost = true,
-        hostVarsThrowsWrite = false }
+        hostVarsThrowsWrite = false, modLoaded = true, hostCharCallable = true,
+        players = { "player-from-db" } }
 ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
 
 local function proxy()
@@ -42,6 +43,10 @@ Ext.Events = proxy()
 Ext.Events.SessionLoaded = proxy()
 Ext.Events.SessionLoaded.Subscribe = function () end
 Ext.RegisterConsoleCommand = function () end
+Ext.Osiris = proxy()
+Ext.Osiris.RegisterListener = function () end
+Ext.Mod = proxy()
+Ext.Mod.IsModLoaded = function (uuid) return rec.modLoaded end
 Ext.Vars = proxy()
 Ext.Vars.GetModVariables = function (uuid)
     if not rec.useMod then return nil end
@@ -61,12 +66,19 @@ hostStore = setmetatable({}, {
 
 Ext.Entity = proxy()
 Ext.Entity.Get = function (guid)
-    if guid ~= "host-guid" or not rec.useHost then return nil end
+    if not rec.useHost then return nil end
+    if guid ~= "host-guid" and guid ~= "player-from-db" then return nil end
     return { Vars = hostStore }
 end
 
 Osi = proxy()
-Osi.GetHostCharacter = function () return "host-guid" end
+-- the owner's log: "GetHostCharacter threw: attempt to call a nil value" - Osiris calls are not
+-- always available (restricted context), so the fallback anchor can also be DB_Players
+Osi.GetHostCharacter = function ()
+    if not rec.hostCharCallable then return nil end
+    return "host-guid"
+end
+Osi.DB_Players = { Get = function () return { rec.players } end }
 Osi.GetPosition = function () return nil end
 Osi.IsDead = function () return 0 end
 Osi.IsDestroyed = function () return 0 end
@@ -164,7 +176,7 @@ def main():
     counts = list(g().ReportLedgerSizes())
     check("size report degrades to zeros", counts == [0, 0, 0, 0], counts)
     check("log says the store is not reachable yet",
-          "host-entity store not reachable yet" in logtext(), logtext())
+          "host-entity store not reachable -" in logtext(), logtext())
 
     print("\n== D. host store exists but cannot be written ==")
     g().rec.useHost = True
@@ -176,6 +188,49 @@ def main():
           "NO WORKING STORAGE" in logtext(), logtext())
     check("reads stay empty instead of throwing", g().LedgerRead("ChaosGroups")[0] is None,
           g().LedgerRead("ChaosGroups"))
+
+    print("\n== E. SE does not know the module -> mod vars are skipped, host store answers ==")
+    g().rec.modLoaded = False
+    g().rec.useMod = True          # the API exists, SE still refuses it
+    g().rec.useHost = True
+    g().rec.hostCharCallable = True
+    g().rec.hostVarsThrowsWrite = False
+    g().hostStore["ChaosLedgerStore"] = None
+    boot()
+    text = logtext()
+    check("the refusal is named, not guessed",
+          "SE does not know this module (IsModLoaded = false)" in text, text)
+    check("GetModVariables is not even called (no console noise)",
+          "GetModVariables ->" not in text, text)
+    check("the host store is used instead", str(g().LedgerBackend()) == "host", g().LedgerBackend())
+    g().rec.modLoaded = True
+
+    print("\n== F. Osi.GetHostCharacter unavailable -> DB_Players anchors the store ==")
+    g().rec.useMod = False
+    g().rec.hostCharCallable = False
+    g().hostStore["ChaosLedgerStore"] = None
+    boot()
+    check("the DB_Players route is used and named",
+          "via DB_Players[1]" in logtext(), logtext())
+    g().RememberGear("mob-db", LUA.eval("{ 'item-db' }"))
+    blob = g().hostStore["ChaosLedgerStore"]
+    check("the ledger still lands in the host user var",
+          blob is not None and str(blob["ChaosLeakedGear"]) == "item-db|mob-db",
+          blob and blob["ChaosLeakedGear"])
+
+    print("\n== G. a throwing probe is reported with its traceback, then parked ==")
+    g().rec.hostCharCallable = True
+    LUA.execute("""Ext.Entity.Get = function () error('native fault in Ext.Entity.Get') end""")
+    boot()
+    text = logtext()
+    check("the native fault is named in the reason line, not swallowed",
+          "host-entity store not reachable - Ext.Entity.Get threw" in text, text)
+    check("the traceback names the failing frame",
+          "native fault in Ext.Entity.Get" in text, text)
+    for _ in range(3):
+        g().LedgerBackend()
+    check("after 3 tries the decision is parked as 'nothing works'",
+          g().LedgerBackend() is False, g().LedgerBackend())
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

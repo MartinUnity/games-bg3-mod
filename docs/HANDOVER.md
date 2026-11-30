@@ -1,5 +1,39 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (fifteenth) — v3.64 the console named the culprit: "Module is not loaded!"
+
+v3.63 worked as designed (the load pass and the adopt pass both ran at +00:00:16 — the new triggers
+are correct), and the SE console finally showed WHY storage never answered:
+`bg3se::lua::vars::GetModVariables(): Module 'd5afd252-…' is not loaded!`. So SE's variable manager
+does not have our module, even though the UUID matches `modsettings.lsx` and our Config.json is the
+same shape as Goon's Library (whose mod vars persist fine). `RegisterModVariable` throws no error
+either — it just does nothing.
+
+v3.64 turns that into behaviour plus diagnoses:
+- `Ext.Mod.IsModLoaded(ModuleUUID)` is asked first; when SE says no, the mod-variable route is
+  **skipped** (that call was what printed the console noise each load) and the host store is used.
+- the host anchor has **two routes**: `Osi.GetHostCharacter` (nil/unavailable in some contexts —
+  module load says "attempt to call a nil value") and `factGuids("DB_Players", 1)[1]`, the route
+  that demonstrably works at runtime. The log names which one answered and which character it was.
+- the probe can no longer fail silently: every failure carries a reason, the first `apiDump`
+  (`Osi=… GetHostCharacter=… Entity.Get=… Vars=… GetModVariables=… RegisterModVariable=…
+  RegisterUserVariable=… IsModLoaded=…`) is logged once, a throwing probe logs its traceback, and
+  after three attempts the decision is parked instead of re-probing on every ledger access.
+- the "no vs yes" wording is uniform: `vars: backend = modvar …` / `backend = host-entity … on
+  <guid> (via …)` / `NO WORKING STORAGE …`.
+
+Verified offline: `sim_storage_backend` 30/30 (adds: unregistered module → host store without
+console noise; `DB_Players` anchor when `GetHostCharacter` refuses; native fault named + parked),
+`sim_load_work` 20/20, `sim_wild_monitor` 67/67, `sim_gear_sweep` 18/18, `sim_leader_names` 21/21,
+`sim_persist_probe` 19/19. Pak repacked + installed.
+
+What the next load should print, and what it settles:
+| line | meaning |
+|---|---|
+| `vars: SE does not know this module (IsModLoaded = false)` | confirms the console message; host store is the live backend |
+| `vars: backend = host-entity user var 'ChaosLedgerStore' on <guid> (via DB_Players[1])` | fallback is armed |
+| `previous-session probe marker: probe …` (non-nil) on the NEXT load | the user variable really persists in the savegame |
+| `previous-session probe marker: nil` | user variables do not persist here either → ledger must move to the story-DB channel |
 ## 2026-11-30 (fourteenth) — v3.63 why nothing was logged: SessionLoaded timers die on load
 
 Owner ran 3 minutes with no `vars:` line, no `gear: swept`, no adopt line — but the wild monitor

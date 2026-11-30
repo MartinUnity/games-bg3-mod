@@ -484,20 +484,55 @@ local function modVars()
     return vars   -- proxies are not always `type(vars) == "table"`; index it anyway
 end
 
+-- nil = undecided (retry later), "modvar", "host", or false = nothing works this session
+local backend = nil
+local probeSeen = nil   -- the marker the PREVIOUS session left behind (persistence proof)
+local hostErr = nil     -- why the host anchor failed last time
+local probeNotes = {}   -- reason signatures already logged (no spam, but no silence either)
+local probeTries = 0
+
 -- the other backend: a user variable on the host character. One variable holding a table
 -- keyed by ledger name, because user variables are per-entity and this keeps the number of
 -- registered names at one.
+-- v3.64 ⚠️ `Osi.GetHostCharacter` is not always callable: the owner's log at MODULE LOAD says
+-- "GetHostCharacter threw: attempt to call a nil value", and Toggle.lua already carries the
+-- warning that Osiris DB reads are restricted inside the SessionLoaded handler. The anchor
+-- therefore has three routes and reports WHICH one answered, because "no host" and "no variables"
+-- must never look the same again.
+local function hostGuid()
+    local get = Osi and Osi.GetHostCharacter
+    if type(get) == "function" then
+        local ok, host = pcall(get)
+        if ok and type(host) == "string" and host ~= "" then return host, "Osi.GetHostCharacter" end
+        if not ok then hostErr = "GetHostCharacter threw: " .. tostring(host) end
+    else
+        hostErr = "Osi.GetHostCharacter is " .. type(get)
+    end
+    -- DB_Players is the proven route at runtime (Toggle.lua grants shouts from it every session)
+    if type(factGuids) == "function" then
+        local okP, players = pcall(factGuids, "DB_Players", 1)
+        if okP and type(players) == "table" and #players > 0 then
+            return players[1], "DB_Players[1]"
+        end
+        if not okP then hostErr = (hostErr and (hostErr .. "; ") or "") .. "factGuids threw: " .. tostring(players) end
+    end
+    return nil, hostErr or "no route to a player character"
+end
+
 local function hostVars()
-    local okH, host = pcall(Osi.GetHostCharacter)
-    if not okH then return nil, "GetHostCharacter threw: " .. tostring(host) end
-    if type(host) ~= "string" or host == "" then return nil, "no host character" end
-    local okE, ent = pcall(Ext.Entity.Get, host)
+    local host, route = hostGuid()
+    if not host then return nil, tostring(route) end
+    local getEnt = Ext and Ext.Entity and Ext.Entity.Get
+    if type(getEnt) ~= "function" then
+        return nil, "Ext.Entity.Get is " .. type(getEnt) .. " (host from " .. route .. ")"
+    end
+    local okE, ent = pcall(getEnt, host)
     if not okE then return nil, "Ext.Entity.Get threw: " .. tostring(ent) end
-    if not ent then return nil, "host entity " .. host .. " not found" end
+    if not ent then return nil, "host entity " .. host .. " not found (from " .. route .. ")" end
     local okV, vars = pcall(function () return ent.Vars end)
     if not okV then return nil, "ent.Vars threw: " .. tostring(vars) end
-    if not vars then return nil, "host entity has no Vars" end
-    return vars
+    if not vars then return nil, "host entity has no Vars (from " .. route .. ")" end
+    return vars, nil, host, route
 end
 
 local function hostRead(vars, name)
@@ -519,15 +554,51 @@ local function hostWrite(vars, name, raw)
     return true
 end
 
--- nil = undecided (retry later), "modvar", "host", or false = nothing works this session
-local backend = nil
-local probeSeen = nil   -- the marker the PREVIOUS session left behind (persistence proof)
-local reachWarned = false   -- "host entity not there yet" is logged once, not on every retry
+-- one line that says what this VM actually offers - the question the last four versions kept
+-- guessing at ("is the API missing, the module unregistered, or the entity gone?")
+local function apiDump()
+    local function t(fn)
+        local ok, v = pcall(fn)
+        if not ok then return "THREW(" .. tostring(v) .. ")" end
+        return type(v)
+    end
+    local parts = {
+        "Osi=" .. type(Osi),
+        "GetHostCharacter=" .. t(function () return Osi.GetHostCharacter end),
+        "Entity.Get=" .. t(function () return Ext.Entity.Get end),
+        "Vars=" .. t(function () return Ext.Vars end),
+        "GetModVariables=" .. t(function () return Ext.Vars.GetModVariables end),
+        "RegisterModVariable=" .. t(function () return Ext.Vars.RegisterModVariable end),
+        "RegisterUserVariable=" .. t(function () return Ext.Vars.RegisterUserVariable end),
+    }
+    local okMod, loaded = pcall(function () return Ext.Mod.IsModLoaded(ModuleUUID) end)
+    parts[#parts + 1] = "IsModLoaded=" .. (okMod and tostring(loaded) or ("THREW(" .. tostring(loaded) .. ")"))
+    return table.concat(parts, " ")
+end
 
-local function resolveBackend()
-    if backend ~= nil then return backend end
+
+local function noteOnce(sig, ...)
+    if probeNotes[sig] then return end
+    probeNotes[sig] = true
+    log(...)
+end
+
+-- the actual probing; may throw (the caller xpcall's it and logs the traceback)
+local function probeBackends()
     local stamp = "probe " .. tostring(MonotonicMs() or 0)
-    local vars = modVars()
+    -- v3.64: SE's own registry answers "is this module known to the variable manager?" - a false
+    -- here means GetModVariables would only print "Module '...' is not loaded!" to the console, so
+    -- we skip it instead of generating noise we then have to explain.
+    local registered
+    local okM, loaded = pcall(function () return Ext.Mod.IsModLoaded(ModuleUUID) end)
+    if okM and loaded ~= nil then registered = (loaded == true) end
+    local vars
+    if registered == false then
+        noteOnce("modvar-unregistered",
+            "vars: SE does not know this module (IsModLoaded = false) - mod vars unusable, skipping")
+    else
+        vars = modVars()
+    end
     if vars then
         -- read the PREVIOUS session's marker before overwriting it: "stored and restored" and
         -- "stored and lost" look identical otherwise
@@ -536,20 +607,19 @@ local function resolveBackend()
         local okW, errW = pcall(function () vars[STORE_PROBE] = stamp end)
         local okR, back = pcall(function () return vars[STORE_PROBE] end)
         if okW and okR and back == stamp then
-            backend = "modvar"
             log("vars: backend = modvar (mod variable round trip works)")
-            return backend
+            return "modvar"
         end
-        log("vars: modvar store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
-            "| read", okR and ("returned " .. tostring(back)) or "threw", "(wanted", stamp .. ")")
+        noteOnce("modvar-unusable:" .. tostring(okW) .. tostring(back),
+            "vars: modvar store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+            "| read", okR and ("returned " .. tostring(back)) or "threw", "(wanted", stamp .. ")",
+            "|", apiDump())
     end
-    local hvars, why = hostVars()
+    local hvars, why, host, route = hostVars()
     if not hvars then
         -- early (module load, before the host character exists) is NOT a verdict: retry later
-        if not reachWarned then
-            reachWarned = true
-            log("vars: host-entity store not reachable yet -", tostring(why))
-        end
+        noteOnce("host-unreachable:" .. tostring(why),
+            "vars: host-entity store not reachable -", tostring(why))
         return nil
     end
     local prev = hostRead(hvars, "probe")
@@ -557,15 +627,43 @@ local function resolveBackend()
     local okW, errW = hostWrite(hvars, "probe", stamp)
     local back = hostRead(hvars, "probe")
     if okW and back == stamp then
-        backend = "host"
-        log("vars: backend = host-entity user var '" .. USER_STORE .. "' (mod variables unusable)")
+        log("vars: backend = host-entity user var '" .. USER_STORE .. "' on", host,
+            "(via " .. route .. ")")
+        return "host"
+    end
+    noteOnce("host-unusable:" .. tostring(okW),
+        "vars: host-entity store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+        "| read returned", tostring(back), "|", apiDump())
+    return false
+end
+
+local function resolveBackend()
+    if backend ~= nil then return backend end
+    probeTries = probeTries + 1
+    local ok, verdict = xpcall(probeBackends, function (e)
+        return tostring(e) .. "\n" .. tracebackText()
+    end)
+    if not ok then
+        -- v3.64: this used to be an invisible throw (every caller sits inside a pcall), which is
+        -- what made "storage unavailable" untraceable for four versions
+        log("vars: backend probe THREW (try " .. probeTries .. "):", tostring(verdict))
+        noteOnce("probe-threw", "vars: api at the time of the failed probe -", apiDump())
+        if probeTries >= 3 then backend = false end
         return backend
     end
-    log("vars: host-entity store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
-        "| read returned", tostring(back))
-    backend = false
-    log("vars: NO WORKING STORAGE - ledgers are memory-only this session (gear leak sweep,",
-        "leader names and group adoption will not survive a save)")
+    backend = verdict
+    if backend == false then
+        log("vars: NO WORKING STORAGE - ledgers are memory-only this session (gear leak sweep,",
+            "leader names and group adoption will not survive a save)")
+        noteOnce("api-dump", "vars: api -", apiDump())
+    elseif backend == nil and probeTries >= 3 then
+        -- no host character after three attempts: park the decision so the ledgers are not
+        -- re-probed on every access (module load, level start and the load pass are the three
+        -- moments a host character can legitimately be missing)
+        backend = false
+        log("vars: no host character after", probeTries, "probe(s) - parking the ledger decision")
+        noteOnce("api-dump", "vars: api -", apiDump())
+    end
     return backend
 end
 

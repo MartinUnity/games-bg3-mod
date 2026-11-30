@@ -120,6 +120,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   → `Ext.Entity.Get(Osi.GetHostCharacter()).Vars.ChaosLedgerStore` holding a table keyed by ledger
   name), logging `vars: backend = modvar|host-entity|<nothing>`. Registrations must be logged
   per name — one wrapping `pcall` around four `RegisterModVariable` calls hides which failed.
+- ⚠️ **`GetModVariables` answers "Module '<uuid>' is not loaded!" for OUR module on this install** —
+  owner console capture 2026-11-30 (reproduced in the SE console right after
+  `Loading bootstrap script: … BootstrapServer.lua`). Config/meta are identical in shape to Goon's
+  Library (which persists mod vars fine), the UUID matches `modsettings.lsx`, and
+  `RegisterModVariable` reports no error — so the mod-var store is treated as *unavailable*, not
+  debugged further. v3.64 therefore asks `Ext.Mod.IsModLoaded(ModuleUUID)` first and skips the
+  call entirely when SE does not know the module (that is what produced the console noise), and
+  falls back to the host-character user variable.
+- ⚠️ `Osi.GetHostCharacter` is **not callable in every context** ("attempt to call a nil value" at
+  module load; `Toggle.lua` documents the same for Osiris DB reads inside the `SessionLoaded`
+  handler). Any code that needs a player character must try `Osi.GetHostCharacter` **and**
+  `factGuids("DB_Players", 1)[1]` (the route that works at runtime — it is how shouts get granted)
+  and log WHICH route answered (`hostGuid()` in `Common.lua`).
 - ⚠️ Lua trap met while testing that fallback: `__newindex` on a variable proxy fires only for a
   key that is **absent**; after the first successful write, assigning the same key again bypasses
   the metamethod entirely (plain rawset). Not a problem for us (`Persistent` writes still hit the
