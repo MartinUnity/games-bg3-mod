@@ -1,5 +1,28 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-fourth) — v3.71 WILD SHAPE ✅ confirmed; Moon L6 forms added
+
+Owner verdict on v3.70: **the shapechanger works.** Moon-druid loop and everything: round 1 Moonbeam /
+Call Lightning, then bonus action into Polar Bear, later Dire Wolf; 2 Wild Shape charges at level 6
+("that fits" - the CircleOfTheMoon L2 progression grants exactly that). Only gap: level 6 should
+unlock Panther + Owlbear ("would make the shapeshifter much more formidable"); Dilophosaurus (L10)
+explicitly not wanted.
+
+v3.71: FORM_KITS gains the two entries from vanilla's "Druid Wild Shape Combat 6" list (the exact
+Moon-L6 selector): `Shout_Wildshape_Combat_Panther` (vanilla spells the lowercase 's') and
+`Shout_WildShape_Combat_Owlbear` — both bonus-action combat variants with AI_HELPER wiring via the
+`using` chain, and player-tier status scaling by class level (the L6 druid gets the base tier,
+_WILDSHAPE_*_PLAYER_8 kicks in at class level 8 — same as the owner's own druid). Both gates pass
+(71 spells), regeneration touched only CHAOS_Teams.txt (levels 6-12 gain the two forms), 1958
+MapKeys untouched. Pak repacked + installed.
+
+Owner observation to decide on (balance, owner's call): the shifter "had too many spells" - L6
+fight: 1x Call Lightning, 4x Hold Person, 9x Moonbeam (owner interrupted each turn, so Moonbeam was
+re-cast from slots every round). Options:
+  a) leave as-is (vanilla L6 full-caster slot count is what a real druid has),
+  b) give the shifter a TRIMMED slot curve (e.g. half the FULL_SLOTS counts) so shifting is the
+     plan, not the fallback,
+  c) drop the concentration-damage staples (Moonbeam/Flaming Sphere) from the shifter's roll only.
 ## 2026-11-30 (twenty-third) — v3.70 Wild Shape option A shipped: *_NPC_Moon forms for the shifter
 
 Owner picked option A ("I have this save game for the shapeshifter ready to replay - quick test; if

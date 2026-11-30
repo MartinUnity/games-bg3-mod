@@ -390,6 +390,11 @@ FORM_KITS = {
         (2, "Shout_WildShape_Bear_NPC_Moon"),
         (2, "Shout_WildShape_Wolf_Dire_NPC_Moon"),
         (2, "Shout_WildShape_Spider_NPC_Moon"),
+        # v3.71 owner: "at lvl 6 new forms unlock (Panther + owlbear) - would make the
+        # shapeshifter much more formidable". Vanilla's "Druid Wild Shape Combat 6" list
+        # (Moon L6 selector), bonus-action variants, player-tier status scaling by class level.
+        (6, "Shout_Wildshape_Combat_Panther"),
+        (6, "Shout_WildShape_Combat_Owlbear"),
     ],
 }
 

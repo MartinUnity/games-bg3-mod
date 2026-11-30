@@ -110,7 +110,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.70**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.71**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

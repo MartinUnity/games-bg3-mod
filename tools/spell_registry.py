@@ -74,6 +74,11 @@ REGISTRY = {
     "Shout_WildShape_Bear_NPC_Moon":      ("Wild Shape: Polar Bear", 2, {"druid"}),
     "Shout_WildShape_Spider_NPC_Moon":    ("Wild Shape: Spider", 2, {"druid"}),
     "Shout_WildShape_Wolf_Dire_NPC_Moon": ("Wild Shape: Dire Wolf", 2, {"druid"}),
+    # v3.71 Moon L6 forms ("Druid Wild Shape Combat 6" vanilla list): bonus-action combat
+    # variants, same AI_HELPER wiring via the `using` chain. NB the Panther id has a
+    # lowercase 's' in "Wildshape" - vanilla's own inconsistency, kept verbatim.
+    "Shout_Wildshape_Combat_Panther":     ("Wild Shape: Panther", 2, {"druid"}),   # from lvl 6
+    "Shout_WildShape_Combat_Owlbear":     ("Wild Shape: Owlbear", 2, {"druid"}),   # from lvl 6
     "Projectile_ScorchingRay":       ("Scorching Ray", 2, {"eldritch_knight", "sorcerer", "wizard"}),
     "Shout_MirrorImage":             ("Mirror Image", 2, {"arcane_trickster", "sorcerer", "warlock", "wizard"}),
     "Shout_PassWithoutTrace":        ("Pass without Trace", 2, {"druid", "ranger"}),
@@ -143,7 +148,9 @@ FEATURE_IDS = {"Target_Smite_Divine",
                 # Wild Shape is a class FEATURE, absent from the wiki spell tables by design
                 "Shout_WildShape_Bear_NPC_Moon",
                 "Shout_WildShape_Spider_NPC_Moon",
-                "Shout_WildShape_Wolf_Dire_NPC_Moon"}
+                "Shout_WildShape_Wolf_Dire_NPC_Moon",
+                "Shout_Wildshape_Combat_Panther",
+                "Shout_WildShape_Combat_Owlbear"}
 
 
 def _module_literal(path, name, consts=None):
