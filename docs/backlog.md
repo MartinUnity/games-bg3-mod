@@ -99,8 +99,10 @@ approximate it. Also queued:
   **Partial verdict (owner 2026-11-11): special arrows ✅** — ranged mobs fire the
   elemental stacks (fire/thunder…), i.e. bows get picked up AND used; **potions broadly
   ✅** — self-strengthening (Haste etc.) AND offensive use, and damaging/debuff flasks
-  get thrown at the party. Still NOT observed: scroll casting, poison application
-  (vanilla goblins DO poison when they carry it — likely just no poison-carrying team
+  get thrown at the party. Owner verdict 2026-11-30: poison application CONFIRMED too -
+  mobs apply poisons to their weapons AND throw every status/damage flask they carry
+  ("surprisingly difficult to deal with, so that is pretty awesome"). Still NOT observed:
+  scroll casting
   encountered, keep watching), and thrown grenades as such (flask-throwing works, so the
   throw-AI path exists — `ALCH_Solution_Grenade_*` likely fine, awaiting a sighting).
 - **fizzle-backoff watch** (v3.25): ✅ RESOLVED 2026-11-02 — owner: "fizzle backoff ...

@@ -1,5 +1,28 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-second) — combat-kit verdicts: Wild Shape root-caused; poison ✅; HP ✅
+
+Owner playtest verdicts (druid encountered with the Wild Shape passives — he cast Call of
+Lightning / Moonbeam / heals all fight and never shifted):
+
+- **Wild Shape: NOT firing, root cause found.** The mod grants **zero** WildShape spells anywhere
+  (grep across pak + generator). The shifter build carries `Druid + CircleOfTheMoon`, so the
+  progression hands over the `WildShape` resource and the `WildShape_Combat` passive — that is the
+  "talents for it" the owner saw — but the *trigger* is a spell we never grant. Full vanilla wiring
+  is now in `docs/spells-categories.md` ("Wild Shape wiring"): `Shout_WildShape` container +
+  forms, the `_Combat` variants NPCs use (SpellList `2df1a00f-…`), the Moon polar bear list
+  (`db963d3f-…`), and the dedicated **`NPC_Druid`** progression — the path the owner's reference
+  NPCs (Grove druids Wren / Olodan / Pinta) take. No web search needed: all of it is in
+  Shared.pak (Character.txt, Progressions.lsx, SpellLists.lsx, Spell_Shout.txt). Next lever, for
+  the owner's call: grant the "Wild Shape Combat" list to `druid_shifter` or point its `prog` at
+  the `NPC_Druid` table — then check whether the AI picks shifting over Call of Lightning.
+- **Poison application: CONFIRMED ✅** (owner: mobs apply poisons to weapons and throw every
+  status/damage flask they carry — "surprisingly difficult to deal with, so that is pretty
+  awesome"). Closes the last support-slot item except scrolls.
+- **HP re-verdict: CONFIRMED ✅** — "roughly half the HP" is exactly the v3.39 double-count fix
+  behaving (CHAOST Vitality = level-1 pool, engine rolls real hit dice per level).
+- Still unobserved: scroll casting; monks / paladins / hexblades not yet kept alive long enough
+  to test.
 ## 2026-11-30 (twenty-first) — THE ORIGINAL BUG IS CLOSED (owner verdict)
 
 Full end-to-end pass on v3.66+ storage / v3.67-69 timing, owner-verified in play:

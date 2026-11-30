@@ -132,3 +132,32 @@ For the upcoming full-caster (wizard/sorcerer/warlock/bard), half-caster
 the same `### Group (prio N)` + `|Spell|Pri|lvl|` tables here - I mirror them into
 the generator's `SPELL_CATS`, and every spell name gets validated against the
 vanilla census before it's baked into templates.
+
+
+## Wild Shape wiring (vanilla census, 2026-11-30 — for the druid_shifter fix)
+
+Owner verdict: a rolled druid (CircleOfTheMoon progression, so the passives/resource were there)
+cast Call of Lightning / Moonbeam / heals all fight and never shifted. Root cause: **the mod grants
+ZERO WildShape spells anywhere** — no kit, no progression selector, nothing. The progression only
+gives the `WildShape` *resource* (`ActionResource(WildShape,2,0)`, CircleOfTheMoon L2) and the
+`WildShape_Combat` passive; the trigger is a spell, and we never hand it over.
+
+Vanilla wiring (extracted from Shared.pak):
+
+- `Shout_WildShape` — the player-facing CONTAINER spell
+  (`ContainerSpells "Shout_WildShape_Badger;Shout_WildShape_Spider;Shout_WildShape_Wolf_Dire;Shout_WildShape_Cat"`,
+  `UseCosts "ActionPoint:1;WildShape:1"`, gated `not HasStatus('WILDSHAPE_ACTIVE')`).
+- `Shout_WildShape_Combat` + `_Combat_Badger/_Combat_Spider/_Combat_Wolf_Dire/_Combat_Cat` — the
+  combat variants NPCs use (SpellList "Wild Shape Combat", UUID `2df1a00f-a66a-4240-a505-6a7835f2f1fa`).
+- SpellList "Wild Shape" (`0f094e35-9675-464d-8cae-8e58c28de955`) = Shout_WildShape + the four
+  forms; "Wild Shape Bear" (`db963d3f-e0ba-4aba-a8e2-cf404dc54429`) = the Moon polar bear.
+- CircleOfTheMoon L2 (TableUUID `ede8583c-434b-4fb2-87a8-af8e0e239d62`) adds both lists via
+  `AddSpells` selectors + `ActionResource(WildShape,2,0)` + `PassivesAdded WildShape_Combat`.
+- **`NPC_Druid`** progression (ProgressionType 0, L2): `ActionResource(SpellSlot,1,1);
+  ActionResource(WildShape,2,0)` — the dedicated NPC table; the reference NPCs the owner named
+  (Emerald Grove druids Wren / Olodan / Pinta, who shift mid-combat instead of casting) come
+  through this path.
+
+Next lever (needs owner's call + the two spell gates): grant the "Wild Shape Combat" list to
+`druid_shifter` (or point its `prog` at the `NPC_Druid` table), then check in play whether the AI
+actually picks it over Call of Lightning.
