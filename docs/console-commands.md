@@ -169,6 +169,26 @@ its template id changed; `GONE` → temporary actors never serialize, and persis
 respawn-from-ledger feature instead of stable ids. The probe prunes `GONE` records, so each
 `spawn` is a one-shot experiment.
 
+### 3.10 `!chaos_kit [guid]` — live kit inspector (v3.73)
+
+Answers "what does the ENGINE think this mob is" during a playtest — the offline half is the
+`CHAOST_…` entry in `CHAOS_Teams.txt`, but slot counts after the UCL progressions, post-ASI
+abilities and the actual spellbook only exist on the live entity (born from the v3.72
+double-slots bug: the owner could only see the volume by counting casts in a fight).
+
+- `!chaos_kit` — inspects the **live group member nearest to the host** (adopted packs count);
+  no members → it says so and hints `!chaos_force spawn on`.
+- `!chaos_kit <guid>` — that specific character.
+
+Output lines (all in ChaosReinforcements.log): stat name + level + HP; abilities
+(`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the shipped kit from the
+stat's `DefaultBoosts` (spells / passives / slot-boost groups); then the live side —
+`live spellbook (N): …` (entity `SpellBook.Spells`) and `live resource <k> = …` lines
+(entity `ActionResources`, bounded dump). The live-side reads are shape-defensive: if a
+component's shape surprises us, the log prints the property names instead of dying — paste
+that line back and the next build targets them. Identity lines use Osi queries only
+(`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
+
 ## 4. Raw Lua (not a command, but powerful)
 
 Anything typed WITHOUT `!` runs as server Lua in global context, e.g.:

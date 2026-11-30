@@ -1378,3 +1378,132 @@ local okEvt, errEvt = pcall(function ()
 end)
 if not okEvt then log("wild: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
 
+
+-- v3.73 KIT INSPECTOR (`!chaos_kit [guid]`) ---------------------------------------
+-- Offline the kit is readable from CHAOS_Teams.txt (DefaultBoosts of the CHAOST_ entry),
+-- but during a playtest the interesting half is what the ENGINE made of it: how many
+-- slots does the live entity have, what abilities after the UCL progressions, which
+-- spells actually landed in the spellbook. This dumps both sides for one mob:
+--   !chaos_kit          -> the live group member nearest to the host (adopted packs count)
+--   !chaos_kit <guid>   -> that specific character
+-- Identity/ability/HP lines use Osi queries only (GetStatString/GetLevel/GetAbility/
+-- GetHitpoints - all proven in this codebase); the spellbook + action-resource lines
+-- read entity components defensively (shapes per docs/vendor/bg3se-Lua-API.md: pairs
+-- iteration is supported on engine objects; every read is pcall-wrapped so a shape
+-- surprise logs a hint instead of killing the command).
+Ext.RegisterConsoleCommand("chaos_kit", function (_, arg)
+    local target = tostring(arg or "")
+    if target == "" then
+        local host = Osi.GetHostCharacter()
+        if not host or host == "" then log("chaos_kit: no host character") return end
+        local okHP, hx, hy, hz = pcall(Osi.GetPosition, host)
+        if not okHP or not tonumber(hx) then log("chaos_kit: host position unreadable") return end
+        local best, bestD
+        for _, g in ipairs(groups) do
+            for _, guid in ipairs(g.members or {}) do
+                local okP, mx, my, mz = pcall(Osi.GetPosition, guid)
+                if okP and tonumber(mx) then
+                    local d = math.sqrt((mx - hx)^2 + (my - hy)^2 + (mz - hz)^2)
+                    if not bestD or d < bestD then best, bestD = guid, d end
+                end
+            end
+        end
+        if not best then
+            log("chaos_kit: no live group members to inspect -",
+                "spawn one first (!chaos_force spawn on + wait for the next heartbeat),",
+                "or pass a guid: !chaos_kit <guid>")
+            return
+        end
+        target = best
+        log("chaos_kit: nearest member", target,
+            string.format("(%.0f m from host)", bestD or 0))
+    end
+
+    -- identity: Osi queries only
+    local okS, stat = pcall(Osi.GetStatString, target)
+    stat = (okS and stat) and tostring(stat) or nil
+    local okL, lvl = pcall(Osi.GetLevel, target)
+    local okH, hp = pcall(Osi.GetHitpoints, target)
+    local okM, mhp = pcall(Osi.GetMaxHitpoints, target)
+    log("chaos_kit:", stat or "?", "| level", tostring(okL and lvl or "?"),
+        "| HP", tostring(okH and hp or "?") .. "/" .. tostring(okM and mhp or "?"))
+    pcall(function ()
+        log("chaos_kit: name:", tostring(Ext.Entity.Get(target).DisplayName.Name:Get()))
+    end)
+    local ab = {}
+    for _, a in ipairs({"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"}) do
+        local okA, v = pcall(Osi.GetAbility, target, a)
+        ab[#ab + 1] = a:sub(1, 3) .. " " .. (okA and tostring(v) or "?")
+    end
+    log("chaos_kit: abilities:", table.concat(ab, ", "))
+
+    -- kit side: the shipped DefaultBoosts of the CHAOST stat entry
+    if stat and stat:match("^CHAOST_") then
+        local okSt, entry = pcall(Ext.Stats.Get, stat)
+        local okB, boosts = pcall(function ()
+            return okSt and entry and tostring(entry.DefaultBoosts) or ""
+        end)
+        if okB and boosts and boosts ~= "" then
+            local spells, passives, res, other = {}, {}, {}, {}
+            for t in boosts:gmatch("[^;]+") do
+                local tok = t:match("^%s*(.-)%s*$") or t
+                local sp = tok:match("^UnlockSpell%(([^,;]+)")
+                local pa = tok:match("^UnlockPassive%(([^,;)]+)")
+                local re = tok:match("^ActionResource%((.+)")
+                if sp then spells[#spells + 1] = sp
+                elseif pa then passives[#passives + 1] = pa
+                elseif re then res[#res + 1] = re
+                else other[#other + 1] = tok end
+            end
+            if #spells > 0 then
+                log("chaos_kit: kit spells (" .. #spells .. "):", table.concat(spells, ", "))
+            end
+            if #passives > 0 then
+                log("chaos_kit: kit passives (" .. #passives .. "):", table.concat(passives, ", "))
+            end
+            if #res > 0 then
+                log("chaos_kit: kit slot/resource boosts:", table.concat(res, "; "))
+            end
+            if #other > 0 then
+                log("chaos_kit: kit other boosts:", table.concat(other, "; "))
+            end
+        end
+    end
+
+    -- live side: entity components (defensive; shapes documented only partially)
+    local function try(tag, fn)
+        local ok, err = pcall(fn)
+        if not ok then log("chaos_kit:", tag, "FAILED -", tostring(err)) end
+    end
+    try("live spellbook", function ()
+        local ent = Ext.Entity.Get(target)
+        local list, i = {}, 0
+        for _, s in pairs(ent.SpellBook.Spells) do
+            i = i + 1
+            if i > 40 then break end
+            list[#list + 1] = tostring(s.SpellUUID)
+        end
+        log("chaos_kit: live spellbook (" .. #list .. "):", table.concat(list, ", "))
+    end)
+    try("live resources", function ()
+        local ent = Ext.Entity.Get(target)
+        local comp = ent.ActionResources
+        local shown = 0
+        local okR = pcall(function ()
+            for k, v in pairs(comp.Resources) do
+                if shown >= 12 then return end
+                local s = tostring(v)
+                if #s > 80 then s = s:sub(1, 80) .. "..." end
+                log("chaos_kit: live resource", tostring(k), "=", s)
+                shown = shown + 1
+            end
+        end)
+        if not okR or shown == 0 then
+            local names = {}
+            pcall(function () for k in pairs(comp) do names[#names + 1] = tostring(k) end end)
+            log("chaos_kit: ActionResources shape not dumpable (properties:",
+                #names > 0 and table.concat(names, ", ") or "unreadable", ")")
+        end
+    end)
+    log("chaos_kit: done")
+end)

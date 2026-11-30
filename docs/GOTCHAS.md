@@ -146,6 +146,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   the metamethod entirely (plain rawset). Not a problem for us (`Persistent` writes still hit the
   real proxy), but it makes "does writing throw?" tests lie unless the key is cleared first.
 
+- **Lua 5.4 for-loop control variables are const** (both SE v33 and lupa): `for tok in
+  gmatch() do tok = ... end` errors "attempt to assign to const variable" — assign to a
+  fresh local instead (caught by the offline syntax check, not by reading the code).
+- **`~/.dotnet` is mounted read-only** (privacy-hardening bind mounts): dotnet ≥ 8.0.428
+  crashes at startup writing first-use sentinels (`toolpath.sentinel: Read-only file
+  system`). Run every dotnet build/run with `DOTNET_CLI_HOME=/tmp/opencode/dotnet-home`.
+
 ## 3. Osiris / spawn & combat behaviour
 
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
@@ -253,6 +260,17 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Save files (LSOF + one zstd frame) carry no `DB_` fact strings, and there is no
   precompiled story cache — story state is unreadable offline. Game logs
   (`bin/gold.*.log`) show no story-compile output either.
+
+- **lslib 1.20.4 StoryHeader/Goal compilers vs BG3 story text** (gate shipped 2026-11-30,
+  `tools/compile_goals.py`): the header parser rejects BG3's `enum_type {N, id, parent,
+  K = V, ...}` (unknown to the grammar) and alias CHAINS (`alias_type {CHARACTERROOT, 20,
+  19}` where 19 = ROOT is itself an alias → E03, type never registers → cascading
+  "Type does not exist"/"no type information"/"variable not bound" errors). Both are
+  handled by data-only rewrites in the STAGED header copy (enum_type → alias_type;
+  chains resolved to ultimate intrinsics). Upstream master has neither fix as of
+  2026-11-30. Databases the ENGINE writes (DB_HonorMode_Enabled etc.) trip E25
+  "read but never written" when compiling only our goals — whitelisted via the staged
+  `story_orphanqueries_ignore_local.txt` (`Name Arity` lines), lslib's own mechanism.
 
 ## 4. Stats / progressions / spells
 

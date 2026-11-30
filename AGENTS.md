@@ -110,7 +110,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.72**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.73**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -123,7 +123,9 @@ Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!cha
   names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
 - Story goals: `python3 tools/check_goal.py` (validates `MARTIN_*.txt` against
   `story_header.div`: unknown calls/queries/events, misplaced `;`, non-CRLF, QUERY-in-THEN
-  etc.). `tools/deploy_story.sh` (--dry-run default, `--copy`, `--remove`) mirrors masters
+  etc.). Per-rule compile gate (the authoritative one): `python3 tools/compile_goals.py`
+  (lslib StoryCompiler --check-only; catches single-rule drops check_goal.py can't).
+  `tools/deploy_story.sh` (--dry-run default, `--copy`, `--remove`) mirrors masters
   into the story mount; `tools/e8b_inject.py` (--dry-run/--inject/--status/--restore) is
   the E8b story-mount probe tool (restores from gitignored `tools/e8b_backup/`).
 - Team templates / spells: `tools/gen_teams.py` hard-validates against

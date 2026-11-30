@@ -1,5 +1,28 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-seventh) — v3.73 `!chaos_kit` + the StoryCompiler goal gate; both owner asks
+
+Owner picked the last two open engineering items: the in-game kit inspector and the lslib
+StoryCompiler offline check (working reverse through the open list — remaining verdicts:
+scroll casting, dual-wield, warlock blast, paladin smites, monk flurry, barb javelins).
+
+- **`!chaos_kit [guid]`** (v3.73, Wild.lua): no arg = the live group member nearest the host
+  (adopted packs included). Logs identity (stat/level/HP via Osi queries), post-progression
+  abilities, the shipped kit (DefaultBoosts split into spells/passives/slot boosts), the live
+  spellbook (entity SpellBook) and a bounded live ActionResources dump — component reads are
+  shape-defensive (a surprise prints property names instead of dying; paste it back and the
+  next build targets them). Offline Lua check caught a real one: Lua 5.4 treats for-loop
+  control vars as const — the first draft assigned to one (GOTCHAS §2). Pak repacked +
+  installed.
+- **`tools/compile_goals.py`** — the authoritative story-goal gate: lslib StoryCompiler
+  (--check-only) type-checks every rule. Build shortcut vs the old recipe: the 5 upstream
+  CLI sources (v1.20.4, minus protobuf-needing DebugInfoSaver.cs) compile against the
+  ALREADY-BUILT `tools/divine-cli/LSLib.dll` — no parser regeneration, no native dance.
+  Three BG3-vs-lslib mismatches were found and fixed as STAGED-header rewrites/whitelists
+  (GOTCHAS §3): enum_type lines, alias chains, engine-maintained DBs. Verified both ways:
+  known-good masters compile CLEAN; a typo'd call name in ONE rule fails with per-rule
+  locations (the exact silent-drop class check_goal.py cannot see). AGENTS validate list
+  now points here first.
 ## 2026-11-30 (twenty-sixth) — full boost-overlap audit: CLEAN; `tools/audit_boost_overlap.py` is the standing gate
 
 Owner verified the v3.72 fix in play (L6 shifter: Panther form + its extra attack — which comes from

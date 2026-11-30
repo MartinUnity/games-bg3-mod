@@ -144,6 +144,25 @@ hallucinated. Both fixable, and `mods/chaos-reinforcements/` is the corrected sk
 - **Deploy helper:** `tools/pack_mod.sh [workspace] [--install|--remove]` stages the workspace
   to /tmp, packs via divine.sh, verifies entry count, and installs
   `ChaosReinforcements.pak` into the profile `Mods/` dir. Then enable in-game.
+- **Goal-compile gate ✅ BUILT AND PROVEN 2026-11-30** (`tools/compile_goals.py`): the lslib
+  `StoryCompiler` run with `--check-only` type-checks every rule in `MARTIN_*.txt` — the thing
+  `check_goal.py` cannot do (a wrong name in ONE rule is silently dropped by the game; only
+  whole-file grammar errors refuse new games). Build: the CLI (`tools/story-compiler-cli/`) is
+  the 5 upstream source files from the lslib v1.20.4 `StoryCompiler/` project (minus
+  `DebugInfoSaver.cs`, which needs protobuf — its one call site is patched out; we only use
+  `--check-only`) compiled against the ALREADY-BUILT `tools/divine-cli/LSLib.dll` (same lslib
+  version) — no LSLibNative/Granny dance, no parser regeneration. `dotnet build
+  tools/story-compiler-cli/StoryCompiler.csproj -c Release`.
+  ⚠️ `~/.dotnet` is mounted READ-ONLY on this box: dotnet ≥ 8.0.428 crashes writing first-use
+  sentinels (`toolpath.sentinel: Read-only file system`) — always run with
+  `DOTNET_CLI_HOME=/tmp/opencode/dotnet-home` (compile_goals.py sets it).
+  ⚠️ lslib's header parser (unchanged upstream as of 2026-11-30) rejects two BG3
+  `story_header.div` forms, both patched by data-only rewrites in the STAGED copy:
+  `enum_type {N, id, parent, K = V, …}` → `alias_type {N, id, parent}`, and alias CHAINS
+  (`CHARACTERROOT` → `ROOT` → intrinsic; E03 "alias must refer to intrinsic") → parents
+  rewritten to their ultimate intrinsic. Engine-maintained DBs (read by our goals, written only
+  by the engine → E25) are whitelisted via the staged `story_orphanqueries_ignore_local.txt`.
+  Known-good masters compile CLEAN; a typo'd call name fails with per-rule locations.
 - **Localization (proven route, 2026-10-31):** custom display names for stat entries
   (spells, statuses) need a loca file at the PAK ROOT: `Localization/English/<Name>.loca`
   (exactly how the third-party paks on this install ship theirs). Recipe:

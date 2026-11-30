@@ -4,3 +4,4 @@ __pycache__/
 tools/e8b_backup/
 mods/*/Public/**/RootTemplates/*.lsf
 *.swp
+tools/story-compiler-cli/obj/
