@@ -99,14 +99,18 @@ def reset(present_guids=(), entity_errors=(), rename_errors=()):
 
 
 def ledger(var="ChaosLeaderNames"):
-    """Entries as a list; storage is ONE newline-joined STRING (v3.58: an SE mod variable holds
-    a single primitive, so the old Lua-table value was silently never persisted)."""
-    g = LUA.globals()
-    v = g.rec.vars[var]
+    """Entries as a list. v3.66: storage is a TABLE (array of strings) - a joined string past
+    ~254 chars hits SE's FixedString limit; a legacy string value still reads."""
+    return entries(LUA.globals().rec.vars[var])
+
+
+def entries(v):
+    """Decode a stored ledger value: a Lua list-table (v3.66) or a legacy joined string."""
     if v is None:
         return None
-    assert isinstance(v, str), "ledger must be stored as a string, got %r" % type(v)
-    return [line for line in v.split("\n") if line] or None
+    if isinstance(v, str):
+        return [line for line in v.split("\n") if line] or None
+    return [str(v[i]) for i in range(1, len(v) + 1)] or None
 
 
 def raw_ledger(var="ChaosLeaderNames"):
@@ -213,10 +217,11 @@ def main():
     print("\n== string storage (v3.58) ==")
     reset()
     remember("leader-1", "Vex the Devil-Debt Collector")
-    check("ledger stored as ONE string primitive", isinstance(raw_ledger(), str),
-          type(raw_ledger()))
-    check("one line per leader", raw_ledger() == "leader-1|Vex the Devil-Debt Collector",
-          raw_ledger())
+    rl = raw_ledger()
+    check("ledger stored as a TABLE of entries (FixedString limit, v3.66)",
+          not isinstance(rl, str) and len(rl) == 1, rl)
+    check("one line per leader", ledger() == ["leader-1|Vex the Devil-Debt Collector"],
+          ledger())
     check("names with '|' in the text survive the split",
           (remember("leader-9", "Odd|Name"), (ledger() or [])[-1] == "leader-9|Odd|Name")[1],
           ledger())

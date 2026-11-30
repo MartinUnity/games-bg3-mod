@@ -59,9 +59,10 @@ Where things live:
 - ⚠️ SE v33 logging needs `"LogRuntime": true` in `bin/ScriptExtenderSettings.json`
   (`LogEnabled`/`bg3-print.log` obsolete); logs live in the Larian profile
   (`Script Extender Logs/…`, mod log `Script Extender/ChaosReinforcements.log`).
-- ⚠️ A mod/user variable holds **ONE primitive** (bool/number/string) — assigning a Lua
-  TABLE stores nothing and reads back nil *without any error*, so safekeeping ledgers must be
-  one `\n`-joined string (v3.58; the v3.53–v3.57 ledgers were dead this way).
+- ⚠️ A mod/user variable stores a **string as a FixedString**: anything past ~254 chars is
+  refused ("Tried to create FixedString of length N - this will crash!"). Ledgers are stored as a
+  TABLE (array of entry strings; JSON-serialized, reads back as table/proxy — `listFromStored`).
+  Never assign long strings; never test an SE value with `== nil` (see GOTCHAS 2).
 - ⚠️⚠️ **Never compare an SE object with `nil`** (`x == nil`, `x ~= nil`): SE's metatable `__eq`
   faults with "attempt to call a nil value" and kills the caller. That single comparison faked
   "savegame persistence is broken" v3.53→v3.64 (the ledgers died on the nil test, never on the
@@ -109,7 +110,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.65**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.66**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

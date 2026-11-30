@@ -112,14 +112,17 @@ def reset(world_pos, destroyed=None, owner=None):
 
 
 def ledger():
-    """Ledger entries as a list; storage is ONE newline-joined STRING (v3.58: SE mod vars
-    hold a single primitive, so a Lua table silently stored nothing)."""
+    """Ledger entries as a list. v3.66: storage is a TABLE (an array of entry strings) - a joined
+    string longer than ~254 chars is refused by SE's FixedString limit. A legacy string value
+    (newline-joined) is also readable, so seeding with either shape works."""
     g = LUA.globals()
     v = g.rec.vars["ChaosLeakedGear"]
     if v is None:
         return None
-    assert isinstance(v, str), "ledger must be stored as a string, got %r" % type(v)
-    return [line for line in v.split("\n") if line] or None
+    if isinstance(v, str):
+        return [line for line in v.split("\n") if line] or None
+    entries = [v[i] for i in range(1, len(v) + 1)]
+    return [str(e) for e in entries] or None
 
 
 def raw_ledger():
@@ -175,7 +178,8 @@ def main():
     remember("owner-gone", ["item-in-corpse"])
     remember("owner-gone", ["item-destroyed"])
     remember("owner-unknown", ["item-unknown"])
-    g.rec.vars["ChaosLeakedGear"] = raw_ledger() + "\nmalformed-entry"
+    # legacy STRING shape on purpose: exercises the newline-split read path
+    g.rec.vars["ChaosLeakedGear"] = "\n".join(ledger() or []) + "\nmalformed-entry"
     g.SweepLeakedGear()
     deleted = vals(g.rec.deleted)
     check("deletes the ownerless item of a vanished spawn", deleted == ["item-loose"], deleted)
@@ -202,11 +206,13 @@ def main():
     print("\n== string storage (v3.58) ==")
     reset({})
     remember("mob-1", ["item-a", "item-b"])
-    check("ledger stored as ONE string primitive", isinstance(raw_ledger(), str), type(raw_ledger()))
-    check("entries are newline separated", raw_ledger() == "item-a|mob-1\nitem-b|mob-1",
-          raw_ledger())
-    check("byte cap keeps the blob bounded", len(raw_ledger()) < 96 * 1024 + 128,
-          len(raw_ledger()))
+    rl = raw_ledger()
+    check("ledger stored as a TABLE of entries (FixedString limit, v3.66)",
+          not isinstance(rl, str) and len(rl) == 2, rl)
+    check("one array element per entry (no joined string: FixedString limit, v3.66)",
+          ledger() == ["item-a|mob-1", "item-b|mob-1"], ledger())
+    check("byte cap keeps the ledger bounded",
+          len("\n".join(ledger())) < 96 * 1024 + 128, len("\n".join(ledger())))
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

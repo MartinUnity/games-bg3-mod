@@ -563,16 +563,42 @@ local function hostRead(vars, name)
     local key = userVarName(name)
     local ok, raw = pcall(function () return vars[key] end)
     if not ok then return nil, tostring(raw) end
-    if type(raw) == "string" then return raw, nil end
-    if type(raw) == "nil" then return nil, nil end
-    return nil, "user var " .. key .. " came back as " .. type(raw) .. " (not a string)"
+    return raw, nil
 end
 
-local function hostWrite(vars, name, raw)
+local function hostWrite(vars, name, value)
     local key = userVarName(name)
-    local okW, err = pcall(function () vars[key] = raw end)
+    local okW, err = pcall(function () vars[key] = value end)
     if not okW then return false, tostring(err) end
     return true
+end
+
+-- v3.66 ⚠️ a mod/user variable stores a STRING as a FixedString, and anything past ~254 chars is
+-- refused with "Tried to create FixedString of length 2145 - this will crash!" (owner console,
+-- during a spawn: the gear-ledger blob). Ledgers are therefore stored as a TABLE - an array of
+-- entry strings - which SE serializes to JSON (vendor doc, "Caching behavior"); a legacy
+-- newline-joined STRING value still reads, so nothing is lost on transition. Tables read back as
+-- a Lua table or a proxy: `#v` + `v[i]` under pcall covers both.
+local function listFromStored(value)
+    local kind = type(value)
+    if kind == "nil" then return nil, nil end
+    if kind == "string" then
+        local out = {}
+        if value ~= "" then
+            for line in value:gmatch("[^\n]+") do out[#out + 1] = line end
+        end
+        return out, nil
+    end
+    if kind == "table" or kind == "userdata" then
+        local ok, out = pcall(function ()
+            local t = {}
+            for i = 1, #value do t[i] = tostring(value[i]) end
+            return t
+        end)
+        if ok then return out, nil end
+        return nil, "stored value unreadable (" .. kind .. "): " .. tostring(out)
+    end
+    return nil, "stored value is a " .. kind .. " (expected table or string)"
 end
 
 -- one line that says what this VM actually offers - the question the last four versions kept
@@ -623,18 +649,24 @@ local function probeBackends()
     if vars then
         -- read the PREVIOUS session's marker before overwriting it: "stored and restored" and
         -- "stored and lost" look identical otherwise
-        local okP, prev = pcall(function () return vars[STORE_PROBE] end)
-        if okP and type(prev) == "string" then probeSeen = prev end
-        local okW, errW = pcall(function () vars[STORE_PROBE] = stamp end)
-        local okR, back = pcall(function () return vars[STORE_PROBE] end)
-        if okW and okR and back == stamp then
-            log("vars: backend = modvar (mod variable round trip works)")
+        local okP, prevRaw = pcall(function () return vars[STORE_PROBE] end)
+        local prev, prevErr = listFromStored(okP and prevRaw or nil)
+        if prev and prev[1] then probeSeen = tostring(prev[1]) end
+        -- the marker is stored as a TABLE on purpose: that is the shape every ledger uses, so the
+        -- probe proves the JSON path, not just the FixedString path
+        local okW, errW = pcall(function () vars[STORE_PROBE] = { stamp } end)
+        local okR, backRaw = pcall(function () return vars[STORE_PROBE] end)
+        local back, backErr = listFromStored(okR and backRaw or nil)
+        if okW and okR and back and back[1] == stamp then
+            log("vars: backend = modvar (mod variable table round trip works)")
             return "modvar"
         end
         noteOnce("modvar-unusable:" .. tostring(okW) .. tostring(back),
             "vars: modvar store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
-            "| read", okR and ("returned " .. tostring(back)) or "threw", "(wanted", stamp .. ")",
-            "|", apiDump())
+            "| read", okR
+                and ("returned " .. tostring(backRaw) .. (backErr and (" (" .. backErr .. ")") or ""))
+                or "threw",
+            "(wanted", stamp .. ")", "|", apiDump())
     end
     local hvars, why, host, route = hostVars()
     if not hvars then
@@ -643,18 +675,19 @@ local function probeBackends()
             "vars: host-entity store not reachable -", tostring(why))
         return nil
     end
-    local prev = hostRead(hvars, "_probe")
-    if type(prev) == "string" then probeSeen = prev end
-    local okW, errW = hostWrite(hvars, "_probe", stamp)
-    local back = hostRead(hvars, "_probe")
-    if okW and back == stamp then
+    local prevRaw = hostRead(hvars, "_probe")
+    local prev = listFromStored(prevRaw)
+    if prev and prev[1] then probeSeen = tostring(prev[1]) end
+    local okW, errW = hostWrite(hvars, "_probe", { stamp })
+    local back = listFromStored(hostRead(hvars, "_probe"))
+    if okW and back and back[1] == stamp then
         log("vars: backend = host-entity user var '" .. userVarName("ChaosLedgerProbe") .. "' family on", host,
             "(via " .. route .. ")")
         return "host"
     end
     noteOnce("host-unusable:" .. tostring(okW),
         "vars: host-entity store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
-        "| read returned", tostring(back), "|", apiDump())
+        "| read returned", (back and table.concat(back, " / ")) or "nothing", "|", apiDump())
     return false
 end
 
@@ -689,68 +722,68 @@ local function resolveBackend()
 end
 
 -- read/write ONE named blob; returns the raw string (or nil) plus an error string
+-- returns the ledger's ENTRY LIST (or nil when nothing is stored) plus an error string
 local function storeRead(name)
     local b = resolveBackend()
+    local raw
     if b == "modvar" then
         local vars = modVars()
         if not vars then return nil, "mod variables vanished" end
-        local ok, raw = pcall(function () return vars[name] end)
-        if not ok then return nil, tostring(raw) end
-        return raw, nil
+        local ok, value = pcall(function () return vars[name] end)
+        if not ok then return nil, tostring(value) end
+        raw = value
     elseif b == "host" then
         local hvars, why = hostVars()
         if not hvars then return nil, why end
-        return hostRead(hvars, name)
+        raw = hostRead(hvars, name)
+    else
+        return nil, nil
     end
-    return nil, nil
+    return listFromStored(raw)
 end
 
-local function storeWrite(name, raw)
+local function storeWrite(name, value)
     local b = resolveBackend()
     if b == "modvar" then
         local vars = modVars()
         if not vars then return false, "mod variables vanished" end
-        local ok, err = pcall(function () vars[name] = raw end)
+        local ok, err = pcall(function () vars[name] = value end)
         return ok, err
     elseif b == "host" then
         local hvars, why = hostVars()
         if not hvars then return false, why end
-        return hostWrite(hvars, name, raw)
+        return hostWrite(hvars, name, value)
     end
     return false, "no working storage"
 end
 
 local function readLedger(varName)
-    local raw, err = storeRead(varName)
+    local entries, err = storeRead(varName)
     if err then
         log("vars: read FAILED for", varName, "-", tostring(err))
         return nil, nil
     end
-    if type(raw) ~= "string" then
-        -- no value stored (or something we cannot read as a string): an EMPTY ledger, unless no
-        -- backend exists at all
-        if resolveBackend() then return true, {} end
-        return nil, nil
-    end
-    local out = {}
-    if raw ~= "" then
-        for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
-    end
-    return true, out
+    if entries then return true, entries end
+    -- nothing stored: an EMPTY ledger, unless no backend exists at all
+    if resolveBackend() then return true, {} end
+    return nil, nil
 end
 
--- drop the oldest entries until the blob fits; returns the number of entries dropped
+-- drop the oldest entries until the caps fit (count + estimated bytes); stores the LIST as a
+-- table value (a joined string would hit the FixedString length limit, v3.66)
 local function writeLedger(varName, entries, maxCount, maxBytes)
     if not resolveBackend() then return 0 end
     local first, dropped = 1, 0
     while (maxCount and #entries - first + 1 > maxCount) do first = first + 1; dropped = dropped + 1 end
-    local blob = table.concat(entries, LEDGER_SEP, first)
-    while #blob > maxBytes and first < #entries do
+    local est = table.concat(entries, LEDGER_SEP, first)
+    while maxBytes and #est > maxBytes and first < #entries do
         first = first + 1
         dropped = dropped + 1
-        blob = table.concat(entries, LEDGER_SEP, first)
+        est = table.concat(entries, LEDGER_SEP, first)
     end
-    local ok, err = storeWrite(varName, blob)
+    local capped = {}
+    for i = first, #entries do capped[#capped + 1] = tostring(entries[i]) end
+    local ok, err = storeWrite(varName, capped)
     if not ok then log("vars: write FAILED for", varName, "-", tostring(err)) end
     return dropped
 end

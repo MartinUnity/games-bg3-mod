@@ -100,14 +100,17 @@ promote to AGENTS.md if a session could trip over it without looking.
   report is nil-safe and prints `vars: OK|UNAVAILABLE | gear N | leader names N | probes N |
   groups N`. Absence of a `vars:` line now means the running pak predates v3.60 - i.e. the game
   was started before the install (paks load at game start, not at save load).
-- ⚠️ **A mod/user variable holds ONE PRIMITIVE value.** `Ext.Vars.GetModVariables(uuid)` gives a
-  table whose fields are typed values (bool / number / string), NOT Lua containers: assigning a
-  TABLE stores nothing, reads back `nil`, and throws no error. Both of our savegame ledgers did
-  exactly that, so `SweepLeakedGear` and `RestoreLeaderNames` silently saw empty ledgers for
-  their whole life (v3.53–v3.57; owner's 2026-11-30 load showed no `gear: swept` line at all).
-  Serialize to ONE string (`"\n"`-joined, capped by count AND bytes) — see `readLedger` /
-  `writeLedger` in `Common.lua`. Always log the ledger sizes on load (`vars: gear N …`) so an
-  empty ledger is visible instead of inferred.
+- ⚠️ **A mod/user variable stores a STRING as a FixedString — max ~254 chars.** Writing a longer
+  string is refused with `Tried to create FixedString of length 2145 - this will crash!` (owner
+  console 2026-11-30, during a spawn: the gear-ledger blob). Store a **TABLE** instead — an array
+  of entry strings — which SE JSON-serializes and hands back as a Lua table or proxy
+  (`listFromStored` in `Common.lua` decodes both, plus legacy joined strings). Ledger caps stay
+  (entry count + estimated bytes). Always log the ledger sizes on load (`vars: …`) so an empty
+  ledger is visible instead of inferred.
+- (History, corrected: the v3.53–v3.58 claim "a table stores nothing, reads back nil" was the
+  `== nil` proxy bug wearing a different hat — the reads crashed or the `type() == "table"`
+  guards rejected the proxy. Tables work. The one-primitive rule above is real but applies to
+  STRINGS, not containers.)
 - ⚠️ **Mod variables are not guaranteed to work here, and the failure is pre-log.** Owner's
   2026-11-30 log: `vars: UNAVAILABLE | gear 0 | …` plus
   `vars = [string "…/Server/Common.lua"]:453: attempt to call a nil value` — line 453 of our file

@@ -1,5 +1,34 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (seventeenth) — v3.66 ledgers become tables (SE strings are FixedStrings, ~254 max)
+
+First session with working storage (v3.65): `backend = modvar`, round trip OK, ledgers honestly
+empty. Then the first spawn hit the next wall, in the SE console:
+
+    Tried to create FixedString of length 2145 - this will crash!
+    <the gear-ledger blob: item|owner pairs>
+
+A mod/user variable stores a STRING as a FixedString, so the joined ledger blob (~2 KB, gear cap
+96 KB) can never fit. Ledgers now store a **TABLE** — an array of entry strings, JSON-serialized by
+SE (which also retroactively explains the v3.53 "tables store nothing" claim: that was the `== nil`
+proxy bug again, not the storage).
+
+- `listFromStored(value)`: decodes a table/proxy (`#v`+`v[i]` under pcall), a legacy joined string,
+  or nothing — so old data and both shapes read.
+- `writeLedger` keeps the caps (count + estimated bytes) but stores the capped ENTRY LIST.
+- the backend probe round-trips a TABLE on purpose (`{ stamp }`), so it proves the JSON path the
+  ledgers actually use — a short-string probe would have passed while every real write crashed.
+- host fallback (`ChaosUL_*`) stores the same table shape per ledger.
+- caught a self-inflicted bug on the way (sim): the `storeWrite` rename left `raw` as an undefined
+  global — writes silently stored nil; the sims caught it immediately.
+
+Verified offline: `sim_storage_backend` 33/33, `sim_load_work` 20/20, `sim_wild_monitor` 67/67,
+`sim_gear_sweep` 18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19 — all shape assertions
+updated to the table store. Pak repacked + installed.
+
+Test that settles it now: spawn a pack (log: `gear N`, `groups 1`) → save → quit → relaunch → load:
+`previous-session probe marker: probe …` non-nil, `groups 1`, `wild: adopt pass` adopting it +
+toast; then ignore the pack 5 min → it reaps and its gear goes with it.
 ## 2026-11-30 (sixteenth) — v3.65 THE bug: comparing an SE object with nil throws
 
 The +00:00:16 traceback ended the four-version hunt, and it was never about storage:

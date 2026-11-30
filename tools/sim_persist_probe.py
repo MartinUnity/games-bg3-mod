@@ -145,9 +145,11 @@ def main():
           info is not None and info[3] == 1, info)
     check("template is a CHAOST id", info is not None and str(info[1]).startswith("CHAOST_"), info)
     stored = var("ChaosProbeSpawns")
-    check("ledger stored as ONE string primitive", isinstance(stored, str), type(stored))
+    check("ledger stored as a TABLE of entries (FixedString limit, v3.66)",
+          stored is not None and not isinstance(stored, str) and len(stored) == 1, stored)
     check("entry is guid|templateId",
-          info is not None and stored == str(info[4]) + "|" + str(info[1]), stored)
+          info is not None and [str(stored[i]) for i in range(1, len(stored) + 1)] ==
+          [str(info[4]) + "|" + str(info[1])], stored)
 
     print("\n== next load reports ALIVE/GONE ==")
     reset()
@@ -169,9 +171,10 @@ def main():
           text)
     check("tells a corpse from a live actor (owner: corpses last 1-2 long rests)",
           "probe: DEAD (corpse) CHAOST_ranger_L5_human_m mob-corpse" in text, text)
+    kept = var("ChaosProbeSpawns")
     check("keeps the surviving and corpse entries, drops the purged one",
-          var("ChaosProbeSpawns") ==
-          "mob-alive|CHAOST_ranger_L5_human_m\nmob-corpse|CHAOST_ranger_L5_human_m",
+          (kept is not None and [str(kept[i]) for i in range(1, len(kept) + 1)]) ==
+          ["mob-alive|CHAOST_ranger_L5_human_m", "mob-corpse|CHAOST_ranger_L5_human_m"],
           var("ChaosProbeSpawns"))
 
     print("\n== ledger size report ==")
@@ -212,7 +215,9 @@ def main():
           lines[-1] if lines else "<empty log>")
     set_var("ChaosProbeSpawns", "mob-x|CHAOST_ranger_L5_human_m")
     run("chaos_persist", "clear")
-    check("clear blanks the ledger", var("ChaosProbeSpawns") == "", repr(var("ChaosProbeSpawns")))
+    cleared = var("ChaosProbeSpawns")
+    check("clear empties the ledger",
+          cleared is None or (not isinstance(cleared, str) and len(cleared) == 0), repr(cleared))
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

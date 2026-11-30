@@ -135,7 +135,8 @@ def main():
     g().RememberGear("mob-1", LUA.eval("{ 'item-a', 'item-b' }"))
     stored = g().rec.modvars["ChaosLeakedGear"]
     check("gear ledger written to the mod variable",
-          str(stored) == "item-a|mob-1\nitem-b|mob-1", stored)
+          [str(stored[i]) for i in range(1, len(stored) + 1)] ==
+          ["item-a|mob-1", "item-b|mob-1"], stored)
     check("nothing written to the host character",
           g().hostStore["ChaosUL_Gear"] is None, g().hostStore["ChaosUL_Gear"])
     counts = list(g().ReportLedgerSizes())
@@ -153,8 +154,9 @@ def main():
     check("log says why", "backend = host-entity user var" in logtext(), logtext())
     g().RememberGear("mob-9", LUA.eval("{ 'item-x' }"))
     blob = g().hostStore["ChaosUL_Gear"]
-    check("gear ledger is ONE string user variable (a table would read back as a proxy)",
-          blob is not None and str(blob) == "item-x|mob-9", blob)
+    check("gear ledger lands as one entry in its own user variable",
+          blob is not None and [str(blob[i]) for i in range(1, len(blob) + 1)] == ["item-x|mob-9"],
+          blob)
     counts = list(g().ReportLedgerSizes())
     check("size report reads the blob back", counts[0] == 1, counts)
     # the same save/reload cycle: a fresh chunk must see the blob the previous session wrote
@@ -218,7 +220,8 @@ def main():
     g().RememberGear("mob-db", LUA.eval("{ 'item-db' }"))
     blob = g().hostStore["ChaosUL_Gear"]
     check("the ledger still lands in the host user var",
-          blob is not None and str(blob) == "item-db|mob-db", blob)
+          blob is not None and [str(blob[i]) for i in range(1, len(blob) + 1)] == ["item-db|mob-db"],
+          blob)
 
     print("\n== G. a throwing probe is reported with its traceback, then parked ==")
     g().rec.hostCharCallable = True
@@ -254,9 +257,9 @@ def main():
     check("GetModVariables is reported as ok", "GetModVariables -> ok (" in text, text)
     check("the mod variable is used", str(g().LedgerBackend()) == "modvar", g().LedgerBackend())
     g().RememberGear("mob-eq", LUA.eval("{ 'item-eq' }"))
+    vs = g().voteq.store["ChaosLeakedGear"]
     check("and it round-trips through the faulting object",
-          str(g().voteq.store["ChaosLeakedGear"]) == "item-eq|mob-eq",
-          g().voteq.store["ChaosLeakedGear"])
+          [str(vs[i]) for i in range(1, len(vs) + 1)] == ["item-eq|mob-eq"], vs)
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]
