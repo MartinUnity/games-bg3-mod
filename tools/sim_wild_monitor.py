@@ -553,6 +553,29 @@ def group_ledger_tests():
     check("party in combat: nothing deleted", vals(g.world.deleted) == [], vals(g.world.deleted))
     check("party in combat: idle budget untouched", grp["idleMs"] == 2000, grp["idleMs"])
 
+    print("\n== 13b. TTL countdown stays quiet while the idle budget governs ==")
+    # idle 5 min < ttl 20 min: the idle clock is the one that will fire, so its countdown is
+    # the only countdown the log may show ("fades in ~ 3 min"), never "despawns in ~ 18 min"
+    grp = scenario_idle(300000)
+    grp["ttlMs"] = 1200000
+    grp["ticks"] = 0
+    for _ in range(120):        # 120 monitor calls = several countdown intervals
+        call_monitor()
+    check("no TTL countdown while the idle clock is shorter",
+          not any("despawns in" in str(l) for l in logs()), logs()[-3:])
+    check("the group survived the window (idle budget still had time left)",
+          any(vals(g.groups) and gg["id"] == grp["id"] for gg in vals(g.groups)),
+          len(g.groups))
+    # idle LONGER than ttl (a pack that keeps fighting resets its idle budget): the TTL is the
+    # clock that will fire, so its countdown must come back
+    grp["idleMs"] = 3600000
+    grp["ttlMs"] = 120000
+    grp["ticks"] = 0
+    for _ in range(61):
+        call_monitor()
+    check("TTL countdown returns once the TTL is the shorter clock",
+          any("despawns in" in str(l) for l in logs()), logs()[-3:])
+
     print("\n== 14. ledger tracks groups leaving the list ==")
     reset_world()
     set_world(pos={"m1": pos(50)}, dead={"m1": True})

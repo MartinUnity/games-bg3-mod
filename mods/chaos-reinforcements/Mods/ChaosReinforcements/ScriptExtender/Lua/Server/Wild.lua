@@ -898,7 +898,13 @@ local function monitor()
             -- expire quietly out of sight ("they wandered on"); never mid-combat
             group.ttlMs = group.ttlMs - WILD_MONITOR_MS
             group.ticks = (group.ticks or 0) + 1
-            if group.ticks % WILD_COUNTDOWN_EVERY == 0 then
+            -- v3.68: only log the TTL countdown when it is the clock that will actually fire.
+            -- The idle budget (5 min, v3.59) always runs down first whenever it is active, so
+            -- "despawns in ~ 18 min" next to "fades in ~ 3 min" was contradictory noise (owner
+            -- log 2026-11-30). The expiry itself stays: it is the safety net for a pack that
+            -- keeps resetting its idle budget through fight after fight.
+            if group.ticks % WILD_COUNTDOWN_EVERY == 0
+               and (not group.idleMs or group.idleMs > group.ttlMs) then
                 log("wild: group", group.id, "despawns in ~",
                     math.max(1, math.ceil(group.ttlMs / 60000)), "min")
             end

@@ -1,5 +1,22 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (nineteenth) — v3.68 one countdown, not two
+
+Owner spotted both clocks logging for the same adopted pack: `idle - fades in ~ 3 min` (the v3.59
+no-fight budget, which reaps the pack AND its gear) next to `despawns in ~ 18 min` (the older
+20–30 min out-of-sight TTL, which lets live members "wander on" and keeps corpses). The idle
+budget is always the shorter clock while it runs, so the TTL countdown was contradictory noise.
+
+v3.68: the TTL countdown only logs when the TTL is the clock that will actually fire
+(`idleMs` absent or longer than `ttlMs`). The expiry itself stays as the safety net for a pack
+that keeps resetting its idle budget through fight after fight.
+
+Owner UX confirmed: the queued toast (v3.67) now shows in-game for most of its lifetime on his
+low-end box - considered done.
+
+Sim: `sim_wild_monitor` 70/70 with a new scenario proving both sides (suppressed while idle is
+shorter, returns when the TTL becomes the shorter clock); all other sims unchanged
+(33/20/18/21/19). Pak repacked + installed.
 ## 2026-11-30 (eighteenth) — v3.67 PERSISTENCE CLOSED; load-screen toasts are queued
 
 Owner load log, the whole chain green for the first time:
