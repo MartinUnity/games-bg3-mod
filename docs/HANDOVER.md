@@ -1,5 +1,23 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twentieth) — v3.69 the idle budget is for ADOPTED packs only
+
+Owner watching a FRESH forced pack: "wild: group 4 idle - fades in ~ 5 min" — and asked "shouldn't
+this be 20min reaps?". Correct: the 5-minute no-fight budget is the owner's rule for strays
+restored from a save; a freshly spawned pack should live its ordinary 20-30 min out-of-sight TTL.
+v3.59 wrongly armed the budget for EVERY group (the monitor initialized `idleMs` unconditionally).
+
+v3.69:
+- the monitor arms `idleMs` only for `group.adopted`; decrement/log/reap all run only when armed;
+  aggro resets the budget only for a pack that has one.
+- a fresh pack therefore shows only the TTL countdown (`despawns in ~ N min`, un-gated by v3.68
+  because `idleMs` is nil) and expires the ordinary way.
+- TTL expiry now also calls `ReapOwnedGear` for the live members that wander on — same
+  belt-and-braces as the idle reaper, so neither exit can leave our kit on the floor.
+
+Sim: `sim_wild_monitor` 74/74 — idle scenarios mark their groups adopted, and a new scenario
+proves a fresh pack gets no idle reap, no "fades in" line, and expires the ordinary way; all other
+sims unchanged (33/20/18/21/19). Pak repacked + installed.
 ## 2026-11-30 (nineteenth) — v3.68 one countdown, not two
 
 Owner spotted both clocks logging for the same adopted pack: `idle - fades in ~ 3 min` (the v3.59

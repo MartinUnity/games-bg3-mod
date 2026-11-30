@@ -93,11 +93,15 @@ local WILD_MONITOR_MS = 2000        -- proximity check interval
 -- v3.59 GROUP PERSISTENCE (owner 2026-11-30). Saved packs survive a load, but `groups` did
 -- not: the concurrency cap reset every session, so every load could add 3 more packs (and the
 -- ones that were eventually lost are what left the gear piles). Groups are now stored in a
--- savegame-persistent string (Common.lua ledger helpers), ADOPTED back into `groups` on load -
+-- savegame-persistent table (Common.lua ledger helpers), ADOPTED back into `groups` on load -
 -- so they count against WILD_MAX_GROUPS again - and an idle reaper hands the slot back,
 -- deleting the group's mobs AND their recorded gear, once no fight has touched them for
 -- WILD_IDLE_MS. That way nothing is left behind and the player is never slot-locked by packs
 -- parked in an old area.
+-- v3.69: the idle budget belongs to ADOPTED packs ONLY (the owner's "restored strays fade in
+-- 5 min" rule). A freshly spawned pack keeps its ordinary WILD_EXPIRE 20-30 min out-of-sight
+-- TTL - 5 minutes was never meant for content the player has not even found yet (owner log
+-- 2026-11-30: "shouldn't this be 20min reaps?" for a fresh group).
 local GROUP_LEDGER_VAR = "ChaosGroups"
 local GROUP_LEDGER_BYTES = 8 * 1024
 local WILD_IDLE_MS = 5 * 60 * 1000   -- idle budget per tracked group (holds during any fight)
@@ -351,7 +355,7 @@ local function aggroGroup(group, player)
     end
     -- no instant backoff (owner 2026-11-01): arm only if the monitor later
     -- confirms a REAL fight (see pendingEngage note at the constants)
-    group.idleMs = WILD_IDLE_MS   -- a fight counts: the idle reaper starts over
+    if group.adopted then group.idleMs = WILD_IDLE_MS end   -- a fight counts: budget starts over
     pendingEngage = { id = group.id, members = group.members, combatMs = 0, goneMs = 0,
                       group = group }
     log("wild: group", group.id, "aggroed by", player, "(", #group.members,
@@ -861,8 +865,8 @@ local function monitor()
                 if okI and ic == 1 then anyFight = true break end
             end
         end
-        if group.idleMs == nil then group.idleMs = WILD_IDLE_MS end
-        if not anyFight and not (group.settleMs and group.settleMs > 0) then
+        if group.idleMs == nil and group.adopted then group.idleMs = WILD_IDLE_MS end
+        if group.idleMs and not anyFight and not (group.settleMs and group.settleMs > 0) then
             local before = group.idleMs
             group.idleMs = before - WILD_MONITOR_MS
             if math.floor(math.max(before, 0) / 60000)
@@ -871,7 +875,7 @@ local function monitor()
                     math.max(1, math.ceil(group.idleMs / 60000)), "min unless a fight starts")
             end
         end
-        if group.idleMs <= 0 and not anyFight then
+        if group.idleMs and group.idleMs <= 0 and not anyFight then
             reapGroup(group, "idle timeout")
             changed = true
         elseif deadCount > 0 and deadCount >= #group.members then
@@ -923,6 +927,10 @@ local function monitor()
                     else
                         pcall(Osi.RequestDeleteTemporary, guid)
                         deleted = deleted + 1
+                        -- v3.69: same belt-and-braces as the idle reaper - the ledger's
+                        -- loose-item cleanup for this member, so the expiry cannot leave our
+                        -- kit on the floor either
+                        if ReapOwnedGear then pcall(ReapOwnedGear, guid) end
                     end
                 end
                 -- v3.48: log the spot. The owner reports gear lying about with no mobs;

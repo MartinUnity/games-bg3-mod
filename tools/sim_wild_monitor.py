@@ -461,6 +461,7 @@ def scenario_idle(idle_ms, combat=None, dead=None):
     reset_world()
     set_world(pos={"m1": pos(50)}, combat=combat or {}, dead=dead or {})
     grp = make_group(["m1"], ttlMs=600000)
+    grp["adopted"] = True   # v3.69: only adopted packs carry the idle budget
     grp["idleMs"] = idle_ms
     set_groups([grp])
     return grp
@@ -531,6 +532,25 @@ def group_ledger_tests():
     check("the corpse is reported, not deleted", "1 corpse(s) left as loot" in " ".join(logs()),
           logs()[-2:])
     check("corpse-only group is dropped entirely", adopted == 1, adopted)
+
+    print("\n== 11b. FRESH pack: no idle budget, ordinary TTL only (v3.69 ==")
+    reset_world()
+    set_world(pos={"m1": pos(50)})          # out of sight: the expiry path runs
+    grp = make_group(["m1"], ttlMs=600000)  # no `adopted`, no idleMs
+    set_groups([grp])
+    for _ in range(150):                    # 300 s: far past the 5-minute idle budget
+        call_monitor()
+    check("a fresh pack is never reaped by the idle timeout",
+          not any("idle timeout" in str(l) for l in logs()), logs()[-3:])
+    check("and never shows a 'fades in' countdown",
+          not any("fades in" in str(l) for l in logs()), logs()[-3:])
+    check("it is still tracked (only its TTL governs it)",
+          len(g.groups) == 1, len(g.groups))
+    for _ in range(160):                    # run the TTL out entirely (600 s of ticks)
+        call_monitor()
+        if len(g.groups) == 0: break
+    check("it expires the ordinary way (wandered on)",
+          any("expired (" in str(l) for l in logs()), logs()[-3:])
 
     print("\n== 12. idle reaper ==")
     grp = scenario_idle(2000)
