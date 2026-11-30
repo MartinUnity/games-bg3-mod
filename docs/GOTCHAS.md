@@ -57,6 +57,15 @@ promote to AGENTS.md if a session could trip over it without looking.
 - **SE databases are keyed by ARITY**: `DB_Is_InCombat` has 2 columns → `Get(nil, nil)`
   (e.g. via `table.unpack({}, 1, ncols)`); `Get(nil)` throws
   `No database named 'DB_Is_InCombat(1)' exists`.
+- ⚠️ **A `WaitFor` timer armed inside the `SessionLoaded` handler is LOST in the level
+  transition.** `Ext.Timer.WaitFor` runs on the *game* clock (paused/throttled while loading). Owner
+  session 2026-11-30, three minutes in: no `vars:` report, no `gear: swept`, no adopt line at all —
+  while the Osiris-driven wild monitor ticked normally every 81 s, and the same code HAD produced
+  those lines under v3.60 (12 s after SessionLoaded = right after the level finished loading). Load
+  work must hang off Osiris `LevelGameplayStarted` (arity **2**: `level_name, is_editor_mode`; the
+  registration EncountersOverhaul and Goon's Library use) and a `SessionLoaded + n` **realtime**
+  timer, with a run-once flag so whichever fires first wins (`RunLoadWork` in `Common.lua`,
+  `adoptOnce` in `Wild.lua`, v3.63). Never trust a single timer for "after the level is up".
 - **Osiris CALLs return nil even on success** — only an explicit `false` is a refusal
   (our "REFUSED" equip logs were an artifact of `not ret` checks).
 - **`pcall` cannot survive native faults**: an `Osi.SetLevel` crash

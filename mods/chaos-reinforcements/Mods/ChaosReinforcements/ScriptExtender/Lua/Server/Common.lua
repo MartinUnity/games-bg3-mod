@@ -733,13 +733,8 @@ function ReapOwnedGear(ownerGuid)
     return removed
 end
 
--- on every load: give the world a moment, then sweep (5s: entities are still settling
--- right after SessionLoaded, and the persistent var is restored before that event anyway)
-pcall(function ()
-    Ext.Events.SessionLoaded:Subscribe(function ()
-        pcall(Ext.Timer.WaitFor, 5000, function () pcall(SweepLeakedGear) end)
-    end)
-end)
+-- (v3.63: SweepLeakedGear no longer owns a timer of its own - it runs from RunLoadWork, the one
+-- place that arms the load-time pass over every ledger; see the bottom of this file.)
 
 -- v3.57 LEADER NAME LEDGER. Osi.SetStoryDisplayName writes into the SESSION's
 -- TranslatedStringRepository (the log's DisplayName dump shows a freshly minted h... handle),
@@ -893,14 +888,38 @@ pcall(function ()
     end)
 end)
 
--- on load: report ledger sizes + probe verdicts (5s: after the persistent vars are restored and
--- entities have settled; the sweep runs on its own 5s timer next to this)
-pcall(function ()
+-- v3.63 ONE load-time pass, TWO triggers. ⚠️ Owner session 2026-11-30 (v3.61/62, 3 min in the
+-- game): NONE of the `SessionLoaded`+`WaitFor(5000)` callbacks ever ran - no `vars:` line, no
+-- `gear: swept`, no adopt - while the Osiris-driven wild monitor ticked happily ("wild: no spawn"
+-- every 81 s). Same code produced those lines under v3.60 (they appeared 12 s after SessionLoaded,
+-- i.e. right after the level finished loading), so a game-clock timer armed during SessionLoaded is
+-- simply LOST in the level transition. The load work therefore hangs off two triggers and runs
+-- ONCE, whichever fires first:
+--   1. SessionLoaded + 5 s realtime (WaitForRealtime = OS clock, not the pausable game clock),
+--   2. Osiris `LevelGameplayStarted` (2 args) + 3 s realtime - fires AFTER the level is up, which
+--      is what other mods on this install use (EncountersOverhaul, Goon's Library).
+local loadWorkDone = false
+function RunLoadWork(origin)
+    if loadWorkDone then return end
+    loadWorkDone = true
+    log("load: running the load-time ledger pass (triggered by", tostring(origin) .. ")")
+    pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
+    pcall(ReportLedgerSizes)
+    pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
+    pcall(ReportProbeSpawns)
+end
+
+local okSub, errSub = pcall(function ()
     Ext.Events.SessionLoaded:Subscribe(function ()
-        pcall(Ext.Timer.WaitFor, 5000, function ()
-            pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
-            pcall(ReportLedgerSizes)
-            pcall(ReportProbeSpawns)
-        end)
+        pcall(Ext.Timer.WaitForRealtime, 5000, function () pcall(RunLoadWork, "SessionLoaded+5s") end)
     end)
 end)
+if not okSub then log("hooks: SessionLoaded subscribe FAILED -", tostring(errSub)) end
+
+local okEvt, errEvt = pcall(function ()
+    Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function ()
+        pcall(Ext.Timer.WaitForRealtime, 3000, function () pcall(RunLoadWork, "LevelGameplayStarted+3s") end)
+    end)
+end)
+if not okEvt then log("hooks: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
+log("hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)")

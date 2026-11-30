@@ -1,5 +1,33 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (fourteenth) — v3.63 why nothing was logged: SessionLoaded timers die on load
+
+Owner ran 3 minutes with no `vars:` line, no `gear: swept`, no adopt line — but the wild monitor
+ticked fine (`wild: no spawn - chance roll 93` at +101 s, 65 at +191 s). So it was never "storage
+broken" or "pak too old": **every `Ext.Timer.WaitFor` armed inside the `SessionLoaded` handler is
+lost in the level transition** (game clock, paused/throttled while loading). The v3.60 session only
+looked healthy because those lines eventually fired 12 s after SessionLoaded, right after the level
+came up.
+
+- Load work is now ONE pass, `RunLoadWork(origin)`: backend probe marker, ledger sizes, gear sweep,
+  probe verdicts — previously three separate timers.
+- Two triggers, run-once: `SessionLoaded + 5 s` **realtime** (`WaitForRealtime`) and Osiris
+  `LevelGameplayStarted` (arity 2: `level_name, is_editor_mode`) `+ 3 s` realtime. Both log
+  `load: running the load-time ledger pass (triggered by …)` and both name themselves if the hook
+  cannot be registered (`hooks: … FAILED`).
+- Adoption uses the same pair (`adoptOnce`), and the +3 s after the level is up also stops adopt
+  from mistaking "entities not restored yet" for "pack is gone".
+- v3.62 stays useful: the backend is still probed at module load, so `vars: backend = …` is in the
+  first lines regardless of any timer.
+
+Verified offline: new `tools/sim_load_work.py` 20/20 (both trigger orders, run-once, sweep inside
+the pass, failed-hook path), `sim_storage_backend` 22/22, `sim_wild_monitor` 67/67, `sim_gear_sweep`
+18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19; pak repacked + installed.
+
+Next (in the game that is already running, no relaunch needed): `!chaos_persist status` prints the
+backend + ledger sizes on demand. After a fresh start with v3.63 the same lines appear by themselves
+right after the level loads — then send the `vars:`/`wild: adopt` lines (and whether the toast about
+stray packs shows).
 ## 2026-11-30 (thirteenth) — v3.62 storage decision logged at module load
 
 Owner's v3.61 log again had no `vars:` line — but it also stopped at `+00:00:14`, and the ledger

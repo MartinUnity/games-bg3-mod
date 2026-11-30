@@ -1336,11 +1336,31 @@ pcall(function ()
 end)
 
 -- v3.59: adopt the packs that came back with the save, so the concurrency cap sees them and
--- the idle reaper governs them (5s: entities have settled by then; the heartbeat may fire
--- first, which at worst means one extra group in that window).
-pcall(function ()
+-- the idle reaper governs them.
+-- v3.63 ⚠️ a game-clock timer armed inside the SessionLoaded handler is LOST in the level
+-- transition: the owner's 3-minute session showed no adopt line at all, while the Osiris monitor
+-- ticked away. Two triggers, ONCE each, whichever comes first - SessionLoaded + 5 s realtime, and
+-- Osiris LevelGameplayStarted (2 args) + 3 s realtime, i.e. after the level is actually up. The
+-- +3 s also keeps adopt from mistaking "entities not restored yet" for "pack is gone".
+local adoptDone = false
+local function adoptOnce(origin)
+    if adoptDone then return end
+    adoptDone = true
+    log("wild: adopt pass (triggered by", tostring(origin) .. ")")
+    adoptPersistedGroups()
+end
+
+local okSub, errSub = pcall(function ()
     Ext.Events.SessionLoaded:Subscribe(function ()
-        pcall(Ext.Timer.WaitFor, 5000, function () pcall(adoptPersistedGroups) end)
+        pcall(Ext.Timer.WaitForRealtime, 5000, function () pcall(adoptOnce, "SessionLoaded+5s") end)
     end)
 end)
+if not okSub then log("wild: SessionLoaded subscribe FAILED -", tostring(errSub)) end
+
+local okEvt, errEvt = pcall(function ()
+    Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function ()
+        pcall(Ext.Timer.WaitForRealtime, 3000, function () pcall(adoptOnce, "LevelGameplayStarted+3s") end)
+    end)
+end)
+if not okEvt then log("wild: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
 
