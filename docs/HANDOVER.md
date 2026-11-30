@@ -1,5 +1,18 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (thirteenth) — v3.62 storage decision logged at module load
+
+Owner's v3.61 log again had no `vars:` line — but it also stopped at `+00:00:14`, and the ledger
+lines come from `SessionLoaded + 5 s` timers that fired at `+00:00:15` in the previous session, so
+the log was grabbed too early. What it DOES show: no registration-failure lines at all, i.e. all six
+registrations (four mod vars + `ChaosStoreProbe` + the `ChaosLedgerStore` user var) succeeded — so
+`Ext.Vars` and `RegisterUserVariable` exist, which narrows the fault to `GetModVariables` alone.
+
+Fix: the backend is now probed at MODULE LOAD (`pcall(resolveBackend)` at the end of Common.lua), so
+the first lines of the log say `vars: backend = modvar…` / `backend = host-entity…` / the mod-var
+throw reason, instead of waiting for the +5 s report (which is still there, pcall'd inside timers).
+Also: in-game `!chaos_persist status` runs the same report on demand — the fastest way to read the
+backend without a relaunch.
 ## 2026-11-30 (twelfth) — v3.61 the ledgers get a second backend (mod vars are broken here)
 
 The fresh-start log answered it: `vars: UNAVAILABLE | gear 0 | leader names 0 | probes 0 | groups 0`

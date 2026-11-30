@@ -114,6 +114,9 @@ def main():
     print("\n== A. mod variables work (the happy path) ==")
     boot()
     check("backend resolves to modvar", str(g().LedgerBackend()) == "modvar", g().LedgerBackend())
+    # v3.62: decided at MODULE LOAD, so the first log lines say it (no report needed)
+    check("decision is logged at module load, not 5 s later",
+          "backend = modvar" in logtext(), logtext())
     g().RememberGear("mob-1", LUA.eval("{ 'item-a', 'item-b' }"))
     stored = g().rec.modvars["ChaosLeakedGear"]
     check("gear ledger written to the mod variable",

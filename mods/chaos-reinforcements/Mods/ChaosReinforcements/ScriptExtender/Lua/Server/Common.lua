@@ -648,6 +648,12 @@ LedgerRead = readLedger
 LedgerWrite = writeLedger
 LedgerBackend = function () return resolveBackend() end
 
+-- v3.62: probe storage AT MODULE LOAD, not 5 s into the session. The mod-variable half needs no
+-- entity, so the first lines of every log now say which store is live (or why neither is); the
+-- owner's 2026-11-30 log was grabbed at +00:00:14, before the load-time report runs, and looked
+-- completely empty as a result.
+pcall(resolveBackend)
+
 -- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
 function RememberGear(ownerGuid, itemGuids)
     if not ownerGuid or ownerGuid == "" or type(itemGuids) ~= "table" then return end
