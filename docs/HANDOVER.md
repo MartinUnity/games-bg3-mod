@@ -1,5 +1,32 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-first) — THE ORIGINAL BUG IS CLOSED (owner verdict)
+
+Full end-to-end pass on v3.66+ storage / v3.67-69 timing, owner-verified in play:
+
+1. 3 humanoid packs spawned (`!chaos_force type Humanoid`), gear recorded — `gear 60` in the load
+   report (first time ever above 0).
+2. save → quit → relaunch → load: probe marker persisted, `adopted 3 persisted group(s) … 3/3
+   slots`, plural toast readable at login, all three counting down `fades in ~ 5 min`.
+3. Ignored 5 min: all three `reaped ( idle timeout )` — 11 mobs gone, `0 loose item(s) deleted`
+   (deleting the temporary actors destroyed their inventories with them, so nothing needed
+   deleting; the 60 ledger entries were dropped as "went with its actor").
+4. Owner ran the spawn spots: **no gear piles anywhere** (coordinates in the reap line are the
+   group centre; close enough - nothing found in the area, and the earlier loads' piles are gone).
+5. Slots freed, normal wild spawns resumed immediately.
+
+So: gear recorded on spawn → deleted/dropped on reap → swept on load if anything ever slips
+through. Packs persist across save/load, adoption rebuilds the cap, adopted strays fade in 5 min
+(fight resets), fresh packs keep their 20-30 min TTL, toasts queue behind the loading screen.
+
+Next open work (unchanged, whenever the owner feels like it):
+- owner-owed reference builds: warlock/hexblade; full/half/1-3-caster spell lists
+  (`docs/spells-categories.md`)
+- older verdicts: barb thrower javelins, druid Wild Shape, monk flurry, paladin smites,
+  warlock blast, dual-wield, HP re-verdict, scroll casting, poison application
+- backlog: goblin Tier-2 bodies, tiefling body verdict, leader visual distinction, equipment
+  phase 2, level-2 gate guess, budget vs real party size, global HP-boost migration, release
+  prep (honour-only gate, version bump/meta.lsx)
 ## 2026-11-30 (twentieth) — v3.69 the idle budget is for ADOPTED packs only
 
 Owner watching a FRESH forced pack: "wild: group 4 idle - fades in ~ 5 min" — and asked "shouldn't
