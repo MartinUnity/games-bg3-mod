@@ -122,8 +122,8 @@ hard generation error. The gate follows **BG3's lists, not the 5e PHB** (bg3.wik
 class pages, dumped under `docs/wiki-dumps/`): Thunderwave and Blight are
 NOT PHB druid spells but ARE BG3 druid spells (bg3.wiki + owner's own in-game
 druid) - the registry class sets were fixed and both stay in the druid roll.
-Also: **Heal is lvl 6** (needs 11th-level slots - the slot curve now grants a
-6th-level slot at char lvl 11/12), **Blight is lvl 4** in BG3 (not 5), and
+Also: **Heal is lvl 6** (needs 11th-level slots - granted by EXTRA_SLOTS at char lvl 11/12;
+the UCL progression covers everything below that, v3.72), **Blight is lvl 4** in BG3 (not 5), and
 Spiritual Weapon uses the plain lvl-2 id (`Target_SpiritualWeapon`; the MAG_
 variant is a lvl-6 once-per-rest item spell, banned in the registry).
 

@@ -400,6 +400,30 @@ FORM_KITS = {
 
 PRI_WEIGHT = {1: 6, 2: 3, 3: 1}
 
+# v3.72 SLOT DOUBLE-GRANT FIX (owner arithmetic 2026-11-30: "a lvl6 druid has 4x lvl1, 3x lvl2,
+# 3x lvl3" - but a rolled L6 shifter kept casting all fight). The UCL class progressions
+# (UtutsCoreLibrary) already grant the vanilla slot curve per level (UCL_Druid L1-6 = 4/3/3
+# cumulative; UCL_Warlock grants pact slots, WarlockSpellSlot, with upcast overrides), and the
+# kit boosts granted the curve AGAIN - ActionResource boosts ADD to the max, so every caster ran
+# with DOUBLE slots. The slot CURVES above still decide how many spells a kit KNOWS
+# (roll_spell_kit reads them), but the slots themselves now come from the progression, plus
+# this residual table for the levels UCL does not reach:
+#   UCL_Druid tops out at 5th-level slots, UCL_Wizard likewise, UCL_Sorcerer/Bard cap at
+#   4th:2, UCL_Cleric is the full vanilla curve (incl. the 6th), warlock needs nothing.
+# The 6th-level top-up keeps the owner's Heal design intact (Target_Heal needs an 11th-level
+# character - docs/spells-categories.md).
+EXTRA_SLOTS = {
+    "druid_healer": {11: {6: 1}, 12: {6: 1}},
+    "druid_shifter": {11: {6: 1}, 12: {6: 1}},
+    "druid_caster": {11: {6: 1}, 12: {6: 1}},
+    "wizard":       {11: {6: 1}, 12: {6: 1}},
+    "sorcerer":     {9: {5: 1}, 10: {5: 1}, 11: {5: 1, 6: 1}, 12: {5: 1, 6: 1}},
+    # bard kit has no rolled/static spells yet; listed for when it does
+    "bard":         {9: {5: 1}, 10: {5: 1}, 11: {5: 1, 6: 1}, 12: {5: 1, 6: 1}},
+    # cleric: nothing (UCL_Cleric = full vanilla curve incl. the 6th)
+    # warlock: nothing (UCL pact slots, WarlockSpellSlot)
+}
+
 def _wpick(pool):
     w = [PRI_WEIGHT.get(pri, 1) for (_, _, pri) in pool]
     return pool.pop(random.choices(range(len(pool)), weights=w)[0])
@@ -641,17 +665,18 @@ def main():
                 stats_lines.append(f'data "SpellCastingAbility" "{cfg["cast"]}"')
             boosts = []
             rolled = ROLL_KITS.get(build)
+            # v3.72: slots come from the UCL progression (see EXTRA_SLOTS) - only the residual
+            # levels UCL does not reach are granted here. The curve still drives how many
+            # spells the kit KNOWS.
+            boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
+                       for slvl, cnt in sorted((EXTRA_SLOTS.get(build) or {}).get(lvl, {}).items())]
             if rolled:
                 # v3.46: per-level ROLLED kit (docs/spells-categories.md design)
                 ab, curve, catkey = rolled
-                boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
-                           for slvl, cnt in sorted(curve.get(lvl, {}).items())]
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for sid in roll_spell_kit(catkey, curve, lvl)]
             elif kit:
                 ab, curve, spells = kit
-                boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
-                           for slvl, cnt in sorted(curve.get(lvl, {}).items())]
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for need, sid in spells if lvl >= need]
             # v3.70: class features that are SPELLS (Wild Shape forms) - level-gated like

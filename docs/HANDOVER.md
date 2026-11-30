@@ -1,5 +1,33 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-fifth) — v3.72 found the "too many spells": our slot boosts doubled the
+## progression's slots
+
+Owner did the arithmetic ("a lvl6 druid has 4x lvl1, 3x lvl2, 3x lvl3 spells" — yet the L6 shifter
+cast ~20 leveled spells) and asked how to see a mob's kit. Answer, and it found the bug:
+
+- **Offline (authoritative):** the generated `CHAOST_<build>_L<lvl>` entry in
+  `CHAOS_Teams.txt` — its `data "DefaultBoosts"` line is the complete kit (spells + slot boosts).
+  The L6 shifter: 4/3/3 slot boosts + 10 spells + 5 forms. In-game inspection would need a new
+  console command (offer stands).
+- **Root cause of the volume:** the UCL class progressions (UtutsCoreLibrary — where our
+  `Progressions` UUIDs come from) grant the full vanilla slot curve per level (UCL_Druid L1-6 =
+  4/3/3 cumulative, plus WildShape 2 at L2; UCL_Warlock = pact slots with upcast overrides;
+  UCL_Cleric goes all the way to the 6th). Our kit boosts granted the curve AGAIN, and
+  `ActionResource` boosts ADD to the max — every caster ran with DOUBLE slots (≈8/6/6 at L6).
+
+v3.72: the kit boosts no longer emit the curve; slots come from the progression plus an
+`EXTRA_SLOTS` residual table for the levels UCL does not reach — druid/wizard get a 6th-level
+slot at L11/12 (keeps the Heal design), sorcerer/bard get 5th (and 6th at L11/12), cleric and
+warlock nothing. The curves still drive how many spells a kit KNOWS (roll_spell_kit). Verified in
+the generated file: L6 shifter has zero slot boosts, L11 exactly one 6th-level grant, the only
+lvl1-5 grants left are the intended sorcerer/bard 5th-level residuals. Both gates pass (71
+spells); regeneration touched only CHAOS_Teams.txt; 1958 MapKeys untouched. Pak repacked +
+installed.
+
+Retest expectation (L6 shifter): 4 Healing Words max, 3 lvl-2 casts total (Moonbeam re-casts under
+interrupt now come out of 3 slots), 1 Call Lightning — and the forms, which are now the
+cost-effective plan.
 ## 2026-11-30 (twenty-fourth) — v3.71 WILD SHAPE ✅ confirmed; Moon L6 forms added
 
 Owner verdict on v3.70: **the shapechanger works.** Moon-druid loop and everything: round 1 Moonbeam /
