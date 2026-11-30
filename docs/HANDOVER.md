@@ -1,5 +1,29 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (eighteenth) — v3.67 PERSISTENCE CLOSED; load-screen toasts are queued
+
+Owner load log, the whole chain green for the first time:
+
+    vars: backend = modvar (mod variable table round trip works)
+    vars: backend modvar | previous-session probe marker: probe 867018771
+    vars: OK | backend modvar | gear 0 | leader names 0 | probes 0 | groups 1 entry(ies)
+    wild: adopt pass (triggered by SessionLoaded+5s)
+    wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, ... )
+    announce: A stray pack still roams the area - no fight within 5 min and it fades away.
+    wild: group 3 idle - fades in ~ 5 min unless a fight starts
+
+So: mod variable persisted across save+reload, group ledger restored, adoption rebuilt `groups`,
+the cap counts the real world, and the idle reaper owns the adopted pack. `gear 0` is expected
+(the pack was spawned under v3.65, whose writes hit the FixedString refusal; v3.66+ record gear).
+
+One owner UX item: that toast fired ~5 s before the loading screen unblacked and was gone before
+he could see it. v3.67 (client `AnnounceClient.lua`): announcements received before the client
+session is ready are QUEUED and shown joined, 2 s after the client's `SessionLoaded`
+(the client event fires when the level is actually up); the toast duration went 5 s → 10 s;
+queue capped at 5.
+
+Still to verify in play (v3.66 storage): a spawn shows `gear N` in the report; a pack left alone
+5 min reaps and leaves NO gear pile (the original bug); two loads in a row still cap at 3 packs.
 ## 2026-11-30 (seventeenth) — v3.66 ledgers become tables (SE strings are FixedStrings, ~254 max)
 
 First session with working storage (v3.65): `backend = modvar`, round trip OK, ledgers honestly
