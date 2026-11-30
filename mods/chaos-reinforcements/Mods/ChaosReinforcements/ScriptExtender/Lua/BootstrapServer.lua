@@ -50,7 +50,11 @@ local function registerUserVar(name, opts)
     end
     return ok
 end
-registerUserVar("ChaosLedgerStore", { Server = true, Client = true, Persistent = true })
+-- one variable per ledger (strings; a table read back is a proxy, not a table - v3.65)
+for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "ChaosUL_Groups",
+                        "ChaosUL_Probe" }) do
+    registerUserVar(name, { Server = true, Client = true, Persistent = true })
+end
 
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Server/Common.lua")

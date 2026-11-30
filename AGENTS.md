@@ -62,11 +62,11 @@ Where things live:
 - ⚠️ A mod/user variable holds **ONE primitive** (bool/number/string) — assigning a Lua
   TABLE stores nothing and reads back nil *without any error*, so safekeeping ledgers must be
   one `\n`-joined string (v3.58; the v3.53–v3.57 ledgers were dead this way).
-- ⚠️ `Ext.Vars.GetModVariables` is **unusable on this install** — SE answers "Module '<uuid>' is
-  not loaded!" (console) though the UUID matches modsettings and other mods' mod vars work →
-  persistence goes through `Common.lua`'s probed backend: mod var (skipped when
-  `Ext.Mod.IsModLoaded` is false), else user var `ChaosLedgerStore` on the host character; every
-  load logs `vars: backend = …` (v3.64). Never build storage on one API.
+- ⚠️⚠️ **Never compare an SE object with `nil`** (`x == nil`, `x ~= nil`): SE's metatable `__eq`
+  faults with "attempt to call a nil value" and kills the caller. That single comparison faked
+  "savegame persistence is broken" v3.53→v3.64 (the ledgers died on the nil test, never on the
+  variable). Use `type(x)` / truthiness. `Osi.*` callables are **userdata**, not `function`s.
+  Persistence = probed backend (mod var, else user vars `ChaosUL_*` on the host character, v3.65).
 - ⚠️ SE databases are keyed by **arity** (`DB_Is_InCombat:Get(nil, nil)`); Osiris
   CALLs return nil even on success (only explicit `false` = refusal).
 - ⚠️ `pcall` can't survive native faults: `Osi.SetLevel` hard-crashed bg3.exe — and it
@@ -109,7 +109,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.64**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.65**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

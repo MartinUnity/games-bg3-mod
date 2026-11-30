@@ -21,9 +21,13 @@ registerVar("ChaosLeaderNames", OPTS)
 registerVar("ChaosProbeSpawns", OPTS)
 registerVar("ChaosGroups", OPTS)
 registerVar("ChaosStoreProbe", OPTS)
-pcall(function ()
-    Ext.Vars.RegisterUserVariable("ChaosLedgerStore", { Server = true, Client = true, Persistent = true })
-end)
+for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "ChaosUL_Groups",
+                        "ChaosUL_Probe" }) do
+    local ok = pcall(function ()
+        Ext.Vars.RegisterUserVariable(name, { Server = true, Client = true, Persistent = true })
+    end)
+    if not ok then notes[#notes + 1] = "client vars: register USER var FAILED for " .. name end
+end
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Client/AnnounceClient.lua")
 for _, note in ipairs(notes) do pcall(Ext.Print, "[CHAOS] " .. note) end

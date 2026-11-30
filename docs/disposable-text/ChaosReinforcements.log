@@ -1,14 +1,14 @@
 [CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
-[CHAOS +00:00:00] vars: host-entity store not reachable yet - GetHostCharacter threw: attempt to call a nil value
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
 [CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
 [CHAOS +00:00:00] Equip.lua loaded
 [CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
 [CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
 [CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
-[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON
-[CHAOS +00:00:04] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
-[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
-[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:03] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
 [CHAOS +00:00:11] toggle: shouts granted to Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80
 [CHAOS +00:00:11] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
 [CHAOS +00:00:11] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
@@ -18,49 +18,43 @@
 [CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
 [CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
 [CHAOS +00:00:16] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] vars: backend probe THREW (try 2): [string "ChaosReinforcements/Server/Common.lua"]:474: attempt to call a nil value
+
+stack traceback:
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:458: in upvalue 'tracebackText'
+	ChaosReinforcements/Server/Common.lua:644: in metamethod '__eq'
+	ChaosReinforcements/Server/Common.lua:474: in upvalue 'modVars'
+	ChaosReinforcements/Server/Common.lua:600: in function <ChaosReinforcements/Server/Common.lua:587>
+	[C++ Code]: in function 'xpcall'
+	ChaosReinforcements/Server/Common.lua:643: in upvalue 'resolveBackend'
+	ChaosReinforcements/Server/Common.lua:739: in function <ChaosReinforcements/Server/Common.lua:738>
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:1004: in function <ChaosReinforcements/Server/Common.lua:1000>
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:1012: in function <ChaosReinforcements/Server/Common.lua:1012>
+	[C++ Code]: in ?
+[CHAOS +00:00:16] vars: api at the time of the failed probe - Osi=table GetHostCharacter=userdata Entity.Get=function Vars=table GetModVariables=function RegisterModVariable=function RegisterUserVariable=function IsModLoaded=true
+[CHAOS +00:00:16] vars: backend probe THREW (try 3): [string "ChaosReinforcements/Server/Common.lua"]:474: attempt to call a nil value
+
+stack traceback:
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:458: in upvalue 'tracebackText'
+	ChaosReinforcements/Server/Common.lua:644: in metamethod '__eq'
+	ChaosReinforcements/Server/Common.lua:474: in upvalue 'modVars'
+	ChaosReinforcements/Server/Common.lua:600: in function <ChaosReinforcements/Server/Common.lua:587>
+	[C++ Code]: in function 'xpcall'
+	ChaosReinforcements/Server/Common.lua:643: in upvalue 'resolveBackend'
+	ChaosReinforcements/Server/Common.lua:672: in upvalue 'storeRead'
+	ChaosReinforcements/Server/Common.lua:703: in function <ChaosReinforcements/Server/Common.lua:702>
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:907: in local 'size'
+	ChaosReinforcements/Server/Common.lua:911: in function <ChaosReinforcements/Server/Common.lua:905>
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:1005: in function <ChaosReinforcements/Server/Common.lua:1000>
+	[C++ Code]: in function 'pcall'
+	ChaosReinforcements/Server/Common.lua:1012: in function <ChaosReinforcements/Server/Common.lua:1012>
+	[C++ Code]: in ?
+[CHAOS +00:00:16] vars: UNAVAILABLE | backend false | gear 0 | leader names 0 | probes 0 | groups 0 entry(ies)
 [CHAOS +00:00:16] wild: adopt pass (triggered by SessionLoaded+5s)
-[CHAOS +00:01:41] rename(SetStoryDisplayName): called
-[CHAOS +00:01:41] DisplayName component dump: {
-    "Name": {
-        "ArgumentString": {
-            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
-            "Version": 0
-        },
-        "Get": "function: 00006FFFF9B19F90",
-        "Handle": {
-            "Handle": "h6534c6a6gdaa4g4ecdgba41g2e26400261a8",
-            "Version": 1
-        }
-    },
-    "Title": {
-        "ArgumentString": {
-            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
-            "Version": 0
-        },
-        "Get": "function: 00006FFFF9B19F90",
-        "Handle": {
-            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
-            "Version": 0
-        }
-    }
-}
-[CHAOS +00:01:41] leader buffs: CHAOS_VIT_1 ok | CHAOS_STAT_2 ok
-[CHAOS +00:01:41] gold: Gold_Pocket_Poor lvl 3 on a50b4ade-8360-b651-f0b1-785ec7f3fd8d
-[CHAOS +00:01:41] announce: Snikrot the Soul-Broker joins the battle with reinforcements!
-[CHAOS +00:01:41] wild: leader Snikrot the Soul-Broker
-[CHAOS +00:01:41] wild: spawned group 1 tier 2 (roll 87) 7 mobs, (evil pack) type Monstrosity at ~ 68m map (22, 328) h 32
-[CHAOS +00:01:41] announce: A hostile warband prowls nearby...
-[CHAOS +00:01:42] namefix: 3ad5f18a-3c67-9b69-4879-14f25f9478f2 (Armoured Owlbear) -> Owlbear Armoured
-[CHAOS +00:01:42] wild: member placed, drift 12.7m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] wild: member placed, drift 12.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] wild: member placed, drift 11.9m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] wild: member placed, drift 11.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] wild: member placed, drift 11.7m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] namefix: a50b4ade-8360-b651-f0b1-785ec7f3fd8d (Snikrot the Soul-Broker) -> Mimic
-[CHAOS +00:01:42] wild: member placed, drift 12.2m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:42] wild: member placed, drift 12.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
-[CHAOS +00:01:48] wild: group 1 idle - fades in ~ 5 min unless a fight starts
-[CHAOS +00:02:48] wild: group 1 idle - fades in ~ 4 min unless a fight starts
-[CHAOS +00:03:11] wild: no spawn - chance roll 99 (need <=25, miss 1)
-[CHAOS +00:03:46] wild: group 1 despawns in ~ 20 min
-[CHAOS +00:03:48] wild: group 1 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:00:16] wild: adopt SKIPPED - group ledger unavailable (vars = nil )

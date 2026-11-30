@@ -1,39 +1,41 @@
 # HANDOVER — state of play (2026-11-30)
 
-## 2026-11-30 (fifteenth) — v3.64 the console named the culprit: "Module is not loaded!"
+## 2026-11-30 (sixteenth) — v3.65 THE bug: comparing an SE object with nil throws
 
-v3.63 worked as designed (the load pass and the adopt pass both ran at +00:00:16 — the new triggers
-are correct), and the SE console finally showed WHY storage never answered:
-`bg3se::lua::vars::GetModVariables(): Module 'd5afd252-…' is not loaded!`. So SE's variable manager
-does not have our module, even though the UUID matches `modsettings.lsx` and our Config.json is the
-same shape as Goon's Library (whose mod vars persist fine). `RegisterModVariable` throws no error
-either — it just does nothing.
+The +00:00:16 traceback ended the four-version hunt, and it was never about storage:
 
-v3.64 turns that into behaviour plus diagnoses:
-- `Ext.Mod.IsModLoaded(ModuleUUID)` is asked first; when SE says no, the mod-variable route is
-  **skipped** (that call was what printed the console noise each load) and the host store is used.
-- the host anchor has **two routes**: `Osi.GetHostCharacter` (nil/unavailable in some contexts —
-  module load says "attempt to call a nil value") and `factGuids("DB_Players", 1)[1]`, the route
-  that demonstrably works at runtime. The log names which one answered and which character it was.
-- the probe can no longer fail silently: every failure carries a reason, the first `apiDump`
-  (`Osi=… GetHostCharacter=… Entity.Get=… Vars=… GetModVariables=… RegisterModVariable=…
-  RegisterUserVariable=… IsModLoaded=…`) is logged once, a throwing probe logs its traceback, and
-  after three attempts the decision is parked instead of re-probing on every ledger access.
-- the "no vs yes" wording is uniform: `vars: backend = modvar …` / `backend = host-entity … on
-  <guid> (via …)` / `NO WORKING STORAGE …`.
+    [CHAOS +00:00:16] vars: backend probe THREW (try 2):
+        Common.lua:474: attempt to call a nil value
+      ... Common.lua:644: in metamethod '__eq'
+          Common.lua:474: in upvalue 'modVars'
 
-Verified offline: `sim_storage_backend` 30/30 (adds: unregistered module → host store without
-console noise; `DB_Players` anchor when `GetHostCharacter` refuses; native fault named + parked),
+Line 474 was `elseif vars == nil then`. **SE gives its Lua objects a metatable whose `__eq` faults**,
+so testing the `Vars` proxy against nil raised "attempt to call a nil value" and aborted every ledger
+read/write before it ever touched the variable. Everything since v3.53 ("ledgers never persist",
+"mod variables are broken", "Module is not loaded") was that one comparison plus its downstream
+symptoms: the console line `GetModVariables(): Module '…' is not loaded!` is module-load noise, and
+`Ext.Mod.IsModLoaded(ModuleUUID)` is **true** — the api dump proves the store was fine all along.
+
+v3.65:
+- `modVars()` uses `type(vars)` and truthiness only; the whole file was audited (also
+  `ent ~= nil` in `ReportProbeSpawns`, `raw == nil` in `readLedger`, `prev ~= nil` probe reads).
+- `Osi.*` callables are **userdata**, not functions: the `type(f) == "function"` gate in the host
+  anchor rejected `GetHostCharacter` outright. Now: `type(f) ~= "nil"` + `pcall`, with
+  `factGuids("DB_Players", 1)[1]` as the second route.
+- the host fallback stores **one string per ledger** (`ChaosUL_Gear/_Names/_Probes/_Groups`, plus
+  `ChaosUL_Probe`) instead of a table in one variable — a table reads back as a proxy, not a table.
+- kept from v3.63/v3.64 (all still valid): `RunLoadWork` on `LevelGameplayStarted`+`SessionLoaded`,
+  the `IsModLoaded` gate, the reason-carrying probe, the api dump, and park-after-3.
+
+Verified offline: `sim_storage_backend` 33/33 including a new **regression scenario** that stubs a
+`__eq` which throws (exactly SE's behaviour) and asserts the store still round-trips;
 `sim_load_work` 20/20, `sim_wild_monitor` 67/67, `sim_gear_sweep` 18/18, `sim_leader_names` 21/21,
 `sim_persist_probe` 19/19. Pak repacked + installed.
 
-What the next load should print, and what it settles:
-| line | meaning |
-|---|---|
-| `vars: SE does not know this module (IsModLoaded = false)` | confirms the console message; host store is the live backend |
-| `vars: backend = host-entity user var 'ChaosLedgerStore' on <guid> (via DB_Players[1])` | fallback is armed |
-| `previous-session probe marker: probe …` (non-nil) on the NEXT load | the user variable really persists in the savegame |
-| `previous-session probe marker: nil` | user variables do not persist here either → ledger must move to the story-DB channel |
+Next load should finally show the real thing: `vars: GetModVariables -> ok (table …)`,
+`vars: backend = modvar …`, `vars: OK | backend modvar | gear N | …`, then — the actual open
+question — whether the gear/leader/group lines survive a save+reload, i.e. `previous-session probe
+marker:` non-nil and `groups N > 0` on the adopt pass.
 ## 2026-11-30 (fourteenth) — v3.63 why nothing was logged: SessionLoaded timers die on load
 
 Owner ran 3 minutes with no `vars:` line, no `gear: swept`, no adopt line — but the wild monitor
@@ -75,39 +77,6 @@ the first lines of the log say `vars: backend = modvar…` / `backend = host-ent
 throw reason, instead of waiting for the +5 s report (which is still there, pcall'd inside timers).
 Also: in-game `!chaos_persist status` runs the same report on demand — the fastest way to read the
 backend without a relaunch.
-## 2026-11-30 (twelfth) — v3.61 the ledgers get a second backend (mod vars are broken here)
-
-The fresh-start log answered it: `vars: UNAVAILABLE | gear 0 | leader names 0 | probes 0 | groups 0`
-plus `wild: adopt SKIPPED - group ledger unavailable (vars = …Common.lua:453: attempt to call a nil
-value)`. So **`Ext.Vars.GetModVariables` is unusable in this runtime**, and it fails before our own
-diagnostics can log (`vars: GetModVariables ->` never appears; line 453 of our Common.lua is a
-comparison, not a call). Goon's Library and EncountersOverhaul use the identical call on this same
-install and work, and our registration goes through one silent `pcall` — cause unresolved, so the
-fix stops depending on that API.
-
-- `resolveBackend()` decides ONCE per session by a **write/read round trip** (registered probe var
-  `ChaosStoreProbe`) and logs `vars: backend = modvar | host-entity | <nothing>`, including the
-  traceback when the mod-var path throws.
-- Fallback store: a **user variable on the host character** (`ChaosLedgerStore`, Server+Client+
-  Persistent) holding a table keyed by ledger name — same blobs, restored with the savegame.
-- Registration is now logged per name (`vars: register FAILED for X - …`,
-  `RegisterModVariable MISSING`), on both bootstraps.
-- Persistence proof without guesswork: the probe marker the previous session wrote is logged on
-  load (`vars: backend host | previous-session probe marker: probe 1534022`).
-- `adoptPersistedGroups` retries 3×3 s while the backend is still undecided (a host character that
-  is not there yet must not look like "no ledger"), and the size report now names the backend:
-  `vars: OK | backend host | gear N | leader names N | probes N | groups N entry(ies)`.
-
-Verified offline: new `tools/sim_storage_backend.py` 21/21 (modvar happy path, host fallback across
-a simulated save/load, no-storage, unwritable-store), `sim_wild_monitor` 67/67 (incl. the new retry
-scenario), `sim_gear_sweep` 18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19, 13/13 Lua
-parse; pak repacked + installed.
-
-Next (one fresh game start, then load the same save): the `vars: backend …` line decides everything.
-`backend = host-entity` (or `modvar`) + `groups N > 0` = the persistence story is closed; bring the
-save that has the three stray packs. `backend <nothing>` = neither store works, send me the
-`modvar store unusable - write … | read …` line.
-
 ## 2026-11-30 (tenth) — v3.59 packs are stored + adopted, idle reaper frees the slots
 
 Owner finding: forced packs now survive save/load WITH their static names (v3.56 works) and a single
@@ -136,6 +105,11 @@ ledger emptied when a group leaves), sim_gear_sweep 18/18, sim_leader_names 21/2
 sim_persist_probe 16/16, 13/13 Lua parse.
 
 ## 2026-11-30 (ninth) — v3.58 the ledgers never persisted (mod vars hold ONE primitive)
+
+> ⚠️ **CORRECTED by (sixteenth):** the ledgers did not die because a table stores nothing — they
+> died on `if vars == nil then`, which throws on an SE proxy. The string serialization below is
+> still the right shape (one primitive per variable) and stays; the "root cause" paragraph is
+> wrong. See the top entry.
 
 Owner: after the v3.56/v3.57 repack the three packs vanished again and left their gear. Two hard
 facts killed the v3.55 story as the explanation **for this load**:

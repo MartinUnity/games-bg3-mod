@@ -120,19 +120,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   → `Ext.Entity.Get(Osi.GetHostCharacter()).Vars.ChaosLedgerStore` holding a table keyed by ledger
   name), logging `vars: backend = modvar|host-entity|<nothing>`. Registrations must be logged
   per name — one wrapping `pcall` around four `RegisterModVariable` calls hides which failed.
-- ⚠️ **`GetModVariables` answers "Module '<uuid>' is not loaded!" for OUR module on this install** —
-  owner console capture 2026-11-30 (reproduced in the SE console right after
-  `Loading bootstrap script: … BootstrapServer.lua`). Config/meta are identical in shape to Goon's
-  Library (which persists mod vars fine), the UUID matches `modsettings.lsx`, and
-  `RegisterModVariable` reports no error — so the mod-var store is treated as *unavailable*, not
-  debugged further. v3.64 therefore asks `Ext.Mod.IsModLoaded(ModuleUUID)` first and skips the
-  call entirely when SE does not know the module (that is what produced the console noise), and
-  falls back to the host-character user variable.
-- ⚠️ `Osi.GetHostCharacter` is **not callable in every context** ("attempt to call a nil value" at
-  module load; `Toggle.lua` documents the same for Osiris DB reads inside the `SessionLoaded`
-  handler). Any code that needs a player character must try `Osi.GetHostCharacter` **and**
-  `factGuids("DB_Players", 1)[1]` (the route that works at runtime — it is how shouts get granted)
-  and log WHICH route answered (`hostGuid()` in `Common.lua`).
+- ⚠️⚠️ **NEVER compare an SE object with `nil` (`==` / `~= nil`).** SE gives its Lua objects
+  (the `Vars` proxy, entities, `Osi.DB_*`) a metatable whose `__eq` is a C closure that faults:
+  `if vars == nil then` — the most innocent line in the file — raises
+  `attempt to call a nil value` and aborts the whole caller. Owner traceback 2026-11-30 named it
+  (`Common.lua:474`, frame list `in metamethod '__eq' … in upvalue 'modVars'`). This one comparison
+  is what made savegame persistence look broken from v3.53 to v3.64: the ledgers "never persisted"
+  because every read/write died on the nil test before touching the variable. Use `type(x) == "nil"`
+  / `type(x) == "string"` or plain truthiness for anything that came out of Ext/Osi.
+  Diagnostics worth keeping: `Ext.Mod.IsModLoaded(uuid)` returns **true** for us even while
+  `GetModVariables` prints `Module '<uuid>' is not loaded!` to the console — that console line is
+  noise from the module-load phase, not a verdict, and the mod-var store works fine in-game.
+- ⚠️ `Osi.*` callables and `Ext.Entity.Get` are **userdata**, not `function`s — a
+  `type(f) == "function"` gate rejects perfectly good Osiris functions (`GetHostCharacter=userdata`
+  in the api dump). Test `type(f) ~= "nil"` and `pcall` the call. `Osi.GetHostCharacter` is still
+  nil before the level exists; `factGuids("DB_Players", 1)[1]` is the runtime-safe anchor.
+- ⚠️ A user variable holding a **table** reads back as an SE proxy, not a Lua table (so it cannot be
+  mutated in place). Store one plain STRING per variable — `ChaosUL_Gear/_Names/_Probes/_Groups`
+  (`hostRead`/`hostWrite` in `Common.lua`).
 - ⚠️ Lua trap met while testing that fallback: `__newindex` on a variable proxy fires only for a
   key that is **absent**; after the first successful write, assigning the same key again bypasses
   the metamethod entirely (plain rawset). Not a problem for us (`Persistent` writes still hit the

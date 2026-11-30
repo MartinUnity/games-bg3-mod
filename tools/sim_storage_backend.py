@@ -64,6 +64,9 @@ hostStore = setmetatable({}, {
     end,
 })
 
+-- clearing must bypass __newindex (which throws in scenario D)
+clearHost = function (k) rawset(hostStore, k, nil) end
+
 Ext.Entity = proxy()
 Ext.Entity.Get = function (guid)
     if not rec.useHost then return nil end
@@ -134,7 +137,7 @@ def main():
     check("gear ledger written to the mod variable",
           str(stored) == "item-a|mob-1\nitem-b|mob-1", stored)
     check("nothing written to the host character",
-          g().hostStore["ChaosLedgerStore"] is None, g().hostStore["ChaosLedgerStore"])
+          g().hostStore["ChaosUL_Gear"] is None, g().hostStore["ChaosUL_Gear"])
     counts = list(g().ReportLedgerSizes())
     check("size report counts 2 gear entries", counts[0] == 2, counts)
     check("size report names the backend",
@@ -143,17 +146,15 @@ def main():
     print("\n== B. mod variables dead -> host-character user variable ==")
     g().rec.useMod = False
     LUA.execute("for k in pairs(rec.modvars) do rec.modvars[k] = nil end")
-    g().hostStore["ChaosLedgerStore"] = None
+    g().clearHost("ChaosUL_Gear")
     boot()
     check("backend falls back to the host entity", str(g().LedgerBackend()) == "host",
           g().LedgerBackend())
     check("log says why", "backend = host-entity user var" in logtext(), logtext())
     g().RememberGear("mob-9", LUA.eval("{ 'item-x' }"))
-    blob = g().hostStore["ChaosLedgerStore"]
-    check("blob is ONE user variable holding a table", blob is not None, blob)
-    check("gear ledger written inside the blob",
-          blob is not None and str(blob["ChaosLeakedGear"]) == "item-x|mob-9",
-          blob and blob["ChaosLeakedGear"])
+    blob = g().hostStore["ChaosUL_Gear"]
+    check("gear ledger is ONE string user variable (a table would read back as a proxy)",
+          blob is not None and str(blob) == "item-x|mob-9", blob)
     counts = list(g().ReportLedgerSizes())
     check("size report reads the blob back", counts[0] == 1, counts)
     # the same save/reload cycle: a fresh chunk must see the blob the previous session wrote
@@ -181,7 +182,9 @@ def main():
     print("\n== D. host store exists but cannot be written ==")
     g().rec.useHost = True
     g().rec.hostVarsThrowsWrite = True
-    g().hostStore["ChaosLedgerStore"] = None   # __newindex only fires for a MISSING key
+    # __newindex only fires for a MISSING key, so clear every name the probe may touch
+    for k in ("ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "ChaosUL_Groups", "ChaosUL_Probe"):
+        g().clearHost(k)
     boot()
     check("backend is a hard false, not a maybe", g().LedgerBackend() is False, g().LedgerBackend())
     check("says the ledgers will not survive the save",
@@ -195,7 +198,7 @@ def main():
     g().rec.useHost = True
     g().rec.hostCharCallable = True
     g().rec.hostVarsThrowsWrite = False
-    g().hostStore["ChaosLedgerStore"] = None
+    g().clearHost("ChaosUL_Gear")
     boot()
     text = logtext()
     check("the refusal is named, not guessed",
@@ -208,15 +211,14 @@ def main():
     print("\n== F. Osi.GetHostCharacter unavailable -> DB_Players anchors the store ==")
     g().rec.useMod = False
     g().rec.hostCharCallable = False
-    g().hostStore["ChaosLedgerStore"] = None
+    g().clearHost("ChaosUL_Gear")
     boot()
     check("the DB_Players route is used and named",
           "via DB_Players[1]" in logtext(), logtext())
     g().RememberGear("mob-db", LUA.eval("{ 'item-db' }"))
-    blob = g().hostStore["ChaosLedgerStore"]
+    blob = g().hostStore["ChaosUL_Gear"]
     check("the ledger still lands in the host user var",
-          blob is not None and str(blob["ChaosLeakedGear"]) == "item-db|mob-db",
-          blob and blob["ChaosLeakedGear"])
+          blob is not None and str(blob) == "item-db|mob-db", blob)
 
     print("\n== G. a throwing probe is reported with its traceback, then parked ==")
     g().rec.hostCharCallable = True
@@ -231,6 +233,30 @@ def main():
         g().LedgerBackend()
     check("after 3 tries the decision is parked as 'nothing works'",
           g().LedgerBackend() is False, g().LedgerBackend())
+
+    print("\n== H. REGRESSION: an SE-style object whose __eq throws must not break the probe ==")
+    LUA.execute("""
+        -- SE gives its Lua objects a metatable whose __eq faults, so `vars == nil` raises
+        -- "attempt to call a nil value". The store must survive exactly that.
+        voteq = setmetatable({ store = {} }, {
+            __index = function (t, k) return rawget(t, "store")[k] end,
+            __newindex = function (t, k, v) rawget(t, "store")[k] = v end,
+            __eq = function () error("attempt to call a nil value") end,
+        })
+        rec.modLoaded = true
+        Ext.Vars.GetModVariables = function () return voteq end
+    """)
+    g().rec.useMod = True
+    boot()
+    text = logtext()
+    check("the probe survives an SE object with a faulting __eq",
+          "backend probe THREW" not in text, text)
+    check("GetModVariables is reported as ok", "GetModVariables -> ok (" in text, text)
+    check("the mod variable is used", str(g().LedgerBackend()) == "modvar", g().LedgerBackend())
+    g().RememberGear("mob-eq", LUA.eval("{ 'item-eq' }"))
+    check("and it round-trips through the faulting object",
+          str(g().voteq.store["ChaosLeakedGear"]) == "item-eq|mob-eq",
+          g().voteq.store["ChaosLeakedGear"])
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

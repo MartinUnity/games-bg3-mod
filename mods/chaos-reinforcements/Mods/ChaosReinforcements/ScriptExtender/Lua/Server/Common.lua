@@ -451,7 +451,20 @@ local GEAR_LEDGER_BYTES = 96 * 1024
 -- "Persistence"). Which backend is live is decided ONCE per session by a write/read round
 -- trip and logged, so every load says `backend = modvar` or `backend = host-entity`.
 local STORE_PROBE = "ChaosStoreProbe"   -- registered MOD var: only ever used for the probe
-local USER_STORE = "ChaosLedgerStore"   -- registered USER var on the host character
+-- v3.65 the fallback store is ONE USER VARIABLE PER LEDGER, holding a plain string. A user
+-- variable holding a Lua TABLE reads back as an SE proxy, not a table, so nesting all four
+-- ledgers in one variable would have to mutate a proxy - strings are the type that provably
+-- round-trips ("ONE primitive per variable", GOTCHAS 2).
+local USER_VAR = {
+    ChaosLeakedGear = "ChaosUL_Gear",
+    ChaosLeaderNames = "ChaosUL_Names",
+    ChaosProbeSpawns = "ChaosUL_Probes",
+    ChaosGroups = "ChaosUL_Groups",
+    _probe = "ChaosUL_Probe",   -- the round-trip marker / persistence proof
+}
+local function userVarName(name)
+    return USER_VAR[name] or ("ChaosUL_" .. tostring(name))
+end
 
 -- debug.traceback may be missing in a stripped runtime: never assume it
 local function tracebackText()
@@ -464,23 +477,32 @@ end
 
 -- last seen state of the mod-variable table; log whenever it CHANGES, not on every call
 local varsState = nil
+-- ⚠️ v3.65 THE BUG BEHIND FOUR VERSIONS OF "storage is broken": comparing an SE object with
+-- `nil` (or `~= nil`) throws "attempt to call a nil value". SE gives its Lua objects a metatable
+-- whose `__eq` is a C closure that faults here, so `elseif vars == nil then` - the most innocent
+-- line in the file - aborted EVERY ledger access (owner traceback 2026-11-30, +00:00:16:
+-- `Common.lua:474: attempt to call a nil value`, frame list showing `in metamethod '__eq'`).
+-- Use type() and plain truthiness for anything that came out of Ext/Osi: both are safe.
 local function modVars()
     local ok, vars = xpcall(function ()
         return Ext.Vars and Ext.Vars.GetModVariables and Ext.Vars.GetModVariables(ModuleUUID)
     end, function (e) return tostring(e) .. "\n" .. tracebackText() end)
+    local kind = type(vars)
     local state
     if not ok then
         state = "THREW: " .. tostring(vars)
-    elseif vars == nil then
+    elseif kind == "nil" then
         state = "nil (ModuleUUID = " .. tostring(ModuleUUID) .. ")"
     else
-        state = "ok (" .. type(vars) .. " " .. tostring(vars) .. ")"
+        local okS, shown = pcall(function () return tostring(vars) end)
+        state = "ok (" .. kind .. " " .. (okS and tostring(shown) or "<unprintable>") .. ")"
     end
     if state ~= varsState then
         varsState = state
         log("vars: GetModVariables ->", state)
     end
-    if not ok or vars == nil then return nil end
+    if not ok then return nil end
+    if kind == "nil" then return nil end
     return vars   -- proxies are not always `type(vars) == "table"`; index it anyway
 end
 
@@ -501,12 +523,14 @@ local probeTries = 0
 -- must never look the same again.
 local function hostGuid()
     local get = Osi and Osi.GetHostCharacter
-    if type(get) == "function" then
+    -- SE exposes Osiris functions as callable USERDATA, so `type(get) == "function"` is wrong
+    -- (owner api dump 2026-11-30: GetHostCharacter=userdata). Anything non-nil gets pcall'd.
+    if type(get) ~= "nil" then
         local ok, host = pcall(get)
         if ok and type(host) == "string" and host ~= "" then return host, "Osi.GetHostCharacter" end
         if not ok then hostErr = "GetHostCharacter threw: " .. tostring(host) end
     else
-        hostErr = "Osi.GetHostCharacter is " .. type(get)
+        hostErr = "Osi.GetHostCharacter is nil"
     end
     -- DB_Players is the proven route at runtime (Toggle.lua grants shouts from it every session)
     if type(factGuids) == "function" then
@@ -523,8 +547,8 @@ local function hostVars()
     local host, route = hostGuid()
     if not host then return nil, tostring(route) end
     local getEnt = Ext and Ext.Entity and Ext.Entity.Get
-    if type(getEnt) ~= "function" then
-        return nil, "Ext.Entity.Get is " .. type(getEnt) .. " (host from " .. route .. ")"
+    if type(getEnt) == "nil" then
+        return nil, "Ext.Entity.Get is nil (host from " .. route .. ")"
     end
     local okE, ent = pcall(getEnt, host)
     if not okE then return nil, "Ext.Entity.Get threw: " .. tostring(ent) end
@@ -536,20 +560,17 @@ local function hostVars()
 end
 
 local function hostRead(vars, name)
-    local ok, blob = pcall(function () return vars[USER_STORE] end)
-    if not ok then return nil, tostring(blob) end
-    if type(blob) ~= "table" then return nil end
-    return blob[name], nil, blob
+    local key = userVarName(name)
+    local ok, raw = pcall(function () return vars[key] end)
+    if not ok then return nil, tostring(raw) end
+    if type(raw) == "string" then return raw, nil end
+    if type(raw) == "nil" then return nil, nil end
+    return nil, "user var " .. key .. " came back as " .. type(raw) .. " (not a string)"
 end
 
 local function hostWrite(vars, name, raw)
-    local ok, blob = pcall(function () return vars[USER_STORE] end)
-    if not ok then return false, tostring(blob) end
-    if type(blob) ~= "table" then blob = {} end
-    blob[name] = raw
-    -- reassigning the WHOLE table is what dirties the variable; a sub-property write is
-    -- invisible to the variable manager (vendor doc, "Synchronization")
-    local okW, err = pcall(function () vars[USER_STORE] = blob end)
+    local key = userVarName(name)
+    local okW, err = pcall(function () vars[key] = raw end)
     if not okW then return false, tostring(err) end
     return true
 end
@@ -603,7 +624,7 @@ local function probeBackends()
         -- read the PREVIOUS session's marker before overwriting it: "stored and restored" and
         -- "stored and lost" look identical otherwise
         local okP, prev = pcall(function () return vars[STORE_PROBE] end)
-        if okP and prev ~= nil then probeSeen = tostring(prev) end
+        if okP and type(prev) == "string" then probeSeen = prev end
         local okW, errW = pcall(function () vars[STORE_PROBE] = stamp end)
         local okR, back = pcall(function () return vars[STORE_PROBE] end)
         if okW and okR and back == stamp then
@@ -622,12 +643,12 @@ local function probeBackends()
             "vars: host-entity store not reachable -", tostring(why))
         return nil
     end
-    local prev = hostRead(hvars, "probe")
-    if prev ~= nil then probeSeen = tostring(prev) end
-    local okW, errW = hostWrite(hvars, "probe", stamp)
-    local back = hostRead(hvars, "probe")
+    local prev = hostRead(hvars, "_probe")
+    if type(prev) == "string" then probeSeen = prev end
+    local okW, errW = hostWrite(hvars, "_probe", stamp)
+    local back = hostRead(hvars, "_probe")
     if okW and back == stamp then
-        log("vars: backend = host-entity user var '" .. USER_STORE .. "' on", host,
+        log("vars: backend = host-entity user var '" .. userVarName("ChaosLedgerProbe") .. "' family on", host,
             "(via " .. route .. ")")
         return "host"
     end
@@ -705,13 +726,14 @@ local function readLedger(varName)
         log("vars: read FAILED for", varName, "-", tostring(err))
         return nil, nil
     end
-    if raw == nil then
-        -- no value stored: an EMPTY ledger, unless no backend exists at all
+    if type(raw) ~= "string" then
+        -- no value stored (or something we cannot read as a string): an EMPTY ledger, unless no
+        -- backend exists at all
         if resolveBackend() then return true, {} end
         return nil, nil
     end
     local out = {}
-    if type(raw) == "string" and raw ~= "" then
+    if raw ~= "" then
         for line in raw:gmatch("[^\n]+") do out[#out + 1] = line end
     end
     return true, out
@@ -928,7 +950,7 @@ function ReportProbeSpawns()
         if guid then
             local okE, ent = pcall(Ext.Entity.Get, guid)
             local okP, px, py, pz = pcall(Osi.GetPosition, guid)
-            local present = okE and ent ~= nil
+            local present = (okE and ent) and true or false
             -- "still there" is not the same as "still alive": the owner's playtest shows
             -- killed spawns keep ordinary corpses for 1-2 long rests, so a DEAD verdict means
             -- the save kept the actor and something reaped it, while GONE means the actor
