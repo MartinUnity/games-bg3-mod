@@ -696,37 +696,28 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **v3.54 stat-curve verdict ✅ (owner, 2026-11-30)**: lvl-8 hunter reads **20 DEX** (was 22)
-  and the lvl-8 Guardian **20 STR / 15 CON** with a halberd and GWM — exactly the intended
-  16→18@4→20@8 (ranger, `asi_dex` only) and 16→18@6→20@8 (Guardian, `UCL_Fighter_TwoHander`
-  only) curves, and "they all have appropriate feats", so the `UnlockPassive` route lands.
-  No build jumps > +2 per `tools/prog_abilities.py`. Closed unless a later playtest says
-  otherwise.
-- **v3.55 identity migration is one load away**: the three packs currently in the owner's save
-  were spawned by ≤ v3.54, so their MapKeys disappear with this repack — they will vanish on
-  the next load and the sweep should delete their gear (`gear: swept N`). That is the expected
-  end-to-end test, not a regression. Everything spawned from v3.55 on is permanent.
-- **Existing piles are not retro-cleaned** (the ledger starts empty for pre-v3.53 saves).
-- **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
-  (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
-  environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.
-  Owner ✅ so far: hexblade (CHA melee), cleric shields. **Dual-wield re-verdict pending**
-  (v3.45 fix: `style2_twf` + `UnlockPassive(FightingStyle_TwoWeaponFighting)`).
-- **Owner owes**: warlock/hexblade refs (v3.44); full/half/1-3-caster spell lists to widen
-  the rolled kits beyond cleric+druid (v3.46, `docs/spells-categories.md`).
-- **Support-slot item AI** (owner verdicts 2026-11-11): elemental **arrows ✅** (ranged
-  mobs fire the stacks — bows picked up AND used), **potions broadly ✅** — self-buff
-  (Haste etc.) and offensive, plus damaging/debuff flasks thrown at the party (healing
-  ✅ 2026-11-01). **Still unobserved:** scroll casting, poison application (goblins
-  poison natively — may just need to meet a poison-carrying team) — see the support-slot
-  playtest item in `docs/backlog.md`.
-- **HP re-verdict**: v3.39 shipped the double-count fix (CHAOST Vitality = level-1 pool,
-  engine rolls real hit dice per level); no explicit in-game re-verdict logged yet.
-- **Black-screen hangs**: diagnosed as Proton/Vulkan swapchain thrash from alt-tabbing
-  (zero mod errors, `game-logs/` evidence); owner PERM fix = Borderless window.
-  Verdict = watch for recurrence with borderless on.
-- Backlog taste items: goblin Tier2 bodies + tiefling body choice (RACE_VISUALS);
-  leader visual distinction; equipment phase 2 (own ItemDB). See `docs/backlog.md`.
+- **v3.54 stat-curve verdict ✅ (owner, 2026-11-30)**: lvl-8 hunter **20 DEX**, lvl-8 Guardian
+  **20 STR / 15 CON** + GWM, "they all have appropriate feats" — `UnlockPassive` route lands.
+  No build jumps > +2 per `tools/prog_abilities.py`. Closed unless a later playtest says otherwise.
+- **Persistence chain ✅ (owner, 2026-11-30)**: groups adopted on load (names intact via the
+  ledger + loca handles), idle 5-min reaper deletes mobs + gear leaving nothing behind, slots
+  freed, spawns resume. The old "one load away" / retro-clean caveats are moot. Watch item:
+  that SE's "Module is not loaded!" console line at module load is KNOWN-harmless noise.
+- **v3.44 in-game verdicts still pending**: barb thrower javelins (never once seen thrown — next
+  lever: BASE_WEAPON_Javelins donor diff or a thrown-weapon spell/Tag), monk flurry, paladin
+  smites, warlock blast, dual-wield re-verdict (v3.45 fix). ✅ so far: hexblade (CHA melee),
+  cleric shields, Wild Shape (v3.70-72 — Moonbeam → bonus-action Bear → Dire Wolf → Panther incl.
+  progression ExtraAttack; sane slot volume after v3.72).
+- **Owner owes**: warlock/hexblade reference builds; full/half/1-3-caster spell lists to widen
+  the rolled kits beyond cleric+druid (`docs/spells-categories.md`).
+- **Support-slot item AI**: arrows ✅, potions ✅ (self-buff, offensive, flasks thrown), poison
+  application ✅ (owner 2026-11-30: mobs coat weapons + throw status/damage flasks).
+  **Still unobserved: scroll casting only.**
+- **HP re-verdict ✅ (owner, 2026-11-30)**: ~½ vanilla target confirmed in play.
+- **Black-screen hangs**: Proton/Vulkan swapchain thrash from alt-tabbing (not mod errors);
+  owner PERM fix = Borderless window. Verdict = watch for recurrence with borderless on.
+- Backlog taste items: goblin Tier2 bodies + tiefling body choice (RACE_VISUALS); leader visual
+  distinction; equipment phase 2 (own ItemDB). See `docs/backlog.md`.
 - Optional big win (older, still open): lslib **StoryCompiler** offline-compiles
   `MARTIN_*.txt` — gplex/gppg already work on this box (`docs/lua-modding.md` §4); it
   would catch the silent per-rule drops that whole-file errors don't.
