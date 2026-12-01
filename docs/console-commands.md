@@ -49,16 +49,19 @@ per-combat chance roll; if no fight is active, `discover(nil, …)` classifies n
 it acts like a no-fight call (pool fallback), so call it DURING a fight.
 
 ### 3.2 `!chaos_status` — pipeline snapshot
-Two lines:
+Two lines (v3.74 adds the difficulty profile to both):
 ```
-status: misses N combats seen M | toggles: wilds ON reinforce ON
-wild: lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 36-54%) | force - | gate clear
+status: difficulty honour | misses N combats seen M | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | toggles: wilds ON reinforce ON
+wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
-- `misses` = combat rolls without a wave (each adds +10-30% to the next roll)
+- `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
+  knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
+- `misses` = combat rolls without a wave (each adds +stack to the next roll)
 - `groups n/3` = live wild groups vs cap; `backoff` = minutes left of the post-fight cooldown
 - `campers N` = characters with a camp latch (0 when out of camp; summons/pets count and
   never clear — the `camp-quiet Xs` part is the real wake/sleep signal)
-- `misses N (next lo-hi%)` = the wild heartbeat stack (each miss adds +2-8%)
+- `misses N (next lo-hi%)` = the wild heartbeat stack; `heartbeat` = current roll interval;
+  `tiers a/b` = the wild tier roll thresholds (roll <= a → tier 1, <= b → tier 2, else 3)
 - `force …` = active `!chaos_force` overrides; `gate` = why the last heartbeat was blocked
 
 ### 3.3 `!chaos_wolf`

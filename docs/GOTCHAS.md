@@ -155,6 +155,15 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 3. Osiris / spawn & combat behaviour
 
+- **Reading the game difficulty from Lua (v3.74)**: honour = `Osi.DB_HonorMode_Enabled:Get(nil)`
+  returns a row (vanilla engine-written DB, arity 1 — the same fact the story goals gate on);
+  "hard or above" (Tactician AND Honour) = the host has an active `HEALTHBOOST_HARDCORE`
+  status (`Osi.HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`), because vanilla
+  `Character.txt _Base` maps `DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE"` and
+  our GustavDev override only commented the Boosts lines — the status is still applied.
+  Split: honour DB first, then the status → tactician, else baseline. Cache per session,
+  re-probe on `SessionLoaded` (difficulty is fixed per savegame). Implemented as
+  `difficultyTier()`/`diffProfile()` in `Server/Common.lua`.
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
   MatchOrientation, out)`; `CreateAt(TemplateId, X, Y, Z, ...)` — absolute coords, not
   dx/dy. `GetPosition(out X,Y,Z)`. Minimap axes are **x/z**, y = height

@@ -85,6 +85,91 @@ HEAVY_LEVEL = 5      -- heavy types (below) and heavy armor need this player lev
 HEAVY_TYPES = { Dragon = true, Giant = true, Celestial = true }
 LEVEL_JITTER = 2     -- SetLevel target = hostLevel + rand(-J, +J) above the soft cap
 
+-- Difficulty profiles (v3.74, owner: scale the chaos levers by game difficulty instead of
+-- a flat baseline). Detection is engine-native, no custom stats needed:
+--   honour    = Osi.DB_HonorMode_Enabled has a row (vanilla engine-written DB, arity 1 -
+--               the same fact our story goals gate on; whitelisted as an ENGINE_DB in
+--               tools/compile_goals.py)
+--   tactician = any "hard" difficulty: vanilla Character.txt _Base maps
+--               DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE", and STATUS_HARD
+--               covers Tactician AND Honour -> an active HEALTHBOOST_HARDCORE on the host
+--               means "hard or above" (our GustavDev override only commented the Boosts
+--               lines; the status itself is still applied). Honour is then split off by
+--               the DB above. Everything else = baseline.
+-- Difficulty is fixed per savegame, so the probe is cached per session and re-run on
+-- SessionLoaded (new game / save load).
+DIFF_PROFILES = {
+    baseline = { label = "baseline", reinforce = 30, stackMin = 10, stackMax = 30,
+                 wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
+                 budgetMul = 1.0, maxSpawns = 8, leader = 10,
+                 tier1 = 80, tier2 = 98, extraDice = 0, secondWave = 0, chaosType = 0 },
+    tactician = { label = "tactician", reinforce = 45, stackMin = 12, stackMax = 32,
+                  wild = 35, wildStackMin = 3, wildStackMax = 9, heartbeatMs = 75000,
+                  budgetMul = 1.25, maxSpawns = 10, leader = 15,
+                  tier1 = 70, tier2 = 94, extraDice = 1, secondWave = 0, chaosType = 15 },
+    honour = { label = "honour", reinforce = 60, stackMin = 15, stackMax = 35,
+               wild = 45, wildStackMin = 4, wildStackMax = 10, heartbeatMs = 60000,
+               budgetMul = 1.5, maxSpawns = 12, leader = 25,
+               tier1 = 60, tier2 = 90, extraDice = 2, secondWave = 35, chaosType = 30 },
+}
+-- knob meanings:
+--   reinforce      base % chance a combat triggers a reinforcement wave
+--   stackMin/Max   +rand(min,max)% per combat that did NOT trigger (miss stack)
+--   wild           base % chance per exploration heartbeat
+--   wildStackMin/Max  +rand per heartbeat that produced no group
+--   heartbeatMs    exploration roll interval
+--   budgetMul      multiplier on the reinforcement budget (hostLevel x 2-4 x party knob)
+--   maxSpawns      cap on one wave (leader included)
+--   leader         % of packs (>= 2 mobs) that get a leader (outside the budget)
+--   tier1/tier2    wild tier roll thresholds: roll <= tier1 -> tier 1, <= tier2 -> tier 2,
+--                  else tier 3 (lower = higher tiers more likely)
+--   extraDice      extra rolls at `reinforce` % when a wave triggers; each success adds
+--                  more budget (extra mobs join the same wave)
+--   secondWave     % chance a triggered wave is followed by a second wave ~12 s later
+--   chaosType      % chance a triggered wave ignores the fight's type and rolls a fully
+--                  random type instead (the honour "true chaos" lever)
+local cachedTier = nil
+local function probeDifficulty()
+    local honour = false
+    pcall(function ()
+        local db = Osi.DB_HonorMode_Enabled
+        if db then
+            local ok, rows = pcall(function () return db:Get(nil) end)
+            if ok and type(rows) == "table" then
+                for _ in pairs(rows) do honour = true break end
+            end
+        end
+    end)
+    if honour then return "honour" end
+    -- STATUS_HARD (Tactician/Honour): the host carries HEALTHBOOST_HARDCORE
+    local host = nil
+    pcall(function ()
+        local okH, h = pcall(Osi.GetHostCharacter)
+        if okH and h and h ~= "" then host = h end
+    end)
+    if host then
+        local okS, has = pcall(Osi.HasActiveStatus, host, "HEALTHBOOST_HARDCORE")
+        if okS and (has == 1 or has == true) then return "tactician" end
+    end
+    return "baseline"
+end
+function difficultyTier()
+    if cachedTier == nil then
+        cachedTier = probeDifficulty()
+        log("difficulty probe:", cachedTier)
+    end
+    return cachedTier
+end
+function diffProfile()
+    return DIFF_PROFILES[difficultyTier()] or DIFF_PROFILES.baseline
+end
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        cachedTier = nil   -- new game / save load: re-probe (difficulty is fixed per save)
+        log("difficulty re-probe on SessionLoaded:", difficultyTier())
+    end)
+end)
+
 -- registry of every character THIS MOD spawned (wave reinforcements + wild groups):
 -- lets the reinforcement engine recognize "this fight is against our own patrol"
 -- and skip stacking a second wave on top of it (owner request 2026-10-31, in-game:

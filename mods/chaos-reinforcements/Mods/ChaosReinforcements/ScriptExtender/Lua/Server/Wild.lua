@@ -46,9 +46,14 @@ local WILD_THEMES = {
       terms = { "duergar", "kuotoa", "minotaur", "spider", "bat", "shar", "justiciar" },
       types = { Monstrosity = true, Humanoid = true } },
 }
-local WILD_HEARTBEAT_MS = 90000      -- spawn roll interval while exploring (owner: 1-2 min)
-local WILD_CHANCE = 25               -- % per heartbeat, BASE (see stacking below)
+local WILD_HEARTBEAT_MS = 90000      -- spawn roll interval while exploring (owner: 1-2 min);
+-- v3.74: actual interval/chance/stack come from the difficulty profile (Common.lua
+-- diffProfile()) - this is the BASELINE value; tactician/honour roll more often
+local WILD_CHANCE = 25               -- % per heartbeat, BASELINE (see stacking below)
 local WILD_STACK_MIN, WILD_STACK_MAX = 2, 8
+-- current profile values, resolved per heartbeat (difficulty is fixed per save, so the
+-- probe caches; cheap either way)
+local function wildHeartbeatMs() return diffProfile().heartbeatMs or WILD_HEARTBEAT_MS end
 -- v3.31 stacking (owner 2026-11-01: "10+ rolls in a row without any spawns - add ~2-8%
 -- per miss"): the flat roll was memoryless, dry spells read as broken. Like the
 -- reinforcement stack: +rand(2-8)% per heartbeat that produces NO group (failed roll
@@ -512,7 +517,10 @@ local function spawnWildGroup(host, base)
     else
         roll = rand(1, 100)
     end
-    local tier = roll <= 80 and 1 or (roll <= 98 and 2 or 3)
+    -- v3.74: tier thresholds shift down on higher difficulties -> higher tiers (bigger
+    -- groups, leaders, bosses) become more likely (baseline keeps the historical 80/98)
+    local P = diffProfile()
+    local tier = roll <= P.tier1 and 1 or (roll <= P.tier2 and 2 or 3)
 
     -- per-group faction roll (owner spec: neutral "travelers" ONLY as an
     -- all-player-race Humanoid group - every other type/theme is a red enemy pack;
@@ -665,12 +673,12 @@ local function wildIdle(reason)
     else
         idleTicks = idleTicks + 1
         if idleTicks % 8 == 0 then
-            log("wild: still blocked -", idleReason, "(~" .. math.floor(idleTicks * WILD_HEARTBEAT_MS / 60000) .. "min)")
+            log("wild: still blocked -", idleReason, "(~" .. math.floor(idleTicks * wildHeartbeatMs() / 60000) .. "min)")
         end
     end
 end
 local function heartbeat()
-    pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
+    pcall(Ext.Timer.WaitFor, wildHeartbeatMs(), heartbeat)
     local allowed = false
     for _, p in ipairs(WILD_LEVEL_PATTERNS) do
         if currentLevel:find(p) then allowed = true break end
@@ -717,8 +725,9 @@ local function heartbeat()
     end
     local okC, inCombat = pcall(Osi.IsInCombat, host)
     if okC and inCombat == 1 then wildIdle("host in combat") return end
+    local P = diffProfile()
     local chance = WILD_FORCE.roll and 100
-        or math.min(100, WILD_CHANCE + wildMisses * rand(WILD_STACK_MIN, WILD_STACK_MAX))
+        or math.min(100, P.wild + wildMisses * rand(P.wildStackMin, P.wildStackMax))
     local r = rand(1, 100)
     if r > chance then
         wildMisses = wildMisses + 1
@@ -954,8 +963,9 @@ end
 WILD_STATUS = function ()
     local n = 0
     for _ in pairs(campers) do n = n + 1 end
-    local lo = math.min(100, WILD_CHANCE + wildMisses * WILD_STACK_MIN)
-    local hi = math.min(100, WILD_CHANCE + wildMisses * WILD_STACK_MAX)
+    local P = diffProfile()
+    local lo = math.min(100, P.wild + wildMisses * P.wildStackMin)
+    local hi = math.min(100, P.wild + wildMisses * P.wildStackMax)
     local f = {}
     if WILD_FORCE.roll then f[#f + 1] = "roll" end
     if WILD_FORCE.type then f[#f + 1] = "type:" .. WILD_FORCE.type end
@@ -963,13 +973,13 @@ WILD_STATUS = function ()
     local quiet = MonotonicMs() < campFlapUntil
         and ("camp-quiet " .. math.ceil((campFlapUntil - MonotonicMs()) / 1000) .. "s") or "-"
     return string.format(
-        "wild: lvl %s | groups %d/%d | backoff %dmin | campers %d %s | crime %s | fight %s | misses %d (next %d-%d%%) | force %s | gate %s",
-        currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
+        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | gate %s",
+        P.label, currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
         lastCrimeRegion ~= "" and lastCrimeRegion or "-",
         pendingEngage and (pendingEngage.combatMs > 0
             and ("~" .. math.floor(pendingEngage.combatMs / 1000) .. "s, arming?")
             or "pending") or "-",
-        wildMisses, lo, hi,
+        wildMisses, lo, hi, math.floor(wildHeartbeatMs() / 1000), P.tier1, P.tier2,
         #f > 0 and table.concat(f, ",") or "-",
         idleReason ~= "" and ("blocked: " .. idleReason) or "clear")
 end
@@ -1038,7 +1048,7 @@ pcall(function ()
     end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         log("Wild.lua loaded (level gate:", table.concat(WILD_LEVEL_PATTERNS, " / "), ")")
-        pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
+        pcall(Ext.Timer.WaitFor, wildHeartbeatMs(), heartbeat)
         pcall(Ext.Timer.WaitFor, WILD_MONITOR_MS, monitor)
     end)
 end)

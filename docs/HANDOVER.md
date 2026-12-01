@@ -1,5 +1,28 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (twenty-eighth) — v3.74 difficulty-scaled chaos profiles (baseline / tactician / honour)
+
+Owner starts an Honour run; before that, the flat "baseline 100%" engine got per-difficulty
+levers. Detection is engine-native (GOTCHAS §3): honour = `DB_HonorMode_Enabled` has a row,
+hard = host carries `HEALTHBOOST_HARDCORE` (vanilla `DifficultyStatuses STATUS_HARD` covers
+Tactician AND Honour); cached per session, re-probed on `SessionLoaded`. Profiles live in
+`DIFF_PROFILES` (Server/Common.lua), resolved via `diffProfile()`:
+
+| knob | baseline | tactician | honour |
+|---|---|---|---|
+| combat wave chance / miss stack | 30% +10-30 | 45% +12-32 | 60% +15-35 |
+| wave budget multiplier / cap / leader | x1.0 / 8 / 10% | x1.25 / 10 / 15% | x1.5 / 12 / 25% |
+| extra dice (each adds budget at wave chance) | 0 | 1 | 2 |
+| second wave ~12 s later | 0% | 0% | 35% |
+| chaos type (wave ignores the fight's type) | 0% | 15% | 30% |
+| wild heartbeat / chance / stack | 90s / 25% +2-8 | 75s / 35% +3-9 | 60s / 45% +4-10 |
+| wild tier thresholds (t1/t2 roll) | 80/98 | 70/94 | 60/90 |
+
+Baseline reproduces the historical values exactly (sim-verified knob-by-knob). `!chaos_status`
+prints the live tier + knobs. Offline checks: lupa syntax on all 13 Lua files OK; sim
+(`difficultyTier`/`diffProfile` under mocked Osi) passes for all three tiers. Pak NOT yet
+repacked — run `tools/pack_mod.sh` + install before the Honour run.
+
 ## 2026-11-30 (twenty-seventh) — v3.73 `!chaos_kit` + the StoryCompiler goal gate; both owner asks
 
 Owner picked the last two open engineering items: the in-game kit inspector and the lslib
