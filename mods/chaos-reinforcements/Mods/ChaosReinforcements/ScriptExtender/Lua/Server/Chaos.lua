@@ -97,6 +97,7 @@ local AFFINITY = {
 
 local misses = 0
 local seen = {}
+local currentLevel = ""       -- v3.76: tutorial gate - no reinforcement rolls on ^TUT_
 local loadQuietUntil = 0     -- MonotonicMs() deadline: no reinforcement rolls after a session load
 local combatRoster = {}   -- combatGuid -> { participant guids, via EnteredCombat }
 local rosterPlayers = {}  -- guid -> true (skip list), refreshed per wave
@@ -447,6 +448,16 @@ local ok, err = pcall(function ()
         end
     end)
 
+    -- v3.76 tutorial gate: track the level so CombatStarted can skip ^TUT_ (lvl 1-2 party,
+    -- ultra-squishy - owner: no reinforcements on the Nautiloid). The wild engine already
+    -- gates TUT out via its ^WLD_ allowlist; this closes the reinforcement side.
+    Ext.Osiris.RegisterListener("LevelLoaded", 1, "after", function (level)
+        currentLevel = tostring(level)
+        if currentLevel:find("^TUT_") then
+            log("tutorial level", currentLevel, "- reinforcement rolls DISABLED")
+        end
+    end)
+
     -- roster: track who actually entered each combat (backup for the DB read)
     Ext.Osiris.RegisterListener("EnteredCombat", 2, "after", function (object, combatGuid)
         local roster = combatRoster[combatGuid]
@@ -487,6 +498,13 @@ local ok, err = pcall(function ()
             return
         end
 
+        -- v3.76 tutorial gate: no reinforcement rolls on ^TUT_ levels (lvl 1-2 party).
+        -- Like the quiet window: skip the roll AND leave the miss stack untouched.
+        if currentLevel:find("^TUT_") then
+            log("CombatStarted", combatId, "skipped: tutorial level", currentLevel)
+            return
+        end
+
         local P = diffProfile()
         local chance = math.min(100, P.reinforce + misses * rand(P.stackMin, P.stackMax))
         local roll = rand(1, 100)
@@ -524,7 +542,9 @@ Ext.RegisterConsoleCommand("chaos_status", function ()
     local n = 0
     for _ in pairs(seen) do n = n + 1 end
     local P = diffProfile()
-    log("status: difficulty", difficultyTier(), "| misses", misses, "combats seen", n,
+    log("status: difficulty", difficultyTier(), "| level", currentLevel ~= "" and currentLevel or "?",
+        currentLevel:find("^TUT_") and "(TUTORIAL: rolls off)" or "",
+        "| misses", misses, "combats seen", n,
         "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax,
         "budget x" .. P.budgetMul, "cap", P.maxSpawns, "leader", P.leader .. "%",
         "extraDice", P.extraDice, "secondWave", P.secondWave .. "%", "chaosType", P.chaosType .. "%",

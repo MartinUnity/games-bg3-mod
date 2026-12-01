@@ -719,6 +719,12 @@ local function heartbeat()
             return
         end
     end
+    -- v3.76 tutorial gate: belt-and-braces on top of the ^WLD_ allowlist (which already
+    -- closes TUT levels) - never spawn wild groups on ^TUT_ (lvl 1-2 party, squishy)
+    if currentLevel:find("^TUT_") then
+        wildIdle("tutorial level " .. currentLevel)
+        return
+    end
     if #groups >= WILD_MAX_GROUPS then wildIdle("max groups (" .. #groups .. ")") return end
     if backoffMs > 0 then                       -- encounter cooldown (owner: no back-to-back combat)
         wildIdle("encounter backoff ~" .. math.ceil(backoffMs / 60000) .. "min left")

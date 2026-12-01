@@ -1,5 +1,24 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (thirtieth) — v3.76 tutorial fully chaos-free (^TUT_ levels)
+
+Owner starts a real Honour run; lvl 1-2 party on the Nautiloid is ultra-squishy. Log showed
+wilds were already gated shut in TUT (the `^WLD_` allowlist shows "gate CLOSED TUT_Avernus_C"),
+but combat reinforcements still rolled there. v3.76:
+
+- Chaos.lua tracks the level (`LevelLoaded`) and skips every `CombatStarted` roll on
+  `^TUT_` — without touching the miss stack (same rule as the save-load quiet window);
+  logged as `skipped: tutorial level TUT_…`. `!chaos_status` shows the level + `(TUTORIAL: rolls off)`.
+- Wild.lua gets an explicit `^TUT_` early-out in the heartbeat (belt-and-braces on top of
+  the allowlist, which already closed TUT).
+- Story channel: `MARTIN_Reinforcements.txt` now blacklists `TUT_Avernus_C` (was the
+  deliberate test bed) — honour-gated story spawns stay out of the prologue too.
+  `check_goal.py` + `compile_goals.py` clean; no MARTIN files currently deployed in
+  Data/Mods, so nothing to re-deploy.
+
+Manual `!chaos` / `!chaos_force` still work in TUT on purpose (explicit test commands).
+Pak repacked + installed; lupa syntax OK on all Server files.
+
 ## 2026-11-30 (twenty-eighth) — v3.74 difficulty-scaled chaos profiles (baseline / tactician / honour)
 
 Owner starts an Honour run; before that, the flat "baseline 100%" engine got per-difficulty
