@@ -20,8 +20,18 @@ Tactician AND Honour); cached per session, re-probed on `SessionLoaded`. Profile
 
 Baseline reproduces the historical values exactly (sim-verified knob-by-knob). `!chaos_status`
 prints the live tier + knobs. Offline checks: lupa syntax on all 13 Lua files OK; sim
-(`difficultyTier`/`diffProfile` under mocked Osi) passes for all three tiers. Pak NOT yet
-repacked — run `tools/pack_mod.sh` + install before the Honour run.
+(`difficultyTier`/`diffProfile` under mocked Osi) passes for all three tiers. Pak repacked + installed.
+
+**HP-boost audit (same day, owner ask before the Honour run):** the old
+`HEALTHBOOST_HARDCORE` override was NOT actually disabling anything — its Boosts lines were
+merely commented, and stat overrides merge field-wise (omitted fields inherit), so vanilla's
+`IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)` (Shared Status_BOOST.txt) still applied
+to every non-player on Tactician AND Honour, on top of the v3.74 levers. Fixed: the GustavDev
+override now sets an explicit `data "Boosts" ""` (clears the inherited boost) while keeping the
+status shell, because v3.74's `HasActiveStatus(host, "HEALTHBOOST_HARDCORE")` probe needs the
+status to still be applied on hard difficulties. Lua-side `MOB_HP_BOOST` is `""` (off); the pak's
+`CHAOS_VIT_*`/`CHAOS_STAT_*` statuses are defined but never applied (dormant). Net: on Honour
+the only difficulty scaling now is the chaos engine's own profile.
 
 ## 2026-11-30 (twenty-seventh) — v3.73 `!chaos_kit` + the StoryCompiler goal gate; both owner asks
 

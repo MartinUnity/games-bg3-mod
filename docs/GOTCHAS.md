@@ -283,6 +283,17 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 4. Stats / progressions / spells
 
+- **Stat overrides merge FIELD-WISE: an omitted `data` field is inherited, not cleared**
+  (v3.74). Commenting out `data "Boosts" "..."` in an override does NOT remove the vanilla
+  boost — the vanilla `HEALTHBOOST_HARDCORE` (`Shared/.../Status_BOOST.txt`: `Boosts
+  "IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)"`, applied to every non-player
+  via `_Base` `DifficultyStatuses "STATUS_HARD: …"` on Tactician AND Honour) kept applying
+  despite our GustavDev override having all Boosts lines commented. To actually clear a
+  field, set it explicitly empty: `data "Boosts" ""` (pattern already used by vanilla at
+  Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept, Boosts
+  emptied) stays so the status is still APPLIED on hard — the v3.74 Lua difficulty probe
+  reads exactly that status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+
 - **Progression tables grant ability score boosts themselves — and they stack with ours.**
   UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific
   levels (e.g. `UCL_Generic_Dex_Asi` at L4 and L8, `UCL_Generic_Sharpshooter` **also** at L8,

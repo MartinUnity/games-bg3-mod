@@ -11623,6 +11623,13 @@ type "StatusData"
 data "StatusType" "BOOST"
 using "DIFFICULTY"
 data "StackId" "HEALTHBOOST_HARDCORE"
+// v3.74: explicit empty Boosts CLEARS the inherited vanilla boost
+// ("IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)" from Shared Status_BOOST.txt) -
+// a commented-out Boosts line does NOT clear it (stats merge field-wise, omitted fields
+// inherit). The status shell stays so DifficultyStatuses still applies it on STATUS_HARD
+// (Tactician+Honour) - the Lua engine reads it as the hard-difficulty signal (v3.74
+// difficultyTier, HasActiveStatus) - but it now grants nothing.
+data "Boosts" ""
 //data "Boosts" "IncreaseMaxHP(1d6+6);IncreaseMaxHP(Level*2d12);IncreaseMaxHP(1d100)"
 // HP boost DISABLED 2026-10-31 for chaos-engine calibration (moved to Lua side, off for now):
 //data "Boosts" "IncreaseMaxHP(1d6+6);IncreaseMaxHP(Level*2d12)"
