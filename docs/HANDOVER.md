@@ -27,11 +27,31 @@ prints the live tier + knobs. Offline checks: lupa syntax on all 13 Lua files OK
 merely commented, and stat overrides merge field-wise (omitted fields inherit), so vanilla's
 `IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)` (Shared Status_BOOST.txt) still applied
 to every non-player on Tactician AND Honour, on top of the v3.74 levers. Fixed: the GustavDev
-override now sets an explicit `data "Boosts" ""` (clears the inherited boost) while keeping the
-status shell, because v3.74's `HasActiveStatus(host, "HEALTHBOOST_HARDCORE")` probe needs the
-status to still be applied on hard difficulties. Lua-side `MOB_HP_BOOST` is `""` (off); the pak's
-`CHAOS_VIT_*`/`CHAOS_STAT_*` statuses are defined but never applied (dormant). Net: on Honour
-the only difficulty scaling now is the chaos engine's own profile.
+override now assigns `Boosts` explicitly while keeping the status shell, because v3.74's
+`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")` probe needs the status still applied on hard.
+Lua-side `MOB_HP_BOOST` is `""` (off); the pak's `CHAOS_VIT_*`/`CHAOS_STAT_*` statuses are
+defined but never applied (dormant).
+
+## 2026-11-30 (twenty-ninth) — v3.75 random per-mob HP buff instead of the static one
+
+Owner: make the hard-difficulty buff CHAOTIC but keep the same ballpark average; HP is the
+lever that matters, attack/DC can stay static vanilla. Verdict from vanilla pak greps
+(GOTCHAS §4): dice/range boosts roll **per character at application** and the rolled instance
+is saved with the character — exactly per-mob random, stable across saves, no re-roll on
+load, already-encountered mobs keep their roll. Only vanilla-proven syntax used (flat dice,
+flat %, RollBonus range/dice, flat SpellSaveDC; no `Level*` math, no SpellSaveDC dice).
+`DifficultyStatuses` has no HONOUR key, so the stats layer cannot split tiers:
+
+- `HEALTHBOOST_HARDCORE` (GustavDev override, applies to every NPC on Tactician AND Honour
+  via `_Base` DifficultyStatuses): `IncreaseMaxHP(15%);IncreaseMaxHP(1d20);
+  RollBonus(Attack,2);SpellSaveDC(2)` — random HP per mob, static attack/DC at vanilla values.
+- `CHAOS_HONOUR_BOOST` (pak CHAOS_Boosts.txt): `IncreaseMaxHP(15%);IncreaseMaxHP(2d20)` —
+  honour-only extra random HP (~30% + 3d20 total). Applied from Lua (`applyHonourBoost`,
+  Common.lua) only when `difficultyTier()=="honour"`, to our spawns at spawn time and to every
+  enemy discovered in combat; `HasActiveStatus`-guarded so re-apply never re-rolls.
+
+SpellSaveDC has no dice/range form in vanilla, so DC stays flat (+2 both tiers) — the one
+non-random knob. Pak repacked + installed; lupa syntax OK; difficulty sim still green.
 
 ## 2026-11-30 (twenty-seventh) — v3.73 `!chaos_kit` + the StoryCompiler goal gate; both owner asks
 

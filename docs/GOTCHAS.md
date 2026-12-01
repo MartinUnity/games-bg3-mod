@@ -288,11 +288,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   boost — the vanilla `HEALTHBOOST_HARDCORE` (`Shared/.../Status_BOOST.txt`: `Boosts
   "IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)"`, applied to every non-player
   via `_Base` `DifficultyStatuses "STATUS_HARD: …"` on Tactician AND Honour) kept applying
-  despite our GustavDev override having all Boosts lines commented. To actually clear a
-  field, set it explicitly empty: `data "Boosts" ""` (pattern already used by vanilla at
-  Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept, Boosts
-  emptied) stays so the status is still APPLIED on hard — the v3.74 Lua difficulty probe
-  reads exactly that status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+  despite our GustavDev override having all Boosts lines commented. To actually set/clear a
+  field, assign it explicitly (`data "Boosts" ""` clears; pattern used by vanilla at
+  Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept) stays so the
+  status is still APPLIED on hard — the v3.74 Lua difficulty probe reads exactly that
+  status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+- **Boost syntax trust levels (v3.75, from full vanilla pak greps):** flat dice
+  (`IncreaseMaxHP(-2d8)`), flat `%` (`IncreaseMaxHP(30%)`), `RollBonus` dice (`1d4`) and
+  ranges (`SavingThrow,0-2`), flat `SpellSaveDC(2)` are all vanilla-proven. `Level*` dice
+  math and `SpellSaveDC` dice/ranges appear NOWHERE in vanilla — do not use them.
+  `DifficultyStatuses` keys are only `STATUS_EASY/MEDIUM/NORMAL/HARD` — **no HONOUR key**,
+  so the stats layer cannot split Tactician vs Honour (honour extras go through Lua
+  `ApplyStatus`, e.g. CHAOS_HONOUR_BOOST). Dice/range boosts roll once per character at
+  application and the rolled status instance is saved with the character → per-mob random
+  that is stable across saves.
 
 - **Progression tables grant ability score boosts themselves — and they stack with ours.**
   UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific

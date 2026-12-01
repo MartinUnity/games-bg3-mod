@@ -163,6 +163,27 @@ end
 function diffProfile()
     return DIFF_PROFILES[difficultyTier()] or DIFF_PROFILES.baseline
 end
+
+-- v3.75 honour-only random stat boost. The stats layer cannot split Tactician vs Honour
+-- (DifficultyStatuses keys are only EASY/MEDIUM/NORMAL/HARD), so HEALTHBOOST_HARDCORE carries
+-- the tactician random roll for both; on Honour this adds CHAOS_HONOUR_BOOST (pak stats) on
+-- top. Dice/range boosts roll once per character at application and the rolled status instance
+-- is saved with the character, so a mob's roll is stable across saves. Guarded by
+-- HasActiveStatus so re-application never re-rolls an existing instance.
+function applyHonourBoost(guid)
+    if difficultyTier() ~= "honour" then return end
+    if not guid or guid == "" then return end
+    pcall(function ()
+        local okH, has = pcall(Osi.HasActiveStatus, guid, "CHAOS_HONOUR_BOOST")
+        if okH and (has == 1 or has == true) then return end
+        local ok, err = pcall(Osi.ApplyStatus, guid, "CHAOS_HONOUR_BOOST", -1, 1, guid)
+        if ok then
+            log("honour boost applied (CHAOS_HONOUR_BOOST):", guid)
+        else
+            log("honour boost threw for", guid, "-", tostring(err))
+        end
+    end)
+end
 pcall(function ()
     Ext.Events.SessionLoaded:Subscribe(function ()
         cachedTier = nil   -- new game / save load: re-probe (difficulty is fixed per save)

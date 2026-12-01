@@ -141,6 +141,7 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
                 (okX and "hostile" or ("hostility threw: " .. tostring(eX))))
             markSpawned(created)
             tagAsOurs(created)
+            applyHonourBoost(created)   -- v3.75: honour-only random buff on our spawns too
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
@@ -206,6 +207,7 @@ local function discover(combatId, players)
             local fac = select(2, pcall(Osi.GetFaction, g))
             local t = RACE_TO_TYPE[tostring(race)] or "?"
             log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
+            applyHonourBoost(g)   -- v3.75: honour random buff on world enemies in the fight
             enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
                                        type = t, fac = tostring(fac) }
         end

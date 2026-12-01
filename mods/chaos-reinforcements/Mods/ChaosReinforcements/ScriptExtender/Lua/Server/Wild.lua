@@ -295,6 +295,7 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
         end
         markSpawned(mob)
         tagAsOurs(mob)
+        applyHonourBoost(mob)   -- v3.75: honour-only random buff on our wild spawns too
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
         -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)
