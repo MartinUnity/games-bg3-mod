@@ -16,6 +16,10 @@ never version narrative, never feature internals. Budget: ~10KB.
 - State of play / what's open now → `docs/HANDOVER.md` (newest entry on top; when an
   entry is fully superseded, cut it — git log is the archive).
 - "Could look into" → `docs/backlog.md`.
+- Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
+  (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
+  overwritten every session, so copy it out before quitting); promote confirmed findings to
+  GOTCHAS/HANDOVER.
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is

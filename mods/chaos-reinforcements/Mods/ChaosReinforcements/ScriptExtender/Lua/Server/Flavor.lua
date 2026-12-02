@@ -114,6 +114,10 @@ function FlavorNameFix(mob, fallback)
         local blank = txt == "" or txt == "Not Found" or txt:find("^ResStr_")
         if blank or txt ~= fallback then
             pcall(Osi.SetStoryDisplayName, mob, fallback)
+            -- v3.77: remember the rename too (not just leaders) - SetStoryDisplayName is
+            -- session-local, so a saved pool mob with a blank template name (e.g. the
+            -- SHA_* skeleton/caster templates) otherwise reloads as "Unknown"
+            pcall(RememberLeaderName, mob, fallback)
             log("namefix:", mob, "(" .. txt .. ") ->", fallback)
         end
     end)

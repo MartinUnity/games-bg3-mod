@@ -1,5 +1,21 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (thirty-first) — v3.77 Honour-run report: "Unknown" names after reload FIXED; observation-capture convention
+
+Owner's first Honour run: worked well overall; one flag — after save→quit→load, the spawned
+undead pack (SHA_* skeleton/caster templates) reloaded as "Unknown" while other mobs kept
+their names. Diagnosis: `FlavorNameFix` renames blank-named pool mobs via
+`SetStoryDisplayName`, which is SESSION-local (GOTCHAS 5) — only leaders were remembered in
+the `ChaosLeaderNames` ledger, so pool-mob fallback names died on reload; templates with a
+real loca DisplayName (most vanilla mobs) were never renamed and kept their names. Fix:
+`FlavorNameFix` now also calls `RememberLeaderName`, so every applied name is re-applied on
+load by the existing `RestoreLeaderNames` pass. Pak repacked + installed; lupa OK.
+
+Observation capture convention (owner ask): raw per-run notes + a copy of the session log go
+to `docs/disposable-text/` (`observations_honour-001.md`, `chaos-honour-001-<time>.log` —
+the live `ChaosReinforcements.log` is overwritten every session, so copy it before quitting);
+confirmed findings get promoted to GOTCHAS/HANDOVER. One-liner added to AGENTS.md.
+
 ## 2026-11-30 (thirtieth) — v3.76 tutorial fully chaos-free (^TUT_ levels)
 
 Owner starts a real Honour run; lvl 1-2 party on the Nautiloid is ultra-squishy. Log showed

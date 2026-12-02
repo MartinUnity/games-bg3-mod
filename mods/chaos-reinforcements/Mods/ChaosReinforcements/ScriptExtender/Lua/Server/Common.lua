@@ -995,12 +995,13 @@ end
 -- (v3.63: SweepLeakedGear no longer owns a timer of its own - it runs from RunLoadWork, the one
 -- place that arms the load-time pass over every ledger; see the bottom of this file.)
 
--- v3.57 LEADER NAME LEDGER. Osi.SetStoryDisplayName writes into the SESSION's
+-- v3.57 LEADER NAME LEDGER (v3.77: any renamed spawn, not just leaders - FlavorNameFix
+-- pool-mob fallbacks included). Osi.SetStoryDisplayName writes into the SESSION's
 -- TranslatedStringRepository (the log's DisplayName dump shows a freshly minted h... handle),
--- so a leader saved with its villain name reloads as "Unknown" (see GOTCHAS 5 - the v3.56
--- template DisplayName gives it its class name back, but the villain name is per-session
--- random and cannot be baked into a template). Keep the rolled name next to the guid in a
--- savegame-persistent variable and re-apply it on load, same pattern as the gear ledger.
+-- so a spawn saved with a session-local name reloads as "Unknown" (see GOTCHAS 5 - the v3.56
+-- template DisplayName gives it its class name back, but a fallback name cannot be baked
+-- into a template). Keep the applied name next to the guid in a savegame-persistent variable
+-- and re-apply it on load, same pattern as the gear ledger.
 local NAME_LEDGER_VAR = "ChaosLeaderNames"
 local NAME_LEDGER_LIMIT = 400   -- leaders are rare (one per wave); oldest dropped first
 local NAME_LEDGER_BYTES = 24 * 1024
