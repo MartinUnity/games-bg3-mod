@@ -1,5 +1,25 @@
 # HANDOVER — state of play (2026-11-30)
 
+## 2026-11-30 (thirty-second) — v3.78 duelist weapons: finesse-only dual pool (Honour-run observation)
+
+Owner's Honour run field report: the Duelist (fighter_dual, 18 DEX / 10 STR) wielded a light
+hammer + handaxe and did 1-6/hit — vanilla Weapon.txt gives both "Light" WITHOUT "Finesse",
+so they swing with STR (+0). Fixed: `WP_DUAL`/`WP_DUAL_1` in Equip.lua are now strictly the
+finesse light set — Shortsword, Scimitar, Dagger, Rapier (all "Finesse;Light" in vanilla;
+rapier ids = WPN_Rapier(_1) RootTemplate guids, same id pattern as the other HUM A_1
+weapons). Handaxe/LightHammer removed.
+
+Hexblade was actually CORRECT, no change: the build ships
+`WeaponAttackRollAbilityOverride(SpellCastingAbility)` (the SHILLELAGH-precedent grammar,
+CHAOST_hexblade_* DefaultBoosts) which makes ALL his melee weapon attacks CHA-based — no pact
+binding needed, so the battleaxe already hits/damages with 18 CHA. Scale Mail + shield on a
+hexblade is 5e Hex Warrior fantasy and our PROF_MARTIAL_SH grants it deliberately. His only
+spells seen were Eldritch Blast (at-will cantrip, AI spams it) + Hex — leveled warlock slots
+are in the book (cast="Charisma"); if he never casts leveled spells in a fight that's AI
+spending, not a missing kit.
+
+Pak repacked + installed; lupa syntax OK.
+
 ## 2026-11-30 (thirty-first) — v3.77 Honour-run report: "Unknown" names after reload FIXED; observation-capture convention
 
 Owner's first Honour run: worked well overall; one flag — after save→quit→load, the spawned

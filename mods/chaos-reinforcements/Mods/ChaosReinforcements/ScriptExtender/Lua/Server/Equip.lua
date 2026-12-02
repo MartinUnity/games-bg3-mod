@@ -112,20 +112,22 @@ local WP_2H_1 = {
     "WPN_HUM_Maul_A_1_7e8ef269-0e7b-4352-8828-89c5fced943c",
     "WPN_HUM_Halberd_A_1_d1019d9d-e5ae-4601-8a63-1b33421926e1",
 }
--- dex dual-wielder: LIGHT one-hands only (TwoWeaponFighting requirement).
+-- dex dual-wielder: LIGHT + FINESSE one-hands only (TwoWeaponFighting needs Light;
+-- the duelist is DEX-based, so non-finesse weapons would swing with his 10 STR = +0).
+-- v3.78: Handaxe/LightHammer REMOVED - vanilla Weapon.txt gives them "Light" WITHOUT
+-- "Finesse" (STR-based); the finesse light set is Shortsword/Scimitar/Dagger/Rapier
+-- (all "Finesse;Light" in vanilla). Rapier ids = WPN_Rapier(_1) RootTemplate guids.
 local WP_DUAL = {
     "WPN_HUM_Shortsword_A_0_467ddb4f-6791-41fa-99f7-ee8620d63bbe",
     "WPN_HUM_Scimitar_A_0_868217db-9dcb-414c-bb88-e321ab3e0349",
     "WPN_HUM_Dagger_A_0_569b0f3d-abcd-4b01-aaf0-979091288163",
-    "WPN_HUM_Handaxe_A_0_46b64a36-8446-45bd-98e8-ee81e3136baa",
-    "WPN_HUM_LightHammer_A_0_494f21ac-5a1b-4e91-bd30-551b79532516",
+    "WPN_HUM_Rapier_A_0_7d88b2ff-c055-872a-f7ae-32026d229a9d",
 }
 local WP_DUAL_1 = {
     "WPN_HUM_Shortsword_A_1_261b946f-154b-4f75-8985-cab6531034a2",
     "WPN_HUM_Scimitar_A_1_7cc7a0e1-d0b8-4569-afb2-d538e8941894",
     "WPN_HUM_Dagger_A_1_1eab180b-5bf9-48ea-aece-7ba20d1deb78",
-    "WPN_HUM_Handaxe_A_1_7a05135d-b285-4186-8a32-a870f1684b60",
-    "WPN_HUM_LightHammer_A_1_d0419aaf-9e20-4029-b8e9-9e1a62661b13",
+    "WPN_HUM_Rapier_A_1_5a6cea10-b3f6-4370-8eed-0b69b4ba531a",
 }
 -- javelin thrower barbarian (3-8 rolled per member, owner spec)
 local WP_JAVELIN = {
