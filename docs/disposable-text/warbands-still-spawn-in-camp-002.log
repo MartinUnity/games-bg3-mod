@@ -1,0 +1,141 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:03] difficulty probe: baseline
+[CHAOS +00:00:03] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:03] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:10] toggle: shouts granted to Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:12] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:12] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:14] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:14] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:14] vars: backend modvar | previous-session probe marker: probe 311439
+[CHAOS +00:00:14] vars: OK | backend modvar | gear 94 | leader names 41 | probes 0 | groups 1 entry(ies)
+[CHAOS +00:00:14] gear: swept 0 leaked item(s) from vanished spawns ( 15 still tracked  )
+[CHAOS +00:00:14] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:14] wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:14] announce: A stray pack still roams the area - no fight within 5 min and it fades away.
+[CHAOS +00:00:15] names: restored 8 leader name(s) ( 8 tracked , 33 forgotten  )
+[CHAOS +00:00:21] wild: group 13 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:01:21] wild: group 13 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:39] wild: no spawn - chance roll 27 (need <=25, miss 1)
+[CHAOS +00:02:21] wild: group 13 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:03:09] wild: no spawn - chance roll 36 (need <=27, miss 2)
+[CHAOS +00:03:21] wild: group 13 idle - fades in ~ 2 min unless a fight starts
+[CHAOS +00:04:21] wild: group 13 idle - fades in ~ 1 min unless a fight starts
+[CHAOS +00:04:39] equip: tier 1 (group 1) role caster kit-only + light-armor + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:04:39] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:04:39] equip: class kit 1 template(s) on eb5854b0-b6e2-b85a-fc65-4cd1d658ca78
+[CHAOS +00:04:39] equip: tier 1 (group 1) role caster kit-only + light-armor + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:04:39] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:04:39] equip: class kit 1 template(s) on 73a0bcfb-174a-71de-3d37-9b1c00f440a8
+[CHAOS +00:04:39] equip: potions 1
+[CHAOS +00:04:39] equip: tier 1 (group 1) role melee ST_SimpleMeleeWeapons + light-armor + no extra prof SimpleWeapons
+[CHAOS +00:04:39] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:04:39] support: melee band 1 1 item rolls on 1a43edf4-ab59-c072-4043-4f5d16064e8b
+[CHAOS +00:04:39] equip: tier 1 (group 1) role caster kit-only + light-armor + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:04:39] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:04:39] equip: class kit 1 template(s) on ddc0e903-2983-58b7-80fe-17ed725766a9
+[CHAOS +00:04:39] equip: potions 1
+[CHAOS +00:04:39] equip: tier 1 (group 1) role caster kit-only + light-armor + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:04:39] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:04:39] equip: class kit 1 template(s) on 5790c241-7b72-306f-4b45-ed3ce22643a5
+[CHAOS +00:04:39] equip: tier 1 (group 1) role caster kit-only + light-armor + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:04:39] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:04:39] equip: class kit 1 template(s) on d50fc910-652c-99a0-ea9e-60ffaaa7e07a
+[CHAOS +00:04:39] wild: spawned group 14 tier 1 (roll 66) 6 mobs, (neutral travelers) type Humanoid at ~ 57m map (-659, -233) h -0
+[CHAOS +00:04:39] announce: Travelers pass through the area...
+[CHAOS +00:04:39] wild: stack reset (spawned after 2 misses)
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:39] namefix: d50fc910-652c-99a0-ea9e-60ffaaa7e07a (Drow) -> Elf Drow Caster
+[CHAOS +00:04:39] namefix: 73a0bcfb-174a-71de-3d37-9b1c00f440a8 (Flaming Fist Wizard) -> Half Elf Caster
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:39] namefix: 5790c241-7b72-306f-4b45-ed3ce22643a5 (Half-Elf) -> Half Elf Caster
+[CHAOS +00:04:39] namefix: eb5854b0-b6e2-b85a-fc65-4cd1d658ca78 (Flaming Fist Wizard) -> Halfling Caster
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:39] namefix: ddc0e903-2983-58b7-80fe-17ed725766a9 (Dwarf) -> Dwarf Caster
+[CHAOS +00:04:39] namefix: 1a43edf4-ab59-c072-4043-4f5d16064e8b (Deep Gnome) -> Gnome Deep Commoner
+[CHAOS +00:04:39] wild: member placed, drift 0.0m -
+[CHAOS +00:04:40] arm check: 71d003e2-ee17-a047-eec4-51df6a9a6341 on d50fc910-652c-99a0-ea9e-60ffaaa7e07a
+[CHAOS +00:04:40] arm check: 5e58d168-f36f-f386-cc43-264cc64c275a on 73a0bcfb-174a-71de-3d37-9b1c00f440a8
+[CHAOS +00:04:40] arm check: 72e8c2d8-c1e2-7a2c-8b84-67d2207a8e0c on 5790c241-7b72-306f-4b45-ed3ce22643a5
+[CHAOS +00:04:40] arm check: 4de1141a-915f-2f60-78b4-55ba088aa15c on ddc0e903-2983-58b7-80fe-17ed725766a9
+[CHAOS +00:04:40] arm check: fc132b79-41a8-1f2f-de78-0ae40ce62b79 on eb5854b0-b6e2-b85a-fc65-4cd1d658ca78
+[CHAOS +00:04:40] arm check: 0d965607-9ba4-3e7e-8a44-e8b72314c325 on 1a43edf4-ab59-c072-4043-4f5d16064e8b
+[CHAOS +00:05:19] wild: group 13 reaped ( idle timeout ) at -587 -1 - 7 mob(s) gone, 0 loose item(s) deleted, 0 corpse(s) left
+[CHAOS +00:06:09] wild: spawned group 15 tier 1 (roll 29) 6 mobs, (evil pack) type Beast at ~ 70m map (-704, -222) h -0
+[CHAOS +00:06:09] announce: A hostile warband prowls nearby...
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:09] namefix: c5ef442d-6a83-e01a-5759-451966395bb4 (Giant Rat) -> Rat Vampire
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:09] namefix: a42937f1-c9dc-fcc9-7fb1-80822567ce01 (Badger) -> Badger Giant
+[CHAOS +00:06:09] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:43] wild: group 14 despawns in ~ 22 min
+[CHAOS +00:07:39] wild: no spawn - chance roll 72 (need <=25, miss 1)
+[CHAOS +00:08:13] wild: group 15 despawns in ~ 21 min
+[CHAOS +00:08:43] wild: group 14 despawns in ~ 20 min
+[CHAOS +00:09:09] wild: team mode - tank/melee_dps/ranged/healer/ranged race halforc
+[CHAOS +00:09:09] equip: tier 2 (group 1) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:09] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:09:09] equip: class kit 2 template(s) on 876be5ec-9ff2-b2ac-d8d7-7f5bc69715b0
+[CHAOS +00:09:09] support: melee band 1 1 item rolls on 876be5ec-9ff2-b2ac-d8d7-7f5bc69715b0
+[CHAOS +00:09:09] equip: potions 1
+[CHAOS +00:09:09] equip: tier 2 (group 1) role melee ST_MartialMeleeWeapons + light-armor + 7 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:09] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:09:09] equip: class kit 7 template(s) on b4d86f4b-12ee-82e7-bf8d-c6d491f124d5
+[CHAOS +00:09:09] support: melee band 1 1 item rolls on b4d86f4b-12ee-82e7-bf8d-c6d491f124d5
+[CHAOS +00:09:09] equip: potions 1
+[CHAOS +00:09:09] equip: tier 2 (group 1) role ranged ST_MartialRangedWeapons + light-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:09] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:09:09] equip: potions 2
+[CHAOS +00:09:09] equip: tier 2 (group 1) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:09] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:09:09] equip: class kit 2 template(s) on a474abd6-588d-bba4-3b0a-c8008a57e8ad
+[CHAOS +00:09:09] support: melee band 1 1 item rolls on a474abd6-588d-bba4-3b0a-c8008a57e8ad
+[CHAOS +00:09:09] equip: potions 1
+[CHAOS +00:09:09] equip: tier 2 (group 1) role ranged ST_MartialRangedWeapons + light-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:09:09] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:09:09] equip: potions 1
+[CHAOS +00:09:09] wild: spawned group 16 tier 1 (roll 33) 5 mobs, (evil pack) type Humanoid at ~ 60m map (-660, -114) h -1
+[CHAOS +00:09:09] announce: A hostile warband prowls nearby...
+[CHAOS +00:09:09] wild: stack reset (spawned after 1 misses)
+[CHAOS +00:09:09] wild: member placed, drift 0.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:09] wild: member placed, drift 1.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:09] wild: member placed, drift 0.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:09] wild: member placed, drift 1.3m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:09] wild: member placed, drift 1.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:10] arm check: 92907322-b87b-0706-b7f9-d9a51f4ef3ad on b4d86f4b-12ee-82e7-bf8d-c6d491f124d5
+[CHAOS +00:09:10] arm check: 1eed4b30-5f8a-df48-e07a-51e8a98b314d on ced7ce2c-2705-6a30-06c5-854bb4bf8fd7
+[CHAOS +00:09:10] arm check: 5c5f33bc-d31a-1c8d-4088-b0e4d6e65f55 on 119521d8-6c00-8242-abe2-95c67287fda9
+[CHAOS +00:10:13] wild: group 15 despawns in ~ 19 min
+[CHAOS +00:10:39] wild: no spawn - max groups (3)
+[CHAOS +00:10:43] wild: group 14 despawns in ~ 18 min
+[CHAOS +00:11:13] wild: group 16 despawns in ~ 27 min
+[CHAOS +00:12:13] wild: group 15 despawns in ~ 17 min
+[CHAOS +00:12:43] wild: group 14 despawns in ~ 16 min
+[CHAOS +00:13:13] wild: group 16 despawns in ~ 25 min
+[CHAOS +00:14:13] wild: group 15 despawns in ~ 15 min
+[CHAOS +00:14:43] wild: group 14 despawns in ~ 14 min
+[CHAOS +00:15:13] wild: group 16 despawns in ~ 23 min
+[CHAOS +00:16:13] wild: group 15 despawns in ~ 13 min
+[CHAOS +00:16:43] wild: group 14 despawns in ~ 12 min
+[CHAOS +00:17:13] wild: group 16 despawns in ~ 21 min
+[CHAOS +00:18:13] wild: group 15 despawns in ~ 11 min

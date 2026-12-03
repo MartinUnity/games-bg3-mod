@@ -1,0 +1,13 @@
+# 001. Enemy hunters lvl 8+
+
+Seems to Carry 4x Smokepowder arrows each ( each does 8-48 dam (4d6 fire + 4d6 force) ). Just got hit by 6 of these in 2 rounds by meeting 1x pala, 1x fighter and 2x lvl 8 hunters. The 2x lvl8 hunters each shot 2x Smokepowder arrows in the first round downing 4 out of 7 from my party. Next round one of them shot 2x more and it was a wipe of my lvl7 party. I think we can keep this arrow, but it's too much for a lvl7 party to face (especially that many); so we might want to gate it until a mob is lvl 11 (that means the party will be at least lvl9 and have more hp/buffer/means to disable the enemy team).
+
+Status: Fixed
+
+# 002. Warbands still spawn in camp
+
+While I haven't seen any mobs in the camps, the text it there and sometimes the char goes into combat for a split-second then out again; I'm guessing this is because it cannot place the mobs?
+It should never happen in the first place though.
+
+Status: About to investigate
+logfile: warbands-still-spawn-in-camp-002.log
