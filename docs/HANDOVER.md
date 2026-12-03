@@ -2,16 +2,21 @@
 
 ## Open right now
 
-- **v3.48 (obs #002 "warbands still spawn in camp")**: camp guard hardened — the
-  `TeleportedToCamp` latch + 30s flap window reopened whenever the party idled at camp
-  past the window after wake (host latch released by the wake event pair, then silence).
-  Wild.lua now ALSO probes the host's live `GetRegion` + `CharacterGetCrimeRegion` every
-  heartbeat and monitor tick and gates on the safe patterns (camp crime region matches
-  `CAMP`; region/crime transitions logged per heartbeat; `!chaos_status` shows region).
-  Syntax-checked (lupa), pak installed. **Playtest confirm**: camp, idle >60s after
-  wake, expect `wild: region ->`/`crime-region ->` lines with the camp values and NO
-  `wild: spawned group` while camped; exact camp crime-region string should now be in
-  the log — if it doesn't match `CAMP`, adjust `WILD_SAFE_CRIME_PATTERNS`.
+- **v3.48.1 (obs #002 follow-up log 2026-12-03)**: the camp latch NEVER matched the
+  host — Osiris camp event params stringify as `TemplateName_GUID` while
+  `GetHostCharacter()` returns the bare GUID, so `campers[tostring(...)]` keys never
+  lined up; only the 30s flap window ever worked (why camp "sometimes" leaked).
+  Fixed with `charKey()` (trailing-GUID normalization) in both event handlers and
+  `hostAtCamp()`. Also from that log: (a) load-into-camp save → level gate OPEN at
+  LevelLoaded, first wild heartbeat rolls at +90s, camp events arrive only at +186s →
+  new `WILD_LOAD_QUIET_MS` 210s post-SessionLoaded grace before any wild roll;
+  (b) `LevelLoaded` no longer wipes `campers` while inside the flap window (re-enter
+  camp race). Note: `CharacterGetCrimeRegion` appears to return EMPTY in these logs
+  (no `crime-region ->` lines at all) — the v3.48 region/crime probe is harmless but
+  is NOT the camp signal; the camp events are. ⚠️ the `_DEN$` grove gate likely never
+  fired either — re-check grove courtyard separately. Pak installed. **Playtest
+  confirm**: camp, idle >60s, re-enter camp, load a camp-save — expect `host CAMPED`
+  idle reasons and zero `wild: spawned group` while camped.
 - (carried over from 2026-11-11) v3.44 in-game verdicts pending: barb thrower AI,
   druid Wild Shape, monk flurry, paladin smites, warlock blast; dual-wield re-verdict.
   Support-slot AI: scroll casting + poison application still unobserved. HP re-verdict

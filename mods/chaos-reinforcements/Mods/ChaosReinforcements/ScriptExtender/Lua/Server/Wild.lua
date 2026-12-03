@@ -143,12 +143,29 @@ local WILD_MEMBER_SANITY_M = 25
 -- quiet window - while the camp machinery keeps firing (sleep, wake, gathering,
 -- pets milling around the fire) the party is at/near camp, so no spawns/aggro.
 local WILD_CAMP_QUIET_MS = 30000
+-- v3.48 obs #002: a save made AT CAMP loads with the level gate OPEN (camp is not a
+-- level) and the TeleportedToCamp events only arrive ~3 min after SessionLoaded
+-- (observed 2026-12-03: LevelLoaded +0s, first wild heartbeat rolled at +90s, camp
+-- events at +186s). No wild rolls until the camp events had their chance to arrive;
+-- world saves simply wait out the grace.
+local WILD_LOAD_QUIET_MS = 210000
+local sessionLoadedMs = 0
+-- v3.48 (obs #002 live log 2026-12-03): Osiris camp EVENT params stringify as
+-- "<TemplateName>_<GUID>" (e.g. S_Player_ShadowHeart_3ed74f06-...) while
+-- Osi.GetHostCharacter() returns the BARE guid - keying `campers` on raw tostring
+-- made the latch NEVER match the host (only the 30s flap window ever worked, which
+-- is why camp "sometimes" leaked). Normalize every character reference to its
+-- trailing GUID before using it as a key.
+local function charKey(c)
+    local s = tostring(c)
+    return s:match("([0-9a-fA-F][0-9a-fA-F%-]*)$") or s
+end
 local campers = {}
 local campFlapUntil = 0
 local function hostAtCamp()
     if MonotonicMs() < campFlapUntil then return true end
     local host = Osi.GetHostCharacter()
-    return host ~= nil and host ~= "" and campers[tostring(host)] == true
+    return host ~= nil and host ~= "" and campers[charKey(host)] == true
 end
 
 -- State-based safe-area/camp probe (v3.48, obs #002: "warbands still spawn in camp").
@@ -546,6 +563,11 @@ local function heartbeat()
     end
     if not allowed then return end
     if not CHAOS_STATE.wilds then return end   -- in-game toggle (Toggle.lua shout): no new groups
+    if MonotonicMs() < sessionLoadedMs + WILD_LOAD_QUIET_MS then
+        wildIdle("load grace ~" .. math.ceil((sessionLoadedMs + WILD_LOAD_QUIET_MS - MonotonicMs()) / 1000) ..
+            "s left (camp events may still arrive - save could be at camp)")
+        return
+    end
     if hostAtCamp() then
         wildIdle(MonotonicMs() < campFlapUntil
             and "CAMP quiet window (camp events flapping - sleep/wake/gathering)"
@@ -777,7 +799,10 @@ pcall(function ()
     Ext.Osiris.RegisterListener("LevelLoaded", 1, "after", function (level)
         currentLevel = tostring(level)
         groups = {}   -- old level's wilds are gone after a level swap
-        campers = {}  -- fast-travel can swap levels without TeleportedFromCamp
+        -- fast-travel can swap levels without TeleportedFromCamp; BUT a LevelLoaded
+        -- that fires DURING camp-event flapping (load-into-camp save, re-enter camp)
+        -- must not wipe a fresh latch - v3.48 obs #002 ("second camp entry resets it")
+        if MonotonicMs() >= campFlapUntil then campers = {} end
         -- explicit gate verdict on EVERY level entry (owner 2026-11-02): definite
         -- proof the safe/theme patterns matched - a silently-missed pattern (like the
         -- old GOB_/UND_ that never matched any real level) shows up here immediately.
@@ -817,24 +842,25 @@ pcall(function ()
     -- camp-teleport pair = the only "we are camping" signal (see campers note above);
     -- the logs double as the playtest probe that these events fire for the camp UI
     Ext.Osiris.RegisterListener("TeleportedToCamp", 1, "after", function (char)
-        campers[tostring(char)] = true
+        campers[charKey(char)] = true
         campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
         log("wild: at CAMP (", tostring(char) .. ") - spawns + aggro paused")
     end)
     Ext.Osiris.RegisterListener("TeleportedFromCamp", 1, "after", function (char)
-        campers[tostring(char)] = nil
+        campers[charKey(char)] = nil
         campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
         -- v3.35: the host's release used to be silent (summons/pets keep `campers`
         -- non-empty forever, so "camp done" never fired) - make it visible: the
         -- quiet window is what now keeps wake-time spawning out.
         local host = Osi.GetHostCharacter()
-        if host ~= nil and tostring(char) == tostring(host) then
+        if host ~= nil and charKey(char) == charKey(host) then
             log("wild: host LEFT CAMP - quiet ~", WILD_CAMP_QUIET_MS / 1000 ..
                 "s (wake/transition grace)")
         end
         if next(campers) == nil then log("wild: camp done - world active again") end
     end)
     Ext.Events.SessionLoaded:Subscribe(function ()
+        sessionLoadedMs = MonotonicMs()
         log("Wild.lua loaded (level gate:", table.concat(WILD_LEVEL_PATTERNS, " / "), ")")
         pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
         pcall(Ext.Timer.WaitFor, WILD_MONITOR_MS, monitor)

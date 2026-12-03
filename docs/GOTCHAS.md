@@ -104,6 +104,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   LIVE `GetRegion` + `CharacterGetCrimeRegion` every heartbeat/monitor tick and gate on
   the safe patterns (camp crime region matches `CAMP`; transitions logged per heartbeat
   so the exact strings land in the log).
+- ⚠️ v3.48.1: Osiris `TeleportedToCamp`/`TeleportedFromCamp` event params stringify as
+  `TemplateName_GUID`, but `Osi.GetHostCharacter()` returns the BARE guid — never key
+  per-character state on raw `tostring` of both (normalize to the trailing GUID).
+  Related: a save made AT CAMP loads with the level gate OPEN and the camp events only
+  arrive ~3 min after SessionLoaded (first heartbeat rolls before they do) — wild rolls
+  need a post-load grace window (`WILD_LOAD_QUIET_MS`). Also observed:
+  `CharacterGetCrimeRegion` can return EMPTY (no transitions logged) — don't rely on it
+  as the sole safe-area signal.
 - Faction pair (verbatim, proven): Evil `4be9261a-e481-8d9d-3528-f36956a19b17` /
   Hero `a1542c81-6895-929e-4522-10ce218bb360`; hostility = `SetHostileAndEnterCombat`.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
