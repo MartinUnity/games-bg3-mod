@@ -124,6 +124,57 @@ function tagAsOurs(guid)
     end
 end
 
+-- v3.48.4 (obs #004 "Not Found" humanoids): spawn names are remembered in a savegame-
+-- persistent ModVar so a SessionLoaded sweep can re-apply them to mobs that survived a
+-- save (their tag persists, but the spawn-time namefix never re-runs on load).
+CHAOS_MODULE_UUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+pcall(Ext.Vars.RegisterModVariable, CHAOS_MODULE_UUID, "SpawnNames",
+      { Server = true, Client = false, SyncToClient = false })
+
+function RememberSpawnName(guid, nm)
+    if not guid or guid == "" or not nm or nm == "" then return end
+    pcall(function ()
+        local vars = Ext.Vars.GetModVariables(CHAOS_MODULE_UUID)
+        if not vars then return end
+        local t = vars.SpawnNames
+        if type(t) ~= "table" then t = {} end
+        local n = 0
+        for _ in pairs(t) do n = n + 1 end
+        if n > 500 then t = {} end   -- cap: guids of long-deleted mobs would pile up
+        t[guid] = nm
+        vars.SpawnNames = t
+    end)
+end
+
+local function nameIsBlank(txt)
+    return txt == "" or txt == "Not Found" or txt == "nil" or txt:find("^ResStr_") ~= nil
+end
+
+-- re-apply remembered names to persisted spawned mobs whose rendered name is blank
+-- (template loca handle not resolving shows as "Not Found" in the UI)
+function SweepSpawnNames(tag)
+    tag = tag or "sweep"
+    pcall(function ()
+        local vars = Ext.Vars.GetModVariables(CHAOS_MODULE_UUID)
+        local names = type(vars) == "table" and vars.SpawnNames or nil
+        if type(names) ~= "table" then return end
+        for guid, nm in pairs(names) do
+            pcall(function ()
+                local okE, ent = pcall(Ext.Entity.Get, guid)
+                if not okE or not ent then return end   -- deleted mob - leave it
+                local okD, dn = pcall(function () return ent.DisplayName end)
+                if not okD or not dn then return end
+                local okT, txt = pcall(function () return tostring(dn.Name:Get()) end)
+                if not okT then return end
+                if nameIsBlank(txt) and type(nm) == "string" and nm ~= "" then
+                    pcall(Osi.SetStoryDisplayName, guid, nm)
+                    log(tag .. " namefix:", guid, "(" .. txt .. ") ->", nm)
+                end
+            end)
+        end
+    end)
+end
+
 -- "is this ours?", session-independent: registry first (cheap), then the
 -- persistent tag query; a tag hit re-registers the guid so later checks are cheap
 function isOurs(guid)

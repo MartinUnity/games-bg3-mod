@@ -213,3 +213,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   player templates carry LevelOverride 1. Guard at the pool gate (`passesGate` rejects
   any id containing `_Player_`); `pr = true` in CreatureDB means "player RACE", not a
   safe spawn template.
+- ⚠️ v3.48.4: a spawned mob's `DisplayName` component is NOT reliably present 500ms
+  after `CreateAtObject` (settle window) — a single-shot name check silently no-ops and
+  the mob can render "Not Found" (unresolved template loca) forever. Use a retry ladder,
+  and remember spawn names in a savegame ModVar so a SessionLoaded sweep can re-fix mobs
+  that persisted through a save (their `CHAOS_Spawn` tag survives, the namefix does not
+  re-run).

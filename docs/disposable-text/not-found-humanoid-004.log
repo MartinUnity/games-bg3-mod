@@ -1,0 +1,229 @@
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:04] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:11] toggle: shouts granted to Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:01:00] ================ COMBAT a2b2b165-8762-8f32-2884-b29cbdb7f95e STARTED ================
+[CHAOS +00:01:00] CombatStarted a2b2b165-8762-8f32-2884-b29cbdb7f95e TRIGGERED (chance 30%)
+[CHAOS +00:01:02] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:01:02] enemy: HalfElves_Male_High_Guard_Ranger_d83fc2a6-ac5d-9361-1f21-c5e5300a2df7 lvl 1 race HalfElf_High type ? faction Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e
+[CHAOS +00:01:02] enemy: HalfElves_Female_High_Zhentarim_Ranger_c972b12f-1db1-6d41-31a5-79d4187baf4a lvl 1 race HalfElf_High type ? faction Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e
+[CHAOS +00:01:02] enemy: Gnomes_Female_Deep_Guard_Ranger_b883473f-29ee-ee8b-ea6c-0edd0860e02b lvl 1 race Gnome_Deep type ? faction Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e
+[CHAOS +00:01:02] enemy: DEC_GEN_Crate_Wood_Open_A_007_0a259000-105f-8ff3-0827-eb37ddeb0b54 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: CONT_GEN_Burlap_Sack_A_001_fe24e73f-aac4-862f-0f19-3bdded7d225d lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: S_DOOR_TollhouseGrondA_6b161a42-a343-84f5-1813-2bad7d612c98 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_GEN_Wagon_Cart_Small_Wheelbarrow_A_002_47362de6-fee4-88d0-0f01-519223e4cdb7 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_BonePile_C_Bloody_A_000_9bce15f4-d7ed-80cc-1280-ec784016d7ef lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_BonePile_A_Bloody_A_000_bd70e309-3e49-8ba8-31e4-e4e525a46e3d lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_BonePile_A_Bloody_A_001_fbe63238-8a53-805e-31d2-3d4269ec47bf lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_BonePile_A_Bloody_A_003_eaa2f62c-57d8-8ae4-24a7-5173348957b2 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_BonePile_C_Bloody_A_001_23942922-a860-8cba-154e-f838ef67292a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: [WIP]BLD_Tavern_Barrel_Wine_A_Dirty_A_000_16579ab5-c50b-8f20-0b82-85040c1fd2a2 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_Ribcage_A_Bloody_A_001_0ea23c84-ec77-8807-2cdd-82f0e1a5abe5 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: DEC_Dungeon_Skeleton_Ribcage_A_Bloody_A_002_550c4c02-2ee7-8875-27f8-1b47ccb66005 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: CONT_Barrel_A_087_85b087f8-9d58-8c37-3ecc-90ff039abcf9 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: CONT_Barrel_A_086_d56f37c5-15f6-8871-280c-7ccd96564701 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: CONT_GEN_Crate_Wood_A_085_0ef0ef2a-7c63-8dac-1d5a-26b04d98bc4f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] enemy: CONT_GEN_Crate_Wood_C_043_262a2e1d-35c3-851d-2b0b-4325f66f71fd lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:01:02] party: 7 enemies: 19
+[CHAOS +00:01:02] wave: type Beast budget 17 (base 4 x2-4, party 7) spawnlevel 4 anchors 19 
+[CHAOS +00:01:02] spawn RAT_Cranium_A_5015d1fa-326d-4e0e-bff7-408f249004b7 hp 2 ac ? str 2  lvl 2 hostile
+[CHAOS +00:01:02] spawn Boar_Devil_3e9ad4d7-f3d5-48b9-8b58-6cf9d3324923 hp 19 ac 11 str 16  lvl 3 hostile
+[CHAOS +00:01:02] spawn RAT_Cranium_A_5015d1fa-326d-4e0e-bff7-408f249004b7 hp 2 ac ? str 2  lvl 2 hostile
+[CHAOS +00:01:02] spawn BASE_Bipedal_Beast_Raven_74e077a8-e8a5-42d4-9168-00cda3a4a252 hp 1 ac ? str 2  lvl 1 hostile
+[CHAOS +00:01:02] spawn Bird_Eagle_1d13a1ff-4ce5-4281-bbc6-d782a403e652 hp 44 ac 10 str 16  lvl 5 hostile
+[CHAOS +00:01:02] spawn Boar_Devil_Lesser_2e51b930-c9fd-41f2-8013-02c92e990de2 hp 8 ac 11 str 12  lvl 3 hostile
+[CHAOS +00:01:02] spawn SPIDER_Phaser_5acff443-0e4f-4d26-ae1c-deb640d2f729 hp 24 ac 11 str 15  lvl 1 hostile
+[CHAOS +00:01:02] wave done: 7 spawned, pack 12 / 17 spent (leader outside budget)
+[CHAOS +00:01:02] namefix: d53df667-1a87-da63-20d4-1a91e22df3e0 (Phase Spider) -> Spider Phase
+[CHAOS +00:01:02] namefix: 74428390-cd0a-ba36-cb2c-7f976a42665f (Lesser Hellsboar) -> Boar Hell Weak
+[CHAOS +00:01:02] namefix: 49e9b669-0b26-768d-6280-2c3cbf68bf96 (Cranium Rat) -> Rat Cranium
+[CHAOS +00:01:02] namefix: 8503838f-8ab5-820c-8bd0-c3fe012b430b (Cranium Rat) -> Rat Cranium
+[CHAOS +00:01:02] namefix: 43ee3e27-3948-60fc-54cc-b9bd0fc30f84 (Hellsboar) -> Boar Hell
+[CHAOS +00:01:42] wild: no spawn - load grace ~112s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:12] wild: no spawn - load grace ~22s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:42] wild: region -> WLD_Main_A
+[CHAOS +00:04:42] wild: no spawn - host in combat
+[CHAOS +00:05:29] bark started: PLA_KarlachRecruitmentTollhouse_VB_GnollsDead_9ce72981-0f18-f7ac-d69b-7c4769984666
+[CHAOS +00:10:45] toggle: shouts granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:10:45] ================ COMBAT a2b2b165-8762-8f32-2884-b29cbdb7f95e ENDED =================
+[CHAOS +00:12:12] equip: tier 2 (group 1) role melee ST_SimpleMeleeWeapons + clothes + no extra prof SimpleWeapons
+[CHAOS +00:12:12] equip: potions 1
+[CHAOS +00:12:12] wild: spawned group 1 tier 1 (roll 80) 6 mobs, (evil pack) type Monstrosity at ~ 74m map (33, 519) h 36
+[CHAOS +00:12:12] announce: A hostile warband prowls nearby...
+[CHAOS +00:12:13] wild: member placed, drift 6.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:13] wild: member placed, drift 5.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:13] wild: member placed, drift 6.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:13] namefix: dcd82f07-2f5b-2c78-5409-5b3202ab7a4f (Armoured Owlbear) -> Owlbear Armoured
+[CHAOS +00:12:13] wild: member placed, drift 6.9m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:13] wild: member placed, drift 6.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:13] wild: member placed, drift 6.2m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:14] arm check: 3c48e85c-47cb-af05-b61c-a3ce822b3d5d on 493a33ef-4f7b-ed9f-2c7d-8b7b6e3b013d
+[CHAOS +00:13:44] wild: no spawn - chance roll 99 (need <=25, miss 1)
+[CHAOS +00:14:05] toggle: shouts granted to BearCompanion_Summon_9318b114-da94-e8f1-6dc7-33607eb67965
+[CHAOS +00:14:22] wild: group 1 despawns in ~ 19 min
+[CHAOS +00:15:16] wild: no spawn - chance roll 95 (need <=32, miss 2)
+[CHAOS +00:15:25] ================ COMBAT 0a8f8fa3-5637-7e11-1896-5959a9684955 STARTED ================
+[CHAOS +00:15:25] CombatStarted 0a8f8fa3-5637-7e11-1896-5959a9684955 no reinforcements (roll 80 > 30 stack 1)
+[CHAOS +00:16:23] wild: group 1 despawns in ~ 17 min
+[CHAOS +00:16:46] wild: no spawn - host in combat
+[CHAOS +00:18:23] wild: group 1 despawns in ~ 15 min
+[CHAOS +00:19:32] ================ COMBAT 0a8f8fa3-5637-7e11-1896-5959a9684955 ENDED =================
+[CHAOS +00:19:46] equip: tier 2 (group 1) role melee ST_MartialMeleeWeapons + light-armor + 1 extra prof SimpleWeapons;MartialWeapons;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:19:46] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:19:46] equip: class kit 1 template(s) on 7cf0778f-4193-dd09-d2c9-b2a24d73c781
+[CHAOS +00:19:46] support: melee band 1 1 item rolls on 7cf0778f-4193-dd09-d2c9-b2a24d73c781
+[CHAOS +00:19:46] equip: potions 1
+[CHAOS +00:19:46] wild: spawned group 2 tier 1 (roll 16) 2 mobs, (evil pack) type Undead at ~ 60m map (50, 564) h 39
+[CHAOS +00:19:46] announce: A hostile warband prowls nearby...
+[CHAOS +00:19:46] wild: stack reset (spawned after 2 misses)
+[CHAOS +00:19:47] wild: member placed, drift 10.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:19:47] namefix: 7cf0778f-4193-dd09-d2c9-b2a24d73c781 (Apostate Defender) -> SHA Skeleton Melee
+[CHAOS +00:19:47] wild: member placed, drift 10.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:19:48] arm check: 55bbf8f6-67f8-132e-6d32-bc2ff54ded67 on 7cf0778f-4193-dd09-d2c9-b2a24d73c781
+[CHAOS +00:19:53] ================ COMBAT ea358344-e722-2110-4a8c-d48e36478bca STARTED ================
+[CHAOS +00:19:53] CombatStarted ea358344-e722-2110-4a8c-d48e36478bca no reinforcements (roll 59 > 47 stack 2)
+[CHAOS +00:20:24] wild: group 1 despawns in ~ 13 min
+[CHAOS +00:21:16] wild: no spawn - chance roll 90 (need <=25, miss 1)
+[CHAOS +00:21:52] wild: group 2 despawns in ~ 27 min
+[CHAOS +00:22:24] wild: group 1 despawns in ~ 11 min
+[CHAOS +00:22:46] wild: no spawn - host in combat
+[CHAOS +00:23:53] wild: group 2 despawns in ~ 25 min
+[CHAOS +00:24:25] wild: group 1 despawns in ~ 9 min
+[CHAOS +00:25:16] ================ COMBAT ea358344-e722-2110-4a8c-d48e36478bca ENDED =================
+[CHAOS +00:25:46] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +00:25:46] wild: no spawn - chance roll 81 (need <=27, miss 2)
+[CHAOS +00:25:53] wild: group 2 despawns in ~ 23 min
+[CHAOS +00:26:25] wild: group 1 despawns in ~ 7 min
+[CHAOS +00:27:18] wild: no spawn - chance roll 51 (need <=31, miss 3)
+[CHAOS +00:27:57] wild: group 2 despawns in ~ 21 min
+[CHAOS +00:27:59] bark started: PLA_KarlachRecruitmentTollhouse_VB_CorpseSmell_5b046757-6cd8-8cb4-7293-06650a4af753
+[CHAOS +00:28:29] wild: group 1 despawns in ~ 5 min
+[CHAOS +00:28:45] bark started: PLA_KarlachRecruitment_VB_DiscoveredPressurePlate_88c02da6-ecd8-4255-7c5f-0597c3dfcf55
+[CHAOS +00:28:49] wild: spawned group 3 tier 1 (roll 60) 3 mobs, (evil pack) type Undead at ~ 68m map (-639, -340) h 0
+[CHAOS +00:28:49] announce: A hostile warband prowls nearby...
+[CHAOS +00:28:49] wild: stack reset (spawned after 3 misses)
+[CHAOS +00:28:49] namefix: f5c21a15-8727-84cd-e94b-e468638a6f5e (nil) -> Ghoul
+[CHAOS +00:28:49] wild: member placed, drift 0.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:28:49] wild: member placed, drift 0.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:28:49] namefix: ee683d7e-94cd-ac82-9360-c92c8a668daa (Floating Undead Face) -> Floating Head
+[CHAOS +00:28:49] wild: member placed, drift 0.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:29:59] wild: group 2 despawns in ~ 19 min
+[CHAOS +00:30:21] wild: no spawn - max groups (3)
+[CHAOS +00:30:31] wild: group 1 despawns in ~ 3 min
+[CHAOS +00:30:58] wild: group 3 despawns in ~ 18 min
+[CHAOS +00:31:34] ================ COMBAT fd1ab1a5-c5f3-28f8-8222-41855adbfee5 STARTED ================
+[CHAOS +00:31:34] CombatStarted fd1ab1a5-c5f3-28f8-8222-41855adbfee5 TRIGGERED (chance 58%)
+[CHAOS +00:31:35] enemy: EO_GnollMelee_2_2725b80f-9cba-4b51-af19-4d8306a99be5 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_GnollMelee_1_3a373420-dda8-40df-b867-de6f970011d4 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_GnollRanged_3_d5099c55-e6f6-44a8-85c5-5a57bddaeb16 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_GnollRanged_1_d434124e-8ce0-487e-90a0-bea32486e322 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_GnollRanged_2_40b7a766-8e3e-440e-b808-3cfc2dcbba82 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_Ogre_1_c7b7b805-08a7-4f86-980d-121fa00d1dac lvl 4 race Ogre type Giant faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: EO_WLD_GOO_Warlock_c61050c0-815e-4454-a6fa-bec8a4c1f3ea lvl 4 race Gnome_Deep type ? faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:35] enemy: DEC_Dungeon_Skeleton_BonePile_A_Bloody_A_003_eaa2f62c-57d8-8ae4-24a7-5173348957b2 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:31:35] enemy: DEC_Dungeon_Skeleton_BonePile_C_Bloody_A_001_23942922-a860-8cba-154e-f838ef67292a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:31:35] enemy: DEC_Dungeon_Skeleton_Ribcage_A_Bloody_A_002_550c4c02-2ee7-8875-27f8-1b47ccb66005 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:31:35] enemy: TOOL_Ladder_Cliff_Granite_6H_A_000_7d5a778f-ec76-8edc-38ee-fd31f6cba715 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:31:35] enemy: S_PLA_BuriedMound_01_1aca5bb9-0dae-487c-bb66-bf778c5034a0 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:31:35] party: 7 enemies: 12
+[CHAOS +00:31:35] wave: type Humanoid budget 17 (base 4 x2-4, party 7) spawnlevel 3 anchors 12 
+[CHAOS +00:31:35] wave: TEAM mode - tank/melee_dps/ranged/healer/ranged race halfelf lvl 4 cost 3 size 5
+[CHAOS +00:31:35] spawn CHAOST_fighter_brute_L4_halfelf_m_32744b53-d5bc-48ef-aedf-a3e618903ce7 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:31:35] equip: tier 2 (roll) role melee kit-only + light-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:31:35] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:31:35] equip: class kit 1 template(s) on 68063427-02cf-74aa-7a25-6880d356bac0
+[CHAOS +00:31:35] equip: potions 1
+[CHAOS +00:31:35] spawn CHAOST_barb_brute_L4_halfelf_m_41a43526-acc8-4c6b-9739-f9a39a6a7d52 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:31:35] equip: tier 2 (roll) role melee kit-only + light-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:31:35] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:31:35] equip: class kit 1 template(s) on cd5adf94-6c87-af89-127d-49e92a1867f1
+[CHAOS +00:31:35] support: melee band 1 1 item rolls on cd5adf94-6c87-af89-127d-49e92a1867f1
+[CHAOS +00:31:35] equip: potions 1
+[CHAOS +00:31:35] spawn CHAOST_ranger_L4_halfelf_m_787e980b-29f7-405f-bc86-d5a0c413f56f hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:31:35] equip: tier 2 (roll) role ranged ST_MartialRangedWeapons + light-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:31:35] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:31:35] support: ranged band 1 1 item rolls on b68b3850-e7ba-9563-848a-d1daf6a75b0b
+[CHAOS +00:31:35] equip: potions 1
+[CHAOS +00:31:35] spawn CHAOST_cleric_L4_halfelf_m_266332db-b5a8-4a4f-aa6e-4d30eb30f955 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:31:35] equip: tier 2 (roll) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:31:35] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:31:35] equip: class kit 2 template(s) on 3354fd03-eda8-f299-fbaf-67f9de3406dc
+[CHAOS +00:31:35] equip: potions 1
+[CHAOS +00:31:35] spawn CHAOST_ranger_L4_halfelf_m_787e980b-29f7-405f-bc86-d5a0c413f56f hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:31:35] equip: tier 2 (roll) role ranged ST_MartialRangedWeapons + light-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:31:35] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:31:35] equip: potions 1
+[CHAOS +00:31:35] wave done: 5 spawned, pack 15 / 17 spent (leader outside budget)
+[CHAOS +00:31:36] namefix: 68063427-02cf-74aa-7a25-6880d356bac0 (Drow Half-Elf) -> Half-Elf Guardian
+[CHAOS +00:31:36] namefix: 3354fd03-eda8-f299-fbaf-67f9de3406dc (Drow Half-Elf) -> Half-Elf Cleric
+[CHAOS +00:31:36] namefix: 5bfb287c-bc45-3eee-1f76-9f29cd22008d (Drow Half-Elf) -> Half-Elf Hunter
+[CHAOS +00:31:36] namefix: cd5adf94-6c87-af89-127d-49e92a1867f1 (Drow Half-Elf) -> Half-Elf Berserker
+[CHAOS +00:31:36] namefix: b68b3850-e7ba-9563-848a-d1daf6a75b0b (Drow Half-Elf) -> Half-Elf Hunter
+[CHAOS +00:31:37] ================ COMBAT d2225131-0e74-ab78-5cc2-aa5737e88e54 STARTED ================
+[CHAOS +00:31:37] CombatStarted d2225131-0e74-ab78-5cc2-aa5737e88e54 TRIGGERED (chance 30%)
+[CHAOS +00:31:37] arm check: 56fcdc0c-3990-dc2d-e20c-708373a9379e on 5bfb287c-bc45-3eee-1f76-9f29cd22008d
+[CHAOS +00:31:37] arm check: 92c86c48-3285-456c-b8ca-e0d8152669f8 on b68b3850-e7ba-9563-848a-d1daf6a75b0b
+[CHAOS +00:31:38] enemy: EO_GnollMelee_2_2725b80f-9cba-4b51-af19-4d8306a99be5 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_GnollMelee_1_3a373420-dda8-40df-b867-de6f970011d4 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_GnollRanged_3_d5099c55-e6f6-44a8-85c5-5a57bddaeb16 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_GnollRanged_1_d434124e-8ce0-487e-90a0-bea32486e322 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_GnollRanged_2_40b7a766-8e3e-440e-b808-3cfc2dcbba82 lvl 4 race Gnoll type Humanoid faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_Ogre_1_c7b7b805-08a7-4f86-980d-121fa00d1dac lvl 4 race Ogre type Giant faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: EO_WLD_GOO_Warlock_c61050c0-815e-4454-a6fa-bec8a4c1f3ea lvl 4 race Gnome_Deep type ? faction ACT1_PLA_Gnolls_EO_13679a09-f6d0-4be8-83a5-1cec0f90c2da
+[CHAOS +00:31:38] enemy: CHAOST_barb_brute_L4_halfelf_m_cd5adf94-6c87-af89-127d-49e92a1867f1 lvl 4 race HalfElf_Drow type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:31:38] enemy: CHAOST_fighter_brute_L4_halfelf_m_68063427-02cf-74aa-7a25-6880d356bac0 lvl 4 race HalfElf_Drow type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:31:38] enemy: CHAOST_cleric_L4_halfelf_m_3354fd03-eda8-f299-fbaf-67f9de3406dc lvl 4 race HalfElf_Drow type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:31:38] enemy: CHAOST_ranger_L4_halfelf_m_b68b3850-e7ba-9563-848a-d1daf6a75b0b lvl 4 race HalfElf_Drow type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:31:38] enemy: CHAOST_ranger_L4_halfelf_m_5bfb287c-bc45-3eee-1f76-9f29cd22008d lvl 4 race HalfElf_Drow type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:31:38] enemy: BASE_Elemental_Earth_000_f52faa8b-d5b5-4fd3-af7f-713f0ae2a718 lvl 5 race Elemental type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:38] party: 7 enemies: 13
+[CHAOS +00:31:38] fight vs our own patrol - no reinforcements
+[CHAOS +00:32:00] wild: group 2 despawns in ~ 17 min
+[CHAOS +00:32:32] wild: group 1 despawns in ~ 1 min
+[CHAOS +00:32:42] toggle: shouts granted to 2c76687d-93a2-477b-8b18-8a14b549304c
+[CHAOS +00:32:42] ================ COMBAT fd1ab1a5-c5f3-28f8-8222-41855adbfee5 ENDED =================
+[CHAOS +00:32:58] wild: group 3 despawns in ~ 16 min
+[CHAOS +00:33:33] wild: group 1 expired ( 6 mobs wandered on )
+[CHAOS +00:34:01] wild: group 2 despawns in ~ 15 min
+[CHAOS +00:34:52] wild: no spawn - host in combat
+[CHAOS +00:34:59] wild: group 3 despawns in ~ 14 min
+[CHAOS +00:36:01] wild: group 2 despawns in ~ 13 min
+[CHAOS +00:36:59] wild: group 3 despawns in ~ 12 min
+[CHAOS +00:38:01] wild: group 2 despawns in ~ 11 min
+[CHAOS +00:39:00] wild: group 3 despawns in ~ 10 min
+[CHAOS +00:40:02] wild: group 2 despawns in ~ 9 min
+[CHAOS +00:41:00] wild: group 3 despawns in ~ 8 min
+[CHAOS +00:42:03] wild: group 2 despawns in ~ 7 min
+[CHAOS +00:43:01] wild: group 3 despawns in ~ 6 min
+[CHAOS +00:44:03] wild: group 2 despawns in ~ 5 min
+[CHAOS +00:45:01] wild: group 3 despawns in ~ 4 min
+[CHAOS +00:45:22] wild: still blocked - host in combat (~12min)
+[CHAOS +00:46:03] wild: group 2 despawns in ~ 3 min
+[CHAOS +00:47:02] wild: group 3 despawns in ~ 2 min
+[CHAOS +00:48:04] wild: group 2 despawns in ~ 1 min
+[CHAOS +00:49:02] wild: group 3 despawns in ~ 1 min
+[CHAOS +00:49:02] wild: group 3 expired ( 3 mobs wandered on )
+[CHAOS +00:49:04] wild: group 2 expired ( 2 mobs wandered on )
+[CHAOS +00:53:24] ================ COMBAT d2225131-0e74-ab78-5cc2-aa5737e88e54 ENDED =================
+[CHAOS +00:53:26] bark started: PLA_CollapsedTunnel_VB_ccff7b0d-77d5-da79-848f-fd90dc6f1da9
+[CHAOS +00:54:24] wild: spawned group 4 tier 1 (roll 43) 2 mobs, (evil pack) type Beast at ~ 51m map (109, 638) h 33
+[CHAOS +00:54:24] announce: A hostile warband prowls nearby...
+[CHAOS +00:54:25] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:54:25] namefix: 5ab30ac6-7bd8-c673-d187-fa88bca90be9 (Shadow-Cursed Raven) -> Raven Shadow Cursed
+[CHAOS +00:54:25] namefix: 0a602efd-4719-8bb6-578c-158d88b1c1f2 (nil) -> Panther
+[CHAOS +00:54:25] wild: member placed, drift 0.0m ACT2_SCL_Shadows_db6c0191-8663-7dbd-8706-b99062a7b442
+[CHAOS +00:55:55] wild: no spawn - chance roll 92 (need <=25, miss 1)
+[CHAOS +00:56:29] wild: group 4 despawns in ~ 28 min

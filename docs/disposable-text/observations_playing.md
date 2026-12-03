@@ -18,3 +18,12 @@ Warband was triggered while I spoke to Karlack (an npc that can join the party) 
 
 Status: Fixed in v3.48.3 (root cause: neutral-traveler pool contained *_Player_Trailer_* root templates - spawning from a player template creates a player-flagged lvl1 character that can join the party; passesGate now rejects any `_Player_` id. See HANDOVER 2026-12-03)
 logfile: party-joined-by-a-lvl1-commoner-003.log
+
+# 004. Not Found humanoid
+
+A group 4 halfling humanoids - all named Not Found.
+
+I unfortunately do not know if they're freshly spawned or just spawned.
+
+Status: Fixed in v3.48.4 (namefix raced entity creation - single +500ms check, no retry when the DisplayName component wasn't there yet, mob kept unresolved template loca = "Not Found"; now a retry ladder, and spawn names are remembered in a savegame ModVar so a SessionLoaded sweep re-fixes mobs persisted from older saves. See HANDOVER 2026-12-03)
+logfile: not-found-humanoid-004.log

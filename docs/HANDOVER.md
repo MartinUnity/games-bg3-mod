@@ -2,6 +2,19 @@
 
 ## Open right now
 
+- **v3.48.4 (obs #004 log 2026-12-03)**: 4 halfling humanoids rendered "Not Found".
+  The linked log contains NO halfling spawn (wild groups were Monstrosity/Undead/Beast,
+  TEAM wave half-elf) - so the group was either persisted from an older save or spawned
+  after the log was copied. Either way the defect is in `FlavorNameFix`: a SINGLE +500ms
+  check, and if the `DisplayName` component wasn't attached yet (settle window) it
+  returned without retry - the mob then kept its template loca, which for some
+  templates doesn't resolve and renders "Not Found". Fix: retry ladder
+  (0.5/2/5/15/30s, "nil" counts as blank) + spawn names remembered in savegame ModVar
+  `SpawnNames` (guid->nm, capped 500) + `SweepSpawnNames()` on SessionLoaded
+  (2/10/30/60s retries) re-applies names to persisted tagged mobs. Pak installed.
+  **Playtest confirm**: load a save with old wild mobs present -> expect
+  `sweep namefix: <guid> (Not Found) -> <nm>` lines; freshly spawned groups must show
+  `namefix:` within ~0.5-2s and never "Not Found" in the UI.
 - **v3.48.3 (obs #003 log 2026-12-03)**: a lvl1 "Dwarf Commoner" JOINED THE PARTY
   during Karlach's recruit dialog. Root cause: the neutral-travelers pool is built from
   `pr = true` CreatureDB entries, and 6 of those are `*_Player_Trailer_*` ROOT templates

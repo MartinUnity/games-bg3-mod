@@ -99,21 +99,37 @@ end
 -- template's - so the blank-check never fired and entry.nm ("Half-Elf Cleric") never
 -- applied. Team mobs (the only callers with entry.nm) now get relabeled UNCONDITIONALLY
 -- (txt ~= fallback); pool mobs keep the old blank-only behavior.
+-- v3.48.4 (obs #004): the single +500ms check raced entity creation - if the
+-- DisplayName component wasn't there yet (settle window) the function returned
+-- without retry and the mob kept an unresolved template loca ("Not Found").
+-- Now a retry ladder; "nil" counts as blank too (tostring of a nil Get()).
 function FlavorNameFix(mob, fallback)
     if not fallback or fallback == "" then return end
-    pcall(Ext.Timer.WaitFor, 500, function ()
-        local okE, ent = pcall(Ext.Entity.Get, mob)
-        if not okE or not ent then return end
-        local okD, dn = pcall(function () return ent.DisplayName end)
-        if not okD or not dn then return end
-        local okT, txt = pcall(function () return tostring(dn.Name:Get()) end)
-        if not okT then return end
-        local blank = txt == "" or txt == "Not Found" or txt:find("^ResStr_")
-        if blank or txt ~= fallback then
-            pcall(Osi.SetStoryDisplayName, mob, fallback)
-            log("namefix:", mob, "(" .. txt .. ") ->", fallback)
+    if RememberSpawnName then RememberSpawnName(mob, fallback) end
+    local attempts = { 500, 2000, 5000, 15000, 30000 }
+    local i = 0
+    local function attempt()
+        i = i + 1
+        if i > #attempts then
+            log("namefix: gave up reading name for", mob, "after", #attempts, "tries")
+            return
         end
-    end)
+        pcall(Ext.Timer.WaitFor, attempts[i], function ()
+            local okE, ent = pcall(Ext.Entity.Get, mob)
+            if not okE or not ent then return attempt() end
+            local okD, dn = pcall(function () return ent.DisplayName end)
+            if not okD or not dn then return attempt() end
+            local okT, txt = pcall(function () return tostring(dn.Name:Get()) end)
+            if not okT then return attempt() end
+            local blank = txt == "" or txt == "Not Found" or txt == "nil"
+                          or txt:find("^ResStr_")
+            if blank or txt ~= fallback then
+                pcall(Osi.SetStoryDisplayName, mob, fallback)
+                log("namefix:", mob, "(" .. txt .. ") ->", fallback)
+            end
+        end)
+    end
+    attempt()
 end
 
 -- public: name + buff a leader (no tell). isBoss prefixes "BOSS " (placeholder until real

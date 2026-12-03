@@ -155,7 +155,7 @@ local sessionLoadedMs = 0
 -- the event latch cannot engage on load and wilds resume after the load grace. Fix:
 -- persist the host's camped flag in a ModVar (saved with the savegame) and restore the
 -- latch from it on SessionLoaded.
-local MODULE_UUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+local MODULE_UUID = CHAOS_MODULE_UUID   -- shared constant lives in Common.lua (v3.48.4)
 pcall(Ext.Vars.RegisterModVariable, MODULE_UUID, "WildAtCamp",
       { Server = true, Client = false, SyncToClient = false })
 local function setAtCampVar(v)
@@ -900,6 +900,12 @@ pcall(function ()
                     end
                 end)
             end
+        end
+        -- v3.48.4 (obs #004): mobs persisted in the save keep their tag but the spawn-time
+        -- namefix never re-runs on load - sweep remembered spawn names (a few retries:
+        -- the host/entity store is not fully reachable right at SessionLoaded)
+        for _, delay in ipairs({ 2000, 10000, 30000, 60000 }) do
+            pcall(Ext.Timer.WaitFor, delay, function () SweepSpawnNames("sweep") end)
         end
         log("Wild.lua loaded (level gate:", table.concat(WILD_LEVEL_PATTERNS, " / "), ")")
         pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
