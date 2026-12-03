@@ -2,6 +2,15 @@
 
 ## Open right now
 
+- **v3.48.5 (obs #005 log 2026-12-03)**: "goblin druid has fireball". NOT a druid
+  spell - the CHAOST_druid_caster kit (CHAOST_druid_caster_L4 DefaultBoosts) has only
+  druid-list spells, and no Fireball exists anywhere in our generated data. The fireball
+  was a `LOOT_SCROLL_Fireball` from the caster SUPPORT slot: mid band (party lvl 4-8,
+  reached at equip tier 3 via `band = gt + 1`) contained Fireball/ChainLightning/
+  Confusion (lvl 3-4, 8d6/10d8) - NPC AI does cast scrolls. Fix: mid band now holds only
+  lvl<=2 scrolls (Web, Shatter); the lvl3+ scrolls moved to the top band. Same TPK curve
+  as obs #001 smokepowder arrows. Pak installed. **Playtest confirm**: `support: caster
+  band 2` rolls must only produce Web/Shatter scrolls; Fireball scrolls only at band 3.
 - **v3.48.4 (obs #004 log 2026-12-03)**: 4 halfling humanoids rendered "Not Found".
   The linked log contains NO halfling spawn (wild groups were Monstrosity/Undead/Beast,
   TEAM wave half-elf) - so the group was either persisted from an older save or spawned

@@ -250,12 +250,16 @@ local SUPPORT_POOLS = {
           "LOOT_SCROLL_ChromaticOrb_c6aef37e-bc4d-46e7-a963-15b4cd8163bd",
           "LOOT_SCROLL_WitchBolt_e69f52a4-3d86-4f08-a9b4-c70ba4cc3070",
           "LOOT_SCROLL_Thunderwave_94caa680-50b8-46b1-b775-19150d783b2f" },
+        -- v3.48.5 (obs #005): band 2 = mid (party lvl 4-8) holds only lvl<=2 scrolls;
+        -- Fireball/ChainLightning (lvl 3, 8d6/10d8) and Confusion (lvl 4) moved to the
+        -- top band - a lvl-4 reinforcement lobbing Fireball is the same TPK curve as
+        -- the smokepowder arrows in obs #001
+        { "LOOT_SCROLL_Web_2eedb4ac-47fa-4039-9684-8b4bb0923a26",
+          "LOOT_SCROLL_Shatter_2ad118cb-b11f-45ca-a206-7575bbbaccc6" },
         { "LOOT_SCROLL_Fireball_79d2bb95-53fc-4e41-a004-5e1b83db8de7",
-          "LOOT_SCROLL_Web_2eedb4ac-47fa-4039-9684-8b4bb0923a26",
-          "LOOT_SCROLL_Shatter_2ad118cb-b11f-45ca-a206-7575bbbaccc6",
           "LOOT_SCROLL_ChainLightning_13105f7d-55fa-4292-abfe-b9d80054b48e",
-          "LOOT_SCROLL_Confusion_7634cc33-d16b-4640-ba7c-8c6a26653591" },
-        { "LOOT_SCROLL_Sunbeam_049d70c4-7ea3-4b6c-af6f-44dab7813a89",
+          "LOOT_SCROLL_Confusion_7634cc33-d16b-4640-ba7c-8c6a26653591",
+          "LOOT_SCROLL_Sunbeam_049d70c4-7ea3-4b6c-af6f-44dab7813a89",
           "LOOT_SCROLL_WallOfFire_0f3c7369-d0bd-4b97-960d-1407f4c8eebf",
           "LOOT_SCROLL_Cloudkill_0e793d2d-1cd7-4b90-a71b-821423e50969",
           "LOOT_SCROLL_Disintegrate_3f737706-57ca-45e6-b0d1-45238da76329",

@@ -1,0 +1,102 @@
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:03] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:11] toggle: shouts granted to Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c
+[CHAOS +00:00:11] toggle: shouts granted to S_GLO_Hirelings_Paladin_244e782b-a99c-444a-bd8d-d356c26c2902
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:13] wild: crime-region WLD_Main_A = WLD_Main_A_DEN
+[CHAOS +00:00:31] wild: at CAMP ( Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_GLO_Hirelings_Paladin_244e782b-a99c-444a-bd8d-d356c26c2902) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( BearCompanion_Summon_c91fb2f0-bc17-1feb-105f-596d6fff0abb) - spawns + aggro paused
+[CHAOS +00:00:44] wild: at CAMP ( S_GLO_Wyll_Cambion_491a7686-3081-405b-983c-289ec8781e0a) - spawns + aggro paused
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:01:42] wild: at CAMP ( S_GLO_JergalAvatar_0133f2ad-e121-4590-b5f0-a79413919805) - spawns + aggro paused
+[CHAOS +00:01:42] wild: at CAMP ( S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d) - spawns + aggro paused
+[CHAOS +00:01:42] wild: at CAMP ( S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255) - spawns + aggro paused
+[CHAOS +00:01:42] wild: at CAMP ( S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c) - spawns + aggro paused
+[CHAOS +00:01:42] wild: at CAMP ( S_GLO_Hirelings_Paladin_244e782b-a99c-444a-bd8d-d356c26c2902) - spawns + aggro paused
+[CHAOS +00:02:20] wild: host LEFT CAMP - quiet ~ 30.0s (wake/transition grace)
+[CHAOS +00:03:13] wild: no spawn - load grace ~21s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:43] wild: region -> WLD_Main_A
+[CHAOS +00:04:43] wild: crime-region -> WLD_Main_A_DEN
+[CHAOS +00:04:43] wild: no spawn - safe haven (crime region WLD_Main_A_DEN)
+[CHAOS +00:13:26] toggle: shouts granted to BearCompanion_Summon_2a0f9b20-b5d9-6749-af6f-46d40054a244
+[CHAOS +00:15:16] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~12min)
+[CHAOS +00:15:50] ================ COMBAT a1988789-7592-71e9-4815-d47fd10242b9 STARTED ================
+[CHAOS +00:15:50] CombatStarted a1988789-7592-71e9-4815-d47fd10242b9 TRIGGERED (chance 30%)
+[CHAOS +00:15:51] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:15:51] enemy: S_DEN_BugbearNinja_4cb29070-a33c-4253-9f57-18d1c9a88523 lvl 3 race Bugbear type Humanoid faction ACT1_DEN_BugbearNinja_90ca2daa-c81b-4eb5-bdf0-e0480f9ae5fa
+[CHAOS +00:15:51] enemy: S_GLO_Stargazer_cd442e20-a6de-4497-ac51-8466433a758e lvl 1 race Tiefling_Asmodeus type ? faction ACT1_DEN_Tieflings_ca9de2d9-9022-9215-6d9b-676d916dcb5a
+[CHAOS +00:15:51] enemy: S_DEN_Telescope_2d0c2dd9-22fa-4d7c-a177-3b88564eae83 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:15:51] party: 8 enemies: 3
+[CHAOS +00:15:51] wave: type Humanoid budget 35 (base 5 x2-4, party 9) spawnlevel 4 anchors 3 
+[CHAOS +00:15:51] wave: TEAM mode - tank/melee_dps/ranged/healer/melee_dps/healer/caster race goblin lvl 4 cost 3 size 7
+[CHAOS +00:15:51] spawn CHAOST_fighter_brute_L4_goblin_f_a021ede4-74aa-495f-a2f5-fb22c4bc4d4c hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 4 (roll) role melee kit-only + heavy-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Splint_8ed82f7e (heavy)
+[CHAOS +00:15:51] equip: class kit 1 template(s) on 378dde39-0c81-aa64-a144-1a89264c2fc4
+[CHAOS +00:15:51] support: melee band 2 3 item rolls on 378dde39-0c81-aa64-a144-1a89264c2fc4
+[CHAOS +00:15:51] equip: potions 3
+[CHAOS +00:15:51] spawn CHAOST_barb_brute_L4_goblin_f_8d587937-cdea-456f-bfa7-8f870c2c8064 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 2 (roll) role melee kit-only + light-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:15:51] equip: class kit 1 template(s) on f4b2540b-02dc-a1bc-a2e4-217e8c7f2b01
+[CHAOS +00:15:51] support: melee band 1 1 item rolls on f4b2540b-02dc-a1bc-a2e4-217e8c7f2b01
+[CHAOS +00:15:51] equip: potions 2
+[CHAOS +00:15:51] spawn CHAOST_ranger_L4_goblin_f_6c43017a-7a36-42f9-9e9a-a45e45b8c27a hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 3 (roll) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:15:51] support: ranged band 2 2 item rolls on e94cc1ca-b3c3-898a-ab47-69014e7f292c
+[CHAOS +00:15:51] equip: potions 1
+[CHAOS +00:15:51] spawn CHAOST_cleric_L4_goblin_f_53da5d90-3a19-41e8-a6a0-ef88d5ef65c5 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 3 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Hide_b78fabcc (medium)
+[CHAOS +00:15:51] equip: class kit 2 template(s) on b2477bd1-da79-92b3-9b63-855fb2d72635
+[CHAOS +00:15:51] support: melee band 2 2 item rolls on b2477bd1-da79-92b3-9b63-855fb2d72635
+[CHAOS +00:15:51] equip: potions 1
+[CHAOS +00:15:51] spawn CHAOST_barb_brute_L4_goblin_f_8d587937-cdea-456f-bfa7-8f870c2c8064 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 3 (roll) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Hide_b78fabcc (medium)
+[CHAOS +00:15:51] equip: class kit 1 template(s) on 004cf761-5b89-7b74-e79e-432e4abb2b58
+[CHAOS +00:15:51] support: melee band 2 2 item rolls on 004cf761-5b89-7b74-e79e-432e4abb2b58
+[CHAOS +00:15:51] equip: potions 2
+[CHAOS +00:15:51] spawn CHAOST_cleric_L4_goblin_f_53da5d90-3a19-41e8-a6a0-ef88d5ef65c5 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 3 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Breastplate_4814825e (medium)
+[CHAOS +00:15:51] equip: class kit 2 template(s) on dfb495e9-3509-871b-454f-3d3480faeee0
+[CHAOS +00:15:51] support: melee band 2 2 item rolls on dfb495e9-3509-871b-454f-3d3480faeee0
+[CHAOS +00:15:51] equip: potions 2
+[CHAOS +00:15:51] spawn CHAOST_druid_caster_L4_goblin_m_8714efe2-b88d-48a1-b90a-809b354c1d01 hp nil ac ? str ?  lvl 4 hostile
+[CHAOS +00:15:51] equip: tier 3 (roll) role caster kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:15:51] equip: armor ARM_Hide_b78fabcc (medium)
+[CHAOS +00:15:51] equip: class kit 1 template(s) on 3d8c5c20-c863-7c0b-eb29-6e7f6ff7d879
+[CHAOS +00:15:51] support: caster band 2 2 item rolls on 3d8c5c20-c863-7c0b-eb29-6e7f6ff7d879
+[CHAOS +00:15:51] equip: potions 1
+[CHAOS +00:15:51] wave done: 7 spawned, pack 21 / 35 spent (leader outside budget)
+[CHAOS +00:15:52] namefix: b2477bd1-da79-92b3-9b63-855fb2d72635 (Goblin) -> Goblin Cleric
+[CHAOS +00:15:52] namefix: dfb495e9-3509-871b-454f-3d3480faeee0 (Goblin) -> Goblin Cleric
+[CHAOS +00:15:52] namefix: 3d8c5c20-c863-7c0b-eb29-6e7f6ff7d879 (Goblin) -> Goblin Druid
+[CHAOS +00:15:52] namefix: 004cf761-5b89-7b74-e79e-432e4abb2b58 (Goblin) -> Goblin Berserker
+[CHAOS +00:15:52] namefix: e94cc1ca-b3c3-898a-ab47-69014e7f292c (Goblin) -> Goblin Hunter
+[CHAOS +00:15:52] namefix: 378dde39-0c81-aa64-a144-1a89264c2fc4 (Goblin) -> Goblin Guardian
+[CHAOS +00:15:52] namefix: f4b2540b-02dc-a1bc-a2e4-217e8c7f2b01 (Goblin) -> Goblin Berserker
+[CHAOS +00:15:53] arm check: 7d205524-58ea-4199-ef66-b928e0e131a4 on e94cc1ca-b3c3-898a-ab47-69014e7f292c
+[CHAOS +00:15:53] arm check: 325b5f6c-75dd-c720-10fd-86734e8fe009 on 3d8c5c20-c863-7c0b-eb29-6e7f6ff7d879

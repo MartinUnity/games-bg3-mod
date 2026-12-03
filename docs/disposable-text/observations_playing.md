@@ -27,3 +27,10 @@ I unfortunately do not know if they're freshly spawned or just spawned.
 
 Status: Fixed in v3.48.4 (namefix raced entity creation - single +500ms check, no retry when the DisplayName component wasn't there yet, mob kept unresolved template loca = "Not Found"; now a retry ladder, and spawn names are remembered in a savegame ModVar so a SessionLoaded sweep re-fixes mobs persisted from older saves. See HANDOVER 2026-12-03)
 logfile: not-found-humanoid-004.log
+
+# 005. Goblin druid has a fireball spell.
+
+Just got hit by a fireball from a goblin druid; this is a sorcerer, warlock of mage spell only - druids does not have it. 
+
+Status: Fixed in v3.48.5 (it was not a druid spell - the caster support slot handed out a Fireball SCROLL from the mid band (party lvl 4-8); lvl3+ scrolls Fireball/ChainLightning/Confusion moved to the top band, mid band keeps lvl<=2 scrolls Web/Shatter. See HANDOVER 2026-12-03)
+logfile: goblin-druid-has-a-fireball-spell-005-2.log
