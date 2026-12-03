@@ -9,5 +9,5 @@ Status: Fixed
 While I haven't seen any mobs in the camps, the text it there and sometimes the char goes into combat for a split-second then out again; I'm guessing this is because it cannot place the mobs?
 It should never happen in the first place though.
 
-Status: Fixed in v3.48.1 (camp-event latch keyed on normalized GUID + post-load grace window; see HANDOVER 2026-12-03)
+Status: Fixed in v3.48.2 (camped flag persisted in ModVar across save/load + GUID-normalized latch; see HANDOVER 2026-12-03)
 logfile: warbands-still-spawn-in-camp-002.log

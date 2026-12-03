@@ -150,6 +150,24 @@ local WILD_CAMP_QUIET_MS = 30000
 -- world saves simply wait out the grace.
 local WILD_LOAD_QUIET_MS = 210000
 local sessionLoadedMs = 0
+-- v3.48.2 (obs #002, load-into-camp log 2026-12-03): loading a save made IN CAMP fires
+-- NO TeleportedToCamp at all (the pair only fires on real enter/leave transitions), so
+-- the event latch cannot engage on load and wilds resume after the load grace. Fix:
+-- persist the host's camped flag in a ModVar (saved with the savegame) and restore the
+-- latch from it on SessionLoaded.
+local MODULE_UUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+pcall(Ext.Vars.RegisterModVariable, MODULE_UUID, "WildAtCamp",
+      { Server = true, Client = false, SyncToClient = false })
+local function setAtCampVar(v)
+    pcall(function ()
+        local vars = Ext.Vars.GetModVariables(MODULE_UUID)
+        if vars then vars.WildAtCamp = v end
+    end)
+end
+local function atCampVar()
+    local ok, vars = pcall(Ext.Vars.GetModVariables, MODULE_UUID)
+    return ok and vars and vars.WildAtCamp == true
+end
 -- v3.48 (obs #002 live log 2026-12-03): Osiris camp EVENT params stringify as
 -- "<TemplateName>_<GUID>" (e.g. S_Player_ShadowHeart_3ed74f06-...) while
 -- Osi.GetHostCharacter() returns the BARE guid - keying `campers` on raw tostring
@@ -844,6 +862,7 @@ pcall(function ()
     Ext.Osiris.RegisterListener("TeleportedToCamp", 1, "after", function (char)
         campers[charKey(char)] = true
         campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
+        setAtCampVar(true)   -- v3.48.2: persist so a save made at camp restores camped
         log("wild: at CAMP (", tostring(char) .. ") - spawns + aggro paused")
     end)
     Ext.Osiris.RegisterListener("TeleportedFromCamp", 1, "after", function (char)
@@ -854,6 +873,7 @@ pcall(function ()
         -- quiet window is what now keeps wake-time spawning out.
         local host = Osi.GetHostCharacter()
         if host ~= nil and charKey(char) == charKey(host) then
+            setAtCampVar(false)   -- v3.48.2: clear the persisted flag when the host leaves
             log("wild: host LEFT CAMP - quiet ~", WILD_CAMP_QUIET_MS / 1000 ..
                 "s (wake/transition grace)")
         end
@@ -861,6 +881,26 @@ pcall(function ()
     end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         sessionLoadedMs = MonotonicMs()
+        -- v3.48.2: a save made AT CAMP loads without any camp events - restore the
+        -- latch from the persisted modvar. The flap window also protects the latch
+        -- from the LevelLoaded reset that follows SessionLoaded.
+        if atCampVar() then
+            -- the host store may not be reachable yet at SessionLoaded - retry a few
+            -- times so the restored latch always lands
+            for _, delay in ipairs({ 0, 10000, 30000, 60000 }) do
+                pcall(Ext.Timer.WaitFor, delay, function ()
+                    if atCampVar() and not campers[charKey(Osi.GetHostCharacter() or "")] then
+                        local host = Osi.GetHostCharacter()
+                        if host ~= nil and host ~= "" then
+                            campers[charKey(host)] = true
+                            campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
+                            log("wild: restored AT CAMP from save (modvar WildAtCamp, +",
+                                delay / 1000 .. "s) - spawns + aggro paused")
+                        end
+                    end
+                end)
+            end
+        end
         log("Wild.lua loaded (level gate:", table.concat(WILD_LEVEL_PATTERNS, " / "), ")")
         pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
         pcall(Ext.Timer.WaitFor, WILD_MONITOR_MS, monitor)

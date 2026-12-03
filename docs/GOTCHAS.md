@@ -203,3 +203,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   alt-tabbing (13x "0x0 extent → offscreen" in gold log, zero mod errors — logs kept in
   `game-logs/`), NOT the mod. Owner PERM fix: **Borderless window** instead of Full
   screen.
+- ⚠️ v3.48.2: loading a save made AT CAMP fires NO `TeleportedToCamp` — the camp event
+  pair only fires on real enter/leave transitions. To know "at camp" right after load,
+  persist the flag in a ModVar (`Ext.Vars.RegisterModVariable`, savegame-persistent) and
+  restore it on `SessionLoaded`; don't rely on the events alone across a load.

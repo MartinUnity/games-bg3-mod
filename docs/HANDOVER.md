@@ -2,6 +2,16 @@
 
 ## Open right now
 
+- **v3.48.2 (obs #002 load-into-camp log 2026-12-03)**: loading a save made IN CAMP
+  fires NO `TeleportedToCamp` at all (the pair only fires on real enter/leave) — the
+  latch could never engage on load and wilds resumed once the 210s load grace expired.
+  Fix: host-camped flag persisted in ModVar `WildAtCamp` (saved with the savegame),
+  restored into the latch on SessionLoaded (+0/10/30/60s retries for the late host
+  store; the flap window shields it from the LevelLoaded reset). `charKey` GUID
+  normalization from v3.48.1 covers the live enter/leave transitions. Pak installed.
+  **Playtest confirm**: save in camp → quit → load → expect `restored AT CAMP from
+  save` and `host CAMPED` idle reasons, zero warband spawns while camped; leave+re-enter
+  camp still worth one manual pass to see `at CAMP` fire with normalized keys.
 - **v3.48.1 (obs #002 follow-up log 2026-12-03)**: the camp latch NEVER matched the
   host — Osiris camp event params stringify as `TemplateName_GUID` while
   `GetHostCharacter()` returns the bare GUID, so `campers[tostring(...)]` keys never
