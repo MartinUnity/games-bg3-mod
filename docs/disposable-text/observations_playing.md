@@ -9,5 +9,5 @@ Status: Fixed
 While I haven't seen any mobs in the camps, the text it there and sometimes the char goes into combat for a split-second then out again; I'm guessing this is because it cannot place the mobs?
 It should never happen in the first place though.
 
-Status: About to investigate
+Status: Fixed in v3.48 (state-based camp/safe-area probe - host region + crime region checked every heartbeat; event latch kept as backstop)
 logfile: warbands-still-spawn-in-camp-002.log

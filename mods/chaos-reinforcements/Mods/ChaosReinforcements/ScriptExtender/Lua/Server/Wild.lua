@@ -29,8 +29,13 @@ local WILD_LEVEL_PATTERNS = { "^WLD_" }
 local WILD_SAFE_PATTERNS = { "DruidGrove", "DruidSubs", "Campfire", "_CIN_", "^WLD_CAMP_", "Vista" }
 -- Safe crime regions (Lua patterns, matched against the host's CharacterGetCrimeRegion):
 -- WLD_Main_A_DEN = the grove entrance courtyard on WLD_Main_A itself (tiefling den).
+-- CAMP (v3.48, obs #002) = the campsite's own crime region - making camp changes the
+-- host's crime region even though no LevelLoaded fires (camp is not a level), so this
+-- is the STATE-based camp detector the event latch alone couldn't provide. The exact
+-- value is logged on every transition (heartbeat probe) - if it ever stops matching,
+-- adjust here.
 -- More subregions can be added as the discovery log maps them.
-local WILD_SAFE_CRIME_PATTERNS = { "_DEN$" }
+local WILD_SAFE_CRIME_PATTERNS = { "_DEN$", "CAMP" }
 
 -- Region themes: when the current level matches a pattern, groups draw from a
 -- themed pool instead of the default type mix (owner: GOB = wandering goblin
@@ -144,6 +149,33 @@ local function hostAtCamp()
     if MonotonicMs() < campFlapUntil then return true end
     local host = Osi.GetHostCharacter()
     return host ~= nil and host ~= "" and campers[tostring(host)] == true
+end
+
+-- State-based safe-area/camp probe (v3.48, obs #002: "warbands still spawn in camp").
+-- The camp screen is NOT a level (no LevelLoaded fires), so the event latch + 30s flap
+-- window is the only camp signal so far - and it reopens whenever the party idles at
+-- camp longer than the window after the last camp event (wake re-fires the pair for
+-- every character, releases the host latch, then silence). The host's LIVE region and
+-- crime region are checked directly instead: at the campsite the crime region switches
+-- to the camp region (matches CAMP) and the region may read the camp level. Returns a
+-- human-readable reason string when safe, nil otherwise.
+local function hostRegionSafe(host)
+    if not host or host == "" then return nil end
+    local okRg, rg = pcall(Osi.GetRegion, host)
+    if okRg and rg and rg ~= "" then
+        local r = tostring(rg)
+        for _, p in ipairs(WILD_SAFE_PATTERNS) do
+            if r:find(p) then return "region " .. r end
+        end
+    end
+    local okCR, cr = pcall(Osi.CharacterGetCrimeRegion, host)
+    if okCR and cr and cr ~= "" then
+        local c = tostring(cr)
+        for _, p in ipairs(WILD_SAFE_CRIME_PATTERNS) do
+            if c:find(p) then return "crime region " .. c end
+        end
+    end
+    return nil
 end
 
 local function rand(lo, hi) return math.random(lo, hi) end
@@ -490,6 +522,7 @@ end
 
 -- heartbeat: try to spawn a wild group while exploring
 local lastCrimeRegion = ""
+local lastRegion = ""
 -- heartbeat self-diagnosis (owner 2026-11-01: a 10-min dry spell was unreadable -
 -- every gate was a silent return). Reason lines on gate-reason changes, re-stated
 -- every 8 ticks (~12 min) if still blocked by the same gate.
@@ -521,6 +554,23 @@ local function heartbeat()
     end
     local host = Osi.GetHostCharacter()
     if not host or host == "" then wildIdle("no host character") return end
+    -- v3.48 state-based safe-area probe (obs #002): the host's live REGION is checked
+    -- every heartbeat in addition to level name + crime region - at the campsite the
+    -- region/crime region switch to camp values even though no LevelLoaded fires.
+    -- Transitions are logged so the exact camp strings land in the log (discovery).
+    local region = ""
+    local okRg, rg = pcall(Osi.GetRegion, host)
+    if okRg and rg then region = tostring(rg) end
+    if region ~= lastRegion then
+        log("wild: region ->", region ~= "" and region or "(nil)")
+        lastRegion = region
+    end
+    for _, p in ipairs(WILD_SAFE_PATTERNS) do
+        if region:find(p) then
+            wildIdle("safe haven (region " .. region .. ")")
+            return
+        end
+    end
     -- crime-region sub-gate (owner 2026-11-02): the grove ENTRANCE courtyard (Wyll,
     -- tieflings) is ON WLD_Main_A - the level gate cannot exempt it, but vanilla
     -- gives it its own crime region (WLD_Main_A_DEN, "DEN" = the tiefling den in
@@ -626,7 +676,10 @@ local function monitor()
         end
     end
     if #groups == 0 then return end
-    if hostAtCamp() then return end   -- camp guard: groups idle (no aggro, no expiry) while camped
+    -- camp guard: groups idle (no aggro, no expiry) while camped - v3.48 (obs #002):
+    -- event latch OR the host's live region/crime region matching a safe/camp pattern
+    -- (the latch alone reopens when the party idles at camp past the flap window)
+    if hostAtCamp() or hostRegionSafe(Osi.GetHostCharacter()) then return end
     local players = factGuids("DB_Players", 1)
     local host = Osi.GetHostCharacter()
     if host and host ~= "" then players[#players + 1] = host end
@@ -707,8 +760,9 @@ WILD_STATUS = function ()
     local quiet = MonotonicMs() < campFlapUntil
         and ("camp-quiet " .. math.ceil((campFlapUntil - MonotonicMs()) / 1000) .. "s") or "-"
     return string.format(
-        "wild: lvl %s | groups %d/%d | backoff %dmin | campers %d %s | crime %s | fight %s | misses %d (next %d-%d%%) | force %s | gate %s",
+        "wild: lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | force %s | gate %s",
         currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
+        lastRegion ~= "" and lastRegion or "-",
         lastCrimeRegion ~= "" and lastCrimeRegion or "-",
         pendingEngage and (pendingEngage.combatMs > 0
             and ("~" .. math.floor(pendingEngage.combatMs / 1000) .. "s, arming?")

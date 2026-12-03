@@ -98,7 +98,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   campsite inside the same level). Only signal: `TeleportedToCamp`/`TeleportedFromCamp`
   events (arity 1). WAKE re-fires the camp event pair for EVERY character (party,
   summons, dogs) — the camp guard is a 30s quiet window refreshed by ANY camp event
-  (v3.22/v3.35; ✅ in-game).
+  (v3.22/v3.35; ✅ in-game). ⚠️ v3.48 (obs #002): the event latch ALONE is not enough —
+  after wake the host latch is released and the 30s window lapses while the party still
+  idles at camp → wild warbands spawned at the campfire. Fix: also probe the host's
+  LIVE `GetRegion` + `CharacterGetCrimeRegion` every heartbeat/monitor tick and gate on
+  the safe patterns (camp crime region matches `CAMP`; transitions logged per heartbeat
+  so the exact strings land in the log).
 - Faction pair (verbatim, proven): Evil `4be9261a-e481-8d9d-3528-f36956a19b17` /
   Hero `a1542c81-6895-929e-4522-10ce218bb360`; hostility = `SetHostileAndEnterCombat`.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental

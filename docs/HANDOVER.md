@@ -1,3 +1,23 @@
+# HANDOVER — state of play (2026-12-03)
+
+## Open right now
+
+- **v3.48 (obs #002 "warbands still spawn in camp")**: camp guard hardened — the
+  `TeleportedToCamp` latch + 30s flap window reopened whenever the party idled at camp
+  past the window after wake (host latch released by the wake event pair, then silence).
+  Wild.lua now ALSO probes the host's live `GetRegion` + `CharacterGetCrimeRegion` every
+  heartbeat and monitor tick and gates on the safe patterns (camp crime region matches
+  `CAMP`; region/crime transitions logged per heartbeat; `!chaos_status` shows region).
+  Syntax-checked (lupa), pak installed. **Playtest confirm**: camp, idle >60s after
+  wake, expect `wild: region ->`/`crime-region ->` lines with the camp values and NO
+  `wild: spawned group` while camped; exact camp crime-region string should now be in
+  the log — if it doesn't match `CAMP`, adjust `WILD_SAFE_CRIME_PATTERNS`.
+- (carried over from 2026-11-11) v3.44 in-game verdicts pending: barb thrower AI,
+  druid Wild Shape, monk flurry, paladin smites, warlock blast; dual-wield re-verdict.
+  Support-slot AI: scroll casting + poison application still unobserved. HP re-verdict
+  pending. Black-screen hangs = alt-tab swapchain thrash → borderless. See 2026-11-11
+  entry below for the full list.
+
 # HANDOVER — state of play (2026-11-11)
 
 Rotation rule: fresh sessions append a dated entry HERE, newest on top; when an entry is
