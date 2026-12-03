@@ -207,3 +207,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   pair only fires on real enter/leave transitions. To know "at camp" right after load,
   persist the flag in a ModVar (`Ext.Vars.RegisterModVariable`, savegame-persistent) and
   restore it on `SessionLoaded`; don't rely on the events alone across a load.
+- ⚠️ v3.48.3: NEVER spawn mobs from `*_Player_*` root templates (`S_Player_*`,
+  `*_Player_Trailer_*`, `*_Player_Dev_*`) — the spawned character is player-flagged and
+  the engine can add it to the party (a lvl1 commoner joined mid recruit-dialog), and
+  player templates carry LevelOverride 1. Guard at the pool gate (`passesGate` rejects
+  any id containing `_Player_`); `pr = true` in CreatureDB means "player RACE", not a
+  safe spawn template.

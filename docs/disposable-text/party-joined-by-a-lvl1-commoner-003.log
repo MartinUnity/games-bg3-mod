@@ -1,0 +1,145 @@
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:03] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:10] toggle: shouts granted to Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:10] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:29] wild: host LEFT CAMP - quiet ~ 30.0s (wake/transition grace)
+[CHAOS +00:00:29] wild: camp done - world active again
+[CHAOS +00:01:40] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:11] wild: no spawn - load grace ~23s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:41] wild: region -> WLD_Main_A
+[CHAOS +00:04:41] wild: crime-region -> WLD_Main_A_DEN
+[CHAOS +00:04:41] wild: no spawn - safe haven (crime region WLD_Main_A_DEN)
+[CHAOS +00:09:21] ================ COMBAT bdcd0772-5d19-2ca4-a11c-9fd15a5ccb35 STARTED ================
+[CHAOS +00:09:21] CombatStarted bdcd0772-5d19-2ca4-a11c-9fd15a5ccb35 no reinforcements (roll 68 > 30 stack 1)
+[CHAOS +00:12:05] toggle: shouts granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:12:05] ================ COMBAT bdcd0772-5d19-2ca4-a11c-9fd15a5ccb35 ENDED =================
+[CHAOS +00:13:46] wild: crime-region -> (nil)
+[CHAOS +00:13:46] wild: no spawn - chance roll 60 (need <=25, miss 1)
+[CHAOS +00:13:47] ================ COMBAT 40f70e13-10a9-df8c-17be-f8f09fb53d64 STARTED ================
+[CHAOS +00:13:47] CombatStarted 40f70e13-10a9-df8c-17be-f8f09fb53d64 TRIGGERED (chance 47%)
+[CHAOS +00:13:49] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:13:49] enemy: S_DEN_BugbearNinja_000_f52aa282-f8cf-4970-9cf8-9c1cd08b0c87 lvl 3 race Bugbear type Humanoid faction ACT1_DEN_BugbearNinja_90ca2daa-c81b-4eb5-bdf0-e0480f9ae5fa
+[CHAOS +00:13:49] enemy: S_DEN_BugbearNinja_001_9cba4b3d-7010-4d86-ae4b-b2c3c9799e03 lvl 3 race Bugbear type Humanoid faction ACT1_DEN_BugbearNinja_90ca2daa-c81b-4eb5-bdf0-e0480f9ae5fa
+[CHAOS +00:13:49] enemy: CONT_GEN_Chest_Heavy_A_007_dbf6c9ec-f92a-43aa-8e46-7c6b4fd323fa lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:13:49] party: 6 enemies: 3
+[CHAOS +00:13:49] wave: type Humanoid budget 15 (base 4 x2-4, party 6) spawnlevel 6 anchors 3 
+[CHAOS +00:13:49] wave: TEAM mode - tank/melee_dps/ranged race goblin lvl 6 cost 5 size 3
+[CHAOS +00:13:49] spawn CHAOST_fighter_brute_L6_goblin_m_195e6e8d-ac5b-45a9-afb6-a972760066b9 hp nil ac ? str ?  lvl 6 hostile
+[CHAOS +00:13:49] equip: tier 4 (roll) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:13:49] equip: armor ARM_ChainShirt_921cd1e1 (medium)
+[CHAOS +00:13:49] equip: class kit 1 template(s) on f47c6dc1-2ee1-d2a4-136b-9cb81b40aca4
+[CHAOS +00:13:49] support: melee band 2 3 item rolls on f47c6dc1-2ee1-d2a4-136b-9cb81b40aca4
+[CHAOS +00:13:49] equip: potions 3
+[CHAOS +00:13:49] spawn CHAOST_monk_L6_goblin_m_56bd3422-fb02-4822-be82-65d8e291e33f hp nil ac ? str ?  lvl 6 hostile
+[CHAOS +00:13:49] equip: tier 2 (roll) role melee innate + clothes + no extra prof 
+[CHAOS +00:13:49] support: melee band 1 1 item rolls on 17e6a850-db2d-ae57-e3d4-ceb8d6a47d3f
+[CHAOS +00:13:49] equip: potions 1
+[CHAOS +00:13:49] spawn CHAOST_ranger_L6_goblin_m_c3599cb2-ab32-4a9f-87a3-50698cb82db6 hp nil ac ? str ?  lvl 6 hostile
+[CHAOS +00:13:49] equip: tier 2 (roll) role ranged ST_MartialRangedWeapons + light-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:13:49] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:13:49] equip: potions 2
+[CHAOS +00:13:49] wave done: 3 spawned, pack 15 / 15 spent (leader outside budget)
+[CHAOS +00:13:49] namefix: f47c6dc1-2ee1-d2a4-136b-9cb81b40aca4 (Goblin) -> Goblin Guardian
+[CHAOS +00:13:49] namefix: 17e6a850-db2d-ae57-e3d4-ceb8d6a47d3f (Goblin) -> Goblin Monk
+[CHAOS +00:13:49] namefix: dec4c86b-c69c-665a-59da-091172994a6e (Goblin) -> Goblin Hunter
+[CHAOS +00:13:50] arm check: c6afbff2-e7b8-229a-33ac-7a3057dec812 on dec4c86b-c69c-665a-59da-091172994a6e
+[CHAOS +00:15:16] wild: crime-region -> WLD_Main_A_DEN
+[CHAOS +00:15:16] wild: no spawn - safe haven (crime region WLD_Main_A_DEN)
+[CHAOS +00:21:16] wild: crime-region -> (nil)
+[CHAOS +00:21:16] wild: no spawn - host in combat
+[CHAOS +00:23:10] toggle: shouts granted to Spiritual_Weapon_Spear_193453b2-ac94-9cbb-c4ce-0224279646f7
+[CHAOS +00:24:16] wild: crime-region -> WLD_Main_A_DEN
+[CHAOS +00:24:16] wild: no spawn - safe haven (crime region WLD_Main_A_DEN)
+[CHAOS +00:28:29] ================ COMBAT 40f70e13-10a9-df8c-17be-f8f09fb53d64 ENDED =================
+[CHAOS +00:29:00] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +00:29:56] bark started: PLA_KarlachRecruitmentTollhouse_VB_FoundKey_bfd58349-b4d3-60ab-5efa-7d4756a48907
+[CHAOS +00:30:20] wild: crime-region -> (nil)
+[CHAOS +00:30:20] equip: tier 2 (group 1) role ranged ST_MartialRangedWeapons + light-armor + no extra prof MediumArmor;LightArmor;Shields;SimpleWeapons;MartialWeapons
+[CHAOS +00:30:20] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:30:20] equip: potions 1
+[CHAOS +00:30:20] equip: tier 2 (group 1) role melee ST_SimpleMeleeWeapons + clothes + no extra prof SimpleWeapons
+[CHAOS +00:30:20] equip: potions 2
+[CHAOS +00:30:20] equip: tier 2 (group 1) role ranged ST_MartialRangedWeapons + light-armor + no extra prof MediumArmor;LightArmor;Shields;SimpleWeapons;MartialWeapons
+[CHAOS +00:30:20] equip: armor ARM_StuddedLeather_19451420 (light)
+[CHAOS +00:30:20] equip: potions 1
+[CHAOS +00:30:20] wild: spawned group 1 tier 1 (roll 77) 4 mobs, (neutral travelers) type Humanoid at ~ 69m map (91, 570) h 22
+[CHAOS +00:30:20] announce: Travelers pass through the area...
+[CHAOS +00:30:20] wild: stack reset (spawned after 1 misses)
+[CHAOS +00:30:20] toggle: shouts granted to Dwarves_Female_Player_Trailer_451559d2-b993-1176-1401-9250c32d5e0c
+[CHAOS +00:30:20] namefix: b883473f-29ee-ee8b-ea6c-0edd0860e02b (Deep Gnome) -> Gnome Deep Ranger
+[CHAOS +00:30:20] wild: member placed, drift 13.8m -
+[CHAOS +00:30:20] wild: member placed, drift 12.6m -
+[CHAOS +00:30:20] namefix: 451559d2-b993-1176-1401-9250c32d5e0c (Dwarf) -> Dwarf Commoner
+[CHAOS +00:30:20] wild: member placed, drift 13.8m -
+[CHAOS +00:30:20] namefix: c972b12f-1db1-6d41-31a5-79d4187baf4a (Half-Elf) -> Half Elf Ranger
+[CHAOS +00:30:20] namefix: d83fc2a6-ac5d-9361-1f21-c5e5300a2df7 (Half-Elf) -> Half Elf Ranger
+[CHAOS +00:30:20] wild: member placed, drift 13.7m -
+[CHAOS +00:30:21] arm check: cfb5ee6f-cea5-b02b-1d4e-41849192da1f on 451559d2-b993-1176-1401-9250c32d5e0c
+[CHAOS +00:30:21] arm check: 4c649278-0b03-a9ef-69ed-64f4ee0059eb on d83fc2a6-ac5d-9361-1f21-c5e5300a2df7
+[CHAOS +00:30:21] arm check: 6dfaf533-eff9-9088-d8f1-2114b13af6a6 on c972b12f-1db1-6d41-31a5-79d4187baf4a
+[CHAOS +00:30:43] toggle: shouts granted to S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c
+[CHAOS +00:31:50] rename(SetStoryDisplayName): called
+[CHAOS +00:31:50] DisplayName component dump: {
+    "Name": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF9AA9F90",
+        "Handle": {
+            "Handle": "h4d1bbdf6g9fa1g4a40g8f8eg55ff07413dec",
+            "Version": 2
+        }
+    },
+    "Title": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF9AA9F90",
+        "Handle": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        }
+    }
+}
+[CHAOS +00:31:50] leader buffs: CHAOS_VIT_2 ok | CHAOS_STAT_1 ok
+[CHAOS +00:31:50] gold: Gold_Pocket_Poor lvl 1 on 16fbb381-79fc-81bc-cceb-43c52d9370c8
+[CHAOS +00:31:50] announce: Krevv the Nine-Fingered joins the battle with reinforcements!
+[CHAOS +00:31:50] wild: leader Krevv the Nine-Fingered
+[CHAOS +00:31:50] wild: spawned group 2 tier 2 (roll 81) 9 mobs, (evil pack) type Fiend at ~ 62m map (121, 440) h 22
+[CHAOS +00:31:50] announce: A hostile warband prowls nearby...
+[CHAOS +00:31:50] namefix: 4dec7599-87db-0eb1-2fff-82feed2e7651 (Imp) -> Imp Weak No XP
+[CHAOS +00:31:50] namefix: 9028ac96-2adb-2f86-b581-b45b5b6b365f (Imp) -> Imp Weak
+[CHAOS +00:31:50] wild: member placed, drift 3.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] wild: member placed, drift 1.9m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] wild: member placed, drift 3.6m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] namefix: b33032d6-3072-ba3e-9eb2-47f0e7b18bcf (Imp) -> Imp Weak No XP
+[CHAOS +00:31:50] wild: member placed, drift 2.9m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] namefix: 0cb18933-abbb-effb-309f-4c6dde1984e9 (Imp) -> Imp Weak
+[CHAOS +00:31:50] wild: member placed, drift 3.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] wild: member placed, drift 3.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] wild: member placed, drift 1.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] namefix: ce215e69-1c5d-1501-cf72-9aa51f099437 (Imp) -> Imp Weak No XP
+[CHAOS +00:31:50] namefix: 16fbb381-79fc-81bc-cceb-43c52d9370c8 (Krevv the Nine-Fingered) -> Imp Weak
+[CHAOS +00:31:50] wild: member placed, drift 2.2m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] namefix: 449eb18f-7422-a165-09a8-dbae3554f286 (Imp) -> Imp Weak No XP
+[CHAOS +00:31:50] wild: member placed, drift 3.8m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:31:50] namefix: 585c36c6-5511-fa4f-663c-be54e2e82d22 (Imp) -> Imp Weak No XP
+[CHAOS +00:31:50] namefix: 81c9acad-c32c-3968-e239-e85aadcabb8c (Imp) -> Imp Weak No XP
+[CHAOS +00:33:20] wild: no spawn - chance roll 83 (need <=25, miss 1)
+[CHAOS +00:33:55] wild: group 2 despawns in ~ 26 min
+[CHAOS +00:34:50] wild: no spawn - chance roll 50 (need <=27, miss 2)

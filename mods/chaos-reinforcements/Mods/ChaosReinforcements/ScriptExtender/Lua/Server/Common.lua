@@ -186,6 +186,10 @@ end
 
 -- native-stat gate for the player's level: nil = entry is fine
 function passesGate(e, base)
+    -- v3.48.3 (obs #003): never spawn from *_Player_* root templates - they create
+    -- player-flagged characters (a lvl1 "Dwarf Commoner" joined the party mid
+    -- recruit-dialog) and carry LevelOverride 1 regardless of party level.
+    if e.id and e.id:find("_Player_", 1, true) then return false end
     -- native level gate: a stat block that is natively several levels above the party
     -- (Floating_Head etc.) is out-of-depth even when its hp/ac pass (lvl-7 vs lvl-2 party)
     if e.lvl and e.lvl > base + LEVEL_JITTER then return false end

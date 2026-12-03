@@ -11,3 +11,10 @@ It should never happen in the first place though.
 
 Status: Fixed in v3.48.2 (camped flag persisted in ModVar across save/load + GUID-normalized latch; see HANDOVER 2026-12-03)
 logfile: warbands-still-spawn-in-camp-002.log
+
+# 003. Party joined by a lvl1 commoner
+
+Warband was triggered while I spoke to Karlack (an npc that can join the party) - and I think the warband spawned sometime in between that chat - after Karlach joined me, I had a lvl1 commoner in my party as well. And this lvl1 commoner is part of a party of 3 other rangers waiting for me. They're not hostile to her. All seem to be level 1 as well while I'm lvl4; not sure if that should be possible?
+
+Status: Fixed in v3.48.3 (root cause: neutral-traveler pool contained *_Player_Trailer_* root templates - spawning from a player template creates a player-flagged lvl1 character that can join the party; passesGate now rejects any `_Player_` id. See HANDOVER 2026-12-03)
+logfile: party-joined-by-a-lvl1-commoner-003.log

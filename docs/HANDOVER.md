@@ -2,6 +2,21 @@
 
 ## Open right now
 
+- **v3.48.3 (obs #003 log 2026-12-03)**: a lvl1 "Dwarf Commoner" JOINED THE PARTY
+  during Karlach's recruit dialog. Root cause: the neutral-travelers pool is built from
+  `pr = true` CreatureDB entries, and 6 of those are `*_Player_Trailer_*` ROOT templates
+  (character-creator donors). `Osi.CreateAtObject` on a player template spawns a
+  player-flagged character — the engine then added it to the party on the next
+  party-composition change (Karlach joining). Player templates also carry
+  LevelOverride 1, hence "lvl1 commoner at party lvl4". Fix: `passesGate` (Common.lua)
+  now rejects any entry id containing `_Player_` — one choke point covering wild evil
+  packs, neutral travelers, themed pools and Chaos.lua reinforcements (all funnel
+  through `gatedPool`). CHAOST team templates are unaffected (their gen_teams.py donors
+  are all BASE_*/Guard NPC templates). Neutral pool still populated at low levels via
+  the BASE_* player-race entries. Pak installed. **Playtest confirm**: force a neutral
+  traveler group (`!chaos_force` tier 1) near a recruit dialog — travelers must spawn
+  as plain NPCs (namefix names, no party join), and no `toggle: shouts granted to
+  <race>_..._Player_...` lines.
 - **v3.48.2 (obs #002 load-into-camp log 2026-12-03)**: loading a save made IN CAMP
   fires NO `TeleportedToCamp` at all (the pair only fires on real enter/leave) — the
   latch could never engage on load and wilds resumed once the 210s load grace expired.
