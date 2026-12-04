@@ -30,6 +30,8 @@ game restart, nothing persisted).
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
+| `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
+| `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 
 ## 2. Non-console equivalent
 
@@ -47,16 +49,19 @@ per-combat chance roll; if no fight is active, `discover(nil, …)` classifies n
 it acts like a no-fight call (pool fallback), so call it DURING a fight.
 
 ### 3.2 `!chaos_status` — pipeline snapshot
-Two lines:
+Two lines (v3.74 adds the difficulty profile to both):
 ```
-status: misses N combats seen M | toggles: wilds ON reinforce ON
-wild: lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 36-54%) | force - | gate clear
+status: difficulty honour | misses N combats seen M | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | toggles: wilds ON reinforce ON
+wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
-- `misses` = combat rolls without a wave (each adds +10-30% to the next roll)
+- `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
+  knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
+- `misses` = combat rolls without a wave (each adds +stack to the next roll)
 - `groups n/3` = live wild groups vs cap; `backoff` = minutes left of the post-fight cooldown
 - `campers N` = characters with a camp latch (0 when out of camp; summons/pets count and
   never clear — the `camp-quiet Xs` part is the real wake/sleep signal)
-- `misses N (next lo-hi%)` = the wild heartbeat stack (each miss adds +2-8%)
+- `misses N (next lo-hi%)` = the wild heartbeat stack; `heartbeat` = current roll interval;
+  `tiers a/b` = the wild tier roll thresholds (roll <= a → tier 1, <= b → tier 2, else 3)
 - `force …` = active `!chaos_force` overrides; `gate` = why the last heartbeat was blocked
 
 ### 3.3 `!chaos_wolf`
@@ -91,6 +96,101 @@ Same flip as the shouts; argument-less call prints usage.
 ### 3.7 `!chaos_rename <text>`
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
+
+### 3.8 `!chaos_leak [temp|perm|kill|persist|clear]` — "gear on the floor with no mobs" probe
+Spawns fully equipped CHAOST_* mob(s) next to the host and then reports what happens to each
+item. Everything is **logged per item** (`IsDestroyed`, `IsInInventory`, `GetInventoryOwner`,
+`GetPosition`), so the answer is in `ChaosReinforcements.log` — no need to catch the moment
+in-game:
+
+```
+!chaos_leak          # temporary actor, delete it        (control: expect clean)
+!chaos_leak perm     # non-temporary actor, delete it    (call is refused - see below)
+!chaos_leak kill     # temporary actor: kill it, then reap the body
+!chaos_leak persist       # leave two LIVE temporary spawns behind (nothing is killed);
+                          #   reports on every save/load AND level entry until cleared
+!chaos_leak persist perm  # same, but the pair is spawned with _Temporary = 0
+!chaos_leak clear         # stop the persist reports
+```
+
+Lines to read:
+- `chaos_leak: carries weapon <guid>` / `carries breast <guid>` — proof the equip landed
+  (`WARNING - no weapon/armor on the mob` means the run cannot judge the question; the
+  server cannot see inventory items like potions/arrows at all).
+- `[after delete] … destroyed = 1 | not in world` → the gear went with the actor (clean).
+- `[after delete] … destroyed = 0 | IN WORLD at x,y,z` → the deletion dropped the gear.
+- `kill` mode prints `[corpse] …` and then `[body reaped] …` (what the loot did when the
+  body went away).
+- `persist` mode leaves **two LIVE spawns** (nothing is killed — the failing case is a pack
+  standing there when you saved) and writes actor + item guids plus `mode|temporary=N` to
+  profile `Script Extender/Chaos_leak_persist.txt`. After that **every** session load and
+  level entry (+3 s, deduped over 10 s) logs a `[reload]` block and the file is kept, so you
+  can keep playing and read the log later. Per item it says one of:
+  `destroyed - went with its actor`, `inside holder <guid>` (normal corpse loot) or
+  `LOOSE ON THE GROUND at x,y,z` — the last one, with its actor gone, *is* the bug.
+  `persist perm` repeats it with `_Temporary = 0`. `!chaos_leak clear` stops it.
+  Run it, then **save, quit the game, restart and load** (an in-session reload is not the
+  same test — corpses survive that, which is what fooled the first attempt).
+
+**Owner verdicts (2026-11-29/30):**
+- `temp` — despawns, leaves nothing behind. Our delete paths (wild TTL expiry, over-level
+  ladder) are **clean**; no gear stripping needed.
+- `perm` — did **not** despawn at all: `RequestDeleteTemporary` is ignored for a
+  non-temporary actor, and the gear was then looted from its ordinary corpse. So
+  `_Temporary = 0` is no cleanup route for us.
+- `kill` — our own reap of the corpse takes the loot with it. Clean.
+- `persist` (save/reload) — both actors came back `present: true dead: 1` with all four
+  items sitting at their actors' exact coordinates, i.e. **inside the corpses**: the save
+  load does not reap them and spills nothing. (That run's "IN WORLD" wording was
+  misleading — it only meant "exists"; the new wording tells the two apart.)
+- Left to test: the **level/area change** reaper — the persistent reports now cover it.
+
+### 3.9 `!chaos_persist [spawn|status|clear]` — savegame-persistence probe (v3.58)
+
+Two questions in one save/load cycle, because the answers stopped being obvious:
+
+1. does a `_Temporary` actor created by `Osi.CreateAtObject` come back with the save?
+2. does a mod-variable ledger survive a session at all? (v3.53-v3.57 answer was *no*, silently:
+   SE mod variables hold ONE primitive, so the ledgers' Lua tables were never stored)
+
+- `!chaos_persist spawn` — spawns one CHAOST melee mob next to the host (level 5, temporary),
+  appends `guid|templateId` to the persistent var `ChaosProbeSpawns` (a `\n`-joined STRING),
+  and logs `probe: spawned CHAOST_… -> <guid>`. Then: **save, quit the game, restart, load.**
+- `!chaos_persist` / `!chaos_persist status|list` — on every load the mod logs, without asking:
+  - `vars: OK|UNAVAILABLE | backend <modvar|host-entity|nil> | gear N | leader names M | probes
+    K | groups G entry(ies)` (an empty ledger is the tell that persistence itself is broken — that
+    is how v3.53-v3.57 hid; since v3.61 the line also names WHICH store answered),
+  - `probe: ALIVE|DEAD (corpse)|GONE <tpl> <guid> at x y z name: <rendered name>` per record.
+    `ALIVE` = restored and running, `DEAD (corpse)` = restored body (vanilla corpses last 1-2
+    long rests), `GONE` = purged; the name field validates v3.56's static `.loca` DisplayName.
+  - the verdicts also run **on demand in the same session** (`!chaos_persist`), which is how the
+    long-rest question gets tested: spawn → status (ALIVE) → long rest → status again.
+- `!chaos_persist clear` — wipe the probe ledger.
+
+Reading the verdict: `ALIVE` → template identity + save restore both work, so a lost pack means
+its template id changed; `GONE` → temporary actors never serialize, and persistence needs a
+respawn-from-ledger feature instead of stable ids. The probe prunes `GONE` records, so each
+`spawn` is a one-shot experiment.
+
+### 3.10 `!chaos_kit [guid]` — live kit inspector (v3.73)
+
+Answers "what does the ENGINE think this mob is" during a playtest — the offline half is the
+`CHAOST_…` entry in `CHAOS_Teams.txt`, but slot counts after the UCL progressions, post-ASI
+abilities and the actual spellbook only exist on the live entity (born from the v3.72
+double-slots bug: the owner could only see the volume by counting casts in a fight).
+
+- `!chaos_kit` — inspects the **live group member nearest to the host** (adopted packs count);
+  no members → it says so and hints `!chaos_force spawn on`.
+- `!chaos_kit <guid>` — that specific character.
+
+Output lines (all in ChaosReinforcements.log): stat name + level + HP; abilities
+(`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the shipped kit from the
+stat's `DefaultBoosts` (spells / passives / slot-boost groups); then the live side —
+`live spellbook (N): …` (entity `SpellBook.Spells`) and `live resource <k> = …` lines
+(entity `ActionResources`, bounded dump). The live-side reads are shape-defensive: if a
+component's shape surprises us, the log prints the property names instead of dying — paste
+that line back and the next build targets them. Identity lines use Osi queries only
+(`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
 ## 4. Raw Lua (not a command, but powerful)
 

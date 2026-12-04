@@ -1,0 +1,30 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:03] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:11] toggle: shouts granted to Elves_Female_High_Player_4cae379d-89a3-8bf8-b410-bd0a7e081c80
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:11] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(15))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 867018771
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 0 | leader names 0 | probes 0 | groups 1 entry(ies)
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: A stray pack still roams the area - no fight within 5 min and it fades away.
+[CHAOS +00:00:22] wild: group 3 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:01:23] wild: group 3 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:41] wild: no spawn - chance roll 81 (need <=25, miss 1)

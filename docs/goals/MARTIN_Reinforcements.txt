@@ -41,8 +41,10 @@ INITSECTION
 
 DB_MARTIN_AutoEnabled(1);
 
-// Levels where we do NOT add bodies: endgame / cutscene-driven. The prologue
-// (TUT_Avernus_C) is deliberately NOT blacklisted, so the Nautiloid is the test bed.
+// Levels where we do NOT add bodies: endgame / cutscene-driven. v3.76: the prologue
+// (TUT_Avernus_C) is now blacklisted too - owner starts real Honour runs and the lvl 1-2
+// party is ultra-squishy; the Nautiloid was only ever the test bed.
+DB_MARTIN_LevelBlacklist("TUT_Avernus_C");
 DB_MARTIN_LevelBlacklist("CRE_Main_A");
 DB_MARTIN_LevelBlacklist("INT_Main_A");
 DB_MARTIN_LevelBlacklist("BGO_Main_A");

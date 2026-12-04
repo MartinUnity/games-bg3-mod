@@ -14,8 +14,14 @@ local function clog(...)
     pcall(function () Ext.IO.SaveFile("ChaosReinforcements_client.log", table.concat(LINES, "\n")) end)
 end
 
-local TOAST_MS = 5000   -- how long a toast stays on screen
+-- v3.67 owner request: the load-time announcements (stray-pack adoption etc.) fire while the
+-- CLIENT is still behind the black loading screen, so a 5 s toast was gone before the screen
+-- unblacked. Two measures: toasts that arrive before the client session is ready are QUEUED and
+-- shown once the level is up (joined into one), and the display time is longer.
+local TOAST_MS = 10000  -- how long a toast stays on screen
 local current = nil     -- only one toast at a time; a new one replaces the old
+local sessionReady = false
+local pending = {}      -- announcements received during the loading screen
 
 local function toast(text)
     -- out with the old
@@ -66,9 +72,31 @@ local function toast(text)
     if not okT then clog("toast: client timer refused - window stays until closed manually") end
 end
 
+-- flush what piled up behind the loading screen, a beat after the level is up
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitFor, 2000, function ()
+            if not sessionReady then
+                sessionReady = true
+                if #pending > 0 then
+                    toast(table.concat(pending, "\n"))
+                    pending = {}
+                end
+            end
+        end)
+    end)
+end)
+
 if Channels and Channels.Announce then
     Channels.Announce:SetHandler(function (text, user)
-        toast(tostring(text))
+        text = tostring(text)
+        if not sessionReady then
+            pending[#pending + 1] = text
+            clog("toast queued (client session not ready):", text)
+            if #pending > 5 then table.remove(pending, 1) end   -- never grow unbounded
+            return
+        end
+        toast(text)
     end)
     clog("AnnounceClient.lua loaded, listening on ChaoSAnnounce channel")
 else

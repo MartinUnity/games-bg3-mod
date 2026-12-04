@@ -45,3 +45,20 @@ data "StackId" "CHAOS_STAT_3"
 data "StatusType" "BOOST"
 data "Boosts" "Ability(Strength,3);Ability(Dexterity,3);Ability(Constitution,3)"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+// v3.75 HONOUR-only extra on top of HEALTHBOOST_HARDCORE (which already gives every NPC the
+// tactician random HP roll + static attack/DC on STATUS_HARD). Owner: HP is the chaotic
+// part, so this adds ONLY random HP (15% + 2d20 -> honour totals ~30% + 1d20+2d20);
+// attack/DC stay at the static vanilla +2/+2 from HEALTHBOOST_HARDCORE.
+// Applied from Lua (Common.lua applyHonourBoost) only when difficultyTier() == "honour" -
+// the stats layer cannot split Tactician vs Honour (DifficultyStatuses keys are only
+// STATUS_EASY/MEDIUM/NORMAL/HARD). Applied to our spawns at spawn time and to every enemy
+// discovered in combat; guarded by HasActiveStatus so a re-apply never re-rolls an existing
+// instance. Dice roll per character at application and persist in the savegame with the status.
+new entry "CHAOS_HONOUR_BOOST"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_HONOUR_BOOST"
+data "StatusType" "BOOST"
+data "Boosts" "IncreaseMaxHP(15%);IncreaseMaxHP(2d20)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"

@@ -1,0 +1,3626 @@
+{
+ "0324e2f4-ad38-4245-ae8b-afd490f8c1a4": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": []
+   },
+   "10": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "13": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": []
+   },
+   "16": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": []
+   },
+   "19": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_NPC_ThirdCaster"
+ },
+ "038ef2a0-98f5-4800-9718-a5de0406a03d": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "UCL_DraconicAncestry_Red_NoFreeSpell"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_ElementalAffinity_Damage_Red_NoFreeSpell",
+     "ElementalAffinity_Resistance_Fire"
+    ]
+   }
+  },
+  "name": "UCL_DraconicBloodline_Red"
+ },
+ "06762adc-24d9-4689-8d09-8dfa9182dd4b": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(13)",
+     "Tag(RANGER)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Stealth)",
+     "ProficiencyBonus(Skill,AnimalHandling)",
+     "ProficiencyBonus(SavingThrow,Strength)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "FavoredEnemy_BountyHunter",
+     "NaturalExplorer_WastelandWander_Fire"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": [
+     "UCL_HalfCaster",
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_Longstrider",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "ExtraAttack",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "FavoredEnemy_KeeperOfTheVeil",
+     "NaturalExplorer_WastelandWander_Poison"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "LandsStride_DifficultTerrain",
+     "LandsStride_Surfaces"
+    ]
+   }
+  },
+  "name": "UCL_Ranger"
+ },
+ "0b04501c-cb9a-45d0-8048-6f3d03689b67": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(HARLEQUIN)",
+     "ProficiencyBonus(Skill,SleightOfHand)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(LightArmor)",
+     "Proficiency(HandCrossbows)",
+     "Proficiency(Rapiers)",
+     "Proficiency(Scimitars)"
+    ],
+    "passives": [
+     "UCL_DeadlyFlow",
+     "UCL_DeadlyFlow_Spell_Check",
+     "UCL_DeadlyFlow_Technical_Hit",
+     "UCL_DeadlyFlow_Technical_Miss"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": [
+     "UCL_UnnaturalAgility",
+     "UCL_UnnaturalAgility_Reduced"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": [
+     "ExtraAttack"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": [
+     "UCL_MenacingStrikes",
+     "UCL_MenacingStrikes_FrightenedAdv"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Harlequin"
+ },
+ "0dee541e-da49-439b-aac3-568a61be4fb4": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(13)",
+     "Tag(RANGER)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(Skill,Stealth)",
+     "ProficiencyBonus(Skill,AnimalHandling)",
+     "ProficiencyBonus(SavingThrow,Strength)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "FavoredEnemy_BountyHunter",
+     "NaturalExplorer_WastelandWander_Fire"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": [
+     "UCL_HalfCaster",
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_Longstrider",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "Tag(RANGER_GLOOM_STALKER)",
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": [
+     "DreadAmbusher",
+     "SuperiorDarkvision"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "ExtraAttack",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "Tag(ROGUE)",
+     "ActionResource(SneakAttack_Charge,1,0)",
+     "ExpertiseBonus(Acrobatics)",
+     "ExpertiseBonus(Stealth)",
+     "ProficiencyBonus(Skill,SleightOfHand)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(Skill,Stealth)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Intelligence)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_Unlock",
+     "UCL_SneakAttack_1"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "Tag(ROGUE_ASSASSIN)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_2",
+     "Assassinate_Initiative",
+     "Assassinate_Ambush",
+     "Assassinate_Resource"
+    ]
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": [
+     "UCL_FavoredEnemy_MageBreaker",
+     "NaturalExplorer_WastelandWander_Cold"
+    ]
+   }
+  },
+  "name": "UCL_GloomStalker_Assassin"
+ },
+ "0ed759fc-4856-4568-9405-929d731899dd": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Archery"
+    ]
+   }
+  },
+  "name": "UCL_1_FightingStyle_Archery"
+ },
+ "11077bb4-14cb-47c4-9962-d93d0b71a635": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(ARTIFICER)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(Skill,Arcana)",
+     "ProficiencyBonus(Skill,Investigation)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "ProficiencyBonus(SavingThrow,Constitution)",
+     "Proficiency(LightArmor)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)"
+    ],
+    "passives": [
+     "UCL_Longstrider",
+     "UCL_FalseLife",
+     "UCL_CanFalseLife_1",
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_HalfCaster",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ExpertiseBonus(SleightOfHand)"
+    ],
+    "passives": [
+     "UCL_ArtificerInfusion_1"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_CanFalseLife_2",
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHp(9)",
+     "ActionResource(UCL_FlashOfGeniusCharge,3,0)",
+     "ExpertiseBonus(SleightOfHand)"
+    ],
+    "passives": [
+     "UCL_ArtificerInfusion_2"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": [
+     "UCL_FlashOfGenius"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(UCL_FlashOfGeniusCharge,1,0)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": [
+     "UCL_CanFalseLife_3",
+     "UCL_UnlockedSpellSlotLevel3",
+     "UnlockedSpellSlotLevel3"
+    ]
+   }
+  },
+  "name": "UCL_Artificer"
+ },
+ "13abbf29-3a70-4854-805d-c9ede2147adb": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "DualWielder_BonusAC",
+     "DualWielder_PassiveBonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_DualWielder"
+ },
+ "14599945-cb3d-461a-9937-8691ac8923ed": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(13)",
+     "Tag(PALADIN)",
+     "ProficiencyBonus(Skill,Religion)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(SavingThrow,Wisdom)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(HeavyArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)",
+     "ActionResource(LayOnHandsCharge,3,0)",
+     "ActionResource(ChannelOath,1,0)"
+    ],
+    "passives": [
+     "UCL_IsPaladinLevel_1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_HalfCaster",
+     "UCL_IsPaladinLevel_2",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": [
+     "UCL_IsPaladinLevel_3",
+     "DivineHealth"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(LayOnHandsCharge,1,0)"
+    ],
+    "passives": [
+     "UCL_IsPaladinLevel_4"
+    ]
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UCL_IsPaladinLevel_5",
+     "ExtraAttack",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": [
+     "UCL_AuraOfProtection",
+     "UCL_IsPaladinLevel_6"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": [
+     "UCL_IsPaladinLevel_7"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": [
+     "UCL_IsPaladinLevel_8"
+    ]
+   }
+  },
+  "name": "UCL_Paladin"
+ },
+ "16f7e7c4-f39d-4902-a782-9ca68444e01d": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(15)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Bonus_Hp"
+ },
+ "181bb485-b676-4e66-8a46-3f7aa1e31415": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Wis_Asi"
+ },
+ "1c4c6006-0b49-4dac-954a-5a83b815a695": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(13)",
+     "Tag(FIGHTER)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(SavingThrow,Strength)",
+     "ProficiencyBonus(SavingThrow,Constitution)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(HeavyArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": []
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "ExtraAttack"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter"
+ },
+ "1dad8652-72ba-4257-9247-2feaedce6050": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Strength,1,20)"
+    ],
+    "passives": [
+     "TavernBrawler"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_TavernBrawler_Str"
+ },
+ "20c3aeb1-8a5c-4a62-8a21-78b488c3bca8": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(WIZARD_NECROMANCY)",
+     "Savant(Necromancy)"
+    ],
+    "passives": [
+     "UCL_FalseLife",
+     "UCL_Reaper",
+     "UCL_CanFalseLife_1",
+     "GrimHarvest"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanFalseLife_2"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanFalseLife_3"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_UndeadThrall_FreeSpell",
+     "UCL_UndeadThrall_ExtraSummon",
+     "UndeadThrall_BetterSummon"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanFalseLife_4"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanFalseLife_5"
+    ]
+   }
+  },
+  "name": "UCL_NecromancySchool"
+ },
+ "2375ac5d-f13b-4a8b-8f1d-da0141cc9b79": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BARD_SWORDS)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Scimitars)",
+     "Proficiency(Rapiers)"
+    ],
+    "passives": [
+     "UCL_CanUseFlourish"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "ExtraAttack"
+    ]
+   }
+  },
+  "name": "UCL_SwordsCollege"
+ },
+ "264c0d9b-2336-42d9-b9c5-5ada24a650fa": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(WARLOCK_FATHOMLESS)"
+    ],
+    "passives": [
+     "UCL_GiftOfTheSea",
+     "UCL_TentacleOfTheDeep_1"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_TentacleOfTheDeep_5"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_OceanicSoul",
+     "UCL_GuardianCoil_Summoner",
+     "UCL_TentacleOfTheDeep_6"
+    ]
+   },
+   "10": {
+    "boosts": [],
+    "passives": [
+     "UCL_TentacleOfTheDeep_10",
+     "UCL_CanGraspingTentacle",
+     "UCL_GraspingTentacle_10"
+    ]
+   }
+  },
+  "name": "UCL_Fathomless"
+ },
+ "2919cea5-a0c1-46e8-9774-4c9f03ba3d5f": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_RepellingBlast",
+     "UCL_AgonizingBlast"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_PactOfTheChain"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "DevilsSight"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_MageArmor",
+     "ArmorOfShadows"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_LanceOfLethargy"
+    ]
+   }
+  },
+  "name": "UCL_EldritchBlaster_1"
+ },
+ "297e6a65-7167-43b6-a4af-1bb95415d410": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(30)",
+     "UnlockInterrupt(Interrupt_DeflectAttack_UCL)",
+     "ActionResource(UCL_RepairCharge,3,0)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Perception)",
+     "ProficiencyBonus(SavingThrow,Constitution)"
+    ],
+    "passives": [
+     "UCL_MightOfTheMaster_Heal_1",
+     "UCL_MightOfTheMaster_1",
+     "Surprise_Immunity",
+     "UCL_SteelDefender_1"
+    ]
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(12)"
+    ],
+    "passives": [
+     "UCL_MightOfTheMaster_Heal_2",
+     "UCL_MightOfTheMaster_2",
+     "UCL_SteelDefender_2"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(12)"
+    ],
+    "passives": [
+     "UCL_SteelDefender_3"
+    ]
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(12)"
+    ],
+    "passives": [
+     "UCL_MightOfTheMaster_Heal_3",
+     "UCL_MightOfTheMaster_3",
+     "UCL_SteelDefender_4"
+    ]
+   }
+  },
+  "name": "UCL_SteelDefender"
+ },
+ "29cca194-7d41-4fb3-b32d-d5873ba7371e": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Dueling"
+    ]
+   }
+  },
+  "name": "UCL_2_FightingStyle_Dueling"
+ },
+ "31d636c6-b955-4e68-a6e7-79d7302453b9": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BARBARIAN_WILDHEART)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "LandsStride_DifficultTerrain",
+     "LandsStride_Surfaces",
+     "LandsStride_Advantage"
+    ]
+   }
+  },
+  "name": "UCL_TotemWarriorPath"
+ },
+ "348f783f-d3b8-4a05-9bc7-b13217990a50": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(SORCERER_DRACONIC)",
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": [
+     "DraconicResilience"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_ElementalAffinity_Resistance_Check_NoFreeSpell"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(1)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_DraconicBloodline"
+ },
+ "3504d210-747c-4efa-9957-6ec94dcdcf81": {
+  "levels": {
+   "3": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Dueling"
+    ]
+   }
+  },
+  "name": "UCL_3_FightingStyle_Dueling"
+ },
+ "35539b35-76aa-4da1-8b56-cb124497eca1": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(WIZARD_EVOCATION)",
+     "Savant(Evocation)"
+    ],
+    "passives": [
+     "SculptSpells"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "PotentCantrip"
+    ]
+   }
+  },
+  "name": "UCL_EvocationSchool"
+ },
+ "36d19089-578d-474f-bfa0-b37f14a138c8": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "GreatWeaponMaster_BonusDamage",
+     "GreatWeaponMaster_BonusAttack"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_TwoHander"
+ },
+ "3835c8ee-0200-4dd2-a6c2-fd4c518dd5f4": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(PALADIN_DEVOTION)"
+    ],
+    "passives": [
+     "Oath_Devotion_Tenents"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": []
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_AuraOfDevotion"
+    ]
+   }
+  },
+  "name": "UCL_Ancients"
+ },
+ "38416c1a-9b9c-4d62-a2a2-1a9853fcb592": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Intelligence,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Intelligence,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Int_Asi"
+ },
+ "3c756b75-579d-4a6e-9248-4a660261c524": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(MONK)",
+     "ProficiencyBonus(Skill,Insight)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(SavingThrow,Strength)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(Shortswords)",
+     "ActionResource(KiPoint,2,0)"
+    ],
+    "passives": [
+     "UnarmoredDefense_Monk",
+     "MartialArts_DextrousUnarmedAttacks",
+     "MartialArts_UnarmedDamage",
+     "MartialArts_BonusUnarmedStrike",
+     "Monk_SoundSwitch",
+     "UCL_FlurryOfBlowsUnlock_NoUnlock"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "UnarmoredMovement_1"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "Tag(MONK_FOUR_ELEMENTS)",
+     "ActionResource(KiPoint,1,0)",
+     "ActionResource(DeflectMissiles_Charge,1,0)"
+    ],
+    "passives": [
+     "DeflectMissiles"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "Ability(Strength,1,20)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_Slowfall_NPC",
+     "TavernBrawler"
+    ]
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "ExtraAttack"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "UnarmoredMovement_2",
+     "KiEmpoweredStrikes"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "Tag(ROGUE)",
+     "ActionResource(SneakAttack_Charge,1,0)",
+     "ExpertiseBonus(Acrobatics)",
+     "ExpertiseBonus(Athletics)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(Skill,Stealth)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "Proficiency(LightArmor)",
+     "Proficiency(HandCrossbows)",
+     "Proficiency(Longswords)",
+     "Proficiency(Rapiers)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_1",
+     "UCL_SneakAttack_Unlock"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "Tag(ROGUE_THIEF)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_2",
+     "FastHands",
+     "SecondStoryWork"
+    ]
+   },
+   "10": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "Evasion",
+     "StillnessOfMind"
+    ]
+   },
+   "11": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "Ability(Strength,2,20)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": []
+   },
+   "12": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "ImprovedElementalCasting",
+     "UnarmoredMovement_DifficultTerrain"
+    ]
+   },
+   "13": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(KiPoint,1,0)"
+    ],
+    "passives": [
+     "UnarmoredMovement_3",
+     "PurityOfBody"
+    ]
+   }
+  },
+  "name": "UCL_FourElements_Thief"
+ },
+ "41b6d177-7d6f-4f41-a199-be10b7c82d8b": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BLOODHUNTER_MUTANT)"
+    ],
+    "passives": [
+     "UCL_MutagenCount_1",
+     "UCL_Mutagen_Potency"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_StrangeMetabolism",
+     "UCL_MutagenCount_2",
+     "UCL_Mutagen_Rapidity"
+    ]
+   }
+  },
+  "name": "UCL_Bloodhunter_Mutant_1"
+ },
+ "4318cdb8-c4fe-404f-a703-5ba88baaf65c": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanUseFamiliar_1"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanUseFamiliar_2"
+    ]
+   }
+  },
+  "name": "UCL_Familiar"
+ },
+ "4356e226-3b97-46c6-9e16-2b8f302ab42f": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(ROGUE)",
+     "ActionResource(SneakAttack_Charge,1,0)",
+     "ExpertiseBonus(Acrobatics)",
+     "ExpertiseBonus(Stealth)",
+     "ProficiencyBonus(Skill,SleightOfHand)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(Skill,Stealth)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "Proficiency(LightArmor)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(HandCrossbows)",
+     "Proficiency(Longswords)",
+     "Proficiency(Rapiers)",
+     "Proficiency(Shortswords)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_Unlock",
+     "UCL_SneakAttack_1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "UCL_SneakAttack_3",
+     "UncannyDodge"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ExpertiseBonus(Acrobatics)",
+     "ExpertiseBonus(Stealth)",
+     "ProficiencyBonus(Skill,Stealth)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Rogue"
+ },
+ "4577e872-7f55-448b-a6c4-bb3f5a3738b6": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(CLERIC)",
+     "ProficiencyBonus(Skill,Insight)",
+     "ProficiencyBonus(Skill,Medicine)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(SavingThrow,Wisdom)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_FullCaster",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(ChannelDivinity,1,0)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel3",
+     "DestroyUndead",
+     "UnlockedSpellSlotLevel3"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,3)",
+     "ActionResource(ChannelDivinity,1,0)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel4",
+     "UCL_FreedomOfMovement"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel5"
+    ]
+   },
+   "10": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   },
+   "11": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,6)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel6",
+     "UCL_HeroesFeast"
+    ]
+   },
+   "12": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Cleric"
+ },
+ "4a340c38-6bcf-4622-a9cd-77a726e159c8": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": []
+   },
+   "11": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": []
+   },
+   "13": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "15": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "17": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   },
+   "19": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_NPC_HalfCaster"
+ },
+ "4b87365a-69a3-4863-8d2f-4f30f630cbeb": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_RepellingBlast",
+     "UCL_AgonizingBlast"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_PactOfTheChain"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "DevilsSight"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_EldritchMind"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_LanceOfLethargy"
+    ]
+   }
+  },
+  "name": "UCL_EldritchBlaster_2"
+ },
+ "4e68dd42-6acf-409f-843f-4f5753df284e": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "UCL_ArmorOfAgathys",
+     "UCL_CanArmorOfAgathys_1",
+     "UCL_DraconicAncestry_White_NoFreeSpell"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanArmorOfAgathys_2"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanArmorOfAgathys_3"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_ElementalAffinity_Damage_White_NoFreeSpell",
+     "ElementalAffinity_Resistance_Cold"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanArmorOfAgathys_4"
+    ]
+   }
+  },
+  "name": "UCL_DraconicBloodline_White"
+ },
+ "4f22dd35-542c-4aa0-a790-b6c93c3e252f": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Str_Asi"
+ },
+ "52ce2956-83da-4ed2-9107-1ca8db0d9e91": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_ActionSurge_Ranged"
+ },
+ "55d4818d-3191-42ef-9719-a66b4ff29811": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(CLERIC_LIGHT)"
+    ],
+    "passives": [
+     "WardingFlare",
+     "DomainSpells"
+    ]
+   },
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_HasRadianceOfDawn"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "WardingFlare_Improved"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "UCL_PotentSpellcasting_NPC"
+    ]
+   }
+  },
+  "name": "UCL_LightDomain"
+ },
+ "585820e7-5836-494b-8ee3-ed26673f5821": {
+  "levels": {
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_FireShield_Chill"
+    ]
+   }
+  },
+  "name": "UCL_Wizard_FireShield_Chill"
+ },
+ "5a2f9fc6-b05d-4fc6-93d4-3052c8292397": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "GreatWeaponMaster_BonusDamage",
+     "GreatWeaponMaster_BonusAttack"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_Warcaster_TwoHand"
+ },
+ "5b91e529-a3bb-4fcd-bd59-de914b46f2fa": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_TwoWeaponFighting"
+    ]
+   }
+  },
+  "name": "UCL_2_FightingStyle_TwoWeaponFighting"
+ },
+ "5be7823a-4611-4bb5-a2ba-cc60be806378": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BERSERKER)"
+    ],
+    "passives": [
+     "RageFrenzyUnlock"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "MindlessRage"
+    ]
+   }
+  },
+  "name": "UCL_Berserker"
+ },
+ "61ae4889-e080-4e29-a6a9-a68c240744bf": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   },
+   "12": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Warcaster_Wis"
+ },
+ "658e5cdc-c04a-47df-9edd-8c1eec8a7ec2": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(FIGHTER_CHAMPION)"
+    ],
+    "passives": [
+     "ImprovedCritical"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "RemarkableAthlete_Proficiency",
+     "RemarkableAthlete_Jump"
+    ]
+   }
+  },
+  "name": "UCL_Champion"
+ },
+ "67c1fdb1-046f-47a2-9ed7-d9446c4f3f81": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BLOODHUNTER_PROFANE_SOUL)",
+     "Tag(BLOODHUNTER_PROFANE_SOUL_FATHOMLESS)",
+     "ActionResource(WarlockSpellSlot,1,1)"
+    ],
+    "passives": [
+     "UCL_CanEldritchBlast_1",
+     "UCL_UnlockedWarlockSpellSlotLevel1",
+     "UCL_RiteFocus_Fathomless",
+     "UCL_ThirdCaster",
+     "UCL_ArmorOfAgathys",
+     "UCL_CanArmorOfAgathys_1",
+     "UnlockedWarlockSpellSlotLevel1"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanEldritchBlast_2"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "ActionResource(WarlockSpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(WarlockSpellSlot,2,2)",
+     "ActionResourceOverride(WarlockSpellSlot,0,1)"
+    ],
+    "passives": [
+     "UCL_UnlockedWarlockSpellSlotLevel2",
+     "UCL_MysticFrenzy",
+     "UCL_IsRevealedArcana",
+     "UCL_CanArmorOfAgathys_2",
+     "UnlockedWarlockSpellSlotLevel2"
+    ]
+   }
+  },
+  "name": "UCL_Bloodhunter_ProfaneSoul_Fathomless"
+ },
+ "69055ac6-32b5-4684-bd4b-8ff6af06af03": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(HARLEQUIN_TORCHBEARER)"
+    ],
+    "passives": [
+     "UCL_Lightshow",
+     "UCL_LightShow_OnCombatStart"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_Firedancer",
+     "UCL_CanBreathOfTheDancingDragon"
+    ]
+   }
+  },
+  "name": "UCL_Torchbearer"
+ },
+ "69eae9b0-d17e-429c-9b61-03145d645d0b": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_GreatWeaponFighting"
+    ]
+   }
+  },
+  "name": "UCL_2_FightingStyle_GreatWeaponFighting"
+ },
+ "6bbf9cb8-ff20-4f15-b4c4-171742213498": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Charisma,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_WarCaster_Cha"
+ },
+ "6c0f42ea-069d-42cd-b9cd-5a9b926927e2": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "Mobile_PassiveBonuses",
+     "Mobile_CounterAttackOfOpportunity",
+     "Mobile_DashAcrossDifficultTerrain"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   }
+  },
+  "name": "UCL_Mobile_WarCaster"
+ },
+ "6ff11c41-24ae-47a7-b969-036b1a75c386": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(FIGHTER_BATTLEMASTER)",
+     "ActionResource(SuperiorityDie,4,0)"
+    ],
+    "passives": [
+     "Riposte"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(SuperiorityDie,1,0)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_BattleMaster"
+ },
+ "7680ac46-02fa-4109-97cc-51348846a162": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "UCL_DraconicAncestry_Blue_NoFreeSpell"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_ElementalAffinity_Damage_Blue_NoFreeSpell",
+     "ElementalAffinity_Resistance_Lightning"
+    ]
+   }
+  },
+  "name": "UCL_DraconicBloodline_Blue"
+ },
+ "7839dbea-69da-441f-9668-f91a904ee6b5": {
+  "levels": {
+   "3": {
+    "boosts": [],
+    "passives": [
+     "ColossusSlayer"
+    ]
+   }
+  },
+  "name": "UCL_Hunter"
+ },
+ "7b8f76a2-8e55-4ca4-abd5-7c69f3256cac": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(CLERIC_TRICKERY)"
+    ],
+    "passives": [
+     "DomainSpells"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_5"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_6",
+     "UCL_CanCloakOfShadows"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_7"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_8",
+     "UCL_CanDivineStrike_1",
+     "UCL_CanDivineStrike_Poison",
+     "UCL_Divine_Strike_Trickery_Toggle"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_9"
+    ]
+   },
+   "10": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_10"
+    ]
+   },
+   "11": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_11"
+    ]
+   },
+   "12": {
+    "boosts": [],
+    "passives": [
+     "UCL_Illusion_12"
+    ]
+   }
+  },
+  "name": "UCL_TrickeryDomain"
+ },
+ "7ccd0334-3564-405f-92ca-806d5a7ff501": {
+  "levels": {
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_TotemSpirit_Elk"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_AspectOfTheBeast_Elk",
+     "AspectOfTheBeast_Elk"
+    ]
+   },
+   "10": {
+    "boosts": [],
+    "passives": [
+     "AspectOfTheBeast_Crocodile"
+    ]
+   }
+  },
+  "name": "UCL_TotemWarriorPath_Elk"
+ },
+ "7dcf10d4-1137-4642-a623-c450c06ab1a9": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(RANGER_GLOOM_STALKER)"
+    ],
+    "passives": [
+     "DreadAmbusher",
+     "SuperiorDarkvision"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": []
+   }
+  },
+  "name": "UCL_GloomStalker"
+ },
+ "7eefd2dd-5aab-4349-9c22-7c38afe133c4": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "Tag(WIZARD)",
+     "ProficiencyBonus(Skill,Arcana)",
+     "ProficiencyBonus(Skill,Investigation)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "ProficiencyBonus(SavingThrow,Wisdom)",
+     "Proficiency(Daggers)",
+     "Proficiency(Quarterstaffs)",
+     "Proficiency(LightCrossbows)",
+     "ActionResource(ArcaneRecoveryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_FullCaster",
+     "UCL_MageArmor",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)",
+     "ActionResource(ArcaneRecoveryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,2,3)",
+     "ActionResource(ArcaneRecoveryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel3",
+     "UnlockedSpellSlotLevel3"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(ArcaneRecoveryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel4"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SpellSlot,1,5)",
+     "ActionResource(ArcaneRecoveryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel5"
+    ]
+   }
+  },
+  "name": "UCL_Wizard"
+ },
+ "7fa893da-ef8a-458c-a2cf-9de5a0fb0ef4": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Archery"
+    ]
+   }
+  },
+  "name": "UCL_2_FightingStyle_Archery"
+ },
+ "809d2014-01df-40b4-bada-f5b727a63c30": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Constitution,1,20)"
+    ],
+    "passives": [
+     "TavernBrawler"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_TavernBrawler_Wis"
+ },
+ "82f2fa2c-0ac8-458a-b1a3-2d82cd4f6639": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Intelligence,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_WarCaster_Int"
+ },
+ "85819660-73d2-4766-aa15-7348aab87cbd": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(ARTIFICER_BATTLESMITH)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "UCL_SteelDefender_1",
+     "UCL_BattleReady_OnCombatStart",
+     "UCL_BattleReady_MagicWeapon"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_SteelDefender_2",
+     "ExtraAttack"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_SteelDefender_3"
+    ]
+   },
+   "9": {
+    "boosts": [
+     "ActionResource(UCL_ArcaneJoltCharge,4,0)"
+    ],
+    "passives": [
+     "UCL_SteelDefender_4",
+     "UCL_ArcaneJolt"
+    ]
+   }
+  },
+  "name": "UCL_BattleSmith"
+ },
+ "85ffe605-411e-4f1b-b40b-ebbf2a5372f3": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "Sharpshooter_AllIn",
+     "Sharpshooter_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Sharpshooter"
+ },
+ "871d90b2-d03a-43e7-b471-cef742dcfa4f": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(BLOODHUNTER_LYCAN)",
+     "UnlockInterrupt(Interrupt_HybridTransformation_Werewolf_UCL)"
+    ],
+    "passives": [
+     "UCL_HeightenedSenses",
+     "UCL_HybridTransformation_1"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_StalkersProwess"
+    ]
+   }
+  },
+  "name": "UCL_Bloodhunter_Lycan"
+ },
+ "8d1fdcda-a548-4976-88af-7e672bae3410": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_CrimsonRite_Flame_OnCombatStart"
+    ]
+   }
+  },
+  "name": "UCL_CrimsonRite_Flame"
+ },
+ "999c38da-0409-4368-84b0-84b500e7365d": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(ROGUE_ASSASSIN)"
+    ],
+    "passives": [
+     "Assassinate_Initiative",
+     "Assassinate_Ambush",
+     "Assassinate_Resource"
+    ]
+   }
+  },
+  "name": "UCL_Assassin"
+ },
+ "9b294891-f501-4e14-be10-b932cfe0c3ed": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Dueling"
+    ]
+   }
+  },
+  "name": "UCL_1_FightingStyle_Dueling"
+ },
+ "9c4763f3-c485-4572-9991-b0f5385d61ce": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(WARLOCK_FIEND)"
+    ],
+    "passives": [
+     "UCL_DarkOnesBlessing"
+    ]
+   },
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_DarkOnesBlessing_2"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_DarkOnesBlessing_3"
+    ]
+   },
+   "4": {
+    "boosts": [],
+    "passives": [
+     "UCL_DarkOnesBlessing_4"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_DarkOnesBlessing_5"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "DarkOnesOwnLuck",
+     "UCL_DarkOnesBlessing_6"
+    ]
+   }
+  },
+  "name": "UCL_Fiend"
+ },
+ "a2a89b3b-945c-4fb0-a8a5-dd682206e3ab": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(CLERIC_DEATH)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "UCL_CanTollTheDead_1",
+     "UCL_IsDeathClericLevel_1",
+     "UCL_FalseLife",
+     "UCL_Reaper",
+     "UCL_CanFalseLife_1"
+    ]
+   },
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_2",
+     "UCL_TouchOfDeath"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_3",
+     "UCL_CanFalseLife_2"
+    ]
+   },
+   "4": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_4"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_CanTollTheDead_2",
+     "UCL_IsDeathClericLevel_5",
+     "UCL_CanFalseLife_3"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_6",
+     "UCL_InescapableDestruction"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_7",
+     "UCL_CanFalseLife_4",
+     "UCL_DeathWard"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_8",
+     "UCL_CanDivineStrike_1",
+     "UCL_CanDivineStrike_Poison",
+     "UCL_Divine_Strike_Death_Toggle"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_9",
+     "UCL_CanFalseLife_5"
+    ]
+   },
+   "10": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsDeathClericLevel_10"
+    ]
+   }
+  },
+  "name": "UCL_DeathDomain"
+ },
+ "a2e24907-b783-4cf7-b240-0e2ce563a256": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(RANGER_BEAST_MASTER)"
+    ],
+    "passives": [
+     "UCL_IsBeastMasterLevel_3"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "CompanionsBond",
+     "UCL_IsBeastMasterLevel_5"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsBeastMasterLevel_7"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsBeastMasterLevel_8"
+    ]
+   },
+   "11": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsBeastMasterLevel_11"
+    ]
+   }
+  },
+  "name": "UCL_BeastMaster"
+ },
+ "a3842d6e-15ba-4ca9-8ea9-6334daa8e566": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(DRUID_CIRCLE_OF_SPORES)"
+    ],
+    "passives": [
+     "UCL_SymbioticEntity",
+     "UCL_IsSporeDruidLevel_2",
+     "UCL_HasHaloOfSpores_1"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_3"
+    ]
+   },
+   "4": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_4",
+     "UCL_HasFungalResurgence_1"
+    ]
+   },
+   "5": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_5"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "ActionResource(FungalInfestationCharge,4,0)"
+    ],
+    "passives": [
+     "UCL_IsSporeDruidLevel_6",
+     "UCL_HasHaloOfSpores_2"
+    ]
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_7"
+    ]
+   },
+   "8": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_8"
+    ]
+   },
+   "9": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsSporeDruidLevel_9",
+     "UCL_HasFungalResurgence_2"
+    ]
+   }
+  },
+  "name": "UCL_CircleOfTheSpores"
+ },
+ "a80c1ba4-e6a7-46fe-9bc8-d8fbfdf0866b": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(WARLOCK_ARCHFEY)"
+    ],
+    "passives": []
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_MistyEscape"
+    ]
+   }
+  },
+  "name": "UCL_Archfey"
+ },
+ "a84b7bc9-88f4-4861-9bcb-77a2fd17cd12": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(SORCERER_WILDMAGIC)",
+     "ActionResource(TidesOfChaos,1,0)"
+    ],
+    "passives": [
+     "UCL_TidesOfChaos",
+     "TidesOfChaos_Unlock",
+     "UCL_WildMagic"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_BendLuck"
+    ]
+   }
+  },
+  "name": "UCL_WildMagic"
+ },
+ "a9b4a6ab-736c-4727-99f7-9ee4444fb8e1": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_Defence"
+    ]
+   }
+  },
+  "name": "UCL_2_FightingStyle_Defence"
+ },
+ "ac4510fc-ceee-4a0a-873d-b0f7b8808d94": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(DRUID_CIRCLE_OF_MOON)"
+    ],
+    "passives": [
+     "UCL_HasLunarMend",
+     "UCL_IsWildshapeTier_1"
+    ]
+   },
+   "4": {
+    "boosts": [],
+    "passives": [
+     "UCL_IsWildshapeTier_2"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "PrimalStrike",
+     "UCL_IsWildshapeTier_3"
+    ]
+   }
+  },
+  "name": "UCL_CircleOfTheMoon"
+ },
+ "ae343448-6fce-40b2-8eb7-b5e4316dff58": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(15)",
+     "Tag(BARBARIAN)",
+     "ActionResource(Rage,2,0)",
+     "ProficiencyBonus(SavingThrow,Strength)",
+     "ProficiencyBonus(SavingThrow,Constitution)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Perception)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "RageUnlock",
+     "UnarmouredDefence_Barbarian",
+     "Rage_Armour_Message",
+     "Rage_NoHeavyArmour_VFX"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": [
+     "DangerSense",
+     "RecklessAttack"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "ActionResource(Rage,1,0)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(11)"
+    ],
+    "passives": [
+     "ExtraAttack",
+     "FastMovement"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(Rage,1,0)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(11)"
+    ],
+    "passives": [
+     "FeralInstinct"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Barbarian"
+ },
+ "b01ff88f-ca24-4d55-b9ba-1b8b835cc2b6": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "GreatWeaponMaster_BonusDamage",
+     "GreatWeaponMaster_BonusAttack"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_TwoHander"
+ },
+ "b1316370-2f3d-4f0a-9c09-55e165d17adc": {
+  "levels": {
+   "3": {
+    "boosts": [
+     "Tag(FIGHTER_ELDRITCH_KNIGHT)",
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": [
+     "UCL_ThirdCaster",
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_BondWeapon_Melee_OnCombatStart",
+     "UCL_EnhancedLeap_OnCombatStart",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "WarMagic",
+     "UnlockedSpellSlotLevel2"
+    ]
+   }
+  },
+  "name": "UCL_EldritchKnight"
+ },
+ "b40ab293-676f-41d4-919e-bf1f36643548": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Charisma,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Charisma,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Cha_Asi"
+ },
+ "b8e04d97-738d-4d98-8fa5-ce74152e2fcf": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "Sharpshooter_AllIn",
+     "Sharpshooter_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Intelligence,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Int_Sharpshooter"
+ },
+ "b988a735-b638-441a-9967-d6b22b9445c0": {
+  "levels": {
+   "3": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_TwoWeaponFighting"
+    ]
+   }
+  },
+  "name": "UCL_3_FightingStyle_TwoWeaponFighting"
+ },
+ "b9cbf7bd-8872-4f74-bd73-fe548f770a3b": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,1)"
+    ],
+    "passives": []
+   },
+   "2": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": []
+   },
+   "6": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   },
+   "10": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   },
+   "11": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,6)"
+    ],
+    "passives": []
+   },
+   "13": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,7)"
+    ],
+    "passives": []
+   },
+   "15": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,8)"
+    ],
+    "passives": []
+   },
+   "17": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,9)"
+    ],
+    "passives": []
+   },
+   "18": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": []
+   },
+   "19": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,6)"
+    ],
+    "passives": []
+   },
+   "20": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,7)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_NPC_FullCaster"
+ },
+ "ba5b3a18-3c5f-4fd0-977c-701653edfd36": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(PALADIN_ANCIENTS)"
+    ],
+    "passives": [
+     "Oath_Ancients_Tenents"
+    ]
+   },
+   "3": {
+    "boosts": [],
+    "passives": []
+   },
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_AuraOfWarding"
+    ]
+   }
+  },
+  "name": "UCL_Ancients"
+ },
+ "bcd44f73-cadc-4caf-a213-1287c3af7b56": {
+  "levels": {
+   "7": {
+    "boosts": [],
+    "passives": [
+     "UCL_FireShield_Warm"
+    ]
+   }
+  },
+  "name": "UCL_Wizard_FireShield_Warm"
+ },
+ "c9a48dfb-6e58-4918-b347-8725906dbe4d": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "WarCaster_OpportunitySpell",
+     "WarCaster_Bonuses"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_Warcaster_OneHand"
+ },
+ "d3af8a04-c768-487d-bf32-13828fd51f09": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(DRUID)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(Skill,Nature)",
+     "ProficiencyBonus(Skill,Medicine)",
+     "ProficiencyBonus(SavingThrow,Wisdom)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(Clubs)",
+     "Proficiency(Daggers)",
+     "Proficiency(Javelins)",
+     "Proficiency(Maces)",
+     "Proficiency(Quarterstaffs)",
+     "Proficiency(Scimitars)",
+     "Proficiency(Sickles)",
+     "Proficiency(Spears)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_FullCaster",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(WildShape,2,0)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel3",
+     "UnlockedSpellSlotLevel3",
+     "WildStrike"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel4",
+     "UCL_FreedomOfMovement"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SpellSlot,1,5)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel5"
+    ]
+   }
+  },
+  "name": "UCL_Druid"
+ },
+ "d7538006-8770-4819-aca5-b2b5742f3245": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(13)",
+     "Tag(BLOODHUNTER)",
+     "ActionResource(UCL_BloodMaledictCharge,1,0)",
+     "ProficiencyBonus(Skill,Athletics)",
+     "ProficiencyBonus(Skill,Arcana)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Intelligence)",
+     "Proficiency(LightArmor)",
+     "Proficiency(MediumArmor)",
+     "Proficiency(Shields)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "UCL_HemocraftLvl_1",
+     "UCL_Bloodcurse_1",
+     "UCL_HuntersBane"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": [
+     "UCL_CrimsonRite"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "UCL_HemocraftLvl_2",
+     "ExtraAttack"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(10)",
+     "ActionResource(UCL_BloodMaledictCharge,1,0)",
+     "ActionResource(UCL_BrandOfCastigationCharge,1,0)"
+    ],
+    "passives": [
+     "UCL_Bloodcurse_2",
+     "UCL_BrandOfCastigation"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(10)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(9)"
+    ],
+    "passives": [
+     "UCL_GrimPsychometry"
+    ]
+   }
+  },
+  "name": "UCL_Bloodhunter"
+ },
+ "d9c06a14-30a1-4b3d-adc8-5915d776c8a3": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "CrossbowExpert_PointBlank",
+     "CrossbowExpert_Wounding"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_CrossbowExpert"
+ },
+ "de041a63-94c9-43d2-b05c-09c4ed93dd3a": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_CrimsonRite_Storm_OnCombatStart"
+    ]
+   }
+  },
+  "name": "UCL_CrimsonRite_Storm"
+ },
+ "defed003-fb89-41b8-b59f-a57dae9e50de": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Dex_Asi"
+ },
+ "dffc5bdd-f6ce-4ef8-ae77-ec151ba68486": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_EnhancedDefense_Infusion",
+     "UCL_EnhancedWeapon_Infusion"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_BootsOfTheWindingPath_Infusion"
+    ]
+   }
+  },
+  "name": "UCL_Artificer_Generic_Infusion"
+ },
+ "e6be4ef3-c002-425e-903e-8595df5c5049": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_ActionSurge_Melee"
+ },
+ "e93883b2-b593-4101-9c97-d6b8c454c053": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "Tag(SORCERER)",
+     "ActionResource(RAW_BonusActionSpellPoint,1,0)",
+     "ProficiencyBonus(Skill,Deception)",
+     "ProficiencyBonus(Skill,Arcana)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(SavingThrow,Constitution)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(Daggers)",
+     "Proficiency(Quarterstaffs)",
+     "Proficiency(LightCrossbows)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_FullCaster",
+     "UCL_MageArmor",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SorceryPoint,2,0)",
+     "Tag(SORCERER_METAMAGIC)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,2)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,2,3)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel3",
+     "UnlockedSpellSlotLevel3"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,3)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_FullCasterPts_6"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(7)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel4"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(SorceryPoint,1,0)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Sorcerer"
+ },
+ "ea47cc9f-e900-45a9-8c17-186730251946": {
+  "levels": {
+   "2": {
+    "boosts": [
+     "Tag(WIZARD_BLADESINGER)",
+     "Proficiency(Shortswords)",
+     "Proficiency(Rapiers)"
+    ],
+    "passives": [
+     "UCL_TrainingInWarAndSong",
+     "UCL_CanBladesong"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "UCL_ExtraAttackBladesinger"
+    ]
+   }
+  },
+  "name": "UCL_BladesingingSchool"
+ },
+ "ef851978-e229-4b50-afd2-8a4e80c5b4a1": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(BARD)",
+     "ActionResource(BardicInspiration,3,0)",
+     "ActionResource(SpellSlot,2,1)",
+     "ProficiencyBonus(Skill,Acrobatics)",
+     "ProficiencyBonus(Skill,Performance)",
+     "ProficiencyBonus(Skill,Persuasion)",
+     "ProficiencyBonus(SavingThrow,Dexterity)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(LightArmor)",
+     "Proficiency(SimpleWeapons)",
+     "Proficiency(HandCrossbows)",
+     "Proficiency(Longswords)",
+     "Proficiency(Rapiers)",
+     "Proficiency(Shortswords)",
+     "Proficiency(MusicalInstrument)",
+     "Attribute(UseMusicalInstrumentForCasting)"
+    ],
+    "passives": [
+     "UCL_Longstrider",
+     "UCL_UnlockedSpellSlotLevel1",
+     "UCL_FullCaster",
+     "UCL_BardicInspiration_1",
+     "UCL_BardicInspiration",
+     "BardSpellcasting",
+     "UnlockedSpellSlotLevel1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,1)"
+    ],
+    "passives": [
+     "JackOfAllTrades"
+    ]
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ExpertiseBonus(Acrobatics)",
+     "ExpertiseBonus(Performance)",
+     "ActionResource(SpellSlot,1,1)",
+     "ActionResource(SpellSlot,2,2)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel2",
+     "UnlockedSpellSlotLevel2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,2)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(BardicInspiration,1,0)",
+     "ActionResource(SpellSlot,2,3)"
+    ],
+    "passives": [
+     "UCL_UnlockedSpellSlotLevel3",
+     "UCL_BardicInspiration_2",
+     "UCL_BardicInspiration_d8",
+     "FontOfInspiration",
+     "UnlockedSpellSlotLevel3"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,3)"
+    ],
+    "passives": [
+     "UCL_Countercharm"
+    ]
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(SpellSlot,1,4)"
+    ],
+    "passives": [
+     "UCL_FreedomOfMovement",
+     "UCL_UnlockedSpellSlotLevel4"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(SpellSlot,1,4)",
+     "ActionResource(BardicInspiration,1,0)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Bard"
+ },
+ "f1de97de-081b-428b-a83b-2eb1c3069886": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(CLERIC_WAR)",
+     "ActionResource(WarPriestActionPoint,3,0)",
+     "Proficiency(HeavyArmor)",
+     "Proficiency(MartialWeapons)"
+    ],
+    "passives": [
+     "WarPriest"
+    ]
+   },
+   "2": {
+    "boosts": [],
+    "passives": [
+     "Guided_Strike"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "WarGodsBlessing"
+    ]
+   }
+  },
+  "name": "UCL_WarDomain"
+ },
+ "f34419b6-a50a-46c2-9eb9-28264fd71c55": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "IncreaseMaxHP(11)",
+     "Tag(WARLOCK)",
+     "ProficiencyBonus(Skill,Deception)",
+     "ProficiencyBonus(Skill,History)",
+     "ActionResource(WarlockSpellSlot,1,1)",
+     "ProficiencyBonus(SavingThrow,Wisdom)",
+     "ProficiencyBonus(SavingThrow,Charisma)",
+     "Proficiency(LightArmor)",
+     "Proficiency(SimpleWeapons)"
+    ],
+    "passives": [
+     "UCL_CanEldritchBlast_1",
+     "UCL_FullCaster",
+     "UCL_UnlockedWarlockSpellSlotLevel1",
+     "UCL_ArmorOfAgathys",
+     "UnlockedWarlockSpellSlotLevel1",
+     "UCL_CanArmorOfAgathys_1"
+    ]
+   },
+   "2": {
+    "boosts": [
+     "IncreaseMaxHP(8)",
+     "ActionResource(WarlockSpellSlot,1,1)"
+    ],
+    "passives": []
+   },
+   "3": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(WarlockSpellSlot,2,2)",
+     "ActionResourceOverride(WarlockSpellSlot,0,1)"
+    ],
+    "passives": [
+     "UCL_UnlockedWarlockSpellSlotLevel2",
+     "UnlockedWarlockSpellSlotLevel2",
+     "UCL_CanArmorOfAgathys_2"
+    ]
+   },
+   "4": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": []
+   },
+   "5": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(WarlockSpellSlot,2,3)",
+     "ActionResourceOverride(WarlockSpellSlot,0,2)"
+    ],
+    "passives": [
+     "UCL_CanEldritchBlast_2",
+     "UCL_UnlockedWarlockSpellSlotLevel3",
+     "UCL_CanArmorOfAgathys_3",
+     "ThirstingBlade_Check",
+     "ThirstingBlade_Blade",
+     "ThirstingBlade_Tome",
+     "UnlockedWarlockSpellSlotLevel3"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": []
+   },
+   "7": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(WarlockSpellSlot,2,4)",
+     "ActionResourceOverride(WarlockSpellSlot,0,3)"
+    ],
+    "passives": [
+     "UCL_UnlockedWarlockSpellSlotLevel4",
+     "UCL_CanArmorOfAgathys_4"
+    ]
+   },
+   "8": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": []
+   },
+   "9": {
+    "boosts": [
+     "IncreaseMaxHP(9)",
+     "ActionResource(WarlockSpellSlot,2,5)",
+     "ActionResourceOverride(WarlockSpellSlot,0,4)"
+    ],
+    "passives": [
+     "UCL_UnlockedWarlockSpellSlotLevel5",
+     "UCL_CanArmorOfAgathys_5"
+    ]
+   },
+   "10": {
+    "boosts": [
+     "IncreaseMaxHP(8)"
+    ],
+    "passives": [
+     "UCL_CanEldritchBlast_3"
+    ]
+   }
+  },
+  "name": "UCL_Warlock"
+ },
+ "f3c02cab-cce3-4627-8f29-b13541340d5d": {
+  "levels": {
+   "2": {
+    "boosts": [],
+    "passives": [
+     "UCL_CrimsonRite_Frozen_OnCombatStart"
+    ]
+   }
+  },
+  "name": "UCL_CrimsonRite_Frozen"
+ },
+ "f59de40e-deb6-42e8-820a-e41976ca4deb": {
+  "levels": {
+   "1": {
+    "boosts": [],
+    "passives": [
+     "FightingStyle_GreatWeaponFighting"
+    ]
+   }
+  },
+  "name": "UCL_1_FightingStyle_GreatWeaponFighting"
+ },
+ "faf76e6f-3c7e-44fe-9a41-3ad79e4914af": {
+  "levels": {
+   "4": {
+    "boosts": [],
+    "passives": [
+     "Sharpshooter_AllIn",
+     "Sharpshooter_Bonuses"
+    ]
+   },
+   "6": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Dexterity,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Fighter_Sharpshooter"
+ },
+ "fd86f65e-d159-4efb-a494-26248eb18c89": {
+  "levels": {
+   "4": {
+    "boosts": [
+     "Ability(Strength,2,20)"
+    ],
+    "passives": []
+   },
+   "8": {
+    "boosts": [
+     "Ability(Wisdom,2,20)"
+    ],
+    "passives": []
+   }
+  },
+  "name": "UCL_Generic_Str_Wis_Asi"
+ },
+ "ffa87dcf-3390-437c-8075-74c2ad37e3e2": {
+  "levels": {
+   "1": {
+    "boosts": [
+     "Tag(WARLOCK_GREAT_OLD_ONE)"
+    ],
+    "passives": [
+     "ClarifiedMortality"
+    ]
+   },
+   "6": {
+    "boosts": [],
+    "passives": [
+     "EntropicWard"
+    ]
+   }
+  },
+  "name": "UCL_GreatOldOne"
+ }
+}

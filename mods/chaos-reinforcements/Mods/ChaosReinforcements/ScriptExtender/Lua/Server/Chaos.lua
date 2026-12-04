@@ -22,14 +22,14 @@
 -- Tunables ------------------------------------------------------------------
 -- (test knobs TEST_MODE/LEADER_TEST removed v3.33 - controlled iteration on
 --  specifics replaced blanket force-triggers; console: !chaos_wolf probes spawns)
-local BASE_CHANCE = 30
-local STACK_MIN, STACK_MAX = 10, 30 -- +% per encounter that didn't trigger
-local BUDGET_LO, BUDGET_HI = 2, 4   -- budget = hostLevel * rand(LO,HI), costs are hp/10
+-- v3.74: chance/stack/budget/cap/leader knobs come from the DIFFICULTY PROFILE
+-- (Common.lua diffProfile()) - baseline keeps the historical values exactly; Tactician
+-- and Honour scale them up (extra dice, second waves and full-random wave types).
+local BUDGET_LO, BUDGET_HI = 2, 4   -- budget = hostLevel * rand(LO,HI) * profileMul, costs hp/10
 local PARTY_KNOB = 0.15             -- +15% budget per party member beyond 4
-local MAX_SPAWNS = 8                -- total, leader included
-local LEADER_CHANCE = 10            -- % of packs (>=2 mobs) that get a leader
 local SAME_TYPE_LEADER = 90         -- % of leaders drawn from the pack's own type
 local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classify the fight
+local SECOND_WAVE_DELAY_MS = 12000  -- honour: gap before a second wave lands
 -- Save-load quiet window (owner 2026-11-01: loading a save into an ONGOING fight
 -- re-fires CombatStarted ~12 s after SessionLoaded -> a second reinforcement wave
 -- spawned around a restored goblin fight). Rolls are suppressed this long after
@@ -97,6 +97,7 @@ local AFFINITY = {
 
 local misses = 0
 local seen = {}
+local currentLevel = ""       -- v3.76: tutorial gate - no reinforcement rolls on ^TUT_
 local loadQuietUntil = 0     -- MonotonicMs() deadline: no reinforcement rolls after a session load
 local combatRoster = {}   -- combatGuid -> { participant guids, via EnteredCombat }
 local rosterPlayers = {}  -- guid -> true (skip list), refreshed per wave
@@ -107,11 +108,12 @@ local function rand(lo, hi) return math.random(lo, hi) end
 -- spawn ----------------------------------------------------------------------
 local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
     local ok, created = pcall(function ()
-        local dx, dy = rand(1, 3), rand(1, 3)
-        local created = Osi.CreateAtObject(entry.id, anchor, dx, dy, "", 1)
-        if (not created or created == "") and (dx ~= 1 or dy ~= 1) then
-            created = Osi.CreateAtObject(entry.id, anchor, 1, 1, "", 1)
-        end
+        -- v3.49 arg FIX: CreateAtObject is (TemplateId, Anchor, Temporary, PlaySpawn,
+        -- SpawnFinishEvent, MatchOrientation) - this call used to pass rand(1,3) dx/dy
+        -- (the pre-2026-11-01 belief that args 3/4 were offsets), so every reinforcement
+        -- spawn got _Temporary = 1..3 and PlaySpawn = 1..3 instead of flags. Now matches
+        -- the wild engine: temporary actor, no play-spawn animation.
+        local created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
         if created and created ~= "" then
             -- NO Osi.SetLevel here (game hard-crash 2026-11-01: SetLevel faulted inside
             -- bg3se OsirisWrappers::CallWrapper -> bg3.exe; pcall cannot survive engine
@@ -140,6 +142,7 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
                 (okX and "hostile" or ("hostility threw: " .. tostring(eX))))
             markSpawned(created)
             tagAsOurs(created)
+            applyHonourBoost(created)   -- v3.75: honour-only random buff on our spawns too
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
@@ -205,6 +208,7 @@ local function discover(combatId, players)
             local fac = select(2, pcall(Osi.GetFaction, g))
             local t = RACE_TO_TYPE[tostring(race)] or "?"
             log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
+            applyHonourBoost(g)   -- v3.75: honour random buff on world enemies in the fight
             enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
                                        type = t, fac = tostring(fac) }
         end
@@ -223,7 +227,10 @@ local function dominantType(enemies)
 end
 
 -- main wave -------------------------------------------------------------------
-local function reinforce(host, enemies, combatId)
+-- depth > 0 = a second wave (honour profile): never chains into a third
+local function reinforce(host, enemies, combatId, depth)
+    depth = depth or 0
+    local P = diffProfile()
     -- never stack reinforcements on top of our own patrols/leftovers (owner request:
     -- wave survivors became a roving pack, and the engine waved again onto them).
     -- Covers ORPHANS too: BG3 saves temporary chars, so packs from a previous
@@ -245,7 +252,17 @@ local function reinforce(host, enemies, combatId)
     local party = #factGuids("DB_Players", 1)
     local okN, n = pcall(Osi.CombatGetInvolvedPartyMembersCount, combatId)
     if combatId and okN and tonumber(n) and tonumber(n) > party then party = tonumber(n) end
-    local budget = math.floor(base * rand(BUDGET_LO, BUDGET_HI) * (1 + PARTY_KNOB * math.max(0, party - 4)))
+    local budget = math.floor(base * rand(BUDGET_LO, BUDGET_HI) * P.budgetMul
+                              * (1 + PARTY_KNOB * math.max(0, party - 4)))
+    -- v3.74 difficulty lever: extra dice - each successful roll at the wave chance adds
+    -- more budget, i.e. additional mobs join the SAME wave (tactician +1 die, honour +2)
+    for i = 1, P.extraDice do
+        if rand(1, 100) <= P.reinforce then
+            local bonus = math.max(1, math.floor(base * rand(1, 2)))
+            budget = budget + bonus
+            log("wave: extra die", i, "won - +" .. bonus .. " budget (difficulty " .. P.label .. ")")
+        end
+    end
     -- anchor at the fight's own enemies when we know them ("reinforcements arrive near their
     -- allies"); the host is only a fallback for fights we could not classify
     local anchors = {}
@@ -258,8 +275,19 @@ local function reinforce(host, enemies, combatId)
         etype = DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)]
     end
     if not gatedPool(etype, base) then etype = DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)] end
+    -- v3.74 honour chaos lever: a share of waves ignores the fight's type entirely and
+    -- rolls a fully random one - the "anything can join this fight" roll
+    if rand(1, 100) <= P.chaosType then
+        local chaos = DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)]
+        if gatedPool(chaos, base) then
+            log("wave: CHAOS type override -", chaos, "instead of the fight's", etype,
+                "(" .. P.chaosType .. "% roll, difficulty " .. P.label .. ")")
+            etype = chaos
+        end
+    end
     local targetLevel = targetLevelFor(base)
-    log("wave: type", etype, "budget", budget, "(base", base, "x2-4, party", party .. ")",
+    log("wave: type", etype, "budget", budget, "(base", base, "x2-4 x" .. P.budgetMul,
+        "difficulty " .. P.label .. ", party", party .. ")",
         "spawnlevel", targetLevel, "anchors", #anchors,
         base <= SOFT_CAP_LEVEL and "gate " .. base or "")
 
@@ -278,7 +306,7 @@ local function reinforce(host, enemies, combatId)
         end
         teamLevel = teamLevelFor(base)
         teamCost = math.max(2, math.ceil(teamLevel * TEAM_COST))
-        local size = math.min(MAX_SPAWNS - 1, math.floor(budget / teamCost))  -- leader slot free
+        local size = math.min(P.maxSpawns - 1, math.floor(budget / teamCost))  -- leader slot free
         if size >= 2 then
             teamMode = true
             teamSlotList = teamSlots(size)
@@ -319,7 +347,7 @@ local function reinforce(host, enemies, combatId)
         end
         if spent == 0 then spent = spawned * teamCost end   -- log bookkeeping only
     else
-    while spawned < MAX_SPAWNS - 1 and budget - spent > 0 do
+    while spawned < P.maxSpawns - 1 and budget - spent > 0 do
         local e = pickFrom(etype, budget - spent, base)
         if not e then
             e = pickFrom(DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)], budget - spent, base)
@@ -341,7 +369,7 @@ local function reinforce(host, enemies, combatId)
     -- leader: roll once per pack (>= 2 mobs); same type ~90%, cross-type from the AFFINITY map.
     -- Spawned OUTSIDE the budget - the 10% roll is the "fight just got serious" jackpot.
     if spawned >= 2 then
-        local chance = LEADER_CHANCE
+        local chance = P.leader
         if rand(1, 100) <= chance then
             local ltype = etype
             -- no cross-type surprises while the low-level ceiling is active (lvl-1 owlbear = TPK)
@@ -388,6 +416,19 @@ local function reinforce(host, enemies, combatId)
         end
     end
     log("wave done:", spawned, "spawned, pack", spent, "/", budget, "spent (leader outside budget)")
+
+    -- v3.74 honour lever: a triggered wave can be followed by a SECOND wave ~12 s later
+    -- (depth guard: the second wave never chains into a third)
+    if depth == 0 and P.secondWave > 0 and rand(1, 100) <= P.secondWave then
+        log("wave: SECOND WAVE incoming in", SECOND_WAVE_DELAY_MS / 1000, "s (",
+            P.secondWave .. "% roll, difficulty " .. P.label .. ")")
+        pcall(Ext.Timer.WaitFor, SECOND_WAVE_DELAY_MS, function ()
+            local okH, host2 = pcall(Osi.GetHostCharacter)
+            if okH and host2 and host2 ~= "" then
+                reinforce(host2, discover(combatId, factGuids("DB_Players", 1)), combatId, 1)
+            end
+        end)
+    end
 end
 
 -- listeners --------------------------------------------------------------------
@@ -404,6 +445,16 @@ local ok, err = pcall(function ()
             log("SessionLoaded: reinforcement rolls quiet for", LOAD_QUIET_MS / 1000, "s (save-load restore guard)")
         else
             loadQuietUntil = 0   -- clock unavailable: no window, behave like before
+        end
+    end)
+
+    -- v3.76 tutorial gate: track the level so CombatStarted can skip ^TUT_ (lvl 1-2 party,
+    -- ultra-squishy - owner: no reinforcements on the Nautiloid). The wild engine already
+    -- gates TUT out via its ^WLD_ allowlist; this closes the reinforcement side.
+    Ext.Osiris.RegisterListener("LevelLoaded", 1, "after", function (level)
+        currentLevel = tostring(level)
+        if currentLevel:find("^TUT_") then
+            log("tutorial level", currentLevel, "- reinforcement rolls DISABLED")
         end
     end)
 
@@ -447,7 +498,15 @@ local ok, err = pcall(function ()
             return
         end
 
-        local chance = math.min(100, BASE_CHANCE + misses * rand(STACK_MIN, STACK_MAX))
+        -- v3.76 tutorial gate: no reinforcement rolls on ^TUT_ levels (lvl 1-2 party).
+        -- Like the quiet window: skip the roll AND leave the miss stack untouched.
+        if currentLevel:find("^TUT_") then
+            log("CombatStarted", combatId, "skipped: tutorial level", currentLevel)
+            return
+        end
+
+        local P = diffProfile()
+        local chance = math.min(100, P.reinforce + misses * rand(P.stackMin, P.stackMax))
         local roll = rand(1, 100)
         if roll > chance then
             misses = misses + 1
@@ -455,7 +514,7 @@ local ok, err = pcall(function ()
             return
         end
         misses = 0
-        log("CombatStarted", combatId, "TRIGGERED (chance", chance .. "%)")
+        log("CombatStarted", combatId, "TRIGGERED (chance", chance .. "%, difficulty", P.label .. ")")
 
         -- delay the wave: enemies must have entered combat before we can classify them
         pcall(Ext.Timer.WaitFor, WAVE_DELAY_MS, function ()
@@ -482,7 +541,13 @@ end)
 Ext.RegisterConsoleCommand("chaos_status", function ()
     local n = 0
     for _ in pairs(seen) do n = n + 1 end
-    log("status: misses", misses, "combats seen", n,
+    local P = diffProfile()
+    log("status: difficulty", difficultyTier(), "| level", currentLevel ~= "" and currentLevel or "?",
+        currentLevel:find("^TUT_") and "(TUTORIAL: rolls off)" or "",
+        "| misses", misses, "combats seen", n,
+        "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax,
+        "budget x" .. P.budgetMul, "cap", P.maxSpawns, "leader", P.leader .. "%",
+        "extraDice", P.extraDice, "secondWave", P.secondWave .. "%", "chaosType", P.chaosType .. "%",
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
     if WILD_STATUS then log(WILD_STATUS()) end   -- wild pipeline snapshot (Wild.lua)

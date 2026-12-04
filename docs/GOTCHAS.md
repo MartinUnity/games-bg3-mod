@@ -57,6 +57,15 @@ promote to AGENTS.md if a session could trip over it without looking.
 - **SE databases are keyed by ARITY**: `DB_Is_InCombat` has 2 columns → `Get(nil, nil)`
   (e.g. via `table.unpack({}, 1, ncols)`); `Get(nil)` throws
   `No database named 'DB_Is_InCombat(1)' exists`.
+- ⚠️ **A `WaitFor` timer armed inside the `SessionLoaded` handler is LOST in the level
+  transition.** `Ext.Timer.WaitFor` runs on the *game* clock (paused/throttled while loading). Owner
+  session 2026-11-30, three minutes in: no `vars:` report, no `gear: swept`, no adopt line at all —
+  while the Osiris-driven wild monitor ticked normally every 81 s, and the same code HAD produced
+  those lines under v3.60 (12 s after SessionLoaded = right after the level finished loading). Load
+  work must hang off Osiris `LevelGameplayStarted` (arity **2**: `level_name, is_editor_mode`; the
+  registration EncountersOverhaul and Goon's Library use) and a `SessionLoaded + n` **realtime**
+  timer, with a run-once flag so whichever fires first wins (`RunLoadWork` in `Common.lua`,
+  `adoptOnce` in `Wild.lua`, v3.63). Never trust a single timer for "after the level is up".
 - **Osiris CALLs return nil even on success** — only an explicit `false` is a refusal
   (our "REFUSED" equip logs were an artifact of `not ret` checks).
 - **`pcall` cannot survive native faults**: an `Osi.SetLevel` crash
@@ -70,10 +79,91 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Lua gotcha hit: an early-return of `0` is truthy — `ipairs(0)` throws; return `nil`
   for empty picked lists.
 - Offline compile-checks: python+lupa, venv `/tmp/opencode/luachk` — runs under LuaJIT,
-  so nested `...` in closures is a syntax error (pass varargs explicitly).
+  so nested `...` in closures is a syntax error (pass varargs explicitly). A ready-made
+  harness for the wild monitor lives at `tools/sim_wild_monitor.py` (stubs Ext/Osi,
+  loads the real `Wild.lua`); `/tmp` is wiped between sessions — recreate the venv first.
+- **`pcall` does NOT protect you from nil out-params.** `Osi.GetPosition` on a dead or
+  reaped actor returns **no error and a nil X** (`pcall` → `true, nil, nil, nil`), so a
+  bare `if okM then` lets nil reach the arithmetic (v3.48 crash: `Wild.lua:647
+  attempt to perform arithmetic on a nil value (local 'mx')`, 2026-11-29 log). Guard the
+  VALUES (`tonumber(mx)`) whenever a query reports a position/level for a guid that can
+  die or be deleted, or gate on `Osi.IsDead(guid)` first.
+
+- ⚠️ **`cond and f()` keeps only f's FIRST return value.** `local a, b, c = ok and str:match(...)`
+  silently left b/c nil (v3.59 group-centre parsing: every adopted pack lost its y/z); assign the
+  call to locals first, or use an `if` block.
+- ⚠️ **Never let a ledger failure be silent.** A `pcall` around a load-time report swallowed a
+  `#nil` and produced *no log line at all*, which looked exactly like "the ledger is empty" for
+  three versions (v3.53-v3.59; owner's logs simply had no `vars:` line). The variable layer now
+  goes through one `modVars()` helper that logs whenever the state CHANGES (`vars:
+  GetModVariables -> ok (table …)` / `-> nil (ModuleUUID = …)` / `-> THREW: …`), and the load-time
+  report is nil-safe and prints `vars: OK|UNAVAILABLE | gear N | leader names N | probes N |
+  groups N`. Absence of a `vars:` line now means the running pak predates v3.60 - i.e. the game
+  was started before the install (paks load at game start, not at save load).
+- ⚠️ **A mod/user variable stores a STRING as a FixedString — max ~254 chars.** Writing a longer
+  string is refused with `Tried to create FixedString of length 2145 - this will crash!` (owner
+  console 2026-11-30, during a spawn: the gear-ledger blob). Store a **TABLE** instead — an array
+  of entry strings — which SE JSON-serializes and hands back as a Lua table or proxy
+  (`listFromStored` in `Common.lua` decodes both, plus legacy joined strings). Ledger caps stay
+  (entry count + estimated bytes). Always log the ledger sizes on load (`vars: …`) so an empty
+  ledger is visible instead of inferred.
+- (History, corrected: the v3.53–v3.58 claim "a table stores nothing, reads back nil" was the
+  `== nil` proxy bug wearing a different hat — the reads crashed or the `type() == "table"`
+  guards rejected the proxy. Tables work. The one-primitive rule above is real but applies to
+  STRINGS, not containers.)
+- ⚠️ **Mod variables are not guaranteed to work here, and the failure is pre-log.** Owner's
+  2026-11-30 log: `vars: UNAVAILABLE | gear 0 | …` plus
+  `vars = [string "…/Server/Common.lua"]:453: attempt to call a nil value` — line 453 of our file
+  is a comparison, not a call, and the `vars: GetModVariables ->` state line never appeared, so the
+  throw happens before any of our diagnostics run. Two other SE mods on this install (Goon's
+  Library, EncountersOverhaul) call `Ext.Vars.GetModVariables(ModuleUUID)` the same way and work,
+  and `RegisterModVariable` is the same pattern — cause unresolved. **Do not build persistence on
+  one API**: v3.61 probes with a write/read round trip and falls back to a USER variable on the
+  host character (`Ext.Vars.RegisterUserVariable("ChaosLedgerStore", {Server, Client, Persistent})`
+  → `Ext.Entity.Get(Osi.GetHostCharacter()).Vars.ChaosLedgerStore` holding a table keyed by ledger
+  name), logging `vars: backend = modvar|host-entity|<nothing>`. Registrations must be logged
+  per name — one wrapping `pcall` around four `RegisterModVariable` calls hides which failed.
+- ⚠️⚠️ **NEVER compare an SE object with `nil` (`==` / `~= nil`).** SE gives its Lua objects
+  (the `Vars` proxy, entities, `Osi.DB_*`) a metatable whose `__eq` is a C closure that faults:
+  `if vars == nil then` — the most innocent line in the file — raises
+  `attempt to call a nil value` and aborts the whole caller. Owner traceback 2026-11-30 named it
+  (`Common.lua:474`, frame list `in metamethod '__eq' … in upvalue 'modVars'`). This one comparison
+  is what made savegame persistence look broken from v3.53 to v3.64: the ledgers "never persisted"
+  because every read/write died on the nil test before touching the variable. Use `type(x) == "nil"`
+  / `type(x) == "string"` or plain truthiness for anything that came out of Ext/Osi.
+  Diagnostics worth keeping: `Ext.Mod.IsModLoaded(uuid)` returns **true** for us even while
+  `GetModVariables` prints `Module '<uuid>' is not loaded!` to the console — that console line is
+  noise from the module-load phase, not a verdict, and the mod-var store works fine in-game.
+- ⚠️ `Osi.*` callables and `Ext.Entity.Get` are **userdata**, not `function`s — a
+  `type(f) == "function"` gate rejects perfectly good Osiris functions (`GetHostCharacter=userdata`
+  in the api dump). Test `type(f) ~= "nil"` and `pcall` the call. `Osi.GetHostCharacter` is still
+  nil before the level exists; `factGuids("DB_Players", 1)[1]` is the runtime-safe anchor.
+- ⚠️ A user variable holding a **table** reads back as an SE proxy, not a Lua table (so it cannot be
+  mutated in place). Store one plain STRING per variable — `ChaosUL_Gear/_Names/_Probes/_Groups`
+  (`hostRead`/`hostWrite` in `Common.lua`).
+- ⚠️ Lua trap met while testing that fallback: `__newindex` on a variable proxy fires only for a
+  key that is **absent**; after the first successful write, assigning the same key again bypasses
+  the metamethod entirely (plain rawset). Not a problem for us (`Persistent` writes still hit the
+  real proxy), but it makes "does writing throw?" tests lie unless the key is cleared first.
+
+- **Lua 5.4 for-loop control variables are const** (both SE v33 and lupa): `for tok in
+  gmatch() do tok = ... end` errors "attempt to assign to const variable" — assign to a
+  fresh local instead (caught by the offline syntax check, not by reading the code).
+- **`~/.dotnet` is mounted read-only** (privacy-hardening bind mounts): dotnet ≥ 8.0.428
+  crashes at startup writing first-use sentinels (`toolpath.sentinel: Read-only file
+  system`). Run every dotnet build/run with `DOTNET_CLI_HOME=/tmp/opencode/dotnet-home`.
 
 ## 3. Osiris / spawn & combat behaviour
 
+- **Reading the game difficulty from Lua (v3.74)**: honour = `Osi.DB_HonorMode_Enabled:Get(nil)`
+  returns a row (vanilla engine-written DB, arity 1 — the same fact the story goals gate on);
+  "hard or above" (Tactician AND Honour) = the host has an active `HEALTHBOOST_HARDCORE`
+  status (`Osi.HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`), because vanilla
+  `Character.txt _Base` maps `DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE"` and
+  our GustavDev override only commented the Boosts lines — the status is still applied.
+  Split: honour DB first, then the status → tactician, else baseline. Cache per session,
+  re-probe on `SessionLoaded` (difficulty is fixed per savegame). Implemented as
+  `difficultyTier()`/`diffProfile()` in `Server/Common.lua`.
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
   MatchOrientation, out)`; `CreateAt(TemplateId, X, Y, Z, ...)` — absolute coords, not
   dx/dy. `GetPosition(out X,Y,Z)`. Minimap axes are **x/z**, y = height
@@ -82,6 +172,45 @@ promote to AGENTS.md if a session could trip over it without looking.
   `CHARACTERROOT_` literals — spawn only from **global root templates** (`Name_GUID`),
   as enumerated by the live template dump.
 - `GetHostCharacter` = the network host's PLAYER — spawning "on" it drops mobs on the party.
+- **Every spawn we make is a TEMPORARY actor**: `CreateAtObject`'s 3rd arg is
+  `_Temporary` and both engines pass `1` (v3.49 fixed the reinforcement engine, which fed
+  `rand(1,3)` dx/dy into the `_Temporary`/`PlaySpawn` slots from the old "args are
+  offsets" belief). "Temporary" actors are saved with the game (in-game 2026-10-31: a wild
+  pack survived a save/load as an untracked orphan) but the ENGINE may reap them on its own
+  schedule.
+- **"Gear piles with no bodies" = TEMPLATE MAPKEY CHURN, not actor lifetime** (root cause,
+  v3.55). `gen_teams.py` used `uuid.uuid4()` for every template MapKey, so each regeneration
+  re-minted all 1958 ids (`CHAOST_ranger_L8_human_m` had `268bac29…` at v3.47b and
+  `b59be96d…` at v3.54). `CreateAtObject` resolves a template by `Name_GUID`, so a save made
+  with an older pak referenced ids that no longer existed: the actor could not be restored
+  and was dropped on load, while its gear — real `TemplateAddTo` item entities — stayed
+  behind in the pack's exact formation. That is the owner's three neat piles (weeks-old save,
+  several repacks in between). Proof of the mechanism: with the SAME pak that spawned them,
+  three live humanoid packs survived a full quit + restart + load, intact (owner, 2026-11-30)
+  — temporary actors DO persist across saves, which also vindicates the old 2026-10-31
+  "orphan pack survived save/load" note. Fixed by `uuid.uuid5(TEMPLATE_NS, name)` —
+  regeneration is now byte-identical, so template ids are permanent. **Never go back to
+  uuid4, and never change `TEMPLATE_NS`**: either would orphan every spawn in every existing
+  save again.
+  Safety net kept from v3.53 (owner's choice): `Common.lua RememberGear` records each gear
+  item guid + owner in the savegame-persistent mod variable `ChaosLeakedGear`
+  (`Ext.Vars.RegisterModVariable`, both bootstraps — mod vars, not the deprecated
+  `PersistentVars`); `SweepLeakedGear` runs 5 s after `SessionLoaded` and `RequestDelete`s
+  recorded items whose **owner is gone** and that sit in **no inventory** — i.e. it cleans up
+  gear orphaned by removed/renamed templates. Never guesses: an errored owner query, a
+  surviving actor or anything inside a container is kept.
+- **Deleting a TEMPORARY actor is CLEAN — its gear goes with it.** Owner-verified in-game
+  2026-11-29 (`!chaos_leak`): `RequestDeleteTemporary` on a `_Temporary = 1` spawn removed it
+  and left nothing on the floor. The SAME call on a `_Temporary = 0` actor did **not** remove
+  it (owner: "they did not despawn"; the gear was then looted from its ordinary corpse) — so
+  `_Temporary = 0` is **not** an alternative cleanup route: wild TTL expiry and the over-level
+  ladder both rely on `RequestDeleteTemporary` actually working. Deleting a corpse is clean
+  too (loot goes with it).
+  Vanilla context: `ScatterStoryItems((GUIDSTRING)_InventoryHolder)` deliberately dumps a
+  holder's items to the floor, `RequestDelete((ITEM)_Item)` deletes one item, and
+  `IsInInventory` / `GetInventoryOwner` are what tell "inside a container" from "loose in the
+  world". A corpse answers `IsDead == 1` while `GetPosition` still works — never aggro, move
+  or TTL-delete a dead member (its body is the loot).
 - Spawn position is UNSETTLED briefly after `CreateAtObject`/`AppearAtPosition`:
   `GetPosition` keeps reading the host-adjacent create spot (the AppearAtPosition
   fallback spot is ~937m away). A 2s monitor phase-locked to a 90s heartbeat
@@ -122,6 +251,31 @@ promote to AGENTS.md if a session could trip over it without looking.
   Not yet observed: poison application, NPC-initiated javelin throws
   (a barbarian grabbed an environment rock instead — the vanilla throw trigger exists,
   our javelin kit did not fire).
+- ⚠️ **A `_Temporary` actor survives a save/load — but something purges it later, and its gear
+  stays.** Owner evidence (double-checked): (a) three saved packs came back as the same mobs,
+  same spots, same weapons/HP/skills/talents (only tooltips read "Unknown", no fresh wild spawn
+  had fired); (b) KILLED spawns keep ordinary corpses for 1-2 **long rests**, like vanilla
+  bodies. So the save does hold these actors. What still loses them, and leaves their equipment
+  in formation on the ground, is most likely the long-rest/corpse cleanup cycle reaping
+  `_Temporary` actors whose owned items stay behind (the v3.53 leak premise). That single
+  mechanism explains the recent packs AND the original week-old piles; the MapKey churn of
+  ≤ v3.55 was real but is no longer needed to explain them.
+  Test it in one minute, no quit needed: `!chaos_persist spawn` → `!chaos_persist` (ALIVE) →
+  **long rest** → `!chaos_persist` again. ALIVE → GONE means a rest purges temporary actors;
+  `DEAD (corpse)` means the actor died and only corpse cleanup removed it. Fixes then depend on
+  intent: spawn standing wild groups with `Temporary = 0` (they persist like real NPCs, but lose
+  the clean-delete route - `RequestDeleteTemporary` is ignored for them), re-spawn packs from a
+  ledger after a rest, or keep the ledger sweep as the cleanup.
+- **Persistent world state must be ADOPTED, not just restored** (v3.59). Saved wild packs do come
+  back, but the mod's in-memory `groups` list does not — so the `WILD_MAX_GROUPS` cap reset every
+  session and each load could add three more packs (owner spotted the stacking). Pattern now used:
+  one ledger line per group (`id|tier|faction|centre|members` in `ChaosGroups`), rewritten on every
+  spawn/aggro/re-track/expiry/wipe; on load (`SessionLoaded` + 5 s) `adoptPersistedGroups` verifies
+  each member with `Ext.Entity.Get`, rebuilds `groups` (so the cap sees them), leaves corpses out
+  (they are loot), drops stale lines and restarts an idle budget. An **idle reaper** in `monitor()`
+  then deletes a whole group — members AND their recorded gear via `ReapOwnedGear` — after
+  `WILD_IDLE_MS` (5 min) with no fight, pausing while any member or any party member is in combat;
+  an aggro resets the clock. Tunables live at the top of `Wild.lua`.
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (`Gustav/.../TUT_Helm.txt:896-1010`).
 - Leader flavor: `OpenMessageBox` popups break immersion AND halt combat — use vanilla
@@ -132,7 +286,61 @@ promote to AGENTS.md if a session could trip over it without looking.
   precompiled story cache — story state is unreadable offline. Game logs
   (`bin/gold.*.log`) show no story-compile output either.
 
+- **lslib 1.20.4 StoryHeader/Goal compilers vs BG3 story text** (gate shipped 2026-11-30,
+  `tools/compile_goals.py`): the header parser rejects BG3's `enum_type {N, id, parent,
+  K = V, ...}` (unknown to the grammar) and alias CHAINS (`alias_type {CHARACTERROOT, 20,
+  19}` where 19 = ROOT is itself an alias → E03, type never registers → cascading
+  "Type does not exist"/"no type information"/"variable not bound" errors). Both are
+  handled by data-only rewrites in the STAGED header copy (enum_type → alias_type;
+  chains resolved to ultimate intrinsics). Upstream master has neither fix as of
+  2026-11-30. Databases the ENGINE writes (DB_HonorMode_Enabled etc.) trip E25
+  "read but never written" when compiling only our goals — whitelisted via the staged
+  `story_orphanqueries_ignore_local.txt` (`Name Arity` lines), lslib's own mechanism.
+
 ## 4. Stats / progressions / spells
+
+- **Stat overrides merge FIELD-WISE: an omitted `data` field is inherited, not cleared**
+  (v3.74). Commenting out `data "Boosts" "..."` in an override does NOT remove the vanilla
+  boost — the vanilla `HEALTHBOOST_HARDCORE` (`Shared/.../Status_BOOST.txt`: `Boosts
+  "IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)"`, applied to every non-player
+  via `_Base` `DifficultyStatuses "STATUS_HARD: …"` on Tactician AND Honour) kept applying
+  despite our GustavDev override having all Boosts lines commented. To actually set/clear a
+  field, assign it explicitly (`data "Boosts" ""` clears; pattern used by vanilla at
+  Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept) stays so the
+  status is still APPLIED on hard — the v3.74 Lua difficulty probe reads exactly that
+  status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+- **Boost syntax trust levels (v3.75, from full vanilla pak greps):** flat dice
+  (`IncreaseMaxHP(-2d8)`), flat `%` (`IncreaseMaxHP(30%)`), `RollBonus` dice (`1d4`) and
+  ranges (`SavingThrow,0-2`), flat `SpellSaveDC(2)` are all vanilla-proven. `Level*` dice
+  math and `SpellSaveDC` dice/ranges appear NOWHERE in vanilla — do not use them.
+  `DifficultyStatuses` keys are only `STATUS_EASY/MEDIUM/NORMAL/HARD` — **no HONOUR key**,
+  so the stats layer cannot split Tactician vs Honour (honour extras go through Lua
+  `ApplyStatus`, e.g. CHAOS_HONOUR_BOOST). Dice/range boosts roll once per character at
+  application and the rolled status instance is saved with the character → per-mob random
+  that is stable across saves.
+
+- **Progression tables grant ability score boosts themselves — and they stack with ours.**
+  UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific
+  levels (e.g. `UCL_Generic_Dex_Asi` at L4 and L8, `UCL_Generic_Sharpshooter` **also** at L8,
+  `UCL_Generic_GWMBonusDamage` at L6 and L8). Our own `asi_*` table adds its own L4/L8 boost,
+  so a build whose chain already boosts that stat at L8 jumps **+4 in one level**
+  (owner-observed 2026-11-30: lvl-7 hunter 18 DEX -> lvl-8 22; a 2h fighter reaches 24 STR).
+  Audit with `tools/prog_abilities.py <Progressions.lsx>` (it reads BUILDS/UCL from
+  `tools/gen_teams.py`); unpack the source first:
+  `Divine -a extract-package -g bg3 -s <UtutsCoreLibrary.pak> -d DIR -x "*Progressions*"`.
+  Affected builds as of v3.47b: `ranger` (sharpshooter + asi_dex), `fighter_brute`
+  (prog_twohander + asi_str), `fighter_dual` (feat_dualwielder + asi_dex).
+  **v3.54 resolution** — no UCL/vanilla table grants Sharpshooter, GreatWeaponMaster or
+  DualWielder passives WITHOUT an `Ability(...)` boost (checked all 5 Progressions.lsx:
+  UCL + Shared + SharedDev + Gustav + GustavDev), so the feats are granted directly instead:
+  `DefaultBoosts` gets `UnlockPassive(<passive>)` from the level the table used to grant them
+  (`feat_at`/`feat_passives` in `gen_teams.py` BUILDS). `ranger`/`fighter_dual` dropped their
+  feat table and keep our `asi_*` (16 -> 18@4 -> 20@8); `fighter_brute` dropped our `asi_str`
+  and kept `UCL_Fighter_TwoHander`, because that table carries the **Fighter's own extra ASIs
+  at L6 *and* L8** (a vanilla class feature — the generic two-hander table only boosts at L8),
+  giving 16 -> 18@6 -> 20@8. `tools/prog_abilities.py` now reports "no build jumps >+2".
+  The third `Ability(...)` argument is a cap that does **not** limit the cumulative result —
+  the owner reads 22 DEX in-game on a 16-base build (cap 20 not enforced across sources).
 
 - **LevelOverride + Progressions grant REAL class levels on top of the cumulative
   Vitality curve** → observed HP = curve + max hit dice. Custom stat blocks must set
@@ -189,6 +397,34 @@ promote to AGENTS.md if a session could trip over it without looking.
   now hard-fails non-MapKey donors).
 - Blank-name templates render NAMELESS mobs — flavor-name fixing must run BEFORE any
   despawn branch (Orthon mystery, v3.30).
+- **Names come from the root template**, not from stats: character stats entries have no
+  usable `DisplayName` (`data "DisplayName"` exists only in Passive/Spell_* files), a
+  character template uses `<attribute id="DisplayName" type="TranslatedString"
+  handle="h…" version="1" />` (597 vanilla Gustav `_merged` templates carry one). A
+  template WITHOUT it inherits its parent's name — that is why our spawns used to show the
+  donor's name ("Skeleton", "Apostate Librarian").
+- **Runtime naming does not survive a save.** `Osi.SetStoryDisplayName` (and any runtime
+  loca write) registers a SESSION-LOCAL `TranslatedStringRepository` entry — the log's
+  `DisplayName` dump shows the fresh `h…` handle — while the save stores only that handle.
+  After a restart the handle is unregistered and resolves to
+  `ls::TranslatedStringRepository::s_HandleUnknown` → the mob tooltips as **"Unknown"**
+  with gear/talents/skills perfectly intact (owner 2026-11-30; not a restore failure).
+  Only a handle shipped in a pak's `.loca` is durable → v3.56 stamps a static
+  `DisplayName` on every CHAOST template (handle = `uuid5(LOCA_NS, "<Race> <Class>")` in
+  loca spelling, text written into `Localization/English/ChaosReinforcements.xml` by
+  `gen_teams.py`; `pack_mod.sh` rebuilds the `.loca` from that XML at pack time — a stale
+  `.loca` means "Unknown" names again). Keep the text equal to `Common.lua` `teamEntry`'s
+  `RACE_LABEL.." "..BUILD_LABEL` so the runtime relabel stays a no-op.
+- **Rolled names must be remembered, not just applied** (v3.57). A villain name is random
+  per spawn, so it cannot be baked into a template; the reusable pattern is a
+  savegame-persistent mod variable (`ChaosLeaderNames`, `RememberLeaderName` /
+  `RestoreLeaderNames` in `Common.lua`, registered in BOTH bootstraps, `Server`+`Client`+
+  `Persistent`, whole-table assign on write — sub-property writes are not dirtied) plus a
+  `SessionLoaded` → `Ext.Timer.WaitFor(6000, …)` re-apply. Existence check: use
+  `Ext.Entity.Get(guid)` (nil = gone, still returns a DEAD actor so a corpse keeps its name);
+  `Osi.GetPosition` cannot be used for this — it returns `true, nil` for dead actors too
+  (v3.48). On a failed query or a throwing rename, KEEP the entry (never guess/drop); it is
+  retried next load. Verified in `tools/sim_leader_names.py` (18 checks).
 - Gear lives on **level instances**, NOT root templates. Non-humanoids keep innate
   attacks — equipping would replace them.
 - `Osi.Equip(char, item, 1, 0, 1)` — trailing args are HAND args (vanilla offhand uses

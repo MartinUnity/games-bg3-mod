@@ -5,9 +5,7 @@
 - **Wild Shape ✅ VERIFIED (owner verdict 2026-12-03)**: druid Wild Shape is fixed and
   tested in game — tiered forms through lvl6 and the new lvl6+ forms (Moon 6 Panther and
   Owlbear from v3.71 on `fix-wild-monitor-nil-position`) both appear. **CLOSED** the old
-  v3.44 "druid Wild Shape pending" task. ⚠️ This fix is currently on a different branch
-  (`feat-link-log-script` does not yet have the `WildShape` additions in `gen_teams.py`);
-  if we want the code on this branch to match the tested build, we must port/merge it.
+  v3.44 "druid Wild Shape pending" task; the v3.70/v3.71 code is merged into this line.
 - **obs #006 (monk abilities, 2026-12-03)**: owner met a spawned monk: normal attack +
   monk's follow-up bonus attack only, no other monk abilities (Ki/Elemental etc.).
   Likely expected NPC-usable-spell limitation, not a bug — monk uses the `FourElementsThief`
@@ -80,17 +78,834 @@
   fired either — re-check grove courtyard separately. Pak installed. **Playtest
   confirm**: camp, idle >60s, re-enter camp, load a camp-save — expect `host CAMPED`
   idle reasons and zero `wild: spawned group` while camped.
-- (carried over from 2026-11-11) v3.44 in-game verdicts pending: barb thrower AI,
-  paladin smites, warlock blast; dual-wield re-verdict. Druid Wild Shape ✅ closed above
-  (owner verdict 2026-12-03); monk follow-up bonus attack ✅ observed (obs #006) but the
-  other monk abilities remain unused by NPC AI. Support-slot AI: scroll casting ✅
-  (2026-12-03, obs #005 — NPC AI casts scrolls without knowing the spell), poison
-  application still unobserved. HP re-verdict pending. Black-screen hangs = alt-tab
-  swapchain thrash → borderless. See 2026-11-11 entry below for the full list.
+- (carried over from 2026-11-11, updated 2026-12-03) v3.44 in-game verdicts pending:
+  barb thrower AI, paladin smites, warlock blast; dual-wield re-verdict. Druid Wild Shape
+  ✅ closed above; monk follow-up bonus attack ✅ observed (obs #006) but other monk
+  abilities remain unused by NPC AI. Support-slot AI: scroll casting ✅ (obs #005), poison
+  ✅ (2026-11-30). HP re-verdict ✅ (2026-11-30). Black-screen hangs = alt-tab swapchain
+  thrash → borderless. See the 2026-11-30 section below for the full list.
 
-# HANDOVER — state of play (2026-11-11)
+# HANDOVER — state of play (2026-11-30)
 
-Rotation rule: fresh sessions append a dated entry HERE, newest on top; when an entry is
+## 2026-11-30 (thirty-second) — v3.78 duelist weapons: finesse-only dual pool (Honour-run observation)
+
+Owner's Honour run field report: the Duelist (fighter_dual, 18 DEX / 10 STR) wielded a light
+hammer + handaxe and did 1-6/hit — vanilla Weapon.txt gives both "Light" WITHOUT "Finesse",
+so they swing with STR (+0). Fixed: `WP_DUAL`/`WP_DUAL_1` in Equip.lua are now strictly the
+finesse light set — Shortsword, Scimitar, Dagger, Rapier (all "Finesse;Light" in vanilla;
+rapier ids = WPN_Rapier(_1) RootTemplate guids, same id pattern as the other HUM A_1
+weapons). Handaxe/LightHammer removed.
+
+Hexblade was actually CORRECT, no change: the build ships
+`WeaponAttackRollAbilityOverride(SpellCastingAbility)` (the SHILLELAGH-precedent grammar,
+CHAOST_hexblade_* DefaultBoosts) which makes ALL his melee weapon attacks CHA-based — no pact
+binding needed, so the battleaxe already hits/damages with 18 CHA. Scale Mail + shield on a
+hexblade is 5e Hex Warrior fantasy and our PROF_MARTIAL_SH grants it deliberately. His only
+spells seen were Eldritch Blast (at-will cantrip, AI spams it) + Hex — leveled warlock slots
+are in the book (cast="Charisma"); if he never casts leveled spells in a fight that's AI
+spending, not a missing kit.
+
+Pak repacked + installed; lupa syntax OK.
+
+## 2026-11-30 (thirty-first) — v3.77 Honour-run report: "Unknown" names after reload FIXED; observation-capture convention
+
+Owner's first Honour run: worked well overall; one flag — after save→quit→load, the spawned
+undead pack (SHA_* skeleton/caster templates) reloaded as "Unknown" while other mobs kept
+their names. Diagnosis: `FlavorNameFix` renames blank-named pool mobs via
+`SetStoryDisplayName`, which is SESSION-local (GOTCHAS 5) — only leaders were remembered in
+the `ChaosLeaderNames` ledger, so pool-mob fallback names died on reload; templates with a
+real loca DisplayName (most vanilla mobs) were never renamed and kept their names. Fix:
+`FlavorNameFix` now also calls `RememberLeaderName`, so every applied name is re-applied on
+load by the existing `RestoreLeaderNames` pass. Pak repacked + installed; lupa OK.
+
+Observation capture convention (owner ask): raw per-run notes + a copy of the session log go
+to `docs/disposable-text/` (`observations_honour-001.md`, `chaos-honour-001-<time>.log` —
+the live `ChaosReinforcements.log` is overwritten every session, so copy it before quitting);
+confirmed findings get promoted to GOTCHAS/HANDOVER. One-liner added to AGENTS.md.
+
+## 2026-11-30 (thirtieth) — v3.76 tutorial fully chaos-free (^TUT_ levels)
+
+Owner starts a real Honour run; lvl 1-2 party on the Nautiloid is ultra-squishy. Log showed
+wilds were already gated shut in TUT (the `^WLD_` allowlist shows "gate CLOSED TUT_Avernus_C"),
+but combat reinforcements still rolled there. v3.76:
+
+- Chaos.lua tracks the level (`LevelLoaded`) and skips every `CombatStarted` roll on
+  `^TUT_` — without touching the miss stack (same rule as the save-load quiet window);
+  logged as `skipped: tutorial level TUT_…`. `!chaos_status` shows the level + `(TUTORIAL: rolls off)`.
+- Wild.lua gets an explicit `^TUT_` early-out in the heartbeat (belt-and-braces on top of
+  the allowlist, which already closed TUT).
+- Story channel: `MARTIN_Reinforcements.txt` now blacklists `TUT_Avernus_C` (was the
+  deliberate test bed) — honour-gated story spawns stay out of the prologue too.
+  `check_goal.py` + `compile_goals.py` clean; no MARTIN files currently deployed in
+  Data/Mods, so nothing to re-deploy.
+
+Manual `!chaos` / `!chaos_force` still work in TUT on purpose (explicit test commands).
+Pak repacked + installed; lupa syntax OK on all Server files.
+
+## 2026-11-30 (twenty-eighth) — v3.74 difficulty-scaled chaos profiles (baseline / tactician / honour)
+
+Owner starts an Honour run; before that, the flat "baseline 100%" engine got per-difficulty
+levers. Detection is engine-native (GOTCHAS §3): honour = `DB_HonorMode_Enabled` has a row,
+hard = host carries `HEALTHBOOST_HARDCORE` (vanilla `DifficultyStatuses STATUS_HARD` covers
+Tactician AND Honour); cached per session, re-probed on `SessionLoaded`. Profiles live in
+`DIFF_PROFILES` (Server/Common.lua), resolved via `diffProfile()`:
+
+| knob | baseline | tactician | honour |
+|---|---|---|---|
+| combat wave chance / miss stack | 30% +10-30 | 45% +12-32 | 60% +15-35 |
+| wave budget multiplier / cap / leader | x1.0 / 8 / 10% | x1.25 / 10 / 15% | x1.5 / 12 / 25% |
+| extra dice (each adds budget at wave chance) | 0 | 1 | 2 |
+| second wave ~12 s later | 0% | 0% | 35% |
+| chaos type (wave ignores the fight's type) | 0% | 15% | 30% |
+| wild heartbeat / chance / stack | 90s / 25% +2-8 | 75s / 35% +3-9 | 60s / 45% +4-10 |
+| wild tier thresholds (t1/t2 roll) | 80/98 | 70/94 | 60/90 |
+
+Baseline reproduces the historical values exactly (sim-verified knob-by-knob). `!chaos_status`
+prints the live tier + knobs. Offline checks: lupa syntax on all 13 Lua files OK; sim
+(`difficultyTier`/`diffProfile` under mocked Osi) passes for all three tiers. Pak repacked + installed.
+
+**HP-boost audit (same day, owner ask before the Honour run):** the old
+`HEALTHBOOST_HARDCORE` override was NOT actually disabling anything — its Boosts lines were
+merely commented, and stat overrides merge field-wise (omitted fields inherit), so vanilla's
+`IncreaseMaxHP(30%);RollBonus(Attack,2);SpellSaveDC(2)` (Shared Status_BOOST.txt) still applied
+to every non-player on Tactician AND Honour, on top of the v3.74 levers. Fixed: the GustavDev
+override now assigns `Boosts` explicitly while keeping the status shell, because v3.74's
+`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")` probe needs the status still applied on hard.
+Lua-side `MOB_HP_BOOST` is `""` (off); the pak's `CHAOS_VIT_*`/`CHAOS_STAT_*` statuses are
+defined but never applied (dormant).
+
+## 2026-11-30 (twenty-ninth) — v3.75 random per-mob HP buff instead of the static one
+
+Owner: make the hard-difficulty buff CHAOTIC but keep the same ballpark average; HP is the
+lever that matters, attack/DC can stay static vanilla. Verdict from vanilla pak greps
+(GOTCHAS §4): dice/range boosts roll **per character at application** and the rolled instance
+is saved with the character — exactly per-mob random, stable across saves, no re-roll on
+load, already-encountered mobs keep their roll. Only vanilla-proven syntax used (flat dice,
+flat %, RollBonus range/dice, flat SpellSaveDC; no `Level*` math, no SpellSaveDC dice).
+`DifficultyStatuses` has no HONOUR key, so the stats layer cannot split tiers:
+
+- `HEALTHBOOST_HARDCORE` (GustavDev override, applies to every NPC on Tactician AND Honour
+  via `_Base` DifficultyStatuses): `IncreaseMaxHP(15%);IncreaseMaxHP(1d20);
+  RollBonus(Attack,2);SpellSaveDC(2)` — random HP per mob, static attack/DC at vanilla values.
+- `CHAOS_HONOUR_BOOST` (pak CHAOS_Boosts.txt): `IncreaseMaxHP(15%);IncreaseMaxHP(2d20)` —
+  honour-only extra random HP (~30% + 3d20 total). Applied from Lua (`applyHonourBoost`,
+  Common.lua) only when `difficultyTier()=="honour"`, to our spawns at spawn time and to every
+  enemy discovered in combat; `HasActiveStatus`-guarded so re-apply never re-rolls.
+
+SpellSaveDC has no dice/range form in vanilla, so DC stays flat (+2 both tiers) — the one
+non-random knob. Pak repacked + installed; lupa syntax OK; difficulty sim still green.
+
+## 2026-11-30 (twenty-seventh) — v3.73 `!chaos_kit` + the StoryCompiler goal gate; both owner asks
+
+Owner picked the last two open engineering items: the in-game kit inspector and the lslib
+StoryCompiler offline check (working reverse through the open list — remaining verdicts:
+scroll casting, dual-wield, warlock blast, paladin smites, monk flurry, barb javelins).
+
+- **`!chaos_kit [guid]`** (v3.73, Wild.lua): no arg = the live group member nearest the host
+  (adopted packs included). Logs identity (stat/level/HP via Osi queries), post-progression
+  abilities, the shipped kit (DefaultBoosts split into spells/passives/slot boosts), the live
+  spellbook (entity SpellBook) and a bounded live ActionResources dump — component reads are
+  shape-defensive (a surprise prints property names instead of dying; paste it back and the
+  next build targets them). Offline Lua check caught a real one: Lua 5.4 treats for-loop
+  control vars as const — the first draft assigned to one (GOTCHAS §2). Pak repacked +
+  installed.
+- **`tools/compile_goals.py`** — the authoritative story-goal gate: lslib StoryCompiler
+  (--check-only) type-checks every rule. Build shortcut vs the old recipe: the 5 upstream
+  CLI sources (v1.20.4, minus protobuf-needing DebugInfoSaver.cs) compile against the
+  ALREADY-BUILT `tools/divine-cli/LSLib.dll` — no parser regeneration, no native dance.
+  Three BG3-vs-lslib mismatches were found and fixed as STAGED-header rewrites/whitelists
+  (GOTCHAS §3): enum_type lines, alias chains, engine-maintained DBs. Verified both ways:
+  known-good masters compile CLEAN; a typo'd call name in ONE rule fails with per-rule
+  locations (the exact silent-drop class check_goal.py cannot see). AGENTS validate list
+  now points here first.
+## 2026-11-30 (twenty-sixth) — full boost-overlap audit: CLEAN; `tools/audit_boost_overlap.py` is the standing gate
+
+Owner verified the v3.72 fix in play (L6 shifter: Panther form + its extra attack — which comes from
+UCL's ExtraAttack progression, not from us — plus sane spell volume) and asked whether the
+doubled-slot class of bug warranted inspecting ALL boosts. Did the full audit:
+
+- **Our side (DefaultBoosts, all 178 CHAOST entries, 891 tokens):** only 4 categories —
+  UnlockSpell (819), UnlockPassive (44, five distinct feat passives), ActionResource (20, only the
+  deliberate EXTRA_SLOTS residuals), WeaponAttackRollAbilityOverride (8, hexblade).
+- **UCL side (the 34 progression tables our entries reference, 161 entries):** grants slots, class
+  resources (Rage/Ki/Sorcery/WildShape/BardicInspiration/ChannelDivinity…), per-level
+  IncreaseMaxHP (the known Vitality=level-1-pool compensation), ASI `Ability(...)` only in the
+  dedicated ASi/subclass tables, proficiencies, saves/skills, tags, passives (ExtraAttack at L5,
+  fighting styles, SneakAttack…).
+- **Verdict: zero stacking overlaps.** UnlockSpell/UnlockPassive/Tag/Proficiency are idempotent
+  anyway; near-miss worth knowing: UCL's `UCL_2_FightingStyle_TwoWeaponFighting` table adds the
+  passive our kit also unlocks — but the kit unlock is on ROGUES only, which never reference that
+  fighter table. Equip.lua grants no boosts at all (proficiency groups + item equips); leader
+  buffs are one-shot statuses (CHAOS_VIT_% / CHAOS_STAT_N) by design.
+- **`tools/audit_boost_overlap.py`** now makes this a re-runnable gate: diffs every CHAOST
+  DefaultBoosts + UnlockPassive against the UCL tables that entry references; fails on any
+  stackable category appearing on both sides; allowlists the two EXTRA_SLOTS residual tokens.
+  UCL data lives in committed `tools/ucl_progressions_digest.json` (99 tables, rebuilt from the
+  extracted UtutsCoreLibrary Progressions.lsx via `--refresh <lsx>` — do that after ever updating
+  that mod). No mod-version bump: no game-data change, tool + digest only.
+
+## 2026-11-30 (twenty-fifth) — v3.72 found the "too many spells": our slot boosts doubled the
+## progression's slots
+
+Owner did the arithmetic ("a lvl6 druid has 4x lvl1, 3x lvl2, 3x lvl3 spells" — yet the L6 shifter
+cast ~20 leveled spells) and asked how to see a mob's kit. Answer, and it found the bug:
+
+- **Offline (authoritative):** the generated `CHAOST_<build>_L<lvl>` entry in
+  `CHAOS_Teams.txt` — its `data "DefaultBoosts"` line is the complete kit (spells + slot boosts).
+  The L6 shifter: 4/3/3 slot boosts + 10 spells + 5 forms. In-game inspection would need a new
+  console command (offer stands).
+- **Root cause of the volume:** the UCL class progressions (UtutsCoreLibrary — where our
+  `Progressions` UUIDs come from) grant the full vanilla slot curve per level (UCL_Druid L1-6 =
+  4/3/3 cumulative, plus WildShape 2 at L2; UCL_Warlock = pact slots with upcast overrides;
+  UCL_Cleric goes all the way to the 6th). Our kit boosts granted the curve AGAIN, and
+  `ActionResource` boosts ADD to the max — every caster ran with DOUBLE slots (≈8/6/6 at L6).
+
+v3.72: the kit boosts no longer emit the curve; slots come from the progression plus an
+`EXTRA_SLOTS` residual table for the levels UCL does not reach — druid/wizard get a 6th-level
+slot at L11/12 (keeps the Heal design), sorcerer/bard get 5th (and 6th at L11/12), cleric and
+warlock nothing. The curves still drive how many spells a kit KNOWS (roll_spell_kit). Verified in
+the generated file: L6 shifter has zero slot boosts, L11 exactly one 6th-level grant, the only
+lvl1-5 grants left are the intended sorcerer/bard 5th-level residuals. Both gates pass (71
+spells); regeneration touched only CHAOS_Teams.txt; 1958 MapKeys untouched. Pak repacked +
+installed.
+
+Retest expectation (L6 shifter): 4 Healing Words max, 3 lvl-2 casts total (Moonbeam re-casts under
+interrupt now come out of 3 slots), 1 Call Lightning — and the forms, which are now the
+cost-effective plan.
+## 2026-11-30 (twenty-fourth) — v3.71 WILD SHAPE ✅ confirmed; Moon L6 forms added
+
+Owner verdict on v3.70: **the shapechanger works.** Moon-druid loop and everything: round 1 Moonbeam /
+Call Lightning, then bonus action into Polar Bear, later Dire Wolf; 2 Wild Shape charges at level 6
+("that fits" - the CircleOfTheMoon L2 progression grants exactly that). Only gap: level 6 should
+unlock Panther + Owlbear ("would make the shapeshifter much more formidable"); Dilophosaurus (L10)
+explicitly not wanted.
+
+v3.71: FORM_KITS gains the two entries from vanilla's "Druid Wild Shape Combat 6" list (the exact
+Moon-L6 selector): `Shout_Wildshape_Combat_Panther` (vanilla spells the lowercase 's') and
+`Shout_WildShape_Combat_Owlbear` — both bonus-action combat variants with AI_HELPER wiring via the
+`using` chain, and player-tier status scaling by class level (the L6 druid gets the base tier,
+_WILDSHAPE_*_PLAYER_8 kicks in at class level 8 — same as the owner's own druid). Both gates pass
+(71 spells), regeneration touched only CHAOS_Teams.txt (levels 6-12 gain the two forms), 1958
+MapKeys untouched. Pak repacked + installed.
+
+Owner observation to decide on (balance, owner's call): the shifter "had too many spells" - L6
+fight: 1x Call Lightning, 4x Hold Person, 9x Moonbeam (owner interrupted each turn, so Moonbeam was
+re-cast from slots every round). Options:
+  a) leave as-is (vanilla L6 full-caster slot count is what a real druid has),
+  b) give the shifter a TRIMMED slot curve (e.g. half the FULL_SLOTS counts) so shifting is the
+     plan, not the fallback,
+  c) drop the concentration-damage staples (Moonbeam/Flaming Sphere) from the shifter's roll only.
+## 2026-11-30 (twenty-third) — v3.70 Wild Shape option A shipped: *_NPC_Moon forms for the shifter
+
+Owner picked option A ("I have this save game for the shapeshifter ready to replay - quick test; if
+that doesn't work, we try B"). Reading the vanilla data sharpened it: instead of the
+`Shout_WildShape_Combat` container, the grant is the three vanilla **`*_NPC_Moon` form spells**
+(Bear / Dire Wolf / Spider) — the variants actual NPC druids carry, with
+`AI_ONLY ApplyStatus(SELF,AI_HELPER_WILDSHAPE_MELEE,…)` AI wiring, `IsEnemySpell`, and a
+**bonus-action** cost (Circle of the Moon identity; the player container has no AI wiring at all).
+
+- `gen_teams.py`: new `FORM_KITS` table (build → [(min level, sid)]) granted as `UnlockSpell`
+  boosts level-gated like the kits, separate from the rolled spell roll so a shifter ALWAYS has
+  the forms.
+- `spell_registry.py`: the three ids registered as druid/2 class features + `FEATURE_IDS` (absent
+  from the wiki spell tables by design), and `validate()` now gates `FORM_KITS` like every other
+  kit - both gates pass (69 spells, cross-check clean).
+- Regeneration: only `CHAOS_Teams.txt` changed (11 shifter level entries × the three forms);
+  root templates and all 1958 MapKeys untouched (uuid5), roster count unchanged.
+
+Pak repacked + installed. Test: replay the shapeshifter save - expect the shifter to spend a bonus
+action on a form instead of only casting. If the AI still refuses, option B (point `prog` at the
+vanilla `NPC_Druid` table) is the next lever.
+## 2026-11-30 (twenty-second) — combat-kit verdicts: Wild Shape root-caused; poison ✅; HP ✅
+
+Owner playtest verdicts (druid encountered with the Wild Shape passives — he cast Call of
+Lightning / Moonbeam / heals all fight and never shifted):
+
+- **Wild Shape: NOT firing, root cause found.** The mod grants **zero** WildShape spells anywhere
+  (grep across pak + generator). The shifter build carries `Druid + CircleOfTheMoon`, so the
+  progression hands over the `WildShape` resource and the `WildShape_Combat` passive — that is the
+  "talents for it" the owner saw — but the *trigger* is a spell we never grant. Full vanilla wiring
+  is now in `docs/spells-categories.md` ("Wild Shape wiring"): `Shout_WildShape` container +
+  forms, the `_Combat` variants NPCs use (SpellList `2df1a00f-…`), the Moon polar bear list
+  (`db963d3f-…`), and the dedicated **`NPC_Druid`** progression — the path the owner's reference
+  NPCs (Grove druids Wren / Olodan / Pinta) take. No web search needed: all of it is in
+  Shared.pak (Character.txt, Progressions.lsx, SpellLists.lsx, Spell_Shout.txt). Next lever, for
+  the owner's call: grant the "Wild Shape Combat" list to `druid_shifter` or point its `prog` at
+  the `NPC_Druid` table — then check whether the AI picks shifting over Call of Lightning.
+- **Poison application: CONFIRMED ✅** (owner: mobs apply poisons to weapons and throw every
+  status/damage flask they carry — "surprisingly difficult to deal with, so that is pretty
+  awesome"). Closes the last support-slot item except scrolls.
+- **HP re-verdict: CONFIRMED ✅** — "roughly half the HP" is exactly the v3.39 double-count fix
+  behaving (CHAOST Vitality = level-1 pool, engine rolls real hit dice per level).
+- Still unobserved: scroll casting; monks / paladins / hexblades not yet kept alive long enough
+  to test.
+## 2026-11-30 (twenty-first) — THE ORIGINAL BUG IS CLOSED (owner verdict)
+
+Full end-to-end pass on v3.66+ storage / v3.67-69 timing, owner-verified in play:
+
+1. 3 humanoid packs spawned (`!chaos_force type Humanoid`), gear recorded — `gear 60` in the load
+   report (first time ever above 0).
+2. save → quit → relaunch → load: probe marker persisted, `adopted 3 persisted group(s) … 3/3
+   slots`, plural toast readable at login, all three counting down `fades in ~ 5 min`.
+3. Ignored 5 min: all three `reaped ( idle timeout )` — 11 mobs gone, `0 loose item(s) deleted`
+   (deleting the temporary actors destroyed their inventories with them, so nothing needed
+   deleting; the 60 ledger entries were dropped as "went with its actor").
+4. Owner ran the spawn spots: **no gear piles anywhere** (coordinates in the reap line are the
+   group centre; close enough - nothing found in the area, and the earlier loads' piles are gone).
+5. Slots freed, normal wild spawns resumed immediately.
+
+So: gear recorded on spawn → deleted/dropped on reap → swept on load if anything ever slips
+through. Packs persist across save/load, adoption rebuilds the cap, adopted strays fade in 5 min
+(fight resets), fresh packs keep their 20-30 min TTL, toasts queue behind the loading screen.
+
+Next open work (unchanged, whenever the owner feels like it):
+- owner-owed reference builds: warlock/hexblade; full/half/1-3-caster spell lists
+  (`docs/spells-categories.md`)
+- older verdicts: barb thrower javelins, druid Wild Shape, monk flurry, paladin smites,
+  warlock blast, dual-wield, HP re-verdict, scroll casting, poison application
+- backlog: goblin Tier-2 bodies, tiefling body verdict, leader visual distinction, equipment
+  phase 2, level-2 gate guess, budget vs real party size, global HP-boost migration, release
+  prep (honour-only gate, version bump/meta.lsx)
+## 2026-11-30 (twentieth) — v3.69 the idle budget is for ADOPTED packs only
+
+Owner watching a FRESH forced pack: "wild: group 4 idle - fades in ~ 5 min" — and asked "shouldn't
+this be 20min reaps?". Correct: the 5-minute no-fight budget is the owner's rule for strays
+restored from a save; a freshly spawned pack should live its ordinary 20-30 min out-of-sight TTL.
+v3.59 wrongly armed the budget for EVERY group (the monitor initialized `idleMs` unconditionally).
+
+v3.69:
+- the monitor arms `idleMs` only for `group.adopted`; decrement/log/reap all run only when armed;
+  aggro resets the budget only for a pack that has one.
+- a fresh pack therefore shows only the TTL countdown (`despawns in ~ N min`, un-gated by v3.68
+  because `idleMs` is nil) and expires the ordinary way.
+- TTL expiry now also calls `ReapOwnedGear` for the live members that wander on — same
+  belt-and-braces as the idle reaper, so neither exit can leave our kit on the floor.
+
+Sim: `sim_wild_monitor` 74/74 — idle scenarios mark their groups adopted, and a new scenario
+proves a fresh pack gets no idle reap, no "fades in" line, and expires the ordinary way; all other
+sims unchanged (33/20/18/21/19). Pak repacked + installed.
+## 2026-11-30 (nineteenth) — v3.68 one countdown, not two
+
+Owner spotted both clocks logging for the same adopted pack: `idle - fades in ~ 3 min` (the v3.59
+no-fight budget, which reaps the pack AND its gear) next to `despawns in ~ 18 min` (the older
+20–30 min out-of-sight TTL, which lets live members "wander on" and keeps corpses). The idle
+budget is always the shorter clock while it runs, so the TTL countdown was contradictory noise.
+
+v3.68: the TTL countdown only logs when the TTL is the clock that will actually fire
+(`idleMs` absent or longer than `ttlMs`). The expiry itself stays as the safety net for a pack
+that keeps resetting its idle budget through fight after fight.
+
+Owner UX confirmed: the queued toast (v3.67) now shows in-game for most of its lifetime on his
+low-end box - considered done.
+
+Sim: `sim_wild_monitor` 70/70 with a new scenario proving both sides (suppressed while idle is
+shorter, returns when the TTL becomes the shorter clock); all other sims unchanged
+(33/20/18/21/19). Pak repacked + installed.
+## 2026-11-30 (eighteenth) — v3.67 PERSISTENCE CLOSED; load-screen toasts are queued
+
+Owner load log, the whole chain green for the first time:
+
+    vars: backend = modvar (mod variable table round trip works)
+    vars: backend modvar | previous-session probe marker: probe 867018771
+    vars: OK | backend modvar | gear 0 | leader names 0 | probes 0 | groups 1 entry(ies)
+    wild: adopt pass (triggered by SessionLoaded+5s)
+    wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, ... )
+    announce: A stray pack still roams the area - no fight within 5 min and it fades away.
+    wild: group 3 idle - fades in ~ 5 min unless a fight starts
+
+So: mod variable persisted across save+reload, group ledger restored, adoption rebuilt `groups`,
+the cap counts the real world, and the idle reaper owns the adopted pack. `gear 0` is expected
+(the pack was spawned under v3.65, whose writes hit the FixedString refusal; v3.66+ record gear).
+
+One owner UX item: that toast fired ~5 s before the loading screen unblacked and was gone before
+he could see it. v3.67 (client `AnnounceClient.lua`): announcements received before the client
+session is ready are QUEUED and shown joined, 2 s after the client's `SessionLoaded`
+(the client event fires when the level is actually up); the toast duration went 5 s → 10 s;
+queue capped at 5.
+
+Still to verify in play (v3.66 storage): a spawn shows `gear N` in the report; a pack left alone
+5 min reaps and leaves NO gear pile (the original bug); two loads in a row still cap at 3 packs.
+## 2026-11-30 (seventeenth) — v3.66 ledgers become tables (SE strings are FixedStrings, ~254 max)
+
+First session with working storage (v3.65): `backend = modvar`, round trip OK, ledgers honestly
+empty. Then the first spawn hit the next wall, in the SE console:
+
+    Tried to create FixedString of length 2145 - this will crash!
+    <the gear-ledger blob: item|owner pairs>
+
+A mod/user variable stores a STRING as a FixedString, so the joined ledger blob (~2 KB, gear cap
+96 KB) can never fit. Ledgers now store a **TABLE** — an array of entry strings, JSON-serialized by
+SE (which also retroactively explains the v3.53 "tables store nothing" claim: that was the `== nil`
+proxy bug again, not the storage).
+
+- `listFromStored(value)`: decodes a table/proxy (`#v`+`v[i]` under pcall), a legacy joined string,
+  or nothing — so old data and both shapes read.
+- `writeLedger` keeps the caps (count + estimated bytes) but stores the capped ENTRY LIST.
+- the backend probe round-trips a TABLE on purpose (`{ stamp }`), so it proves the JSON path the
+  ledgers actually use — a short-string probe would have passed while every real write crashed.
+- host fallback (`ChaosUL_*`) stores the same table shape per ledger.
+- caught a self-inflicted bug on the way (sim): the `storeWrite` rename left `raw` as an undefined
+  global — writes silently stored nil; the sims caught it immediately.
+
+Verified offline: `sim_storage_backend` 33/33, `sim_load_work` 20/20, `sim_wild_monitor` 67/67,
+`sim_gear_sweep` 18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19 — all shape assertions
+updated to the table store. Pak repacked + installed.
+
+Test that settles it now: spawn a pack (log: `gear N`, `groups 1`) → save → quit → relaunch → load:
+`previous-session probe marker: probe …` non-nil, `groups 1`, `wild: adopt pass` adopting it +
+toast; then ignore the pack 5 min → it reaps and its gear goes with it.
+## 2026-11-30 (sixteenth) — v3.65 THE bug: comparing an SE object with nil throws
+
+The +00:00:16 traceback ended the four-version hunt, and it was never about storage:
+
+    [CHAOS +00:00:16] vars: backend probe THREW (try 2):
+        Common.lua:474: attempt to call a nil value
+      ... Common.lua:644: in metamethod '__eq'
+          Common.lua:474: in upvalue 'modVars'
+
+Line 474 was `elseif vars == nil then`. **SE gives its Lua objects a metatable whose `__eq` faults**,
+so testing the `Vars` proxy against nil raised "attempt to call a nil value" and aborted every ledger
+read/write before it ever touched the variable. Everything since v3.53 ("ledgers never persist",
+"mod variables are broken", "Module is not loaded") was that one comparison plus its downstream
+symptoms: the console line `GetModVariables(): Module '…' is not loaded!` is module-load noise, and
+`Ext.Mod.IsModLoaded(ModuleUUID)` is **true** — the api dump proves the store was fine all along.
+
+v3.65:
+- `modVars()` uses `type(vars)` and truthiness only; the whole file was audited (also
+  `ent ~= nil` in `ReportProbeSpawns`, `raw == nil` in `readLedger`, `prev ~= nil` probe reads).
+- `Osi.*` callables are **userdata**, not functions: the `type(f) == "function"` gate in the host
+  anchor rejected `GetHostCharacter` outright. Now: `type(f) ~= "nil"` + `pcall`, with
+  `factGuids("DB_Players", 1)[1]` as the second route.
+- the host fallback stores **one string per ledger** (`ChaosUL_Gear/_Names/_Probes/_Groups`, plus
+  `ChaosUL_Probe`) instead of a table in one variable — a table reads back as a proxy, not a table.
+- kept from v3.63/v3.64 (all still valid): `RunLoadWork` on `LevelGameplayStarted`+`SessionLoaded`,
+  the `IsModLoaded` gate, the reason-carrying probe, the api dump, and park-after-3.
+
+Verified offline: `sim_storage_backend` 33/33 including a new **regression scenario** that stubs a
+`__eq` which throws (exactly SE's behaviour) and asserts the store still round-trips;
+`sim_load_work` 20/20, `sim_wild_monitor` 67/67, `sim_gear_sweep` 18/18, `sim_leader_names` 21/21,
+`sim_persist_probe` 19/19. Pak repacked + installed.
+
+Next load should finally show the real thing: `vars: GetModVariables -> ok (table …)`,
+`vars: backend = modvar …`, `vars: OK | backend modvar | gear N | …`, then — the actual open
+question — whether the gear/leader/group lines survive a save+reload, i.e. `previous-session probe
+marker:` non-nil and `groups N > 0` on the adopt pass.
+## 2026-11-30 (fourteenth) — v3.63 why nothing was logged: SessionLoaded timers die on load
+
+Owner ran 3 minutes with no `vars:` line, no `gear: swept`, no adopt line — but the wild monitor
+ticked fine (`wild: no spawn - chance roll 93` at +101 s, 65 at +191 s). So it was never "storage
+broken" or "pak too old": **every `Ext.Timer.WaitFor` armed inside the `SessionLoaded` handler is
+lost in the level transition** (game clock, paused/throttled while loading). The v3.60 session only
+looked healthy because those lines eventually fired 12 s after SessionLoaded, right after the level
+came up.
+
+- Load work is now ONE pass, `RunLoadWork(origin)`: backend probe marker, ledger sizes, gear sweep,
+  probe verdicts — previously three separate timers.
+- Two triggers, run-once: `SessionLoaded + 5 s` **realtime** (`WaitForRealtime`) and Osiris
+  `LevelGameplayStarted` (arity 2: `level_name, is_editor_mode`) `+ 3 s` realtime. Both log
+  `load: running the load-time ledger pass (triggered by …)` and both name themselves if the hook
+  cannot be registered (`hooks: … FAILED`).
+- Adoption uses the same pair (`adoptOnce`), and the +3 s after the level is up also stops adopt
+  from mistaking "entities not restored yet" for "pack is gone".
+- v3.62 stays useful: the backend is still probed at module load, so `vars: backend = …` is in the
+  first lines regardless of any timer.
+
+Verified offline: new `tools/sim_load_work.py` 20/20 (both trigger orders, run-once, sweep inside
+the pass, failed-hook path), `sim_storage_backend` 22/22, `sim_wild_monitor` 67/67, `sim_gear_sweep`
+18/18, `sim_leader_names` 21/21, `sim_persist_probe` 19/19; pak repacked + installed.
+
+Next (in the game that is already running, no relaunch needed): `!chaos_persist status` prints the
+backend + ledger sizes on demand. After a fresh start with v3.63 the same lines appear by themselves
+right after the level loads — then send the `vars:`/`wild: adopt` lines (and whether the toast about
+stray packs shows).
+## 2026-11-30 (thirteenth) — v3.62 storage decision logged at module load
+
+Owner's v3.61 log again had no `vars:` line — but it also stopped at `+00:00:14`, and the ledger
+lines come from `SessionLoaded + 5 s` timers that fired at `+00:00:15` in the previous session, so
+the log was grabbed too early. What it DOES show: no registration-failure lines at all, i.e. all six
+registrations (four mod vars + `ChaosStoreProbe` + the `ChaosLedgerStore` user var) succeeded — so
+`Ext.Vars` and `RegisterUserVariable` exist, which narrows the fault to `GetModVariables` alone.
+
+Fix: the backend is now probed at MODULE LOAD (`pcall(resolveBackend)` at the end of Common.lua), so
+the first lines of the log say `vars: backend = modvar…` / `backend = host-entity…` / the mod-var
+throw reason, instead of waiting for the +5 s report (which is still there, pcall'd inside timers).
+Also: in-game `!chaos_persist status` runs the same report on demand — the fastest way to read the
+backend without a relaunch.
+## 2026-11-30 (tenth) — v3.59 packs are stored + adopted, idle reaper frees the slots
+
+Owner finding: forced packs now survive save/load WITH their static names (v3.56 works) and a single
+long rest did not remove them — the rest-purge theory is dead. What the owner did spot is the real
+bug: `groups` is session memory, so each load resets the 3-group cap and the world stacks another
+three packs per load, forever.
+
+v3.59 implements the owner's design:
+- **Store**: `ChaosGroups` (persistent string, one line per group: `id|tier|faction|centre|members`),
+  rewritten on spawn, aggro, re-track, expiry and wipe.
+- **Adopt on load** (SessionLoaded + 5 s): verify each member with `Ext.Entity.Get`, rebuild
+  `groups` so `WILD_MAX_GROUPS` counts what the world really holds, drop corpses from the group
+  (they stay as loot), drop stale lines, restart the idle budget, and tell the player
+  ("A stray pack still roams the area - no fight within 5 min and it fades away.").
+- **Idle reaper**: no fight touching the group (no member and no party member in combat) for
+  `WILD_IDLE_MS` (5 min) → delete the members AND their recorded gear (`ReapOwnedGear`), freeing the
+  slot. Aggro resets the clock; settling groups are exempt. No slot lock from packs parked in an old
+  area, and no gear left behind.
+
+Tunables at the top of `Wild.lua`: `WILD_IDLE_MS`, `GROUP_LEDGER_BYTES`. Watch in play whether 5 min
+reaps a pack the player was walking toward — raise it if that feels wrong.
+
+Verification: sim_wild_monitor 62/62 (new: ledger round-trip, adoption of live/corpse/stale lines,
+cap accounting, idle reap deleting members+gear, idle clock frozen during PvE and party combat,
+ledger emptied when a group leaves), sim_gear_sweep 18/18, sim_leader_names 21/21,
+sim_persist_probe 16/16, 13/13 Lua parse.
+
+## 2026-11-30 (ninth) — v3.58 the ledgers never persisted (mod vars hold ONE primitive)
+
+> ⚠️ **CORRECTED by (sixteenth):** the ledgers did not die because a table stores nothing — they
+> died on `if vars == nil then`, which throws on an SE proxy. The string serialization below is
+> still the right shape (one primitive per variable) and stays; the "root cause" paragraph is
+> wrong. See the top entry.
+
+Owner: after the v3.56/v3.57 repack the three packs vanished again and left their gear. Two hard
+facts killed the v3.55 story as the explanation **for this load**:
+
+- All **1958 MapKeys are byte-identical** v3.55 → v3.56 → v3.57 (`git show <v>:…ChaosTeams.lsx`
+  → sorted key list, same md5). No template identity changed, yet the actors went away.
+- The mod log has **no `gear: swept` line and no `names: restored` line** — both load paths
+  early-return on an empty ledger. So the ledgers were empty despite many spawns since v3.53.
+
+Root cause of the empty ledgers: **an SE mod variable stores ONE primitive value** (bool /
+number / string). Our ledgers assigned a Lua TABLE (`vars["ChaosLeakedGear"] = {…}`), which
+stores nothing, reads back nil and throws no error — so the gear sweep and the leader-name
+restore have been no-ops their entire life. Femto-second classic: no error, no log, feature
+quietly dead.
+
+Fixed: `readLedger` / `writeLedger` in `Common.lua` serialize to ONE `\n`-joined string, capped
+by entry count AND bytes (gear 2000 / 96 KB, names 400 / 24 KB, probes 8 KB). Every load now
+logs `vars: gear N | leader names M | probes K entry(ies)` unconditionally — an empty ledger is
+now visible instead of inferred.
+
+**Settled by the owner (2026-11-30, double-checked): `_Temporary` actors DO come back** — the
+three packs at the v3.55 load were the same mobs, spots, weapons, HP, skills and talents, only
+the tooltips read "Unknown", and no wild spawn had fired yet. So the v3.55 MapKey theory stands
+for the original piles.
+
+**New owner evidence (telling):** killed spawns keep ordinary corpses for 1-2 long rests, like
+vanilla bodies — the save really does hold these actors.
+
+Best remaining explanation: the **long-rest / corpse-cleanup cycle purges `_Temporary` actors**
+and their owned items stay on the ground in formation. That fits the recent packs AND the
+original week-old piles, and it makes the ≤ v3.55 MapKey churn unnecessary (real, but no longer
+the explanation).
+
+One-minute test, no restart needed: `!chaos_persist spawn` → `!chaos_persist` (expect ALIVE) →
+**long rest** → `!chaos_persist`. ALIVE → GONE confirms the rest purge; `DEAD (corpse)` means it
+died instead. Then pick the fix: standing wild groups spawned with `Temporary = 0` (persist like
+real NPCs; loses the clean-delete route), re-spawn packs from a ledger after a rest, or leave the
+now-working gear sweep to clean up.
+
+Verification: sim_gear_sweep 18/18 (now asserts string storage), sim_leader_names 21/21,
+new sim_persist_probe 14/14 (drives the real `!chaos_persist` command: temp arg, CHAOST id,
+ALIVE/GONE verdicts, size report, clear), sim_wild_monitor 41/41, 13/13 Lua parse.
+
+## 2026-11-30 (eighth) — v3.57 leader villain names survive a load
+
+Owner picked the persisted-name option. Same ledger pattern as the gear sweep:
+
+- `ChaosLeaderNames` (ModVar, `Server`+`Client`+`Persistent`, registered in both bootstraps,
+  400-entry cap). `RememberLeaderName` is called from `Flavor.renameViaStory` right after a
+  successful `Osi.SetStoryDisplayName`, so BOTH engines are covered (combat-reinforcement
+  leaders via `FlavorLeader`, wild leaders/bosses via `FlavorLeaderCommon`).
+- `RestoreLeaderNames` runs 6 s after `SessionLoaded` (after the gear sweep) and re-applies
+  every recorded name. Existence is checked with `Ext.Entity.Get` — nil means the leader is
+  really gone (entry dropped); a DEAD actor still returns an entity, so a corpse keeps the
+  name too. `Osi.GetPosition` was rejected for this: it returns `true, nil` for dead actors
+  (the v3.48 trap). A failed entity query or a throwing rename KEEPS the entry (retry next
+  load), never deletes it.
+- Why it can't be simpler: the villain name is rolled per spawn, so unlike the v3.56 class
+  names it cannot be baked into a template's `DisplayName`/`.loca`.
+
+Verification: new `tools/sim_leader_names.py` 18/18 (dedupe on re-rename, cap/oldest-drop,
+restore/forget/drop-malformed, fault branches, re-run on a second load); regressions green —
+sim_gear_sweep 15/15, sim_wild_monitor 41/41, 13/13 Lua files parse.
+
+Expected in the log on load: `names: restored N leader name(s) ( M tracked )`. `restored 0` with
+a stale evil name on screen means the mod variable never wrote (a save made before this build).
+
+## 2026-11-30 (seventh) — v3.56 static mob names ("Unknown" after a load, explained + fixed)
+
+Owner follow-up on the surviving packs: the mobs keep gear/talents/skills but tooltip as
+**"Unknown"**. Mechanism (evidence in the session log's `DisplayName component dump`):
+
+- Our templates shipped **no** `DisplayName` attribute, so at spawn the engine showed the
+  DONOR's loca name ("Skeleton", "Apostate Librarian") — the v3.38 complaint exactly.
+- `FlavorNameFix` then relabelled via `Osi.SetStoryDisplayName`, which registers a
+  **session-local** loca entry (dump: `Handle h10a67ff3…`, `Version 4`) while the save stores
+  only that handle. Next session the handle is gone → `s_HandleUnknown` → "Unknown".
+  So it is cosmetic: the actor restored fully (hence gear/talents/skills), only the label died.
+- **Fix:** every CHAOST template now carries a real translated `DisplayName` handle
+  (`uuid5` of `"<Race> <Class>"`, 144 distinct texts, "Human Guardian"/"Dwarf Cleric"/…) served
+  by the mod's own `.loca`; `pack_mod.sh` now rebuilds that `.loca` from the `.xml` master at
+  pack time (never-stale rule, same as RootTemplates lsx→lsf). Text mirrors `teamEntry`'s
+  `RACE_LABEL.." "..BUILD_LABEL`, so the runtime relabel becomes a no-op.
+- Verified offline: 1958/1958 templates have a handle, all 1958 resolve in the **packed**
+  `.loca`, generation is byte-identical across runs, 152 loca entries (8 hand-written shouts +
+  144 names). Caveat: leader villain names are still runtime-only, so a loaded leader falls
+  back to its class name (e.g. "Dwarf Cleric") instead of "Unknown" — acceptable unless the
+  owner wants a persisted name ledger.
+
+Also answered: with the v3.55 uuid5 keys, a future release will **not** orphan saved packs any
+more (ids only change if a build/race key is renamed). The one-time churn was v3.54→v3.55.
+
+## 2026-11-30 (sixth) — v3.55 ROOT CAUSE of the gear piles: template MapKey churn
+
+Owner test: 3 live humanoid packs, stealth character next to each, save, **quit the game**,
+restart, load → **all three packs were still there, intact**. That kills the previous theory
+(temporary actors dying on load) and nails the real mechanism:
+
+- `gen_teams.py` minted a fresh `uuid.uuid4()` MapKey for every template on every
+  regeneration (`CHAOST_ranger_L8_human_m` = `268bac29…` at v3.47b, `b59be96d…` at v3.54).
+- `CreateAtObject` resolves a template by `Name_GUID`, so a save made under an older pak
+  referenced ids that no longer existed → the actor could not be restored, was dropped, and
+  its gear (its own item entities) stayed exactly where the pack stood. Three groups ≈
+  `WILD_MAX_GROUPS` = the three neat piles, weeks-old save, numerous repacks in between.
+- Temporary actors therefore DO survive saves — the old 2026-10-31 orphan note was right, and
+  the v3.53 "live pack lost on load" write-up was wrong (corrected in GOTCHAS §3).
+
+**Fix:** MapKeys are now `uuid.uuid5(TEMPLATE_NS, "CHAOST_<build>_L<lvl>_<race>")` with a
+pinned namespace — regeneration is byte-identical (verified by running the generator twice),
+so a template's identity is permanent and saves keep their spawns across mod updates. That
+also restores the intended gameplay: save in front of a warband, load, and it is still there.
+
+**One-time cost:** this repack re-mints all keys once more (random → deterministic), so packs
+spawned by ≤ v3.54 vanish on their first load under v3.55 — and the v3.53 sweep should delete
+their gear at that moment (`gear: swept N …`), which doubles as the end-to-end test of the
+sweep. The sweep stays as the safety net for genuinely removed/renamed templates.
+
+## 2026-11-30 (fifth) — v3.54 SHIPPED: level-8 double ASI removed, no build jumps > +2
+
+Option 3 (owner's pick) done, with the owner's fighter remark folded in:
+
+- **No replacement table exists**: every UCL/vanilla table that grants `Sharpshooter_*`,
+  `GreatWeaponMaster_*` or `DualWielder_*` passives also carries an `Ability(...)` boost
+  (checked UCL + Shared + SharedDev + Gustav + GustavDev `Progressions.lsx`). So the feats are
+  now granted as **passives** instead of via the feat table: new BUILDS keys `feat_at` +
+  `feat_passives` emit `UnlockPassive(<passive>)` in `DefaultBoosts` from that level on (all
+  six passive names verified in `Shared/Stats/Generated/Data/Passive.txt`).
+- `ranger`: dropped `UCL_Generic_Sharpshooter`, keeps `asi_dex` → **16 → 18@4 → 20@8**
+  (`Sharpshooter_AllIn`+`Sharpshooter_Bonuses` from L4).
+- `fighter_dual`: dropped `UCL_Generic_DualWielder`, keeps `asi_dex` → **16 → 18@4 → 20@8**
+  (`DualWielder_BonusAC`+`DualWielder_PassiveBonuses` from L4; TWF still from `style2_twf`).
+- `fighter_brute`: dropped OUR `asi_str` and kept `UCL_Fighter_TwoHander`, because that is the
+  Fighter's own table — GWM passives at L4 **plus the Fighter's extra ASIs at L6 and L8**,
+  which the owner wants ("special treat for fighters only"; the generic two-hander table only
+  boosts at L8). Curve: **16 → 18@6 → 20@8**.
+
+Verified: regenerated (178 stat entries, **1958 templates** unchanged, so `!chaos_root` still
+expects 1958) and `tools/prog_abilities.py` now prints "no >+2 jump in a single level";
+13/13 Lua files parse, sim harnesses 41/41 + 15/15. In-game re-verdict pending (look at a
+lvl-8 hunter: 20 DEX, and a lvl-6/8 Guardian: 18/20 STR, with the feats still active).
+
+## 2026-11-30 (fourth) — ability-score jump at level 8: real, quantified, fix = owner's call
+
+Owner: "a lvl-7 hunter has 18 dex, a lvl-8 one 22 — that looks like +4 in one level, and a
+2h fighter at lvl 8 had 24 STR". Confirmed from the actual tables, not from memory:
+
+- `!chaos` build chains carry our own `asi_*` table (`UCL_Generic_Dex_Asi` etc.), which grants
+  `Ability(X,2,20)` at **L4 and L8** — that is the 16 -> 18 at L7.
+- Some class/feat tables grant their OWN boost at the SAME level: `UCL_Generic_Sharpshooter`
+  DEX+2@8 and `UCL_Generic_GWMBonusDamage` STR+2@6 + STR+2@8. So L8 = two sources = **+4**.
+- Three builds double-dip: `ranger` (16 -> 18 @4 -> **22 @8**), `fighter_brute`
+  (16 -> 18 @4 -> 20 @6 -> **24 @8**), `fighter_dual` (16 -> 18 @4 -> **22 @8**). Every other
+  build is a clean +2 per step. The `Ability(...,2,20)` cap does NOT clamp the sum (22 observed).
+
+Tool: `tools/prog_abilities.py <Progressions.lsx>` audits every build (L1-12, per-source,
+`--verbose`); it reads BUILDS/UCL from `tools/gen_teams.py`. Getting the source lsx:
+`Divine -a extract-package -g bg3 -s <UtutsCoreLibrary.pak> -d DIR -x "*Progressions*"`
+(pak lives in the profile `Mods/` folder). Documented in `docs/GOTCHAS.md` §4.
+
+**Decision for the owner** (each needs `tools/gen_teams.py` + `pack_mod.sh`, regeneration
+inputs are present): (a) leave the spike — mobs get a difficulty bump at 8; (b) smooth it by
+dropping `asi_*` from the three builds whose chain already boosts that stat at L8 (curve
+becomes +2 L6/+2 L8 jumps instead of doubling, mobs ~2 points weaker at 8+); (c) re-tune the
+base stats of exactly those three builds so the L8 total lands where the owner wants it.
+
+## 2026-11-30 (third) — v3.53 SHIPPED: leaked-gear ledger + load-time sweep
+
+Owner picked **sweep the leaked gear** over making packs persist. So a pack saved while
+still undiscovered keeps vanishing on load (unchanged), and its gear no longer stays behind:
+
+- `Equip.lua` notes every template it hands a spawn (`GEAR_ADDED`, all add sites incl.
+  magicGear), then 1.5 s later resolves them to **item guids** via
+  `GetItemByTemplateInInventory` plus `GetEquippedWeapon`/`GetEquippedItem("Breast")` (the
+  GenerateTreasure weapon/clothes have no known template, the slots cover them).
+- `Common.lua RememberGear` writes `item|owner` into the savegame-persistent mod variable
+  `ChaosLeakedGear` (`Ext.Vars.RegisterModVariable` in BOTH bootstraps, 2000-entry cap,
+  ~74 B per entry; whole-table assignment because sub-property writes are not dirtied).
+- `SweepLeakedGear` runs 5 s after `SessionLoaded`: deletes a recorded item **only** when its
+  owner has no position AND `IsInInventory` is 0. Errored owner query, surviving actor or
+  any container => kept.
+
+Verified offline (`tools/sim_gear_sweep.py`, 15/15: pairs, cap/eviction, delete-only-loose,
+keeps actor gear / container gear / already-destroyed-malformed handling, idempotent) plus
+41/41 in `sim_wild_monitor.py` and all 13 Lua files parsing. **Not yet in-game verified.**
+
+Two limits worth remembering: the ledger starts empty for a save made before v3.53, so
+**existing piles will not be cleaned** (nothing was recorded) — they stay as loot; and packs
+saved alive are still lost, which is now the remaining design question if the owner ever
+wants the ambush to survive a load.
+
+## 2026-11-30 (second) — v3.52: the mechanism is a LIVE pack lost on load
+
+Owner evidence is decisive and rules out every alternative source: exactly **3 gear piles
+≈ `WILD_MAX_GROUPS` = 3** within ~100 m of one load point, one pile laid out in the shape of
+5 standing mobs, **no corpses anywhere**, and the case they remember is a **tier-2 humanoid
+group standing undiscovered ~40 m away when the game was saved**, loaded weeks later (game
+restarted): mobs gone, only their gear. Not the other spawn mods (static spawns only).
+
+Synthesis of all observations so far:
+
+| what was saved | after load |
+|---|---|
+| DEAD temp actor (corpse) — probe `persist`, `kill` | present, loot inside, nothing spills |
+| deleting temp actor, or its corpse | clean: items go with the actor |
+| **LIVE temp actor (standing pack)** | **actor gone, its items left in the world** |
+
+So temporary actors that are ALIVE at save time do not come back, while their gear (real
+`TemplateAddTo` item entities) does — at the actor's exact position, which is why a 5-mob
+group becomes 5 neat gear piles. That also explains the old 2026-10-31 "orphan" note only
+partially: a corpse survives, a live pack does not.
+
+Probe v3.52 tests exactly this: `!chaos_leak persist` now leaves **two LIVE** temporary
+spawns (nothing is killed), records actor + item guids, and `!chaos_leak persist perm` does
+the same with `_Temporary = 0`. Workflow: run it, **save, quit the game, restart, load** —
+the `[reload]` block then says per actor `present: false` and per item
+`LOOSE ON THE GROUND` (bug confirmed) or `inside holder <guid>` (pack survived).
+
+**Fix direction (owner decision):**
+- **A) keep temporary spawns + sweep the leak** — record the gear guids the mod handed out
+  (`GetEquippedWeapon`/`GetEquippedItem` per member, plus the known potion/arrow templates)
+  in `Ext.Vars` `PersistentVars` (documented: written with the savegame, restored before
+  `SessionLoaded`), then on load delete every recorded item that no longer has an inventory
+  owner. No more piles; packs still vanish on load as today.
+- **B) make packs persist** — spawn with `_Temporary = 0` so the warband you saved in front
+  of is still there after loading (arguably the better game). Cost: the `perm` probe showed
+  `RequestDeleteTemporary` is refused for non-temporary actors, so the "wandered on" cleanup
+  needs another route (kill with `GenerateTreasure = 0` leaves a corpse; there is no Osi
+  character-destroy call). Pending the `persist perm` probe.
+
+## 2026-11-30 — v3.51: save/load is clean too; my report wording was the problem
+
+Owner ran `persist`, saved, reloaded (the corpse arm aggroed its neighbour, so they killed
+that one too — both arms ended up as corpses). Log verdict: `actor alive … present: true
+dead: 1 at 37,32,395`, `actor corpse … present: true dead: 1 at 33,32,395`, and all four
+items at their **actors' exact coordinates** — i.e. still inside the corpses. So the save
+load reaps nothing and spills nothing; it was my `IN WORLD` label (meaning only "exists")
+that made a clean result look alarming. **New inference: a bare gear pile with no body is
+probably not ours** — our corpses persist with their loot in them, across saves.
+
+Probe improvements (v3.51): per item it now reports `destroyed - went with its actor` /
+`inside holder <guid>` / `LOOSE ON THE GROUND at x,y,z` using `IsInInventory` +
+`GetInventoryOwner` (the discriminator the first version lacked); the report no longer
+self-empties — it fires on every session load AND every level entry (+3 s, deduped 10 s)
+until `!chaos_leak clear`, which covers the **level/area-change** reaper (the one path still
+unobserved); the two probe spawns are now 10 m apart and killed with no player attribution
+so they stop starting a fight.
+
+**Next:** keep `persist` armed while playing, and when a pile turns up, note whether our
+corpses are lying there too. If the reports stay clean (`inside holder` / `destroyed`), the
+piles are most likely another spawn source (EncountersOverhaul / ManyMoreMonsters /
+extra_enemies_honour are installed and also create temporary actors) or vanilla loot — then
+the useful next step is inspecting a pile's actual items, not more Lua.
+
+## 2026-11-29 (third round) — v3.50: every deliberate reaper is clean, `persist` arm armed
+
+`!chaos_leak kill` (owner, in-game): the corpse despawns quickly and leaves **no loot**
+behind. Together with the earlier runs that clears **all three** deliberate paths:
+
+| path | result |
+|---|---|
+| `temp` — our TTL expiry / over-level delete | clean, gear goes with the actor |
+| `perm` — `_Temporary = 0` + delete | call ignored, actor stays (no cleanup route for us) |
+| `kill` — death, corpse reaped | clean, loot goes with the body |
+
+So nothing we do on purpose leaves gear, and the wild expiry code needs no stripping. The
+only reaper left untested is **session/level teardown — what an "earlier save" did to our
+actors**, which is exactly where the owner found the piles. New arm `!chaos_leak persist`:
+leaves two temporary spawns behind (one alive, one corpse), writes actor + item guids to
+profile `Script Extender/Chaos_leak_persist.txt`, and the next `SessionLoaded` (+3 s) reports
+per actor/item whether it survived and where, then empties the file (fires once). Parsing is
+covered by `tools/sim_wild_monitor.py` §8 (37/37 checks overall).
+
+**Next playtest, ~1 min:** `!chaos_leak persist` → save → reload → read the
+`chaos_leak: [reload]` lines. `item … IN WORLD at x,y,z` while its actor reads
+`present: false` = the teardown spills loot, i.e. the piles are explained and the only
+decision left is accept-vs-handle. If everything reads `destroyed = 1 | not in world`, the
+actors' items are innocent too and the hunt moves to gear that never attached (equip-leak) or
+to another mod's spawns (EncountersOverhaul / ManyMoreMonsters / extra_enemies_honour are
+installed and also spawn temporary actors).
+
+## 2026-11-29 (later) — v3.49: leak probe verdict, reinforcement spawn-arg bug
+
+**Probe verdict (owner, in-game; corrected 2026-11-29):** deleting a TEMPORARY actor
+removes it and leaves nothing behind — our despawn paths (wild TTL expiry, over-level
+ladder) are **clean**, nothing to strip there. The `perm` arm did NOT despawn: on a
+`_Temporary = 0` actor `RequestDeleteTemporary` was simply ignored, and the gear the owner
+looted came from its **ordinary corpse** (death path), not from a delete. Takeaway:
+`_Temporary = 0` is not a viable fix for anything — our cleanup depends on that call
+working. **Still open:** the no-mob gear piles. Prime suspect is the death path — a killed
+spawn leaves a corpse, and when the engine reaps that body its contents may stay behind
+(exactly the owner's "gear before a fight from an earlier save" spot). Armed and cheap:
+`!chaos_leak kill` — kill -> per-item fates -> reap body -> per-item fates; `IN WORLD` after
+the reap would prove it. Then the choice is accept the piles vs. some other handling.
+
+**v3.49 bug fixed while chasing it:** the reinforcement engine called
+`CreateAtObject(id, anchor, dx, dy, "", 1)` with `dx/dy = rand(1,3)` — the pre-2026-11-01
+"args 3/4 are offsets" belief — so every reinforcement spawn got `_Temporary = 1..3` and
+`PlaySpawn = 1..3` instead of flags (wild engine was already correct). Now `1, 0`.
+
+**Probe v2** (`!chaos_leak [temp|perm|kill]`) reports item fates from the log
+(`IsDestroyed` + `GetPosition` per equipped item), because the owner could not inspect the
+mob in the 8 s window — and it also says whether the equip landed at all.
+
+## 2026-11-29 — v3.48 crash + dead-group fixes; gear-pile question armed
+
+Owner playtest log (`docs/disposable-text/`, kept as evidence) had two defects, both fixed
+in `Server/Wild.lua` and proven offline by a new harness (`tools/sim_wild_monitor.py`,
+29/29 checks, includes a reproduction of the pre-fix throw):
+
+- **CRASH** `Wild.lua:647: attempt to perform arithmetic on a nil value (local 'mx')` —
+  `Osi.GetPosition` answers `true, nil` (no error!) for a dead/reaped actor, so the
+  `pcall` guard let nil reach the distance math. Monitor now type-checks the returned
+  coordinates and asks `Osi.IsDead` first. Full finding in `docs/GOTCHAS.md` §2 ("pcall
+  does NOT protect you from nil out-params") — one-liner promoted to `AGENTS.md`.
+- **AGGRO/FIZZLE PING-PONG** — group 2 "aggroed → never engaged → re-tracked" every 6 s
+  for minutes (65 log lines, zero gameplay effect; the same dead/corpse members explain
+  it: corpses answer `IsDead == 1` and never enter combat, and `aggroGroup` was re-poking
+  them). Now: dead members never count for aggro, are never poked, are never TTL-deleted
+  (corpses = the loot), a fully dead group is untracked ("wiped"), and a live group that
+  fizzles one aggro is re-tracked **for expiry only** (`aggroBlocked`) instead of being
+  re-armed every grace period. Expiry now logs the spot it deleted.
+
+- **SMOKEPOWDER ARROWS GATED** to mob level 11+ (`Equip.lua` `SMOKEPOWDER_MIN_MLVL`),
+  per the owner's own note in `docs/disposable-text/observations_playing.md`: two lvl-8
+  hunters put 2 arrows/round (8d6 each) into a lvl-7 party and wiped it in two rounds.
+  Arrow kept, just out of reach until the party is 9+. Verified by simulation: 0/400 rolls
+  below 11, ~30% at 11-12; pre-fix source hands them out at 7 (103/400) — the wipe case.
+
+**Open (owner-held): the gear piles.** Owner reports several spots with equipment on the
+floor and no mobs, one of them where an earlier save's fight happened. Prime suspect: our
+spawns are **temporary actors** (`CreateAtObject` `_Temporary = 1`) while their gear is
+real `TemplateAddTo` item templates — a reaped actor (our TTL expiry, or the engine
+cleaning up temporary corpses) plausibly dumps the gear on the ground. Evidence chain in
+`docs/GOTCHAS.md` §3. **Next playtest, 10 s:** `!chaos_leak` then `!chaos_leak perm` (see
+`docs/console-commands.md` §3.8) and report where the gear ended up. Verdict picks the
+fix: strip/delete the gear in the expiry path (`RequestDelete(item)` per tracked template,
+`ScatterStoryItems` shows the channel) vs. making spawns non-temporary (`_Temporary = 0`,
+only if the `perm` probe proves `RequestDeleteTemporary` still removes them).
+
+## Rotation rule
+
+Fresh sessions append a dated entry HERE, newest on top; when an entry is
 fully superseded, cut it — the archive is git (`git log --grep=v3.NN`; commit messages are
 full changelog entries). Durable API/engine findings go to `docs/GOTCHAS.md`, not here.
 The previous full snapshot (2026-10-31: E1/E7/E8 forensics, pak-toolchain hunt, v3.1–v3.21
@@ -99,27 +914,22 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 
 ## Open right now
 
-- **v3.44 in-game verdicts pending** (class-build roster shipped offline): barb thrower AI
-  (3-8 javelins — still no javelin throw seen as of 2026-11-11, a barb grabbed an
-  environment ROCK instead), druid Wild Shape, monk flurry, paladin smites, warlock blast.
-  Owner ✅ so far: hexblade (CHA melee), cleric shields. **Dual-wield re-verdict pending**
-  (v3.45 fix: `style2_twf` + `UnlockPassive(FightingStyle_TwoWeaponFighting)`).
-- **Owner owes**: warlock/hexblade refs (v3.44); full/half/1-3-caster spell lists to widen
-  the rolled kits beyond cleric+druid (v3.46, `docs/spells-categories.md`).
-- **Support-slot item AI** (owner verdicts 2026-11-11): elemental **arrows ✅** (ranged
-  mobs fire the stacks — bows picked up AND used), **potions broadly ✅** — self-buff
-  (Haste etc.) and offensive, plus damaging/debuff flasks thrown at the party (healing
-  ✅ 2026-11-01). Scroll casting ✅ 2026-12-03 (obs #005, Fireball scroll cast by a CHAOST
-  druid). **Still unobserved:** poison application (goblins
-  poison natively — may just need to meet a poison-carrying team) — see the support-slot
-  playtest item in `docs/backlog.md`.
-- **HP re-verdict**: v3.39 shipped the double-count fix (CHAOST Vitality = level-1 pool,
-  engine rolls real hit dice per level); no explicit in-game re-verdict logged yet.
-- **Black-screen hangs**: diagnosed as Proton/Vulkan swapchain thrash from alt-tabbing
-  (zero mod errors, `game-logs/` evidence); owner PERM fix = Borderless window.
-  Verdict = watch for recurrence with borderless on.
-- Backlog taste items: goblin Tier2 bodies + tiefling body choice (RACE_VISUALS);
-  leader visual distinction; equipment phase 2 (own ItemDB). See `docs/backlog.md`.
+- **v3.54 stat-curve verdict ✅ (owner, 2026-11-30)**: lvl-8 hunter 20 DEX, lvl-8 Guardian
+  20 STR / 15 CON + GWM; `UnlockPassive` route lands, no build jumps > +2.
+- **Persistence chain ✅ (owner, 2026-11-30)**: adopted packs reload with names intact, idle
+  reaper frees slots, spawns resume; SE's "Module is not loaded!" line is known-harmless.
+- **v3.44 in-game verdicts still pending**: barb thrower javelins (never seen thrown),
+  paladin smites, warlock blast, dual-wield re-verdict. ✅ so far: hexblade, cleric shields,
+  Wild Shape (v3.70-72), scroll casting (obs #005), poison (2026-11-30), monk follow-up
+  bonus attack (obs #006; other monk abilities unused by NPC AI).
+- **Owner owes**: warlock/hexblade reference builds; full/half/1-3-caster spell lists.
+- **Support-slot item AI**: arrows ✅, potions ✅, poison ✅ (2026-11-30), scroll casting ✅
+  (obs #005). Still unobserved: thrown grenades as such.
+- **HP re-verdict ✅ (owner, 2026-11-30)**: ~½ vanilla target confirmed in play.
+- **Black-screen hangs**: Proton/Vulkan swapchain thrash from alt-tabbing; owner PERM fix =
+  Borderless window. Watch for recurrence.
+- Backlog taste items: goblin Tier2 bodies + tiefling body choice (RACE_VISUALS); leader visual
+  distinction; equipment phase 2 (own ItemDB). See `docs/backlog.md`.
 - Optional big win (older, still open): lslib **StoryCompiler** offline-compiles
   `MARTIN_*.txt` — gplex/gppg already work on this box (`docs/lua-modding.md` §4); it
   would catch the silent per-rule drops that whole-file errors don't.

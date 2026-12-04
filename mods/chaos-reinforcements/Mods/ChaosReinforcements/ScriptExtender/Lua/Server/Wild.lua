@@ -51,9 +51,14 @@ local WILD_THEMES = {
       terms = { "duergar", "kuotoa", "minotaur", "spider", "bat", "shar", "justiciar" },
       types = { Monstrosity = true, Humanoid = true } },
 }
-local WILD_HEARTBEAT_MS = 90000      -- spawn roll interval while exploring (owner: 1-2 min)
-local WILD_CHANCE = 25               -- % per heartbeat, BASE (see stacking below)
+local WILD_HEARTBEAT_MS = 90000      -- spawn roll interval while exploring (owner: 1-2 min);
+-- v3.74: actual interval/chance/stack come from the difficulty profile (Common.lua
+-- diffProfile()) - this is the BASELINE value; tactician/honour roll more often
+local WILD_CHANCE = 25               -- % per heartbeat, BASELINE (see stacking below)
 local WILD_STACK_MIN, WILD_STACK_MAX = 2, 8
+-- current profile values, resolved per heartbeat (difficulty is fixed per save, so the
+-- probe caches; cheap either way)
+local function wildHeartbeatMs() return diffProfile().heartbeatMs or WILD_HEARTBEAT_MS end
 -- v3.31 stacking (owner 2026-11-01: "10+ rolls in a row without any spawns - add ~2-8%
 -- per miss"): the flat roll was memoryless, dry spells read as broken. Like the
 -- reinforcement stack: +rand(2-8)% per heartbeat that produces NO group (failed roll
@@ -95,6 +100,21 @@ local WILD_SPOT_TRIES = 6       -- angle attempts before giving up on a spot
 local WILD_CLUSTER = 4               -- max meters between group members
 local WILD_AGGRO_RANGE = 12          -- meters: player this close -> the group attacks
 local WILD_MONITOR_MS = 2000        -- proximity check interval
+-- v3.59 GROUP PERSISTENCE (owner 2026-11-30). Saved packs survive a load, but `groups` did
+-- not: the concurrency cap reset every session, so every load could add 3 more packs (and the
+-- ones that were eventually lost are what left the gear piles). Groups are now stored in a
+-- savegame-persistent table (Common.lua ledger helpers), ADOPTED back into `groups` on load -
+-- so they count against WILD_MAX_GROUPS again - and an idle reaper hands the slot back,
+-- deleting the group's mobs AND their recorded gear, once no fight has touched them for
+-- WILD_IDLE_MS. That way nothing is left behind and the player is never slot-locked by packs
+-- parked in an old area.
+-- v3.69: the idle budget belongs to ADOPTED packs ONLY (the owner's "restored strays fade in
+-- 5 min" rule). A freshly spawned pack keeps its ordinary WILD_EXPIRE 20-30 min out-of-sight
+-- TTL - 5 minutes was never meant for content the player has not even found yet (owner log
+-- 2026-11-30: "shouldn't this be 20min reaps?" for a fresh group).
+local GROUP_LEDGER_VAR = "ChaosGroups"
+local GROUP_LEDGER_BYTES = 8 * 1024
+local WILD_IDLE_MS = 5 * 60 * 1000   -- idle budget per tracked group (holds during any fight)
 
 local currentLevel = ""
 local groups = {}   -- { { members = { guid, ... }, type = "..." } }
@@ -342,6 +362,7 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
         end
         markSpawned(mob)
         tagAsOurs(mob)
+        applyHonourBoost(mob)   -- v3.75: honour-only random buff on our wild spawns too
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
         -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)
@@ -368,17 +389,165 @@ end
 -- TEAM_PROFS/TEAM_FILL/teamSlots/teamLevelFor/teamEntry are shared globals now.
 -- v3.29: one donor race per group (raceKey) so a squad LOOKS like a squad.
 
+-- v3.48: a spawned mob can be DEAD (its corpse stays lootable) or GONE (a temporary
+-- actor the engine already reaped). Both are invisible to the old guards: IsDead is
+-- never asked for, and GetPosition returns `true, nil` (no error!) for them - so
+-- pcall() alone let a nil X flow into the distance math (owner log 2026-11-29,
+-- Wild.lua:647 "attempt to perform arithmetic on a nil value (local 'mx')"), and a
+-- corpse could still "aggro", which is what produced the 6s aggro/fizzle ping-pong
+-- in that same log (group 2: aggroed -> never engaged -> re-tracked -> aggroed ...).
+local function isDeadGuid(guid)
+    local ok, d = pcall(Osi.IsDead, guid)
+    return ok and (d == 1 or d == true)
+end
+
+-- live/dead tally for a group; `live` counts members with a readable position that
+-- are not dead (the only ones that may aggro, hold the expiry clock or be expired)
+local function tallyGroup(group)
+    local live, dead = 0, 0
+    for _, guid in ipairs(group.members) do
+        if isDeadGuid(guid) then
+            dead = dead + 1
+        else
+            local okM, mx = pcall(Osi.GetPosition, guid)
+            if okM and tonumber(mx) then live = live + 1 end
+        end
+    end
+    return live, dead
+end
+
 local function aggroGroup(group, player)
     for _, guid in ipairs(group.members) do
-        pcall(Osi.SetFaction, guid, EVIL)
-        pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, player)
+        -- v3.48: never re-arm a corpse (SetHostileAndEnterCombat on a dead member is a
+        -- no-op that then reads as "fizzled" - the dead-member leg of the 2026-11-29
+        -- aggro/fizzle loop)
+        if not isDeadGuid(guid) then
+            pcall(Osi.SetFaction, guid, EVIL)
+            pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, player)
+        end
     end
     -- no instant backoff (owner 2026-11-01): arm only if the monitor later
     -- confirms a REAL fight (see pendingEngage note at the constants)
+    if group.adopted then group.idleMs = WILD_IDLE_MS end   -- a fight counts: budget starts over
     pendingEngage = { id = group.id, members = group.members, combatMs = 0, goneMs = 0,
                       group = group }
     log("wild: group", group.id, "aggroed by", player, "(", #group.members,
         "mobs ); backoff arms only after a real fight")
+end
+
+-- one line per group: id|tier|faction|centre|members
+local function groupLine(g)
+    if not g.members or #g.members == 0 then return nil end
+    local ids = {}
+    for _, guid in ipairs(g.members) do ids[#ids + 1] = tostring(guid) end
+    return table.concat({ tostring(g.id or 0), tostring(g.tier or 0), g.faction and "1" or "0",
+        string.format("%.0f,%.0f,%.0f", g.cx or 0, g.cy or 0, g.cz or 0),
+        table.concat(ids, ",") }, "|")
+end
+
+local function persistGroups()
+    if not LedgerWrite then return end
+    local out = {}
+    for _, g in ipairs(groups) do
+        local line = groupLine(g)
+        if line then out[#out + 1] = line end
+    end
+    pcall(LedgerWrite, GROUP_LEDGER_VAR, out, nil, GROUP_LEDGER_BYTES)
+end
+
+-- delete a whole group on purpose: live members go, their recorded gear is cleaned up with
+-- them, corpses stay (they are loot). Caller marks the ledger dirty.
+local function reapGroup(group, why)
+    local mobs, gear, kept = 0, 0, 0
+    for _, guid in ipairs(group.members) do
+        if isDeadGuid(guid) then
+            kept = kept + 1
+        else
+            pcall(Osi.RequestDeleteTemporary, guid)
+            mobs = mobs + 1
+            if ReapOwnedGear then
+                local okG, n = pcall(ReapOwnedGear, guid)
+                if okG and tonumber(n) then gear = gear + n end
+            end
+        end
+    end
+    log("wild: group", group.id, "reaped (", why, ") at",
+        math.floor(group.cx or 0), math.floor(group.cy or 0), "-", mobs, "mob(s) gone,",
+        gear, "loose item(s) deleted,", kept, "corpse(s) left")
+    return true
+end
+
+-- rebuild `groups` from the save so the cap counts what the world really holds
+local function adoptPersistedGroups(attempt)
+    attempt = tonumber(attempt) or 1
+    if not LedgerRead then
+        log("wild: adopt SKIPPED - no ledger helper (Common.lua not loaded?)")
+        return
+    end
+    -- v3.61: the storage backend is a write/read probe, and the fallback store lives on the
+    -- HOST CHARACTER - which may simply not be there 5 s after SessionLoaded. "Not decided
+    -- yet" is not "no ledger": retry a couple of times before giving up on this load.
+    if LedgerBackend and LedgerBackend() == nil and attempt <= 3 then
+        log("wild: ledger storage not reachable yet - adopt retry", attempt, "of 3 in 3 s")
+        pcall(Ext.Timer.WaitFor, 3000, function () pcall(adoptPersistedGroups, attempt + 1) end)
+        return
+    end
+    local ok, vars, lines = pcall(LedgerRead, GROUP_LEDGER_VAR)
+    if not ok or not vars or type(lines) ~= "table" then
+        -- says so out loud: silence here is what made the v3.53-v3.59 ledgers look "empty"
+        log("wild: adopt SKIPPED - group ledger unavailable (vars =", tostring(vars), ")")
+        return
+    end
+    if #lines == 0 then
+        log("wild: no persisted groups in this save (ledger empty) - nothing to adopt")
+        return
+    end
+    local adopted, dropped, corpses, maxId = 0, 0, 0, nextGroupId
+    for _, line in ipairs(lines) do
+        local id, tier, fac, centre, members = tostring(line):match(
+            "^(%d+)|(%d+)|(%d+)|([^|]*)|(.+)$")
+        local live = {}
+        if id then
+            for guid in tostring(members):gmatch("[^,]+") do
+                local okE, ent = pcall(Ext.Entity.Get, guid)
+                if okE and ent then
+                    if isDeadGuid(guid) then
+                        corpses = corpses + 1   -- a corpse is loot, not a governed group
+                    else
+                        live[#live + 1] = guid
+                    end
+                end
+            end
+        end
+        -- ⚠️ parse into locals FIRST: `cond and f()` keeps only f's FIRST return value, which
+        -- silently lost cy/cz here (caught by tools/sim_wild_monitor.py)
+        local cx, cy, cz = tostring(centre or ""):match("^(-?[%d%.]+),(-?[%d%.]+),(-?[%d%.]+)")
+        if not id or #live == 0 then
+            dropped = dropped + 1
+        else
+            local n = tonumber(id) or 0
+            if n > maxId then maxId = n end
+            groups[#groups + 1] = { id = n, tier = tonumber(tier) or 0,
+                faction = tonumber(fac) == 1, members = live, adopted = true,
+                cx = tonumber(cx), cy = tonumber(cy), cz = tonumber(cz),
+                ttlMs = WILD_EXPIRE_MIN * 60000,   -- the ordinary out-of-sight expiry too
+                idleMs = WILD_IDLE_MS,             -- v3.59 idle budget, restarted on load
+                settleMs = WILD_SETTLE_MS }
+            adopted = adopted + 1
+        end
+    end
+    nextGroupId = maxId
+    persistGroups()   -- rewrite: stale / corpse-only lines are gone for good
+    log("wild: adopted", adopted, "persisted group(s) from the save (", #groups, "/",
+        WILD_MAX_GROUPS, "slots now used,", corpses, "corpse(s) left as loot,",
+        dropped, "stale line(s) dropped )")
+    if adopted > 0 then
+        Announce(adopted == 1
+            and "A stray pack still roams the area - no fight within 5 min and it fades away."
+            or (tostring(adopted) .. " stray packs still roam the area - no fight within 5 min "
+                .. "and they fade away."))
+    end
+    return adopted
 end
 
 local function spawnWildGroup(host, base)
@@ -416,7 +585,10 @@ local function spawnWildGroup(host, base)
     else
         roll = rand(1, 100)
     end
-    local tier = roll <= 80 and 1 or (roll <= 98 and 2 or 3)
+    -- v3.74: tier thresholds shift down on higher difficulties -> higher tiers (bigger
+    -- groups, leaders, bosses) become more likely (baseline keeps the historical 80/98)
+    local P = diffProfile()
+    local tier = roll <= P.tier1 and 1 or (roll <= P.tier2 and 2 or 3)
 
     -- per-group faction roll (owner spec: neutral "travelers" ONLY as an
     -- all-player-race Humanoid group - every other type/theme is a red enemy pack;
@@ -460,7 +632,7 @@ local function spawnWildGroup(host, base)
     end
 
     nextGroupId = nextGroupId + 1
-    local group = { id = nextGroupId, members = {}, type = etype,
+    local group = { id = nextGroupId, members = {}, type = etype, tier = tier,
                     faction = groupFaction, cx = x, cy = y, cz = z,
                     ttlMs = rand(WILD_EXPIRE_MIN, WILD_EXPIRE_MAX) * 60000,
                     settleMs = WILD_SETTLE_MS }   -- v3.34: no aggro/expiry until placed
@@ -544,6 +716,7 @@ local function spawnWildGroup(host, base)
         groupFaction and "(evil pack)" or "(neutral travelers)",
         "type", etype, "at ~", radius .. "m",
         string.format("map (%.0f, %.0f) h %.0f", x, z, y))
+    persistGroups()   -- v3.59: the save must know which packs exist
     -- subtle world-flavor announcement (client toast); tier 3 earns the scary wording
     if tier == 3 then
         Announce("The wilds stir - a dangerous horde gathers nearby...")
@@ -569,12 +742,12 @@ local function wildIdle(reason)
     else
         idleTicks = idleTicks + 1
         if idleTicks % 8 == 0 then
-            log("wild: still blocked -", idleReason, "(~" .. math.floor(idleTicks * WILD_HEARTBEAT_MS / 60000) .. "min)")
+            log("wild: still blocked -", idleReason, "(~" .. math.floor(idleTicks * wildHeartbeatMs() / 60000) .. "min)")
         end
     end
 end
 local function heartbeat()
-    pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
+    pcall(Ext.Timer.WaitFor, wildHeartbeatMs(), heartbeat)
     local allowed = false
     for _, p in ipairs(WILD_LEVEL_PATTERNS) do
         if currentLevel:find(p) then allowed = true break end
@@ -636,6 +809,12 @@ local function heartbeat()
             return
         end
     end
+    -- v3.76 tutorial gate: belt-and-braces on top of the ^WLD_ allowlist (which already
+    -- closes TUT levels) - never spawn wild groups on ^TUT_ (lvl 1-2 party, squishy)
+    if currentLevel:find("^TUT_") then
+        wildIdle("tutorial level " .. currentLevel)
+        return
+    end
     if #groups >= WILD_MAX_GROUPS then wildIdle("max groups (" .. #groups .. ")") return end
     if backoffMs > 0 then                       -- encounter cooldown (owner: no back-to-back combat)
         wildIdle("encounter backoff ~" .. math.ceil(backoffMs / 60000) .. "min left")
@@ -643,8 +822,9 @@ local function heartbeat()
     end
     local okC, inCombat = pcall(Osi.IsInCombat, host)
     if okC and inCombat == 1 then wildIdle("host in combat") return end
+    local P = diffProfile()
     local chance = WILD_FORCE.roll and 100
-        or math.min(100, WILD_CHANCE + wildMisses * rand(WILD_STACK_MIN, WILD_STACK_MAX))
+        or math.min(100, P.wild + wildMisses * rand(P.wildStackMin, P.wildStackMax))
     local r = rand(1, 100)
     if r > chance then
         wildMisses = wildMisses + 1
@@ -700,15 +880,34 @@ local function monitor()
                     -- brief-but-real fight: members may be dead or alive; NOT
                     -- re-tracked (a TTL delete could strip lootable corpses)
                 else
-                    log("wild: group", pendingEngage.id, "never engaged (aggro fizzled)",
-                        "- anomaly, no backoff; re-tracked")
-                    -- v3.34 de-orphan: the aggro never produced a fight, so the
-                    -- mobs are ALIVE out there - put the group back under proximity
-                    -- + TTL tracking instead of leaving a hostile pack nobody
-                    -- governs (2026-11-02: 3 orphaned packs in 8 min)
-                    if pendingEngage.group then
-                        pendingEngage.group.settleMs = WILD_SETTLE_MS
-                        groups[#groups + 1] = pendingEngage.group
+                    -- v3.34 de-orphan: put the group back under TTL tracking instead of
+                    -- leaving a hostile pack nobody governs (2026-11-02: 3 orphans in
+                    -- 8 min) - but v3.48 fixes what that re-track got wrong:
+                    --  * a group whose members are all DEAD is a pile of lootable
+                    --    corpses, not an orphan - never re-tracked (a TTL delete would
+                    --    strip the corpses, and aggro on corpses is what produced the
+                    --    endless "aggroed -> never engaged -> re-tracked" loop in the
+                    --    2026-11-29 log: 10+ rounds at 6s each, zero gameplay effect)
+                    --  * a LIVE group that fails to engage once is not retried for
+                    --    aggro (aggroBlocked): it stays red and fights natively, we just
+                    --    stop re-arming it every grace period. TTL expiry still applies.
+                    local g = pendingEngage.group
+                    local live, dead = 0, 0
+                    if g then live, dead = tallyGroup(g) end
+                    if g and dead > 0 and live == 0 then
+                        log("wild: group", pendingEngage.id, "never engaged (aggro fizzled)",
+                            "- all", dead, "members are dead, corpses left to loot")
+                    elseif g then
+                        log("wild: group", pendingEngage.id, "never engaged (aggro fizzled)",
+                            "- anomaly, no backoff; re-tracked for expiry only",
+                            live, "/", #g.members, "alive")
+                        g.settleMs = WILD_SETTLE_MS
+                        g.aggroBlocked = true
+                        groups[#groups + 1] = g
+                        persistGroups()   -- v3.59: back under governance, so re-record it
+                    else
+                        log("wild: group", pendingEngage.id, "never engaged (aggro fizzled)",
+                            "- anomaly, no backoff")
                     end
                 end
                 pendingEngage = nil
@@ -726,12 +925,20 @@ local function monitor()
     if #players == 0 then return end
 
     local remaining = {}
+    local changed = false
     for _, group in ipairs(groups) do
         local nearest, nearDist = nil, math.huge
         local sanity2 = WILD_MEMBER_SANITY_M * WILD_MEMBER_SANITY_M
+        local deadCount = 0
         for _, guid in ipairs(group.members) do
+            local dead = isDeadGuid(guid)
             local okM, mx, my, mz = pcall(Osi.GetPosition, guid)
-            if okM then
+            -- v3.48: `pcall` only catches THROWS - GetPosition answers `true, nil` for a
+            -- dead/reaped actor, so `mx` reached the math below as nil (the 2026-11-29
+            -- crash). Dead members are skipped entirely: a corpse cannot aggro, cannot
+            -- hold the expiry clock and must not be TTL-deleted (it is the loot).
+            if dead then deadCount = deadCount + 1 end
+            if not dead and okM and tonumber(mx) and tonumber(my) and tonumber(mz) then
                 -- v3.34: stale/fallback positions (freshly created at the host's
                 -- feet, or an AppearAtPosition fallback ~900m off) must not count
                 -- for aggro - only members near the RECORDED group center do
@@ -743,7 +950,7 @@ local function monitor()
                 if settled then
                     for _, p in ipairs(players) do
                         local okP, px, py, pz = pcall(Osi.GetPosition, p)
-                        if okP then
+                        if okP and tonumber(px) and tonumber(py) and tonumber(pz) then
                             -- 3D distance: a group on the floor below (the GOB_ Sanctum
                             -- disk-puzzle room) must NOT aggro through the ceiling
                             local d2 = (mx - px) ^ 2 + (my - py) ^ 2 + (mz - pz) ^ 2
@@ -753,18 +960,64 @@ local function monitor()
                 end
             end
         end
-        if group.settleMs and group.settleMs > 0 then
+        -- v3.59 idle budget (see the constants): the clock only runs while no member and no
+        -- party member is fighting, so a group in an ongoing battle is never reaped; an aggro
+        -- resets it. This is what hands the slot back and keeps old areas from hoarding it.
+        local anyFight = false
+        for _, guid in ipairs(group.members) do
+            local okI, ic = pcall(Osi.IsInCombat, guid)
+            if okI and ic == 1 then anyFight = true break end
+        end
+        if not anyFight then
+            for _, p in ipairs(players) do
+                local okI, ic = pcall(Osi.IsInCombat, p)
+                if okI and ic == 1 then anyFight = true break end
+            end
+        end
+        if group.idleMs == nil and group.adopted then group.idleMs = WILD_IDLE_MS end
+        if group.idleMs and not anyFight and not (group.settleMs and group.settleMs > 0) then
+            local before = group.idleMs
+            group.idleMs = before - WILD_MONITOR_MS
+            if math.floor(math.max(before, 0) / 60000)
+               ~= math.floor(math.max(group.idleMs, 0) / 60000) then
+                log("wild: group", group.id, "idle - fades in ~",
+                    math.max(1, math.ceil(group.idleMs / 60000)), "min unless a fight starts")
+            end
+        end
+        if group.idleMs and group.idleMs <= 0 and not anyFight then
+            reapGroup(group, "idle timeout")
+            changed = true
+        elseif deadCount > 0 and deadCount >= #group.members then
+            -- 2026-11-29 log: a fully-dead group kept re-aggroing for minutes (corpses
+            -- read as "5 mobs" and answered no combat). Untrack: corpses stay where
+            -- they fell, with their gear inside them.
+            log("wild: group", group.id, "wiped (", deadCount,
+                "corpses ) - untracked, loot left in place")
+            changed = true
+        elseif group.settleMs and group.settleMs > 0 then
             group.settleMs = group.settleMs - WILD_MONITOR_MS
             remaining[#remaining + 1] = group   -- settling: no aggro, expiry holds
-        elseif nearDist <= WILD_AGGRO_RANGE * WILD_AGGRO_RANGE and group.faction then
+        elseif nearDist <= WILD_AGGRO_RANGE * WILD_AGGRO_RANGE and group.faction
+               and not group.aggroBlocked then
+            -- v3.48 aggroBlocked: a group that already fizzled one aggro is never
+            -- re-armed (the 2026-11-29 log re-hit the player every 6s forever). It
+            -- stays red and fights natively; it just falls through to the plain
+            -- watched/expiry path below so its TTL keeps running.
             aggroGroup(group, nearest)   -- neutral travelers never auto-aggro
+            changed = true              -- v3.59: it left `groups`; the ledger follows
         elseif nearDist <= WILD_WATCHED_M * WILD_WATCHED_M then
             remaining[#remaining + 1] = group   -- watched: expiry clock holds
         else
             -- expire quietly out of sight ("they wandered on"); never mid-combat
             group.ttlMs = group.ttlMs - WILD_MONITOR_MS
             group.ticks = (group.ticks or 0) + 1
-            if group.ticks % WILD_COUNTDOWN_EVERY == 0 then
+            -- v3.68: only log the TTL countdown when it is the clock that will actually fire.
+            -- The idle budget (5 min, v3.59) always runs down first whenever it is active, so
+            -- "despawns in ~ 18 min" next to "fades in ~ 3 min" was contradictory noise (owner
+            -- log 2026-11-30). The expiry itself stays: it is the safety net for a pack that
+            -- keeps resetting its idle budget through fight after fight.
+            if group.ticks % WILD_COUNTDOWN_EVERY == 0
+               and (not group.idleMs or group.idleMs > group.ttlMs) then
                 log("wild: group", group.id, "despawns in ~",
                     math.max(1, math.ceil(group.ttlMs / 60000)), "min")
             end
@@ -774,16 +1027,35 @@ local function monitor()
                 if okI and ic == 1 then inCombat = true break end
             end
             if group.ttlMs <= 0 and not inCombat then
+                local deleted, kept = 0, 0
                 for _, guid in ipairs(group.members) do
-                    pcall(Osi.RequestDeleteTemporary, guid)
+                    -- v3.48: corpses are NOT deleted here (v3.34 rule: a TTL delete must
+                    -- never strip lootable corpses) - only the live members walk on
+                    if isDeadGuid(guid) then
+                        kept = kept + 1
+                    else
+                        pcall(Osi.RequestDeleteTemporary, guid)
+                        deleted = deleted + 1
+                        -- v3.69: same belt-and-braces as the idle reaper - the ledger's
+                        -- loose-item cleanup for this member, so the expiry cannot leave our
+                        -- kit on the floor either
+                        if ReapOwnedGear then pcall(ReapOwnedGear, guid) end
+                    end
                 end
-                log("wild: group", group.id, "expired (", #group.members, "mobs wandered on )")
+                -- v3.48: log the spot. The owner reports gear lying about with no mobs;
+                -- deleting a temporary actor is the prime suspect for "gear left on the
+                -- ground" (its worn/carried items are real templates, not temporary),
+                -- so this line lets a playtest check the exact spot afterwards.
+                log("wild: group", group.id, "expired (", deleted, "mobs wandered on,",
+                    kept, "corpses left ) at", math.floor(group.cx or 0), math.floor(group.cy or 0))
+                changed = true
             else
                 remaining[#remaining + 1] = group
             end
         end
     end
     groups = remaining
+    if changed then persistGroups() end
 end
 
 -- one-line wild-pipeline snapshot for the !chaos_status console command (Chaos.lua):
@@ -791,8 +1063,9 @@ end
 WILD_STATUS = function ()
     local n = 0
     for _ in pairs(campers) do n = n + 1 end
-    local lo = math.min(100, WILD_CHANCE + wildMisses * WILD_STACK_MIN)
-    local hi = math.min(100, WILD_CHANCE + wildMisses * WILD_STACK_MAX)
+    local P = diffProfile()
+    local lo = math.min(100, P.wild + wildMisses * P.wildStackMin)
+    local hi = math.min(100, P.wild + wildMisses * P.wildStackMax)
     local f = {}
     if WILD_FORCE.roll then f[#f + 1] = "roll" end
     if WILD_FORCE.type then f[#f + 1] = "type:" .. WILD_FORCE.type end
@@ -800,14 +1073,14 @@ WILD_STATUS = function ()
     local quiet = MonotonicMs() < campFlapUntil
         and ("camp-quiet " .. math.ceil((campFlapUntil - MonotonicMs()) / 1000) .. "s") or "-"
     return string.format(
-        "wild: lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | force %s | gate %s",
-        currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
+        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | gate %s",
+        P.label, currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
         lastRegion ~= "" and lastRegion or "-",
         lastCrimeRegion ~= "" and lastCrimeRegion or "-",
         pendingEngage and (pendingEngage.combatMs > 0
             and ("~" .. math.floor(pendingEngage.combatMs / 1000) .. "s, arming?")
             or "pending") or "-",
-        wildMisses, lo, hi,
+        wildMisses, lo, hi, math.floor(wildHeartbeatMs() / 1000), P.tier1, P.tier2,
         #f > 0 and table.concat(f, ",") or "-",
         idleReason ~= "" and ("blocked: " .. idleReason) or "clear")
 end
@@ -908,7 +1181,7 @@ pcall(function ()
             pcall(Ext.Timer.WaitFor, delay, function () SweepSpawnNames("sweep") end)
         end
         log("Wild.lua loaded (level gate:", table.concat(WILD_LEVEL_PATTERNS, " / "), ")")
-        pcall(Ext.Timer.WaitFor, WILD_HEARTBEAT_MS, heartbeat)
+        pcall(Ext.Timer.WaitFor, wildHeartbeatMs(), heartbeat)
         pcall(Ext.Timer.WaitFor, WILD_MONITOR_MS, monitor)
     end)
 end)
@@ -962,4 +1235,418 @@ Ext.RegisterConsoleCommand("chaos_force", function (_, a1, a2)
     else
         show()
     end
+end)
+
+-- !chaos_leak - "where do the gear piles come from?" probe (owner reports 2026-11-29).
+-- Findings so far (owner ran it in-game): deleting a TEMPORARY actor (what both engines
+-- spawn) leaves NOTHING behind, deleting a NON-temporary one leaves its equipment on the
+-- ground. So our delete paths are exonerated and the piles must come from the DEATH path -
+-- a killed spawn leaves a corpse, and when that body is reaped its gear stays. The owner
+-- could not eyeball whether the temp mob was even equipped, so this version reports ITEM
+-- FATES in the log instead (IsDestroyed + GetPosition per tracked item): no inspection
+-- window needed, just read ChaosReinforcements.log.
+--   !chaos_leak         -> temporary actor, delete it            (control: expect clean)
+--   !chaos_leak perm    -> non-temporary actor, delete it        (predictably refused: the
+--                          call does not remove a non-temporary actor - verified in-game)
+--   !chaos_leak kill    -> temporary actor, KILL it, then reap the body
+--                          (verified in-game: corpse + loot are both gone - CLEAN)
+--   !chaos_leak persist -> the SAVE/LOAD arm (see LEAK_PERSIST below): two temporary
+--                          spawns left behind on purpose (one alive, one corpse), guids
+--                          written to the profile; the next SessionLoaded reports what
+--                          survived. This is the only reaper left that has not been
+--                          cleared and it matches the owner's "earlier save" spot.
+Ext.RegisterConsoleCommand("chaos_leak", function (_, arg, arg2)
+    local mode = tostring(arg or "temp"):lower()
+    if mode == "persist" then
+        -- optional second word: `perm` leaves NON-temporary actors behind instead, which is
+        -- the other candidate fix (a saved, permanent pack would survive the load)
+        local temporary = (tostring(arg2 or ""):lower() == "perm") and 0 or 1
+        if LEAK_PERSIST_START then
+            LEAK_PERSIST_START(temporary)
+        else
+            log("chaos_leak: persist arm missing")
+        end
+        return
+    end
+    if mode == "clear" then
+        pcall(Ext.IO.SaveFile, LEAK_PERSIST_FILE or "Chaos_leak_persist.txt", "")
+        log("chaos_leak: persist reports stopped")
+        return
+    end
+    if mode ~= "perm" and mode ~= "kill" then mode = "temp" end
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_leak: no host character") return end
+    local okHP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okHP or not tonumber(px) then log("chaos_leak: host position unreadable") return end
+    local base = 5
+    local entry = teamEntry("melee_dps", base, nil)
+    if not entry then log("chaos_leak: no melee_dps template at level", base) return end
+    local temporary = (mode == "perm") and 0 or 1
+    local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, temporary, 0, "", 1)
+    if not okC or not mob or mob == "" then
+        log("chaos_leak: CreateAtObject FAILED -", tostring(mob))
+        return
+    end
+    pcall(Osi.AppearAtPosition, mob, px + 2, py, pz, 0, "", "", 0)
+    markSpawned(mob)
+    tagAsOurs(mob)
+    EquipMob(mob, base, entry, 1, false, false)   -- groupTier 1, no boss/leader
+    log("chaos_leak: [" .. mode .. "] spawned", entry.nm, "_Temporary =", temporary, "->", mob)
+
+    local tracked, seenItem = {}, {}
+    local function track(label, guid)
+        if guid and guid ~= "" and not seenItem[guid] then
+            seenItem[guid] = true
+            tracked[#tracked + 1] = { label = label, guid = guid }
+        end
+    end
+    -- what does it actually carry? (weapon + body armor are the two gear slots the
+    -- equip pipeline reports on; potions/arrows sit in the inventory and are not
+    -- visible to the server at all - GOTCHAS 5)
+    local function snapshot()
+        local okW, w = pcall(Osi.GetEquippedWeapon, mob)
+        if okW then track("weapon", w) end
+        local okB, b = pcall(Osi.GetEquippedItem, mob, "Breast")
+        if okB then track("breast", b) end
+        if #tracked == 0 then
+            log("chaos_leak: WARNING - no weapon/armor on the mob, equip never landed;",
+                "this run cannot judge the gear question")
+        else
+            for _, it in ipairs(tracked) do
+                log("chaos_leak: carries", it.label, it.guid)
+            end
+        end
+    end
+    local function itemFates(tag)
+        for _, it in ipairs(tracked) do
+            local okD, destroyed = pcall(Osi.IsDestroyed, it.guid)
+            local okP, ix, iy, iz = pcall(Osi.GetPosition, it.guid)
+            local where = (okP and tonumber(ix)) and
+                string.format("IN WORLD at %.0f,%.0f,%.0f", ix, iy, iz) or "not in world"
+            log("chaos_leak: [" .. tag .. "]", it.label, it.guid,
+                "destroyed =", tostring(okD and destroyed or "?"), "|", where)
+        end
+    end
+    local function actorState(tag)
+        local okA, ax = pcall(Osi.GetPosition, mob)
+        log("chaos_leak: [" .. tag .. "] actor still in world:",
+            tostring(okA and tonumber(ax) ~= nil))
+    end
+
+    pcall(Ext.Timer.WaitFor, 2000, function ()   -- let TemplateAddedTo auto-equip settle
+        snapshot()
+        if mode == "kill" then
+            local okK, errK = pcall(Osi.ApplyDamage, mob, 9999, "Bludgeoning", host)
+            log("chaos_leak: killed it (corpse test):", okK and "sent" or tostring(errK))
+            pcall(Ext.Timer.WaitFor, 3000, function ()
+                actorState("corpse")
+                itemFates("corpse")            -- loot should still exist, in the body
+                pcall(Osi.RequestDeleteTemporary, mob)   -- stand-in for the engine's cleanup
+                log("chaos_leak: body reaped - checking what the loot did")
+                pcall(Ext.Timer.WaitFor, 3000, function ()
+                    actorState("body reaped")
+                    itemFates("body reaped")   -- IN WORLD = the gear piles, explained
+                end)
+            end)
+        else
+            pcall(Osi.RequestDeleteTemporary, mob)
+            pcall(Ext.Timer.WaitFor, 3000, function ()
+                actorState("after delete")
+                itemFates("after delete")
+            end)
+        end
+    end)
+end)
+
+-- !chaos_leak persist - the SAVE/LOAD + LEVEL-CHANGE arm (owner rounds 2026-11-29/30).
+-- Cleared in-game so far, every one of them: deleting a temporary actor takes its gear
+-- with it (`!chaos_leak`); the same call is simply refused on a non-temporary actor
+-- (`perm`); deleting a corpse takes its loot with it (`kill`); and after a SAVE/RELOAD our
+-- actors are still there as ordinary corpses WITH their gear inside them (owner run
+-- 2026-11-29: both actors `present: true dead: 1`, all four items at their actors' exact
+-- position, i.e. nothing spilled). So the piles are almost certainly NOT our dead mobs -
+-- our bodies stay put. What is still untested is the LEVEL/area change.
+-- This arm therefore KEEPS REPORTING on every session load and every level entry until you
+-- clear it, and it distinguishes "inside a corpse" from "lying loose on the ground"
+-- (IsInInventory / GetInventoryOwner - the first version could not, which made one clean
+-- result look alarming):
+--   !chaos_leak persist  -> two temporary spawns ~10 m apart (one left alive, one killed
+--                           with no player attribution so they do not start a fight), gear
+--                           guids written to profile Script Extender/Chaos_leak_persist.txt
+--   ...play on (save/load, travel between areas) - each load/level entry logs a report...
+--   !chaos_leak clear    -> stop reporting
+-- Verdict line to look for: `LOOSE ON THE GROUND` with its actor gone = the piles, explained.
+LEAK_PERSIST_FILE = "Chaos_leak_persist.txt"
+local leakReportedAt = -100000   -- MonotonicMs of the last report (dedupes the +3s timers)
+
+LEAK_PERSIST_START = function (temporary)
+    temporary = temporary or 1
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_leak: persist - no host character") return end
+    local okHP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okHP or not tonumber(px) then log("chaos_leak: persist - host position unreadable") return end
+    local base = 5
+    local entry = teamEntry("melee_dps", base, nil)
+    if not entry then log("chaos_leak: persist - no melee_dps template at level", base) return end
+
+    local actors = {}
+    -- two LIVE spawns 10 m apart, nothing is killed: the owner's failing case is a wild
+    -- group that was standing there when the game was saved (a dead pack survives - that is
+    -- already proven - so only a live one can produce "gear with no bodies")
+    local function spawnOne(label, offX, offY)
+        local okC, m = pcall(Osi.CreateAtObject, entry.id, host, temporary, 0, "", 1)
+        if not okC or not m or m == "" then
+            log("chaos_leak: persist - CreateAtObject FAILED for", label)
+            return nil
+        end
+        pcall(Osi.AppearAtPosition, m, px + offX, py + offY, pz, 0, "", "", 0)
+        markSpawned(m)
+        tagAsOurs(m)
+        EquipMob(m, base, entry, 1, false, false)
+        actors[#actors + 1] = { label = label, guid = m, items = {} }
+        return m
+    end
+    spawnOne("liveA", 10, 0)
+    spawnOne("liveB", -10, 3)
+
+    pcall(Ext.Timer.WaitFor, 2000, function ()   -- let the auto-equip settle first
+        local lines = {}
+        lines[#lines + 1] = string.format("mode|temporary=%d", temporary)
+        lines[#lines + 1] = string.format("placed|%.1f|%.1f|%.1f", px, py, pz)
+        for _, a in ipairs(actors) do
+            local okW, w = pcall(Osi.GetEquippedWeapon, a.guid)
+            if okW and w and w ~= "" then a.items[#a.items + 1] = { label = "weapon", guid = w } end
+            local okB, b = pcall(Osi.GetEquippedItem, a.guid, "Breast")
+            if okB and b and b ~= "" then a.items[#a.items + 1] = { label = "breast", guid = b } end
+            local okP, ax, ay, az = pcall(Osi.GetPosition, a.guid)
+            lines[#lines + 1] = string.format("actor|%s|%s|%.1f|%.1f|%.1f", a.label, a.guid,
+                okP and tonumber(ax) or 0, okP and tonumber(ay) or 0, okP and tonumber(az) or 0)
+            log("chaos_leak: persist - left", a.label, "actor", a.guid, "carrying",
+                #a.items, "tracked item(s)")
+            for _, it in ipairs(a.items) do
+                lines[#lines + 1] = string.format("item|%s|%s|%s", a.label, it.label, it.guid)
+            end
+        end
+        local okS, errS = pcall(Ext.IO.SaveFile, LEAK_PERSIST_FILE, table.concat(lines, "\n"))
+        if okS then
+            log("chaos_leak: persist - recorded", #actors, "actor(s) to", LEAK_PERSIST_FILE,
+                "- reports on every load / level change until !chaos_leak clear")
+        else
+            log("chaos_leak: persist - SaveFile FAILED:", tostring(errS))
+        end
+    end)
+end
+
+-- report arm: runs after a session load AND after every level entry, deduped so the two
+-- timers cannot double-log the same event
+local function checkLeakPersist(origin)
+    local now = MonotonicMs()
+    if now - leakReportedAt < 10000 then return end
+    local ok, text = pcall(Ext.IO.LoadFile, LEAK_PERSIST_FILE)
+    if not ok or type(text) ~= "string" or text == "" then return end
+    leakReportedAt = now
+    log("chaos_leak: [reload] probe report (", origin or "?", ") - actor/item fates:")
+    for line in text:gmatch("[^\r\n]+") do
+        local kind, a, b, c = line:match("^(%w+)|([^|]*)|?([^|]*)|?(.*)$")
+        if kind == "actor" then
+            local okP, ax, ay, az = pcall(Osi.GetPosition, a and b)
+            local okD, dead = pcall(Osi.IsDead, b)
+            log("chaos_leak: [reload] actor", a, b, "present:",
+                tostring(okP and tonumber(ax) ~= nil), "dead:", tostring(okD and dead or "?"),
+                (okP and tonumber(ax)) and string.format("at %.0f,%.0f,%.0f", ax, ay, az) or "")
+        elseif kind == "item" then
+            local owner, label, guid = a, b, c
+            local okD, destroyed = pcall(Osi.IsDestroyed, guid)
+            local okI, inInv = pcall(Osi.IsInInventory, guid)
+            local okO, holder = pcall(Osi.GetInventoryOwner, guid)
+            local state
+            if okD and tonumber(destroyed) == 1 then
+                state = "destroyed - went with its actor"
+            elseif okI and tonumber(inInv) == 1 then
+                state = "inside holder " .. tostring(okO and holder or "?")
+            else
+                local okP, ix, iy, iz = pcall(Osi.GetPosition, guid)
+                state = (okP and tonumber(ix)) and
+                    string.format("LOOSE ON THE GROUND at %.0f,%.0f,%.0f", ix, iy, iz)
+                    or "no position and not destroyed (?)"
+            end
+            log("chaos_leak: [reload] item of the", owner, "actor -", label, guid, "->", state)
+        elseif kind == "placed" then
+            log("chaos_leak: [reload] probe spot was", a, b, c, "- walk there and look")
+        elseif kind == "mode" then
+            log("chaos_leak: [reload] probe was written with", a,
+                "- both actors LIVE, so a live pack's fate is what this report shows")
+        end
+    end
+    log("chaos_leak: [reload] LOOSE ON THE GROUND while its actor is gone = the gear piles")
+end
+
+pcall(function ()
+    local function delayed(origin)
+        pcall(Ext.Timer.WaitFor, 3000, function () pcall(checkLeakPersist, origin) end)
+    end
+    Ext.Events.SessionLoaded:Subscribe(function () delayed("session load") end)
+    -- a level change is the one reaper we have not observed yet (actors of an earlier area)
+    Ext.Osiris.RegisterListener("LevelLoaded", 1, "after", function ()
+        delayed("level entry")
+    end)
+end)
+
+-- v3.59: adopt the packs that came back with the save, so the concurrency cap sees them and
+-- the idle reaper governs them.
+-- v3.63 ⚠️ a game-clock timer armed inside the SessionLoaded handler is LOST in the level
+-- transition: the owner's 3-minute session showed no adopt line at all, while the Osiris monitor
+-- ticked away. Two triggers, ONCE each, whichever comes first - SessionLoaded + 5 s realtime, and
+-- Osiris LevelGameplayStarted (2 args) + 3 s realtime, i.e. after the level is actually up. The
+-- +3 s also keeps adopt from mistaking "entities not restored yet" for "pack is gone".
+local adoptDone = false
+local function adoptOnce(origin)
+    if adoptDone then return end
+    adoptDone = true
+    log("wild: adopt pass (triggered by", tostring(origin) .. ")")
+    adoptPersistedGroups()
+end
+
+local okSub, errSub = pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitForRealtime, 5000, function () pcall(adoptOnce, "SessionLoaded+5s") end)
+    end)
+end)
+if not okSub then log("wild: SessionLoaded subscribe FAILED -", tostring(errSub)) end
+
+local okEvt, errEvt = pcall(function ()
+    Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function ()
+        pcall(Ext.Timer.WaitForRealtime, 3000, function () pcall(adoptOnce, "LevelGameplayStarted+3s") end)
+    end)
+end)
+if not okEvt then log("wild: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
+
+
+-- v3.73 KIT INSPECTOR (`!chaos_kit [guid]`) ---------------------------------------
+-- Offline the kit is readable from CHAOS_Teams.txt (DefaultBoosts of the CHAOST_ entry),
+-- but during a playtest the interesting half is what the ENGINE made of it: how many
+-- slots does the live entity have, what abilities after the UCL progressions, which
+-- spells actually landed in the spellbook. This dumps both sides for one mob:
+--   !chaos_kit          -> the live group member nearest to the host (adopted packs count)
+--   !chaos_kit <guid>   -> that specific character
+-- Identity/ability/HP lines use Osi queries only (GetStatString/GetLevel/GetAbility/
+-- GetHitpoints - all proven in this codebase); the spellbook + action-resource lines
+-- read entity components defensively (shapes per docs/vendor/bg3se-Lua-API.md: pairs
+-- iteration is supported on engine objects; every read is pcall-wrapped so a shape
+-- surprise logs a hint instead of killing the command).
+Ext.RegisterConsoleCommand("chaos_kit", function (_, arg)
+    local target = tostring(arg or "")
+    if target == "" then
+        local host = Osi.GetHostCharacter()
+        if not host or host == "" then log("chaos_kit: no host character") return end
+        local okHP, hx, hy, hz = pcall(Osi.GetPosition, host)
+        if not okHP or not tonumber(hx) then log("chaos_kit: host position unreadable") return end
+        local best, bestD
+        for _, g in ipairs(groups) do
+            for _, guid in ipairs(g.members or {}) do
+                local okP, mx, my, mz = pcall(Osi.GetPosition, guid)
+                if okP and tonumber(mx) then
+                    local d = math.sqrt((mx - hx)^2 + (my - hy)^2 + (mz - hz)^2)
+                    if not bestD or d < bestD then best, bestD = guid, d end
+                end
+            end
+        end
+        if not best then
+            log("chaos_kit: no live group members to inspect -",
+                "spawn one first (!chaos_force spawn on + wait for the next heartbeat),",
+                "or pass a guid: !chaos_kit <guid>")
+            return
+        end
+        target = best
+        log("chaos_kit: nearest member", target,
+            string.format("(%.0f m from host)", bestD or 0))
+    end
+
+    -- identity: Osi queries only
+    local okS, stat = pcall(Osi.GetStatString, target)
+    stat = (okS and stat) and tostring(stat) or nil
+    local okL, lvl = pcall(Osi.GetLevel, target)
+    local okH, hp = pcall(Osi.GetHitpoints, target)
+    local okM, mhp = pcall(Osi.GetMaxHitpoints, target)
+    log("chaos_kit:", stat or "?", "| level", tostring(okL and lvl or "?"),
+        "| HP", tostring(okH and hp or "?") .. "/" .. tostring(okM and mhp or "?"))
+    pcall(function ()
+        log("chaos_kit: name:", tostring(Ext.Entity.Get(target).DisplayName.Name:Get()))
+    end)
+    local ab = {}
+    for _, a in ipairs({"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"}) do
+        local okA, v = pcall(Osi.GetAbility, target, a)
+        ab[#ab + 1] = a:sub(1, 3) .. " " .. (okA and tostring(v) or "?")
+    end
+    log("chaos_kit: abilities:", table.concat(ab, ", "))
+
+    -- kit side: the shipped DefaultBoosts of the CHAOST stat entry
+    if stat and stat:match("^CHAOST_") then
+        local okSt, entry = pcall(Ext.Stats.Get, stat)
+        local okB, boosts = pcall(function ()
+            return okSt and entry and tostring(entry.DefaultBoosts) or ""
+        end)
+        if okB and boosts and boosts ~= "" then
+            local spells, passives, res, other = {}, {}, {}, {}
+            for t in boosts:gmatch("[^;]+") do
+                local tok = t:match("^%s*(.-)%s*$") or t
+                local sp = tok:match("^UnlockSpell%(([^,;]+)")
+                local pa = tok:match("^UnlockPassive%(([^,;)]+)")
+                local re = tok:match("^ActionResource%((.+)")
+                if sp then spells[#spells + 1] = sp
+                elseif pa then passives[#passives + 1] = pa
+                elseif re then res[#res + 1] = re
+                else other[#other + 1] = tok end
+            end
+            if #spells > 0 then
+                log("chaos_kit: kit spells (" .. #spells .. "):", table.concat(spells, ", "))
+            end
+            if #passives > 0 then
+                log("chaos_kit: kit passives (" .. #passives .. "):", table.concat(passives, ", "))
+            end
+            if #res > 0 then
+                log("chaos_kit: kit slot/resource boosts:", table.concat(res, "; "))
+            end
+            if #other > 0 then
+                log("chaos_kit: kit other boosts:", table.concat(other, "; "))
+            end
+        end
+    end
+
+    -- live side: entity components (defensive; shapes documented only partially)
+    local function try(tag, fn)
+        local ok, err = pcall(fn)
+        if not ok then log("chaos_kit:", tag, "FAILED -", tostring(err)) end
+    end
+    try("live spellbook", function ()
+        local ent = Ext.Entity.Get(target)
+        local list, i = {}, 0
+        for _, s in pairs(ent.SpellBook.Spells) do
+            i = i + 1
+            if i > 40 then break end
+            list[#list + 1] = tostring(s.SpellUUID)
+        end
+        log("chaos_kit: live spellbook (" .. #list .. "):", table.concat(list, ", "))
+    end)
+    try("live resources", function ()
+        local ent = Ext.Entity.Get(target)
+        local comp = ent.ActionResources
+        local shown = 0
+        local okR = pcall(function ()
+            for k, v in pairs(comp.Resources) do
+                if shown >= 12 then return end
+                local s = tostring(v)
+                if #s > 80 then s = s:sub(1, 80) .. "..." end
+                log("chaos_kit: live resource", tostring(k), "=", s)
+                shown = shown + 1
+            end
+        end)
+        if not okR or shown == 0 then
+            local names = {}
+            pcall(function () for k in pairs(comp) do names[#names + 1] = tostring(k) end end)
+            log("chaos_kit: ActionResources shape not dumpable (properties:",
+                #names > 0 and table.concat(names, ", ") or "unreadable", ")")
+        end
+    end)
+    log("chaos_kit: done")
 end)

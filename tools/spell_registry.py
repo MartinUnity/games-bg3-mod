@@ -67,6 +67,18 @@ REGISTRY = {
     "Zone_Thunderwave":              ("Thunderwave", 1, {"sorcerer", "wizard", "bard", "eldritch_knight", "druid"}),  # druid: BG3 list, not PHB (bg3.wiki druid page + owner's in-game druid)
 
     # ---- 2nd level ----
+    # v3.70 WILD SHAPE (class feature, owner verdict: rolled druids never shifted - the mod
+    # granted zero WildShape spells). The *_NPC_Moon forms are the AI-wired NPC variants
+    # (AI_ONLY AI_HELPER_WILDSHAPE_MELEE, IsEnemySpell, bonus-action cost for Circle of the
+    # Moon); the player-facing Shout_WildShape container has no AI wiring and is not used.
+    "Shout_WildShape_Bear_NPC_Moon":      ("Wild Shape: Polar Bear", 2, {"druid"}),
+    "Shout_WildShape_Spider_NPC_Moon":    ("Wild Shape: Spider", 2, {"druid"}),
+    "Shout_WildShape_Wolf_Dire_NPC_Moon": ("Wild Shape: Dire Wolf", 2, {"druid"}),
+    # v3.71 Moon L6 forms ("Druid Wild Shape Combat 6" vanilla list): bonus-action combat
+    # variants, same AI_HELPER wiring via the `using` chain. NB the Panther id has a
+    # lowercase 's' in "Wildshape" - vanilla's own inconsistency, kept verbatim.
+    "Shout_Wildshape_Combat_Panther":     ("Wild Shape: Panther", 2, {"druid"}),   # from lvl 6
+    "Shout_WildShape_Combat_Owlbear":     ("Wild Shape: Owlbear", 2, {"druid"}),   # from lvl 6
     "Projectile_ScorchingRay":       ("Scorching Ray", 2, {"eldritch_knight", "sorcerer", "wizard"}),
     "Shout_MirrorImage":             ("Mirror Image", 2, {"arcane_trickster", "sorcerer", "warlock", "wizard"}),
     "Shout_PassWithoutTrace":        ("Pass without Trace", 2, {"druid", "ranger"}),
@@ -132,7 +144,13 @@ WIKI_EXCEPTIONS = {
     "Projectile_ChromaticOrb_Acid": {"warlock": "The Kindly invocation"},
 }
 # stats ids that model class FEATURES, not list spells (absent from wiki tables by design)
-FEATURE_IDS = {"Target_Smite_Divine"}
+FEATURE_IDS = {"Target_Smite_Divine",
+                # Wild Shape is a class FEATURE, absent from the wiki spell tables by design
+                "Shout_WildShape_Bear_NPC_Moon",
+                "Shout_WildShape_Spider_NPC_Moon",
+                "Shout_WildShape_Wolf_Dire_NPC_Moon",
+                "Shout_Wildshape_Combat_Panther",
+                "Shout_WildShape_Combat_Owlbear"}
 
 
 def _module_literal(path, name, consts=None):
@@ -236,6 +254,16 @@ def validate(gen_teams_path):
         cls = BUILD_CLASS.get(build)
         for _need, sid in kit:
             spell(sid, f"SPELLS[{build}]", cls)
+
+    # v3.70 form kits (Wild Shape etc.): build -> [(min char level, sid)], same gates
+    form_kits = _module_literal(p, "FORM_KITS") if "FORM_KITS" in p.read_text() else {}
+    for build, kit in form_kits.items():
+        if build not in builds:
+            errs.append(f"FORM_KITS[{build}]: not a BUILDS key (kit would never apply)")
+            continue
+        cls = BUILD_CLASS.get(build)
+        for _need, sid in kit:
+            spell(sid, f"FORM_KITS[{build}]", cls)
 
     if errs:
         raise SystemExit("spell_registry validation FAILED:\n  " + "\n  ".join(errs))

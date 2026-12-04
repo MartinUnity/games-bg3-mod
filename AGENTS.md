@@ -16,6 +16,10 @@ never version narrative, never feature internals. Budget: ~10KB.
 - State of play / what's open now → `docs/HANDOVER.md` (newest entry on top; when an
   entry is fully superseded, cut it — git log is the archive).
 - "Could look into" → `docs/backlog.md`.
+- Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
+  (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
+  overwritten every session, so copy it out before quitting); promote confirmed findings to
+  GOTCHAS/HANDOVER.
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is
@@ -59,10 +63,27 @@ Where things live:
 - ⚠️ SE v33 logging needs `"LogRuntime": true` in `bin/ScriptExtenderSettings.json`
   (`LogEnabled`/`bg3-print.log` obsolete); logs live in the Larian profile
   (`Script Extender Logs/…`, mod log `Script Extender/ChaosReinforcements.log`).
+- ⚠️ A mod/user variable stores a **string as a FixedString**: anything past ~254 chars is
+  refused ("Tried to create FixedString of length N - this will crash!"). Ledgers are stored as a
+  TABLE (array of entry strings; JSON-serialized, reads back as table/proxy — `listFromStored`).
+  Never assign long strings; never test an SE value with `== nil` (see GOTCHAS 2).
+- ⚠️⚠️ **Never compare an SE object with `nil`** (`x == nil`, `x ~= nil`): SE's metatable `__eq`
+  faults with "attempt to call a nil value" and kills the caller. That single comparison faked
+  "savegame persistence is broken" v3.53→v3.64 (the ledgers died on the nil test, never on the
+  variable). Use `type(x)` / truthiness. `Osi.*` callables are **userdata**, not `function`s.
+  Persistence = probed backend (mod var, else user vars `ChaosUL_*` on the host character, v3.65).
 - ⚠️ SE databases are keyed by **arity** (`DB_Is_InCombat:Get(nil, nil)`); Osiris
   CALLs return nil even on success (only explicit `false` = refusal).
 - ⚠️ `pcall` can't survive native faults: `Osi.SetLevel` hard-crashed bg3.exe — and it
   only set the level NUMBER anyway. Difficulty = pick-time gating.
+- ⚠️ Spawns are `_Temporary` actors (`CreateAtObject` arg 3, not offsets): deleting one is
+  CLEAN, while `RequestDeleteTemporary` does NOT remove a non-temporary actor.
+- ⚠️ `pcall` also hides **nil out-params**: `GetPosition` on a dead/reaped actor returns
+  `true, nil` (no error) → check the values / `Osi.IsDead` first (v3.48 crash).
+- ⚠️ Names live on the root template's `DisplayName` (loca handle), never in stats;
+  `SetStoryDisplayName` writes a SESSION-LOCAL entry → a reload shows "Unknown"/class
+  name. Durable names must ship in the pak's `.loca` (v3.56) or be re-applied from a
+  ledger (v3.57).
 - ⚠️ Stats gotchas: real level = root-template **LevelOverride** (not `data "Level"`);
   ability tokens must be spelled out (`Strength`, NOT `STR` — abbreviations silently
   dropped); `Progressions` refs UCL **TableUUIDs** exactly; LevelOverride+Progressions
@@ -71,6 +92,11 @@ Where things live:
   attaches body gear to NPC bodies (hand props only); explicit `VisualTemplate=""` +
   no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
   (runtime instance GUIDs → invisible).
+- ⚠️ Saved spawns come back but `groups` does not → the wild cap must be rebuilt by ADOPTION on
+  load (`ChaosGroups` ledger, v3.59) or every load stacks another 3 packs; the idle reaper (5 min
+  without a fight) then frees the slot and deletes their gear.
+- ⚠️ A `WaitFor` timer armed in the `SessionLoaded` handler dies in the level transition (game
+  clock) → load work hangs off Osiris `LevelGameplayStarted` (arity 2) + `WaitForRealtime`, run-once.
 - ⚠️ Behaviour: making camp fires NO `LevelLoaded` — only `TeleportedToCamp`/
   `TeleportedFromCamp`; loading a save into a fight re-fires `CombatStarted` (~12s after
   SessionLoaded); spawn positions are unsettled briefly after creation (settle guard).
@@ -88,7 +114,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.47b**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.73**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -101,12 +127,15 @@ Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!cha
   names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
 - Story goals: `python3 tools/check_goal.py` (validates `MARTIN_*.txt` against
   `story_header.div`: unknown calls/queries/events, misplaced `;`, non-CRLF, QUERY-in-THEN
-  etc.). `tools/deploy_story.sh` (--dry-run default, `--copy`, `--remove`) mirrors masters
+  etc.). Per-rule compile gate (the authoritative one): `python3 tools/compile_goals.py`
+  (lslib StoryCompiler --check-only; catches single-rule drops check_goal.py can't).
+  `tools/deploy_story.sh` (--dry-run default, `--copy`, `--remove`) mirrors masters
   into the story mount; `tools/e8b_inject.py` (--dry-run/--inject/--status/--restore) is
   the E8b story-mount probe tool (restores from gitignored `tools/e8b_backup/`).
 - Team templates / spells: `tools/gen_teams.py` hard-validates against
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
-  offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
+  boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
+  digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 

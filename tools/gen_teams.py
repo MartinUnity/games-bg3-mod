@@ -35,8 +35,42 @@ OUT_TEMPLATES = pathlib.Path("mods/chaos-reinforcements/Public/ChaosReinforcemen
                              "RootTemplates/ChaosTeams.lsx")
 OUT_LUA = pathlib.Path("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
                        "ScriptExtender/Lua/Server/TeamTemplates.lua")
+# v3.56: static DisplayName handles. The .loca is built from this .xml source by
+# pack_mod.sh (same idea as RootTemplates: rebuild from the master, never ship stale).
+OUT_LOCA_XML = pathlib.Path("mods/chaos-reinforcements/Localization/English/"
+                            "ChaosReinforcements.xml")
 
 XP_CURVE = "206b753f-bc3b-46af-98b9-0c711d98c678"   # vanilla goblin XP curve
+
+# v3.55: fixed namespace for the deterministic template MapKeys (see the DONORS loop).
+# Never change this value - it would re-mint every template id again and orphan the spawns
+# of every existing save (the v3.55 bug). uuid.NAMESPACE_URL is a stable, standard UUID.
+TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/CHAOST")
+
+# v3.56 STATIC DISPLAY NAMES (owner: team mobs showed "Unknown" after a save/load).
+# Root templates carry a DisplayName TranslatedString handle; ours shipped none, so
+# the engine inherited the donor's name at spawn ("Skeleton", "Apostate Librarian")
+# and FlavorNameFix overwrote it with Osi.SetStoryDisplayName - which registers a
+# SESSION-LOCAL loca entry. The save stores only the handle, so after a restart the
+# handle resolves to ls::TranslatedStringRepository::s_HandleUnknown -> "Unknown".
+# Fix: bake a handle from our own .loca into every template, so the name is a normal
+# static string that survives every load. Keep the text identical to Common.lua's
+# teamEntry nm (RACE_LABEL .. " " .. BUILD_LABEL) so the runtime relabel becomes a
+# no-op instead of fighting the static name.
+RACE_DISPLAY = {
+    "human_m": "Human", "elf_f": "Elf", "halfelf_m": "Half-Elf",
+    "halfling_m": "Halfling", "dwarf_f": "Dwarf", "tiefling_m": "Tiefling",
+    "gith_m": "Githyanki", "goblin_m": "Goblin", "goblin_f": "Goblin",
+    "halforc_m": "Half-Orc", "halforc_f": "Half-Orc",
+}
+LOCA_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/CHAOST-loca")
+LOCA_BEGIN = "\t<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->"
+LOCA_END = "\t<!-- END GENERATED team names -->"
+
+
+def loca_handle(key):
+    """Stable contentuid in loca spelling: 'h' + uuid hex with 'g' for '-'."""
+    return "h" + str(uuid.uuid5(LOCA_NS, key)).replace("-", "g")
 
 # UCL progression TABLE guids (verified against the installed UtutsCoreLibrary)
 # v3.44 additions extracted from the UCL pak's Progressions.lsx (name scan) and
@@ -113,16 +147,24 @@ PROF_MARTIAL_SH = ("SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArm
 BUILDS = {
     # ---- tank slot ----
     "fighter_brute": dict(  # the big brawny 2h: GreatWeaponFighting + GreatWeaponMaster
+        # v3.54: UCL_Fighter_TwoHander is the FIGHTER's own table - it grants GWM passives at
+        # L4 plus the Fighter's extra ASIs (Ability(Strength,2,20) at L6 *and* L8), which the
+        # owner wants kept ("that's a special treat for fighters"). The +4 at L8 came from
+        # OUR asi_str stacking on top, so our table is what goes: 16 -> 18@6 -> 20@8.
         label="Guardian", vis="melee", wp="twohanded", min=1,
-        prog=["Fighter", "prog_twohander", "style2_gwf", "ActionSurge_Melee", "asi_str"],
+        prog=["Fighter", "prog_twohander", "style2_gwf", "ActionSurge_Melee"],
         stats={"STR": 16, "DEX": 10, "CON": 15, "INT": 8, "WIS": 12, "CHA": 8},
         hp=lambda lvl: 10 + 9 * lvl, prof=PROF_MARTIAL_SH, armor=14, armor_type="Heavy",
         cast=None),
     "fighter_dual": dict(   # the agile dex dual-wielder: TWF + Dual Wielder, LIGHT armor only
         # (v3.45: TWF comes from style2_twf - the DualWielder feat table alone does NOT
         # grant it, owner-verified in-game)
+        # v3.54: UCL_Generic_DualWielder also carries Ability(Dexterity,2,20)@8, which
+        # stacked with asi_dex@8 (= +4). Passives now granted directly from L4; the feat
+        # table is out, so asi_dex is the only ability source: 16 -> 18@4 -> 20@8.
         label="Duelist", vis="melee", wp="dual", min=1,
-        prog=["Fighter", "style2_twf", "feat_dualwielder", "asi_dex"],
+        prog=["Fighter", "style2_twf", "asi_dex"],
+        feat_at=4, feat_passives=["DualWielder_BonusAC", "DualWielder_PassiveBonuses"],
         stats={"STR": 10, "DEX": 16, "CON": 14, "INT": 8, "WIS": 12, "CHA": 8},
         hp=lambda lvl: 10 + 9 * lvl, prof=PROF_MARTIAL_SH, armor=13, armor_type="Light",
         cast=None),
@@ -176,7 +218,14 @@ BUILDS = {
     # ---- ranged slot ----
     "ranger": dict(
         label="Hunter", vis="ranged", wp="table", min=1,
-        prog=["Ranger", "Hunter", "style1_archery", "feat_sharpshooter", "asi_dex"],
+        # v3.54 LEVEL-8 DOUBLE-ASI FIX (owner 2026-11-30: "lvl-7 hunter 18 dex, lvl-8 22"):
+        # UCL_Generic_Sharpshooter grants the passives at L4 AND its own
+        # Ability(Dexterity,2,20) at L8, which stacked with our asi_dex L8 step = +4 in one
+        # level. No UCL/vanilla sharpshooter table exists without that ASI, so the feat is
+        # granted DIRECTLY from L4 (both passives exist in Shared Passive.txt) and our
+        # asi_dex stays the only ability source: 16 -> 18@4 -> 20@8.
+        prog=["Ranger", "Hunter", "style1_archery", "asi_dex"],
+        feat_at=4, feat_passives=["Sharpshooter_AllIn", "Sharpshooter_Bonuses"],
         stats={"STR": 10, "DEX": 16, "CON": 13, "INT": 10, "WIS": 14, "CHA": 8},
         hp=lambda lvl: 8 + 7 * lvl, prof=PROF_MARTIAL_SH, armor=12, armor_type="Medium",
         cast="Wisdom"),
@@ -327,7 +376,53 @@ ROLL_KITS = {
     "druid_shifter": ("Wisdom", FULL_SLOTS, "druid"),
     "druid_caster": ("Wisdom", FULL_SLOTS, "druid"),
 }
+
+# v3.70 WILD SHAPE, option A (owner 2026-11-30: "let's go with A -- it's a quick test; if that
+# doesn't work, we try B"). Owner verdict first: a rolled CircleOfTheMoon druid cast all fight
+# and never shifted, because the mod granted ZERO WildShape spells - the progression only hands
+# over the WildShape resource + the WildShape_Combat passive. These are the vanilla *_NPC_Moon
+# forms: AI_ONLY AI_HELPER_WILDSHAPE_MELEE tells the AI this is a melee option, IsEnemySpell,
+# and the Moon variants cost a BONUS action (Circle of the Moon identity). The player-facing
+# Shout_WildShape container is deliberately not used (no AI wiring). Validated by
+# spell_registry.validate(FORM_KITS) like every other kit.
+FORM_KITS = {
+    "druid_shifter": [
+        (2, "Shout_WildShape_Bear_NPC_Moon"),
+        (2, "Shout_WildShape_Wolf_Dire_NPC_Moon"),
+        (2, "Shout_WildShape_Spider_NPC_Moon"),
+        # v3.71 owner: "at lvl 6 new forms unlock (Panther + owlbear) - would make the
+        # shapeshifter much more formidable". Vanilla's "Druid Wild Shape Combat 6" list
+        # (Moon L6 selector), bonus-action variants, player-tier status scaling by class level.
+        (6, "Shout_Wildshape_Combat_Panther"),
+        (6, "Shout_WildShape_Combat_Owlbear"),
+    ],
+}
+
 PRI_WEIGHT = {1: 6, 2: 3, 3: 1}
+
+# v3.72 SLOT DOUBLE-GRANT FIX (owner arithmetic 2026-11-30: "a lvl6 druid has 4x lvl1, 3x lvl2,
+# 3x lvl3" - but a rolled L6 shifter kept casting all fight). The UCL class progressions
+# (UtutsCoreLibrary) already grant the vanilla slot curve per level (UCL_Druid L1-6 = 4/3/3
+# cumulative; UCL_Warlock grants pact slots, WarlockSpellSlot, with upcast overrides), and the
+# kit boosts granted the curve AGAIN - ActionResource boosts ADD to the max, so every caster ran
+# with DOUBLE slots. The slot CURVES above still decide how many spells a kit KNOWS
+# (roll_spell_kit reads them), but the slots themselves now come from the progression, plus
+# this residual table for the levels UCL does not reach:
+#   UCL_Druid tops out at 5th-level slots, UCL_Wizard likewise, UCL_Sorcerer/Bard cap at
+#   4th:2, UCL_Cleric is the full vanilla curve (incl. the 6th), warlock needs nothing.
+# The 6th-level top-up keeps the owner's Heal design intact (Target_Heal needs an 11th-level
+# character - docs/spells-categories.md).
+EXTRA_SLOTS = {
+    "druid_healer": {11: {6: 1}, 12: {6: 1}},
+    "druid_shifter": {11: {6: 1}, 12: {6: 1}},
+    "druid_caster": {11: {6: 1}, 12: {6: 1}},
+    "wizard":       {11: {6: 1}, 12: {6: 1}},
+    "sorcerer":     {9: {5: 1}, 10: {5: 1}, 11: {5: 1, 6: 1}, 12: {5: 1, 6: 1}},
+    # bard kit has no rolled/static spells yet; listed for when it does
+    "bard":         {9: {5: 1}, 10: {5: 1}, 11: {5: 1, 6: 1}, 12: {5: 1, 6: 1}},
+    # cleric: nothing (UCL_Cleric = full vanilla curve incl. the 6th)
+    # warlock: nothing (UCL pact slots, WarlockSpellSlot)
+}
 
 def _wpick(pool):
     w = [PRI_WEIGHT.get(pri, 1) for (_, _, pri) in pool]
@@ -492,6 +587,35 @@ def validate_donors():
         raise SystemExit("DONOR VALIDATION FAILED - refusing to generate:\n" + "\n".join(bad))
 
 
+def write_loca_names(entries):
+    """Refresh the generated block of the .loca XML master (hand-written entries stay).
+
+    The block is delimited by LOCA_BEGIN/LOCA_END so a regen never touches the shout
+    strings above it; if the markers are gone (e.g. a converted loca lost the comments)
+    the block is appended before </contentList>.
+    """
+    text = OUT_LOCA_XML.read_text(encoding="utf-8")
+    lines = [LOCA_BEGIN]
+    for handle, txt in sorted(entries.items()):
+        esc = (txt.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+        lines.append(f'\t<content contentuid="{handle}" version="1">{esc}</content>')
+    lines.append(LOCA_END)
+    block = "\n".join(lines)
+    begin = text.find(LOCA_BEGIN)
+    if begin >= 0:
+        end = text.find(LOCA_END, begin)
+        if end < 0:
+            raise SystemExit(f"{OUT_LOCA_XML}: generated block has BEGIN but no END marker")
+        text = text[:begin] + block + text[end + len(LOCA_END):]
+    else:
+        close = text.rfind("</contentList>")
+        if close < 0:
+            raise SystemExit(f"{OUT_LOCA_XML}: no </contentList> to insert the name block")
+        text = text[:close].rstrip("\n") + "\n" + block + "\n" + text[close:]
+    OUT_LOCA_XML.write_text(text, encoding="utf-8")
+    return len(entries)
+
+
 def main():
     # v3.47 SPELL REGISTRY GATE (tools/spell_registry.py): unknown id, BG3-level
     # mismatch or wrong-class kit entry = HARD error before anything is baked
@@ -503,6 +627,7 @@ def main():
     stats_lines = []
     tpl_lines = []
     lookup = {b: {l: [] for l in range(1, MAX_LEVEL + 1)} for b in BUILDS}
+    loca_entries = {}
     for build, cfg in BUILDS.items():
         prog = ";".join(UCL[k] for k in cfg["prog"])
         kit = SPELLS.get(build)
@@ -540,25 +665,47 @@ def main():
                 stats_lines.append(f'data "SpellCastingAbility" "{cfg["cast"]}"')
             boosts = []
             rolled = ROLL_KITS.get(build)
+            # v3.72: slots come from the UCL progression (see EXTRA_SLOTS) - only the residual
+            # levels UCL does not reach are granted here. The curve still drives how many
+            # spells the kit KNOWS.
+            boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
+                       for slvl, cnt in sorted((EXTRA_SLOTS.get(build) or {}).get(lvl, {}).items())]
             if rolled:
                 # v3.46: per-level ROLLED kit (docs/spells-categories.md design)
                 ab, curve, catkey = rolled
-                boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
-                           for slvl, cnt in sorted(curve.get(lvl, {}).items())]
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for sid in roll_spell_kit(catkey, curve, lvl)]
             elif kit:
                 ab, curve, spells = kit
-                boosts += [f'ActionResource(SpellSlot,{cnt},{slvl})'
-                           for slvl, cnt in sorted(curve.get(lvl, {}).items())]
                 boosts += [f'UnlockSpell({sid},,,,{ab})'
                            for need, sid in spells if lvl >= need]
+            # v3.70: class features that are SPELLS (Wild Shape forms) - level-gated like
+            # the kits, but separate from the rolled spell roll so a shifter ALWAYS has them
+            for need, sid in FORM_KITS.get(build, []):
+                if lvl >= need:
+                    boosts.append(f'UnlockSpell({sid},,,,{cfg["cast"] or "Wisdom"})')
             boosts += extra_boosts   # v3.44 build-specific (e.g. hexblade CHA attacks)
+            # v3.54: feats granted as passives instead of a UCL feat table, so their
+            # Ability(...) boost cannot stack with our asi_* step (see the ranger comment).
+            # Applied from feat_at on, which is when the table used to grant them.
+            feat_at = cfg.get("feat_at")
+            if feat_at and lvl >= feat_at:
+                boosts += [f"UnlockPassive({p})" for p in (cfg.get("feat_passives") or [])]
             if boosts:
                 stats_lines.append('data "DefaultBoosts" "' + ";".join(boosts) + '"')
             stats_lines.append("")
             for tag, donor in DONORS:
-                mapkey = str(uuid.uuid4())
+                # v3.55 STABLE TEMPLATE IDENTITY (root cause of the "gear piles with no
+                # bodies", owner 2026-11-30): this used to be uuid.uuid4(), so EVERY
+                # regeneration re-minted all 1958 MapKeys. CreateAtObject resolves a
+                # template by Name_GUID, so a save made with an older pak referenced keys
+                # that no longer existed -> the spawned actor could not be restored and was
+                # dropped on load, while its gear (its own entities) stayed behind in the
+                # pack's exact formation. uuid5 keeps a template's identity forever, so
+                # saved spawns survive mod updates (and the old 2026-10-31 "orphan pack
+                # survived save/load" observation finally makes sense: same-pak loads keep
+                # them). Do NOT go back to uuid4.
+                mapkey = str(uuid.uuid5(TEMPLATE_NS, f"CHAOST_{build}_L{lvl}_{tag}"))
                 name = f"CHAOST_{build}_L{lvl}_{tag}"
                 lookup[build][lvl].append(f"{name}_{mapkey}")
                 vis = RACE_VISUALS.get(tag, {}).get(cfg["vis"])
@@ -577,6 +724,14 @@ def main():
                 if vis:
                     tpl_lines.append(
                         f'\t\t\t\t\t\t<attribute id="CharacterVisualResourceID" type="FixedString" value="{vis}" />')
+                # v3.56 static display name (see RACE_DISPLAY above): one loca entry per
+                # distinct race+build text, shared by all 11 donors of that template.
+                tpl_name = f"{RACE_DISPLAY.get(tag, 'Chaos')} {cfg['label']}"
+                handle = loca_handle(tpl_name)
+                loca_entries[handle] = tpl_name
+                tpl_lines.append(
+                    f'\t\t\t\t\t\t<attribute id="DisplayName" type="TranslatedString" '
+                    f'handle="{handle}" version="1" />')
                 tpl_lines.append("\t\t\t\t\t</node>")
 
     OUT_STATS.parent.mkdir(parents=True, exist_ok=True)
@@ -626,9 +781,11 @@ def main():
 
     n_entries = sum(MAX_LEVEL - cfg["min"] + 1 for cfg in BUILDS.values())
     n_tpl = n_entries * len(DONORS)
+    n_names = write_loca_names(loca_entries)
     print(f"stat entries: {n_entries} -> {OUT_STATS}")
     print(f"templates:    {n_tpl} -> {OUT_TEMPLATES}")
     print(f"lua lookup:  -> {OUT_LUA}")
+    print(f"display names: {n_names} loca entries -> {OUT_LOCA_XML}")
     print("rolled-kit samples (re-roll every regen):")
     for ck in ("cleric", "druid"):
         for L in (5, 8):

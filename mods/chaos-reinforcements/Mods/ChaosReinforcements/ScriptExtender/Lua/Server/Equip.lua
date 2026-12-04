@@ -29,6 +29,17 @@
 
 local EQUIP_MOBS = true
 
+-- v3.53 leaked-gear tracking: every template we hand a spawn is noted here and resolved to
+-- item guids a moment later (Common.lua RememberGear), so the load-time sweep can delete the
+-- gear of a temporary actor that did not survive the savegame. Details in Common.lua.
+local GEAR_ADDED = {}   -- mob guid -> { templateId, ... }
+local function noteGear(mob, template)
+    if not mob or not template then return end
+    local t = GEAR_ADDED[mob]
+    if not t then t = {}; GEAR_ADDED[mob] = t end
+    t[#t + 1] = template
+end
+
 -- vanilla random treasure tables (Shared TreasureTable.txt)
 local T_SIMPLE = "ST_SimpleMeleeWeapons"          -- club/dagger/mace/spear/...
 local T_SIMPLE_1 = "ST_SimpleMeleeWeapons_1"      -- level-scaled variant
@@ -101,20 +112,22 @@ local WP_2H_1 = {
     "WPN_HUM_Maul_A_1_7e8ef269-0e7b-4352-8828-89c5fced943c",
     "WPN_HUM_Halberd_A_1_d1019d9d-e5ae-4601-8a63-1b33421926e1",
 }
--- dex dual-wielder: LIGHT one-hands only (TwoWeaponFighting requirement).
+-- dex dual-wielder: LIGHT + FINESSE one-hands only (TwoWeaponFighting needs Light;
+-- the duelist is DEX-based, so non-finesse weapons would swing with his 10 STR = +0).
+-- v3.78: Handaxe/LightHammer REMOVED - vanilla Weapon.txt gives them "Light" WITHOUT
+-- "Finesse" (STR-based); the finesse light set is Shortsword/Scimitar/Dagger/Rapier
+-- (all "Finesse;Light" in vanilla). Rapier ids = WPN_Rapier(_1) RootTemplate guids.
 local WP_DUAL = {
     "WPN_HUM_Shortsword_A_0_467ddb4f-6791-41fa-99f7-ee8620d63bbe",
     "WPN_HUM_Scimitar_A_0_868217db-9dcb-414c-bb88-e321ab3e0349",
     "WPN_HUM_Dagger_A_0_569b0f3d-abcd-4b01-aaf0-979091288163",
-    "WPN_HUM_Handaxe_A_0_46b64a36-8446-45bd-98e8-ee81e3136baa",
-    "WPN_HUM_LightHammer_A_0_494f21ac-5a1b-4e91-bd30-551b79532516",
+    "WPN_HUM_Rapier_A_0_7d88b2ff-c055-872a-f7ae-32026d229a9d",
 }
 local WP_DUAL_1 = {
     "WPN_HUM_Shortsword_A_1_261b946f-154b-4f75-8985-cab6531034a2",
     "WPN_HUM_Scimitar_A_1_7cc7a0e1-d0b8-4569-afb2-d538e8941894",
     "WPN_HUM_Dagger_A_1_1eab180b-5bf9-48ea-aece-7ba20d1deb78",
-    "WPN_HUM_Handaxe_A_1_7a05135d-b285-4186-8a32-a870f1684b60",
-    "WPN_HUM_LightHammer_A_1_d0419aaf-9e20-4029-b8e9-9e1a62661b13",
+    "WPN_HUM_Rapier_A_1_5a6cea10-b3f6-4370-8eed-0b69b4ba531a",
 }
 -- javelin thrower barbarian (3-8 rolled per member, owner spec)
 local WP_JAVELIN = {
@@ -243,6 +256,9 @@ end
 -- ⚠️ playtest: scrolls may need the spell known by the caster kit, and NPC AI may
 -- ignore arrows/scrolls - the log lines mark who got what for that follow-up.
 -- ids = Name_<guid> from the live root-template dump.
+-- v3.48: Smokepowder arrows are the one arrow with a LEVEL GATE (see supportSlot).
+local SMOKEPOWDER = "ARR_Arrow_Of_Smokepowder_0788a2bb-c732-4ebb-abf9-2ef150f509be"
+local SMOKEPOWDER_MIN_MLVL = 11
 local SUPPORT_POOLS = {
     caster = {
         { "LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e",
@@ -299,7 +315,7 @@ local function supportRoleFor(entry)
     return weaponRoleFor(entry)
 end
 
-local function supportSlot(entry, groupTier, tier)
+local function supportSlot(entry, groupTier, tier, mlvl)
     local gt = groupTier or 1
     local band = gt + (tier >= 3 and 1 or 0)
     band = math.max(1, math.min(band, 3))
@@ -316,6 +332,16 @@ local function supportSlot(entry, groupTier, tier)
     local qty = 1
     for _ = 1, n do
         local t = pool[rand(1, #pool)]
+        if t == SMOKEPOWDER and (mlvl or 0) < SMOKEPOWDER_MIN_MLVL then
+            -- v3.48 owner ruling (2026-11-29): keep the arrow, gate it. Two lvl-8 hunters
+            -- put 2x Smokepowder per round into a lvl-7 party and wiped it in two rounds
+            -- (8-48 damage each). From mlvl 11 the party is 9+ and can absorb/disable it.
+            local alt = {}
+            for _, cand in ipairs(pool) do
+                if cand ~= SMOKEPOWDER then alt[#alt + 1] = cand end
+            end
+            if #alt > 0 then t = alt[rand(1, #alt)] end
+        end
         if role == "ranged" then
             qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- arrows come in stacks
         end
@@ -503,6 +529,7 @@ function magicGear(mob, mlvl, entry, weapon, armor, extras, isBoss, isLeader)
             local pick = pool[rand(1, #pool)]
             local okM, errM = pcall(Osi.TemplateAddTo, pick, mob, 1, 0)
             if okM then
+                noteGear(mob, pick)
                 given = given + 1
                 names[#names + 1] = tostring(pick):match("^([%w_]+)_") or pick
             else
@@ -554,7 +581,9 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
         local band = ARMOR_BANDS[armor]
         local pick = band[rand(1, #band)]
         local okA, errA = pcall(Osi.TemplateAddTo, pick, created, 1, 0)
-        if okA then log("equip: armor", pick:match("^[%w_]+") .. " (" .. armor .. ")")
+        if okA then
+            noteGear(created, pick)
+            log("equip: armor", pick:match("^[%w_]+") .. " (" .. armor .. ")")
         else log("equip: armor TemplateAddTo FAILED", pick, "-", tostring(errA)) end
     end
     if clothes then
@@ -564,15 +593,17 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     if extras then
         for _, t in ipairs(extras) do
             pcall(Osi.TemplateAddTo, t, created, 1, 0)
+            noteGear(created, t)
         end
         log("equip: class kit", #extras, "template(s) on", created)
     end
     -- class-appropriate support slot (v3.28: the ranged bow is now the PRIMARY weapon
     -- via equipmentFor, no separate bow roll here - the special arrows need it)
-    local role, band, support = supportSlot(entry, groupTier, tier)
+    local role, band, support = supportSlot(entry, groupTier, tier, mlvl)
     if support then
         for _, s in ipairs(support) do
             pcall(Osi.TemplateAddTo, s[1], created, s[2], 0)
+            noteGear(created, s[1])
         end
         log("support:", role, "band", band, #support, "item rolls on", created)
     end
@@ -596,6 +627,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     end
     for _, p in ipairs(potions) do
         pcall(Osi.TemplateAddTo, p, created, 1, 0)
+        noteGear(created, p)
     end
     if #potions > 0 then log("equip: potions", #potions) end
     -- deferred ground-truth probe: did the weapon actually reach the slot?
@@ -610,6 +642,29 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
         end)
     end
     magicGear(created, mlvl, entry, weapon, armor, extras, isBoss, isLeader)
+    -- v3.53 ledger: resolve the templates noted above into ITEM guids and remember them with
+    -- their owner, so a later load can delete gear whose owner (a temporary actor standing
+    -- there at save time) did not survive - the "gear piles with no bodies" bug. Deferred:
+    -- the TemplateAddedTo auto-equip is asynchronous, and a template may be added twice
+    -- (identical potions), where the query returns one instance - the equipped slots cover
+    -- the weapon/body-armor case that matters most.
+    pcall(Ext.Timer.WaitFor, 1500, function ()
+        local templates = GEAR_ADDED[created]
+        GEAR_ADDED[created] = nil
+        local guids, seen = {}, {}
+        local function add(g)
+            if g and g ~= "" and not seen[g] then seen[g] = true; guids[#guids + 1] = g end
+        end
+        for _, t in ipairs(templates or {}) do
+            local okI, item = pcall(Osi.GetItemByTemplateInInventory, t, created)
+            if okI then add(item) end
+        end
+        local okW, w = pcall(Osi.GetEquippedWeapon, created)
+        if okW then add(w) end
+        local okB, b = pcall(Osi.GetEquippedItem, created, "Breast")
+        if okB then add(b) end
+        if #guids > 0 then RememberGear(created, guids) end
+    end)
     probeGear(created, armor ~= nil)
 end
 

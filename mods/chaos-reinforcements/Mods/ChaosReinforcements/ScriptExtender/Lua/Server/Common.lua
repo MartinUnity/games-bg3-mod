@@ -85,6 +85,112 @@ HEAVY_LEVEL = 5      -- heavy types (below) and heavy armor need this player lev
 HEAVY_TYPES = { Dragon = true, Giant = true, Celestial = true }
 LEVEL_JITTER = 2     -- SetLevel target = hostLevel + rand(-J, +J) above the soft cap
 
+-- Difficulty profiles (v3.74, owner: scale the chaos levers by game difficulty instead of
+-- a flat baseline). Detection is engine-native, no custom stats needed:
+--   honour    = Osi.DB_HonorMode_Enabled has a row (vanilla engine-written DB, arity 1 -
+--               the same fact our story goals gate on; whitelisted as an ENGINE_DB in
+--               tools/compile_goals.py)
+--   tactician = any "hard" difficulty: vanilla Character.txt _Base maps
+--               DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE", and STATUS_HARD
+--               covers Tactician AND Honour -> an active HEALTHBOOST_HARDCORE on the host
+--               means "hard or above" (our GustavDev override only commented the Boosts
+--               lines; the status itself is still applied). Honour is then split off by
+--               the DB above. Everything else = baseline.
+-- Difficulty is fixed per savegame, so the probe is cached per session and re-run on
+-- SessionLoaded (new game / save load).
+DIFF_PROFILES = {
+    baseline = { label = "baseline", reinforce = 30, stackMin = 10, stackMax = 30,
+                 wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
+                 budgetMul = 1.0, maxSpawns = 8, leader = 10,
+                 tier1 = 80, tier2 = 98, extraDice = 0, secondWave = 0, chaosType = 0 },
+    tactician = { label = "tactician", reinforce = 45, stackMin = 12, stackMax = 32,
+                  wild = 35, wildStackMin = 3, wildStackMax = 9, heartbeatMs = 75000,
+                  budgetMul = 1.25, maxSpawns = 10, leader = 15,
+                  tier1 = 70, tier2 = 94, extraDice = 1, secondWave = 0, chaosType = 15 },
+    honour = { label = "honour", reinforce = 60, stackMin = 15, stackMax = 35,
+               wild = 45, wildStackMin = 4, wildStackMax = 10, heartbeatMs = 60000,
+               budgetMul = 1.5, maxSpawns = 12, leader = 25,
+               tier1 = 60, tier2 = 90, extraDice = 2, secondWave = 35, chaosType = 30 },
+}
+-- knob meanings:
+--   reinforce      base % chance a combat triggers a reinforcement wave
+--   stackMin/Max   +rand(min,max)% per combat that did NOT trigger (miss stack)
+--   wild           base % chance per exploration heartbeat
+--   wildStackMin/Max  +rand per heartbeat that produced no group
+--   heartbeatMs    exploration roll interval
+--   budgetMul      multiplier on the reinforcement budget (hostLevel x 2-4 x party knob)
+--   maxSpawns      cap on one wave (leader included)
+--   leader         % of packs (>= 2 mobs) that get a leader (outside the budget)
+--   tier1/tier2    wild tier roll thresholds: roll <= tier1 -> tier 1, <= tier2 -> tier 2,
+--                  else tier 3 (lower = higher tiers more likely)
+--   extraDice      extra rolls at `reinforce` % when a wave triggers; each success adds
+--                  more budget (extra mobs join the same wave)
+--   secondWave     % chance a triggered wave is followed by a second wave ~12 s later
+--   chaosType      % chance a triggered wave ignores the fight's type and rolls a fully
+--                  random type instead (the honour "true chaos" lever)
+local cachedTier = nil
+local function probeDifficulty()
+    local honour = false
+    pcall(function ()
+        local db = Osi.DB_HonorMode_Enabled
+        if db then
+            local ok, rows = pcall(function () return db:Get(nil) end)
+            if ok and type(rows) == "table" then
+                for _ in pairs(rows) do honour = true break end
+            end
+        end
+    end)
+    if honour then return "honour" end
+    -- STATUS_HARD (Tactician/Honour): the host carries HEALTHBOOST_HARDCORE
+    local host = nil
+    pcall(function ()
+        local okH, h = pcall(Osi.GetHostCharacter)
+        if okH and h and h ~= "" then host = h end
+    end)
+    if host then
+        local okS, has = pcall(Osi.HasActiveStatus, host, "HEALTHBOOST_HARDCORE")
+        if okS and (has == 1 or has == true) then return "tactician" end
+    end
+    return "baseline"
+end
+function difficultyTier()
+    if cachedTier == nil then
+        cachedTier = probeDifficulty()
+        log("difficulty probe:", cachedTier)
+    end
+    return cachedTier
+end
+function diffProfile()
+    return DIFF_PROFILES[difficultyTier()] or DIFF_PROFILES.baseline
+end
+
+-- v3.75 honour-only random stat boost. The stats layer cannot split Tactician vs Honour
+-- (DifficultyStatuses keys are only EASY/MEDIUM/NORMAL/HARD), so HEALTHBOOST_HARDCORE carries
+-- the tactician random roll for both; on Honour this adds CHAOS_HONOUR_BOOST (pak stats) on
+-- top. Dice/range boosts roll once per character at application and the rolled status instance
+-- is saved with the character, so a mob's roll is stable across saves. Guarded by
+-- HasActiveStatus so re-application never re-rolls an existing instance.
+function applyHonourBoost(guid)
+    if difficultyTier() ~= "honour" then return end
+    if not guid or guid == "" then return end
+    pcall(function ()
+        local okH, has = pcall(Osi.HasActiveStatus, guid, "CHAOS_HONOUR_BOOST")
+        if okH and (has == 1 or has == true) then return end
+        local ok, err = pcall(Osi.ApplyStatus, guid, "CHAOS_HONOUR_BOOST", -1, 1, guid)
+        if ok then
+            log("honour boost applied (CHAOS_HONOUR_BOOST):", guid)
+        else
+            log("honour boost threw for", guid, "-", tostring(err))
+        end
+    end)
+end
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        cachedTier = nil   -- new game / save load: re-probe (difficulty is fixed per save)
+        log("difficulty re-probe on SessionLoaded:", difficultyTier())
+    end)
+end)
+
 -- registry of every character THIS MOD spawned (wave reinforcements + wild groups):
 -- lets the reinforcement engine recognize "this fight is against our own patrol"
 -- and skip stacking a second wave on top of it (owner request 2026-10-31, in-game:
@@ -467,3 +573,668 @@ function poolForRace(pool, raceKey)
     end
     return #out > 0 and out or nil
 end
+
+-- leaked-gear ledger and load-time sweep (v3.53) ------------------------------
+-- Problem (owner playtest 2026-11-29, mechanism synthesised from six probe runs): a
+-- TEMPORARY actor that is still ALIVE when the game is saved does NOT come back on load -
+-- but the items in its inventory DO, as ordinary world entities at the actor's exact
+-- position. Three wild groups (the WILD_MAX_GROUPS cap) became three neat piles of gear
+-- with no bodies at all, laid out the way the mobs stood. Deleting an actor or a corpse is
+-- clean, so this is the one leaky path.
+-- Fix: remember every item guid we hand to a spawn (Equip.lua) together with its owner, in
+-- a savegame-persistent mod variable; on load, delete the recorded items whose OWNER IS
+-- GONE and that no longer sit in any inventory. Only items this mod created are touched, and
+-- only when their owner has vanished, so a surviving pack (or anything the player looted
+-- into a container) is left alone.
+local GEAR_LEDGER_VAR = "ChaosLeakedGear"
+
+-- v3.58 ⚠️ ONE PRIMITIVE PER MOD VARIABLE. A mod/user variable holds a single bool / number /
+-- string (a typed value union), NOT a Lua table: assigning a table stores nothing and reads
+-- back nil, with no error. That is why the v3.53 gear ledger always looked empty on load and
+-- the sweep never logged a single line, and why v3.57's names never restored. Ledgers are
+-- therefore ONE "\n"-joined STRING per variable, capped by both entry count and byte size.
+local LEDGER_SEP = "\n"
+local GEAR_LEDGER_LIMIT = 2000   -- entries (~5-8 per spawn, ~74 B each); oldest dropped first
+local GEAR_LEDGER_BYTES = 96 * 1024
+
+-- v3.61 TWO STORAGE BACKENDS, one interface. Owner log 2026-11-30 (v3.60) ended with
+--     vars: UNAVAILABLE | gear 0 | leader names 0 | probes 0 | groups 0 entry(ies)
+--     wild: adopt SKIPPED - group ledger unavailable (vars = ...Common.lua:453: attempt to call
+--                                                           a nil value )
+-- i.e. the mod-variable path itself fails in this runtime - and it fails BEFORE the
+-- `vars: GetModVariables ->` state line can be written, which is why v3.60 still reported
+-- nothing. Two other SE mods on this install (Goon's Library, EncountersOverhaul) call
+-- GetModVariables the same way and work, so this is not a missing API; we could not pin it
+-- down from source either (line 453 of our Common.lua is a comparison, not a call).
+-- So the ledgers stop depending on ONE api: if the mod-variable table cannot be written AND
+-- read back, the same blobs live in a USER VARIABLE on the host character
+-- (`Ext.Vars.RegisterUserVariable`, Persistent -> restored with the savegame; vendor doc
+-- "Persistence"). Which backend is live is decided ONCE per session by a write/read round
+-- trip and logged, so every load says `backend = modvar` or `backend = host-entity`.
+local STORE_PROBE = "ChaosStoreProbe"   -- registered MOD var: only ever used for the probe
+-- v3.65 the fallback store is ONE USER VARIABLE PER LEDGER, holding a plain string. A user
+-- variable holding a Lua TABLE reads back as an SE proxy, not a table, so nesting all four
+-- ledgers in one variable would have to mutate a proxy - strings are the type that provably
+-- round-trips ("ONE primitive per variable", GOTCHAS 2).
+local USER_VAR = {
+    ChaosLeakedGear = "ChaosUL_Gear",
+    ChaosLeaderNames = "ChaosUL_Names",
+    ChaosProbeSpawns = "ChaosUL_Probes",
+    ChaosGroups = "ChaosUL_Groups",
+    _probe = "ChaosUL_Probe",   -- the round-trip marker / persistence proof
+}
+local function userVarName(name)
+    return USER_VAR[name] or ("ChaosUL_" .. tostring(name))
+end
+
+-- debug.traceback may be missing in a stripped runtime: never assume it
+local function tracebackText()
+    local ok, tb = pcall(function ()
+        return debug and debug.traceback and debug.traceback("", 2)
+    end)
+    if ok and type(tb) == "string" and tb ~= "" then return tb end
+    return "(no traceback available)"
+end
+
+-- last seen state of the mod-variable table; log whenever it CHANGES, not on every call
+local varsState = nil
+-- ⚠️ v3.65 THE BUG BEHIND FOUR VERSIONS OF "storage is broken": comparing an SE object with
+-- `nil` (or `~= nil`) throws "attempt to call a nil value". SE gives its Lua objects a metatable
+-- whose `__eq` is a C closure that faults here, so `elseif vars == nil then` - the most innocent
+-- line in the file - aborted EVERY ledger access (owner traceback 2026-11-30, +00:00:16:
+-- `Common.lua:474: attempt to call a nil value`, frame list showing `in metamethod '__eq'`).
+-- Use type() and plain truthiness for anything that came out of Ext/Osi: both are safe.
+local function modVars()
+    local ok, vars = xpcall(function ()
+        return Ext.Vars and Ext.Vars.GetModVariables and Ext.Vars.GetModVariables(ModuleUUID)
+    end, function (e) return tostring(e) .. "\n" .. tracebackText() end)
+    local kind = type(vars)
+    local state
+    if not ok then
+        state = "THREW: " .. tostring(vars)
+    elseif kind == "nil" then
+        state = "nil (ModuleUUID = " .. tostring(ModuleUUID) .. ")"
+    else
+        local okS, shown = pcall(function () return tostring(vars) end)
+        state = "ok (" .. kind .. " " .. (okS and tostring(shown) or "<unprintable>") .. ")"
+    end
+    if state ~= varsState then
+        varsState = state
+        log("vars: GetModVariables ->", state)
+    end
+    if not ok then return nil end
+    if kind == "nil" then return nil end
+    return vars   -- proxies are not always `type(vars) == "table"`; index it anyway
+end
+
+-- nil = undecided (retry later), "modvar", "host", or false = nothing works this session
+local backend = nil
+local probeSeen = nil   -- the marker the PREVIOUS session left behind (persistence proof)
+local hostErr = nil     -- why the host anchor failed last time
+local probeNotes = {}   -- reason signatures already logged (no spam, but no silence either)
+local probeTries = 0
+
+-- the other backend: a user variable on the host character. One variable holding a table
+-- keyed by ledger name, because user variables are per-entity and this keeps the number of
+-- registered names at one.
+-- v3.64 ⚠️ `Osi.GetHostCharacter` is not always callable: the owner's log at MODULE LOAD says
+-- "GetHostCharacter threw: attempt to call a nil value", and Toggle.lua already carries the
+-- warning that Osiris DB reads are restricted inside the SessionLoaded handler. The anchor
+-- therefore has three routes and reports WHICH one answered, because "no host" and "no variables"
+-- must never look the same again.
+local function hostGuid()
+    local get = Osi and Osi.GetHostCharacter
+    -- SE exposes Osiris functions as callable USERDATA, so `type(get) == "function"` is wrong
+    -- (owner api dump 2026-11-30: GetHostCharacter=userdata). Anything non-nil gets pcall'd.
+    if type(get) ~= "nil" then
+        local ok, host = pcall(get)
+        if ok and type(host) == "string" and host ~= "" then return host, "Osi.GetHostCharacter" end
+        if not ok then hostErr = "GetHostCharacter threw: " .. tostring(host) end
+    else
+        hostErr = "Osi.GetHostCharacter is nil"
+    end
+    -- DB_Players is the proven route at runtime (Toggle.lua grants shouts from it every session)
+    if type(factGuids) == "function" then
+        local okP, players = pcall(factGuids, "DB_Players", 1)
+        if okP and type(players) == "table" and #players > 0 then
+            return players[1], "DB_Players[1]"
+        end
+        if not okP then hostErr = (hostErr and (hostErr .. "; ") or "") .. "factGuids threw: " .. tostring(players) end
+    end
+    return nil, hostErr or "no route to a player character"
+end
+
+local function hostVars()
+    local host, route = hostGuid()
+    if not host then return nil, tostring(route) end
+    local getEnt = Ext and Ext.Entity and Ext.Entity.Get
+    if type(getEnt) == "nil" then
+        return nil, "Ext.Entity.Get is nil (host from " .. route .. ")"
+    end
+    local okE, ent = pcall(getEnt, host)
+    if not okE then return nil, "Ext.Entity.Get threw: " .. tostring(ent) end
+    if not ent then return nil, "host entity " .. host .. " not found (from " .. route .. ")" end
+    local okV, vars = pcall(function () return ent.Vars end)
+    if not okV then return nil, "ent.Vars threw: " .. tostring(vars) end
+    if not vars then return nil, "host entity has no Vars (from " .. route .. ")" end
+    return vars, nil, host, route
+end
+
+local function hostRead(vars, name)
+    local key = userVarName(name)
+    local ok, raw = pcall(function () return vars[key] end)
+    if not ok then return nil, tostring(raw) end
+    return raw, nil
+end
+
+local function hostWrite(vars, name, value)
+    local key = userVarName(name)
+    local okW, err = pcall(function () vars[key] = value end)
+    if not okW then return false, tostring(err) end
+    return true
+end
+
+-- v3.66 ⚠️ a mod/user variable stores a STRING as a FixedString, and anything past ~254 chars is
+-- refused with "Tried to create FixedString of length 2145 - this will crash!" (owner console,
+-- during a spawn: the gear-ledger blob). Ledgers are therefore stored as a TABLE - an array of
+-- entry strings - which SE serializes to JSON (vendor doc, "Caching behavior"); a legacy
+-- newline-joined STRING value still reads, so nothing is lost on transition. Tables read back as
+-- a Lua table or a proxy: `#v` + `v[i]` under pcall covers both.
+local function listFromStored(value)
+    local kind = type(value)
+    if kind == "nil" then return nil, nil end
+    if kind == "string" then
+        local out = {}
+        if value ~= "" then
+            for line in value:gmatch("[^\n]+") do out[#out + 1] = line end
+        end
+        return out, nil
+    end
+    if kind == "table" or kind == "userdata" then
+        local ok, out = pcall(function ()
+            local t = {}
+            for i = 1, #value do t[i] = tostring(value[i]) end
+            return t
+        end)
+        if ok then return out, nil end
+        return nil, "stored value unreadable (" .. kind .. "): " .. tostring(out)
+    end
+    return nil, "stored value is a " .. kind .. " (expected table or string)"
+end
+
+-- one line that says what this VM actually offers - the question the last four versions kept
+-- guessing at ("is the API missing, the module unregistered, or the entity gone?")
+local function apiDump()
+    local function t(fn)
+        local ok, v = pcall(fn)
+        if not ok then return "THREW(" .. tostring(v) .. ")" end
+        return type(v)
+    end
+    local parts = {
+        "Osi=" .. type(Osi),
+        "GetHostCharacter=" .. t(function () return Osi.GetHostCharacter end),
+        "Entity.Get=" .. t(function () return Ext.Entity.Get end),
+        "Vars=" .. t(function () return Ext.Vars end),
+        "GetModVariables=" .. t(function () return Ext.Vars.GetModVariables end),
+        "RegisterModVariable=" .. t(function () return Ext.Vars.RegisterModVariable end),
+        "RegisterUserVariable=" .. t(function () return Ext.Vars.RegisterUserVariable end),
+    }
+    local okMod, loaded = pcall(function () return Ext.Mod.IsModLoaded(ModuleUUID) end)
+    parts[#parts + 1] = "IsModLoaded=" .. (okMod and tostring(loaded) or ("THREW(" .. tostring(loaded) .. ")"))
+    return table.concat(parts, " ")
+end
+
+
+local function noteOnce(sig, ...)
+    if probeNotes[sig] then return end
+    probeNotes[sig] = true
+    log(...)
+end
+
+-- the actual probing; may throw (the caller xpcall's it and logs the traceback)
+local function probeBackends()
+    local stamp = "probe " .. tostring(MonotonicMs() or 0)
+    -- v3.64: SE's own registry answers "is this module known to the variable manager?" - a false
+    -- here means GetModVariables would only print "Module '...' is not loaded!" to the console, so
+    -- we skip it instead of generating noise we then have to explain.
+    local registered
+    local okM, loaded = pcall(function () return Ext.Mod.IsModLoaded(ModuleUUID) end)
+    if okM and loaded ~= nil then registered = (loaded == true) end
+    local vars
+    if registered == false then
+        noteOnce("modvar-unregistered",
+            "vars: SE does not know this module (IsModLoaded = false) - mod vars unusable, skipping")
+    else
+        vars = modVars()
+    end
+    if vars then
+        -- read the PREVIOUS session's marker before overwriting it: "stored and restored" and
+        -- "stored and lost" look identical otherwise
+        local okP, prevRaw = pcall(function () return vars[STORE_PROBE] end)
+        local prev, prevErr = listFromStored(okP and prevRaw or nil)
+        if prev and prev[1] then probeSeen = tostring(prev[1]) end
+        -- the marker is stored as a TABLE on purpose: that is the shape every ledger uses, so the
+        -- probe proves the JSON path, not just the FixedString path
+        local okW, errW = pcall(function () vars[STORE_PROBE] = { stamp } end)
+        local okR, backRaw = pcall(function () return vars[STORE_PROBE] end)
+        local back, backErr = listFromStored(okR and backRaw or nil)
+        if okW and okR and back and back[1] == stamp then
+            log("vars: backend = modvar (mod variable table round trip works)")
+            return "modvar"
+        end
+        noteOnce("modvar-unusable:" .. tostring(okW) .. tostring(back),
+            "vars: modvar store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+            "| read", okR
+                and ("returned " .. tostring(backRaw) .. (backErr and (" (" .. backErr .. ")") or ""))
+                or "threw",
+            "(wanted", stamp .. ")", "|", apiDump())
+    end
+    local hvars, why, host, route = hostVars()
+    if not hvars then
+        -- early (module load, before the host character exists) is NOT a verdict: retry later
+        noteOnce("host-unreachable:" .. tostring(why),
+            "vars: host-entity store not reachable -", tostring(why))
+        return nil
+    end
+    local prevRaw = hostRead(hvars, "_probe")
+    local prev = listFromStored(prevRaw)
+    if prev and prev[1] then probeSeen = tostring(prev[1]) end
+    local okW, errW = hostWrite(hvars, "_probe", { stamp })
+    local back = listFromStored(hostRead(hvars, "_probe"))
+    if okW and back and back[1] == stamp then
+        log("vars: backend = host-entity user var '" .. userVarName("ChaosLedgerProbe") .. "' family on", host,
+            "(via " .. route .. ")")
+        return "host"
+    end
+    noteOnce("host-unusable:" .. tostring(okW),
+        "vars: host-entity store unusable - write", okW and "ok" or ("threw: " .. tostring(errW)),
+        "| read returned", (back and table.concat(back, " / ")) or "nothing", "|", apiDump())
+    return false
+end
+
+local function resolveBackend()
+    if backend ~= nil then return backend end
+    probeTries = probeTries + 1
+    local ok, verdict = xpcall(probeBackends, function (e)
+        return tostring(e) .. "\n" .. tracebackText()
+    end)
+    if not ok then
+        -- v3.64: this used to be an invisible throw (every caller sits inside a pcall), which is
+        -- what made "storage unavailable" untraceable for four versions
+        log("vars: backend probe THREW (try " .. probeTries .. "):", tostring(verdict))
+        noteOnce("probe-threw", "vars: api at the time of the failed probe -", apiDump())
+        if probeTries >= 3 then backend = false end
+        return backend
+    end
+    backend = verdict
+    if backend == false then
+        log("vars: NO WORKING STORAGE - ledgers are memory-only this session (gear leak sweep,",
+            "leader names and group adoption will not survive a save)")
+        noteOnce("api-dump", "vars: api -", apiDump())
+    elseif backend == nil and probeTries >= 3 then
+        -- no host character after three attempts: park the decision so the ledgers are not
+        -- re-probed on every access (module load, level start and the load pass are the three
+        -- moments a host character can legitimately be missing)
+        backend = false
+        log("vars: no host character after", probeTries, "probe(s) - parking the ledger decision")
+        noteOnce("api-dump", "vars: api -", apiDump())
+    end
+    return backend
+end
+
+-- read/write ONE named blob; returns the raw string (or nil) plus an error string
+-- returns the ledger's ENTRY LIST (or nil when nothing is stored) plus an error string
+local function storeRead(name)
+    local b = resolveBackend()
+    local raw
+    if b == "modvar" then
+        local vars = modVars()
+        if not vars then return nil, "mod variables vanished" end
+        local ok, value = pcall(function () return vars[name] end)
+        if not ok then return nil, tostring(value) end
+        raw = value
+    elseif b == "host" then
+        local hvars, why = hostVars()
+        if not hvars then return nil, why end
+        raw = hostRead(hvars, name)
+    else
+        return nil, nil
+    end
+    return listFromStored(raw)
+end
+
+local function storeWrite(name, value)
+    local b = resolveBackend()
+    if b == "modvar" then
+        local vars = modVars()
+        if not vars then return false, "mod variables vanished" end
+        local ok, err = pcall(function () vars[name] = value end)
+        return ok, err
+    elseif b == "host" then
+        local hvars, why = hostVars()
+        if not hvars then return false, why end
+        return hostWrite(hvars, name, value)
+    end
+    return false, "no working storage"
+end
+
+local function readLedger(varName)
+    local entries, err = storeRead(varName)
+    if err then
+        log("vars: read FAILED for", varName, "-", tostring(err))
+        return nil, nil
+    end
+    if entries then return true, entries end
+    -- nothing stored: an EMPTY ledger, unless no backend exists at all
+    if resolveBackend() then return true, {} end
+    return nil, nil
+end
+
+-- drop the oldest entries until the caps fit (count + estimated bytes); stores the LIST as a
+-- table value (a joined string would hit the FixedString length limit, v3.66)
+local function writeLedger(varName, entries, maxCount, maxBytes)
+    if not resolveBackend() then return 0 end
+    local first, dropped = 1, 0
+    while (maxCount and #entries - first + 1 > maxCount) do first = first + 1; dropped = dropped + 1 end
+    local est = table.concat(entries, LEDGER_SEP, first)
+    while maxBytes and #est > maxBytes and first < #entries do
+        first = first + 1
+        dropped = dropped + 1
+        est = table.concat(entries, LEDGER_SEP, first)
+    end
+    local capped = {}
+    for i = first, #entries do capped[#capped + 1] = tostring(entries[i]) end
+    local ok, err = storeWrite(varName, capped)
+    if not ok then log("vars: write FAILED for", varName, "-", tostring(err)) end
+    return dropped
+end
+
+-- the previous session's probe marker, if the backend really persists: one cheap line that
+-- separates "stored and restored" from "stored and lost" on the very next load
+function ReportStorePersistence()
+    local b = resolveBackend()
+    if not b then return end
+    log("vars: backend", b, "| previous-session probe marker:", tostring(probeSeen))
+end
+
+-- Wild.lua's group ledger uses the same storage (v3.59): expose the helpers.
+LedgerRead = readLedger
+LedgerWrite = writeLedger
+LedgerBackend = function () return resolveBackend() end
+
+-- v3.62: probe storage AT MODULE LOAD, not 5 s into the session. The mod-variable half needs no
+-- entity, so the first lines of every log now say which store is live (or why neither is); the
+-- owner's 2026-11-30 log was grabbed at +00:00:14, before the load-time report runs, and looked
+-- completely empty as a result.
+pcall(resolveBackend)
+
+-- called by Equip.lua once the gear has landed: `itemGuids` is a list of item guids
+function RememberGear(ownerGuid, itemGuids)
+    if not ownerGuid or ownerGuid == "" or type(itemGuids) ~= "table" then return end
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars then return end
+    for _, item in ipairs(itemGuids) do
+        if item and item ~= "" then ledger[#ledger + 1] = tostring(item) .. "|" .. tostring(ownerGuid) end
+    end
+    writeLedger(GEAR_LEDGER_VAR, ledger, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
+end
+
+-- load-time sweep: delete our gear that lost its owner and is lying loose in the world
+function SweepLeakedGear()
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars or #ledger == 0 then return end
+    local kept, swept, freed = {}, 0, 0
+    for _, entry in ipairs(ledger) do
+        local item, owner = tostring(entry):match("^([^|]+)|(.+)$")
+        if item and owner then
+            local okP, ax = pcall(Osi.GetPosition, owner)
+            local ownerAlive = okP and tonumber(ax) ~= nil
+            local okD, destroyed = pcall(Osi.IsDestroyed, item)
+            if (okD and tonumber(destroyed) == 1) then
+                -- already gone with its actor: nothing to do, stop tracking it
+            elseif not okP then
+                kept[#kept + 1] = entry      -- unknown state: never delete on a guess
+            elseif ownerAlive then
+                kept[#kept + 1] = entry      -- pack survived / still standing: its gear stays
+            else
+                local okI, inInv = pcall(Osi.IsInInventory, item)
+                if okI and tonumber(inInv) == 1 then
+                    kept[#kept + 1] = entry  -- inside some container (corpse, player, chest)
+                else
+                    pcall(Osi.RequestDelete, item)
+                    swept = swept + 1
+                end
+            end
+        else
+            freed = freed + 1
+        end
+    end
+    writeLedger(GEAR_LEDGER_VAR, kept, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
+    log("gear: swept", swept, "leaked item(s) from vanished spawns (", #kept, "still tracked",
+        freed > 0 and (", " .. freed .. " malformed dropped") or "", ")")
+end
+
+-- v3.59: delete the recorded gear of ONE actor (used when we delete a whole wild group on
+-- purpose, so its kit does not become the next load's "gear on the floor"). Only items this
+-- mod created are touched; anything carried or already destroyed is left alone.
+function ReapOwnedGear(ownerGuid)
+    if not ownerGuid or ownerGuid == "" then return 0 end
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars or #ledger == 0 then return 0 end
+    local kept, removed = {}, 0
+    for _, entry in ipairs(ledger) do
+        local item, owner = tostring(entry):match("^([^|]+)|(.+)$")
+        if not item then
+            -- malformed: drop it
+        elseif owner ~= ownerGuid then
+            kept[#kept + 1] = entry
+        else
+            local okD, destroyed = pcall(Osi.IsDestroyed, item)
+            if okD and tonumber(destroyed) == 1 then
+                -- went with its actor: nothing to delete
+            else
+                local okI, inInv = pcall(Osi.IsInInventory, item)
+                if okI and tonumber(inInv) == 1 then
+                    kept[#kept + 1] = entry      -- still carried (live actor or corpse)
+                else
+                    pcall(Osi.RequestDelete, item)
+                    removed = removed + 1
+                end
+            end
+        end
+    end
+    writeLedger(GEAR_LEDGER_VAR, kept, GEAR_LEDGER_LIMIT, GEAR_LEDGER_BYTES)
+    return removed
+end
+
+-- (v3.63: SweepLeakedGear no longer owns a timer of its own - it runs from RunLoadWork, the one
+-- place that arms the load-time pass over every ledger; see the bottom of this file.)
+
+-- v3.57 LEADER NAME LEDGER (v3.77: any renamed spawn, not just leaders - FlavorNameFix
+-- pool-mob fallbacks included). Osi.SetStoryDisplayName writes into the SESSION's
+-- TranslatedStringRepository (the log's DisplayName dump shows a freshly minted h... handle),
+-- so a spawn saved with a session-local name reloads as "Unknown" (see GOTCHAS 5 - the v3.56
+-- template DisplayName gives it its class name back, but a fallback name cannot be baked
+-- into a template). Keep the applied name next to the guid in a savegame-persistent variable
+-- and re-apply it on load, same pattern as the gear ledger.
+local NAME_LEDGER_VAR = "ChaosLeaderNames"
+local NAME_LEDGER_LIMIT = 400   -- leaders are rare (one per wave); oldest dropped first
+local NAME_LEDGER_BYTES = 24 * 1024
+
+-- called by Flavor.lua whenever a leader was renamed: `guid|name` per entry
+function RememberLeaderName(guid, name)
+    if not guid or guid == "" or not name or name == "" then return end
+    local vars, ledger = readLedger(NAME_LEDGER_VAR)
+    if not vars then return end
+    local out = {}
+    for _, entry in ipairs(ledger) do
+        local g = tostring(entry):match("^([^|]+)|")
+        if g ~= guid then out[#out + 1] = entry end   -- re-rename replaces, never duplicates
+    end
+    out[#out + 1] = tostring(guid) .. "|" .. tostring(name)
+    writeLedger(NAME_LEDGER_VAR, out, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
+end
+
+-- load-time restore: put the villain names back on the leaders that came back with the save
+function RestoreLeaderNames()
+    local vars, ledger = readLedger(NAME_LEDGER_VAR)
+    if not vars or #ledger == 0 then return end
+    local kept, restored, forgotten, failed = {}, 0, 0, 0
+    for _, entry in ipairs(ledger) do
+        local guid, name = tostring(entry):match("^([^|]+)|(.+)$")
+        if not guid then
+            forgotten = forgotten + 1                 -- malformed: drop it
+        else
+            -- Ext.Entity.Get is nil for actors that are gone and still returns the entity for
+            -- a corpse (a dead leader keeps its name on the body). Osi.GetPosition would hide
+            -- that difference: it returns true, nil for dead actors too (v3.48).
+            local okE, ent = pcall(Ext.Entity.Get, guid)
+            if not okE then
+                kept[#kept + 1] = entry               -- unknown state: never guess
+            elseif not ent then
+                forgotten = forgotten + 1             -- leader really gone (despawned/removed)
+            else
+                local okR = pcall(Osi.SetStoryDisplayName, guid, name)
+                if okR then restored = restored + 1 else failed = failed + 1 end
+                kept[#kept + 1] = entry
+            end
+        end
+    end
+    writeLedger(NAME_LEDGER_VAR, kept, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
+    log("names: restored", restored, "leader name(s) (", #kept, "tracked",
+        forgotten > 0 and (", " .. forgotten .. " forgotten") or "",
+        failed > 0 and (", " .. failed .. " failed") or "", ")")
+end
+
+-- v3.58 PERSISTENCE PROBE (`!chaos_persist [spawn|status|clear]`) ------------------
+-- Question it answers in ONE save/load cycle: does an actor created by
+-- Osi.CreateAtObject(..., Temporary=1) come back with the save? The v3.55 "stable MapKey"
+-- theory said yes; the 2026-11-30 load lost three packs whose template ids had NOT changed
+-- (all 1958 mapkeys identical v3.55 -> v3.57), so that prediction failed and the question is
+-- open again. The probe records `guid|templateId`, and after a load reports ALIVE/GONE (with
+-- position) per recorded actor - and, because it goes through readLedger/writeLedger, it also
+-- proves whether a mod variable survives a session at all.
+local PROBE_VAR = "ChaosProbeSpawns"
+local PROBE_BYTES = 8 * 1024
+
+-- unconditional on every load: are the ledgers actually there? (an empty ledger = the
+-- variable did not persist, which is exactly how the v3.53/v3.57 bugs hid)
+function ReportLedgerSizes()
+    local function size(varName)
+        local okL, vars, entries = pcall(readLedger, varName)
+        if not okL or not vars then return 0, false end
+        return #entries, true
+    end
+    local gear, gearOk = size(GEAR_LEDGER_VAR)
+    local names = size(NAME_LEDGER_VAR)
+    local probes = size(PROBE_VAR)
+    local groups = size("ChaosGroups")
+    local b = LedgerBackend and LedgerBackend()   -- v3.61: WHICH store answered
+    log("vars:", gearOk and "OK" or "UNAVAILABLE", "| backend", tostring(b),
+        "| gear", gear, "| leader names", names, "| probes", probes, "| groups", groups,
+        "entry(ies)")
+    return gear, names, probes, groups
+end
+
+function ReportProbeSpawns()
+    local vars, entries = readLedger(PROBE_VAR)
+    if not vars or #entries == 0 then return end
+    local kept = {}
+    for _, entry in ipairs(entries) do
+        local guid, tpl = tostring(entry):match("^([^|]+)|(.+)$")
+        if guid then
+            local okE, ent = pcall(Ext.Entity.Get, guid)
+            local okP, px, py, pz = pcall(Osi.GetPosition, guid)
+            local present = (okE and ent) and true or false
+            -- "still there" is not the same as "still alive": the owner's playtest shows
+            -- killed spawns keep ordinary corpses for 1-2 long rests, so a DEAD verdict means
+            -- the save kept the actor and something reaped it, while GONE means the actor
+            -- itself was purged (the leading suspect for the vanishing packs: _Temporary
+            -- actors may be cleared on a long rest - the same cycle that removes corpses).
+            local dead = 0
+            if present then pcall(function () dead = tonumber(Osi.IsDead(guid)) or 0 end) end
+            local verdict = not present and "GONE" or (dead == 1 and "DEAD (corpse)" or "ALIVE")
+            local pos = (okP and tonumber(px))
+                and string.format("at %.1f %.1f %.1f", px, py, pz) or "no position"
+            -- the rendered name is the second half of the question: a returned actor shows
+            -- the template's static DisplayName ("Human Hunter") if v3.56's loca handles work,
+            -- "Unknown" if they do not (runtime renames do not survive a session)
+            local nm = "?"
+            if present then
+                pcall(function () nm = tostring(ent.DisplayName.Name:Get()) end)
+            end
+            log("probe:", verdict, tpl, guid, pos, "name:", nm)
+            if present then kept[#kept + 1] = entry end
+        end
+    end
+    writeLedger(PROBE_VAR, kept, nil, PROBE_BYTES)
+end
+
+pcall(function ()
+    Ext.RegisterConsoleCommand("chaos_persist", function (arg)
+        arg = tostring(arg or ""):lower()
+        if arg == "clear" then
+            writeLedger(PROBE_VAR, {}, nil, PROBE_BYTES)
+            log("probe: ledger cleared")
+            return
+        end
+        if arg == "status" or arg == "list" then
+            ReportLedgerSizes()
+            ReportProbeSpawns()
+            return
+        end
+        local host = Osi.GetHostCharacter()
+        if not host or host == "" then log("probe: no host character") return end
+        local entry = teamEntry and teamEntry("melee_dps", 5, nil)
+        if not entry then log("probe: teamEntry returned no template") return end
+        local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+        if not okC or not mob or mob == "" then
+            log("probe: CreateAtObject FAILED -", tostring(mob))
+            return
+        end
+        local vars, entries = readLedger(PROBE_VAR)
+        if vars then
+            entries[#entries + 1] = tostring(mob) .. "|" .. tostring(entry.id)
+            writeLedger(PROBE_VAR, entries, nil, PROBE_BYTES)
+        end
+        log("probe: spawned", entry.id, "->", mob,
+            "| now SAVE, QUIT the game, restart, LOAD: the next load reports ALIVE/GONE for it")
+        ReportLedgerSizes()
+    end)
+end)
+
+-- v3.63 ONE load-time pass, TWO triggers. ⚠️ Owner session 2026-11-30 (v3.61/62, 3 min in the
+-- game): NONE of the `SessionLoaded`+`WaitFor(5000)` callbacks ever ran - no `vars:` line, no
+-- `gear: swept`, no adopt - while the Osiris-driven wild monitor ticked happily ("wild: no spawn"
+-- every 81 s). Same code produced those lines under v3.60 (they appeared 12 s after SessionLoaded,
+-- i.e. right after the level finished loading), so a game-clock timer armed during SessionLoaded is
+-- simply LOST in the level transition. The load work therefore hangs off two triggers and runs
+-- ONCE, whichever fires first:
+--   1. SessionLoaded + 5 s realtime (WaitForRealtime = OS clock, not the pausable game clock),
+--   2. Osiris `LevelGameplayStarted` (2 args) + 3 s realtime - fires AFTER the level is up, which
+--      is what other mods on this install use (EncountersOverhaul, Goon's Library).
+local loadWorkDone = false
+function RunLoadWork(origin)
+    if loadWorkDone then return end
+    loadWorkDone = true
+    log("load: running the load-time ledger pass (triggered by", tostring(origin) .. ")")
+    pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
+    pcall(ReportLedgerSizes)
+    pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
+    pcall(ReportProbeSpawns)
+end
+
+local okSub, errSub = pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        pcall(Ext.Timer.WaitForRealtime, 5000, function () pcall(RunLoadWork, "SessionLoaded+5s") end)
+    end)
+end)
+if not okSub then log("hooks: SessionLoaded subscribe FAILED -", tostring(errSub)) end
+
+local okEvt, errEvt = pcall(function ()
+    Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function ()
+        pcall(Ext.Timer.WaitForRealtime, 3000, function () pcall(RunLoadWork, "LevelGameplayStarted+3s") end)
+    end)
+end)
+if not okEvt then log("hooks: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
+log("hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)")

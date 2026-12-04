@@ -11623,6 +11623,21 @@ type "StatusData"
 data "StatusType" "BOOST"
 using "DIFFICULTY"
 data "StackId" "HEALTHBOOST_HARDCORE"
+// v3.74/v3.75: stat overrides merge field-wise (omitted fields inherit), so a commented
+// Boosts line does NOT clear the vanilla boost ("IncreaseMaxHP(30%);RollBonus(Attack,2);
+// SpellSaveDC(2)" from Shared Status_BOOST.txt) - the field must be SET explicitly.
+// The status shell stays so DifficultyStatuses still applies it on STATUS_HARD
+// (Tactician+Honour) - the Lua engine reads it as the hard-difficulty signal (v3.74
+// difficultyTier, HasActiveStatus).
+// v3.75 (owner: HP is the chaotic part; attack/DC stay static vanilla): RANDOM per-mob HP
+// (dice boosts roll once per character when the status is applied, and the rolled instance
+// is saved with the character - stable across saves, per-mob), static +2 attack / +2 DC as
+// vanilla. Only vanilla-proven boost syntax: flat dice (IncreaseMaxHP(-2d8)), flat % (30%),
+// flat RollBonus/SpellSaveDC. Level* dice and SpellSaveDC dice/range appear NOWHERE in
+// vanilla - not trusted. Tactician range here; Honour adds CHAOS_HONOUR_BOOST (extra random
+// HP) via Lua - the stats layer cannot split Tactician vs Honour (DifficultyStatuses keys
+// are only STATUS_EASY/MEDIUM/NORMAL/HARD).
+data "Boosts" "IncreaseMaxHP(15%);IncreaseMaxHP(1d20);RollBonus(Attack,2);SpellSaveDC(2)"
 //data "Boosts" "IncreaseMaxHP(1d6+6);IncreaseMaxHP(Level*2d12);IncreaseMaxHP(1d100)"
 // HP boost DISABLED 2026-10-31 for chaos-engine calibration (moved to Lua side, off for now):
 //data "Boosts" "IncreaseMaxHP(1d6+6);IncreaseMaxHP(Level*2d12)"

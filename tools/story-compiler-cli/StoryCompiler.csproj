@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>StoryCompiler</AssemblyName>
+    <RootNamespace>LSTools.StoryCompiler</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- binaries output next to the csproj, no per-config subdir (matches how tools call it) -->
+    <AppendTargetPathToOutputPath>false</AppendTargetPathToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- compiled against the already-patched lslib v1.20.4 build in tools/divine-cli
+         (same lslib version the sources below were vendored from) -->
+    <Reference Include="LSLib"><HintPath>../divine-cli/LSLib.dll</HintPath></Reference>
+    <Reference Include="CommandLineArgumentsParser"><HintPath>../divine-cli/CommandLineArgumentsParser.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>../divine-cli/Newtonsoft.Json.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>
