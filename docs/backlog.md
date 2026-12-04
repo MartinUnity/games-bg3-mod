@@ -212,6 +212,11 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   TEST_Humans_Male_JOBO_CC_Previs_* skipped as dev placeholders).
 - Body vs stats mismatch is cosmetic: rolled armor (AC) may not match the baked look
   (e.g. plate AC on a light-armored body). Accept unless owner complains.
+- **obs #007 (2026-12-03, owner)**: player-selectable humanoid visuals (dwarf, gnome,
+  halfling, elf etc.) often show bare legs/feet under armor (eg scale armor), while
+  created goblins have pants. Since body appearance is baked into the template's
+  `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
+  pak rebuild. Low priority cosmetic investigation; no code change made.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:
@@ -230,8 +235,10 @@ need owner references / in-game verdicts before tuning:
   environment ROCK and threw it (the vanilla throw path works; our javelin kit never
   triggered). Next lever: diff against the BASE_WEAPON_Javelins donor / try a
   thrown-weapon spell or Tag on the kit.
-- DRUID SHIFTER: WildShape granted as ActionResource boost (UCL lvl2) — engine NPCs
-  may never activate it; if unused in fights, consider shifter = PrimalStrike melee.
+- ✅ DRUID SHIFTER — **CLOSED (owner 2026-12-03):** Wild Shape fixed and verified in
+  game, including tiered forms through lvl6 and the new lvl6+ Moon forms (Panther,
+  Owlbear; v3.70/v3.71 on `fix-wild-monitor-nil-position`). No further work needed;
+  ⚠️ port/merge that branch if we want this branch's code to match the tested pak.
 - SORCERER: no metamagic rows in UCL_WildMagic (points granted, unused) — cosmetic.
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.

@@ -34,3 +34,27 @@ Just got hit by a fireball from a goblin druid; this is a sorcerer, warlock of m
 
 Status: Fixed in v3.48.5 (it was not a druid spell - the caster support slot handed out a Fireball SCROLL from the mid band (party lvl 4-8); lvl3+ scrolls Fireball/ChainLightning/Confusion moved to the top band, mid band keeps lvl<=2 scrolls Web/Shatter. See HANDOVER 2026-12-03)
 logfile: goblin-druid-has-a-fireball-spell-005-2.log
+
+# 006. Monk abilities not seen
+
+Finally met a monk spawned by the mod. He only did normal attacks + the follow-up
+bonus-action attack a monk has; none of the other abilities a monk normally has were
+seen (Ki-powered abilities / Elemental Attunement etc.).
+
+Status: Open — likely expected NPC limitation, NOT a crash/bug. The generated monk
+templates use the UCL `FourElementsThief` stand-in (Ki, Martial Arts, Flurry of Blows,
+Unarmored Defense, Extra Attack, Evasion) and `wp="unarmed"` means Equip.lua gives them
+no gear; NPC AI only uses the plain attack + bonus attack. If owner wants monk abilities
+to be used by NPC mobs, they must be offered as usable spells/abilities — no code change
+made yet.
+
+# 007. Humanoid player races bare legs/feet under armor
+
+Most humanoid player-selectable races / visuals (dwarf, gnome, halfling, elf etc.) appear
+bare-legged and bare-foot when wearing armor (eg scale armor). Created goblins do have
+pants. Cosmetic only; not urgent.
+
+Status: Open (low priority) — body gear is baked into the root template's
+CharacterVisualResourceID and BG3 only attaches body armor to NPC bodies (hand props
+only), so fixing this needs better vanilla CVRIDs + regenerating templates and rebuilding
+the pak. See docs/GOTCHAS.md §5 / docs/backlog.md cosmetic visuals note.

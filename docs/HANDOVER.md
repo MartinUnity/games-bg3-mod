@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **Wild Shape ✅ VERIFIED (owner verdict 2026-12-03)**: druid Wild Shape is fixed and
+  tested in game — tiered forms through lvl6 and the new lvl6+ forms (Moon 6 Panther and
+  Owlbear from v3.71 on `fix-wild-monitor-nil-position`) both appear. **CLOSED** the old
+  v3.44 "druid Wild Shape pending" task. ⚠️ This fix is currently on a different branch
+  (`feat-link-log-script` does not yet have the `WildShape` additions in `gen_teams.py`);
+  if we want the code on this branch to match the tested build, we must port/merge it.
+- **obs #006 (monk abilities, 2026-12-03)**: owner met a spawned monk: normal attack +
+  monk's follow-up bonus attack only, no other monk abilities (Ki/Elemental etc.).
+  Likely expected NPC-usable-spell limitation, not a bug — monk uses the `FourElementsThief`
+  UCL stand-in and unarmed entry, and NPC AI does not activate the class abilities.
+  **No code change**; if owner wants abilities used, need expose as usable NPC spells.
+- **obs #007 (bare legs/feet under armor, COSMETIC, 2026-12-03)**: player-selectable
+  humanoid visuals (dwarf, gnome, halfling, elf etc.) often render bare-legged/bare-foot
+  under scale armor, while created goblins have pants. Low priority investigation:
+  body appearance is baked into `CharacterVisualResourceID` (hand props only), so a fix
+  means finding better vanilla CVRIDs, regenerating templates and repacking the mod.
 - **v3.48.5 (obs #005 log 2026-12-03)**: "goblin druid has fireball". NOT a druid
   spell - the CHAOST_druid_caster kit (CHAOST_druid_caster_L4 DefaultBoosts) has only
   druid-list spells, and no Fireball exists anywhere in our generated data. The fireball
@@ -65,11 +81,12 @@
   confirm**: camp, idle >60s, re-enter camp, load a camp-save — expect `host CAMPED`
   idle reasons and zero `wild: spawned group` while camped.
 - (carried over from 2026-11-11) v3.44 in-game verdicts pending: barb thrower AI,
-  druid Wild Shape, monk flurry, paladin smites, warlock blast; dual-wield re-verdict.
-  Support-slot AI: scroll casting ✅ (2026-12-03, obs #005 — NPC AI casts scrolls
-  without knowing the spell), poison application still unobserved. HP re-verdict
-  pending. Black-screen hangs = alt-tab swapchain thrash → borderless. See 2026-11-11
-  entry below for the full list.
+  paladin smites, warlock blast; dual-wield re-verdict. Druid Wild Shape ✅ closed above
+  (owner verdict 2026-12-03); monk follow-up bonus attack ✅ observed (obs #006) but the
+  other monk abilities remain unused by NPC AI. Support-slot AI: scroll casting ✅
+  (2026-12-03, obs #005 — NPC AI casts scrolls without knowing the spell), poison
+  application still unobserved. HP re-verdict pending. Black-screen hangs = alt-tab
+  swapchain thrash → borderless. See 2026-11-11 entry below for the full list.
 
 # HANDOVER — state of play (2026-11-11)
 
