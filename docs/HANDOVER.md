@@ -66,7 +66,8 @@
   idle reasons and zero `wild: spawned group` while camped.
 - (carried over from 2026-11-11) v3.44 in-game verdicts pending: barb thrower AI,
   druid Wild Shape, monk flurry, paladin smites, warlock blast; dual-wield re-verdict.
-  Support-slot AI: scroll casting + poison application still unobserved. HP re-verdict
+  Support-slot AI: scroll casting ✅ (2026-12-03, obs #005 — NPC AI casts scrolls
+  without knowing the spell), poison application still unobserved. HP re-verdict
   pending. Black-screen hangs = alt-tab swapchain thrash → borderless. See 2026-11-11
   entry below for the full list.
 
@@ -91,7 +92,8 @@ playtest detail, ranked next-moves at the time) is preserved verbatim in git:
 - **Support-slot item AI** (owner verdicts 2026-11-11): elemental **arrows ✅** (ranged
   mobs fire the stacks — bows picked up AND used), **potions broadly ✅** — self-buff
   (Haste etc.) and offensive, plus damaging/debuff flasks thrown at the party (healing
-  ✅ 2026-11-01). **Still unobserved:** scroll casting, poison application (goblins
+  ✅ 2026-11-01). Scroll casting ✅ 2026-12-03 (obs #005, Fireball scroll cast by a CHAOST
+  druid). **Still unobserved:** poison application (goblins
   poison natively — may just need to meet a poison-carrying team) — see the support-slot
   playtest item in `docs/backlog.md`.
 - **HP re-verdict**: v3.39 shipped the double-count fix (CHAOST Vitality = level-1 pool,

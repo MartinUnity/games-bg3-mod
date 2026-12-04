@@ -115,8 +115,11 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Faction pair (verbatim, proven): Evil `4be9261a-e481-8d9d-3528-f36956a19b17` /
   Hero `a1542c81-6895-929e-4522-10ce218bb360`; hostility = `SetHostileAndEnterCombat`.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
-  arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11).
-  Not yet observed: scroll casting, poison application, NPC-initiated javelin throws
+  arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
+  **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory
+  WITHOUT knowing the spell (a CHAOST goblin druid fireballed the party; scrolls are
+  class-agnostic consumables — gate high-damage scrolls by band, not by class).
+  Not yet observed: poison application, NPC-initiated javelin throws
   (a barbarian grabbed an environment rock instead — the vanilla throw trigger exists,
   our javelin kit did not fire).
 - Vanilla mid-combat reinforcement pattern: `PROC_Appear` +

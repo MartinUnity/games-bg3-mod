@@ -99,7 +99,9 @@ approximate it. Also queued:
   **Partial verdict (owner 2026-11-11): special arrows ✅** — ranged mobs fire the
   elemental stacks (fire/thunder…), i.e. bows get picked up AND used; **potions broadly
   ✅** — self-strengthening (Haste etc.) AND offensive use, and damaging/debuff flasks
-  get thrown at the party. Still NOT observed: scroll casting, poison application
+  get thrown at the party. **Scroll casting ✅ 2026-12-03 (obs #005)**: a CHAOST goblin
+  druid cast a `LOOT_SCROLL_Fireball` at the party — scrolls are class-agnostic
+  consumables, cast WITHOUT the spell being known. Still NOT observed: poison application
   (vanilla goblins DO poison when they carry it — likely just no poison-carrying team
   encountered, keep watching), and thrown grenades as such (flask-throwing works, so the
   throw-AI path exists — `ALCH_Solution_Grenade_*` likely fine, awaiting a sighting).
