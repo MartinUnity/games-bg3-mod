@@ -136,6 +136,9 @@ Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!cha
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
   boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
   digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
+- Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
+  — the in-game colour band is `data "Rarity"` in stats (never the root template); `--templates`
+  adds the cosmetic template-banding note, `--fix NAME,..` rewrites. Rules + exceptions: GOTCHAS §4.
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 

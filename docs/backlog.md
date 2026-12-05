@@ -261,3 +261,10 @@ need owner references / in-game verdicts before tuning:
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.
 - Weights are first-guess (tank 50/30/20, caster 40/15/15/15/15): tune on feel.
+- WEAPON VISUAL/NAMED-TEMPLATE BANDS — `tools/check_item_rarity.py --templates` reports 11
+  tier entries whose root template is not the family's band template (tiers 0/1 should use
+  the family "+1" template, 2+ the "+2" one): WPN_Morningstar_12/13/22/23 + WPN_Battleaxe_12/13
+  stay on the +1 look, WPN_Maul_10/11 jump to the +2 look, and WPN_Dagger/HandCrossbow/
+  Longsword `_11` (a +1 enchantment) use the +2 template — so the shop name/look can read
+  "+2" while the stats say +1. Rarity is already fixed (v3.82); this half is cosmetic and
+  needs an owner call per family before swapping template ids.

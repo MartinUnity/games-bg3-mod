@@ -391,6 +391,29 @@ promote to AGENTS.md if a session could trip over it without looking.
   root-template dump. Generated `CreatureDB.lua` MUST be `Ext.Require`d BEFORE
   Chaos in BootstrapServer.
 
+- ⚠️ **The item colour band is `data "Rarity"` in the STATS entry — root templates carry
+  only name + look.** A "+1" item rendering blue is a Rarity typo, not a wrong template
+  (2026-12-19: `WPN_Spear_10`/`WPN_Mace_10` were `Rare`; owner saw "blue Spear +1").
+  Two laws, both gated by `tools/check_item_rarity.py` (exit 1 on error):
+  (a) **weapons** — the enchantment level IS the band: `WeaponEnchantment(1)`=Uncommon,
+  (2)=Rare, (3+)=VeryRare. That is vanilla's own law (vanilla anchors `WPN_Mace_1`
+  Uncommon / `WPN_Mace_2` Rare), and it also reads off the tier suffix
+  (`WPN_Spear_10..13` → Uncommon,Uncommon,Rare,VeryRare);
+  (b) **armor** — the AC rung is NOT the law (`ARM_RingMail_Body_11` is a +2 AC rung but
+  Uncommon by design), so armor is audited by **ladder shape** against sibling families:
+  4-rung = Uncommon/Uncommon/Rare/VeryRare, 5-rung adds the epic `*_150` = VeryRare, and a
+  group whose members have identical boosts+rung is a cosmetic variant group (not checked).
+  Deliberate deviations go in the tool's `ACK` table with a reason (see ARM_Shield_11,
+  ARM_RingMail_Body_20 legacy row). Rarity changes are display/economy only: the
+  per-rarity flag columns in TreasureTable are all `0` and concrete `I_` items ignore
+  them (drop-chains §5), and no Lua reads Rarity.
+- Root-template banding within a weapon family: tiers 0/1 use the family's "+1" item
+  template and tiers 2+ the "+2" one (`WPN_Spear_1/_10/_11` = `158e6f29…`,
+  `_12/_13` = `74d9758a…`) — since the printed name comes from the template (§5), a
+  tier outside its band shows the wrong "+N" name. `check_item_rarity.py --templates`
+  lists the offenders (Battleaxe/Morningstar/Maul whole-family, Dagger/HandCrossbow/
+  Longsword `_11`); cosmetic, owner call.
+
 ## 5. Templates / visuals
 
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
