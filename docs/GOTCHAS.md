@@ -76,6 +76,13 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Newer SE `Ext.Template.GetAllRootTemplates()` returns a host
   `Map<FixedString, GameObjectTemplate>`, not a Lua table — `pairs()` iterates it, but
   match on value `.Name` as well as key (map keys are GUIDs).
+- ⚠️ **Raw console Lua (no `!`) is NOT the server VM**: mod globals (`CHAOS_TEAMS`…),
+  `Ext.Template.GetRootTemplate("Name_MapKey")` (map keys are bare GUIDs) and Osi spawns
+  of mod templates all come back nil there; only `Osi.*` proxies through. Server-side
+  probes must be registered commands (Server/ files) (obs #007 dig, v3.79
+  `!chaos_packtest`). Also: **an installed pak can lag the repo** — the Dec-3 install
+  predates v3.55 uuid5 MapKeys, so repo template ids don't exist in the live game until
+  repack+install (compare via `divine extract-single-file` on the installed pak).
 - Lua gotcha hit: an early-return of `0` is truthy — `ipairs(0)` throws; return `nil`
   for empty picked lists.
 - Offline compile-checks: python+lupa, venv `/tmp/opencode/luachk` — runs under LuaJIT,

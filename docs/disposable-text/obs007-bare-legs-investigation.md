@@ -75,30 +75,30 @@ equipment composition** (branch (a)); the bank art itself is fine, fix (c) is of
   POST-spawn, the fix is one Lua call per spawn, no template regen and no new packs.
   (Caveat: v3.41 taught us post-spawn equips don't recompose — this is the pack pipeline, untested.)
 
-## A/B #2 (decides fix shape, raw Lua)
+## A/B #2 (decides fix shape) — via `!chaos_packtest` (v3.79)
 
-NOTE (first try failed): CHAOST template ids need the `Name_MapKey` form —
-`CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f", …)` returns nil silently
-(every CreatureDB id is `Name_MapKey`; staged MapKey confirmed 1d9953f9-…).
+WHY raw console Lua failed: TWO separate causes, both documented in console-commands.md —
+1. `CHAOS_TEAMS` and other mod globals are INVISIBLE to raw console Lua (it is not the
+   server VM; only `Osi.*` proxies through).
+2. The INSTALLED pak (2026-12-03, pre-merge playtest line v3.48.5) predates v3.55's uuid5
+   MapKey stabilization: `CHAOST_fighter_brute_L4_dwarf_f` = `e916b6d5-…` there vs
+   `1d9953f9-…` in merged main → the hand-typed ids did not exist in the live game.
+(`Ext.Template.GetRootTemplate("Name_MapKey")` returning nil is ALSO expected regardless:
+root-template map keys are bare GUIDs — see Probe.lua dump note.)
 
-Line 1 — spawn our template (expect bare dwarf, `t=GM_…` printed):
+Procedure (needs the v3.79 pak installed + game restart):
+1. `!chaos_root` → expect `1958 ... REGISTERED` (sanity on the new pak).
+2. `!chaos_packtest` → spawns one CHAOST fighter_brute L4 dwarf_f at the host using the id
+   from the SAME pak's CHAOS_TEAMS table, logs its `GetDefaultEquipmentSet`, then calls
+   `Osi.CharacterGiveEquipmentSet(spawn, "EQP_Duergar_ScaleMail")` (pack name = optional arg).
+3. Verdict by eye (log lines also in ChaosReinforcements.log + Chaos_probe.log):
+   - legs/boots appear → fix = one Lua call per spawn (race→pack map in the spawn handler);
+   - armour equips but legs stay bare, or the call throws → fix = stamp `Equipment="EQP_*"`
+     into CHAOST templates via gen_teams (regen + repack; vanilla armor-only packs,
+     no authored packs needed).
 
-```lua
-t = Osi.CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f_1d9953f9-6bd9-5490-afde-66e1971541b7", Osi.GetHostCharacter(), 1, 0, "", 1); _P("t="..tostring(t))
-```
-
-Line 2 — apply an armor-only vanilla pack post-spawn (global `t` persists):
-
-```lua
-_P("set="..tostring(Osi.GetDefaultEquipmentSet(t))); Osi.CharacterGiveEquipmentSet(t, "EQP_Duergar_ScaleMail"); _P("gave set")
-```
-
-- legs + scale mail appear → fix = Lua-only (race→pack map in the spawn handler).
-- armour equips but legs stay bare (or nothing happens) → fix = stamp `Equipment="EQP_*"` into
-  the CHAOST templates via gen_teams (regen + repack; vanilla armor-only packs, no authored packs needed).
-
-Note: raw-Lua spawns are unregistered (no gear rolls / name ledger) — expected: no weapons,
-question is purely legs/boots + body armour.
+Note: the spawned test mob is unregistered (no gear rolls / name ledger) — expected: no
+weapons; the question is purely legs/boots + body armour.
 
 ## Tooling left behind (gitignored /tmp)
 

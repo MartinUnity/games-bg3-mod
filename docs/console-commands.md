@@ -1,8 +1,9 @@
 # Console command reference (ChaosReinforcements)
 
 In-game Script Extender console: press **~** (tilde) during a game session.
-Commands below are ours; anything **without** a `!` is executed as raw Lua in the
-server's global context (advanced escape hatch, see §4).
+Commands below are ours; anything **without** a `!` is executed as raw Lua — on the
+**client** VM, not the server (Osi calls proxy, but mod globals and mod root templates
+are invisible there; see §4).
 
 **Where output goes:** every command logs through our `log()` into the profile file
 
@@ -27,6 +28,7 @@ game restart, nothing persisted).
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
+| `!chaos_packtest [EQP_NAME]` | obs #007 A/B: spawn one CHAOST dwarf_f at the host, then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`) — does the engine compose legs/boots late? | n/a (direct spawn) |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
@@ -192,17 +194,30 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-## 4. Raw Lua (not a command, but powerful)
+### 3.10 `!chaos_packtest [EQP_NAME]` — post-spawn equipment-pack probe (obs #007, v3.79)
+Spawns ONE CHAOST `fighter_brute` L4 dwarf_f at the host (via the engine's own
+`CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4), logs its
+`GetDefaultEquipmentSet`, then calls `Osi.CharacterGiveEquipmentSet(spawn, pack)` with
+`EQP_Duergar_ScaleMail` unless a pack name is given. Output goes to BOTH
+`ChaosReinforcements.log` and `Chaos_probe.log`. Verdict by eye on the spawned dwarf:
+legs/boots appear → the bare-legs fix is one Lua call per spawn; stay bare → the pack
+must be stamped into the templates (`Equipment=` attr, gen_teams route).
 
-Anything typed WITHOUT `!` runs as server Lua in global context, e.g.:
+## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
-```lua
-_P(Osi.GetLevel(GetHostCharacter()))          -- _P prints to the console window itself
-Osi.SetLevel(...)                             -- NEVER: hard-crashes bg3.exe (v3.3 lesson)
-```
-Useful for one-off `Osi.*` calls; our `log()` is callable too, so
-`log("x", something)` writes into our log file. Beware: mistakes can crash the game —
-no call in our Lua uses a crash-prone API for a reason.
+⚠️ CORRECTION (2026-12-05, obs #007 dig): raw Lua (no `!`) runs in the **client Lua VM**,
+not the server's global context. Proven by probes: `CHAOS_TEAMS` reads nil there,
+`Ext.Template.GetRootTemplate("CHAOST_...")` returns nil (mod server templates invisible),
+and `Osi.CreateAtObject` for CHAOST templates returns nil — while the SAME call for a
+vanilla template spawns fine (vanilla root templates exist on the client side).
+`Osi.*` calls DO work but only those the client may proxy. Consequence: anything that
+needs mod globals or CHAOST templates must run as a registered command (Server/ files
+register on the server VM — that's why `!chaos*` handlers see everything).
+
+What still works from raw Lua: `_P(Osi.GetLevel(Osi.GetHostCharacter()))`, vanilla-template
+spawns, DB queries — fine for one-off engine pokes. Our server `log()` is NOT visible
+client-side. Beware: mistakes can still crash the game — no call in our Lua uses a
+crash-prone API for a reason (`Osi.SetLevel` — NEVER).
 
 ## 5. Not (yet) commands — candidates when a need shows up
 

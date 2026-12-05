@@ -11,11 +11,18 @@
   Likely expected NPC-usable-spell limitation, not a bug — monk uses the `FourElementsThief`
   UCL stand-in and unarmed entry, and NPC AI does not activate the class abilities.
   **No code change**; if owner wants abilities used, need expose as usable NPC spells.
-- **obs #007 (bare legs/feet under armor, COSMETIC, 2026-12-03)**: player-selectable
-  humanoid visuals (dwarf, gnome, halfling, elf etc.) often render bare-legged/bare-foot
-  under scale armor, while created goblins have pants. Low priority investigation:
-  body appearance is baked into `CharacterVisualResourceID` (hand props only), so a fix
-  means finding better vanilla CVRIDs, regenerating templates and repacking the mod.
+- **obs #007 (bare legs/feet under armor — RELEASE BLOCKER, ROOT CAUSE PROVEN 2026-12-05)**:
+  A/B confirmed the same CVRID renders fully clothed when the vanilla template carries a
+  spawn-time `Equipment` (EQP_*) pack; our templates have none, and post-spawn gear adds
+  never compose body/leg art. Full chain + fix shapes in
+  `docs/disposable-text/obs007-bare-legs-investigation.md`. Next step: `!chaos_packtest`
+  (v3.79) decides between (a) `Osi.CharacterGiveEquipmentSet` per spawn vs (b) stamping
+  `Equipment="EQP_*"` into templates via gen_teams + regen/repack.
+- **Installed pak was STALE (2026-12-05 finding)**: the live game ran the Dec-3 v3.48.5
+  playtest-line build — i.e. WITHOUT the merged v3.49-v3.78 fix-wild line, and with
+  pre-v3.55 churned MapKeys (hand-typed repo template ids don't exist in game until a
+  repack). v3.79 packed+installed from merged main; after restart `!chaos_root` must show
+  1958. Rule of thumb: check the installed pak (divine extract) before trusting ids.
 - **v3.48.5 (obs #005 log 2026-12-03)**: "goblin druid has fireball". NOT a druid
   spell - the CHAOST_druid_caster kit (CHAOST_druid_caster_L4 DefaultBoosts) has only
   druid-list spells, and no Fireball exists anywhere in our generated data. The fireball
