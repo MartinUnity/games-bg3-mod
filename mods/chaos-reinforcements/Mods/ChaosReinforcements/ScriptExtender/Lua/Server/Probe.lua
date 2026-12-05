@@ -114,34 +114,6 @@ Ext.RegisterConsoleCommand("chaos_spawn", function ()
     end
 end)
 
--- !chaos_packtest [EQP_NAME] -- obs #007 A/B #2 (2026-12-05): spawn one CHAOST fighter_brute
--- L4 dwarf_f at the host, then apply an armor-only equipment pack POST-spawn. If legs/boots
--- appear, the bare-legs fix is one Lua call in the spawn handler; if not, the pack must be
--- stamped into the templates (Equipment= attr, gen_teams route).
--- WHY a command: raw console Lua (no '!') runs CLIENT-side -- CHAOS_TEAMS and mod root
--- templates are invisible there (both probed nil 2026-12-05); Server/ registrations are the
--- only route to the engine's real context.
-Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName)
-    local function mlog(...) log(...) if _G.log then pcall(_G.log, ...) end end  -- probe log + ChaosReinforcements.log
-    local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
-    local host = Osi.GetHostCharacter()
-    if not host or host == "" then mlog("chaos_packtest: no host"); return end
-    local id = nil
-    local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
-    if list then
-        for _, s in ipairs(list) do if s:find("_dwarf_f") then id = s end end
-    end
-    if not id then mlog("chaos_packtest: fighter_brute L4 dwarf_f not in CHAOS_TEAMS"); return end
-    local ok, res = pcall(function ()
-        local created = Osi.CreateAtObject(id, host, 1, 0, "", 1)
-        mlog("chaos_packtest: spawn", id, "->", created)
-        if created and created ~= "" then
-            local okD, def = pcall(Osi.GetDefaultEquipmentSet, created)
-            mlog("chaos_packtest: default set:", okD and tostring(def) or ("threw: " .. tostring(def)))
-            local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
-            mlog("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
-            mlog("chaos_packtest: inspect the dwarf -- legs/boots yes/no")
-        end
-    end)
-    if not ok then mlog("chaos_packtest threw:", res) end
-end)
+-- NB: this file is NOT bootstrapped (BootstrapServer: reference-only), so the commands
+-- above are INERT. Anything that must register lives in a required file -- the
+-- obs #007 pack probe (!chaos_packtest) is in Chaos.lua next to !chaos_root.

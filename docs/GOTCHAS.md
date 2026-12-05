@@ -83,6 +83,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   `!chaos_packtest`). Also: **an installed pak can lag the repo** — the Dec-3 install
   predates v3.55 uuid5 MapKeys, so repo template ids don't exist in the live game until
   repack+install (compare via `divine extract-single-file` on the installed pak).
+- ⚠️ **`Probe.lua` is NOT bootstrapped** (reference-only per BootstrapServer.lua) — commands
+  registered there are INERT ("Console command does not exist", v3.79 lesson). New console
+  commands belong in a REQUIRED file (Chaos.lua etc.).
 - Lua gotcha hit: an early-return of `0` is truthy — `ipairs(0)` throws; return `nil`
   for empty picked lists.
 - Offline compile-checks: python+lupa, venv `/tmp/opencode/luachk` — runs under LuaJIT,
