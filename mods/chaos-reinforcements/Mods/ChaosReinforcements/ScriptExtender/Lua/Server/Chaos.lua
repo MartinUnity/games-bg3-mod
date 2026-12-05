@@ -588,22 +588,23 @@ Ext.RegisterConsoleCommand("chaos_root", function ()
         found > 0 and "- REGISTERED" or "- NOT LOADED (check pak .lsf!)")
 end)
 
--- !chaos_packtest [EQP_NAME] -- obs #007 A/B #2 (v3.79): spawn one CHAOST fighter_brute
--- L4 dwarf_f at the host (id from OUR OWN CHAOS_TEAMS table -- hand-typed ids are a trap),
--- log its default equipment set, then apply an armor-only vanilla pack POST-spawn.
--- Legs/boots appear -> the bare-legs fix is one CharacterGiveEquipmentSet per spawn;
--- stays bare / throws -> fix = stamp Equipment="EQP_*" into templates (gen_teams route).
+-- !chaos_packtest [EQP_NAME] [RACE] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81):
+-- spawn one CHAOST fighter_brute L4 (id from OUR OWN CHAOS_TEAMS table -- hand-typed ids
+-- are a trap), RACE = token like dwarf_f / tiefling_m / halfling_m (default dwarf_f),
+-- then apply the pack POST-spawn (default EQP_Duergar_ScaleMail; pass e.g. CHAOS_EQ_Plate
+-- to eyeball a randomized-look pack on a specific race before whole-squad testing).
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
-Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName)
+Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, raceTok)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
+    local who = (raceTok and raceTok ~= "") and raceTok or "dwarf_f"
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_packtest: no host"); return end
     local id = nil
     local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
     if list then
-        for _, s in ipairs(list) do if s:find("_dwarf_f") then id = s end end
+        for _, s in ipairs(list) do if s:find("_" .. who) then id = s end end
     end
-    if not id then log("chaos_packtest: fighter_brute L4 dwarf_f not in CHAOS_TEAMS"); return end
+    if not id then log("chaos_packtest: fighter_brute L4 '" .. who .. "' not in CHAOS_TEAMS"); return end
     local ok, res = pcall(function ()
         local created = Osi.CreateAtObject(id, host, 1, 0, "", 1)
         log("chaos_packtest: spawn", id, "->", created)

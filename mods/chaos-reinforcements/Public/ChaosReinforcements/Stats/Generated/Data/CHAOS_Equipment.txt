@@ -1,0 +1,61 @@
+// CHAOS equipment packs (v3.81, obs #007 follow-up): randomized NPC looks.
+// EquipMob gives CHAOST humanoids one pack per spawn; packs compose body art at
+// application time (A/B 2026-12-05). All ARM_* entry ids appear in vanilla packs
+// (Shared Equipment.txt) -> proven to resolve per race. No weapon entries: our
+// weapon/kits routes stay separate. Grammar = vanilla 'new equipment' blocks.
+
+new equipment "CHAOS_EQ_Leather"
+add equipmentgroup
+add equipment entry "ARM_Leather_Body"
+add equipmentgroup
+add equipment entry "ARM_Shoes"
+
+new equipment "CHAOS_EQ_Studded"
+add equipmentgroup
+add equipment entry "ARM_StuddedLeather_Body"
+add equipmentgroup
+add equipment entry "ARM_Boots_Leather"
+
+new equipment "CHAOS_EQ_Scale"
+add equipmentgroup
+add equipment entry "ARM_ScaleMail_Body"
+add equipmentgroup
+add equipment entry "ARM_Boots_Leather"
+
+new equipment "CHAOS_EQ_Chain"
+add equipmentgroup
+add equipment entry "ARM_ChainMail_Body"
+add equipmentgroup
+add equipment entry "ARM_Helmet_Metal"
+
+new equipment "CHAOS_EQ_Breastplate"
+add equipmentgroup
+add equipment entry "ARM_Breastplate_Body"
+add equipmentgroup
+add equipment entry "ARM_Boots_Leather"
+
+new equipment "CHAOS_EQ_HalfPlate"
+add equipmentgroup
+add equipment entry "ARM_HalfPlate_Body"
+add equipmentgroup
+add equipment entry "ARM_Helmet_Metal"
+
+new equipment "CHAOS_EQ_Ring"
+add equipmentgroup
+add equipment entry "ARM_RingMail_Body"
+add equipmentgroup
+add equipment entry "ARM_Helmet_Metal"
+
+new equipment "CHAOS_EQ_Splint"
+add equipmentgroup
+add equipment entry "ARM_Splint_Body"
+
+new equipment "CHAOS_EQ_Plate"
+add equipmentgroup
+add equipment entry "ARM_Plate_Body"
+add equipmentgroup
+add equipment entry "ARM_Helmet_Metal"
+
+new equipment "CHAOS_EQ_Robe"
+add equipmentgroup
+add equipment entry "ARM_Robe_Body"

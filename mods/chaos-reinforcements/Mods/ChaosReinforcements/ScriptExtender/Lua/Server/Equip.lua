@@ -76,7 +76,17 @@ local ARMOR_BANDS = {
 -- weapon entries -> our weapon kits untouched); no-armor humanoids get the race
 -- UNDERWEAR pack (leg layer, doesn't disturb robe/clothes looks). BASE_* monster ids carry
 -- no `<race>_<m|f>_` token -> old TemplateAddTo route unchanged for creatures.
-local EQUIP_PACKS = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
+-- v3.81: per-spawn RANDOM pack from the band list (owner: whole squads looked identical -
+-- same body AND same clothes). Every ARM_* id below appears in vanilla packs (Shared
+-- Equipment.txt), i.e. proven to resolve per race; packs ship in our pak
+-- (Stats/Generated/Data/CHAOS_Equipment.txt). No weapon entries -> kit routes untouched.
+local EQUIP_PACKS = {
+    light  = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded" },
+    medium = { "CHAOS_EQ_Scale", "CHAOS_EQ_Chain", "CHAOS_EQ_Breastplate",
+               "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Studded" },
+    heavy  = { "CHAOS_EQ_Ring", "CHAOS_EQ_Splint", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Plate" },
+}
+local ROBE_PACK = "CHAOS_EQ_Robe"       -- 40% of no-armor humanoids wear a robe instead of underwear only
 local UNDERWEAR_PACKS = {
     human = "EQ_Underwear_Humans",   elf = "EQ_Underwear_Elves",
     halfelf = "EQ_Underwear_HalfElves", halfling = "EQ_Underwear_Halflings",
@@ -582,7 +592,15 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     local race = tostring(entry.id or ""):match("_([%a]+)_[mf]_[a-f%d%-]+$")
     local packApplied = false
     if race and (armor or UNDERWEAR_PACKS[race]) then
-        local pack = (armor and EQUIP_PACKS[armor]) or UNDERWEAR_PACKS[race]
+        local pack
+        if armor then
+            local pool = EQUIP_PACKS[armor]
+            pack = pool[rand(1, #pool)]
+        elseif rand(1, 100) <= 40 then
+            pack = ROBE_PACK
+        else
+            pack = UNDERWEAR_PACKS[race]
+        end
         local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
         packApplied = okP and pr ~= false
         log("equip:", packApplied and "PACK" or "PACK-FAILED", pack,

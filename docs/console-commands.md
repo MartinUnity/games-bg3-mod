@@ -28,7 +28,7 @@ game restart, nothing persisted).
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
-| `!chaos_packtest [EQP_NAME]` | obs #007 A/B: spawn one CHAOST dwarf_f at the host, then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`) — does the engine compose legs/boots late? | n/a (direct spawn) |
+| `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`) | n/a (direct spawn) |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
@@ -194,14 +194,17 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10 `!chaos_packtest [EQP_NAME]` — post-spawn equipment-pack probe (obs #007, v3.79)
-Spawns ONE CHAOST `fighter_brute` L4 dwarf_f at the host (via the engine's own
-`CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4), logs its
-`GetDefaultEquipmentSet`, then calls `Osi.CharacterGiveEquipmentSet(spawn, pack)` with
-`EQP_Duergar_ScaleMail` unless a pack name is given. Output goes to BOTH
-`ChaosReinforcements.log` and `Chaos_probe.log`. Verdict by eye on the spawned dwarf:
-legs/boots appear → the bare-legs fix is one Lua call per spawn; stay bare → the pack
-must be stamped into the templates (`Equipment=` attr, gen_teams route).
+### 3.10 `!chaos_packtest [PACK] [RACE]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81)
+Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
+`CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
+donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
+… default `dwarf_f`), then calls `Osi.CharacterGiveEquipmentSet(spawn, PACK)`
+(default `EQP_Duergar_ScaleMail`). v3.81 use: probe our randomized look-set packs
+(`CHAOS_EQ_*`, see `Stats/Generated/Data/CHAOS_Equipment.txt`) per race before judging
+a full squad, e.g. `!chaos_packtest CHAOS_EQ_Plate halfling_m`. Output goes to BOTH
+`ChaosReinforcements.log` and `Chaos_probe.log`. Historical verdict (v3.80): packs DO
+compose body art post-spawn — shipped as the bare-legs fix (EquipMob gives one pack
+per CHAOST humanoid spawn, band-random since v3.81).
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

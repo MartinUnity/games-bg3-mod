@@ -1,7 +1,16 @@
-# HANDOVER — state of play (2026-12-03)
+# HANDOVER — state of play (2026-12-05)
 
 ## Open right now
 
+- **v3.81 randomized NPC looks (pack route, PENDING OWNER INSPECTION)**: squads no longer
+  uniform — `EquipMob` now picks a RANDOM pack per CHAOST humanoid spawn from our own set
+  (pak stats `Stats/Generated/Data/CHAOS_Equipment.txt`: `CHAOS_EQ_Leather/Studded/Scale/
+  Chain/Breastplate/HalfPlate/Ring/Splint/Plate/Robe`; all ARM_* ids proven to resolve in
+  vanilla packs; some add helmets/boots; no weapon entries). Band gates same as v3.80;
+  no-armor humanoids: 40% robe / 60% race-underwear. Inspect: variety per squad, no
+  race rendering bare (esp. small races + heavy packs); probe single combos with
+  `!chaos_packtest CHAOS_EQ_Plate halfling_m` style. If a race lacks a mesh, drop that
+  pack from the band list (one Lua line).
 - **Wild Shape ✅ VERIFIED (owner verdict 2026-12-03)**: druid Wild Shape is fixed and
   tested in game — tiered forms through lvl6 and the new lvl6+ forms (Moon 6 Panther and
   Owlbear from v3.71 on `fix-wild-monitor-nil-position`) both appear. **CLOSED** the old
