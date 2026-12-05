@@ -77,8 +77,20 @@ equipment composition** (branch (a)); the bank art itself is fine, fix (c) is of
 
 ## A/B #2 (decides fix shape, raw Lua)
 
+NOTE (first try failed): CHAOST template ids need the `Name_MapKey` form —
+`CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f", …)` returns nil silently
+(every CreatureDB id is `Name_MapKey`; staged MapKey confirmed 1d9953f9-…).
+
+Line 1 — spawn our template (expect bare dwarf, `t=GM_…` printed):
+
 ```lua
-h = Osi.GetHostCharacter(); t = Osi.CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f", h, 1, 0, "", 1); _P("t="..tostring(t)); _P("set="..tostring(Osi.GetDefaultEquipmentSet(t))); Osi.CharacterGiveEquipmentSet(t, "EQP_Duergar_ScaleMail")
+t = Osi.CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f_1d9953f9-6bd9-5490-afde-66e1971541b7", Osi.GetHostCharacter(), 1, 0, "", 1); _P("t="..tostring(t))
+```
+
+Line 2 — apply an armor-only vanilla pack post-spawn (global `t` persists):
+
+```lua
+_P("set="..tostring(Osi.GetDefaultEquipmentSet(t))); Osi.CharacterGiveEquipmentSet(t, "EQP_Duergar_ScaleMail"); _P("gave set")
 ```
 
 - legs + scale mail appear → fix = Lua-only (race→pack map in the spawn handler).
