@@ -100,6 +100,25 @@ Procedure (needs the v3.79 pak installed + game restart):
 Note: the spawned test mob is unregistered (no gear rolls / name ledger) — expected: no
 weapons; the question is purely legs/boots + body armour.
 
+### A/B #2 RESULT (owner, 2026-12-05): PACKS COMPOSE POST-SPAWN → fix (a) shipped
+
+`!chaos_packtest` spawned the CHAOST dwarf_f and applied `EQP_Duergar_ScaleMail`:
+log showed spawn OK, `default set:` empty, `GiveEquipmentSet -> nil` (= accepted;
+Osiris CALLs return nil on success), and the owner saw a **fully equipped/clothed dwarf**.
+Side observation: the owner also reports combat PORTRAITS of enemies no longer showing the
+bare upper body — likely portrait art keyed to composed visuals (observe further).
+
+**v3.80 fix (Equip.lua EquipMob)**: CHAOST humanoid spawns (id tail `<race>_<m|f>_<mapkey>`)
+get their body armour from vanilla armor-only equipment packs via
+`Osi.CharacterGiveEquipmentSet` INSTEAD of the old `TemplateAddTo` armor roll (the pack also
+equips a Breast item, so double-rolling risks swapping composed art; old roll kept as
+fallback when the pack give fails). No-armor humanoids additionally get the race
+`EQ_Underwear_<race>` pack (leg layer; coexists with the vanity-clothes roll, different
+slot). BASE_* creature ids (no race token) keep the old route. Weapon/shield/potion/support
+rolls untouched (packs have no weapon entries). Pack map: light=EQP_Leather,
+medium=EQP_ScaleMail, heavy=EQP_Splint; underwear per donor race (dwarf→Duergar,
+gith→Githyanki, goblin skipped = full-body baked art).
+
 ## Tooling left behind (gitignored /tmp)
 
 - `/tmp/cv/*.lsx` — the 7 CharacterVisualBank banks + Character_Presets/CC_Presets/Visual_Templates

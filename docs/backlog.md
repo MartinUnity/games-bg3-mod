@@ -226,23 +226,15 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   created goblins have pants. Since body appearance is baked into the template's
   `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
   pak rebuild. Low priority cosmetic investigation; no code change made.
-  **RELEASE BLOCKER per owner (2026-12-05) — ROOT CAUSE PROVEN**: culprit chain found
-  offline, then A/B CONFIRMED in game — the vanilla duergar stone guard sharing our
-  dwarf_f CVRID (`ef5208d8`) spawned **fully clothed**, while our CHAOST dwarf_f (same
-  body, no pack) is bare-legged. So the bank art is fine; the missing piece is the
-  **spawn-time `Equipment` (EQP_*) pack** our templates never apply (post-spawn
-  inventory adds never compose body art). Swap-to-different-CVRID is ruled out.
-  Fix side mapped out (same doc): packs are cheap STATS entries
-  (`Stats/Generated/Equipment.txt`, `new equipment "EQP_X"` + `add equipment entry`),
-  vanilla already ships armor-only race packs (`EQP_Duergar_ScaleMail`, `EQP_Chainmail`,
-  `EQP_Leather`, robe variants) so our weapon rolls stay intact. Two fix shapes, cheapest
-  first, picked by A/B #2 in that doc:
-  (a) one Lua `Osi.CharacterGiveEquipmentSet(spawn, "EQP_…")` per spawn — needs it to
-      re-compose art post-spawn (untested; v3.41 warns post-spawn equips don't);
-  (b) stamp per-template `Equipment="EQP_…"` in `gen_teams.py` + template regen + repack
-      (the reliable path; 1958 count unchanged).
-  Interaction to watch either way: our rolled body armour must not double up / fight the
-  pack's `ARM_*_Body` (skip the armour roll when the pack supplies it).
+  **RELEASE BLOCKER per owner (2026-12-05) — FIX SHIPPED v3.80, PENDING VERDICT**:
+  culprit PROVEN (missing spawn-time EQP pack composition; bank art fine) and A/B #2
+  proved `Osi.CharacterGiveEquipmentSet` composes art POST-spawn → fix = Lua-only, no
+  template regen needed. `EquipMob` now gives CHAOST humanoids vanilla armor-only packs
+  (light=EQP_Leather / medium=EQP_ScaleMail / heavy=EQP_Splint) instead of the old
+  TemplateAddTo armor roll (kept as fallback), plus `EQ_Underwear_<race>` packs for
+  no-armor humanoids. Verify in normal play (legs/boots on dwarf/halfling/gnome/tiefling
+  spawns; `equip: PACK …` log lines). Chain + design notes:
+  `docs/disposable-text/obs007-bare-legs-investigation.md`.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:

@@ -11,13 +11,15 @@
   Likely expected NPC-usable-spell limitation, not a bug — monk uses the `FourElementsThief`
   UCL stand-in and unarmed entry, and NPC AI does not activate the class abilities.
   **No code change**; if owner wants abilities used, need expose as usable NPC spells.
-- **obs #007 (bare legs/feet under armor — RELEASE BLOCKER, ROOT CAUSE PROVEN 2026-12-05)**:
-  A/B confirmed the same CVRID renders fully clothed when the vanilla template carries a
-  spawn-time `Equipment` (EQP_*) pack; our templates have none, and post-spawn gear adds
-  never compose body/leg art. Full chain + fix shapes in
-  `docs/disposable-text/obs007-bare-legs-investigation.md`. Next step: `!chaos_packtest`
-  (v3.79) decides between (a) `Osi.CharacterGiveEquipmentSet` per spawn vs (b) stamping
-  `Equipment="EQP_*"` into templates via gen_teams + regen/repack.
+- **obs #007 (bare legs/feet — RELEASE BLOCKER, FIX SHIPPED v3.80, PENDING OWNER VERDICT)**:
+  A/B #2 PROVED `Osi.CharacterGiveEquipmentSet` composes body art post-spawn (packtest dwarf
+  fully clothed; owner also noticed enemy combat PORTRAITS lost the bare-torso look).
+  v3.80 (Equip.lua EquipMob): CHAOST humanoid spawns get vanilla armor-only packs
+  (EQP_Leather/ScaleMail/Splint by armor band) INSTEAD of the old TemplateAddTo armor roll
+  (fallback kept); no-armor humanoids get race `EQ_Underwear_<race>` packs (leg layer).
+  BASE_* creatures and weapon/shield kits untouched. To verify: normal play — watch
+  dwarf/halfling/gnome/tiefling spawns for legs+boots; log line `equip: PACK <name>` per mob.
+  Details + full chain: `docs/disposable-text/obs007-bare-legs-investigation.md`.
 - **Installed pak was STALE (2026-12-05 finding)**: the live game ran the Dec-3 v3.48.5
   playtest-line build — i.e. WITHOUT the merged v3.49-v3.78 fix-wild line, and with
   pre-v3.55 churned MapKeys (hand-typed repo template ids don't exist in game until a

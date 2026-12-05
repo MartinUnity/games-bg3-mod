@@ -67,6 +67,23 @@ local ARMOR_BANDS = {
                "ARM_Splint_8ed82f7e-fdd4-4a9f-94b6-f256c599bfdd",
                "ARM_Plate_95b4e2c4-759a-4d33-a2d1-4e0ee6ed4f29" },
 }
+-- v3.80 obs #007 FIX (bare legs/feet under armour on humanoid CHAOST spawns): body/leg
+-- art is composed ONLY from an equipment PACK at application time - post-spawn
+-- TemplateAddTo+auto-equip never recomposes the body. A/B 2026-12-05: our dwarf_f CVRID
+-- renders fully clothed with an EQP pack and bare without; Osi.CharacterGiveEquipmentSet
+-- applied POST-spawn does compose (live !chaos_packtest dwarf: fully clothed). So the
+-- body-armor roll becomes a pack GIVE for CHAOST humanoids (vanilla armor-only packs, no
+-- weapon entries -> our weapon kits untouched); no-armor humanoids get the race
+-- UNDERWEAR pack (leg layer, doesn't disturb robe/clothes looks). BASE_* monster ids carry
+-- no `<race>_<m|f>_` token -> old TemplateAddTo route unchanged for creatures.
+local EQUIP_PACKS = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
+local UNDERWEAR_PACKS = {
+    human = "EQ_Underwear_Humans",   elf = "EQ_Underwear_Elves",
+    halfelf = "EQ_Underwear_HalfElves", halfling = "EQ_Underwear_Halflings",
+    dwarf = "EQ_Underwear_Duergar",  tiefling = "EQ_Underwear_Tieflings",
+    gith = "EQ_Underwear_Githyanki", halforc = "EQ_Underwear_HalfOrcs",
+    gnome = "EQ_Underwear_Gnomes",   dragonborn = "EQ_Underwear_Dragonborn",
+}
 local T_RANGED = "ST_SimpleRangedWeapons"           -- longbow/shortbow/light crossbow (all simple)
 local T_RANGED_1 = "ST_SimpleRangedWeapons_1"       -- level-scaled variant
 local T_RANGED_M = "ST_MartialRangedWeapons"        -- hand crossbow (martial)
@@ -559,6 +576,18 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     elseif base >= 3 then tier = math.max(tier, 2) end
     if tier > 4 then tier = 4 end
     local weapon, armor, extras = equipmentFor(entry, base, tier)
+    -- v3.80 obs #007: humanoid CHAOST ids carry a `<race>_<m|f>_<mapkey>` tail; for those,
+    -- body art comes from PACK composition (see EQUIP_PACKS note above). Osiris CALLs
+    -- return nil even on success -> only an explicit false is a refusal (GOTCHAS 2).
+    local race = tostring(entry.id or ""):match("_([%a]+)_[mf]_[a-f%d%-]+$")
+    local packApplied = false
+    if race and (armor or UNDERWEAR_PACKS[race]) then
+        local pack = (armor and EQUIP_PACKS[armor]) or UNDERWEAR_PACKS[race]
+        local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+        packApplied = okP and pr ~= false
+        log("equip:", packApplied and "PACK" or "PACK-FAILED", pack,
+            okP and "" or tostring(pr))
+    end
     -- no armor (innate/native AC) -> still give a random garment so the mob isn't
     -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting")
     local clothes = nil
@@ -577,7 +606,9 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
         local okT, errT = pcall(Osi.GenerateTreasure, created, weapon, base, created)
         if not okT then log("equip: GenerateTreasure FAILED", weapon, "-", tostring(errT)) end
     end
-    if armor then
+    if armor and not packApplied then
+        -- v3.80: only the FALLBACK route now (BASE_* creatures, or a failed pack give) -
+        -- CHAOST humanoids get the Breast item (and leg art) from the equipment pack.
         local band = ARMOR_BANDS[armor]
         local pick = band[rand(1, #band)]
         local okA, errA = pcall(Osi.TemplateAddTo, pick, created, 1, 0)

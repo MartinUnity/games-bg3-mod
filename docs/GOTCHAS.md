@@ -411,7 +411,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   `add initialweaponset` + repeated `add equipmentgroup` / `add equipment entry "ARM_…"`
   (Shared.pak copy has 485; armor-only race packs exist: `EQP_Duergar_ScaleMail`,
   `EQP_Chainmail`, `EQP_Leather`…). The root template only carries `Equipment="EQP_X"`.
-  Osiris also has `CharacterGiveEquipmentSet`/`GetDefaultEquipmentSet` (post-spawn use untested).
+  **VERDICT (v3.80, owner A/B 2026-12-05): `Osi.CharacterGiveEquipmentSet` applied
+  POST-SPAWN DOES compose the body (legs/boots) — unlike raw TemplateAddTo+auto-equip.**
+  Fix shipped: `EquipMob` gives CHAOST humanoids armor-tier packs (EQP_Leather/ScaleMail/
+  Splint) instead of the old armor roll, and `EQ_Underwear_<race>` packs to no-armor ones;
+  `!chaos_packtest` remains as the regression probe.
   Fully-composed
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
