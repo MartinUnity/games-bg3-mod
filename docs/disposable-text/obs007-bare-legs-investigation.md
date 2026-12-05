@@ -52,14 +52,41 @@ so legs/feet stay skin.
 Osi.CreateAtObject("Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-0b8f-4960-9228-de4dd1e27beb", Osi.GetHostCharacter(), 0, 0, "", 1)
 ```
 
-Compare with a CHAOST dwarf_f spawn (same CVRID, no pack):
+**RESULT (owner, 2026-12-05): fully armed AND fully clothed.** Same CVRID as our dwarf_f stamp
+renders legs/boots when the template carries the EQP pack → **culprit = missing spawn-time
+equipment composition** (branch (a)); the bank art itself is fine, fix (c) is off the table.
 
-- vanilla legs OK, ours bare → culprit = missing spawn-time equipment composition.
-  Fix candidates, cheapest first: (a) stamp per-build `Equipment=EQP_*` attrs into CHAOST
-  templates (vanilla has race packs; watch out: packs also equip their weapons);
-  (b) ship our own EQP_* pack entities in the pak RootTemplates bank; (c) keep baked look,
-  swap to full-composition CVRIDs (story S_/GUS_ bodies, cult-robe variants, Sergeant_*).
-- vanilla also bare → culprit = the harvested bank body art itself; same fix (c).
+## Fix-side discovery (2026-12-05, offline)
+
+- EQP packs are NOT RootTemplate entities — the template only carries `Equipment="EQP_*"` (a name);
+  the pack itself is a **stats entry** in `<Layer>/Stats/Generated/Equipment.txt`
+  (Shared.pak copy: 105 KB, 485 packs). Grammar is trivial:
+  ```
+  new equipment "EQP_Duergar_ScaleMail"
+  add initialweaponset "Melee"
+  add equipmentgroup
+  add equipment entry "ARM_ScaleMail_Body"
+  ```
+  → new packs can ship as a stats override (vanilla file identity, append entries), and vanilla
+  already has **armor-only, race-specific packs** (`EQP_Duergar_ScaleMail`, `EQP_Chainmail`,
+  `EQP_Leather`, robe/staff variants…) — no weapon entries in those, so our weapon rolls stay intact.
+- Osiris exposes `CharacterGiveEquipmentSet(Character, EquipmentSet)` +
+  `GetDefaultEquipmentSet(Character)` (`story_header.div` L255/256). If it re-composes art
+  POST-spawn, the fix is one Lua call per spawn, no template regen and no new packs.
+  (Caveat: v3.41 taught us post-spawn equips don't recompose — this is the pack pipeline, untested.)
+
+## A/B #2 (decides fix shape, raw Lua)
+
+```lua
+h = Osi.GetHostCharacter(); t = Osi.CreateAtObject("CHAOST_fighter_brute_L4_dwarf_f", h, 1, 0, "", 1); _P("t="..tostring(t)); _P("set="..tostring(Osi.GetDefaultEquipmentSet(t))); Osi.CharacterGiveEquipmentSet(t, "EQP_Duergar_ScaleMail")
+```
+
+- legs + scale mail appear → fix = Lua-only (race→pack map in the spawn handler).
+- armour equips but legs stay bare (or nothing happens) → fix = stamp `Equipment="EQP_*"` into
+  the CHAOST templates via gen_teams (regen + repack; vanilla armor-only packs, no authored packs needed).
+
+Note: raw-Lua spawns are unregistered (no gear rolls / name ledger) — expected: no weapons,
+question is purely legs/boots + body armour.
 
 ## Tooling left behind (gitignored /tmp)
 

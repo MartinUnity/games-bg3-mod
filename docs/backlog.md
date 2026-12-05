@@ -226,14 +226,23 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   created goblins have pants. Since body appearance is baked into the template's
   `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
   pak rebuild. Low priority cosmetic investigation; no code change made.
-  **RELEASE BLOCKER per owner (2026-12-05) — investigated offline**: culprit chain found,
-  details in `docs/disposable-text/obs007-bare-legs-investigation.md`. The harvested
-  `*_Guard_*` CVRIDs are half-composed base bodies (torso art only, no Underwear/leg
-  layer); vanilla NPCs get legs/boots from the spawn-time `Equipment` (EQP_*) pack our
-  spawns never apply (post-spawn inventory adds never compose body art). One in-game A/B
-  decides the fix branch: spawn `Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-…`
-  (same body as our dwarf_f stamp + EQP pack) vs a CHAOST dwarf — pack-composition fix
-  vs swap-to-full-composition-CVRIDs fix.
+  **RELEASE BLOCKER per owner (2026-12-05) — ROOT CAUSE PROVEN**: culprit chain found
+  offline, then A/B CONFIRMED in game — the vanilla duergar stone guard sharing our
+  dwarf_f CVRID (`ef5208d8`) spawned **fully clothed**, while our CHAOST dwarf_f (same
+  body, no pack) is bare-legged. So the bank art is fine; the missing piece is the
+  **spawn-time `Equipment` (EQP_*) pack** our templates never apply (post-spawn
+  inventory adds never compose body art). Swap-to-different-CVRID is ruled out.
+  Fix side mapped out (same doc): packs are cheap STATS entries
+  (`Stats/Generated/Equipment.txt`, `new equipment "EQP_X"` + `add equipment entry`),
+  vanilla already ships armor-only race packs (`EQP_Duergar_ScaleMail`, `EQP_Chainmail`,
+  `EQP_Leather`, robe variants) so our weapon rolls stay intact. Two fix shapes, cheapest
+  first, picked by A/B #2 in that doc:
+  (a) one Lua `Osi.CharacterGiveEquipmentSet(spawn, "EQP_…")` per spawn — needs it to
+      re-compose art post-spawn (untested; v3.41 warns post-spawn equips don't);
+  (b) stamp per-template `Equipment="EQP_…"` in `gen_teams.py` + template regen + repack
+      (the reliable path; 1958 count unchanged).
+  Interaction to watch either way: our rolled body armour must not double up / fight the
+  pack's `ARM_*_Body` (skip the armour roll when the pack supplies it).
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:

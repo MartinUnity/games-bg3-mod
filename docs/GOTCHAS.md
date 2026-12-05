@@ -392,7 +392,17 @@ promote to AGENTS.md if a session could trip over it without looking.
   one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
   NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
   which our post-spawn GenerateTreasure/TemplateAddTo route never triggers (obs #007 dig,
-  2026-12-05, `docs/disposable-text/obs007-bare-legs-investigation.md`). Fully-composed
+  2026-12-05, `docs/disposable-text/obs007-bare-legs-investigation.md`). **CONFIRMED by A/B**:
+  vanilla `Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-…` (same CVRID `ef5208d8` as our
+  dwarf_f stamp) spawned fully clothed → the art is fine, composition is the missing piece;
+  this also REVISES the v3.41 bullet above — BG3 *does* compose body/leg art, but only from the
+  template's spawn-time pack. EQP packs are **stats entries**, not RootTemplate entities:
+  defined in `<Layer>/Stats/Generated/Equipment.txt` as `new equipment "EQP_X"` +
+  `add initialweaponset` + repeated `add equipmentgroup` / `add equipment entry "ARM_…"`
+  (Shared.pak copy has 485; armor-only race packs exist: `EQP_Duergar_ScaleMail`,
+  `EQP_Chainmail`, `EQP_Leather`…). The root template only carries `Equipment="EQP_X"`.
+  Osiris also has `CharacterGiveEquipmentSet`/`GetDefaultEquipmentSet` (post-spawn use untested).
+  Fully-composed
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
   resolve to named entities offline — art-content questions are in-game only.
