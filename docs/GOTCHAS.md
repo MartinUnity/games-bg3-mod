@@ -388,6 +388,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
   node from RACE_VISUALS — vanilla Guard_Melee/Ranger/Caster bodies per donor race;
   HalfOrc bodies live in SharedDev/_merged root templates).
+- ⚠️ Those generic `<Race>_..._Guard_*` CharacterVisualBank bodies are HALF-COMPOSED:
+  one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
+  NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
+  which our post-spawn GenerateTreasure/TemplateAddTo route never triggers (obs #007 dig,
+  2026-12-05, `docs/disposable-text/obs007-bare-legs-investigation.md`). Fully-composed
+  bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
+  Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
+  resolve to named entities offline — art-content questions are in-game only.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).

@@ -226,6 +226,14 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   created goblins have pants. Since body appearance is baked into the template's
   `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
   pak rebuild. Low priority cosmetic investigation; no code change made.
+  **RELEASE BLOCKER per owner (2026-12-05) — investigated offline**: culprit chain found,
+  details in `docs/disposable-text/obs007-bare-legs-investigation.md`. The harvested
+  `*_Guard_*` CVRIDs are half-composed base bodies (torso art only, no Underwear/leg
+  layer); vanilla NPCs get legs/boots from the spawn-time `Equipment` (EQP_*) pack our
+  spawns never apply (post-spawn inventory adds never compose body art). One in-game A/B
+  decides the fix branch: spawn `Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-…`
+  (same body as our dwarf_f stamp + EQP pack) vs a CHAOST dwarf — pack-composition fix
+  vs swap-to-full-composition-CVRIDs fix.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:
