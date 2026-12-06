@@ -18,12 +18,18 @@ end
 -- CLIENT is still behind the black loading screen, so a 5 s toast was gone before the screen
 -- unblacked. Two measures: toasts that arrive before the client session is ready are QUEUED and
 -- shown once the level is up (joined into one), and the display time is longer.
-local TOAST_MS = 10000  -- how long a toast stays on screen
+local TOAST_MS = 10000  -- how long a toast stays on screen (unless the server says otherwise)
 local current = nil     -- only one toast at a time; a new one replaces the old
 local sessionReady = false
 local pending = {}      -- announcements received during the loading screen
 
-local function toast(text)
+-- v3.83: the server can now ask for a shorter stay (combat toasts are 2-3 s by owner
+-- request, so they do not sit over the combat UI). Clamped: a typo in ms must never make
+-- the window immortal or invisible.
+local function toast(text, ms)
+    local msNum = tonumber(ms)
+    if not msNum or msNum < 500 or msNum > 30000 then msNum = TOAST_MS end
+
     -- out with the old
     if current then pcall(function () current:Destroy() end) current = nil end
 
@@ -66,7 +72,7 @@ local function toast(text)
     clog("toast shown:", text)
 
     -- auto-hide; Ext.Timer.WaitFor client-side is assumed (server-proven) - pcall'd
-    local okT = pcall(Ext.Timer.WaitFor, TOAST_MS, function ()
+    local okT = pcall(Ext.Timer.WaitFor, msNum, function ()
         if current then pcall(function () current:Destroy() end) current = nil end
     end)
     if not okT then clog("toast: client timer refused - window stays until closed manually") end
@@ -88,15 +94,23 @@ pcall(function ()
 end)
 
 if Channels and Channels.Announce then
-    Channels.Announce:SetHandler(function (text, user)
-        text = tostring(text)
+    Channels.Announce:SetHandler(function (payload, user)
+        -- v3.83: the payload is a bare string, or a table { text, ms } when the server asked
+        -- for a specific stay (tables are the documented channel payload shape)
+        local text, ms
+        if type(payload) == "table" then
+            text = payload.text and tostring(payload.text) or ""
+            ms = payload.ms
+        else
+            text = tostring(payload)
+        end
         if not sessionReady then
             pending[#pending + 1] = text
             clog("toast queued (client session not ready):", text)
             if #pending > 5 then table.remove(pending, 1) end   -- never grow unbounded
             return
         end
-        toast(text)
+        toast(text, ms)
     end)
     clog("AnnounceClient.lua loaded, listening on ChaoSAnnounce channel")
 else

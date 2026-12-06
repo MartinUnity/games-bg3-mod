@@ -1,8 +1,9 @@
 -- Server bootstrap. Probe.lua stays in the pak as the proven reference implementation but is
 -- NOT required anymore (both listeners would double-spawn).
--- Require order matters: Common (log + shared helpers) -> CreatureDB (CHAOS_DB) -> Equip
--- -> Flavor -> Toggle (CHAOS_STATE, before the engines read it) -> Chaos (reinforcement
--- engine) -> Wild (standing world encounters).
+-- Require order matters: Common (log + shared helpers) -> Rounds (combat round clock, feeds
+-- Chaos' arrival timing) -> CreatureDB (CHAOS_DB) -> Equip -> Flavor -> Toggle (CHAOS_STATE,
+-- before the engines read it) -> Chaos (reinforcement engine) -> Wild (standing world
+-- encounters).
 -- v3.53: persistent ledger of the gear our spawns carry (Common.lua RememberGear /
 -- SweepLeakedGear). SE needs the prototype registered BEFORE a savegame is deserialized,
 -- hence here and not in Common.lua.
@@ -58,6 +59,7 @@ end
 
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Server/Common.lua")
+Ext.Require("Server/Rounds.lua")
 Ext.Require("Server/CreatureDB.lua")
 Ext.Require("Server/TeamTemplates.lua")
 Ext.Require("Server/Equip.lua")

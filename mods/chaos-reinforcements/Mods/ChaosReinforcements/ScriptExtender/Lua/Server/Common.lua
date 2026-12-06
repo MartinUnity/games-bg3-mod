@@ -66,13 +66,34 @@ end
 
 -- Push an announcement to every client (client side shows an IMGUI toast, Client/
 -- AnnounceClient.lua). Safe no-op if the channel is missing. Always mirrors to the log.
-function Announce(text)
+-- v3.83: optional ms = how long the toast stays up. Combat toasts are short-lived
+-- (owner: 2-3 s) so they do not cover the combat UI; load-time summaries stay long.
+-- A duration turns the payload into a table - the documented channel shape
+-- (vendor doc "Net Channels": Broadcast({ Settings = ... })), and the client accepts
+-- either a bare string (old behaviour) or { text = ..., ms = ... }.
+function Announce(text, ms)
+    local payload = tostring(text)
+    if ms then
+        local msNum = tonumber(ms)
+        if msNum then payload = { text = tostring(text), ms = msNum } end
+    end
     if Channels and Channels.Announce then
-        local ok, err = pcall(function () Channels.Announce:Broadcast(tostring(text)) end)
+        local ok, err = pcall(function () Channels.Announce:Broadcast(payload) end)
         if not ok then log("announce broadcast failed:", tostring(err)) end
     end
     log("announce:", text)
 end
+
+-- !chaos_toast [ms] [text...] - fire a toast on demand (v3.83): checks the channel, the
+-- wording width AND the requested stay without needing a fight. `!chaos_toast` alone sends a
+-- sample line at the combat-toast duration.
+Ext.RegisterConsoleCommand("chaos_toast", function (cmd, ms, ...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[#parts + 1] = tostring(select(i, ...)) end
+    local text = table.concat(parts, " ")
+    if text == "" then text = "Toast probe - " .. cmd .. " [ms] [text]" end
+    Announce(text, ms)
+end)
 
 -- The E8b-proven hostile faction pair (verbatim; GetFaction(host) returns per-player
 -- factions and the Evil_fb046e51 pair is inert - see docs/spawn-chains.md sec.3.1.2).
@@ -102,15 +123,18 @@ DIFF_PROFILES = {
     baseline = { label = "baseline", reinforce = 30, stackMin = 10, stackMax = 30,
                  wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
                  budgetMul = 1.0, maxSpawns = 8, leader = 10,
-                 tier1 = 80, tier2 = 98, extraDice = 0, secondWave = 0, chaosType = 0 },
+                 tier1 = 80, tier2 = 98, extraDice = 0, secondWave = 0, chaosType = 0,
+                 waveRound = 3, escalate = 10, escMaxWaves = 1 },
     tactician = { label = "tactician", reinforce = 45, stackMin = 12, stackMax = 32,
                   wild = 35, wildStackMin = 3, wildStackMax = 9, heartbeatMs = 75000,
                   budgetMul = 1.25, maxSpawns = 10, leader = 15,
-                  tier1 = 70, tier2 = 94, extraDice = 1, secondWave = 0, chaosType = 15 },
+                  tier1 = 70, tier2 = 94, extraDice = 1, secondWave = 0, chaosType = 15,
+                  waveRound = 2, escalate = 9, escMaxWaves = 1 },
     honour = { label = "honour", reinforce = 60, stackMin = 15, stackMax = 35,
                wild = 45, wildStackMin = 4, wildStackMax = 10, heartbeatMs = 60000,
                budgetMul = 1.5, maxSpawns = 12, leader = 25,
-               tier1 = 60, tier2 = 90, extraDice = 2, secondWave = 35, chaosType = 30 },
+               tier1 = 60, tier2 = 90, extraDice = 2, secondWave = 35, chaosType = 30,
+               waveRound = 2, escalate = 8, escMaxWaves = 2 },
 }
 -- knob meanings:
 --   reinforce      base % chance a combat triggers a reinforcement wave
@@ -128,6 +152,14 @@ DIFF_PROFILES = {
 --   secondWave     % chance a triggered wave is followed by a second wave ~12 s later
 --   chaosType      % chance a triggered wave ignores the fight's type and rolls a fully
 --                  random type instead (the honour "true chaos" lever)
+--   waveRound      v3.83: the ROUND the triggered wave lands on (a warning toast shows at
+--                  combat start; end the fight before this round and it never arrives).
+--                  3 = "win inside two rounds and you are clean"; 2 = pressure right away.
+--   escalate       v3.83: round from which the LONG-FIGHT clock rolls (0 = off). Each round
+--                  adds rand(escMin,escMax) to an accumulator rolled under 1d100; on a hit
+--                  the wave is rand(escStrMin,escStrMax)% + that accumulator, capped at
+--                  escCap, as a share of a normal wave budget (defaults in Rounds.lua).
+--   escMaxWaves    how many escalation waves one combat may get
 local cachedTier = nil
 local function probeDifficulty()
     local honour = false

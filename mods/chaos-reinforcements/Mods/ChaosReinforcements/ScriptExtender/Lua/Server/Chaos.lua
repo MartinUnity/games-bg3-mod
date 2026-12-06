@@ -30,6 +30,14 @@ local PARTY_KNOB = 0.15             -- +15% budget per party member beyond 4
 local SAME_TYPE_LEADER = 90         -- % of leaders drawn from the pack's own type
 local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classify the fight
 local SECOND_WAVE_DELAY_MS = 12000  -- honour: gap before a second wave lands
+-- v3.83 arrival timing + long-fight pressure (owner spec, knobs live in DIFF_PROFILES):
+-- a triggered wave ARRIVES on round P.waveRound instead of at CombatStarted, announced up
+-- front so a fast finish turns them back; and from round P.escalate a per-round accumulator
+-- can call an extra, smaller wave. ESC_WAVE_PENALTY keeps the extra wave fair when this
+-- combat already got one (owner: "unfair to bring this in at full strength").
+local ESC_WAVE_PENALTY = 15       -- escalation strength -15% when a wave already landed here
+local ESC_STRENGTH_FLOOR = 20     -- the low end of the owner's rand(20,40)% band
+local ESC_BUDGET_FLOOR = 3        -- never shrink an escalation to a token single mob
 -- Save-load quiet window (owner 2026-11-01: loading a save into an ONGOING fight
 -- re-fires CombatStarted ~12 s after SessionLoaded -> a second reinforcement wave
 -- spawned around a restored goblin fight). Rolls are suppressed this long after
@@ -102,6 +110,27 @@ local loadQuietUntil = 0     -- MonotonicMs() deadline: no reinforcement rolls a
 local combatRoster = {}   -- combatGuid -> { participant guids, via EnteredCombat }
 local rosterPlayers = {}  -- guid -> true (skip list), refreshed per wave
 local raceDumped = false
+
+-- v3.83 per-combat bookkeeping for the round clock (Rounds.lua). A combat gets armed when it
+-- passes the GATES, not when the opening roll wins: the long-fight escalation is its own lever
+-- and must also punish fights the opening roll skipped.
+--   pending  = a warned-about wave that is waiting for its arrival round
+--   waves    = waves this combat already got (escalation fairness)
+--   escWaves = escalation waves this combat already got (P.escMaxWaves cap)
+--   esc      = the escalation accumulator state handed to RoundEscRoll
+local armed = {}
+local function armCombat(combatId)
+    if not combatId or combatId == "" then return nil end
+    local cs = armed[combatId]
+    if not cs then
+        local n = 0
+        for _ in pairs(armed) do n = n + 1 end
+        if n >= 40 then armed = {} end   -- old combats are long dead (same cap as combatRoster)
+        cs = { pending = false, waves = 0, escWaves = 0, esc = { chance = 0 } }
+        armed[combatId] = cs
+    end
+    return cs
+end
 
 local function rand(lo, hi) return math.random(lo, hi) end
 
@@ -227,24 +256,11 @@ local function dominantType(enemies)
 end
 
 -- main wave -------------------------------------------------------------------
--- depth > 0 = a second wave (honour profile): never chains into a third
-local function reinforce(host, enemies, combatId, depth)
-    depth = depth or 0
-    local P = diffProfile()
-    -- never stack reinforcements on top of our own patrols/leftovers (owner request:
-    -- wave survivors became a roving pack, and the engine waved again onto them).
-    -- Covers ORPHANS too: BG3 saves temporary chars, so packs from a previous
-    -- session (no registry entries) are recognized by tag or by our wild
-    -- evil-pack faction - both persist in the savegame.
-    for _, e in ipairs(enemies) do
-        if isOurs(e.guid) or e.fac == WILD_EVIL_FACTION then
-            markSpawned(e.guid)
-            log("fight vs our own patrol - no reinforcements")
-            return
-        end
-    end
-    local okL, hostLevel = pcall(Osi.GetLevel, host)
-    local base = (okL and tonumber(hostLevel)) or 3
+-- The budget of ONE normal wave (owner's "can we call a function to get the budget of a
+-- group" ask, v3.83): hostLevel x rand(BUDGET_LO,BUDGET_HI) x difficulty x party knob, plus
+-- the profile's extra dice. Split out so the long-fight escalation can size itself as a
+-- share of it.
+local function waveBudget(base, combatId, P)
     -- party size: count the members actually involved in this combat when we can.
     -- v3.30: never below the DB_Players count - the involved-count read at wave time
     -- can lag (owner log: party 6 seen, involved said 1 -> budget knob used party 1;
@@ -262,6 +278,34 @@ local function reinforce(host, enemies, combatId, depth)
             budget = budget + bonus
             log("wave: extra die", i, "won - +" .. bonus .. " budget (difficulty " .. P.label .. ")")
         end
+    end
+    return budget, party
+end
+
+-- depth > 0 = an extra wave (honour second wave / escalation): never chains into another
+-- opts (v3.83): { kind = "wave"|"second"|"escalation", strengthPct = share of a normal budget }
+local function reinforce(host, enemies, combatId, depth, opts)
+    depth = depth or 0
+    opts = opts or {}
+    local P = diffProfile()
+    -- never stack reinforcements on top of our own patrols/leftovers (owner request:
+    -- wave survivors became a roving pack, and the engine waved again onto them).
+    -- Covers ORPHANS too: BG3 saves temporary chars, so packs from a previous
+    -- session (no registry entries) are recognized by tag or by our wild
+    -- evil-pack faction - both persist in the savegame.
+    for _, e in ipairs(enemies) do
+        if isOurs(e.guid) or e.fac == WILD_EVIL_FACTION then
+            markSpawned(e.guid)
+            log("fight vs our own patrol - no reinforcements")
+            return
+        end
+    end
+    local okL, hostLevel = pcall(Osi.GetLevel, host)
+    local base = (okL and tonumber(hostLevel)) or 3
+    local budget, party = waveBudget(base, combatId, P)
+    if opts.strengthPct then
+        budget = math.max(ESC_BUDGET_FLOOR, math.floor(budget * opts.strengthPct / 100))
+        log("wave: escalation strength", opts.strengthPct .. "% -> budget", budget)
     end
     -- anchor at the fight's own enemies when we know them ("reinforcements arrive near their
     -- allies"); the host is only a fallback for fights we could not classify
@@ -317,6 +361,7 @@ local function reinforce(host, enemies, combatId, depth)
 
     -- pack first (leader gets a separate allowance, and only rolls for packs >= 2)
     local spawned, spent = 0, 0
+    local leaderName = nil   -- v3.83: rolled name folded into the one wave toast
     EquipResetPending()
     local fails = 0
     if teamMode then
@@ -408,7 +453,10 @@ local function reinforce(host, enemies, combatId, depth)
                 local created = spawnCreature(anchors[rand(1, #anchors)], leader, lvl, ltype == "Humanoid", base)
                 if created then
                     spawned = spawned + 1
-                    pcall(FlavorLeader, created, host)   -- villain name + popup announcement
+                    -- v3.83: silent - the rolled villain name is folded into the single wave
+                    -- toast below (two toasts back to back only replace each other)
+                    local okF, nm = pcall(FlavorLeader, created, host, true)
+                    if okF and type(nm) == "string" and nm ~= "" then leaderName = nm end
                 end
             else
                 log("leader: no", ltype, "entries in DB")
@@ -416,6 +464,15 @@ local function reinforce(host, enemies, combatId, depth)
         end
     end
     log("wave done:", spawned, "spawned, pack", spent, "/", budget, "spent (leader outside budget)")
+
+    -- v3.83 (owner idea 1): a wave joining a live fight used to be invisible - only the wild
+    -- packs said anything. One short toast per wave (the client shows one at a time), wording
+    -- rolled in Flavor.lua with the fight's creature family substituted in. Suppressed when
+    -- nothing actually spawned, so a toast never lies about the battlefield.
+    if spawned > 0 then
+        Announce(JoinToast(opts.kind or "wave", etype, opts.strengthPct, leaderName),
+                 JOIN_TOAST_MS)
+    end
 
     -- v3.74 honour lever: a triggered wave can be followed by a SECOND wave ~12 s later
     -- (depth guard: the second wave never chains into a third)
@@ -425,10 +482,41 @@ local function reinforce(host, enemies, combatId, depth)
         pcall(Ext.Timer.WaitFor, SECOND_WAVE_DELAY_MS, function ()
             local okH, host2 = pcall(Osi.GetHostCharacter)
             if okH and host2 and host2 ~= "" then
-                reinforce(host2, discover(combatId, factGuids("DB_Players", 1)), combatId, 1)
+                reinforce(host2, discover(combatId, factGuids("DB_Players", 1)), combatId, 1,
+                          { kind = "second" })
             end
         end)
     end
+end
+
+-- send a scheduled wave into the fight it was armed for (v3.83). kind drives the toast
+-- wording; strengthPct (escalation only) sizes the wave as a share of a normal budget.
+-- The small settle delay is kept for every path: at CombatStarted it lets the enemies finish
+-- entering the fight, at a round boundary it lets the round-transition animations settle.
+local function deliverWave(combatId, kind, round, strengthPct)
+    log("wave scheduled:", kind, "for combat", combatId or "(current fight)",
+        "at round", round or "?", strengthPct and ("strength " .. strengthPct .. "%") or "")
+    pcall(Ext.Timer.WaitFor, WAVE_DELAY_MS, function ()
+        -- the settle delay is a window the fight can close in: never drop a wave into a
+        -- battle that finished while it was on its way
+        if RoundsEnded and RoundsEnded(combatId) then
+            log("wave stood down:", kind, "- the fight ended before it landed")
+            return
+        end
+        local okH, host = pcall(Osi.GetHostCharacter)
+        if not okH then log("GetHostCharacter threw:", host); return end
+        if not host or host == "" then log("no host anchor, giving up"); return end
+        local players = factGuids("DB_Players", 1)
+        local enemies = discover(combatId, players)
+        log("party:", #players, "enemies:", #enemies)
+        local cs = combatId and armed[combatId] or nil
+        if cs then cs.waves = cs.waves + 1 end
+        -- depth: the on-schedule wave can still chain the honour second wave; an escalation
+        -- wave never chains anything (depth 1) - the round clock is the only thing that
+        -- gets to add waves after it
+        reinforce(host, enemies, combatId, kind == "wave" and 0 or 1,
+                  { kind = kind, strengthPct = strengthPct })
+    end)
 end
 
 -- listeners --------------------------------------------------------------------
@@ -506,6 +594,12 @@ local ok, err = pcall(function ()
         end
 
         local P = diffProfile()
+
+        -- v3.83: arm this combat's round bookkeeping as soon as it passes the gates - the
+        -- long-fight escalation is its own lever and must also cover fights whose opening
+        -- roll missed (owner: a drawn-out fight needs its own danger)
+        armCombat(combatId)
+
         local chance = math.min(100, P.reinforce + misses * rand(P.stackMin, P.stackMax))
         local roll = rand(1, 100)
         if roll > chance then
@@ -514,42 +608,103 @@ local ok, err = pcall(function ()
             return
         end
         misses = 0
-        log("CombatStarted", combatId, "TRIGGERED (chance", chance .. "%, difficulty", P.label .. ")")
+        log("CombatStarted", combatId, "TRIGGERED (chance", chance .. "%, difficulty", P.label
+            .. ") - the wave lands on round", P.waveRound or 2)
 
-        -- delay the wave: enemies must have entered combat before we can classify them
-        pcall(Ext.Timer.WaitFor, WAVE_DELAY_MS, function ()
-            local okH, host = pcall(Osi.GetHostCharacter)
-            if not okH then log("GetHostCharacter threw:", host); return end
-            if not host or host == "" then log("no host anchor, giving up"); return end
-            local players = factGuids("DB_Players", 1)
-            local enemies = discover(combatId, players)
-            log("party:", #players, "enemies:", #enemies)
-            reinforce(host, enemies, combatId)
-        end)
+        -- v3.83 (owner idea 2): the wave does not land on the spot any more. Warn the party
+        -- up front, so "finish this fast and they never show" is a real choice, and let the
+        -- round clock deliver it on P.waveRound (CombatEnded before that cancels it).
+        Announce(JoinToast("incoming"), JOIN_TOAST_MS)
+        local cs = armed[combatId]
+        if cs then cs.pending = true end
     end)
 end)
 if ok then log("Chaos.lua loaded; DB types:", CHAOS_DB and "ok" or "MISSING") else log("registration threw:", err) end
 
+-- v3.83: the round clock (Rounds.lua) drives arrival timing and the long-fight escalation.
+-- Its own pcall on purpose: a missing Rounds.lua must not take the listeners above with it.
+pcall(function ()
+    RoundsSubscribe(function (combatId, round, ended)
+        local cs = armed[combatId]
+        if not cs then return end   -- combat never armed: toggle off, tutorial, load-quiet
+        local P = diffProfile()
+
+        if ended then
+            if cs.pending then
+                cs.pending = false
+                log("COMBAT", combatId, "over in round", round,
+                    "- warned reinforcements turned back")
+                Announce(JoinToast("turned"), JOIN_TOAST_MS)
+            end
+            armed[combatId] = nil
+            return
+        end
+
+        -- the in-game shout / !chaos_toggle stops everything round-driven too
+        if not CHAOS_STATE.reinforce then return end
+
+        if cs.pending and round >= (P.waveRound or 2) then
+            cs.pending = false
+            deliverWave(combatId, "wave", round)
+        end
+
+        -- owner idea 3: a fight that will not end must become dangerous. From round
+        -- P.escalate the accumulator grows by rand(escMin,escMax) every round and rolls;
+        -- when it pays out the extra wave's SIZE is rand(escStrMin,escStrMax)% plus that
+        -- same accumulator, capped at escCap (RoundEscRoll), so the payoff only grows for
+        -- the party that keeps stalling. Note: save/loading mid-fight clears `armed`
+        -- (the Lua state resets), so a restored fight restarts its escalation clock.
+        if P.escalate and P.escalate > 0 and round >= P.escalate
+           and cs.escWaves < (P.escMaxWaves or 1) then
+            local out = RoundEscRoll(cs.esc, P)
+            if out then
+                log("escalation roll: combat", combatId, "round", round, "+" .. out.add,
+                    "-> chance", out.chance .. "%, rolled", out.roll,
+                    out.hit and (" HIT, strength " .. out.strength .. "%")
+                            or (" miss (escalation waves so far " .. cs.escWaves .. ")"))
+                if out.hit then
+                    cs.escWaves = cs.escWaves + 1
+                    local strength = out.strength
+                    if cs.waves > 0 then
+                        strength = math.max(ESC_STRENGTH_FLOOR, strength - ESC_WAVE_PENALTY)
+                        log("escalation: this combat already had", cs.waves,
+                            "wave(s) - strength -" .. ESC_WAVE_PENALTY .. "% ->", strength .. "%")
+                    end
+                    deliverWave(combatId, "escalation", round, strength)
+                end
+            end
+        end
+    end)
+    log("round clock subscribed (arrival round + long-fight escalation armed)")
+end)
+
 -- console: !chaos force wave, !chaos_status, !chaos_wolf
 Ext.RegisterConsoleCommand("chaos", function ()
-    local host = Osi.GetHostCharacter()
-    if host and host ~= "" then
-        local players = factGuids("DB_Players", 1)
-        reinforce(host, discover(nil, players))
-    end
+    -- force a wave into the current fight NOW: skips the opening roll and the arrival round
+    -- (the round clock still keeps running for whatever this combat is armed for)
+    log("chaos: forced wave (roll + arrival round skipped)")
+    deliverWave(nil, "wave")
 end)
 Ext.RegisterConsoleCommand("chaos_status", function ()
     local n = 0
     for _ in pairs(seen) do n = n + 1 end
+    local armedN, pendingN = 0, 0
+    for _, cs in pairs(armed) do
+        armedN = armedN + 1
+        if cs.pending then pendingN = pendingN + 1 end
+    end
     local P = diffProfile()
     log("status: difficulty", difficultyTier(), "| level", currentLevel ~= "" and currentLevel or "?",
         currentLevel:find("^TUT_") and "(TUTORIAL: rolls off)" or "",
-        "| misses", misses, "combats seen", n,
+        "| misses", misses, "combats seen", n, "armed", armedN, "waves pending", pendingN,
         "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax,
         "budget x" .. P.budgetMul, "cap", P.maxSpawns, "leader", P.leader .. "%",
         "extraDice", P.extraDice, "secondWave", P.secondWave .. "%", "chaosType", P.chaosType .. "%",
+        "| arrival round", P.waveRound or 2, "escalation from round", P.escalate or "off",
+        "cap", (P.escCap or 60) .. "%", "esc waves/combat", P.escMaxWaves or 1,
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
+    if RoundsStatus then log(RoundsStatus()) end   -- round clock (Rounds.lua)
     if WILD_STATUS then log(WILD_STATUS()) end   -- wild pipeline snapshot (Wild.lua)
 end)
 Ext.RegisterConsoleCommand("chaos_wolf", function ()

@@ -57,6 +57,96 @@ local function villainName()
     return pick(FIRST) .. " " .. pick(EPITHET)
 end
 
+-- v3.83 JOIN announcements (owner: a reinforcement wave landing in a live fight was
+-- invisible - only the wild packs ever said anything). Randomized wording the same way the
+-- villain names are rolled, with the fight's creature family substituted into {t} when we
+-- know it (pure nicety: an unknown family gets a generic word). Keep these ASCII-only and
+-- short: the client renders them with the stock IMGUI font and estimates the toast width
+-- from the string length.
+JOIN_TOAST_MS = 3000   -- owner spec: combat toasts are short-lived (2-3 s), unlike the 10 s
+                       -- load-time summaries, so they do not sit over the combat UI
+
+local TYPE_LABEL = {
+    Humanoid = "humanoids", Beast = "beasts", Monstrosity = "monsters", Undead = "undead",
+    Fiend = "fiends", Giant = "giants", Dragon = "dragons", Aberration = "aberrations",
+    Construct = "constructs", Ooze = "oozes", Plant = "plants", Fey = "fey",
+    Elemental = "elementals", Celestial = "celestials",
+}
+local TYPE_FALLBACK = "newcomers"
+
+local JOIN_LINES = {
+    -- a wave arriving on schedule (the round-gated arrival, and !chaos forced waves)
+    wave = {
+        "The noise of battle draws {t} into the fight.",
+        "Nearby reinforcements bolster the enemy.",
+        "The warband caught up with its scouting party - {t} join in.",
+        "More {t} crash into the fray.",
+        "A horn sounds close by - {t} answer it.",
+        "Something else heard the fight: {t} arrive.",
+    },
+    -- honour profile: the second wave ~12 s after the first
+    second = {
+        "And then there are more - a second group joins the fight.",
+        "The first wave is barely engaged when the next one arrives.",
+    },
+    -- v3.83 long-fight clock: wording scaled by the wave's share of a normal budget
+    escalation = {
+        light = {
+            "A slow tail end of the warband catches up and joins the fight.",
+            "Stragglers catch up to the {t} already in the fray.",
+            "A couple of latecomers stumble into the fight.",
+        },
+        medium = {
+            "Regrouped {t} filter back into the fight.",
+            "Word spread - more {t} join the fight.",
+            "A support group caught up with the main party and joins in.",
+        },
+        heavy = {
+            "Rear support caught up: reinforced {t} pile in.",
+            "The enemy commits its reserve - {t} in numbers.",
+            "Fresh {t} arrive at a run; this fight has their attention.",
+        },
+        full = {
+            "The enemy's rear guard arrives in force - {t} everywhere.",
+            "A full reserve column joins the fight, and the enemy doubles down.",
+        },
+    },
+    -- warning at combat start: a wave was rolled and lands on a later round
+    incoming = {
+        "Distant shouting - another group has heard this fight.",
+        "Boots on the road: reinforcements are inbound.",
+        "Something answers the noise of battle, not far off.",
+        "A whistle carries from the treeline - help is coming.",
+    },
+    -- the fight ended before the warned-about wave could arrive
+    turned = {
+        "The distant shouting fades - the fight ended before reinforcements arrived.",
+    },
+}
+
+-- public: build one toast's text for a wave. kind = "wave" | "second" | "escalation" |
+-- "incoming" | "turned"; etype = the fight's dominant creature family (nil/"?" allowed);
+-- strength = escalation share of a normal budget (nil for the other kinds); leaderName is
+-- appended as a second line when the wave brought a named boss.
+function JoinToast(kind, etype, strength, leaderName)
+    local label = TYPE_LABEL[etype] or TYPE_FALLBACK
+    local lines = JOIN_LINES[kind] or JOIN_LINES.wave
+    if kind == "escalation" then
+        local tier = "medium"
+        if strength then
+            if strength >= 60 then tier = "full"
+            elseif strength >= 45 then tier = "heavy"
+            elseif strength < 30 then tier = "light" end
+        end
+        lines = JOIN_LINES.escalation[tier]
+    end
+    local text = pick(lines):gsub("{t}", label)
+    if leaderName and leaderName ~= "" then
+        text = text .. "\n" .. leaderName .. " leads them!"
+    end
+    return text
+end
+
 -- rename via the story call, with a raw string as the "localized key"
 local function renameViaStory(created, name)
     local ok, err = pcall(Osi.SetStoryDisplayName, created, name)
@@ -139,7 +229,10 @@ end
 
 -- public: name + buff a leader (no tell). isBoss prefixes "BOSS " (placeholder until real
 -- boss mechanics exist - owner decision 2026-10-31). Returns the name used.
-function FlavorLeaderCommon(created, isBoss)
+-- v3.83: silent = true suppresses the standalone announcement, because the reinforcement
+-- engine now composes ONE toast for the whole wave (join wording + this name), and two
+-- toasts in a row would just replace each other on screen.
+function FlavorLeaderCommon(created, isBoss, silent)
     local name = villainName()
     if isBoss then name = "BOSS " .. name end
     if LEADER_RENAME and created then
@@ -151,21 +244,20 @@ function FlavorLeaderCommon(created, isBoss)
     if created then
         pcall(GiveLeaderGold, created, isBoss)   -- defined in Equip.lua (loaded first)
     end
-    if created then
+    if created and not silent then
         Announce(isBoss and (name .. " looms over the battlefield!")
                      or (name .. " joins the battle with reinforcements!"))
     end
     return name
 end
 
--- public: call right after a reinforcement leader spawned (name + buffs)
--- NOTE: no player-facing tell channel exists anymore: Osiris DebugText is CONFIRMED a
--- silent no-op in BG3 (logs "shown", renders nothing - in-game 2026-10-31) and voice
--- barks fire for every char (owner rejected). Leader-join visibility is: villain name
--- + buffs + gold in the log file; a combat-log/banner line needs SE client Lua
--- (Ext.UI, backlog). Do not re-enable DebugText - it is confirmed dead.
-function FlavorLeader(created, host)
-    local name = FlavorLeaderCommon(created, false)
+-- public: call right after a reinforcement leader spawned (name + buffs).
+-- The live player-facing tell is the client IMGUI toast (Channels.Announce ->
+-- Client/AnnounceClient.lua, working since v3.66) - Osiris DebugText stays dead (logs
+-- "shown", renders nothing) and voice barks fire for every char (owner rejected), so do not
+-- reach for either; a real combat-log line would need SE client Lua (Ext.UI, backlog).
+function FlavorLeader(created, host, silent)
+    local name = FlavorLeaderCommon(created, false, silent)
     return name
 end
 

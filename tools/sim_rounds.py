@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Offline harness for Server/Rounds.lua (the combat-round clock + escalation formula).
+
+Runs the REAL Lua file against stubbed Ext/Osi, fires the Osiris events a fight produces and
+asserts the behaviour the reinforcement engine (v3.83 arrival round + long-fight waves)
+depends on:
+
+  * CombatRoundStarted is normalized, whether the engine numbers rounds from 0 or from 1
+  * a round jump notifies once per round crossed (the escalation clock rolls per round)
+  * the TurnStarted fallback lands on the right round for a known participant count, and
+    yields to the engine event as soon as that fires
+  * turns are NOT guessed when two combats are open at once
+  * CombatEnded reaches subscribers with ended = true
+  * RoundEscRoll accumulates, rolls, caps at escCap and resets after paying out
+  * the clock table is capped (old combats evicted)
+
+Needs the lupa venv AGENTS.md documents:
+    python3 -m venv /tmp/opencode/luachk && /tmp/opencode/luachk/bin/pip install lupa
+Run:
+    /tmp/opencode/luachk/bin/python tools/sim_rounds.py
+"""
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROUNDS = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                      "ScriptExtender", "Lua", "Server", "Rounds.lua")
+
+PRELUDE = r"""
+-- stubs ---------------------------------------------------------------
+local logLines = {}
+function log(...)
+    local parts = {}
+    for i = 1, select("#", ...) do parts[#parts + 1] = tostring(select(i, ...)) end
+    logLines[#logLines + 1] = table.concat(parts, " ")
+end
+LOGCOUNT = function () return #logLines end
+
+-- who is in the fight, per the harness script
+PARTICIPANTS = 6
+function factGuids(dbName, ncols)
+    local out = {}
+    for i = 1, PARTICIPANTS do out[i] = "guid_" .. i end
+    return out
+end
+
+listeners = {}
+sessionLoadedFns = {}
+Ext = {
+    Events = { SessionLoaded = { Subscribe = function (self, fn)
+                                    sessionLoadedFns[#sessionLoadedFns + 1] = fn end } },
+    Osiris = { RegisterListener = function (name, arity, when, fn)
+                                    listeners[name] = { fn = fn, arity = arity } end },
+    Timer = { MonotonicTime = function () return 1000 end,
+              WaitFor = function (ms, fn) return true end },
+    IO = { SaveFile = function () return true end },
+    DumpExport = function (x) return "" end,
+    Vars = { RegisterModVariable = function () end, RegisterUserVariable = function () end },
+    Net = { CreateChannel = function () return { Broadcast = function () end } end },
+}
+consoleCmds = {}
+function Ext.RegisterConsoleCommand(name, fn) consoleCmds[name] = fn end
+ModuleUUID = "test-uuid"
+
+function fire(name, ...)
+    local l = listeners[name]
+    if not l then error("no listener registered for " .. name) end
+    return l.fn(...)
+end
+
+-- checks --------------------------------------------------------------
+PASSED, FAILED = 0, 0
+FAILS = {}
+function check(name, cond, detail)
+    if cond then
+        PASSED = PASSED + 1
+    else
+        FAILED = FAILED + 1
+        FAILS[#FAILS + 1] = name .. (detail and (" [got " .. tostring(detail) .. "]") or "")
+    end
+end
+"""
+
+TESTS = r"""
+-- ---- the two Osiris vocabularies this feature needs must be listened for -------------
+check("listens CombatStarted", listeners["CombatStarted"] ~= nil)
+check("listens CombatRoundStarted", listeners["CombatRoundStarted"] ~= nil)
+check("CombatRoundStarted arity 2", listeners["CombatRoundStarted"].arity == 2,
+      listeners["CombatRoundStarted"] and listeners["CombatRoundStarted"].arity)
+check("listens TurnStarted", listeners["TurnStarted"] ~= nil)
+check("TurnStarted arity 1", listeners["TurnStarted"].arity == 1)
+check("listens CombatEnded", listeners["CombatEnded"] ~= nil)
+
+-- ---- subscriber sees every round step ----------------------------------------------
+local seenRounds, endedAt = {}, nil
+RoundsSubscribe(function (combatId, round, ended)
+    if ended then endedAt = round else seenRounds[#seenRounds + 1] = round end
+end)
+
+-- ---- engine numbering normalized: 0-based round sequence ---------------------------
+PARTICIPANTS = 6
+fire("CombatStarted", "C1")
+check("fresh combat is round 1", RoundsCurrent("C1") == 1, RoundsCurrent("C1"))
+check("participants snapshotted", RoundsStatus():find("6 participants") ~= nil, RoundsStatus())
+fire("CombatRoundStarted", "C1", 0)
+check("round-0 start stays round 1", RoundsCurrent("C1") == 1, RoundsCurrent("C1"))
+fire("CombatRoundStarted", "C1", 1)
+check("0-based: raw 1 -> round 2", RoundsCurrent("C1") == 2, RoundsCurrent("C1"))
+seenRounds = {}
+fire("CombatRoundStarted", "C1", 5)
+check("jump notifies every crossed round",
+      #seenRounds == 4 and seenRounds[1] == 3 and seenRounds[2] == 4
+      and seenRounds[3] == 5 and seenRounds[4] == 6,
+      table.concat(seenRounds, ","))
+check("source is osiris once the event fires", RoundsSource("C1") == "osiris", RoundsSource("C1"))
+check("out-of-order round is ignored", (function ()
+    fire("CombatRoundStarted", "C1", 2); return RoundsCurrent("C1") == 6 end)())
+
+-- ---- turn fallback: 4 participants, 8 turns -> round 3 ------------------------------
+PARTICIPANTS = 4
+fire("CombatEnded", "C1")
+check("CombatEnded notifies ended", endedAt == 6, endedAt)
+check("RoundsEnded true for a finished combat", RoundsEnded("C1") == true, RoundsEnded("C1"))
+check("RoundsEnded false while open", RoundsEnded("C2") == false, RoundsEnded("C2"))
+check("RoundsEnded false for unknown/nil", RoundsEnded("nope") == false
+      and RoundsEnded(nil) == false)
+fire("CombatStarted", "C2")
+seenRounds = {}
+for i = 1, 4 do fire("TurnStarted", "some_char") end
+check("4 participants x1 full round -> round 2", RoundsCurrent("C2") == 2, RoundsCurrent("C2"))
+for i = 5, 8 do fire("TurnStarted", "some_char") end
+check("4 participants x2 rounds -> round 3", RoundsCurrent("C2") == 3, RoundsCurrent("C2"))
+check("source is turns", RoundsSource("C2") == "turns", RoundsSource("C2"))
+
+-- ---- an engine event wins over the estimate ----------------------------------------
+fire("CombatRoundStarted", "C2", 40)   -- raw baseline becomes 40 -> round 1, then never back
+check("engine event rebases the estimate", RoundsSource("C2") == "osiris", RoundsSource("C2"))
+local before = RoundsCurrent("C2")
+for i = 1, 20 do fire("TurnStarted", "some_char") end
+check("turns no longer move an osiris clock", RoundsCurrent("C2") == before,
+      RoundsCurrent("C2"))
+
+-- ---- two fights at once: do not guess ----------------------------------------------
+fire("CombatStarted", "C3")
+seenRounds = {}
+for i = 1, 12 do fire("TurnStarted", "some_char") end
+check("ambiguous combats stall the fallback",
+      RoundsCurrent("C3") == 1 and RoundsCurrent("C2") == before,
+      tostring(RoundsCurrent("C3")) .. "/" .. tostring(RoundsCurrent("C2")))
+
+-- ---- SessionLoaded wipes the clocks -------------------------------------------------
+for _, fn in ipairs(sessionLoadedFns) do fn() end
+check("SessionLoaded clears the clocks", RoundsCurrent("C3") == nil, RoundsCurrent("C3"))
+
+-- ---- clock table is capped ----------------------------------------------------------
+for i = 1, 60 do fire("CombatStarted", "X" .. i) end
+local live = 0
+for i = 1, 60 do if RoundsCurrent("X" .. i) then live = live + 1 end end
+check("clock cap holds", live > 0 and live <= 40, live)
+check("newest combat survives eviction", RoundsCurrent("X60") ~= nil)
+
+-- ---- escalation formula ------------------------------------------------------------
+local P = { escalate = 8, escMin = 5, escMax = 5, escStrMin = 20, escStrMax = 20, escCap = 60 }
+local function scripted(vals)
+    local i = 0
+    return function (lo, hi) i = i + 1; return vals[i] or lo end
+end
+local st = { chance = 0 }
+local out = RoundEscRoll(st, P, scripted({ 5, 100 }))     -- +5, roll 100 -> miss
+check("first escalation round misses", out.hit == false and out.chance == 5, out.chance)
+out = RoundEscRoll(st, P, scripted({ 5, 9 }))             -- +5 -> 10, roll 9 -> hit
+check("escalation hits under the accumulator", out.hit == true and out.chance == 10, out.chance)
+check("strength = band + accumulator", out.strength == 30, out.strength)
+check("accumulator resets after paying out", st.chance == 0, st.chance)
+local big = { chance = 100 }
+out = RoundEscRoll(big, P, scripted({ 10, 1 }))
+check("strength capped at escCap", out.strength == 60, out.strength)
+check("accumulator resets even on a capped hit", big.chance == 0, big.chance)
+check("no escalation when the knob is off",
+      RoundEscRoll({ chance = 0 }, { escalate = 0 }) == nil
+      and RoundEscRoll({ chance = 0 }, {}) == nil)
+-- a long grind: +5 every round, rolls high until the accumulator catches up
+local grind = { chance = 0 }
+local firstHitRound, worstStrength = nil, 0
+for r = 8, 30 do
+    local o = RoundEscRoll(grind, { escalate = 8, escMin = 5, escMax = 5,
+                                    escStrMin = 20, escStrMax = 20, escCap = 60 },
+                           scripted({ 5, 99 }))
+    if o.hit then
+        if not firstHitRound then firstHitRound = r end
+        if o.strength > worstStrength then worstStrength = o.strength end
+    end
+end
+check("grind eventually pays out", firstHitRound ~= nil and firstHitRound >= 12,
+      tostring(firstHitRound))
+check("grind strength never exceeds the cap", worstStrength > 0 and worstStrength <= 60,
+      worstStrength)
+
+-- ---- defaults when a profile omits the knobs ----------------------------------------
+local dflt = { escalate = 8 }
+local o2 = RoundEscRoll({ chance = 0 }, dflt, scripted({ 7, 1 }))
+check("defaults fill in (5-10 add, 20-40 band, 60 cap)",
+      o2.strength >= 25 and o2.strength <= 60, o2.strength)
+"""
+
+
+def main() -> int:
+    from lupa import LuaRuntime
+
+    src = open(ROUNDS, "rb").read().decode("utf-8")
+    lua = LuaRuntime()
+    program = PRELUDE + "\n" + src + "\n" + TESTS + """
+REPORT = string.format("%d checks, %d failed", PASSED, FAILED)
+DETAIL = table.concat(FAILS, "; ")
+"""
+    lua.execute(program)
+    g = lua.globals()
+    print(f"Rounds.lua harness: {g.REPORT}")
+    if int(g.FAILED) == 0:
+        return 0
+    print("FAILURES:", g.DETAIL)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
