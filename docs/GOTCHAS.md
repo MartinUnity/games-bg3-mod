@@ -324,6 +324,11 @@ promote to AGENTS.md if a session could trip over it without looking.
     step, not once.
   Never trust the raw round's base (0- vs 1-based is unknowable from the header): normalize the
   first value seen per combat to round 1 and print the raw value (`[osiris raw N]`).
+  And a round NUMBER is not a duration: a round belongs to the whole fight, so with 8-9
+  characters + pets each engine round costs the players far more real minutes than with 4,
+  while the counter still advances by 1. Any round-gated grace period therefore has to be
+  party-aware (v3.83.3: `escalateRoundFor` shaves a round per character past 4) — a flat
+  "round 10" is three times the wall-clock patience for a big table.
 - **The announcement channel can carry structured payloads** (v3.83):
   `Channels.Announce:Broadcast({ text = ..., ms = ... })` reaches the client handler as a
   Lua table (vendor doc "Net Channels" uses `Broadcast({ Settings = ... })`), which is how

@@ -32,9 +32,11 @@ local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classif
 local SECOND_WAVE_DELAY_MS = 12000  -- honour: gap before a second wave lands
 -- v3.83 arrival timing + long-fight pressure (owner spec, knobs live in DIFF_PROFILES):
 -- a triggered wave ARRIVES on round P.waveRound instead of at CombatStarted, announced up
--- front so a fast finish turns them back; and from round P.escalate a per-round accumulator
--- can call an extra, smaller wave. ESC_WAVE_PENALTY keeps the extra wave fair when this
--- combat already got one (owner: "unfair to bring this in at full strength").
+-- front so a fast finish turns them back; and from a party-aware round (base P.escalate,
+-- one round earlier per character past PARTY_BASELINE, floor P.escalateFloor - v3.83.3) a
+-- per-round accumulator can call an extra, smaller wave. ESC_WAVE_PENALTY keeps the extra
+-- wave fair when this combat already got one (owner: "unfair to bring this in at full
+-- strength").
 local ESC_WAVE_PENALTY = 15       -- escalation strength -15% when a wave already landed here
 local ESC_STRENGTH_FLOOR = 20     -- the low end of the owner's rand(20,40)% band
 local ESC_BUDGET_FLOOR = 3        -- never shrink an escalation to a token single mob
@@ -142,8 +144,10 @@ function ChaosRoundsDebug()
         if cs.pending then wave = "warned, arrives round " .. (P.waveRound or 2)
         elseif cs.waves > 0 then wave = cs.waves .. " landed"
         else wave = "not rolled" end
-        parts[#parts + 1] = ("%s: wave %s | escalation %d/%d used, accumulator %d%%, rolls from round %d"):format(
-            tostring(id), wave, cs.escWaves, (P.escMaxWaves or 1), cs.esc.chance, P.escalate or 0)
+        local from = cs.escalateFrom or escalateRoundFor(P, PARTY_BASELINE) or 0
+        parts[#parts + 1] = ("%s: wave %s | escalation %d/%d used, accumulator %d%%, rolls from round %d%s"):format(
+            tostring(id), wave, cs.escWaves, (P.escMaxWaves or 1), cs.esc.chance, from,
+            cs.escalateFrom and "" or " (until the party count settles)")
     end
     if #parts == 0 then
         return "round policy: no armed combat (gates skipped it, toggle off, or it was cleaned up)"
@@ -274,19 +278,23 @@ local function dominantType(enemies)
     return best
 end
 
+-- How many player characters this combat is really up against. Never below the DB_Players
+-- count: the involved-count read can lag (v3.30 owner log: party 6 seen, involved said 1,
+-- players were still trickling into the fight 1.5 s after CombatStarted).
+local function partyInCombat(combatId)
+    local party = #factGuids("DB_Players", 1)
+    local okN, n = pcall(Osi.CombatGetInvolvedPartyMembersCount, combatId)
+    if combatId and okN and tonumber(n) and tonumber(n) > party then party = tonumber(n) end
+    return party
+end
+
 -- main wave -------------------------------------------------------------------
 -- The budget of ONE normal wave (owner's "can we call a function to get the budget of a
 -- group" ask, v3.83): hostLevel x rand(BUDGET_LO,BUDGET_HI) x difficulty x party knob, plus
 -- the profile's extra dice. Split out so the long-fight escalation can size itself as a
 -- share of it.
 local function waveBudget(base, combatId, P)
-    -- party size: count the members actually involved in this combat when we can.
-    -- v3.30: never below the DB_Players count - the involved-count read at wave time
-    -- can lag (owner log: party 6 seen, involved said 1 -> budget knob used party 1;
-    -- players were still trickling into the fight 1.5 s after CombatStarted).
-    local party = #factGuids("DB_Players", 1)
-    local okN, n = pcall(Osi.CombatGetInvolvedPartyMembersCount, combatId)
-    if combatId and okN and tonumber(n) and tonumber(n) > party then party = tonumber(n) end
+    local party = partyInCombat(combatId)
     local budget = math.floor(base * rand(BUDGET_LO, BUDGET_HI) * P.budgetMul
                               * (1 + PARTY_KNOB * math.max(0, party - 4)))
     -- v3.74 difficulty lever: extra dice - each successful roll at the wave chance adds
@@ -672,29 +680,40 @@ pcall(function ()
             deliverWave(combatId, "wave", round, nil, true)
         end
 
-        -- owner idea 3: a fight that will not end must become dangerous. From round
-        -- P.escalate the accumulator grows by rand(escMin,escMax) every round and rolls;
-        -- when it pays out the extra wave's SIZE is rand(escStrMin,escStrMax)% plus that
-        -- same accumulator, capped at escCap (RoundEscRoll), so the payoff only grows for
-        -- the party that keeps stalling. Note: save/loading mid-fight clears `armed`
-        -- (the Lua state resets), so a restored fight restarts its escalation clock.
-        if P.escalate and P.escalate > 0 and round >= P.escalate
+        -- owner idea 3: a fight that will not end must become dangerous. From the
+        -- party-aware escalation round (escalateRoundFor: base P.escalate, one round earlier
+        -- per character past 4, floor P.escalateFloor) the accumulator grows by
+        -- rand(escMin,escMax) every round and rolls; when it pays out the extra wave's SIZE
+        -- is rand(escStrMin,escStrMax)% plus HALF that accumulator, capped at escCap
+        -- (RoundEscRoll), so the payoff only grows for the party that keeps stalling.
+        -- The window resolves on the first round tick, not at CombatStarted: the involved
+        -- party count is not settled that early (v3.30). Note: save/loading mid-fight
+        -- clears `armed` (the Lua state resets), so a restored fight restarts its clock.
+        if P.escalate and P.escalate > 0
            and cs.escWaves < (P.escMaxWaves or 1) then
-            local out = RoundEscRoll(cs.esc, P)
-            if out then
-                log("escalation roll: combat", combatId, "round", round, "+" .. out.add,
-                    "-> chance", out.chance .. "%, rolled", out.roll,
-                    out.hit and (" HIT, strength " .. out.strength .. "%")
-                            or (" miss (escalation waves so far " .. cs.escWaves .. ")"))
-                if out.hit then
-                    cs.escWaves = cs.escWaves + 1
-                    local strength = out.strength
-                    if cs.waves > 0 then
-                        strength = math.max(ESC_STRENGTH_FLOOR, strength - ESC_WAVE_PENALTY)
-                        log("escalation: this combat already had", cs.waves,
-                            "wave(s) - strength -" .. ESC_WAVE_PENALTY .. "% ->", strength .. "%")
+            if not cs.escalateFrom then
+                local party = partyInCombat(combatId)
+                cs.escalateFrom = escalateRoundFor(P, party)
+                log("round policy: combat", combatId, "- party", party .. " -> escalation rolls from round",
+                    cs.escalateFrom, "(base", P.escalate .. ", floor", (P.escalateFloor or 4) .. ")")
+            end
+            if round >= cs.escalateFrom then
+                local out = RoundEscRoll(cs.esc, P)
+                if out then
+                    log("escalation roll: combat", combatId, "round", round, "+" .. out.add,
+                        "-> chance", out.chance .. "%, rolled", out.roll,
+                        out.hit and (" HIT, strength " .. out.strength .. "%")
+                                or (" miss (escalation waves so far " .. cs.escWaves .. ")"))
+                    if out.hit then
+                        cs.escWaves = cs.escWaves + 1
+                        local strength = out.strength
+                        if cs.waves > 0 then
+                            strength = math.max(ESC_STRENGTH_FLOOR, strength - ESC_WAVE_PENALTY)
+                            log("escalation: this combat already had", cs.waves,
+                                "wave(s) - strength -" .. ESC_WAVE_PENALTY .. "% ->", strength .. "%")
+                        end
+                        deliverWave(combatId, "escalation", round, strength)
                     end
-                    deliverWave(combatId, "escalation", round, strength)
                 end
             end
         end
@@ -724,8 +743,9 @@ Ext.RegisterConsoleCommand("chaos_status", function ()
         "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax,
         "budget x" .. P.budgetMul, "cap", P.maxSpawns, "leader", P.leader .. "%",
         "extraDice", P.extraDice, "secondWave", P.secondWave .. "%", "chaosType", P.chaosType .. "%",
-        "| arrival round", P.waveRound or 2, "escalation from round", P.escalate or "off",
-        "cap", (P.escCap or 60) .. "%", "esc waves/combat", P.escMaxWaves or 1,
+        "| arrival round", P.waveRound or 2, "escalation base round", P.escalate or "off",
+        "(party-4, floor", P.escalateFloor or 4, ") cap", (P.escCap or 60) .. "%",
+        "esc waves/combat", P.escMaxWaves or 1,
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
     if RoundsStatus then log(RoundsStatus()) end   -- round clock (Rounds.lua)

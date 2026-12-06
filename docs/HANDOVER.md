@@ -2,6 +2,29 @@
 
 ## Open right now
 
+- **v3.83.3 — escalation retuned on the owner's two calls (2026-12-06, pak installed,
+  needs a game restart to take effect)**:
+  * *size*: the accumulator feeds the wave's SIZE at HALF (`rand(escStrMin,escStrMax)% +
+    floor(accumulator/2)`, cap `escCap`); the TRIGGER still rolls against the full accumulator.
+    Reason: a hit typically lands 3-5 rounds into the window, so the full ramp (obs #008:
+    accumulator 13 → strength 39%) pinned every payoff onto the 60% ceiling and the quiet
+    "slow tail end" toast band was unreachable.
+  * *window*: party-aware — new `escalateRoundFor(P, party)` (Rounds.lua) treats
+    `escalate` as the **party-4 base** (now 8/7/6 baseline→honour, was 10/9/8), shaves one
+    round per character past `PARTY_BASELINE` (4) and floors at `escalateFloor` (4/4/3).
+    Owner's 8-9 party on baseline: rolls from **round 4**. Resolved lazily on the combat's
+    first round tick (the party counters disagree at `CombatStarted`, v3.30) and logged once:
+    `round policy: combat … - party 9 -> escalation rolls from round 4 (base 8, floor 4)`.
+    `partyInCombat()` is now shared with `waveBudget` (same read, one place).
+    Harness: `tools/sim_rounds.py` → 46 checks (adds half-ramp + party-window cases).
+- **Escalation path PROVEN live (owner forced test via `!chaos_round`, obs #008 log)**:
+  ten presses in one fight → `round 10 +6 -> chance 6%, rolled 69 miss`, then
+  `round 11 +7 -> chance 13%, rolled 4 HIT, strength 39%` →
+  `wave: escalation strength 39% -> budget 12` → `wave done: 2 spawned, pack 10 / 12 spent
+  (leader outside budget)` + toast "Regrouped humanoids filter back into the fight." (the
+  enemy-family substitution works). Feel check for the owner: 39% ≈ 2 mobs against a
+  9-character party. If that is too soft, the lever is `escStrMin/escStrMax` (and
+  `extraDice`), not the window.
 - **Round clock VERIFIED FIRING (owner log 2026-12-06, first v3.83 fight)**:
   `rounds: 1 open combat(s) - round 1 (osiris, 11 turns, 6 participants)` in round 1 of a
   boss-spider fight → the engine's `CombatRoundStarted(CombatGuid, Round)` DOES fire, and its
@@ -16,13 +39,12 @@
   GOTCHAS §3.
 - **STILL OPEN on v3.83 (needs play data, not code)**:
   * raw round base: `raw 0` vs `raw 1` still unseen (both normalize to round 1 — cosmetic).
-  * **Tuning for an 8-9 character party.** Rounds are per SIDE, so a big party makes each
-    round expensive in real time while the round NUMBER still climbs slowly; `waveRound` 3 /
-    `escalate` 10 may feel far too late for a 9-character team (their stalling tactic is
-    measured in rounds too). Read the `round clock:` lines of a couple of real fights and
-    then decide whether to move `escalate` down (8/7/6?) or make it party-size aware.
-  * Never yet seen live: the arrival toast → wave-on-round flow, an escalation wave, and the
-    turned-back feedback. `!chaos_round [n]` (clock fast-forward) can force them in one fight.
+  * Never yet seen live: a warned wave actually LANDING (round 3) in a fight that runs past
+    it, and the turned-back "distant shouting fades" toast (v3.83.2). The escalation wave,
+    its budget share and the family-aware join toast are now proven (above).
+  * Watch the `round policy: … party N -> escalation rolls from round R` line of a real
+    (unstaged) fight: v3.83.3 put a 9-party's window at round 4 on baseline, which is the
+    number to judge by feel over the next few sessions.
 - **v3.83.2 — warned wave that stands down now says so (owner log 2026-12-06)**: a fight that
   "ended in round 2" still produced `CombatRoundStarted raw 3` one second BEFORE
   `CombatEnded`, so the round-3 arrival armed and the settle-delay guard stood it down

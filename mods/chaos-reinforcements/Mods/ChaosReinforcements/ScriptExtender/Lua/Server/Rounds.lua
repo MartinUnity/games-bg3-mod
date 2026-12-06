@@ -116,13 +116,32 @@ function RoundsTick(combatId, steps)
 end
 
 -- ---------------------------------------------------------------------------
--- long-fight escalation formula (owner spec, v3.83)
+-- when the escalation clock opens (v3.83.3, owner: "the grace period is sized for a
+-- 4-character party and we run 8-9"). P.escalate is the party-4 BASE (8/7/6
+-- baseline->honour); every character past PARTY_BASELINE shortens the wait by one round,
+-- never below P.escalateFloor. Baseline: party 4 -> round 8, party 8 -> round 4,
+-- party 9+ -> floor 4. Only the START moves - the accumulator still has to pay out
+-- (rand(escMin,escMax) per round against 1d100), so an early window means more rolls, not
+-- a guaranteed wave.
+-- ---------------------------------------------------------------------------
+PARTY_BASELINE = 4
+function escalateRoundFor(P, party)
+    if not P or not P.escalate or P.escalate <= 0 then return nil end
+    local over = math.max(0, (tonumber(party) or PARTY_BASELINE) - PARTY_BASELINE)
+    return math.max(P.escalateFloor or 4, P.escalate - over * (P.escalatePerParty or 1))
+end
+
+-- ---------------------------------------------------------------------------
+-- long-fight escalation formula (owner spec, v3.83; size retuned v3.83.3)
 --
--- From round P.escalate, every round adds rand(escMin, escMax) to an accumulator that rolls
--- under 1d100. On a hit the wave's STRENGTH is rand(strMin, strMax) + that same accumulator,
--- capped at P.escCap - i.e. the fight not only gets likelier the longer it drags on, it gets
--- bigger, up to a ceiling. Pure function: state in, roll out, RNG injectable so a harness can
--- drive it (Chaos.lua owns when to call it and what to spawn with the result).
+-- From the escalation window every round adds rand(escMin, escMax) to an accumulator that
+-- rolls under 1d100. On a hit the wave's STRENGTH is rand(strMin, strMax)% + HALF that
+-- accumulator, capped at P.escCap. Half, not the whole thing (owner call 2026-12-06): a hit
+-- typically lands 3-5 rounds into the window, so the full accumulator (20-45) pushed
+-- strength onto the ceiling nearly always and the "slow tail end" wording was unreachable.
+-- The trigger still rolls against the FULL accumulator - only the size ramp is softer.
+-- Pure function: state in, roll out, RNG injectable so a harness can drive it (Chaos.lua owns
+-- when to call it and what to spawn with the result).
 -- ---------------------------------------------------------------------------
 function RoundEscRoll(st, P, rnd)
     rnd = rnd or math.random
@@ -134,7 +153,7 @@ function RoundEscRoll(st, P, rnd)
     local roll = rnd(1, 100)
     local out = { add = add, chance = st.chance, roll = roll, hit = roll <= st.chance }
     if out.hit then
-        out.strength = math.min(P.escCap or 60, rnd(strMin, strMax) + st.chance)
+        out.strength = math.min(P.escCap or 60, rnd(strMin, strMax) + math.floor(st.chance / 2))
         st.chance = 0     -- the clock pays out and resets
     end
     return out

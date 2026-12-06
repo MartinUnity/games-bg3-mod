@@ -58,3 +58,14 @@ Status: Open (low priority) — body gear is baked into the root template's
 CharacterVisualResourceID and BG3 only attaches body armor to NPC bodies (hand props
 only), so fixing this needs better vanilla CVRIDs + regenerating templates and rebuilding
 the pak. See docs/GOTCHAS.md §5 / docs/backlog.md cosmetic visuals note.
+
+# 008. Reinfocement v2 - arriving after round 1
+
+logfile: reinfocement-v2-arriving-after-round-1-008.log
+
+Status: Not a defect - staged test (owner fast-forwarded one fight with !chaos_round x10).
+The log is the first live proof of the escalation path: round 10 roll missed, round 11 HIT at
+chance 13% -> strength 39% -> budget 12 -> "2 spawned, pack 10 / 12 spent" + the family-aware
+join toast ("Regrouped humanoids filter back into the fight."). Kept as evidence; see
+HANDOVER v3.83.3. Retuned right after this run: strength ramp halved (39% here reads ~32%
+now) and the window made party-aware (a 9-person party starts rolling at round 4, not 10).

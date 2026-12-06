@@ -173,7 +173,7 @@ local out = RoundEscRoll(st, P, scripted({ 5, 100 }))     -- +5, roll 100 -> mis
 check("first escalation round misses", out.hit == false and out.chance == 5, out.chance)
 out = RoundEscRoll(st, P, scripted({ 5, 9 }))             -- +5 -> 10, roll 9 -> hit
 check("escalation hits under the accumulator", out.hit == true and out.chance == 10, out.chance)
-check("strength = band + accumulator", out.strength == 30, out.strength)
+check("strength = band + HALF the accumulator", out.strength == 25, out.strength)
 check("accumulator resets after paying out", st.chance == 0, st.chance)
 local big = { chance = 100 }
 out = RoundEscRoll(big, P, scripted({ 10, 1 }))
@@ -182,6 +182,14 @@ check("accumulator resets even on a capped hit", big.chance == 0, big.chance)
 check("no escalation when the knob is off",
       RoundEscRoll({ chance = 0 }, { escalate = 0 }) == nil
       and RoundEscRoll({ chance = 0 }, {}) == nil)
+-- v3.83.3 (owner call): the SIZE ramp is half the accumulator, the TRIGGER is not.
+-- Two rolls into a window (accumulator 10) the old formula was already 30%; the softer
+-- ramp keeps the "slow tail end" band reachable instead of pinning every wave to the cap.
+check("trigger still uses the full accumulator",
+      RoundEscRoll({ chance = 9 }, P, scripted({ 5, 15 })).hit == false
+      and RoundEscRoll({ chance = 9 }, P, scripted({ 5, 14 })).hit == true)
+check("early hit stays under the cap band",
+      RoundEscRoll({ chance = 0 }, P, scripted({ 5, 1 })).strength == 22)
 -- a long grind: +5 every round, rolls high until the accumulator catches up
 local grind = { chance = 0 }
 local firstHitRound, worstStrength = nil, 0
@@ -202,8 +210,33 @@ check("grind strength never exceeds the cap", worstStrength > 0 and worstStrengt
 -- ---- defaults when a profile omits the knobs ----------------------------------------
 local dflt = { escalate = 8 }
 local o2 = RoundEscRoll({ chance = 0 }, dflt, scripted({ 7, 1 }))
-check("defaults fill in (5-10 add, 20-40 band, 60 cap)",
-      o2.strength >= 25 and o2.strength <= 60, o2.strength)
+check("defaults fill in (5-10 add, 20-40 band, half ramp)",
+      o2.add == 7 and o2.strength == 23, o2.strength)
+
+-- ---- party-aware escalation window (v3.83.3) ----------------------------------------
+-- P.escalate is the party-4 base; one round shaved per character past PARTY_BASELINE (4),
+-- down to P.escalateFloor. Owner runs 8-9, so on baseline the clock opens at round 4.
+local BASE = { escalate = 8, escalateFloor = 4 }      -- baseline
+local TACT = { escalate = 7, escalateFloor = 4 }      -- tactician
+local HON  = { escalate = 6, escalateFloor = 3 }      -- honour
+check("party 4 keeps the profile base",
+      escalateRoundFor(BASE, 4) == 8 and escalateRoundFor(TACT, 4) == 7
+      and escalateRoundFor(HON, 4) == 6,
+      escalateRoundFor(BASE, 4))
+check("owner-sized party 8 -> round 4 on baseline",
+      escalateRoundFor(BASE, 8) == 4, escalateRoundFor(BASE, 8))
+check("party 9 and beyond sit on the floor",
+      escalateRoundFor(BASE, 9) == 4 and escalateRoundFor(BASE, 12) == 4
+      and escalateRoundFor(HON, 9) == 3, escalateRoundFor(HON, 9))
+check("a smaller party is not punished with an earlier clock",
+      escalateRoundFor(BASE, 1) == 8 and escalateRoundFor(BASE, 3) == 8)
+check("missing party count falls back to the base",
+      escalateRoundFor(BASE, nil) == 8 and escalateRoundFor(BASE, "?") == 8)
+check("window off stays off",
+      escalateRoundFor({ escalate = 0 }, 9) == nil and escalateRoundFor({}, 9) == nil)
+check("no profile opens the window before round 3",
+      escalateRoundFor(BASE, 99) >= 4 and escalateRoundFor(TACT, 99) >= 4
+      and escalateRoundFor(HON, 99) >= 3)
 """
 
 
