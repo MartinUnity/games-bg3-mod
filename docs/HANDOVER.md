@@ -23,6 +23,14 @@
     then decide whether to move `escalate` down (8/7/6?) or make it party-size aware.
   * Never yet seen live: the arrival toast → wave-on-round flow, an escalation wave, and the
     turned-back feedback. `!chaos_round [n]` (clock fast-forward) can force them in one fight.
+- **v3.83.2 — warned wave that stands down now says so (owner log 2026-12-06)**: a fight that
+  "ended in round 2" still produced `CombatRoundStarted raw 3` one second BEFORE
+  `CombatEnded`, so the round-3 arrival armed and the settle-delay guard stood it down
+  (`wave stood down: wave - the fight ended before it landed`) — correct, but the party had
+  been warned and then heard nothing. `deliverWave(..., warned)` now fires the
+  "distant shouting fades" toast on that path too, so every warned wave ends with either a
+  join toast or the fade. Lesson for round math: `CombatEnded` can arrive AFTER the next
+  round's `CombatRoundStarted` — never treat "round N reached" as "fight still alive".
 - **v3.83 round pressure + join toasts (owner's three ideas, PENDING PLAYTEST)**: three
   interlocking changes, all Lua-only (pak installed, `!chaos_root` still expects 1958).
   1. **Every reinforcement wave now says something.** One short IMGUI toast per wave

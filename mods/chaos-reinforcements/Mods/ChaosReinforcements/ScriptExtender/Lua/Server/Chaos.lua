@@ -509,17 +509,22 @@ local function reinforce(host, enemies, combatId, depth, opts)
 end
 
 -- send a scheduled wave into the fight it was armed for (v3.83). kind drives the toast
--- wording; strengthPct (escalation only) sizes the wave as a share of a normal budget.
+-- wording; strengthPct (escalation only) sizes the wave as a share of a normal budget;
+-- warned = the party got the "inbound" toast for THIS wave, so a stand-down must close that
+-- loop with feedback (owner log 2026-12-06: the engine fired `CombatRoundStarted raw 3` one
+-- second before `CombatEnded`, so the wave armed, stood down, and the player heard nothing
+-- after being warned).
 -- The small settle delay is kept for every path: at CombatStarted it lets the enemies finish
 -- entering the fight, at a round boundary it lets the round-transition animations settle.
-local function deliverWave(combatId, kind, round, strengthPct)
+local function deliverWave(combatId, kind, round, strengthPct, warned)
     log("wave scheduled:", kind, "for combat", combatId or "(current fight)",
-        "at round", round or "?", strengthPct and ("strength " .. strengthPct .. "%") or "")
+        "at round", round or "?", strengthPct and (", strength " .. strengthPct .. "%") or "")
     pcall(Ext.Timer.WaitFor, WAVE_DELAY_MS, function ()
         -- the settle delay is a window the fight can close in: never drop a wave into a
         -- battle that finished while it was on its way
         if RoundsEnded and RoundsEnded(combatId) then
             log("wave stood down:", kind, "- the fight ended before it landed")
+            if warned then Announce(JoinToast("turned"), JOIN_TOAST_MS) end
             return
         end
         local okH, host = pcall(Osi.GetHostCharacter)
@@ -664,7 +669,7 @@ pcall(function ()
 
         if cs.pending and round >= (P.waveRound or 2) then
             cs.pending = false
-            deliverWave(combatId, "wave", round)
+            deliverWave(combatId, "wave", round, nil, true)
         end
 
         -- owner idea 3: a fight that will not end must become dangerous. From round
