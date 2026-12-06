@@ -1,7 +1,45 @@
-# HANDOVER — state of play (2026-12-05)
+# HANDOVER — state of play (2026-12-06)
 
 ## Open right now
 
+- **v3.83 round pressure + join toasts (owner's three ideas, PENDING PLAYTEST)**: three
+  interlocking changes, all Lua-only (pak installed, `!chaos_root` still expects 1958).
+  1. **Every reinforcement wave now says something.** One short IMGUI toast per wave
+     (3 s, `JOIN_TOAST_MS` in Flavor.lua), wording rolled from pools the same way villain
+     names are, with the fight's creature family substituted into the text ("The noise of
+     battle draws fiends into the fight."). A rolled leader's name rides as a second line
+     instead of firing its own toast (`FlavorLeader(created, host, silent)` — two toasts in
+     a row only replace each other on screen). `Announce(text, ms)` + a
+     `{ text, ms }` channel payload let a message choose its stay; nothing is announced when
+     a wave spawned zero mobs, so a toast never lies.
+  2. **Waves ARRIVE on a round instead of at CombatStarted** (`waveRound`: 3 baseline,
+     2 tactician/honour). At CombatStarted the party gets a warning toast ("Distant
+     shouting - another group has heard this fight.") and the wave is delivered when the
+     round clock reaches that round; end the fight earlier and it stands down (toast:
+     "The distant shouting fades - the fight ended before reinforcements arrived.").
+     So: win inside two rounds on baseline and they never show.
+  3. **Long fights escalate** (`escalate`: round 10 baseline / 9 tactician / 8 honour —
+     owner picked 8 as the starting number). From that round every round adds rand(5,10)%
+     to an accumulator that rolls under 1d100; on a hit the extra wave's SIZE is
+     rand(20,40)% **plus that same accumulator**, capped at 60% of a normal wave budget
+     (`RoundEscRoll`, pure + unit-tested), minus 15% if this combat already got a wave
+     (owner's "unfair at full strength"). Toast wording scales with that share
+     (stragglers → reserve → rear guard in force). Cap per combat: `escMaxWaves` 1/1/2.
+- **THE decisive unknown: does `CombatRoundStarted(CombatGuid, Round)` actually fire?**
+  It is declared in every `story_header.div` (arity 2 for `RegisterListener`) but no vanilla
+  goal uses it and our logs never showed it. `Rounds.lua` therefore runs a second source
+  (`TurnStarted` count / participants) and says which one drives. **First fight of the next
+  playtest: run `!chaos_rounds` and grep the log for `CombatRoundStarted IS FIRING`.**
+  `source osiris` = authoritative rounds; `source turns` = coarse estimate (±1 round),
+  retune `waveRound`/`escalate` from the `round clock:` lines if it drifts.
+  `!chaos_round [n]` fast-forwards the clock to test a round-8 escalation without playing it;
+  `!chaos_toast [ms] [text]` probes the toast channel/stay. Both sides covered by
+  `tools/sim_rounds.py` (36 checks: normalization, fallback, caps, escalation math) and
+  `tools/sim_join_toast.py` (25 checks: substitution, tiers, lengths). ⚠️ The lupa venv
+  AGENTS.md references (`/tmp/opencode/luachk`) had vanished — recreated with
+  `python3 -m venv /tmp/opencode/luachk && pip install lupa`; syntax gate:
+  `/tmp/opencode/luachk/bin/python /tmp/opencode/luacheck.py <files>` (script lives in
+  /tmp, worth promoting into tools/ if it keeps going missing).
 - **v3.81 randomized NPC looks (pack route, PENDING OWNER INSPECTION)**: squads no longer
   uniform — `EquipMob` now picks a RANDOM pack per CHAOST humanoid spawn from our own set
   (pak stats `Stats/Generated/Data/CHAOS_Equipment.txt`: `CHAOS_EQ_Leather/Studded/Scale/

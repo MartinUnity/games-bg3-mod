@@ -114,12 +114,16 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.81**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.83**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
-(`Server/{Common,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
-Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`):
-`docs/console-commands.md`. Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
+(`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
+⚠️ Anything round-gated (wave arrival round, long-fight escalation) runs off `Rounds.lua`'s
+combat clock: the engine's `CombatRoundStarted` event is declared but never proven to fire,
+so check `!chaos_rounds` (source `osiris` vs `turns`) before believing a round number.
+Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
+`!chaos_rounds`, `!chaos_round`, `!chaos_toast`): `docs/console-commands.md`.
+Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ## Validate after touching things
 
@@ -135,7 +139,10 @@ Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!cha
 - Team templates / spells: `tools/gen_teams.py` hard-validates against
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
   boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
-  digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv `/tmp/opencode/luachk`).
+  digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv
+  `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone).
+  Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
+  (round clock + escalation math), `tools/sim_join_toast.py` (toast wording).
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template); `--templates`
   adds the cosmetic template-banding note, `--fix NAME,..` rewrites. Rules + exceptions: GOTCHAS §4.

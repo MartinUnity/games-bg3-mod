@@ -4,6 +4,25 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## v3.83 follow-ups (2026-12-06)
+
+- **`!chaos_rename <text>` renames to "chaos_rename <text>"**: SE passes the command name as
+  the handler's FIRST arg (vendor doc: `!test 1 2` → `testCmd("test", 1, 2)`), and this
+  handler joins every varargs. One-line fix (`select(2, ...)`) — documented in
+  `docs/console-commands.md` §3.7, not worth a version on its own.
+- **The offline Lua syntax checker lives in /tmp and keeps disappearing** (`/tmp/opencode/
+  luacheck.py`, lupa venv `/tmp/opencode/luachk`). Promote to `tools/check_lua_syntax.py` so
+  the gate does not depend on a tmp dir surviving.
+- **Round estimates are per-character-turn based.** If `CombatRoundStarted` turns out NOT to
+  fire (see HANDOVER v3.83), the fallback counts `TurnStarted` / participants, which lags when
+  participants die mid-fight (dead chars stop accruing turns). If the log shows the drift,
+  re-snapshot participants per round or count only the host's turns ×2 (BG3 initiative is
+  per-side blocks).
+- **Escalation is off for a fight restored from a save mid-way**: the round clock + `armed`
+  are session tables (the Lua state resets on load), so a save loaded INTO a round-9 fight
+  restarts its escalation clock at whatever round the new session counts. Only costs a
+  late wave in a rare case; persisted ledgers would be needed to fix it properly.
+
 ## Wild ambushes: random fights WITHOUT an existing combat (owner question, 2026-10-31)
 
 Vanilla has NO engine-level random encounters: the Osiris header only offers

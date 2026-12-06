@@ -307,6 +307,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   "read but never written" when compiling only our goals — whitelisted via the staged
   `story_orphanqueries_ignore_local.txt` (`Name Arity` lines), lslib's own mechanism.
 
+- **Combat round vocabulary exists, but is UNPROVEN at runtime** (v3.83, `Rounds.lua`):
+  every `story_header.div` declares `event CombatRoundStarted((GUIDSTRING)_CombatGuid,
+  (INTEGER)_Round)` and `event TurnStarted((GUIDSTRING)_Object)`, and `RegisterListener`
+  arity for events = the declared parameter count (`CombatStarted` → 1, `EnteredCombat` → 2,
+  so `CombatRoundStarted` → 2, `TurnStarted` → 1). No vanilla goal uses
+  `CombatRoundStarted`, and nothing in our logs proved it fires — so the round clock keeps
+  BOTH sources (engine event, else TurnStarted count / participants) and reports which one
+  drove (`!chaos_rounds`, `round clock: <id> -> round N (turns 12/8)`). Never trust the raw
+  number's base: normalize the first value seen per combat to round 1.
+- **The announcement channel can carry structured payloads** (v3.83):
+  `Channels.Announce:Broadcast({ text = ..., ms = ... })` reaches the client handler as a
+  Lua table (vendor doc "Net Channels" uses `Broadcast({ Settings = ... })`), which is how
+  a toast's stay length varies per message (combat toasts 3 s, load-time summaries 10 s).
+  Strings still work — keep the client handler accepting both shapes.
+
 ## 4. Stats / progressions / spells
 
 - **Stat overrides merge FIELD-WISE: an omitted `data` field is inherited, not cleared**

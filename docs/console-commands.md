@@ -34,6 +34,9 @@ game restart, nothing persisted).
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
 | `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
+| `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
+| `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
+| `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
 
 ## 2. Non-console equivalent
 
@@ -46,19 +49,30 @@ engines. Same state as `!chaos_toggle`.
 ### 3.1 `!chaos` — force a reinforcement wave
 Runs the reinforcement engine against the CURRENT combat immediately:
 `wave: type … budget …` lines follow, waves spawn ~1.5 s after the command.
-Use mid-fight to test composition (TEAM mode, leaders, gear). Bypasses only the
-per-combat chance roll; if no fight is active, `discover(nil, …)` classifies nothing —
+Use mid-fight to test composition (TEAM mode, leaders, gear). Bypasses the per-combat
+chance roll AND the v3.83 arrival round (`waveRound`), so it lands on the spot; if the
+combat already ended in the meantime the wave stands down instead of spawning
+(`wave stood down:`). If no fight is active, `discover(nil, …)` classifies nothing —
 it acts like a no-fight call (pool fallback), so call it DURING a fight.
 
 ### 3.2 `!chaos_status` — pipeline snapshot
-Two lines (v3.74 adds the difficulty profile to both):
+Two lines (v3.74 adds the difficulty profile to both; v3.83 adds arrival/escalation knobs
+and a third line from the round clock):
 ```
-status: difficulty honour | misses N combats seen M | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | toggles: wilds ON reinforce ON
+status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | arrival round 2 escalation from round 8 cap 60% esc waves/combat 2 | toggles: wilds ON reinforce ON
+rounds: 1 open combat(s) - round 4 (turns, 21 turns, 9 participants)
 wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
 - `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
   knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
 - `misses` = combat rolls without a wave (each adds +stack to the next roll)
+- `armed N` = combats the round clock is driving (arrival + escalation), `waves pending` =
+  warned-about waves still waiting for their arrival round
+- `arrival round` = round the warned wave lands on; `escalation from round` = where the
+  long-fight accumulator starts rolling (0/off = feature off for this difficulty)
+- `rounds: …` = the round clock (Rounds.lua): `osiris` means the engine's own
+  `CombatRoundStarted` is firing (authoritative), `turns` means the derived estimate is
+  driving — see §3.11
 - `groups n/3` = live wild groups vs cap; `backoff` = minutes left of the post-fight cooldown
 - `campers N` = characters with a camp latch (0 when out of camp; summons/pets count and
   never clear — the `camp-quiet Xs` part is the real wake/sleep signal)
@@ -98,6 +112,10 @@ Same flip as the shouts; argument-less call prints usage.
 ### 3.7 `!chaos_rename <text>`
 Sets the host's story display name (was the escape hatch for the nameless-mob bug —
 kept as flavor/debug tool). Spaces work; empty name is rejected.
+⚠️ Known quirk (v3.83, not yet fixed): SE passes the command NAME as the first handler arg
+(`!test 1 2` → `testCmd("test", 1, 2)`), and this handler joins ALL of them, so
+`!chaos_rename Bob` actually sets `chaos_rename Bob`. Other commands here skip arg 1
+(`function (_, …)`); fix = `select(2, ...)`.
 
 ### 3.8 `!chaos_leak [temp|perm|kill|persist|clear]` — "gear on the floor with no mobs" probe
 Spawns fully equipped CHAOST_* mob(s) next to the host and then reports what happens to each
@@ -205,6 +223,30 @@ a full squad, e.g. `!chaos_packtest CHAOS_EQ_Plate halfling_m`. Output goes to B
 `ChaosReinforcements.log` and `Chaos_probe.log`. Historical verdict (v3.80): packs DO
 compose body art post-spawn — shipped as the bare-legs fix (EquipMob gives one pack
 per CHAOST humanoid spawn, band-random since v3.81).
+
+### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
+```
+rounds: 1 open combat(s) - round 4 (turns, 21 turns, 9 participants)
+```
+Round-gated features (the arrival round, the long-fight escalation) run off `Rounds.lua`.
+`source osiris` = the engine's own `CombatRoundStarted(combat, round)` event is firing —
+authoritative. `source turns` = the fallback (TurnStarted count / participants) is driving,
+which means the event does NOT fire in this build; the estimates are then ~1 round coarse
+but usable. **Run this in the first fight of every playtest** — it settles which channel is
+real (the log also prints `CombatRoundStarted IS FIRING - raw round N` once per combat).
+
+### 3.12 `!chaos_round [n]` — fast-forward the round clock (v3.83)
+Advances the single open combat's clock n rounds (default 1). Synthetic: the engine keeps
+fighting its own round, but the mod's arrival round and the escalation accumulator react as
+if those rounds had passed — the way to test a round-8 escalation without playing ten rounds.
+Needs exactly one open combat (two fights at once = ambiguous, the command refuses).
+`chaos_round: <combat> clock now at round 9 (synthetic - the engine is unaffected)`
+
+### 3.13 `!chaos_toast [ms] [text]` — toast probe (v3.83)
+Pushes one announcement through `Channels.Announce` to the client IMGUI toast. Bare call
+sends a sample line at the combat stay (3 s). With ms: `!chaos_toast 8000 long stay test`.
+Use it to check that the toast channel is up, that a wording line is not too wide, and to
+compare stays (combat toasts 3 s vs the 10 s load-time summaries) without needing a fight.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
