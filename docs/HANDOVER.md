@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **Round clock VERIFIED FIRING (owner log 2026-12-06, first v3.83 fight)**:
+  `rounds: 1 open combat(s) - round 1 (osiris, 11 turns, 6 participants)` in round 1 of a
+  boss-spider fight → the engine's `CombatRoundStarted(CombatGuid, Round)` DOES fire, and its
+  guid is the same key `CombatStarted` gave (one clock entry, not two), so arrival gating and
+  the escalation clock are driven by real rounds. Reading that line also taught us:
+  `TurnStarted` is per CHARACTER (11 events inside engine round 1 of a 8-player + pet vs
+  3-spiders fight) so the turn fallback is a coarse insurance, never a round counter; and
+  `DB_Is_InCombat` at `CombatStarted` under-counts badly (6 rows for a ~12-actor fight).
+  v3.83.1 therefore re-reads participants every round step and `!chaos_rounds` now prints
+  `round N [osiris raw N] T turn events, M in combat` plus a second `round policy:` line
+  (wave rolled / arrival round / escalation waves spent / accumulator %). Full findings:
+  GOTCHAS §3.
+- **STILL OPEN on v3.83 (needs play data, not code)**:
+  * raw round base: `raw 0` vs `raw 1` still unseen (both normalize to round 1 — cosmetic).
+  * **Tuning for an 8-9 character party.** Rounds are per SIDE, so a big party makes each
+    round expensive in real time while the round NUMBER still climbs slowly; `waveRound` 3 /
+    `escalate` 10 may feel far too late for a 9-character team (their stalling tactic is
+    measured in rounds too). Read the `round clock:` lines of a couple of real fights and
+    then decide whether to move `escalate` down (8/7/6?) or make it party-size aware.
+  * Never yet seen live: the arrival toast → wave-on-round flow, an escalation wave, and the
+    turned-back feedback. `!chaos_round [n]` (clock fast-forward) can force them in one fight.
 - **v3.83 round pressure + join toasts (owner's three ideas, PENDING PLAYTEST)**: three
   interlocking changes, all Lua-only (pak installed, `!chaos_root` still expects 1958).
   1. **Every reinforcement wave now says something.** One short IMGUI toast per wave
@@ -25,16 +46,13 @@
      (`RoundEscRoll`, pure + unit-tested), minus 15% if this combat already got a wave
      (owner's "unfair at full strength"). Toast wording scales with that share
      (stragglers → reserve → rear guard in force). Cap per combat: `escMaxWaves` 1/1/2.
-- **THE decisive unknown: does `CombatRoundStarted(CombatGuid, Round)` actually fire?**
-  It is declared in every `story_header.div` (arity 2 for `RegisterListener`) but no vanilla
-  goal uses it and our logs never showed it. `Rounds.lua` therefore runs a second source
-  (`TurnStarted` count / participants) and says which one drives. **First fight of the next
-  playtest: run `!chaos_rounds` and grep the log for `CombatRoundStarted IS FIRING`.**
-  `source osiris` = authoritative rounds; `source turns` = coarse estimate (±1 round),
-  retune `waveRound`/`escalate` from the `round clock:` lines if it drifts.
+- **Was THE decisive unknown, now RESOLVED (see the VERIFIED entry above): does
+  `CombatRoundStarted(CombatGuid, Round)` fire?** Yes. `Rounds.lua` keeps the second source
+  (`TurnStarted` count / who-is-in-combat) anyway, so a future engine change cannot make
+  the feature silently no-op, and `!chaos_rounds` reports which one drives.
   `!chaos_round [n]` fast-forwards the clock to test a round-8 escalation without playing it;
   `!chaos_toast [ms] [text]` probes the toast channel/stay. Both sides covered by
-  `tools/sim_rounds.py` (36 checks: normalization, fallback, caps, escalation math) and
+  `tools/sim_rounds.py` (37 checks: normalization, fallback, caps, escalation math) and
   `tools/sim_join_toast.py` (25 checks: substitution, tiers, lengths). ⚠️ The lupa venv
   AGENTS.md references (`/tmp/opencode/luachk`) had vanished — recreated with
   `python3 -m venv /tmp/opencode/luachk && pip install lupa`; syntax gate:

@@ -72,8 +72,12 @@ local function advance(combatId, st, to, why)
     if not to or to <= st.round then return end
     while st.round < to do
         st.round = st.round + 1
+        -- re-count who is fighting: DB_Is_InCombat is still filling at CombatStarted (the
+        -- same lag the wave code works around), and summons/deaths move it mid-fight
+        local live = #factGuids("DB_Is_InCombat", 2)
+        if live > 0 then st.participants = live end
         log("round clock:", combatId, "-> round", st.round, "(" .. why .. ")",
-            st.participants > 0 and ("participants " .. st.participants) or "")
+            st.participants > 0 and ("in combat " .. st.participants) or "")
         notify(combatId, st)
         if st.ended then break end
     end
@@ -136,7 +140,11 @@ function RoundEscRoll(st, P, rnd)
     return out
 end
 
--- one-line snapshot for !chaos_rounds (and !chaos_status)
+-- one-line snapshot for !chaos_rounds (and !chaos_status). Vocabulary matters here (owner
+-- playtest 2026-12-06): `round` is the ENGINE round (raw = the number the event itself
+-- carried, normalized so the first one seen = 1); `turn events` is how many characters have
+-- begun a turn, counted for information only once the engine drives; `in combat N` is the
+-- live DB_Is_InCombat count for this fight.
 function RoundsStatus()
     local n = 0
     local parts = {}
@@ -144,8 +152,11 @@ function RoundsStatus()
         local st = clock[id]
         if st and not st.ended then
             n = n + 1
-            parts[#parts + 1] = ("round %d (%s, %d turns, %d participants)"):format(
-                st.round, st.source, st.turns, st.participants)
+            local live = #factGuids("DB_Is_InCombat", 2)
+            parts[#parts + 1] = ("round %d [%s%s] %d turn events, %d in combat"):format(
+                st.round, st.source,
+                st.rawRound ~= nil and (" raw " .. tostring(st.rawRound)) or "",
+                st.turns, live > 0 and live or st.participants)
         end
     end
     return string.format("rounds: %d open combat(s)%s", n,
@@ -179,9 +190,11 @@ pcall(function ()
         end
         if not st.roundBase then
             st.roundBase = r
-            log("CombatRoundStarted IS FIRING - raw round", r, "treated as round 1")
+            log("CombatRoundStarted IS FIRING - raw round", r, "treated as round 1",
+                "(combat", combatId, ")")
         end
         st.source = "osiris"
+        st.rawRound = r
         advance(combatId, st, 1 + (r - st.roundBase), "CombatRoundStarted raw " .. r)
     end)
 
@@ -210,9 +223,11 @@ pcall(function ()
     end)
 end)
 
--- !chaos_rounds: is the round clock live, and which source drives it?
+-- !chaos_rounds: is the round clock live, which source drives it, and what is the
+-- reinforcement engine doing with those rounds (Chaos.lua's ChaosRoundsDebug)
 Ext.RegisterConsoleCommand("chaos_rounds", function ()
     log(RoundsStatus())
+    if ChaosRoundsDebug then log(ChaosRoundsDebug()) end
 end)
 
 -- !chaos_round [n]: push the clock of the open combat n rounds (default 1) without

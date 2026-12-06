@@ -13,11 +13,11 @@ when they graduate. Date each entry; delete when done or rejected.
 - **The offline Lua syntax checker lives in /tmp and keeps disappearing** (`/tmp/opencode/
   luacheck.py`, lupa venv `/tmp/opencode/luachk`). Promote to `tools/check_lua_syntax.py` so
   the gate does not depend on a tmp dir surviving.
-- **Round estimates are per-character-turn based.** If `CombatRoundStarted` turns out NOT to
-  fire (see HANDOVER v3.83), the fallback counts `TurnStarted` / participants, which lags when
-  participants die mid-fight (dead chars stop accruing turns). If the log shows the drift,
-  re-snapshot participants per round or count only the host's turns ×2 (BG3 initiative is
-  per-side blocks).
+- **Round estimates are per-character-turn based.** PROVEN in playtest 2026-12-06: the engine's
+  `CombatRoundStarted` fires, and `TurnStarted` is per character (11 events inside one engine
+  round), so the fallback is only insurance — and it now re-snapshots who-is-in-combat on every
+  round step. If it ever has to drive, expect it to lag when participants die mid-fight (dead
+  chars stop accruing turns); a better model then: count only the host's turns.
 - **Escalation is off for a fight restored from a save mid-way**: the round clock + `armed`
   are session tables (the Lua state resets on load), so a save loaded INTO a round-9 fight
   restarts its escalation clock at whatever round the new session counts. Only costs a

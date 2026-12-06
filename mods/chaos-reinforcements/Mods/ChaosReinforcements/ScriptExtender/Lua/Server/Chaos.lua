@@ -132,6 +132,25 @@ local function armCombat(combatId)
     return cs
 end
 
+-- v3.83: what the engine is doing with the round clock, for !chaos_rounds (owner playtest).
+-- Joined into ONE line because the log is line-based.
+function ChaosRoundsDebug()
+    local P = diffProfile()
+    local parts = {}
+    for id, cs in pairs(armed) do
+        local wave
+        if cs.pending then wave = "warned, arrives round " .. (P.waveRound or 2)
+        elseif cs.waves > 0 then wave = cs.waves .. " landed"
+        else wave = "not rolled" end
+        parts[#parts + 1] = ("%s: wave %s | escalation %d/%d used, accumulator %d%%, rolls from round %d"):format(
+            tostring(id), wave, cs.escWaves, (P.escMaxWaves or 1), cs.esc.chance, P.escalate or 0)
+    end
+    if #parts == 0 then
+        return "round policy: no armed combat (gates skipped it, toggle off, or it was cleaned up)"
+    end
+    return "round policy: " .. table.concat(parts, " ;; ")
+end
+
 local function rand(lo, hi) return math.random(lo, hi) end
 
 -- spawn ----------------------------------------------------------------------

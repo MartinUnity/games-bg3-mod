@@ -307,15 +307,23 @@ promote to AGENTS.md if a session could trip over it without looking.
   "read but never written" when compiling only our goals — whitelisted via the staged
   `story_orphanqueries_ignore_local.txt` (`Name Arity` lines), lslib's own mechanism.
 
-- **Combat round vocabulary exists, but is UNPROVEN at runtime** (v3.83, `Rounds.lua`):
-  every `story_header.div` declares `event CombatRoundStarted((GUIDSTRING)_CombatGuid,
-  (INTEGER)_Round)` and `event TurnStarted((GUIDSTRING)_Object)`, and `RegisterListener`
+- **Combat round events FIRE** (v3.83, PROVEN in the owner's playtest log 2026-12-06;
+  `Rounds.lua`): every `story_header.div` declares `event CombatRoundStarted((GUIDSTRING)
+  _CombatGuid, (INTEGER)_Round)` and `event TurnStarted((GUIDSTRING)_Object)`; `RegisterListener`
   arity for events = the declared parameter count (`CombatStarted` → 1, `EnteredCombat` → 2,
-  so `CombatRoundStarted` → 2, `TurnStarted` → 1). No vanilla goal uses
-  `CombatRoundStarted`, and nothing in our logs proved it fires — so the round clock keeps
-  BOTH sources (engine event, else TurnStarted count / participants) and reports which one
-  drove (`!chaos_rounds`, `round clock: <id> -> round N (turns 12/8)`). Never trust the raw
-  number's base: normalize the first value seen per combat to round 1.
+  so `CombatRoundStarted` → 2, `TurnStarted` → 1). Observed live in round 1 of a real fight:
+  `rounds: 1 open combat(s) - round 1 (osiris, 11 turns, 6 participants)`. Three facts came
+  out of reading that line:
+  * `CombatRoundStarted`'s `_CombatGuid` is the SAME key as `CombatStarted`'s — the fight
+    produced ONE clock entry, not two, so round events can drive combat-keyed policy;
+  * `TurnStarted` fires **per character per round** (11 events during one engine round of a
+    8-player + pet vs 3-spiders fight) — turn counts are NOT a round counter; the per-character
+    estimate is coarse insurance and the engine event is the authority;
+  * `DB_Is_InCombat` at `CombatStarted` still UNDER-COUNTS (6 rows for a ~12-actor fight —
+    same lag the wave code works around), so participant snapshots are re-read on every round
+    step, not once.
+  Never trust the raw round's base (0- vs 1-based is unknowable from the header): normalize the
+  first value seen per combat to round 1 and print the raw value (`[osiris raw N]`).
 - **The announcement channel can carry structured payloads** (v3.83):
   `Channels.Announce:Broadcast({ text = ..., ms = ... })` reaches the client handler as a
   Lua table (vendor doc "Net Channels" uses `Broadcast({ Settings = ... })`), which is how

@@ -101,7 +101,8 @@ end)
 PARTICIPANTS = 6
 fire("CombatStarted", "C1")
 check("fresh combat is round 1", RoundsCurrent("C1") == 1, RoundsCurrent("C1"))
-check("participants snapshotted", RoundsStatus():find("6 participants") ~= nil, RoundsStatus())
+check("status shows the live in-combat count", RoundsStatus():find("6 in combat") ~= nil,
+      RoundsStatus())
 fire("CombatRoundStarted", "C1", 0)
 check("round-0 start stays round 1", RoundsCurrent("C1") == 1, RoundsCurrent("C1"))
 fire("CombatRoundStarted", "C1", 1)
@@ -113,6 +114,8 @@ check("jump notifies every crossed round",
       and seenRounds[3] == 5 and seenRounds[4] == 6,
       table.concat(seenRounds, ","))
 check("source is osiris once the event fires", RoundsSource("C1") == "osiris", RoundsSource("C1"))
+check("status carries the raw engine round", RoundsStatus():find("osiris raw 5") ~= nil,
+      RoundsStatus())
 check("out-of-order round is ignored", (function ()
     fire("CombatRoundStarted", "C1", 2); return RoundsCurrent("C1") == 6 end)())
 

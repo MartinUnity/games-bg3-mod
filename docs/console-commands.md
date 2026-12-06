@@ -60,7 +60,7 @@ Two lines (v3.74 adds the difficulty profile to both; v3.83 adds arrival/escalat
 and a third line from the round clock):
 ```
 status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | arrival round 2 escalation from round 8 cap 60% esc waves/combat 2 | toggles: wilds ON reinforce ON
-rounds: 1 open combat(s) - round 4 (turns, 21 turns, 9 participants)
+rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
 wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
 - `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
@@ -226,14 +226,25 @@ per CHAOST humanoid spawn, band-random since v3.81).
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```
-rounds: 1 open combat(s) - round 4 (turns, 21 turns, 9 participants)
+rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
+round policy: Combat_ab12…: wave 1 landed | escalation 0/1 used, accumulator 25%, rolls from round 10
 ```
-Round-gated features (the arrival round, the long-fight escalation) run off `Rounds.lua`.
-`source osiris` = the engine's own `CombatRoundStarted(combat, round)` event is firing —
-authoritative. `source turns` = the fallback (TurnStarted count / participants) is driving,
-which means the event does NOT fire in this build; the estimates are then ~1 round coarse
-but usable. **Run this in the first fight of every playtest** — it settles which channel is
-real (the log also prints `CombatRoundStarted IS FIRING - raw round N` once per combat).
+- `round N [source]` — `osiris` = the engine's own `CombatRoundStarted(combat, round)` is
+  firing (CONFIRMED in the owner's playtest log 2026-12-06 — authoritative). `turns` = the
+  fallback estimate (TurnStarted count / who-is-in-combat), ±1 round coarse. `raw N` is the
+  number the engine itself carried; the mod normalizes the FIRST one it sees to round 1, so
+  `raw 0` vs `raw 1` only settles how BG3 numbers them.
+- `turn events` — characters that have begun a turn. Per CHARACTER, not per round: a
+  8-players + pet vs 3-spiders fight logged 11 turn events while still in engine round 1.
+- `in combat N` — live `DB_Is_InCombat` count (that DB is still filling at `CombatStarted`,
+  which is why a first snapshot of 6 for a ~12-actor fight is normal).
+- `round policy:` (from `ChaosRoundsDebug`, Chaos.lua) — per armed combat: wave rolled and on
+  which arrival round, escalation waves spent, current accumulator %.
+
+⚠️ No need to call this every turn: each round step already logs
+`round clock: <combat> -> round N (CombatRoundStarted raw N) in combat M`, and every
+escalation roll logs `escalation roll: … chance … rolled …`. Grepping the log for
+`round clock:` / `escalation roll:` reconstructs the whole fight in one pass.
 
 ### 3.12 `!chaos_round [n]` — fast-forward the round clock (v3.83)
 Advances the single open combat's clock n rounds (default 1). Synthetic: the engine keeps

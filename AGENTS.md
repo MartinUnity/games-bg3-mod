@@ -119,8 +119,10 @@ reinforcements + wild ambushes + CHAOST team composer; current version **v3.83**
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
 ⚠️ Anything round-gated (wave arrival round, long-fight escalation) runs off `Rounds.lua`'s
-combat clock: the engine's `CombatRoundStarted` event is declared but never proven to fire,
-so check `!chaos_rounds` (source `osiris` vs `turns`) before believing a round number.
+combat clock. The engine's `CombatRoundStarted(CombatGuid, Round)` (arity 2) **does fire**
+(owner log 2026-12-06: `!chaos_rounds` → `round 1 (osiris, …)`) — the `TurnStarted`
+estimate is insurance only; the raw engine value is printed (`[osiris raw N]`) to settle
+0- vs 1-based numbering.
 Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
 `!chaos_rounds`, `!chaos_round`, `!chaos_toast`): `docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
