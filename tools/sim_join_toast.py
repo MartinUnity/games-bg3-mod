@@ -50,7 +50,7 @@ end
 """
 
 TESTS = r"""-- the wording must exist for every kind the engine sends ------------------------
-for _, kind in ipairs({ "wave", "second", "incoming", "turned" }) do
+for _, kind in ipairs({ "wave", "second", "incoming", "turned", "nudge", "nudgeElite" }) do
     local t = JoinToast(kind, "Humanoid")
     check("kind " .. kind .. " yields text", type(t) == "string" and t ~= "", tostring(t))
     check("kind " .. kind .. " has no unfilled slot", not t:find("{t}"), t)
@@ -97,17 +97,53 @@ local light,  nLight  = sample(25, 60)
 local medium, nMedium = sample(35, 60)
 local heavy,  nHeavy  = sample(50, 60)
 local full,   nFull   = sample(60, 60)
-check("all four escalation tiers draw text",
-      light and medium and heavy and full)
+local elite,  nElite  = sample(150, 60)   -- v3.84 ladder tiers 2-3 (x2/x3 of wave 1)
+check("all five escalation tiers draw text",
+      light and medium and heavy and full and elite)
 check("tiers use distinct pools",
       (function ()
-          for t in pairs(light) do if medium[t] or heavy[t] or full[t] then return false end end
-          for t in pairs(heavy) do if medium[t] or full[t] then return false end end
-          for t in pairs(full) do if medium[t] then return false end end
+          for t in pairs(light) do if medium[t] or heavy[t] or full[t] or elite[t] then return false end end
+          for t in pairs(heavy) do if medium[t] or full[t] or elite[t] then return false end end
+          for t in pairs(full) do if medium[t] or elite[t] then return false end end
+          for t in pairs(elite) do if medium[t] then return false end end
           return true
       end)(), "overlap between tier pools")
 check("full tier is the smallest pool (the ceiling reads as special)",
       nFull == 2, nFull)
+check("ladder tiers over 100% get their own wording", nElite >= 3, nElite)
+local at99 = sample(99, 30)
+local at100 = sample(100, 30)
+check("band edge: 99% still reads as the rolled ceiling", (function ()
+      if not at99 then return false end
+      for t in pairs(at99) do if not full[t] then return false end end
+      return true end)())
+check("band edge: 100% enters the elite pool", (function ()
+      if not at100 then return false end
+      for t in pairs(at100) do if not elite[t] then return false end end
+      return true end)())
+
+-- v3.84 nudge toasts: a vague warning only - no creature family, no numbers, no promise
+-- (owner: "you might regret it, or you might not, you don't know").
+local nudgeBad = 0
+for _, kind in ipairs({ "nudge", "nudgeElite" }) do
+    for i = 1, 40 do
+        local t = JoinToast(kind, "Fiend")
+        local low = t:lower()
+        if t:find("{t}") or t:find("%d") or low:find("fiend") or low:find("humanoid")
+           or low:find("undead") then nudgeBad = nudgeBad + 1 end
+    end
+end
+check("nudge toasts stay vague (no family, no numbers)", nudgeBad == 0, nudgeBad)
+local poolN, poolNE = {}, {}
+for i = 1, 60 do poolN[JoinToast("nudge")] = true end
+for i = 1, 60 do poolNE[JoinToast("nudgeElite")] = true end
+local function poolSize(set) local c = 0 for _ in pairs(set) do c = c + 1 end return c end
+check("the two nudge pools never share a line", (function ()
+      for t in pairs(poolN) do if poolNE[t] then return false end end
+      return true end)())
+check("the elite nudge has fewer, weightier lines than the routine one",
+      poolSize(poolN) >= 4 and poolSize(poolNE) >= 3 and poolSize(poolNE) <= poolSize(poolN),
+      poolSize(poolN) .. "/" .. poolSize(poolNE))
 
 -- leader name rides as a second line ------------------------------------------
 local withName = JoinToast("wave", "Humanoid", nil, "Vorhax the Cruel")
@@ -117,14 +153,16 @@ check("no leader line without a name", JoinToast("wave", "Humanoid"):find("leads
 
 -- toast length stays inside what the client's width estimate handles -----------
 local tooLong = 0
-for _, kind in ipairs({ "wave", "second", "incoming", "turned" }) do
+for _, kind in ipairs({ "wave", "second", "incoming", "turned", "nudge", "nudgeElite" }) do
     for _, fam in ipairs({ "Humanoid", "Fiend", "Undead" }) do
-        for i = 1, 20 do
-            local t = JoinToast(kind, fam, 45, "Ashmaw of the Howling Fen")
-            for line in t:gmatch("[^\n]+") do
-                if #line > 82 then tooLong = tooLong end
+        for _, strength in ipairs({ false, 45, 120, 180 }) do   -- false = "no strength given"
+            for i = 1, 20 do
+                local t = JoinToast(kind, fam, strength, "Ashmaw of the Howling Fen")
+                for line in t:gmatch("[^\n]+") do
+                    if #line > 82 then tooLong = tooLong + 1 end
+                end
+                if #t > 130 then tooLong = tooLong + 1 end
             end
-            if #t > 120 then tooLong = tooLong + 1 end
         end
     end
 end

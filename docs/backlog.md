@@ -4,6 +4,18 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## v3.84 follow-ups (2026-12-06)
+
+- **Escalation ladder = farmable XP/gear (owner raised it, deliberately not fixed now)**:
+  a long fight now ends in up to three escalating waves (x1/x2/x3 of a normal wave budget),
+  so a party that *wants* the extra mobs can stall a fight and harvest the rewards. Owner's
+  own read: "pretty irrelevant — the player could just as well wait in the world for 3x
+  spawns to happen and then engage", so it is not worth neutering the feature for. Revisit
+  if it shows up in practice; the levers would be a per-wave XP/loot discount for waves the
+  party summoned by stalling (the log already records tier + round), tightening the wild-pack
+  cap that already limits idle farming, or capping escalation waves per save rather than per
+  combat. Nothing XP-side has been touched.
+
 ## v3.83 follow-ups (2026-12-06)
 
 - **`!chaos_rename <text>` renames to "chaos_rename <text>"**: SE passes the command name as

@@ -132,6 +132,29 @@ function escalateRoundFor(P, party)
 end
 
 -- ---------------------------------------------------------------------------
+-- escalation LADDER (v3.84, owner: "trigger this at later intervals at increasingly higher
+-- budgets to put a real timer on fight duration... but allow longer fights without them
+-- being constantly interrupted"). Two pure helpers, driven by Chaos.lua:
+--
+--   RoundEscGrace   - the free timeslot after a wave lands: as many rounds as the last wave
+--                     took to arrive (rounds since the previous wave, or since combat start
+--                     for the first one), never below P.escalateFloor. Owner's example:
+--                     window opens round 4, wave lands round 4 -> grace 4 -> rounds 5-8 are
+--                     safe, rolls resume round 9.
+--   RoundEscStrength- tier N's budget is tierMul[N] x the strength of the wave that landed
+--                     first (owner: x1, x2, x3 of what actually showed up, so the ladder
+--                     stays proportional to how big the first escalation was).
+-- ---------------------------------------------------------------------------
+function RoundEscGrace(P, round, lastRound)
+    return math.max(P.escalateFloor or 4, (round or 0) - (lastRound or 0))
+end
+
+function RoundEscStrength(baseStrength, tier, tierMul)
+    local mul = (tierMul and tierMul[tier]) or tier or 1
+    return math.floor((baseStrength or 0) * mul)
+end
+
+-- ---------------------------------------------------------------------------
 -- long-fight escalation formula (owner spec, v3.83; size retuned v3.83.3)
 --
 -- From the escalation window every round adds rand(escMin, escMax) to an accumulator that

@@ -59,7 +59,7 @@ it acts like a no-fight call (pool fallback), so call it DURING a fight.
 Two lines (v3.74 adds the difficulty profile to both; v3.83 adds arrival/escalation knobs
 and a third line from the round clock):
 ```
-status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | arrival round 2 escalation base round 6 (party-4, floor 3) cap 60% esc waves/combat 2 | toggles: wilds ON reinforce ON
+status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | arrival round 2 escalation base round 6 (party-4, floor 3) cap 60% esc waves/combat 3 | toggles: wilds ON reinforce ON
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
 wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
@@ -231,7 +231,7 @@ per CHAOST humanoid spawn, band-random since v3.81).
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
-round policy: Combat_ab12…: wave 1 landed | escalation 0/1 used, accumulator 25%, rolls from round 4
+round policy: Combat_ab12…: wave 1 landed | escalation 1/3 used, accumulator 0%, rolls from round 4, tier-1 wave 34% -> tiers x1/x2/x3, quiet through round 9, nudge round 6
 ```
 - `round N [source]` — `osiris` = the engine's own `CombatRoundStarted(combat, round)` is
   firing (CONFIRMED in the owner's playtest log 2026-12-06 — authoritative). `turns` = the
@@ -243,15 +243,19 @@ round policy: Combat_ab12…: wave 1 landed | escalation 0/1 used, accumulator 2
 - `in combat N` — live `DB_Is_InCombat` count (that DB is still filling at `CombatStarted`,
   which is why a first snapshot of 6 for a ~12-actor fight is normal).
 - `round policy:` (from `ChaosRoundsDebug`, Chaos.lua) — per armed combat: wave rolled and on
-  which arrival round, escalation waves spent, current accumulator %, and the round the
-  escalation rolls start for THIS combat. That window is resolved from the party count on the
+  which arrival round, escalation waves spent (of the ladder's length), current accumulator %,
+  and the round the escalation rolls start for THIS combat. Once a wave has landed the line
+  also carries the **ladder state**: the tier-1 strength the later tiers multiply (x1/x2/x3),
+  the round the free timeslot runs through, and the round the next nudge toast is due. That window is resolved from the party count on the
   combat's first round tick (counters do not agree that early — `DB_Players` is the floor);
   before it resolves the line shows the party-4 estimate and says so.
 
 ⚠️ No need to call this every turn: each round step already logs
-`round clock: <combat> -> round N (CombatRoundStarted raw N) in combat M`, and every
-escalation roll logs `escalation roll: … chance … rolled …`. Grepping the log for
-`round clock:` / `escalation roll:` reconstructs the whole fight in one pass.
+`round clock: <combat> -> round N (CombatRoundStarted raw N) in combat M`, and the ladder
+narrates itself: `escalation roll:` (the dice), `escalation ladder: tier N = …` (the
+multiplier), `escalation: wave N lands in round R - quiet through round Q`,
+`quiet timeslot over`, `escalation nudge:` (the toast). Grepping `round clock:` /
+`escalation` reconstructs a whole fight in one pass.
 
 ### 3.12 `!chaos_round [n]` — fast-forward the round clock (v3.83)
 Advances the single open combat's clock n rounds (default 1). Synthetic: the engine keeps
@@ -259,6 +263,9 @@ fighting its own round, but the mod's arrival round and the escalation accumulat
 if those rounds had passed — the way to reach the escalation window (round 4 for an 8-9
 party on baseline, v3.83.3) without playing ten rounds.
 Needs exactly one open combat (two fights at once = ambiguous, the command refuses).
+Pressing it repeatedly walks the whole v3.84 ladder: wave 1, then the free timeslot (the log
+says `quiet through round N` and no rolls happen during it), then wave 2 at double the budget,
+and so on — one press per round, so a 3-wave ladder is reachable in ~15 presses.
 `chaos_round: <combat> clock now at round 9 (synthetic - the engine is unaffected)`
 
 PROVEN live (owner test 2026-12-06, `disposable-text/reinfocement-v2-arriving-after-round-1-008.log`):

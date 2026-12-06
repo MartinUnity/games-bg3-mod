@@ -2,6 +2,33 @@
 
 ## Open right now
 
+- **v3.84 — escalation is now a LADDER with free timeslots (owner design, 2026-12-06; pak
+  installed, needs a game restart)**: one fight can produce three escalating waves, which is
+  the timer on the Honour-style stall tactic (enemy camps, pelt from range, never commit).
+  * **Three tiers** (`escMaxWaves = 3` on every profile): each tier rolls the accumulator
+    again after the previous wave's free timeslot, and tier N's budget is `ESC_TIER_MUL[N]`
+    (x1/x2/x3) times the strength of the wave that landed FIRST (`cs.escBaseStrength`) — the
+    owner's "double the budget… +180%", relative to what actually showed up rather than a
+    flat table. Strength >= 100% draws the new `elite` toast pool.
+  * **Free timeslot** (`RoundEscGrace`, Rounds.lua): after a wave lands the party is left
+    alone for as many rounds as that wave took to arrive, floor `escalateFloor` (4/4/3).
+    The harness reproduces the owner's worked example: window round 4 → wave lands 4 →
+    rounds 5-8 safe → rolls again round 9 → wave 2 → quiet 10-14 → wave 3 round 15.
+  * **Nudge toast** (`armNudge` + the `nudge`/`nudgeElite` pools): the round after ANY wave
+    lands (the opening wave counts too) one vague toast appears — "the fighting carries down
+    the road" — no creature family, no number, no promise, because whether the next wave
+    comes is still a dice roll (owner: "you might regret it, or you might not, you don't
+    know"). The nudge previewing tier 3 is the long one (10 s, "a large warband… not passing
+    through").
+  * A tier-2/3 crowd may exceed the difficulty's per-combat spawn cap (`ESC_CAP_MUL`
+    1.5x/2x, hard ceiling `ESC_SPAWN_CEILING` 16): a 3x budget clipped to cap-1 mobs would
+    have made "elite warband" a lie.
+  * Harness: `tools/sim_rounds.py` 46 → **61 checks** (a full ladder sequence: landing
+    rounds, tiers, x1/x2/x3 strengths, grace windows, nudge rounds) and
+    `tools/sim_join_toast.py` 25 → **35** (elite band edges, nudge vagueness; also fixed a
+    no-op assertion in its length gate).
+  * Parked on purpose in `docs/backlog.md`: stalling a fight is now a way to farm
+    mobs/XP/gear. Owner's call — leave XP alone for now.
 - **v3.83.3 — escalation retuned on the owner's two calls (2026-12-06, pak installed,
   needs a game restart to take effect)**:
   * *size*: the accumulator feeds the wave's SIZE at HALF (`rand(escStrMin,escStrMax)% +
@@ -22,9 +49,8 @@
   `round 11 +7 -> chance 13%, rolled 4 HIT, strength 39%` →
   `wave: escalation strength 39% -> budget 12` → `wave done: 2 spawned, pack 10 / 12 spent
   (leader outside budget)` + toast "Regrouped humanoids filter back into the fight." (the
-  enemy-family substitution works). Feel check for the owner: 39% ≈ 2 mobs against a
-  9-character party. If that is too soft, the lever is `escStrMin/escStrMax` (and
-  `extraDice`), not the window.
+  enemy-family substitution works). 39% ≈ 2 mobs against a 9-character party, which is what
+  started the v3.84 ladder (above)."
 - **Round clock VERIFIED FIRING (owner log 2026-12-06, first v3.83 fight)**:
   `rounds: 1 open combat(s) - round 1 (osiris, 11 turns, 6 participants)` in round 1 of a
   boss-spider fight → the engine's `CombatRoundStarted(CombatGuid, Round)` DOES fire, and its

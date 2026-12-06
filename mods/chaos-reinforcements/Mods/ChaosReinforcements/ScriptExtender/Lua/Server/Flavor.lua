@@ -110,6 +110,12 @@ local JOIN_LINES = {
             "The enemy's rear guard arrives in force - {t} everywhere.",
             "A full reserve column joins the fight, and the enemy doubles down.",
         },
+        -- v3.84 ladder tiers 2-3 (>=100% of a normal wave's budget)
+        elite = {
+            "The {t} get their whole reserve - they arrive in force.",
+            "A warband-sized column piles in behind the {t} already fighting.",
+            "This is no longer reinforcement: the enemy comes with everything it has.",
+        },
     },
     -- warning at combat start: a wave was rolled and lands on a later round
     incoming = {
@@ -122,19 +128,38 @@ local JOIN_LINES = {
     turned = {
         "The distant shouting fades - the fight ended before reinforcements arrived.",
     },
+    -- v3.84: the round after a wave landed. Vague ON PURPOSE (owner: "a gentle nudge...
+    -- you might regret it, or you might not, you don't know") - it promises nothing, because
+    -- the next wave is still a dice roll. No {t}: the party cannot know what is coming.
+    nudge = {
+        "The fighting carries down the road. Something is taking note.",
+        "More noise joins from somewhere nearby - hard to place.",
+        "This battle is loud enough to be heard beyond this field.",
+        "Shouting, but not from this fight. Not yet.",
+        "Footsteps on the far side of the treeline, moving the wrong way.",
+    },
+    -- previewing the ladder's last (biggest) tier: a real warning, shown for ~10 s
+    nudgeElite = {
+        "The noise is attracting a large warband - and it is not passing through.",
+        "Something big has stopped moving away from this fight. End it soon.",
+        "A column is forming on the road, and it is heading here.",
+        "This is the last warning the road has for you: heavy numbers approaching.",
+    },
 }
 
 -- public: build one toast's text for a wave. kind = "wave" | "second" | "escalation" |
--- "incoming" | "turned"; etype = the fight's dominant creature family (nil/"?" allowed);
--- strength = escalation share of a normal budget (nil for the other kinds); leaderName is
--- appended as a second line when the wave brought a named boss.
+-- "incoming" | "turned" | "nudge" | "nudgeElite"; etype = the fight's dominant creature
+-- family (nil/"?" allowed, and the nudge pools never use it); strength = escalation share of
+-- a normal budget (nil for the other kinds; >=100% = a ladder tier's multiplied wave);
+-- leaderName is appended as a second line when the wave brought a named boss.
 function JoinToast(kind, etype, strength, leaderName)
     local label = TYPE_LABEL[etype] or TYPE_FALLBACK
     local lines = JOIN_LINES[kind] or JOIN_LINES.wave
     if kind == "escalation" then
         local tier = "medium"
         if strength then
-            if strength >= 60 then tier = "full"
+            if strength >= 100 then tier = "elite"
+            elseif strength >= 60 then tier = "full"
             elseif strength >= 45 then tier = "heavy"
             elseif strength < 30 then tier = "light" end
         end

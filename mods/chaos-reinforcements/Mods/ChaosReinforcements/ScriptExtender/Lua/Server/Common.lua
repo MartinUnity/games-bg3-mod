@@ -124,17 +124,17 @@ DIFF_PROFILES = {
                  wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
                  budgetMul = 1.0, maxSpawns = 8, leader = 10,
                  tier1 = 80, tier2 = 98, extraDice = 0, secondWave = 0, chaosType = 0,
-                 waveRound = 3, escalate = 8, escalateFloor = 4, escMaxWaves = 1 },
+                 waveRound = 3, escalate = 8, escalateFloor = 4, escMaxWaves = 3 },
     tactician = { label = "tactician", reinforce = 45, stackMin = 12, stackMax = 32,
                   wild = 35, wildStackMin = 3, wildStackMax = 9, heartbeatMs = 75000,
                   budgetMul = 1.25, maxSpawns = 10, leader = 15,
                   tier1 = 70, tier2 = 94, extraDice = 1, secondWave = 0, chaosType = 15,
-                  waveRound = 2, escalate = 7, escalateFloor = 4, escMaxWaves = 1 },
+                  waveRound = 2, escalate = 7, escalateFloor = 4, escMaxWaves = 3 },
     honour = { label = "honour", reinforce = 60, stackMin = 15, stackMax = 35,
                wild = 45, wildStackMin = 4, wildStackMax = 10, heartbeatMs = 60000,
                budgetMul = 1.5, maxSpawns = 12, leader = 25,
                tier1 = 60, tier2 = 90, extraDice = 2, secondWave = 35, chaosType = 30,
-               waveRound = 2, escalate = 6, escalateFloor = 3, escMaxWaves = 2 },
+               waveRound = 2, escalate = 6, escalateFloor = 3, escMaxWaves = 3 },
 }
 -- knob meanings:
 --   reinforce      base % chance a combat triggers a reinforcement wave
@@ -155,11 +155,19 @@ DIFF_PROFILES = {
 --   waveRound      v3.83: the ROUND the triggered wave lands on (a warning toast shows at
 --                  combat start; end the fight before this round and it never arrives).
 --                  3 = "win inside two rounds and you are clean"; 2 = pressure right away.
---   escalate       v3.83: round from which the LONG-FIGHT clock rolls (0 = off). Each round
---                  adds rand(escMin,escMax) to an accumulator rolled under 1d100; on a hit
---                  the wave is rand(escStrMin,escStrMax)% + that accumulator, capped at
---                  escCap, as a share of a normal wave budget (defaults in Rounds.lua).
---   escMaxWaves    how many escalation waves one combat may get
+--   escalate       v3.83/v3.84: the LONG-FIGHT clock's opening round FOR A PARTY OF 4
+--                  (0 = off). Rounds.lua `escalateRoundFor` shaves one round per character
+--                  past PARTY_BASELINE down to escalateFloor, so the profiles' 8/7/6 means
+--                  round 4 for an 8-9 character table. Each round past the window adds
+--                  rand(escMin,escMax) to an accumulator rolled under 1d100; a hit brings a
+--                  wave worth rand(escStrMin,escStrMax)% + HALF the accumulator (capped at
+--                  escCap) of a normal wave budget. The LADDER (v3.84): wave N costs
+--                  ESC_TIER_MUL[N] (x1/x2/x3) times the strength that landed first, and the
+--                  roll restarts after a free timeslot (see escalateFloor).
+--   escalateFloor  the floor of that party-aware window (v3.83.3) AND the minimum quiet
+--                  timeslot between escalation waves (v3.84, Rounds.lua `RoundEscGrace`:
+--                  the timeslot is as long as the rounds the last wave took to arrive)
+--   escMaxWaves    v3.84: the ladder's length - how many escalation waves one combat may get
 local cachedTier = nil
 local function probeDifficulty()
     local honour = false

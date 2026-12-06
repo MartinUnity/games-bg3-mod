@@ -237,6 +237,80 @@ check("window off stays off",
 check("no profile opens the window before round 3",
       escalateRoundFor(BASE, 99) >= 4 and escalateRoundFor(TACT, 99) >= 4
       and escalateRoundFor(HON, 99) >= 3)
+
+-- ---- the v3.84 ladder: grace period + tier multipliers --------------------------------
+check("grace = rounds the wave took to arrive",
+      RoundEscGrace(BASE, 4, nil) == 4 and RoundEscGrace(BASE, 9, 4) == 5
+      and RoundEscGrace(BASE, 15, 9) == 6, RoundEscGrace(BASE, 9, 4))
+check("grace never below the profile floor",
+      RoundEscGrace(BASE, 5, 4) == 4 and RoundEscGrace(BASE, 4, 3) == 4
+      and RoundEscGrace(HON, 4, 3) == 3, RoundEscGrace(BASE, 5, 4))
+check("tier budgets multiply the wave that landed first",
+      RoundEscStrength(40, 1, { 1, 2, 3 }) == 40 and RoundEscStrength(40, 2, { 1, 2, 3 }) == 80
+      and RoundEscStrength(40, 3, { 1, 2, 3 }) == 120, RoundEscStrength(40, 3, { 1, 2, 3 }))
+check("fractional multipliers round down", RoundEscStrength(25, 2, { 1, 1.5, 2 }) == 37,
+      RoundEscStrength(25, 2, { 1, 1.5, 2 }))
+check("missing multiplier table falls back to the tier number",
+      RoundEscStrength(30, 3, nil) == 90)
+
+-- The whole ladder as the round subscriber runs it (always-min RNG: add 5, roll 1 = every
+-- round hits, so the sequence is fully determined). Baseline, party 8 -> window round 4.
+local LP = { escalate = 8, escalateFloor = 4, escMin = 5, escMax = 5,
+             escStrMin = 20, escStrMax = 20, escCap = 60, escMaxWaves = 3 }
+local function ladderRun(P, party)
+    local cs = { esc = { chance = 0 }, escWaves = 0, waves = 0 }
+    local waves, nudges = {}, {}
+    local from = escalateRoundFor(P, party)
+    for round = 1, 40 do
+        if cs.nudgeAt and round >= cs.nudgeAt then
+            cs.nudgeAt = nil
+            nudges[#nudges + 1] = round
+        end
+        if cs.escWaves < (P.escMaxWaves or 1)
+           and not (cs.escQuietUntil and round <= cs.escQuietUntil)
+           and round >= from then
+            local out = RoundEscRoll(cs.esc, P, function (lo, hi) return lo end)
+            if out and out.hit then
+                local tier = cs.escWaves + 1
+                local strength = out.strength
+                if tier == 1 then cs.escBaseStrength = strength
+                else strength = RoundEscStrength(cs.escBaseStrength, tier, { 1, 2, 3 }) end
+                cs.escWaves = tier
+                local grace = RoundEscGrace(P, round, cs.escLastRound)
+                cs.escLastRound = round
+                cs.escQuietUntil = round + grace
+                if tier < (P.escMaxWaves or 1) then cs.nudgeAt = round + 1 end
+                waves[#waves + 1] = { tier = tier, round = round, strength = strength,
+                                      grace = grace, quietUntil = cs.escQuietUntil }
+            end
+        end
+    end
+    return waves, nudges
+end
+local w, nd = ladderRun(LP, 8)
+check("ladder runs exactly escMaxWaves waves", #w == 3, #w)
+check("tiers land in order", w[1].tier == 1 and w[2].tier == 2 and w[3].tier == 3)
+-- owner's worked example: window round 4 -> wave lands 4 -> rounds 5-8 free -> round 9 again
+check("wave 1 lands in the window round", w[1].round == 4, w[1].round)
+check("free timeslot matches the owner example (5-8 safe, 9 rolls again)",
+      w[1].grace == 4 and w[1].quietUntil == 8 and w[2].round == 9, w[1].quietUntil)
+check("strengths follow x1/x2/x3 of the first wave",
+      w[1].strength == 22 and w[2].strength == 44 and w[3].strength == 66,
+      tostring(w[2].strength))
+check("timeslot grows with the interval the fight just showed",
+      w[2].grace == 5 and w[2].quietUntil == 14 and w[3].round == 15, w[2].grace)
+-- nudge the round after wave 1 and wave 2, none after the ladder's last tier
+check("nudge lands the round after each wave but the last",
+      #nd == 2 and nd[1] == 5 and nd[2] == 10, #nd)
+check("the ladder never rolls once spent", #w == 3 and (function()
+      local more = 0
+      for _, x in ipairs(w) do if x.round > 15 then more = more + 1 end end
+      return more == 0 end)())
+local hw = ladderRun({ escalate = 6, escalateFloor = 3, escMin = 5, escMax = 5,
+                       escStrMin = 20, escStrMax = 20, escCap = 60, escMaxWaves = 3 }, 9)
+check("honour + party 9: ladder starts round 3 and stays tight",
+      hw[1].round == 3 and hw[2].round == 7 and hw[3].round == 12, hw[1].round)
+check("honour grace uses its lower floor", hw[1].grace == 3 and hw[2].grace == 4, hw[1].grace)
 """
 
 
