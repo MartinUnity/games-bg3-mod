@@ -12108,6 +12108,156 @@
 				</node>
 <node id="GameObjects">
 					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h0b65b47dg0c13g4812g9874g8d8f29c102f3" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h8806f9dcg44dbg5248gbda5gf146cd399821" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="4135c6a5-78b6-4c6d-85df-f77df52ce775" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Club_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="b4b14094-69c8-5516-9fba-a5818e647113" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Club_32" />
+					<attribute id="ParentTemplateId" type="FixedString" value="54f4b97c-ede8-49e2-a5aa-50c6f15c232f" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="b4084ec7-07f3-41df-a768-abcaa4212b30" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Club_32" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="63696547-0b31-4b4d-aa37-970d4160af1d" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855912" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.0310075 0.0561398 0.180559" />
+									<attribute id="Min" type="fvec3" value="-0.0308737 -0.00601974 -0.721243" />
+									<attribute id="Radius" type="float" value="0.233461" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.038507495 0.0637398 0.266459" />
+									<attribute id="Min" type="fvec3" value="-0.04417369 0.0015802607 -0.6401429" />
+									<attribute id="Radius" type="float" value="0.233461" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.01550375 0.0561398 0.0902795" />
+									<attribute id="Min" type="fvec3" value="-0.01543685 -0.00601974 -0.3606215" />
+									<attribute id="Radius" type="float" value="0.1167305" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster" />
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h0b65b47dg0c13g4812g9874g8d8f29c102f3" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hf738b546g5c54g5eeeg8d7dgc49777394f82" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="4135c6a5-78b6-4c6d-85df-f77df52ce775" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Club_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="37a9e304-f153-568e-8846-a40a86d455e0" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Club_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="54f4b97c-ede8-49e2-a5aa-50c6f15c232f" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="b4084ec7-07f3-41df-a768-abcaa4212b30" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Club_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="63696547-0b31-4b4d-aa37-970d4160af1d" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855912" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.0310075 0.0561398 0.180559" />
+									<attribute id="Min" type="fvec3" value="-0.0308737 -0.00601974 -0.721243" />
+									<attribute id="Radius" type="float" value="0.233461" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.038507495 0.0637398 0.266459" />
+									<attribute id="Min" type="fvec3" value="-0.04417369 0.0015802607 -0.6401429" />
+									<attribute id="Radius" type="float" value="0.233461" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.230058" />
+									<attribute id="Max" type="fvec3" value="0.01550375 0.0561398 0.0902795" />
+									<attribute id="Min" type="fvec3" value="-0.01543685 -0.00601974 -0.3606215" />
+									<attribute id="Radius" type="float" value="0.1167305" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster" />
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
 					<attribute id="Description" type="TranslatedString" handle="h0881ee66gc86ag44ffg9b7cg995f8f5867cf" version="2" />
 					<attribute id="DisplayName" type="TranslatedString" handle="h55a0dae6g642ag51ffg8043g4c57bdf17eb3" version="1" />
 					<attribute id="EquipmentTypeID" type="guid" value="2d85d633-d496-44a1-a643-0e95ef879a6d" />
@@ -12146,6 +12296,88 @@
 											<attribute id="PlayOnHUD" type="bool" value="False" />
 										</node>
 									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="ha9748042g537dg4a9ag8264gdabb464dd84b" version="2" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h55a0dae6g642ag51ffg8043g4c57bdf17eb3" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2d85d633-d496-44a1-a643-0e95ef879a6d" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Dagger_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="c78e8f04-fba1-5976-a2b4-da5c819c08f5" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Dagger_43" />
+					<attribute id="ParentTemplateId" type="FixedString" value="97be1f14-e49a-45fe-89c7-99c04653599d" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="56184af3-63ea-442e-b111-fe81bff2c2f4" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Dagger_43" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="564ac843-ea39-4fd9-b9ee-b37cee7e6734" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.038983874 0.014951239 0.17160009" />
+									<attribute id="Min" type="fvec3" value="-0.06832638 -0.014951239 -0.34608173" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.038983874 0.054201238 0.1716001" />
+									<attribute id="Min" type="fvec3" value="-0.06832638 -0.0062012393 -0.34608173" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.019491937 0.014951239 0.085800044" />
+									<attribute id="Min" type="fvec3" value="-0.03416319 -0.014951239 -0.17304087" />
+									<attribute id="Radius" type="float" value="0.0833395" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster" />
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
 								</node>
 							</children>
 						</node>
@@ -12231,6 +12463,254 @@
 						</node>
 						<node id="GameMaster">
 							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h66802870g1c45g4889g8b06g370dbb453e14" version="1" />
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h4ec457e3g2a1eg4770g8ee6gfe24063a3573" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h613b432dg028eg5ae8gbe63g7c3acec23283" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="c9f1412d-51e6-4606-ab4f-04522034af56" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Javelin_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="8a286084-001e-5db2-b0b7-9c413f1fa67d" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Javelin_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="a20a96d6-cc50-442c-b278-60d8b30de397" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="593cb4d4-9e45-215f-c198-4ea794b53edf" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="128" />
+					<attribute id="Stats" type="FixedString" value="WPN_Javelin_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="bff5f231-d66a-4c09-bfd6-6d26ba98a283" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.046252273" />
+									<attribute id="Max" type="fvec3" value="0.027261902 0.02924227 0.49527404" />
+									<attribute id="Min" type="fvec3" value="-0.052447874 -0.017010003 -1.17314" />
+									<attribute id="Radius" type="float" value="0.41773933" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.046252273" />
+									<attribute id="Max" type="fvec3" value="0.0386619 0.044442266 0.49527407" />
+									<attribute id="Min" type="fvec3" value="-0.041047875 -0.014410004 -1.17314" />
+									<attribute id="Radius" type="float" value="0.41773933" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.046252273" />
+									<attribute id="Max" type="fvec3" value="0.013630951 0.02924227 0.24763702" />
+									<attribute id="Min" type="fvec3" value="-0.026223937 -0.017010003 -0.58657" />
+									<attribute id="Radius" type="float" value="0.20886967" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="hd57de1e4ga24fg49bfg8850g02767bf45f17" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h7d93980bg9045g4ee2g8fd5g2c0b9ea37193" version="2" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h734191d3gdb38g5ea3gb9c9gf6ccbb1a6cdf" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="f0953501-75b1-43a3-8699-e2d58fd101e8" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_LightCrossbow_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="19765601-7820-58de-b4a8-e9f66860e763" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_LightCrossbow_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="5e7631fa-ea5a-420d-9bc0-32e7a540538e" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="6cfab68c-5e5f-fc5a-45a7-f9a2cd85be9c" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_LightCrossbow_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="73ae2339-ba61-4179-8e2b-2a604770a71a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115196665790677" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.18234958" />
+									<attribute id="IsIgnoringScale" type="bool" value="False" />
+									<attribute id="Max" type="fvec3" value="0.27423844 0.1509022 0.52006364" />
+									<attribute id="Min" type="fvec3" value="-0.27423844 0.03855258 -0.3007804" />
+									<attribute id="Radius" type="float" value="0.25098097" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.18234958" />
+									<attribute id="IsIgnoringScale" type="bool" value="False" />
+									<attribute id="Max" type="fvec3" value="0.27423844 0.1509022 0.52006364" />
+									<attribute id="Min" type="fvec3" value="-0.27423844 0.03855258 -0.3007804" />
+									<attribute id="Radius" type="float" value="0.25098097" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.18234958" />
+									<attribute id="IsIgnoringScale" type="bool" value="False" />
+									<attribute id="Max" type="fvec3" value="0.13711922 0.1509022 0.26003182" />
+									<attribute id="Min" type="fvec3" value="-0.13711922 0.03855258 -0.1503902" />
+									<attribute id="Radius" type="float" value="0.12549049" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="hcc905b27gb204g4591gad8cg03b31c2cfd7f" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h3921b421gcc2bg4d67gbc65gbdf9e9e153b1" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h38dffbf5gb179g54f8g8609g95bd3cac76ba" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2fc3e6f9-120c-4adf-b7c3-7890aed7c312" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_LightHammer_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="e8a7b959-1000-525c-82d0-0e2cbd5564e2" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_LightHammer_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="c3bf6216-310c-4b71-ab7e-9997d8c8d251" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="95c1af40-8cc3-4552-b523-fcf7fb44b20b" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_LightHammer_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="107a48ab-7234-4977-92db-fbed287e987a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0483273" />
+									<attribute id="Max" type="fvec3" value="0.07328856 0.025495656 0.23160219" />
+									<attribute id="Min" type="fvec3" value="-0.07289286 -0.012550391 -0.4564184" />
+									<attribute id="Radius" type="float" value="0.182241" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0483273" />
+									<attribute id="Max" type="fvec3" value="0.13783856 0.054795627 0.23615214" />
+									<attribute id="Min" type="fvec3" value="-0.15744285 -0.015850406 -0.46096835" />
+									<attribute id="Radius" type="float" value="0.182241" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0483273" />
+									<attribute id="Max" type="fvec3" value="0.03664428 0.025495656 0.1158011" />
+									<attribute id="Min" type="fvec3" value="-0.03644643 -0.012550391 -0.2282092" />
+									<attribute id="Radius" type="float" value="0.0911205" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h5c6f4fb6gdef9g4435gba84g79501dee8f2c" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
+								</node>
+							</children>
 						</node>
 					</children>
 				</node>
@@ -12615,6 +13095,82 @@
 				</node>
 <node id="GameObjects">
 					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h4579b12bg8b4ag42ddga1bcg31626ef54713" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hd6031f04gfe8ag5701gb1e4gf5d0d9c6e0af" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="b428632e-3137-47aa-ae8f-ddff6fc27cc8" />
+					<attribute id="ExamineRotation" type="fvec3" value="75 180 0" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Quarterstaff_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="1e4e34e6-575b-5d96-b3bb-308cf121c72a" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Quarterstaff_43" />
+					<attribute id="ParentTemplateId" type="FixedString" value="b789aedc-c010-47b0-9801-d9aacdce4c56" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="51af55e9-e1db-0e1e-d7ae-a2ba009b9dad" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Quarterstaff_43" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="f3318230-f12d-491b-b46e-4e0bedcc349f" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115207403209017" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.08795571" />
+									<attribute id="Max" type="fvec3" value="0.042561177 0.043977566 0.5742439" />
+									<attribute id="Min" type="fvec3" value="-0.04398338 -0.043978147 -1.4151363" />
+									<attribute id="Radius" type="float" value="0.49830085" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.08795571" />
+									<attribute id="Max" type="fvec3" value="0.042561177 0.043977566 0.5742439" />
+									<attribute id="Min" type="fvec3" value="-0.04398338 -0.043978147 -1.4151363" />
+									<attribute id="Radius" type="float" value="0.49830085" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.08795571" />
+									<attribute id="Max" type="fvec3" value="0.021280589 0.043977566 0.28712195" />
+									<attribute id="Min" type="fvec3" value="-0.02199169 -0.043978147 -0.70756817" />
+									<attribute id="Radius" type="float" value="0.24915043" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="Conditions" type="LSString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
 					<attribute id="Description" type="TranslatedString" handle="hdf477f28g232bg44ecgb5ffg20e4c0c57432" version="2" />
 					<attribute id="DisplayName" type="TranslatedString" handle="h7c504914g179eg5e03gb767g0df031036939" version="1" />
 					<attribute id="EquipmentTypeID" type="guid" value="12b80df8-aaf1-4543-84fa-c44622e451b5" />
@@ -12695,6 +13251,81 @@
 										<node id="Attributes">
 											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
 											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h6e6de56cg3553g4832gae52g0bcfa3a1ffb6" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hffb975dfg5ce5g53bdgb956g0f7c31056258" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="520bf44f-b723-4e61-8d59-19ba47a7c1ca" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Shortbow_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="8baab3ea-0eb5-5caf-95e2-6b320d784891" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Shortbow_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="74c41595-b1df-45e4-bb3f-a93b9d7f421c" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="3f260237-b3c2-9898-844d-b292edf9d250" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Shortbow_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="bbf74777-5e04-3b9f-a6b8-375277365b07" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115207403209031" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0782637" />
+									<attribute id="Max" type="fvec3" value="0.140736 0.052096 0.548073" />
+									<attribute id="Min" type="fvec3" value="-0.087991 -0.003476 -0.548073" />
+									<attribute id="Radius" type="float" value="0.466808" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0782637" />
+									<attribute id="Max" type="fvec3" value="0.140736 0.052096 0.548073" />
+									<attribute id="Min" type="fvec3" value="-0.087991 -0.003476 -0.548073" />
+									<attribute id="Radius" type="float" value="0.466808" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0782637" />
+									<attribute id="Max" type="fvec3" value="0.070368 0.052096 0.2740365" />
+									<attribute id="Min" type="fvec3" value="-0.0439955 -0.003476 -0.2740365" />
+									<attribute id="Radius" type="float" value="0.233404" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="Conditions" type="LSString" value="" />
 											<attribute id="PlayOnHUD" type="bool" value="False" />
 										</node>
 									</children>
@@ -12786,6 +13417,342 @@
 											<attribute id="PlayOnHUD" type="bool" value="False" />
 										</node>
 									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h7c49d7e8g1fbag434bg9c1bg3ec5026728ed" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hba284da4gcdffg55abga621g600a06366618" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2b95bdd2-317f-41c1-9ec0-5fa08b888b0a" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Sickle_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="6195b605-8bce-5655-82ea-95bf7d21e94c" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Sickle_30" />
+					<attribute id="ParentTemplateId" type="FixedString" value="cd50dd17-b1ed-4e8d-8825-ffc1e3cc19e0" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="ff671682-947b-4430-a8fb-9b1afa82f77c" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Sickle_30" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="75591a35-305c-4a52-b74d-03f8378a2b4a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.09546009 0.02816433 0.08217928" />
+									<attribute id="Min" type="fvec3" value="-0.053415805 -0.00064346567 -0.19788095" />
+									<attribute id="Radius" type="float" value="0.0833395" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h1121659bg3737g4742gae8dg182df13131ea" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h7c49d7e8g1fbag434bg9c1bg3ec5026728ed" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hba284da4gcdffg55abga621g600a06366618" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2b95bdd2-317f-41c1-9ec0-5fa08b888b0a" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Sickle_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="850e899c-57a7-5846-a288-1df35fdaa704" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Sickle_31" />
+					<attribute id="ParentTemplateId" type="FixedString" value="cd50dd17-b1ed-4e8d-8825-ffc1e3cc19e0" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="ff671682-947b-4430-a8fb-9b1afa82f77c" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Sickle_31" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="75591a35-305c-4a52-b74d-03f8378a2b4a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.09546009 0.02816433 0.08217928" />
+									<attribute id="Min" type="fvec3" value="-0.053415805 -0.00064346567 -0.19788095" />
+									<attribute id="Radius" type="float" value="0.0833395" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h1121659bg3737g4742gae8dg182df13131ea" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h7c49d7e8g1fbag434bg9c1bg3ec5026728ed" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h5705887dga5e6g56c9gb572gb9598dea4bca" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2b95bdd2-317f-41c1-9ec0-5fa08b888b0a" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Sickle_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="86f2ebc4-7fe4-5f49-b5ac-2e9ff6eef304" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Sickle_32" />
+					<attribute id="ParentTemplateId" type="FixedString" value="cd50dd17-b1ed-4e8d-8825-ffc1e3cc19e0" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="ff671682-947b-4430-a8fb-9b1afa82f77c" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Sickle_32" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="75591a35-305c-4a52-b74d-03f8378a2b4a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.09546009 0.02816433 0.08217928" />
+									<attribute id="Min" type="fvec3" value="-0.053415805 -0.00064346567 -0.19788095" />
+									<attribute id="Radius" type="float" value="0.0833395" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h1121659bg3737g4742gae8dg182df13131ea" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+<node id="GameObjects">
+					<attribute id="CanShootThrough" type="bool" value="True" />
+					<attribute id="Description" type="TranslatedString" handle="h7c49d7e8g1fbag434bg9c1bg3ec5026728ed" version="1" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h1c1f0896gd407g5a47gb13fg7c3edc043085" version="1" />
+					<attribute id="EquipmentTypeID" type="guid" value="2b95bdd2-317f-41c1-9ec0-5fa08b888b0a" />
+					<attribute id="Flag" type="int32" value="0" />
+					<attribute id="Icon" type="FixedString" value="Item_WPN_HUM_Sickle_A_0" />
+					<attribute id="IsInspector" type="bool" value="True" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="LevelOverride" type="int32" value="-1" />
+					<attribute id="MapKey" type="FixedString" value="0a82be6d-18ff-52e9-beda-12548f2f96f9" />
+					<attribute id="Name" type="FixedString" value="CHAOI_WPN_Sickle_33" />
+					<attribute id="ParentTemplateId" type="FixedString" value="cd50dd17-b1ed-4e8d-8825-ffc1e3cc19e0" />
+					<attribute id="PhysicsTemplate" type="FixedString" value="ff671682-947b-4430-a8fb-9b1afa82f77c" />
+					<attribute id="Race" type="int8" value="0" />
+					<attribute id="ReadinessFlags" type="uint32" value="144" />
+					<attribute id="Stats" type="FixedString" value="WPN_Sickle_33" />
+					<attribute id="Tooltip" type="uint8" value="2" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="VisualTemplate" type="FixedString" value="75591a35-305c-4a52-b74d-03f8378a2b4a" />
+					<attribute id="WalkThrough" type="bool" value="True" />
+					<attribute id="_OriginalFileVersion_" type="int64" value="144115188075855930" />
+					<children>
+						<node id="Bounds">
+							<children>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="1" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.19092017 0.02816433 0.16435856" />
+									<attribute id="Min" type="fvec3" value="-0.10683161 -0.00064346567 -0.3957619" />
+									<attribute id="Radius" type="float" value="0.166679" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="2" />
+								</node>
+								<node id="Bound">
+									<attribute id="Height" type="float" value="0.0374908" />
+									<attribute id="Max" type="fvec3" value="0.09546009 0.02816433 0.08217928" />
+									<attribute id="Min" type="fvec3" value="-0.053415805 -0.00064346567 -0.19788095" />
+									<attribute id="Radius" type="float" value="0.0833395" />
+									<attribute id="Shape" type="uint8" value="1" />
+									<attribute id="Type" type="uint8" value="0" />
+								</node>
+							</children>
+						</node>
+						<node id="GameMaster">
+							<attribute id="GameMasterSpawnSubSection" type="TranslatedString" handle="h1121659bg3737g4742gae8dg182df13131ea" version="1" />
+						</node>
+						<node id="InventoryList">
+							<children>
+								<node id="InventoryItem">
+									<attribute id="Object" type="FixedString" value="Empty" />
+								</node>
+							</children>
+						</node>
+						<node id="OnDestroyActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="3ea82655-5140-4287-9ab8-794559f182d3" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+						<node id="Tags">
+							<children>
+								<node id="Tag">
+									<attribute id="Object" type="guid" value="abadcad5-9229-4999-8c7a-cd557ff2c95c" />
 								</node>
 							</children>
 						</node>

@@ -462,10 +462,10 @@ promote to AGENTS.md if a session could trip over it without looking.
   CHAOST templates (v3.55). Names live in `tools/item_name_table.json` (missing = derived
   "<family> +<real bonus>"); a changed string mints a new handle, so old saves keep their old
   name until the item is seen again. `!chaos_root` still expects **1958**: it counts
-  `CHAOST_*` only, the 60 `CHAOI_*` item templates are not part of that number.
+  `CHAOST_*` only, the `CHAOI_*` item templates (72 since v3.88) are not part of that number.
   ⚠️ **UNTESTED LINK**: whether a `data "RootTemplate"` in a *Data/Public override* stats file
   resolves a template that ships only in a mod `.pak`. Everything offline passes
-  (lsx→lsf→lsx round-trip, 60 nodes, loca converts, `check_item_rarity.py` 0/0/0 because
+  (lsx→lsf→lsx round-trip, 72 nodes since v3.88, loca converts, `check_item_rarity.py` 0/0/0 because
   `gen_item_name_index.py` now indexes our staged templates too), but the in-game verdict is
   pending — see HANDOVER v3.86. If the items come up "Unknown"/still "+2", the stats→pak
   template route is dead: revert the repoint (`git revert`) and keep vanilla art.
@@ -544,6 +544,27 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Raw `ent.Equipment` / `ent.Inventory` components are CLIENT-side — nil on server.
 - Auto-equip of added items: `TemplateAddedTo` listener + `Osi.Equip`.
 - Tooltips showing template-native "Level 1" on high-level mobs is cosmetic — don't chase.
+
+- **A staged item-template `.lsx` that will not convert = the whole item set is missing in
+  game** (v3.88). RootTemplates load from `.lsf` only, and `pack_mod.sh` converts staged `.lsx`
+  on the way — so a malformed `.lsx` (divine: `Parsing error at or near line N: The 'children'
+  start tag … does not match the end tag of 'region'`) silently ships nothing. This happened
+  because a generated file was rebuilt by cutting old nodes with `split("</node>")`: an item
+  template has nested `<node>` children (GameMaster, OnDestroyActions…), so that cut stops at
+  the FIRST child close and leaves the tree open. Cut template nodes with a balanced
+  `<node>`-depth walk (`node_span`/`node_spans` in `gen_item_templates.py`), and after
+  generating anything there: `python3 -c "import xml.etree.ElementTree as ET; ET.parse(p)"`
+  then `./tools/pack_mod.sh mods/chaos-reinforcements` (build only) and check it lists the
+  `.lsf`. `gen_item_name_index.py` reads staged templates too, so a broken file also poisons
+  the name gate.
+- **Stats inheritance: `using "X"` has ONE string, `data "K" "V"` has two** (v3.88). A regex
+  like `(data|using|type)\s+"([^"]*)"(?:\s+"([^"]*)")?` leaves the parent entry name in
+  group(2) and group(3) = None; storing group(3) blind writes `using = None` and every
+  inheritance walk (`real_bonus`, `family_of`, donor resolution) silently stops at the entry
+  itself — the tools under-reported inherited boosts for versions without noticing.
+  Consequence worth remembering: an entry that only `using`s a vanilla weapon inherits that
+  item's `RootTemplate`, so it *prints the ancestor's name* while granting our bonuses — the
+  name/rarity gate (v3.85+) exists exactly for this.
 
 ## 6. Environment (Proton)
 

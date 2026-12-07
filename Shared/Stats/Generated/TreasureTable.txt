@@ -1446,6 +1446,41 @@ object category "I_WPN_Mace_13",1,0,0,0,0,0,0,0
 object category "I_WPN_Greatclub_13",1,0,0,0,0,0,0,0
 object category "I_WPN_Quarterstaff_13",1,0,0,0,0,0,0,0
 object category "I_WPN_Spear_13",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "6"
+EndLevel "8"
+object category "I_WPN_Club_30",1,0,0,0,0,0,0,0
+object category "I_WPN_Sickle_30",1,0,0,0,0,0,0,0
+object category "I_WPN_Javelin_30",1,0,0,0,0,0,0,0
+object category "I_WPN_LightHammer_30",1,0,0,0,0,0,0,0
+object category "I_WPN_Quarterstaff_40",1,0,0,0,0,0,0,0
+object category "I_WPN_Dagger_40",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "7"
+EndLevel "9"
+object category "I_WPN_Club_31",1,0,0,0,0,0,0,0
+object category "I_WPN_Sickle_31",1,0,0,0,0,0,0,0
+object category "I_WPN_Javelin_31",1,0,0,0,0,0,0,0
+object category "I_WPN_LightHammer_31",1,0,0,0,0,0,0,0
+object category "I_WPN_Quarterstaff_41",1,0,0,0,0,0,0,0
+object category "I_WPN_Dagger_41",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "9"
+EndLevel "13"
+object category "I_WPN_Club_32",1,0,0,0,0,0,0,0
+object category "I_WPN_Sickle_32",1,0,0,0,0,0,0,0
+object category "I_WPN_Javelin_32",1,0,0,0,0,0,0,0
+object category "I_WPN_LightHammer_32",1,0,0,0,0,0,0,0
+object category "I_WPN_Quarterstaff_42",1,0,0,0,0,0,0,0
+object category "I_WPN_Dagger_42",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "13"
+object category "I_WPN_Club_33",1,0,0,0,0,0,0,0
+object category "I_WPN_Sickle_33",1,0,0,0,0,0,0,0
+object category "I_WPN_Javelin_33",1,0,0,0,0,0,0,0
+object category "I_WPN_LightHammer_33",1,0,0,0,0,0,0,0
+object category "I_WPN_Quarterstaff_43",1,0,0,0,0,0,0,0
+object category "I_WPN_Dagger_43",1,0,0,0,0,0,0,0
 new treasuretable "ST_MartialMeleeWeapons_1"
 new subtable "1,1"
 StartLevel "4"
@@ -1570,6 +1605,25 @@ StartLevel "4"
 EndLevel "6"
 object category "I_WPN_LightCrossbow_1",1,0,0,0,0,0,0,0
 object category "I_WPN_Shortbow_1",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "6"
+EndLevel "8"
+object category "I_WPN_LightCrossbow_30",1,0,0,0,0,0,0,0
+object category "I_WPN_Shortbow_30",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "7"
+EndLevel "9"
+object category "I_WPN_LightCrossbow_31",1,0,0,0,0,0,0,0
+object category "I_WPN_Shortbow_31",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "9"
+EndLevel "13"
+object category "I_WPN_LightCrossbow_32",1,0,0,0,0,0,0,0
+object category "I_WPN_Shortbow_32",1,0,0,0,0,0,0,0
+new subtable "1,1"
+StartLevel "13"
+object category "I_WPN_LightCrossbow_33",1,0,0,0,0,0,0,0
+object category "I_WPN_Shortbow_33",1,0,0,0,0,0,0,0
 new treasuretable "ST_MartialRangedWeapons_1"
 new subtable "1,1"
 StartLevel "4"

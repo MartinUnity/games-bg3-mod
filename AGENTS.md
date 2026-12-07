@@ -114,7 +114,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.84**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.88**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -152,7 +152,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `name-vs-stats` check; `--fix NAME,..` rewrites Rarity, `--fix-templates [NAME,..]` repoints
   RootTemplate. Where vanilla has no honest name (`+3`/epic), `tools/gen_item_templates.py`
   mints our own root template + `.loca` name (`tools/item_name_table.json`; its uuid5
-  namespaces are FROZEN). Rules + exceptions: GOTCHAS §4.
+  namespaces are FROZEN). Rules + exceptions: GOTCHAS §4. ⚠️ After that tool writes, rebuild
+  (`tools/pack_mod.sh mods/chaos-reinforcements`, no `--install`) and confirm the pak lists
+  `ChaosItems.lsf` — a staged template `.lsx` that will not convert loads as ZERO templates
+  (GOTCHAS §5).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 - Gear coverage (what each family/ladder carries, per class ability):

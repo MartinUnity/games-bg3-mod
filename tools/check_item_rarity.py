@@ -170,8 +170,11 @@ def parse(path):
         if not m:
             continue
         kind, key, val = m.group(1), m.group(2), m.group(3)
-        if kind == "using":
-            cur["kv"].setdefault("using", val)
+        if kind in ("using", "type"):
+            # `using "X"` has no second string, so RE_KV leaves group(3) None and the
+            # parent name sits in group(2) -- without this the inheritance walks below
+            # (real_bonus, family_of, ...) silently never fire.
+            cur["kv"].setdefault(kind, val or key)
         elif kind == "type":
             cur["kv"].setdefault("type", val)
         else:
@@ -370,18 +373,18 @@ def main():
                         f"(stale id, or it lives in a pak the index does not read)", None))
                     continue
                 printed = printed_claim(t["dn"])
-                if printed is None:
-                    continue                      # the name makes no "+N" claim
                 bonus = real_bonus(e, registry)
-                if bonus is None or bonus == printed:
+                if bonus is None or bonus == (printed or 0):
                     continue
+                claim = f'prints "{t["dn"]}"' if printed else \
+                    f'prints "{t["dn"]}" which claims no bonus at all'
                 own_family, _ = family_of(e["name"])
                 cand = tpl_for.get((own_family, bonus)) if bonus > 0 else None
                 if cand and cand == guid:
                     cand = None                 # already wearing that name
                 if cand:
                     findings.append(Finding("error", "name-vs-stats", e,
-                        f'shows "{t["dn"]}" (template {t["name"]} belongs to {t["stats"]}) '
+                        f'{claim} (template {t["name"]} belongs to {t["stats"]}) '
                         f"but really grants +{bonus}", None,
                         note=f'fix: --fix-templates {own_name} -> RootTemplate {cand} '
                              f'("{name_index[cand]["dn"]}").'))
@@ -393,7 +396,7 @@ def main():
                            f'no vanilla "{own_family} +{bonus}" item exists to borrow the '
                            f"name from")
                     findings.append(Finding("warn", "name-vs-stats", e,
-                        f'shows "{t["dn"]}" but really grants +{bonus} ({why}) — a truthful '
+                        f'{claim} but really grants +{bonus} ({why}) — a truthful '
                         f"name needs our own root template + .loca entry", None))
 
     # ---- group into tier families ----------------------------------------

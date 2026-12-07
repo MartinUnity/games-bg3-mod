@@ -1,71 +1,72 @@
 # Item coverage (tools/item_coverage.py)
 
 ```
-== CLASS COVERAGE ==  (items boosting each ability, by band)
-Barbarian  (str:primary, con:secondary)  usable families: 60
-    primary   str: +0: as=8   +1: ws=8 as=1   +2: ws=7 as=2   +3: ws=7 as=2   +4: as=3   +6: as=1   +7: as=1   +12: as=1
-    secondary con: +0: as=16   +1: ws=17 as=13   +2: ws=16 as=1   +3: ws=17 as=9   +4: as=10   +5: ws=1   +6: as=1   +7: as=1   +12: as=1
+== WEAPONS ==  (* = our own item, others are vanilla)
+WPN_Battleaxe      Battleaxes;MartialWeapons  +1 [WPN_Battleaxe_1] UnlockSpellx3  +1 [WPN_Battleaxe_10] *1d4 F; str+1; UnlockSpellx3  +1 [WPN_Battleaxe_11] *1d6 F; str+1; UnlockSpellx3  +2 [WPN_Battleaxe_12] *1d8 F; con+1/str+1; UnlockSpellx3  +2 [WPN_Battleaxe_2] UnlockSpellx3  +3 [WPN_Battleaxe_13] *1d12 F; con+2/str+2; UnlockSpellx3
+WPN_Club           Clubs;SimpleWeapons     +1 [WPN_Club_1] UnlockSpell  +1 [WPN_Club_30] *1d4 T; con+1; UnlockSpell  +1 [WPN_Club_31] *1d6 T; wis+1; UnlockSpell  +2 [WPN_Club_32] *1d8 T; con+1/wis+1; UnlockSpell  +3 [WPN_Club_33] *2d6 T; con+2/wis+2; UnlockSpell
+WPN_Dagger         Daggers;SimpleWeapons   +1 [WPN_Dagger_1] UnlockSpell  +1 [WPN_Dagger_10] *con+1; UnlockSpell  +1 [WPN_Dagger_11] *1d6 F; dex+1; UnlockSpell  +1 [WPN_Dagger_40] *1d4 N; con+1; UnlockSpell  +1 [WPN_Dagger_41] *1d6 N; int+1; UnlockSpell  +2 [WPN_Dagger_12] *1d8 F; con+1/dex+1; UnlockSpell  +2 [WPN_Dagger_2] UnlockSpell  +2 [WPN_Dagger_42] *1d8 N; con+1/int+1; UnlockSpell  +3 [WPN_Dagger_13] *1d12 F; con+2/dex+2; UnlockSpell  +3 [WPN_Dagger_43] *2d6 N; con+2/int+2; UnlockSpell
+WPN_Dart           Darts;SimpleWeapons     +1 [WPN_Dart_1] UnlockSpell  +2 [WPN_Dart_2] UnlockSpell
+WPN_Flail          Flails;MartialWeapons   +1 [WPN_Flail_1] UnlockSpellx2,passive:Overwhelm  +2 [WPN_Flail_2] UnlockSpellx2,passive:Overwhelm
+WPN_Glaive         Glaives;MartialWeapons  +1 [WPN_Glaive_1] UnlockSpellx3  +2 [WPN_Glaive_2] UnlockSpellx3
+WPN_Greataxe       Greataxes;MartialWeapons  +1 [WPN_Greataxe_1] UnlockSpellx3  +2 [WPN_Greataxe_2] UnlockSpellx3
+WPN_Greatclub      Greatclubs;SimpleWeapons  +1 [WPN_Greatclub_1] UnlockSpell,passive:Overwhelm  +1 [WPN_Greatclub_10] *1d6 F; con+1; UnlockSpell,passive:Overwhelm  +1 [WPN_Greatclub_11] *1d8 F; con+1/str+1; UnlockSpell,passive:Overwhelm  +2 [WPN_Greatclub_12] *2d6 F; con+2/str+1; UnlockSpell,passive:Overwhelm  +2 [WPN_Greatclub_2] UnlockSpell,passive:Overwhelm  +3 [WPN_Greatclub_13] *con+3/str+2; UnlockSpell,passive:Overwhelm
+WPN_Greatsword     Greatswords;MartialWeapons  +1 [WPN_Greatsword_1] UnlockSpellx3  +2 [WPN_Greatsword_2] UnlockSpellx3
+WPN_Halberd        Halberds;MartialWeapons  +1 [WPN_Halberd_1] UnlockSpellx3  +2 [WPN_Halberd_2] UnlockSpellx3
+WPN_HandCrossbow   HandCrossbows;MartialWeapons  +1 [WPN_HandCrossbow_1] UnlockSpellx2  +1 [WPN_HandCrossbow_10] *1d4 R; con+1; UnlockSpellx2  +1 [WPN_HandCrossbow_11] *1d6 R; dex+1; UnlockSpellx2  +2 [WPN_HandCrossbow_12] *1d8 R; dex+1/wis+1; UnlockSpellx2  +2 [WPN_HandCrossbow_2] UnlockSpellx2  +3 [WPN_HandCrossbow_13] *1d12 R; con+1/dex+1; UnlockSpellx2
+WPN_Handaxe        Handaxes;SimpleWeapons  +1 [WPN_Handaxe_1] UnlockSpell
+WPN_HeavyCrossbow  HeavyCrossbows;MartialWeapons  +1 [WPN_HeavyCrossbow_1] UnlockSpellx2  +2 [WPN_HeavyCrossbow_2] UnlockSpellx2
+WPN_Javelin        Javelins;SimpleWeapons  +1 [WPN_Javelin_1] UnlockSpell  +1 [WPN_Javelin_30] *1d4 L; con+1; UnlockSpell  +1 [WPN_Javelin_31] *1d6 L; wis+1; UnlockSpell  +2 [WPN_Javelin_2] UnlockSpell  +2 [WPN_Javelin_32] *1d8 L; con+1/wis+1; UnlockSpell  +3 [WPN_Javelin_33] *2d6 L; con+2/wis+2; UnlockSpell
+WPN_LightCrossbow  LightCrossbows;SimpleWeapons  +1 [WPN_LightCrossbow_1] UnlockSpell  +1 [WPN_LightCrossbow_30] *1d4 P; con+1; UnlockSpell  +1 [WPN_LightCrossbow_31] *1d6 P; int+1; UnlockSpell  +2 [WPN_LightCrossbow_2] UnlockSpell  +2 [WPN_LightCrossbow_32] *1d8 P; con+1/int+1; UnlockSpell  +3 [WPN_LightCrossbow_33] *2d6 P; con+2/int+2; UnlockSpell
+WPN_LightHammer    LightHammers;SimpleWeapons  +1 [WPN_LightHammer_1] UnlockSpell  +1 [WPN_LightHammer_30] *1d4 R; con+1; UnlockSpell  +1 [WPN_LightHammer_31] *1d6 R; cha+1; UnlockSpell  +2 [WPN_LightHammer_2] UnlockSpell  +2 [WPN_LightHammer_32] *1d8 R; cha+1/con+1; UnlockSpell  +3 [WPN_LightHammer_33] *2d6 R; cha+2/con+2; UnlockSpell
+WPN_Longbow        Longbows;MartialWeapons  +1 [WPN_Longbow_1] UnlockSpellx2  +1 [WPN_Longbow_10] *1d4 N; con+1; UnlockSpellx2  +1 [WPN_Longbow_11] *1d6 N; dex+1; UnlockSpellx2  +2 [WPN_Longbow_12] *1d8 N; con+1/dex+1; UnlockSpellx2  +2 [WPN_Longbow_2] UnlockSpellx2  +3 [WPN_Longbow_13] *1d12 N; con+2/dex+2; UnlockSpellx2  +5 [WPN_Longbow_150] *3d6 N; con+3/dex+3; UnlockSpellx2
+WPN_Longsword      Longswords;MartialWeapons  +1 [WPN_Longsword_1] UnlockSpellx3  +1 [WPN_Longsword_10] *1d4 P; con+1; UnlockSpellx3  +1 [WPN_Longsword_11] *1d6 P; str+1; UnlockSpellx3  +2 [WPN_Longsword_12] *1d8 P; con+1/str+1; UnlockSpellx3  +2 [WPN_Longsword_2] UnlockSpellx3  +3 [WPN_Longsword_13] *1d12 P; con+2/str+2; UnlockSpellx3
+WPN_Mace           Maces;SimpleWeapons     +1 [WPN_Mace_1] UnlockSpell  +1 [WPN_Mace_10] *1d4 A; con+1; UnlockSpell  +1 [WPN_Mace_11] *1d6 A; wis+1; UnlockSpell  +2 [WPN_Mace_12] *1d8 A; con+1/wis+1; UnlockSpell  +2 [WPN_Mace_2] UnlockSpell  +3 [WPN_Mace_13] *2d6 A; con+2/wis+2; UnlockSpell
+WPN_Maul           Mauls;MartialWeapons    +1 [WPN_Maul_1] UnlockSpellx2,passive:Overwhelm  +1 [WPN_Maul_10] *1d6 F; con+1; UnlockSpellx2,passive:Overwhelm  +1 [WPN_Maul_11] *1d8 F; str+1; UnlockSpellx2,passive:Overwhelm  +2 [WPN_Maul_12] *1d12 F; con+1/str+1; UnlockSpellx2,passive:Overwhelm  +2 [WPN_Maul_2] UnlockSpellx2,passive:Overwhelm  +3 [WPN_Maul_13] *con+2/str+2; UnlockSpellx2,passive:Overwhelm
+WPN_Morningstar    Morningstars;MartialWeapons  +1 [WPN_Morningstar_1] UnlockSpellx2,passive:Overwhelm  +1 [WPN_Morningstar_10] *1d4 N; con+1; UnlockSpellx2,passive:Overwhelm  +1 [WPN_Morningstar_11] *1d6 N; str+1; UnlockSpellx2,passive:Overwhelm  +1 [WPN_Morningstar_21] *1d4 N; wis+1; UnlockSpellx2,passive:Overwhelm  +2 [WPN_Morningstar_12] *1d8 N; con+1/str+1; UnlockSpellx2,passive:Overwhelm  +2 [WPN_Morningstar_2] UnlockSpellx2,passive:Overwhelm  +2 [WPN_Morningstar_22] *1d6 N; con+1/wis+1; UnlockSpellx2,passive:Overwhelm  +3 [WPN_Morningstar_13] *1d12 N; con+2/str+2; UnlockSpellx2,passive:Overwhelm  +3 [WPN_Morningstar_23] *1d8 N; con+2/wis+2; UnlockSpellx2,passive:Overwhelm
+WPN_Pike           Pikes;MartialWeapons    +1 [WPN_Pike_1] UnlockSpellx3  +2 [WPN_Pike_2] UnlockSpellx3
+WPN_Quarterstaff   Quarterstaffs;SimpleWeapons  +1 [WPN_Quarterstaff_1] UnlockSpell  +1 [WPN_Quarterstaff_10] *1d4 T; con+1; UnlockSpell  +1 [WPN_Quarterstaff_11] *1d6 T; wis+1; UnlockSpell  +1 [WPN_Quarterstaff_40] *1d4 C; con+1; UnlockSpell  +1 [WPN_Quarterstaff_41] *1d6 C; cha+1; UnlockSpell  +2 [WPN_Quarterstaff_12] *1d8 T; con+1/wis+1; UnlockSpell  +2 [WPN_Quarterstaff_2] UnlockSpell  +2 [WPN_Quarterstaff_42] *1d8 C; cha+1/con+1; UnlockSpell  +3 [WPN_Quarterstaff_13] *2d6 T; con+2/wis+2; UnlockSpell  +3 [WPN_Quarterstaff_43] *2d6 C; cha+2/con+2; UnlockSpell
+WPN_Rapier         Rapiers;MartialWeapons  +1 [WPN_Rapier_1] UnlockSpellx3  +2 [WPN_Rapier_2] UnlockSpellx3
+WPN_Scimitar       Scimitars;MartialWeapons  +1 [WPN_Scimitar_1] UnlockSpellx2  +1 [WPN_Scimitar_10] *con+1; UnlockSpellx2,passive:MAG_Generic_Leeching_Passive_low  +1 [WPN_Scimitar_11] *1d4 P; dex+1; UnlockSpellx2,passive:MAG_Generic_Leeching_Passive_low  +1 [WPN_Scimitar_20] *1d4 L; con+1; UnlockSpellx2  +1 [WPN_Scimitar_21] *1d6 L; str+1; UnlockSpellx2  +2 [WPN_Scimitar_12] *con+1/dex+1; UnlockSpellx2,passive:MAG_Generic_Leeching_Passive_middle  +2 [WPN_Scimitar_2] UnlockSpellx2  +2 [WPN_Scimitar_22] *1d8 L; con+1/str+1; UnlockSpellx2  +3 [WPN_Scimitar_13] *con+2/dex+2; UnlockSpellx2,passive:MAG_Generic_Leeching_Passive_high  +3 [WPN_Scimitar_23] *1d12 L; con+2/str+2; UnlockSpellx2
+WPN_Shortbow       Shortbows;SimpleWeapons  +1 [WPN_Shortbow_1] UnlockSpell  +1 [WPN_Shortbow_30] *1d4 C; con+1; UnlockSpell  +1 [WPN_Shortbow_31] *1d6 C; wis+1; UnlockSpell  +2 [WPN_Shortbow_2] UnlockSpell  +2 [WPN_Shortbow_32] *1d8 C; con+1/wis+1; UnlockSpell  +3 [WPN_Shortbow_33] *2d6 C; con+2/wis+2; UnlockSpell
+WPN_Shortsword     Shortswords;MartialWeapons  +1 [WPN_Shortsword_1] UnlockSpellx2  +1 [WPN_Shortsword_10] *con+1; UnlockSpellx2  +1 [WPN_Shortsword_11] *1d6 F; dex+1; UnlockSpellx2  +1 [WPN_Shortsword_20] *1d4 C; con+1; UnlockSpellx2  +1 [WPN_Shortsword_21] *1d6 C; str+1; UnlockSpellx2  +2 [WPN_Shortsword_12] *1d8 F; con+1/dex+1; UnlockSpellx2  +2 [WPN_Shortsword_2] UnlockSpellx2  +2 [WPN_Shortsword_22] *1d8 C; con+1/str+1; UnlockSpellx2  +3 [WPN_Shortsword_13] *1d12 F; con+2/dex+2; UnlockSpellx2  +3 [WPN_Shortsword_23] *1d12 C; con+2/str+2; UnlockSpellx2
+WPN_Sickle         Sickles;SimpleWeapons   +1 [WPN_Sickle_1] UnlockSpell  +1 [WPN_Sickle_30] *1d4 P; con+1; UnlockSpell  +1 [WPN_Sickle_31] *1d6 P; wis+1; UnlockSpell  +2 [WPN_Sickle_32] *1d8 P; con+1/wis+1; UnlockSpell  +3 [WPN_Sickle_33] *2d6 P; con+2/wis+2; UnlockSpell
+WPN_Spear          Spears;SimpleWeapons    +1 [WPN_Spear_1] UnlockSpell  +1 [WPN_Spear_10] *1d4 F; con+1; UnlockSpell  +1 [WPN_Spear_11] *1d6 F; con+1/dex+1; UnlockSpell  +2 [WPN_Spear_12] *1d8 F; con+1/dex+1; UnlockSpell  +2 [WPN_Spear_2] UnlockSpell  +3 [WPN_Spear_13] *2d6 F; con+1/dex+1; UnlockSpell
+WPN_Trident        Tridents;MartialWeapons  +1 [WPN_Trident_1] UnlockSpellx3  +2 [WPN_Trident_2] UnlockSpellx3
+WPN_Warhammer      Warhammers;MartialWeapons  +1 [WPN_Warhammer_1] UnlockSpellx3  +1 [WPN_Warhammer_10] *1d4 N; con+1; UnlockSpellx3  +1 [WPN_Warhammer_11] *1d6 N; cha+1; UnlockSpellx3  +2 [WPN_Warhammer_12] *1d8 N; cha+1/con+1; UnlockSpellx3  +2 [WPN_Warhammer_2] UnlockSpellx3  +3 [WPN_Warhammer_13] *1d12 N; cha+2/con+2; UnlockSpellx3
+WPN_WarPick        Warpicks;MartialWeapons  +1 [WPN_WarPick_1] UnlockSpellx3  +2 [WPN_WarPick_2] UnlockSpellx3
 
-Bard  (cha:primary, dex:secondary)  usable families: 39
-    primary   cha: +0: as=8   +6: as=1
-    secondary dex: +0: as=13   +1: ws=4   +2: ws=4 as=4   +3: ws=4 as=4   +4: as=4   +6: as=1
-
-Cleric  (wis:primary, con:secondary)  usable families: 43
-    primary   wis: +0: as=16   +1: ws=3 as=1   +2: ws=3 as=2   +3: ws=3 as=3   +4: as=4   +6: as=1   +12: as=1
-    secondary con: +0: as=16   +1: ws=8 as=13   +2: ws=7 as=1   +3: ws=7 as=9   +4: as=10   +6: as=1   +7: as=1   +12: as=1
-
-Druid  (wis:primary, con:secondary)  usable families: 36
-    primary   wis: +0: as=16   +1: ws=2 as=1   +2: ws=2 as=2   +3: ws=2 as=3   +4: as=4   +6: as=1   +12: as=1
-    secondary con: +0: as=16   +1: ws=7 as=13   +2: ws=6 as=1   +3: ws=6 as=9   +4: as=10   +6: as=1   +7: as=1   +12: as=1
-
-Fighter  (str:primary, con:secondary)  usable families: 64
-    primary   str: +0: as=8   +1: ws=8 as=2   +2: ws=7 as=4   +3: ws=7 as=4   +4: as=5   +6: as=1   +7: as=1   +12: as=2
-    secondary con: +0: as=16   +1: ws=17 as=17   +2: ws=16 as=4   +3: ws=17 as=15   +4: as=14   +5: ws=1 as=2   +6: as=1   +7: as=1   +12: as=2
-
-Monk  (dex:primary, wis:secondary)  usable families: 33
-    primary   dex: +0: as=13   +1: ws=3   +2: ws=3   +3: ws=3
-    secondary wis: +0: as=15   +1: ws=2   +2: ws=2   +3: ws=2
-
-Paladin  (str:primary, cha:secondary, con:tertiary)  usable families: 64
-    primary   str: +0: as=8   +1: ws=8 as=2   +2: ws=7 as=4   +3: ws=7 as=4   +4: as=5   +6: as=1   +7: as=1   +12: as=2
-    secondary cha: +0: as=9   +1: ws=1 as=1   +2: ws=1 as=1   +3: ws=1 as=1   +4: as=1   +5: as=1   +6: as=1   +12: as=2
-    tertiary  con: +0: as=16   +1: ws=17 as=17   +2: ws=16 as=4   +3: ws=17 as=15   +4: as=14   +5: ws=1 as=2   +6: as=1   +7: as=1   +12: as=2
-
-Ranger  (dex:primary, wis:secondary)  usable families: 60
-    primary   dex: +0: as=13   +1: ws=6   +2: ws=6 as=4   +3: ws=6 as=4   +4: as=5   +5: ws=1   +6: as=1   +12: as=1
-    secondary wis: +0: as=16   +1: ws=3 as=1   +2: ws=4 as=2   +3: ws=3 as=3   +4: as=4   +6: as=1   +12: as=1
-
-Rogue  (dex:primary, con:secondary, int:tertiary)  usable families: 39
-    primary   dex: +0: as=13   +1: ws=4   +2: ws=4 as=4   +3: ws=4 as=4   +4: as=4   +6: as=1
-    secondary con: +0: as=12   +1: ws=11 as=4   +2: ws=8   +3: ws=9 as=4   +4: as=4   +6: as=1
-    tertiary  int: +0: as=9   +6: as=1
-
-Sorcerer  (cha:primary, con:secondary)  usable families: 22
-    primary   cha: +0: as=8
-    secondary con: +0: as=12   +1: ws=2   +2: ws=2   +3: ws=2
-
-Warlock  (cha:primary, con:secondary)  usable families: 35
-    primary   cha: +0: as=8   +6: as=1
-    secondary con: +0: as=12   +1: ws=7 as=4   +2: ws=5   +3: ws=5 as=4   +4: as=4   +6: as=1
-
-Wizard  (int:primary, con:secondary)  usable families: 22
-    primary   int: +0: as=9
-    secondary con: +0: as=12   +1: ws=2   +2: ws=2   +3: ws=2
-
-== GAPS / CANDIDATES ==  (Con is the deliberate generic filler)
-Bard      primary   cha WEAPON: nothing at +1..+3.
-            extend our ladder: WPN_Dagger, WPN_Greatclub, WPN_HandCrossbow, WPN_Longsword, WPN_Mace, WPN_Quarterstaff, WPN_Shortsword, WPN_Spear
-            vanilla +1/+2 only, no ladder of ours: WPN_Club, WPN_Dart, WPN_Handaxe, WPN_Javelin, WPN_LightCrossbow, WPN_LightHammer, WPN_Rapier, WPN_Shortbow, WPN_Sickle
-Rogue     tertiary  int WEAPON: nothing at +1..+3.
-            extend our ladder: WPN_Dagger, WPN_Greatclub, WPN_HandCrossbow, WPN_Longsword, WPN_Mace, WPN_Quarterstaff, WPN_Shortsword, WPN_Spear
-            vanilla +1/+2 only, no ladder of ours: WPN_Club, WPN_Dart, WPN_Handaxe, WPN_Javelin, WPN_LightCrossbow, WPN_LightHammer, WPN_Rapier, WPN_Shortbow, WPN_Sickle
-Sorcerer  primary   cha WEAPON: nothing at +1..+3.
-            extend our ladder: WPN_Dagger, WPN_Quarterstaff
-            vanilla +1/+2 only, no ladder of ours: WPN_LightCrossbow
-Warlock   primary   cha WEAPON: nothing at +1..+3.
-            extend our ladder: WPN_Dagger, WPN_Greatclub, WPN_Mace, WPN_Quarterstaff, WPN_Spear
-            vanilla +1/+2 only, no ladder of ours: WPN_Club, WPN_Dart, WPN_Handaxe, WPN_Javelin, WPN_LightCrossbow, WPN_LightHammer, WPN_Shortbow, WPN_Sickle
-Wizard    primary   int WEAPON: nothing at +1..+3.
-            extend our ladder: WPN_Dagger, WPN_Quarterstaff
-            vanilla +1/+2 only, no ladder of ours: WPN_LightCrossbow
+== ARMOUR ==  (* = our own item, others are vanilla)
+ARM_ChainMail_Body       HeavyArmor              +1 [ARM_ChainMail_Body_1] passive:ARM_SuperiorMaterial_1_Passive  +1 [ARM_ChainMail_Body_10] *con+1; Advantage,passive:ARM_SuperiorMaterial_1_Passive  +1 [ARM_ChainMail_Body_20] *con+1; Advantage,passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_ChainMail_Body_11] *str+1; Advantage,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_ChainMail_Body_2] passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_ChainMail_Body_21] *wis+1; Advantage,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_ChainMail_Body_31] *cha+1; Advantage,passive:ARM_SuperiorMaterial_2_Passive  +3 [ARM_ChainMail_Body_12] *con+1/str+1; Advantage,passive:ARM_SuperiorMaterial_10_Passive  +3 [ARM_ChainMail_Body_22] *con+1/wis+1; Advantage,passive:ARM_SuperiorMaterial_10_Passive  +3 [ARM_ChainMail_Body_32] *cha+1/con+1; Advantage,passive:ARM_SuperiorMaterial_10_Passive  +4 [ARM_ChainMail_Body_13] *con+2/str+2; Advantage,passive:ARM_SuperiorMaterial_11_Passive  +5 [ARM_ChainMail_Body_23] *con+2/wis+2; Advantage,passive:ARM_SuperiorMaterial_11_Passive  +5 [ARM_ChainMail_Body_33] *cha+2/con+2; Advantage,passive:ARM_SuperiorMaterial_11_Passive
+ARM_Plate_Body           HeavyArmor              +1 [ARM_Plate_Body_1] passive:ARM_SuperiorPlate_1_Passive  +1 [ARM_Plate_Body_10] *str+1; Advantage,passive:ARM_ExceptionalPlate_1_Passive  +2 [ARM_Plate_Body_11] *con+1/str+1; Advantage,passive:ARM_ExceptionalPlate_2_Passive  +2 [ARM_Plate_Body_2] passive:ARM_ExceptionalPlate_2_Passive  +3 [ARM_Plate_Body_12] *con+2/str+2; Advantage,passive:ARM_ExceptionalPlate_10_Passive  +4 [ARM_Plate_Body_13] *con+3/str+3; Advantage,passive:ARM_ExceptionalPlate_11_Passive  +12 [ARM_Plate_Body_150] *cha+3/con+3/dex+3/int+3/str+3/wis+3; passive:ARM_ExceptionalPlate_11_Passive
+ARM_RingMail_Body        HeavyArmor              +1 [ARM_RingMail_Body_1] passive:ARM_BodyAid_1_Passive  +1 [ARM_RingMail_Body_10] *con+1; Advantage,passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_RingMail_Body_11] *con+2; Advantage,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_RingMail_Body_2] passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_RingMail_Body_20] *wis+1; Advantage,passive:ARM_SuperiorMaterial_2_Passive  +3 [ARM_RingMail_Body_12] *con+3; RollBonus,Advantagex2,passive:ARM_SuperiorMaterial_10_Passive  +4 [ARM_RingMail_Body_13] *con+4; RollBonus,Advantagex2,passive:ARM_SuperiorMaterial_11_Passive
+ARM_Splint_Body          HeavyArmor              +1 [ARM_Splint_Body_1] passive:ARM_SuperiorPlate_1_Passive  +1 [ARM_Splint_Body_10] *con+2; RollBonus,Advantage,passive:ARM_SuperiorPlate_1_Passive  +2 [ARM_Splint_Body_11] *con+3; RollBonus,Advantagex2,passive:ARM_SuperiorPlate_2_Passive  +2 [ARM_Splint_Body_2] passive:ARM_SuperiorPlate_1_Passive  +3 [ARM_Splint_Body_12] *con+4; RollBonus,Advantagex2,passive:ARM_SuperiorPlate_10_Passive  +4 [ARM_Splint_Body_13] *con+6; RollBonus,Advantagex2,passive:ARM_SuperiorPlate_11_Passive
+ARM_Leather_Body         LightArmor              +1 [ARM_Leather_Body_1] passive:ARM_Stealthy_1_Passive  +1 [ARM_Leather_Body_10] *con+1; Skill,passive:ARM_Stealthy_1_Passive  +1 [ARM_Leather_Body_20] *con+1; Skillx2,passive:ARM_Balance_1_Passive  +2 [ARM_Leather_Body_11] *dex+1; Skill,passive:ARM_Stealthy_2_Passive  +2 [ARM_Leather_Body_2] passive:ARM_Stealthy_1_Passive  +2 [ARM_Leather_Body_21] *dex+1; Skillx2,passive:ARM_Balance_2_Passive  +3 [ARM_Leather_Body_12] *con+1/dex+1; Skill,passive:ARM_Stealthy_10_Passive  +3 [ARM_Leather_Body_22] *con+1/dex+1/wis+1; Skill,passive:ARM_Balance_11_Passive  +4 [ARM_Leather_Body_13] *con+2/dex+2; Skill,passive:ARM_Stealthy_11_Passive  +4 [ARM_Leather_Body_23] *con+2/dex+2/wis+2; Skill,passive:ARM_Balance_11_Passive
+ARM_Padded_Body          LightArmor              +1 [ARM_Padded_Body_1] passive:ARM_SuperiorPadding_1_Passive  +1 [ARM_Padded_Body_10] *con+1; Skill,passive:ARM_SuperiorPadding_1_Passive  +2 [ARM_Padded_Body_11] *dex+1; Skill,passive:ARM_SuperiorPadding_2_Passive  +2 [ARM_Padded_Body_2] passive:ARM_SuperiorPadding_2_Passive  +3 [ARM_Padded_Body_12] *con+1/dex+1; Skill,passive:ARM_SuperiorPadding_10_Passive  +4 [ARM_Padded_Body_13] *con+2/dex+2; Skill,passive:ARM_SuperiorPadding_11_Passive
+ARM_StuddedLeather_Body  LightArmor              +1 [ARM_StuddedLeather_Body_1] passive:ARM_SuperiorPadding_1_Passive  +1 [ARM_StuddedLeather_Body_10] *con+1; Skill,passive:ARM_SuperiorPadding_1_Passive  +2 [ARM_StuddedLeather_Body_11] *dex+1; Skill,passive:ARM_SuperiorPadding_2_Passive  +2 [ARM_StuddedLeather_Body_2] passive:ARM_SuperiorPadding_1_Passive  +3 [ARM_StuddedLeather_Body_12] *con+1/dex+1; Skill,passive:ARM_SuperiorPadding_10_Passive  +4 [ARM_StuddedLeather_Body_13] *con+2/dex+2; Skill,passive:ARM_SuperiorPadding_11_Passive  +6 [ARM_StuddedLeather_Body_150] *cha+3/con+3/dex+3/int+3/str+3/wis+3; passive:ARM_SuperiorPadding_11_Passive
+ARM_Breastplate_Body     MediumArmor             +1 [ARM_Breastplate_Body_1] passive:ARM_SuperiorPlate_1_Passive  +1 [ARM_Breastplate_Body_10] *con+2; Skill,RollBonus,passive:ARM_SuperiorPlate_1_Passive  +2 [ARM_Breastplate_Body_11] *con+3; Skill,RollBonus,passive:ARM_SuperiorPlate_2_Passive  +2 [ARM_Breastplate_Body_2] passive:ARM_SuperiorPlate_1_Passive  +3 [ARM_Breastplate_Body_12] *con+4; Skill,RollBonus,Advantage,passive:ARM_SuperiorPlate_10_Passive  +4 [ARM_Breastplate_Body_13] *con+5; Skill,RollBonus,Advantage,passive:ARM_SuperiorPlate_11_Passive  +12 [ARM_Breastplate_Body_150] *cha+3/con+3/dex+3/int+3/str+3/wis+3; passive:ARM_SuperiorPlate_1_Passive
+ARM_ChainShirt_Body      MediumArmor             +1 [ARM_ChainShirt_Body_0] *con+1; Advantage,passive:ARM_SuperiorMaterial_1_Passive  +1 [ARM_ChainShirt_Body_1] passive:ARM_SuperiorMaterial_1_Passive  +1 [ARM_ChainShirt_Body_10] *con+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_ChainShirt_Body_11] *wis+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_ChainShirt_Body_2] passive:ARM_SuperiorMaterial_1_Passive  +3 [ARM_ChainShirt_Body_12] *con+1/wis+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_10_Passive  +4 [ARM_ChainShirt_Body_13] *con+2/wis+2; Skill,RollBonus,passive:ARM_SuperiorMaterial_11_Passive
+ARM_HalfPlate_Body       MediumArmor             +1 [ARM_HalfPlate_Body_1] passive:ARM_SuperiorPlate_1_Passive  +1 [ARM_HalfPlate_Body_10] *con+1; Skill,RollBonus,passive:ARM_SuperiorPlate_1_Passive  +2 [ARM_HalfPlate_Body_11] *str+1; Skill,RollBonus,passive:ARM_SuperiorPlate_2_Passive  +2 [ARM_HalfPlate_Body_2] passive:ARM_SuperiorPlate_2_Passive  +3 [ARM_HalfPlate_Body_12] *con+1/str+1; Skill,RollBonus,passive:ARM_SuperiorPlate_10_Passive  +4 [ARM_HalfPlate_Body_13] *con+2/str+2; Skill,RollBonus,passive:ARM_SuperiorPlate_11_Passive  +7 [ARM_HalfPlate_Body_150] *con+4/str+4; Skill,RollBonus,passive:ARM_SuperiorPlate_11_Passive
+ARM_Hide_Body            MediumArmor             +1 [ARM_Hide_Body_1] passive:ARM_Balance_1_Passive  +1 [ARM_Hide_Body_10] *con+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_Hide_Body_11] *wis+1; Skillx2,RollBonus,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_Hide_Body_2] passive:ARM_Balance_1_Passive  +3 [ARM_Hide_Body_12] *con+1/wis+1; Skillx2,RollBonus,passive:ARM_SuperiorMaterial_10_Passive  +4 [ARM_Hide_Body_13] *con+2/wis+2; Skillx2,RollBonus,passive:ARM_SuperiorMaterial_11_Passive
+ARM_ScaleMail_Body       MediumArmor             +1 [ARM_ScaleMail_Body_1] passive:ARM_SuperiorMaterial_1_Passive  +1 [ARM_ScaleMail_Body_10] *con+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_1_Passive  +2 [ARM_ScaleMail_Body_11] *str+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_2_Passive  +2 [ARM_ScaleMail_Body_2] passive:ARM_SuperiorMaterial_1_Passive  +3 [ARM_ScaleMail_Body_12] *con+1/str+1; Skill,RollBonus,passive:ARM_SuperiorMaterial_10_Passive  +4 [ARM_ScaleMail_Body_13] *con+2/str+2; Skill,RollBonus,passive:ARM_SuperiorMaterial_11_Passive
+ARM_Shield               Shields                 +0 [ARM_Shield_10] *Resistancex2  +0 [ARM_Shield_20] *con+1/wis+1  +0 [ARM_Shield_21] *con+1/str+1  +0 [ARM_Shield_22] *cha+1/con+1  +0 [ARM_Shield_40] *con+1  +1 [ARM_Shield_1] -  +1 [ARM_Shield_11] *Resistancex2  +1 [ARM_Shield_12] *Resistancex2  +1 [ARM_Shield_30] *con+2/wis+2  +1 [ARM_Shield_31] *con+2/str+2  +1 [ARM_Shield_32] *cha+2/con+2  +2 [ARM_Shield_13] *Resistancex5  +2 [ARM_Shield_2] -  +4 [ARM_Shield_150] *cha+3/con+3/dex+3/int+3/str+3/wis+3
+ARM_Robe_Body            Universal               +0 [ARM_Robe_Body_1] AC  +0 [ARM_Robe_Body_10] *cha+2; AC  +0 [ARM_Robe_Body_11] *int+2; AC  +0 [ARM_Robe_Body_12] *wis+2; AC,passive:MAG_Druid_ExtraWildShape_Passive  +0 [ARM_Robe_Body_13] *int+2; AC  +0 [ARM_Robe_Body_14] *wis+1; AC,passive:MAG_Druid_ExtraWildShape_Passive  +0 [ARM_Robe_Body_15] *wis+2; AC,passive:MAG_Druid_ExtraWildShape_Passive  +0 [ARM_Robe_Body_150] *cha+3/con+3/dex+3/int+3/str+3/wis+3; AC  +0 [ARM_Robe_Body_16] *cha+1/int+1/wis+1; AC  +0 [ARM_Robe_Body_17] *cha+2/int+2/wis+2; AC,passive:MAG_Druid_ExtraWildShape_Passive  +0 [ARM_Robe_Body_2] AC  +0 [ARM_Robe_Body_20] *str+1; AC  +0 [ARM_Robe_Body_22] *con+1/dex+1/str+1; AC  +0 [ARM_Robe_Body_23] *con+2/dex+2/str+2; AC  +0 [ARM_Robe_Body_30] *dex+1; Skill,AC,passive:MAG_Monky_Passive_lowest  +0 [ARM_Robe_Body_31] *dex+1/wis+1; Skill,AC,passive:MAG_Monky_Passive_lowmiddle  +0 [ARM_Robe_Body_32] *con+1/dex+2/wis+2; Skill,AC,passive:MAG_Monky_Passive_highmiddle  +0 [ARM_Robe_Body_33] *con+2/dex+2/wis+2; Skill,AC,passive:MAG_Monky_Passive_high  +0 [ARM_Robe_Body_50] *cha+1; AC  +0 [ARM_Robe_Body_51] *int+1; AC  +0 [ARM_Robe_Body_52] *wis+1; AC,passive:MAG_Druid_ExtraWildShape_Passive  +0 [ARM_Robe_Body_60] *con+1; Skill,AC,passive:MAG_Reflect_Armor_Passive_low  +0 [ARM_Robe_Body_61] *con+1/dex+1; Skill,AC,passive:MAG_Reflect_Armor_Passive_low  +0 [ARM_Robe_Body_62] *con+2/dex+2/wis+1; Skill,AC,passive:MAG_Reflect_Armor_Passive_middle  +0 [ARM_Robe_Body_63] *con+3/dex+2/wis+2; Skill,AC,passive:MAG_Reflect_Armor_Passive_high
+FOR_Boots_Cha            Universal               +? [FOR_Boots_Cha_2] *cha+2
+FOR_Boots_Con            Universal               +? [FOR_Boots_Con_2] *con+2
+FOR_Boots_Dex            Universal               +? [FOR_Boots_Dex_2] *dex+2
+FOR_Boots_Int            Universal               +? [FOR_Boots_Int_2] *int+2
+FOR_Boots_Str            Universal               +? [FOR_Boots_Str_2] *str+2
+FOR_Boots_Wis            Universal               +? [FOR_Boots_Wis_2] *wis+2
+FOR_Random_Ring_Cha      Universal               +? [FOR_Random_Ring_Cha_2] *cha+2; ProficiencyBonus
+FOR_Random_Ring_Con      Universal               +? [FOR_Random_Ring_Con_2] *con+2; ProficiencyBonus
+FOR_Random_Ring_Dex      Universal               +? [FOR_Random_Ring_Dex_2] *dex+2; ProficiencyBonus
+FOR_Random_Ring_Int      Universal               +? [FOR_Random_Ring_Int_2] *int+2; ProficiencyBonus
+FOR_Random_Ring_Str      Universal               +? [FOR_Random_Ring_Str_2] *str+2; ProficiencyBonus
+FOR_Random_Ring_Wis      Universal               +? [FOR_Random_Ring_Wis_2] *wis+2; ProficiencyBonus
+FOR_Shoes_Cha            Universal               +? [FOR_Shoes_Cha_2] *cha+2; Skill
+FOR_Shoes_Con            Universal               +? [FOR_Shoes_Con_2] *con+2; Skill
+FOR_Shoes_Dex            Universal               +? [FOR_Shoes_Dex_2] *dex+2; Skill
+FOR_Shoes_Int            Universal               +? [FOR_Shoes_Int_2] *int+2; Skill
+FOR_Shoes_Str            Universal               +? [FOR_Shoes_Str_2] *str+2; Skill
+FOR_Shoes_Wis            Universal               +? [FOR_Shoes_Wis_2] *wis+2; Skill
+MAG_Monk_Magic_Armor     None                    +0 [MAG_Monk_Magic_Armor_1] *AC,passive:MAG_Monk_Armor_MountainStance_Passive
 ```

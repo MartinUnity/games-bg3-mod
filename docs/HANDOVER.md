@@ -2,6 +2,30 @@
 
 ## Open right now
 
+- **v3.88 — caster weapon ladders: Cha / Int / Wis now reach the classes that need them
+  (2026-12-07; needs `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart)**:
+  implements the v3.87 read-out the owner's way — **additive only, no existing item touched**.
+  32 new entries at the end of `Shared/Stats/Generated/Data/Weapon.txt`, 8 families × 4 rungs:
+  Club (Wis/Thunder), Sickle (Wis/Poison), Javelin (Wis/Lightning), Shortbow (Wis/Cold),
+  Light Hammer (Cha/Radiant), Quarterstaff `_40-43` (Cha/Cold), Dagger `_40-43` (Int/Necrotic),
+  Light Crossbow (Int/Psychic). Rung shape is the house ladder: r0 enchant1+Con (Uncommon,
+  extra 1d4) → r1 enchant1+ability (Uncommon, 1d6) → r2 enchant2+ability&Con (Rare, 1d8) →
+  r3 enchant3+ability&Con ×2 (VeryRare, 2d6). Loot: one `new subtable "1,1"` block per rung in
+  `ST_SimpleMeleeWeapons_1` / `ST_SimpleRangedWeapons_1`, level bands 6-8 / 7-9 / 9-13 / 13-
+  like the existing ladders (`validate_treasure.py`: 0 errors).
+  Names: 20 rungs honestly reuse vanilla's own `+1`/`+2` item templates, 12 were minted here →
+  `ChaosItems.lsx` is now **72 nodes**, 61 names in the `.loca` master; name gate =
+  **0 error / 0 note** (the 7 warns stay: deliberate epic flavour names), and
+  `item_coverage.py --classes` reports **"no gaps at +1..+3"** (snapshot regenerated).
+  Two tool bugs fixed on the way, both capable of shipping silently: the generated
+  template file was being rebuilt by cutting old nodes with `split("</node>")` — an item
+  template has nested `<node>` children, so the cut truncated trees and divine refuses the
+  file (`'children' start tag … does not match the end tag of 'region'`), which for
+  RootTemplates means ZERO templates in game (v3.86's staged set was in that state); and
+  `cir.parse()` never recorded `using "X"`, so every inheritance walk in the gate stopped at
+  the entry itself. Rules in GOTCHAS §5.
+  Unverified in game (owner deferred): the v3.86 rename set and these 32 names on a vendor
+  shelf — trader start/end levels gate them until the party is high enough.
 - **v3.87 — gear coverage matrix + the caster-weapon hole (2026-12-07, design read-out, no
   game data touched)**: new `tools/item_coverage.py` puts every weapon/armour family in the
   game (vanilla + ours) on one row per ladder with what each rung actually carries — real
@@ -21,9 +45,6 @@
   Wisdom weapons are thin too (2-3 per band: Mace, Quarterstaff, Morningstar) versus 7-8 for
   Str/Dex and 17 for Con. And these families have no ladder of ours at all: LightCrossbow,
   Club, Sickle, Dart, Handaxe, Javelin, LightHammer, Shortbow.
-  Next move (owner's call, see backlog): give casters weapons that serve their own score —
-  the cheapest honest fix is Cha on the Dagger/Quarterstaff rungs Bards/Sorcerers/Warlocks can
-  use and Int on Dagger/Quarterstaff for Wizards (plus a LightCrossbow ladder).
 - **v3.86 — 60 items got their OWN root templates + names (2026-12-07; needs `./tools/pack_mod.sh
   mods/chaos-reinforcements --install`, a game restart, and a vendor look)**: closes the 60
   warnings v3.85 left by construction — vanilla has no "+3"/"+4"/epic item, so those rungs

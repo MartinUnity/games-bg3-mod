@@ -75,26 +75,80 @@ def set_handle(node, attr, handle):
                         '<attribute id="Icon"', 1)
 
 
+def node_span(text, start):
+    """The balanced `<node id="GameObjects">…</node>` block starting at `start`."""
+    depth = 0
+    for m in re.finditer(r"<node\b[^>]*?(/?)>|</node>", text[start:]):
+        if m.group(0) == "</node>":
+            depth -= 1
+        elif not m.group(1):
+            depth += 1
+        if depth == 0:
+            return text[start:start + m.end()]
+    return None
+
+
+def node_spans(text):
+    """Every top-level `<node id="GameObjects">…</node>` in a template file, balanced.
+
+    `str.split("</node>")` is NOT a safe way to cut these out: an item template carries
+    nested `<node>` children (GameMaster, OnDestroyActions…), so splitting truncates the
+    node mid-tree and the result no longer converts to .lsf.
+    """
+    out, pos = [], 0
+    while True:
+        start = text.find('<node id="GameObjects">', pos)
+        if start < 0:
+            return out
+        seg = node_span(text, start)
+        if seg is None:
+            return out
+        out.append(seg)
+        pos = start + len(seg)
+
+
 def donor_node(guid):
-    """The verbatim `<node id="GameObjects">…</node>` of a vanilla template."""
+    """The verbatim `<node id="GameObjects">…</node>` of a template.
+
+    Looks in the vanilla dumps first, then in our own staged ChaosItems.lsx: re-running
+    this tool must be able to re-mint an item it generated earlier (its RootTemplate then
+    already points at one of ours), otherwise regeneration would strand those items.
+    """
+    sources = [(gin.ensure_lsx(pak, packaged, out), False) for pak, packaged, out in gin.RT_FILES]
+    if OUT_TPL.exists():
+        sources.append((OUT_TPL, True))
     needle = f'<attribute id="MapKey" type="FixedString" value="{guid}" />'
-    for pak, packaged, out in gin.RT_FILES:
-        text = gin.ensure_lsx(pak, packaged, out).read_text(encoding="utf-8",
-                                                             errors="replace")
+    for path, ours in sources:
+        text = path.read_text(encoding="utf-8", errors="replace")
         i = text.find(needle)
         if i < 0:
             continue
         start = text.rfind('<node id="GameObjects">', 0, i)
         if start < 0:
             continue
-        depth = 0
-        for m in re.finditer(r"<node\b[^>]*?(/?)>|</node>", text[start:]):
-            if m.group(0) == "</node>":
-                depth -= 1
-            elif not m.group(1):
-                depth += 1
-            if depth == 0:
-                return text[start:start + m.end()]   # m indexes the slice, not text
+        seg = node_span(text, start)
+        if seg:
+            return seg
+    return None
+
+
+def vanilla_ancestor_guid(e, registry, name_index):
+    """The vanilla template this item should look like, via the stats `using` chain.
+
+    Needed to re-mint a template this tool made earlier: the stats entry then points at
+    OUR MapKey, which is not in the vanilla index, so the donor has to come from the
+    first ancestor entry that still names a vanilla template.
+    """
+    seen, cur = set(), e
+    while cur is not None and cur["name"] not in seen:
+        seen.add(cur["name"])
+        guid = (cur["kv"].get("RootTemplate") or "").lower()
+        t = name_index.get(guid)
+        # CHAOI_<stats> = minted here (the index reads our own staged templates too), so
+        # it cannot be a donor: keep walking up the `using` chain to the vanilla piece.
+        if t and not t.get("name", "").startswith("CHAOI_"):
+            return guid
+        cur = registry.get(cur["kv"].get("using") or "")
     return None
 
 
@@ -106,18 +160,62 @@ def targets(entries, registry, name_index, vanilla_of):
         if e["name"] in vanilla_of.get(e["file"], set()):
             continue                          # vanilla's own item, not ours to rename
         guid = (e["kv"].get("RootTemplate") or "").lower()
-        t = name_index.get(guid)
-        if t is None or e["name"] in cir.ACK:
-            continue
-        printed = cir.printed_claim(t["dn"])
+        ours = guid == item_mapkey(e["name"])     # minted here (or intended to be)
+        donor = guid
+        if ours:
+            donor = vanilla_ancestor_guid(e, registry, name_index)
+            t = name_index.get(donor)
+            if t is None:
+                print(f"WARN {e['name']}: points at our own template {guid[:8]}… but no "
+                      f"vanilla ancestor to copy visuals from")
+                continue
+            printed = None                     # our own id: the name is ours to write
+        else:
+            t = name_index.get(guid)
+            if t is None or e["name"] in cir.ACK:
+                continue                       # unknown id: not ours to fix
+            printed = cir.printed_claim(t["dn"])
         bonus = cir.real_bonus(e, registry)
-        if printed is None or bonus is None or printed == bonus:
+        if bonus is None or bonus == (printed or 0):
             continue
+        # printed None = it borrowed a mundane template: an enchanted item of ours
+        # that never says so also needs its own name.
         family, _ = cir.family_of(e["name"])
-        if tpl_for.get((family, bonus)) not in (None, guid):
+        if not ours and tpl_for.get((family, bonus)) not in (None, guid):
             continue                          # --fix-templates handles that one
-        out.append((e, t, guid, printed, bonus))
+        out.append((e, t, guid, printed, bonus, donor))
     return out
+
+
+def existing_nodes():
+    """{stats entry: node text} of everything this tool generated before.
+
+    The generated set is CUMULATIVE: the name gate only reports items that still lie, so
+    once an item has an honest template it drops out of `targets()` — rebuilding from the
+    target list alone would silently delete the templates older runs minted (and every
+    save referencing them).
+    """
+    if not OUT_TPL.exists():
+        return {}
+    out = {}
+    for node in node_spans(OUT_TPL.read_text(encoding="utf-8", errors="replace")):
+        m = re.search(r'<attribute id="Stats" type="FixedString" value="([^"]+)"', node)
+        if m:
+            out[m.group(1)] = node
+    return out
+
+
+def existing_loca():
+    """{handle: text} rows already inside our generated loca block."""
+    if not OUT_LOCA.exists():
+        return {}
+    text = OUT_LOCA.read_text(encoding="utf-8")
+    b, e = text.find(LOCA_BEGIN), text.find(LOCA_END)
+    if b < 0 or e < 0:
+        return {}
+    return {m.group(1): m.group(2)
+            for m in re.finditer(r'<content contentuid="(h[0-9a-fg]+)" version="1">(.*?)</content>',
+                                 text[b:e], re.S)}
 
 
 def main(argv):
@@ -141,17 +239,20 @@ def main(argv):
     vanilla = set().union(*[v for v in base.values() if v] or [set()])
     name_index = json.loads((ROOT / "tools" / "item_name_index.json").read_text(encoding="utf-8"))
 
-    todo = [t for t in targets(entries, registry, name_index, base) if not only or t[0]["name"] in only]
-    if not todo:
+    keep = existing_nodes()
+    todo = [t for t in targets(entries, registry, name_index, base)
+            if (not only or t[0]["name"] in only) and t[0]["name"] not in keep]
+    if not todo and not keep:
         print("nothing to do: no item prints a name it cannot honestly earn")
         return 0
 
-    nodes, loca, edits = [], {}, []
-    for e, t, guid, printed, bonus in sorted(todo, key=lambda x: x[0]["name"]):
+    nodes, loca, edits = list(keep.values()), dict(existing_loca()), []
+    for e, t, guid, printed, bonus, donor_guid in sorted(todo, key=lambda x: x[0]["name"]):
         entry = e["name"]
-        donor = donor_node(guid)
+        donor = donor_node(donor_guid)
         if donor is None:
-            print(f"ERROR {entry}: donor template {guid} not found in the vanilla dumps")
+            print(f"ERROR {entry}: donor template {donor_guid} not found "
+                  f"in the vanilla dumps or our staged templates")
             return 1
         family_dn = re.sub(r"\s*\+\d+\s*$", "", t["dn"]).strip()
         name = table.get(entry) or (f"{family_dn} +{bonus}" if bonus > 0 else family_dn)
@@ -164,11 +265,19 @@ def main(argv):
         loca[handle] = name
         edits.append((e, key, name, printed, bonus))
 
-    print(f"{'DRY ' if dry else ''}{len(todo)} items get their own root template:")
+    print(f"{'DRY ' if dry else ''}{len(edits)} new item templates "
+          f"({len(keep)} already generated, kept):")
     for e, key, name, printed, bonus in edits:
-        print(f"  {e['name']:28} prints +{printed} -> '{name}' (grants +{bonus})  {key[:8]}…")
+        said = f"+{printed}" if printed else "no bonus"
+        print(f"  {e['name']:28} prints {said:<6} -> '{name}' (grants +{bonus})  {key[:8]}…")
     if dry:
         return 0
+
+    nodes.sort(key=lambda n: re.search(r'<attribute id="Name"[^>]*value="([^"]*)"', n).group(1))
+    # drop loca rows no node references any more, keep the ones the older runs wrote
+    used = set(re.findall(r'<attribute id="DisplayName" type="TranslatedString" '
+                          r'handle="(h[0-9a-fg]+)"', "\n".join(nodes)))
+    loca = {h: t for h, t in loca.items() if h in used}
 
     OUT_TPL.parent.mkdir(parents=True, exist_ok=True)
     OUT_TPL.write_text(

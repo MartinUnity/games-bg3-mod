@@ -4,6 +4,30 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## v3.88 follow-ups (2026-12-07)
+
+- **Weapon stat distribution needs a balance pass (owner asked for this note)**: v3.88 closed
+  the *coverage* holes (every class now finds its own ability at +1..+3 —
+  `tools/item_coverage.py --classes` reports "no gaps"), but the **mix inside a category is
+  lopsided**. Con is deliberately the generic filler, yet it rides along on nearly every rung
+  (17 Con weapons at +1 vs 2-3 each for Wis/Cha/Int), and the family a build actually wants
+  may carry the wrong ability: a two-weapon fighter wants **light** weapons granting **Str**
+  (Handaxe, Light Hammer, Scimitar, Dagger), while our light rungs hand out Dex; a sword-and-
+  board cleric wants one-handed **Wis** beyond Mace/Morningstar. Next move when balance is
+  picked up: lay out a grid of *proficiency category* (light / one-handed / two-handed /
+  versatile / ranged / finesse) × *ability served* × *band*, and fill so each category has at
+  least one honest option per ability that a class using that category cares about — the owner
+  explicitly wanted additive rungs last time ("do not change existing items"), so prefer new
+  rungs/families over re-pointing `Ability(...)` on items players may already own. Also worth
+  revisiting then: whether Con should keep doubling onto every ability rung now that the
+  specific abilities are covered (it dilutes the "pick between plain +3 or +1-with-stat"
+  choice the ladder exists to create).
+- **`tools/item_coverage.py` counts a rung per *family*, so 20 of the v3.88 rungs share a
+  template with vanilla's own `+1`/`+2` item** (only 12 needed minting). Harmless for the
+  matrix, but the shop will list several identically-named "+1"s per family — if that reads
+  badly in game, the lever is distinct `DisplayName`s in `tools/item_name_table.json`
+  (re-run `gen_item_templates.py`), not new stats.
+
 ## v3.84 follow-ups (2026-12-06)
 
 - **Escalation ladder = farmable XP/gear (owner raised it, deliberately not fixed now)**:

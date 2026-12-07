@@ -269,6 +269,15 @@
   "name": "WPN_HUM_Javelin_A_0",
   "stats": "WPN_Javelin"
  },
+ "0a82be6d-18ff-52e9-beda-12548f2f96f9": {
+  "desc": "A farming tool with a wicked edge, spilling blood and grain with equal ease.",
+  "desc_handle": "h7c49d7e8g1fbag434bg9c1bg3ec5026728ed",
+  "dn": "Sickle +3",
+  "dn_handle": "h1c1f0896gd407g5a47gb13fg7c3edc043085",
+  "icon": "Item_WPN_HUM_Sickle_A_0",
+  "name": "CHAOI_WPN_Sickle_33",
+  "stats": "WPN_Sickle_33"
+ },
  "0ae1e62c-b36a-4dbc-97fb-e0658b454974": {
   "desc": "A set of runes has been expertly worked into the helmet's filigree. Almost imperceptible - but powerful nonetheless.",
   "desc_handle": "h8b737c01g6489g4394gb479geda8b529d34f",
@@ -890,6 +899,15 @@
   "name": "WPN_HUM_Rapier_A_0_Rusty_A",
   "stats": "WPN_Rapier_Rusty"
  },
+ "19765601-7820-58de-b4a8-e9f66860e763": {
+  "desc": "This crossbow's cast iron latch is mottled with blooms of rust.",
+  "desc_handle": "h7d93980bg9045g4ee2g8fd5g2c0b9ea37193",
+  "dn": "Light Crossbow +3",
+  "dn_handle": "h734191d3gdb38g5ea3gb9c9gf6ccbb1a6cdf",
+  "icon": "Item_WPN_HUM_LightCrossbow_A_0",
+  "name": "CHAOI_WPN_LightCrossbow_33",
+  "stats": "WPN_LightCrossbow_33"
+ },
  "1977f0ae-4269-4024-bb3b-a4cca54fafe0": {
   "desc": "Supposedly fashioned around a lock of hair stolen from the head of the Prince of Gloomwrought, shields of this ilk gladly welcome the dark. ",
   "desc_handle": "h9e759940g6096g4b6dgbee1ge7afc9861e76",
@@ -1069,6 +1087,15 @@
   "icon": "Item_LOOT_GEN_Amulet_Necklace_D_Silver_A",
   "name": "LOOT_GEN_Amulet_Necklace_D_Silver_A",
   "stats": "ARM_Amulet_Necklace_D_Silver_Purple"
+ },
+ "1e4e34e6-575b-5d96-b3bb-308cf121c72a": {
+  "desc": "Someone has carved twenty-seven small lines into the hard wood.",
+  "desc_handle": "h4579b12bg8b4ag42ddga1bcg31626ef54713",
+  "dn": "Quarterstaff +3",
+  "dn_handle": "hd6031f04gfe8ag5701gb1e4gf5d0d9c6e0af",
+  "icon": "Item_WPN_HUM_Quarterstaff_A_0",
+  "name": "CHAOI_WPN_Quarterstaff_43",
+  "stats": "WPN_Quarterstaff_43"
  },
  "1e59513c-a787-4f77-bcef-675ac4199daf": {
   "desc": "Huntresses prowling in the least hospitable woods of Toril hold one rule as cardinal: kill quickly. This is not about suffering. It's about sound, and its necessary absence. ",
@@ -1906,6 +1933,15 @@
   "icon": "",
   "name": "UNI_Orpheus_Infernal_Shackles",
   "stats": ""
+ },
+ "37a9e304-f153-568e-8846-a40a86d455e0": {
+  "desc": "A long, deep crack runs through the side of the wood, filled with crusted blood.",
+  "desc_handle": "h0b65b47dg0c13g4812g9874g8d8f29c102f3",
+  "dn": "Club +3",
+  "dn_handle": "hf738b546g5c54g5eeeg8d7dgc49777394f82",
+  "icon": "Item_WPN_HUM_Club_A_0",
+  "name": "CHAOI_WPN_Club_33",
+  "stats": "WPN_Club_33"
  },
  "37ceb8fb-7d41-4373-b31b-6fcc602955b4": {
   "desc": "Slashes of leather gird the feet. A bright silvery button gleams.",
@@ -3590,6 +3626,15 @@
   "name": "WPN_GNO_Flail_A",
   "stats": "WPN_Gnoll_Flind_Flail"
  },
+ "6195b605-8bce-5655-82ea-95bf7d21e94c": {
+  "desc": "A farming tool with a wicked edge, spilling blood and grain with equal ease.",
+  "desc_handle": "h7c49d7e8g1fbag434bg9c1bg3ec5026728ed",
+  "dn": "Sickle +1",
+  "dn_handle": "hba284da4gcdffg55abga621g600a06366618",
+  "icon": "Item_WPN_HUM_Sickle_A_0",
+  "name": "CHAOI_WPN_Sickle_30",
+  "stats": "WPN_Sickle_30"
+ },
  "62189421-f3e5-4ebc-927a-26bc0ebf844a": {
   "desc": "The corner of modern fashion that this hat currently occupies might well be called Optimistic. ",
   "desc_handle": "h2d8e1ce8g6aabg4535g9adcg58c034bc0b7c",
@@ -4805,6 +4850,15 @@
   "name": "Underwear_Dragonborn_A",
   "stats": "ARM_Underwear_Dragonborn"
  },
+ "850e899c-57a7-5846-a288-1df35fdaa704": {
+  "desc": "A farming tool with a wicked edge, spilling blood and grain with equal ease.",
+  "desc_handle": "h7c49d7e8g1fbag434bg9c1bg3ec5026728ed",
+  "dn": "Sickle +1",
+  "dn_handle": "hba284da4gcdffg55abga621g600a06366618",
+  "icon": "Item_WPN_HUM_Sickle_A_0",
+  "name": "CHAOI_WPN_Sickle_31",
+  "stats": "WPN_Sickle_31"
+ },
  "857d9a3c-5a40-4dfa-a634-99629095248b": {
   "desc": "Based on a mad alchemist's experiments to derive youth from his victims by poisoning them, this cloak relies on a much more reliable arcane formula. ",
   "desc_handle": "h601dee8dgae96g4dceg8061g644653260965",
@@ -4876,6 +4930,15 @@
   "icon": "Item_WPN_HUM_Longbow_A_0",
   "name": "WPN_HUM_Longbow_A_0",
   "stats": "WPN_Longbow"
+ },
+ "86f2ebc4-7fe4-5f49-b5ac-2e9ff6eef304": {
+  "desc": "A farming tool with a wicked edge, spilling blood and grain with equal ease.",
+  "desc_handle": "h7c49d7e8g1fbag434bg9c1bg3ec5026728ed",
+  "dn": "Sickle +2",
+  "dn_handle": "h5705887dga5e6g56c9gb572gb9598dea4bca",
+  "icon": "Item_WPN_HUM_Sickle_A_0",
+  "name": "CHAOI_WPN_Sickle_32",
+  "stats": "WPN_Sickle_32"
  },
  "8725508f-e47e-488f-8187-3d15ebb9c8e9": {
   "desc": "Purple as tasty plums shared by a camp tent.",
@@ -4976,6 +5039,15 @@
   "name": "CRE_MAG_Psychic_Githborn_Circlet",
   "stats": "CRE_MAG_Psychic_Githborn_Circlet"
  },
+ "8a286084-001e-5db2-b0b7-9c413f1fa67d": {
+  "desc": "A rusted fishing harpoon, repurposed as a weapon.",
+  "desc_handle": "h4ec457e3g2a1eg4770g8ee6gfe24063a3573",
+  "dn": "Javelin +3",
+  "dn_handle": "h613b432dg028eg5ae8gbe63g7c3acec23283",
+  "icon": "Item_WPN_HUM_Javelin_A_0",
+  "name": "CHAOI_WPN_Javelin_33",
+  "stats": "WPN_Javelin_33"
+ },
  "8a31c554-1545-4647-b24d-93cf5d81df18": {
   "desc": "With every rustle of this cloak, small moths like windblown embers appear around you - they flutter for a moment, then fade into inconsequence. ",
   "desc_handle": "h510b76bcg7c49g4a69g8da6gb66bb5c24dac",
@@ -5038,6 +5110,15 @@
   "icon": "Generated_ARM_Camp_Citizen_C_Red",
   "name": "ARM_Camp_Citizen_C_Red",
   "stats": ""
+ },
+ "8baab3ea-0eb5-5caf-95e2-6b320d784891": {
+  "desc": "This small, agile bow bears a beautiful elven string, easy to draw but tough as steel.",
+  "desc_handle": "h6e6de56cg3553g4832gae52g0bcfa3a1ffb6",
+  "dn": "Shortbow +3",
+  "dn_handle": "hffb975dfg5ce5g53bdgb956g0f7c31056258",
+  "icon": "Item_WPN_HUM_Shortbow_A_0",
+  "name": "CHAOI_WPN_Shortbow_33",
+  "stats": "WPN_Shortbow_33"
  },
  "8bba4a7c-a7df-4d1f-b202-286522a028fa": {
   "desc": "Spots of crumbling green patina are slowly eating away at this once-bronze pendant.",
@@ -6434,6 +6515,15 @@
   "name": "Underwear_Shadowheart",
   "stats": "ARM_Underwear_Shadowheart"
  },
+ "b4b14094-69c8-5516-9fba-a5818e647113": {
+  "desc": "A long, deep crack runs through the side of the wood, filled with crusted blood.",
+  "desc_handle": "h0b65b47dg0c13g4812g9874g8d8f29c102f3",
+  "dn": "Club +2",
+  "dn_handle": "h8806f9dcg44dbg5248gbda5gf146cd399821",
+  "icon": "Item_WPN_HUM_Club_A_0",
+  "name": "CHAOI_WPN_Club_32",
+  "stats": "WPN_Club_32"
+ },
  "b4f88dd8-0a5b-4641-937e-a882bebc26b1": {
   "desc": "",
   "desc_handle": "",
@@ -7171,6 +7261,15 @@
   "icon": "Generated_MAG_Toll_Collector_Cloak_Magic",
   "name": "MAG_Toll_Collector_Cloak",
   "stats": "MAG_Toll_Collector_Cloak"
+ },
+ "c78e8f04-fba1-5976-a2b4-da5c819c08f5": {
+  "desc": "A rogue's favourite toy.",
+  "desc_handle": "ha9748042g537dg4a9ag8264gdabb464dd84b",
+  "dn": "Dagger +3",
+  "dn_handle": "h55a0dae6g642ag51ffg8043g4c57bdf17eb3",
+  "icon": "Item_WPN_HUM_Dagger_A_0",
+  "name": "CHAOI_WPN_Dagger_43",
+  "stats": "WPN_Dagger_43"
  },
  "c7a58f48-f24f-4139-b0f0-8b12e1bf074e": {
   "desc": "Darkness seems to blossom from this ring, heightened by the menacing glare of the Absolute's symbol, though for the Branded this symbol holds the promise of power.",
@@ -8449,6 +8548,15 @@
   "icon": "",
   "name": "MAG_Radiant_RadiatingOrb_Gloves",
   "stats": "MAG_Radiant_RadiatingOrb_Gloves"
+ },
+ "e8a7b959-1000-525c-82d0-0e2cbd5564e2": {
+  "desc": "A blacksmith's pride and joy, repurposed for combat. Its steel head is tarnished from years in the forge.",
+  "desc_handle": "h3921b421gcc2bg4d67gbc65gbdf9e9e153b1",
+  "dn": "Light Hammer +3",
+  "dn_handle": "h38dffbf5gb179g54f8g8609g95bd3cac76ba",
+  "icon": "Item_WPN_HUM_LightHammer_A_0",
+  "name": "CHAOI_WPN_LightHammer_33",
+  "stats": "WPN_LightHammer_33"
  },
  "e8b6eb1d-c4f2-4b46-979c-ad3b9469030e": {
   "desc": "The ring's arcane jewel parts all but the darkest of shadows.",

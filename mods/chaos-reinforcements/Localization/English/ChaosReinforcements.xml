@@ -163,9 +163,11 @@
 	<content contentuid="h0f518e24gf3deg5100g86c4g282d9098d687" version="1">Warhammer +3</content>
 	<content contentuid="h11bff2c9g8ec2g5c6fgab8ag2298f5ff051b" version="1">Plate Armour +3</content>
 	<content contentuid="h14444c2fg400eg5c55gb6e4g1d0d8fa0cf7b" version="1">Studded Leather Armour +4</content>
+	<content contentuid="h1c1f0896gd407g5a47gb13fg7c3edc043085" version="1">Sickle +3</content>
 	<content contentuid="h1c436faeg5db4g508fgbb3cgb2ea453a624a" version="1">Battleaxe +3</content>
 	<content contentuid="h2455cb01g76aag5783ga0a1g92b24da8d42a" version="1">Half Plate Armour +4</content>
 	<content contentuid="h2b048c45gec27g5852g8c35g4b154751c4dd" version="1">Chain Mail +5</content>
+	<content contentuid="h38dffbf5gb179g54f8g8609g95bd3cac76ba" version="1">Light Hammer +3</content>
 	<content contentuid="h45012011gf687g549ag9ca9gea110c9d0344" version="1">Shield of the Vigilant</content>
 	<content contentuid="h497f19a9g773fg5c2bgb10ag585d17d2c547" version="1">Chain Shirt +3</content>
 	<content contentuid="h4d374d42gb2dbg561eg86a5ge24f7853d9de" version="1">Mirrorguard Shield</content>
@@ -173,8 +175,11 @@
 	<content contentuid="h4e3787c4g8621g57d6g8db9gd0acfd04c2ba" version="1">Breastplate +4</content>
 	<content contentuid="h550a14cdg0a14g5e10g9719g36fcc0e2b5ab" version="1">Longsword of the Iron Wall</content>
 	<content contentuid="h55a0dae6g642ag51ffg8043g4c57bdf17eb3" version="1">Dagger +3</content>
+	<content contentuid="h5705887dga5e6g56c9gb572gb9598dea4bca" version="1">Sickle +2</content>
+	<content contentuid="h613b432dg028eg5ae8gbe63g7c3acec23283" version="1">Javelin +3</content>
 	<content contentuid="h6a712d78g900cg550dgb5f4g63e65b2d6384" version="1">Leather Armour +4</content>
 	<content contentuid="h71dd60aagd6feg5323ga3e0g917d23a7d67a" version="1">Hide Armour +3</content>
+	<content contentuid="h734191d3gdb38g5ea3gb9c9gf6ccbb1a6cdf" version="1">Light Crossbow +3</content>
 	<content contentuid="h765ad15ag1ab6g51f5gae1eg3d87982a221c" version="1">Shield +2</content>
 	<content contentuid="h7858701cg5446g5dddg8496g6a7349df1814" version="1">Half Plate Armour +3</content>
 	<content contentuid="h7c4c0fcega71dg56e0gae79g803948e6d521" version="1">Ring Mail Armour +4</content>
@@ -184,12 +189,14 @@
 	<content contentuid="h80d79786gcec0g54f4g8ee3gd134e1d3e216" version="1">Spear +3</content>
 	<content contentuid="h8743f70bgf596g560dg9fd1g1b87074ffee7" version="1">Chain Mail +4</content>
 	<content contentuid="h87b9e6beg3404g5b67gae66gedeccd0c6240" version="1">Padded Armour +4</content>
+	<content contentuid="h8806f9dcg44dbg5248gbda5gf146cd399821" version="1">Club +2</content>
 	<content contentuid="h8ec8d0abg5367g52a1g99a4g4ee5e4fb5f57" version="1">Scale Mail +4</content>
 	<content contentuid="h978ed104ga131g586dgb5a7g02fcf2d075c3" version="1">Splint Armour +4</content>
 	<content contentuid="h9f89cfd9g5032g516fg9cbdg702c42835d4d" version="1">Hand Crossbow +3</content>
 	<content contentuid="hab77b639g435bg5444gb40dg817e7e93ef8a" version="1">Edgeward Targe</content>
 	<content contentuid="hb16b780ag2947g530cg8f21gec54af6dee82" version="1">Scale Mail +3</content>
 	<content contentuid="hb5cc2ee5g7b85g5677g92e8gb5359996c6fb" version="1">Greatclub +3</content>
+	<content contentuid="hba284da4gcdffg55abga621g600a06366618" version="1">Sickle +1</content>
 	<content contentuid="hbf193469g24b3g54a2gbcd3g4cb1c8dde45a" version="1">Plate of the Iron Saint</content>
 	<content contentuid="hc45912abg0500g5a3cga4f0gebefa49cd90b" version="1">Padded Armour +3</content>
 	<content contentuid="hc93ba7c1gccffg57a8gaf3agb27789492c19" version="1">Plate Armour +4</content>
@@ -204,8 +211,10 @@
 	<content contentuid="hf37edb5ag0789g5407gbf45gabdd01a7b2b2" version="1">Studded Leather of a Thousand Cuts</content>
 	<content contentuid="hf3e216ddg4e7cg50c7gab46g67688e20d1e1" version="1">Breastplate of the Unbroken</content>
 	<content contentuid="hf6d1d66dgc9c7g57e2g944ag450b911d719b" version="1">Leather Armour +3</content>
+	<content contentuid="hf738b546g5c54g5eeeg8d7dgc49777394f82" version="1">Club +3</content>
 	<content contentuid="hf88d2744g4e06g5d44ga003g5ff68f1093d9" version="1">Aegis of the Undying</content>
 	<content contentuid="hfd05dba3g540cg5824ga6e3gbc0facd52a44" version="1">Breastplate +3</content>
 	<content contentuid="hff6228d0gea68g5affgaa42g81784537f06f" version="1">Splint Armour +3</content>
+	<content contentuid="hffb975dfg5ce5g53bdgb956g0f7c31056258" version="1">Shortbow +3</content>
 	<!-- END GENERATED item names -->
 </contentList>
