@@ -463,12 +463,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   "<family> +<real bonus>"); a changed string mints a new handle, so old saves keep their old
   name until the item is seen again. `!chaos_root` still expects **1958**: it counts
   `CHAOST_*` only, the `CHAOI_*` item templates (72 since v3.88) are not part of that number.
-  ⚠️ **UNTESTED LINK**: whether a `data "RootTemplate"` in a *Data/Public override* stats file
-  resolves a template that ships only in a mod `.pak`. Everything offline passes
-  (lsx→lsf→lsx round-trip, 72 nodes since v3.88, loca converts, `check_item_rarity.py` 0/0/0 because
-  `gen_item_name_index.py` now indexes our staged templates too), but the in-game verdict is
-  pending — see HANDOVER v3.86. If the items come up "Unknown"/still "+2", the stats→pak
-  template route is dead: revert the repoint (`git revert`) and keep vanilla art.
+  ✅ **LINK VERIFIED in game** (owner, 2026-12-07, v3.88.1): a `data "RootTemplate"` in a
+  *Data/Public override* stats file DOES resolve a template that ships only in the mod `.pak`.
+  A level-7 vendor sold `WPN_Sickle_30` as **"Sickle +1"** — green/Uncommon (stats `Rarity`),
+  +1d4 poison and Con+1 (stats boosts), correct sickle icon and model (pak template), name from
+  the pak's `.loca`. So the `gen_item_templates.py` repoint is a supported route and the stats
+  do NOT have to move into the pak. (Offline gates alone were never proof: lsx→lsf→lsx
+  round-trip, 72 nodes, loca converts, `check_item_rarity.py` 0/0/0 — the name index reads our
+  own staged templates, so it cannot catch a template the game fails to load.)
 
 ## 5. Templates / visuals
 

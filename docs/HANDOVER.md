@@ -24,8 +24,12 @@
   RootTemplates means ZERO templates in game (v3.86's staged set was in that state); and
   `cir.parse()` never recorded `using "X"`, so every inheritance walk in the gate stopped at
   the entry itself. Rules in GOTCHAS §5.
-  Unverified in game (owner deferred): the v3.86 rename set and these 32 names on a vendor
-  shelf — trader start/end levels gate them until the party is high enough.
+  ✅ **Verified in game** (owner, 2026-12-07): a level-7 vendor sold **Sickle +1**
+  (`WPN_Sickle_30`) — green/Uncommon, +1d4 poison, Con+1, correct sickle icon. That answers the
+  question v3.86 left open: a `data "RootTemplate"` in a Data/Public stats file resolves a
+  template that ships only in the mod pak (GOTCHAS §4). Only 9 of the 72 minted items sit in a
+  level-7 trader window, so the rest (5 renamed shields, Hide/Ring Mail `+3`, and every
+  caster rung above band 1) are still uneyeballed — bands are 6-8 / 7-9 / 9-13 / 13+.
 - **v3.87 — gear coverage matrix + the caster-weapon hole (2026-12-07, design read-out, no
   game data touched)**: new `tools/item_coverage.py` puts every weapon/armour family in the
   game (vanilla + ours) on one row per ladder with what each rung actually carries — real
@@ -61,11 +65,10 @@
   Offline proof: lsx→lsf→lsx 60/60 nodes, loca converts, pak lists `ChaosItems.lsf`,
   `check_item_rarity.py` = **0 error / 0 warn / 0 note** (the index now reads our staged
   templates too).
-  **The one thing only the game can answer**: does a `data "RootTemplate"` in a Data/Public
-  override stats file resolve a template that ships in a mod pak? Check in a shop: a
-  `Chain Mail +3`, a `Longbow of the Far Mark`, an `Edgeward Targe` — correct name+icon = the
-  route works; "Unknown"/still "+2" = it does not, revert the stats repoint and keep the
-  vanilla names (GOTCHAS §4 has the details).
+  **Answered in v3.88.1** (owner, vendor sighting 2026-12-07): yes — the route works, a
+  minted pak template named `Sickle +1` came up correctly named/coloured/iconed while its
+  stats stayed in Data/Public (GOTCHAS §4). The individual renames (shields, epics, `+3`
+  armours) have still not been eyeballed in a shop: they mostly sit above the party's level.
 - **v3.85 — item NAMES are now audited against what the stats grant (2026-12-07; game-data
   edits, needs a vendor walk-through in game)**: the shop "Maul +2" that was really a +1 is a
   class of bug — our stats entry borrowed a vanilla ROOT TEMPLATE and inherited its printed
