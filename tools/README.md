@@ -78,6 +78,19 @@ Manual loca steps, if needed:
   -d /tmp/opencode/rt/English.xml          # 232k strings
 ```
 
+### Recipe 1c — our own item templates (`ChaosItems.lsx`)
+
+`python3 tools/gen_item_templates.py` finds the custom items whose printed name they
+cannot earn and no vanilla template can fix (`check_item_rarity.py`'s warnings), clones
+each donor node from the recipe-1 dumps into
+`mods/chaos-reinforcements/Public/ChaosReinforcements/RootTemplates/ChaosItems.lsx`
+with a deterministic `CHAOI_*` MapKey + our own `DisplayName` handle, writes the names
+into their own block of `Localization/English/ChaosReinforcements.xml`, and repoints
+`data "RootTemplate"`. Names: `tools/item_name_table.json` (anything absent is derived).
+`--dry-run` lists what would change. Then `./tools/pack_mod.sh mods/chaos-reinforcements`
+converts the staged `.lsx` to `.lsf` and packs it; `gen_item_name_index.py` reads both so
+the checker can verify the new names offline.
+
 ## Recipe 2 — live Progressions extracts (`/tmp/opencode/prog`)
 
 Needed by `role_catalog.py` / `team_composer.py` (paper-review tools). The live

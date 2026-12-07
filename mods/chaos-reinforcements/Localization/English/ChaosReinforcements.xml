@@ -154,4 +154,58 @@
 	<content contentuid="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1">Tiefling Berserker</content>
 	<content contentuid="hffd49eb5g340eg537cgadd1gc633ca3593f9" version="1">Goblin Cleric</content>
 	<!-- END GENERATED team names -->
+	<!-- BEGIN GENERATED item names (tools/gen_item_templates.py) -->
+	<content contentuid="h029c1827gff10g5553g8e3eg47d10df8b530" version="1">Half Plate of the Last Stand</content>
+	<content contentuid="h04214738g05bdg5ff8g8cecg81f32267ba2c" version="1">Maul +3</content>
+	<content contentuid="h04fdadfeg1edfg5096ga948g3f3e5995d482" version="1">Morningstar +3</content>
+	<content contentuid="h0508f049gafdbg558bg93b8g686dbcf10bbe" version="1">Studded Leather Armour +3</content>
+	<content contentuid="h09a0537dg8f6eg5f56ga3c4gdf8d34bbd4bb" version="1">Longbow of the Far Mark</content>
+	<content contentuid="h0f518e24gf3deg5100g86c4g282d9098d687" version="1">Warhammer +3</content>
+	<content contentuid="h11bff2c9g8ec2g5c6fgab8ag2298f5ff051b" version="1">Plate Armour +3</content>
+	<content contentuid="h14444c2fg400eg5c55gb6e4g1d0d8fa0cf7b" version="1">Studded Leather Armour +4</content>
+	<content contentuid="h1c436faeg5db4g508fgbb3cgb2ea453a624a" version="1">Battleaxe +3</content>
+	<content contentuid="h2455cb01g76aag5783ga0a1g92b24da8d42a" version="1">Half Plate Armour +4</content>
+	<content contentuid="h2b048c45gec27g5852g8c35g4b154751c4dd" version="1">Chain Mail +5</content>
+	<content contentuid="h45012011gf687g549ag9ca9gea110c9d0344" version="1">Shield of the Vigilant</content>
+	<content contentuid="h497f19a9g773fg5c2bgb10ag585d17d2c547" version="1">Chain Shirt +3</content>
+	<content contentuid="h4d374d42gb2dbg561eg86a5ge24f7853d9de" version="1">Mirrorguard Shield</content>
+	<content contentuid="h4dd02b9fg7789g5b4ag8956g4dcceeb33a11" version="1">Shield of the Envoy</content>
+	<content contentuid="h4e3787c4g8621g57d6g8db9gd0acfd04c2ba" version="1">Breastplate +4</content>
+	<content contentuid="h550a14cdg0a14g5e10g9719g36fcc0e2b5ab" version="1">Longsword of the Iron Wall</content>
+	<content contentuid="h55a0dae6g642ag51ffg8043g4c57bdf17eb3" version="1">Dagger +3</content>
+	<content contentuid="h6a712d78g900cg550dgb5f4g63e65b2d6384" version="1">Leather Armour +4</content>
+	<content contentuid="h71dd60aagd6feg5323ga3e0g917d23a7d67a" version="1">Hide Armour +3</content>
+	<content contentuid="h765ad15ag1ab6g51f5gae1eg3d87982a221c" version="1">Shield +2</content>
+	<content contentuid="h7858701cg5446g5dddg8496g6a7349df1814" version="1">Half Plate Armour +3</content>
+	<content contentuid="h7c4c0fcega71dg56e0gae79g803948e6d521" version="1">Ring Mail Armour +4</content>
+	<content contentuid="h7c504914g179eg5e03gb767g0df031036939" version="1">Scimitar +3</content>
+	<content contentuid="h806e4961g9fe7g55c8ga88egf047d7e21e0f" version="1">Shortsword +3</content>
+	<content contentuid="h80c7bd8bg4468g5445gb371gada35944b892" version="1">Chain Shirt +4</content>
+	<content contentuid="h80d79786gcec0g54f4g8ee3gd134e1d3e216" version="1">Spear +3</content>
+	<content contentuid="h8743f70bgf596g560dg9fd1g1b87074ffee7" version="1">Chain Mail +4</content>
+	<content contentuid="h87b9e6beg3404g5b67gae66gedeccd0c6240" version="1">Padded Armour +4</content>
+	<content contentuid="h8ec8d0abg5367g52a1g99a4g4ee5e4fb5f57" version="1">Scale Mail +4</content>
+	<content contentuid="h978ed104ga131g586dgb5a7g02fcf2d075c3" version="1">Splint Armour +4</content>
+	<content contentuid="h9f89cfd9g5032g516fg9cbdg702c42835d4d" version="1">Hand Crossbow +3</content>
+	<content contentuid="hab77b639g435bg5444gb40dg817e7e93ef8a" version="1">Edgeward Targe</content>
+	<content contentuid="hb16b780ag2947g530cg8f21gec54af6dee82" version="1">Scale Mail +3</content>
+	<content contentuid="hb5cc2ee5g7b85g5677g92e8gb5359996c6fb" version="1">Greatclub +3</content>
+	<content contentuid="hbf193469g24b3g54a2gbcd3g4cb1c8dde45a" version="1">Plate of the Iron Saint</content>
+	<content contentuid="hc45912abg0500g5a3cga4f0gebefa49cd90b" version="1">Padded Armour +3</content>
+	<content contentuid="hc93ba7c1gccffg57a8gaf3agb27789492c19" version="1">Plate Armour +4</content>
+	<content contentuid="hd59502deg3a5bg5750g815dg7a75c7acede6" version="1">Hide Armour +4</content>
+	<content contentuid="hd6031f04gfe8ag5701gb1e4gf5d0d9c6e0af" version="1">Quarterstaff +3</content>
+	<content contentuid="hd6be9c2dgf87cg51a9g870agcf9c72a28100" version="1">Chain Mail +3</content>
+	<content contentuid="hdfa00259g3538g5328g8de7g2789f2573646" version="1">Ring Mail Armour +3</content>
+	<content contentuid="he1b52556gbe62g5fd8gb0degfec3aa9e3c28" version="1">Mace +3</content>
+	<content contentuid="he20afd67ga652g573dgb502g89896a4fe02d" version="1">Longbow +3</content>
+	<content contentuid="he50573feg3406g5c59g8113ga57b2bd6899e" version="1">Longsword +3</content>
+	<content contentuid="hf2c2a1ceg2921g5dfbg9a5fg1100b3005c92" version="1">Shield of the Bulwark</content>
+	<content contentuid="hf37edb5ag0789g5407gbf45gabdd01a7b2b2" version="1">Studded Leather of a Thousand Cuts</content>
+	<content contentuid="hf3e216ddg4e7cg50c7gab46g67688e20d1e1" version="1">Breastplate of the Unbroken</content>
+	<content contentuid="hf6d1d66dgc9c7g57e2g944ag450b911d719b" version="1">Leather Armour +3</content>
+	<content contentuid="hf88d2744g4e06g5d44ga003g5ff68f1093d9" version="1">Aegis of the Undying</content>
+	<content contentuid="hfd05dba3g540cg5824ga6e3gbc0facd52a44" version="1">Breastplate +3</content>
+	<content contentuid="hff6228d0gea68g5affgaa42g81784537f06f" version="1">Splint Armour +3</content>
+	<!-- END GENERATED item names -->
 </contentList>

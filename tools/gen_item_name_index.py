@@ -42,6 +42,12 @@ RT_FILES = [("Shared.pak", "Public/Shared/RootTemplates/_merged.lsf", "Shared"),
             ("Gustav.pak", "Public/Honour/RootTemplates/_merged.lsf", "honour"),
             ("GustavX.pak", "Public/GustavX/RootTemplates/_merged.lsf", "gustavx")]
 LOCA = ("Localization/English.pak", "Localization/English/English.loca", "English")
+# our own staged templates + loca master (mods/chaos-reinforcements): the checker has to
+# see the names gen_item_templates.py invented, or it would call them stale template ids.
+OURS_TPL = sorted((ROOT / "mods/chaos-reinforcements/Public/ChaosReinforcements"
+                   / "RootTemplates").glob("Chaos*.lsx"))
+OURS_LOCA = (ROOT / "mods/chaos-reinforcements/Localization/English"
+             / "ChaosReinforcements.xml")
 
 RE_ATTR = re.compile(r'<attribute id="([^"]+)" type="[^"]*" (?:value|handle)="([^"]*)"')
 
@@ -80,11 +86,9 @@ def ensure_loca_xml():
     return xml
 
 
-def templates():
+def _nodes(text):
     out = {}
-    for pak, packaged, name in RT_FILES:
-        text = ensure_lsx(pak, packaged, name).read_text(encoding="utf-8", errors="replace")
-        for seg in re.split(r'<node id="GameObjects">', text)[1:]:
+    for seg in re.split(r'<node id="GameObjects">', text)[1:]:
             # only the template's OWN attributes: everything before its first nested
             # node — a nested <node id="Object"> carries its own MapKey entries that
             # would otherwise be mistaken for the template id.
@@ -96,6 +100,14 @@ def templates():
             out[guid] = {"name": attrs.get("Name", ""), "stats": attrs.get("Stats", ""),
                          "icon": attrs.get("Icon", ""), "dn": attrs.get("DisplayName", ""),
                          "desc": attrs.get("Description", "")}
+    return out
+
+
+def templates():
+    out = {}
+    for pak, packaged, name in RT_FILES:
+        text = ensure_lsx(pak, packaged, name).read_text(encoding="utf-8", errors="replace")
+        out.update(_nodes(text))
     return out
 
 
@@ -117,9 +129,14 @@ def main():
 
     tpls = templates()
     loca = {}
-    for m in re.finditer(r'<content contentuid="(h[0-9a-fg]+)" version="\d+">(.*?)</content>',
-                         ensure_loca_xml().read_text(encoding="utf-8", errors="replace"), re.S):
-        loca[m.group(1)] = html.unescape(m.group(2))
+    for src in [ensure_loca_xml()] + ([OURS_LOCA] if OURS_LOCA.exists() else []):
+        for m in re.finditer(r'<content contentuid="(h[0-9a-fg]+)" version="\d+">(.*?)</content>',
+                             src.read_text(encoding="utf-8", errors="replace"), re.S):
+            loca[m.group(1)] = html.unescape(m.group(2))
+
+    for lsx in OURS_TPL:                      # ours win: they are the newest word
+        for guid, t in _nodes(lsx.read_text(encoding="utf-8", errors="replace")).items():
+            tpls[guid] = t
 
     keep = tpls if args.all_templates else {g: t for g, t in tpls.items() if g in want}
     index = {g: {"name": t["name"], "stats": t["stats"], "icon": t["icon"],

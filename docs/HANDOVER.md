@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **v3.86 — 60 items got their OWN root templates + names (2026-12-07; needs `./tools/pack_mod.sh
+  mods/chaos-reinforcements --install`, a game restart, and a vendor look)**: closes the 60
+  warnings v3.85 left by construction — vanilla has no "+3"/"+4"/epic item, so those rungs
+  printed "+2". `tools/gen_item_templates.py` clones each entry's current donor template node
+  (icon/visual/physics/children untouched), re-keys it to a deterministic `CHAOI_<entry>`
+  MapKey, gives it a `DisplayName` handle from our own `.loca` block, and repoints the stats
+  `RootTemplate`. Outputs: `RootTemplates/ChaosItems.lsx` (60 nodes) + 52 names in
+  `ChaosReinforcements.xml`; names come from `tools/item_name_table.json` (edit + re-run).
+  Renamed per the owner call (their AC stays as-is, the "+1" claim goes): the 5 perk shields →
+  *Edgeward Targe, Shield of the Vigilant, Shield of the Bulwark, Shield of the Envoy,
+  Mirrorguard Shield*; epics → *Breastplate of the Unbroken, Half Plate of the Last Stand,
+  Plate of the Iron Saint, Studded Leather of a Thousand Cuts, Aegis of the Undying, Longbow of
+  the Far Mark, Longsword of the Iron Wall*; ladders get honest "+3"/"+4"/"+5".
+  Offline proof: lsx→lsf→lsx 60/60 nodes, loca converts, pak lists `ChaosItems.lsf`,
+  `check_item_rarity.py` = **0 error / 0 warn / 0 note** (the index now reads our staged
+  templates too).
+  **The one thing only the game can answer**: does a `data "RootTemplate"` in a Data/Public
+  override stats file resolve a template that ships in a mod pak? Check in a shop: a
+  `Chain Mail +3`, a `Longbow of the Far Mark`, an `Edgeward Targe` — correct name+icon = the
+  route works; "Unknown"/still "+2" = it does not, revert the stats repoint and keep the
+  vanilla names (GOTCHAS §4 has the details).
 - **v3.85 — item NAMES are now audited against what the stats grant (2026-12-07; game-data
   edits, needs a vendor walk-through in game)**: the shop "Maul +2" that was really a +1 is a
   class of bug — our stats entry borrowed a vanilla ROOT TEMPLATE and inherited its printed

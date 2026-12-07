@@ -150,7 +150,9 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
   `tools/item_name_index.json` (extracts RootTemplates + English loca itself) for the
   `name-vs-stats` check; `--fix NAME,..` rewrites Rarity, `--fix-templates [NAME,..]` repoints
-  RootTemplate. Rules + exceptions: GOTCHAS §4.
+  RootTemplate. Where vanilla has no honest name (`+3`/epic), `tools/gen_item_templates.py`
+  mints our own root template + `.loca` name (`tools/item_name_table.json`; its uuid5
+  namespaces are FROZEN). Rules + exceptions: GOTCHAS §4.
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 

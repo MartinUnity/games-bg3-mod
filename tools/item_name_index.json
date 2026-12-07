@@ -17,6 +17,15 @@
   "name": "DEN_VoloOperation_ErsatzEye",
   "stats": "UNI_Volo_ErsatzEye"
  },
+ "0033e004-1589-5eb7-b0ee-2d703b9e4ec9": {
+  "desc": "It's said that one warrior with a morningstar is worth seventeen with a sword - one for each of the weapon's spikes.",
+  "desc_handle": "ha34532ecg6e9cg4692g9234g98d56c66dbd8",
+  "dn": "Morningstar +3",
+  "dn_handle": "h04fdadfeg1edfg5096ga948g3f3e5995d482",
+  "icon": "Item_WPN_HUM_Morningstar_A_1",
+  "name": "CHAOI_WPN_Morningstar_13",
+  "stats": "WPN_Morningstar_13"
+ },
  "004ab562-5cd4-4f1f-8aa5-497e7e2c5f4f": {
   "desc": "This thick oak shield is reinforced with a frame of rough-hammered iron.",
   "desc_handle": "h299bcebcgd4a4g42c0gaf5fg4ef7bee9f305",
@@ -34,6 +43,15 @@
   "icon": "",
   "name": "MAG_Psychic_MentalFatigue_Gloves",
   "stats": "MAG_Psychic_MentalFatigue_Gloves"
+ },
+ "0168b73f-b519-57df-afb2-6cee60d9ad3a": {
+  "desc": "The intricate engravings on this axe's blade and handle make plain the skill of its smith.",
+  "desc_handle": "ha79383fbg8de0g4e5agb8b0gbd44c270466d",
+  "dn": "Battleaxe +3",
+  "dn_handle": "h1c436faeg5db4g508fgbb3cgb2ea453a624a",
+  "icon": "Item_WPN_HUM_Battleaxe_A_1",
+  "name": "CHAOI_WPN_Battleaxe_13",
+  "stats": "WPN_Battleaxe_13"
  },
  "01a26e77-c4bc-4237-ae71-59c634723a95": {
   "desc": "",
@@ -88,6 +106,15 @@
   "icon": "Item_ARM_Camp_Shoes_Sandals_A_1_Black",
   "name": "ARM_Camp_Shoes_Sandals_A_1_Black",
   "stats": ""
+ },
+ "040d13cf-c4b8-5f1b-a7f3-db669010eae2": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +3",
+  "dn_handle": "hd6be9c2dgf87cg51a9g870agcf9c72a28100",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_32",
+  "stats": "ARM_ChainMail_Body_32"
  },
  "04622e3d-5b3f-4f2c-a0db-513a717d911f": {
   "desc": "A standard-issue crossbow, used by many guardsmen.",
@@ -314,6 +341,15 @@
   "name": "UNI_FOR_SpiderQueen_Robe",
   "stats": "FOR_SpiderQueen_Robe"
  },
+ "0df87c70-7387-5a44-a966-249a4fff6b08": {
+  "desc": "An arched electric-blue afterimage follows this blade's every move.",
+  "desc_handle": "hdf477f28g232bg44ecgb5ffg20e4c0c57432",
+  "dn": "Scimitar +3",
+  "dn_handle": "h7c504914g179eg5e03gb767g0df031036939",
+  "icon": "Item_WPN_HUM_Scimitar_A_2",
+  "name": "CHAOI_WPN_Scimitar_13",
+  "stats": "WPN_Scimitar_13"
+ },
  "0e3b29e8-572f-459d-b382-234ec53b1c08": {
   "desc": "A deep scratch runs down one side of the axe blade. It thrums with magic.",
   "desc_handle": "h4ebbcfceg0f71g4260g9b37g5c437dac36ba",
@@ -359,6 +395,24 @@
   "name": "WPN_HUM_Pike_A_0_Rusty_A",
   "stats": "WPN_Pike_Rusty"
  },
+ "0ef9edee-644c-5ed6-bab0-754d4681f1f4": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield +2",
+  "dn_handle": "h765ad15ag1ab6g51f5gae1eg3d87982a221c",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_13",
+  "stats": "ARM_Shield_13"
+ },
+ "0f1e2a01-ffa8-5945-9450-fa4e2346e842": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Shortsword +3",
+  "dn_handle": "h806e4961g9fe7g55c8ga88egf047d7e21e0f",
+  "icon": "Item_WPN_HUM_Shortsword_A_2",
+  "name": "CHAOI_WPN_Shortsword_23",
+  "stats": "WPN_Shortsword_23"
+ },
  "0f2e59b9-c244-4e3c-836e-4f1e7b755b12": {
   "desc": "",
   "desc_handle": "",
@@ -376,6 +430,15 @@
   "icon": "Item_ARM_Gloves_Metal_E",
   "name": "MAG_ZOC_AdvantageOnMeleeAttackWhileSurounded_Gloves",
   "stats": "MAG_ZOC_AdvantageOnMeleeAttackWhileSurounded_Gloves"
+ },
+ "1012a8a5-86f4-52a1-808e-57945c1d17e5": {
+  "desc": "This mail's impossibly fine, close joining indicates the work of gnomish fingers.",
+  "desc_handle": "hf6c3324eg8adcg444dgb7d6g7fcb97dd1ea7",
+  "dn": "Chain Shirt +3",
+  "dn_handle": "h497f19a9g773fg5c2bgb10ag585d17d2c547",
+  "icon": "Item_ARM_ChainShirt_2",
+  "name": "CHAOI_ARM_ChainShirt_Body_12",
+  "stats": "ARM_ChainShirt_Body_12"
  },
  "10338c7e-39c8-44b3-a0a2-2a76af453718": {
   "desc": "",
@@ -493,6 +556,15 @@
   "icon": "Item_CRE_MAG_Githborn_Amulet",
   "name": "CRE_MAG_Githborn_Amulet",
   "stats": "CRE_MAG_Githborn_Amulet"
+ },
+ "132c1f6e-b0fe-5d3b-b6f7-e0d63f7107fb": {
+  "desc": "This hide armour, soft to the touch but hard as a zaratan's hide, is stitched together of narrow panels allowing for the wearer's ease of movement and comfort.",
+  "desc_handle": "h7de8a0d2g400fg45fegb8abge196836de712",
+  "dn": "Hide Armour +3",
+  "dn_handle": "h71dd60aagd6feg5323ga3e0g917d23a7d67a",
+  "icon": "Item_ARM_Hide_2",
+  "name": "CHAOI_ARM_Hide_Body_12",
+  "stats": "ARM_Hide_Body_12"
  },
  "134cca90-23ea-497d-8698-b7a66bab59d3": {
   "desc": "Only an utter gibbon would consider swinging this in combat. ",
@@ -709,6 +781,15 @@
   "icon": "Item_LOOT_GEN_Ring_A_Gem_A_Gold",
   "name": "LOOT_GEN_Ring_A_Gem_A_Gold",
   "stats": "ARM_Ring_A_Gem_A_Gold"
+ },
+ "1743615d-7175-502b-925f-87d94590bb60": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Plate Armour +3",
+  "dn_handle": "h11bff2c9g8ec2g5c6fgab8ag2298f5ff051b",
+  "icon": "Generated_ARM_Plate_2_Magic",
+  "name": "CHAOI_ARM_Plate_Body_12",
+  "stats": "ARM_Plate_Body_12"
  },
  "1789fae7-b4c9-48a6-8886-cd96687bf45f": {
   "desc": "When light catches this ring at the right angle, it pulses with a dizzying, intoxicating glow befitting the jewellery of the Prince of the Comet. ",
@@ -1034,6 +1115,15 @@
   "name": "UNI_ARM_DEN_Thieflings_Ring3",
   "stats": "DEN_Thiefling_Ring3"
  },
+ "1f46c074-bf89-59f1-b923-60c435f478ae": {
+  "desc": "A blue glow radiates through the brass spirals at the end of this heavy club.",
+  "desc_handle": "hdbc9a5b7gc982g4379g86c1gcfcf2b74fbcc",
+  "dn": "Greatclub +3",
+  "dn_handle": "hb5cc2ee5g7b85g5677g92e8gb5359996c6fb",
+  "icon": "Item_WPN_HUM_Greatclub_A_2",
+  "name": "CHAOI_WPN_Greatclub_13",
+  "stats": "WPN_Greatclub_13"
+ },
  "1f5cbcc5-5ba7-4273-ab53-7a12a40cc438": {
   "desc": "",
   "desc_handle": "",
@@ -1123,6 +1213,15 @@
   "icon": "",
   "name": "MAG_ZOC_RampartAura_Amulet",
   "stats": "MAG_ZOC_RampartAura_Amulet"
+ },
+ "20feed98-0369-569f-8964-b519beee6e03": {
+  "desc": "A light, slender blade, magically honed to stay razor-sharp.",
+  "desc_handle": "h0881ee66gc86ag44ffg9b7cg995f8f5867cf",
+  "dn": "Dagger +3",
+  "dn_handle": "h55a0dae6g642ag51ffg8043g4c57bdf17eb3",
+  "icon": "Item_WPN_HUM_Dagger_A_2",
+  "name": "CHAOI_WPN_Dagger_13",
+  "stats": "WPN_Dagger_13"
  },
  "212bf756-b237-4ede-9c67-e871fd60e788": {
   "desc": "",
@@ -1214,6 +1313,15 @@
   "name": "WPN_HUM_Flail_A_2",
   "stats": "WPN_Flail_2"
  },
+ "24cfa1df-8b1c-5447-b736-9c87a7d4270b": {
+  "desc": "Though the crossbow is small and light, a heavy power runs through its bowstring.",
+  "desc_handle": "h5f1b1779g6652g48a3gb878g7192f3d8b4d3",
+  "dn": "Hand Crossbow +3",
+  "dn_handle": "h9f89cfd9g5032g516fg9cbdg702c42835d4d",
+  "icon": "Item_WPN_HUM_HandCrossbow_A_1",
+  "name": "CHAOI_WPN_HandCrossbow_13",
+  "stats": "WPN_HandCrossbow_13"
+ },
  "252584f5-e8b8-4ad8-8776-b3a2bb9e0823": {
   "desc": "Dark smoke swirls in the ring's onyx, protecting something within.",
   "desc_handle": "ha18d0424g7941g4b2agaf3dgeda0de119511",
@@ -1304,6 +1412,15 @@
   "name": "WPN_HUM_Greatsword_A_2",
   "stats": "WPN_Greatsword_2"
  },
+ "2752bb25-cc50-5ad0-824c-593a635e1856": {
+  "desc": "This longsword never dulls, although an observer may notice it quietly drinks the blood of slain enemies.",
+  "desc_handle": "hb420f2e2gd27bg4490ga4a7gf49a99422f7e",
+  "dn": "Longsword +3",
+  "dn_handle": "he50573feg3406g5c59g8113ga57b2bd6899e",
+  "icon": "Item_WPN_HUM_Longsword_A_2",
+  "name": "CHAOI_WPN_Longsword_13",
+  "stats": "WPN_Longsword_13"
+ },
  "276e6ec4-7169-4fea-955e-43f26e82214e": {
   "desc": "",
   "desc_handle": "",
@@ -1339,6 +1456,15 @@
   "icon": "Item_ARM_Shar_Crown_B_Broken_Magic",
   "name": "ARM_Shar_Crown_B_Broken_Magic",
   "stats": "UND_Justiciar_Helmet_Magic"
+ },
+ "2819eb8c-f2e5-5722-87d3-e9d7fc9d82cc": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Aegis of the Undying",
+  "dn_handle": "hf88d2744g4e06g5d44ga003g5ff68f1093d9",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_150",
+  "stats": "ARM_Shield_150"
  },
  "288356cc-0c6b-43c1-b049-dde418faf1f2": {
   "desc": "A cruel and crude blade forged en masse by goblin hordes.",
@@ -1457,6 +1583,15 @@
   "name": "ARM_Camp_Citizen_B_Teal",
   "stats": ""
  },
+ "2e27fc98-7102-516b-bd59-a037bf79bfb1": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +5",
+  "dn_handle": "h2b048c45gec27g5852g8c35g4b154751c4dd",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_23",
+  "stats": "ARM_ChainMail_Body_23"
+ },
  "2e3d2a61-a0ba-495c-80e2-faa452542035": {
   "desc": "Some craftsperson of the highest calibre envisioned and created this, and anyone who wears it shall be the envy of not only their friends, but their enemies too.",
   "desc_handle": "h98eb4bb0gce86g4b43gb4d9g1b5465977da0",
@@ -1483,6 +1618,15 @@
   "icon": "",
   "name": "MAG_Critical_CriticalExecution_Ring",
   "stats": "MAG_Critical_CriticalExecution_Ring"
+ },
+ "2f782700-efff-5446-921f-df9e09dc0812": {
+  "desc": "It's said that one warrior with a morningstar is worth seventeen with a sword - one for each of the weapon's spikes.",
+  "desc_handle": "ha34532ecg6e9cg4692g9234g98d56c66dbd8",
+  "dn": "Morningstar +3",
+  "dn_handle": "h04fdadfeg1edfg5096ga948g3f3e5995d482",
+  "icon": "Item_WPN_HUM_Morningstar_A_1",
+  "name": "CHAOI_WPN_Morningstar_23",
+  "stats": "WPN_Morningstar_23"
  },
  "2f7aadd5-65ea-4ab6-8c55-88ee584c72df": {
   "desc": "A draped robe made with lightweight fabric. Made for seduction rather than battle.",
@@ -1601,6 +1745,15 @@
   "name": "ARM_Boots_Metal_Githyanki",
   "stats": "ARM_Boots_Metal_Githyanki"
  },
+ "31b6788a-dc61-5b24-9515-bcaf8f195404": {
+  "desc": "This massive hammer is inscribed with a battle chant in Giant, bidding the wielder to split the world in two.",
+  "desc_handle": "h72c38ebeg9a6eg48fcg9efdg80f620fb3082",
+  "dn": "Maul +3",
+  "dn_handle": "h04214738g05bdg5ff8g8cecg81f32267ba2c",
+  "icon": "Item_WPN_HUM_Maul_A_2",
+  "name": "CHAOI_WPN_Maul_13",
+  "stats": "WPN_Maul_13"
+ },
  "31c99c28-f062-44ba-9ee6-cf969af920c4": {
   "desc": "",
   "desc_handle": "",
@@ -1690,6 +1843,15 @@
   "icon": "Item_LOOT_GEN_Ring_G_Silver_A",
   "name": "LOOT_GEN_Ring_G_Silver_A",
   "stats": "ARM_Ring_G_Silver_A"
+ },
+ "34eb7ad6-4d80-5f00-b191-787e148d3e1e": {
+  "desc": "Steel bands wrap around a wooden core, giving this staff extra momentum.",
+  "desc_handle": "h230684e9ge38cg4f23ga2adg7283a9f63e22",
+  "dn": "Quarterstaff +3",
+  "dn_handle": "hd6031f04gfe8ag5701gb1e4gf5d0d9c6e0af",
+  "icon": "Item_WPN_HUM_Quarterstaff_A_1",
+  "name": "CHAOI_WPN_Quarterstaff_13",
+  "stats": "WPN_Quarterstaff_13"
  },
  "3523b640-e9da-4d89-b031-6ffe1d5fd3ed": {
   "desc": "Adorned in a fanned coronet of speartip points, its mask fixed with stiff-lipped intent, this helmet evokes a frightful, almost alien aspect that gestures to Shar. For she is strange and terrible indeed.",
@@ -1798,6 +1960,15 @@
   "icon": "Generated_MAG_PHB_ElvenChain_Armor_Magic",
   "name": "MAG_PHB_ElvenChain_Armor",
   "stats": "MAG_PHB_ElvenChain_Armor"
+ },
+ "3949cab9-cbc9-55b6-b899-cbc86a117fad": {
+  "desc": "This armour is stitched together with thick, metal-lined cord, reinforcing it at the seams.",
+  "desc_handle": "h3dec725ag2c5dg40f0gacc0g1eaebbae270c",
+  "dn": "Leather Armour +4",
+  "dn_handle": "h6a712d78g900cg550dgb5f4g63e65b2d6384",
+  "icon": "Item_ARM_Leather_2",
+  "name": "CHAOI_ARM_Leather_Body_23",
+  "stats": "ARM_Leather_Body_23"
  },
  "397331d6-e86e-448d-8255-014dab6f860f": {
   "desc": "",
@@ -1996,6 +2167,15 @@
   "icon": "Generated_ARM_Camp_Aristocrat",
   "name": "ARM_Camp_Aristocrat",
   "stats": "ARM_Vanity_Body_Aristocrat"
+ },
+ "3dfc54fe-c0c1-5686-b0fb-6be1a00f7110": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Padded Armour +3",
+  "dn_handle": "hc45912abg0500g5a3cga4f0gebefa49cd90b",
+  "icon": "Item_ARM_Padded_2",
+  "name": "CHAOI_ARM_Padded_Body_12",
+  "stats": "ARM_Padded_Body_12"
  },
  "3e088120-9a4f-4e94-9d1e-23fae8616cd4": {
   "desc": "Forsaking his infamous armour, Kushigo left Irishi's body and wandered naked, without thought or care, into the barren countryside. The land was flat and desolate under the red-gold sun, but compared to his lonely heart, it seemed alive with joy. ",
@@ -2465,6 +2645,15 @@
   "name": "UNI_MassHealRing",
   "stats": "UNI_MassHealRing"
  },
+ "4b027b92-1496-51ac-9651-30800758acdf": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Shortsword +3",
+  "dn_handle": "h806e4961g9fe7g55c8ga88egf047d7e21e0f",
+  "icon": "Item_WPN_HUM_Shortsword_A_2",
+  "name": "CHAOI_WPN_Shortsword_13",
+  "stats": "WPN_Shortsword_13"
+ },
  "4b1b3dcd-dcbc-4a93-a848-f16510d76d82": {
   "desc": "These gloves were worn by the wizard Bucknard, who always maintained that speed was most important in spellcasting. This, because even if you royally bugger up the spell, you've got enough time to leg it away afterward. ",
   "desc_handle": "hb19e8715g22ceg4d58g8a99g87dcc1a71fe6",
@@ -2897,6 +3086,15 @@
   "name": "ARM_Camp_Shoes_Jaheira",
   "stats": "ARM_Camp_Shoes_Jaheira"
  },
+ "56467a96-76f2-5c19-9fec-789514e010db": {
+  "desc": "This armour is stitched together with thick, metal-lined cord, reinforcing it at the seams.",
+  "desc_handle": "h3dec725ag2c5dg40f0gacc0g1eaebbae270c",
+  "dn": "Leather Armour +3",
+  "dn_handle": "hf6d1d66dgc9c7g57e2g944ag450b911d719b",
+  "icon": "Item_ARM_Leather_2",
+  "name": "CHAOI_ARM_Leather_Body_22",
+  "stats": "ARM_Leather_Body_22"
+ },
  "56769fcd-f35c-4569-b7ef-9a974fd2e226": {
   "desc": "Tinkling, ringing, jangling, and about as festive as a terminal diagnosis.",
   "desc_handle": "hc75d0754g0babg43a8g8087g0141df18b170",
@@ -3031,6 +3229,15 @@
   "icon": "WPN_HUM_HeavyCrossbow_A_1",
   "name": "WPN_HUM_HeavyCrossbow_A_2_NOT_APPROVED",
   "stats": "WPN_HeavyCrossbow_2"
+ },
+ "59e3db5b-33ae-5ed9-a201-499a2df28bd8": {
+  "desc": "Superbly shaped, elegantly designed, and tough as ring mail with none of the weight.",
+  "desc_handle": "h2b10a983gb5eeg4ce8g92e0g11793c356004",
+  "dn": "Studded Leather Armour +4",
+  "dn_handle": "h14444c2fg400eg5c55gb6e4g1d0d8fa0cf7b",
+  "icon": "Generated_ARM_StuddedLeather_2_Magic",
+  "name": "CHAOI_ARM_StuddedLeather_Body_13",
+  "stats": "ARM_StuddedLeather_Body_13"
  },
  "59fcc2e4-5897-4e0d-a9ca-4d9234f85af8": {
   "desc": "Apparently this is what happens to your handwear when you clock an angel in the chops.",
@@ -3311,6 +3518,15 @@
   "name": "Underwear_Incubus ",
   "stats": "ARM_Underwear_Incubus"
  },
+ "5fb58b76-888d-5000-8ca0-2122ee4c8ee4": {
+  "desc": "A soothing hum drifts through your head whenever you draw this bow.",
+  "desc_handle": "h31ed7786g4eceg4fecg8c2cg9107418a6c75",
+  "dn": "Longbow of the Far Mark",
+  "dn_handle": "h09a0537dg8f6eg5f56ga3c4gdf8d34bbd4bb",
+  "icon": "Item_WPN_HUM_Longbow_A_1",
+  "name": "CHAOI_WPN_Longbow_150",
+  "stats": "WPN_Longbow_150"
+ },
  "5fb93f62-06fa-4dc1-9c59-ff3fd48043d4": {
   "desc": "Tiny rainbows reflect in the pearls' iridescent shine.",
   "desc_handle": "hd69c0396ge11bg4573ga706g530b848671cf",
@@ -3328,6 +3544,15 @@
   "icon": "Item_MAG_Violence_LowHP_Violence_Clothes",
   "name": "ARM_Barbarian_Magic",
   "stats": "MAG_Violence_LowHP_Violence_Clothes"
+ },
+ "5fc97e6e-ec07-5e41-a78b-39acd43ee51e": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Padded Armour +4",
+  "dn_handle": "h87b9e6beg3404g5b67gae66gedeccd0c6240",
+  "icon": "Item_ARM_Padded_2",
+  "name": "CHAOI_ARM_Padded_Body_13",
+  "stats": "ARM_Padded_Body_13"
  },
  "5ff8df3a-6924-4eb4-9d1a-9e87bd644bf7": {
   "desc": "Nothing stings the master blacksmith more than a cancelled commission - not even molten iron. This mail is engraved with the mark of a devillish forgemaster, as well as several curses stamped out in Infernal, and hums with diabolic magic.",
@@ -3391,6 +3616,15 @@
   "icon": "Generated_MAG_CQCaster_TempHPAfterCast_Cloak_Magic",
   "name": "MAG_CQCaster_TempHPAfterCast_Cloak",
   "stats": "MAG_CQCaster_TempHPAfterCast_Cloak"
+ },
+ "62b26796-6d80-512c-b4f3-ba85d7f5cf47": {
+  "desc": "An arched electric-blue afterimage follows this blade's every move.",
+  "desc_handle": "hdf477f28g232bg44ecgb5ffg20e4c0c57432",
+  "dn": "Scimitar +3",
+  "dn_handle": "h7c504914g179eg5e03gb767g0df031036939",
+  "icon": "Item_WPN_HUM_Scimitar_A_2",
+  "name": "CHAOI_WPN_Scimitar_23",
+  "stats": "WPN_Scimitar_23"
  },
  "637f2b2f-9947-406e-b942-8b3b884172c0": {
   "desc": "The tabard adorning this perfectly kept plate denotes the status of its wearer - Marshal of the Flaming Fist and ultimate military authority in Baldur's Gate.",
@@ -3896,6 +4130,15 @@
   "name": "ARM_Camp_Leather_A_1_Blue",
   "stats": "ARM_Vanity_Body_Leather_Rich_Blue"
  },
+ "6f495999-f36e-55d4-87f3-82ef19eef961": {
+  "desc": "This mail's impossibly fine, close joining indicates the work of gnomish fingers.",
+  "desc_handle": "hf6c3324eg8adcg444dgb7d6g7fcb97dd1ea7",
+  "dn": "Chain Shirt +4",
+  "dn_handle": "h80c7bd8bg4468g5445gb371gada35944b892",
+  "icon": "Item_ARM_ChainShirt_2",
+  "name": "CHAOI_ARM_ChainShirt_Body_13",
+  "stats": "ARM_ChainShirt_Body_13"
+ },
  "6f7d15a8-9bcb-45de-94c5-8c77424aaf42": {
   "desc": "This attire disguises you as a poor soul indebted to Raphael - other debtors in his thrall will not be hostile to you.",
   "desc_handle": "h853b4806g9b98g474eg9974g7718a7d51266",
@@ -4085,6 +4328,15 @@
   "name": "WPN_HUM_Spear_A_2",
   "stats": "WPN_Spear_2"
  },
+ "74de8ce6-b9e7-5800-bca1-b6fbcdb1594a": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Edgeward Targe",
+  "dn_handle": "hab77b639g435bg5444gb40dg817e7e93ef8a",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_10",
+  "stats": "ARM_Shield_10"
+ },
  "7529f6ba-6fff-4224-bdd9-e10538a96528": {
   "desc": "",
   "desc_handle": "",
@@ -4165,6 +4417,15 @@
   "icon": "Generated_ARM_Vanity_Circus_Body_A",
   "name": "ARM_Vanity_Circus_Body_A",
   "stats": "ARM_Vanity_Body_Circus"
+ },
+ "77c69681-dd46-56eb-a065-3616bbe4d798": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Plate Armour +4",
+  "dn_handle": "hc93ba7c1gccffg57a8gaf3agb27789492c19",
+  "icon": "Generated_ARM_Plate_2_Magic",
+  "name": "CHAOI_ARM_Plate_Body_13",
+  "stats": "ARM_Plate_Body_13"
  },
  "78063154-288f-41aa-a99f-e56cbf601129": {
   "desc": "",
@@ -4697,6 +4958,15 @@
   "name": "WPN_GOB_Shield_B_0_NOT_APPROVED",
   "stats": "ARM_Shield"
  },
+ "89e97c77-6a5d-5214-bc46-13967c643013": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +3",
+  "dn_handle": "hd6be9c2dgf87cg51a9g870agcf9c72a28100",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_12",
+  "stats": "ARM_ChainMail_Body_12"
+ },
  "8a17f2b1-5c5d-4bb0-8b2e-408e837c4d1f": {
   "desc": "You get the eerie feeling that the jewelsmith used more than alien metals to forge this circlet - something like ancient magic, or shards of a soul.",
   "desc_handle": "h4e325c46g265cg4bb9g909fg7f03b934c945",
@@ -4787,6 +5057,24 @@
   "name": "WPN_HUM_Shield_D_0_Rusty_A",
   "stats": "ARM_Shield_Rusty"
  },
+ "8c27a354-3c3b-5f17-bfa8-e2bca0ad1761": {
+  "desc": "This garment's previous owner left a few minor personal effects in its inner breast pocket: a scrap of sassafrass, a short bit of thread, and half a peppermint.",
+  "desc_handle": "h9cbda877g2b35g49bcg92cag91847ea1ceed",
+  "dn": "Breastplate +4",
+  "dn_handle": "h4e3787c4g8621g57d6g8db9gd0acfd04c2ba",
+  "icon": "Generated_ARM_BreastPlate_2_Magic",
+  "name": "CHAOI_ARM_Breastplate_Body_13",
+  "stats": "ARM_Breastplate_Body_13"
+ },
+ "8c5660f3-1677-58e3-96f7-5d15d2cc49cb": {
+  "desc": "This breastplate is crafted in the specialty style of a mysterious armourer in Amn known only as 'The Tailor.'",
+  "desc_handle": "hd4386db1gb66ag4109gb956g649a51e6bba1",
+  "dn": "Breastplate of the Unbroken",
+  "dn_handle": "hf3e216ddg4e7cg50c7gab46g67688e20d1e1",
+  "icon": "Item_ARM_BreastPlate_1_Magic",
+  "name": "CHAOI_ARM_Breastplate_Body_150",
+  "stats": "ARM_Breastplate_Body_150"
+ },
  "8c7caa2a-7c11-4f0b-86a8-b8808057101b": {
   "desc": "Local rumour claims a devil's tear gives these city militia shields their fire - much to the chagrin of the barracks blacksmith.",
   "desc_handle": "ha5c69378gbbc5g463fg9927gf61a406afd46",
@@ -4813,6 +5101,15 @@
   "icon": "",
   "name": "WPN_HUM_Torch_A_StartLit",
   "stats": ""
+ },
+ "8d4b7fda-09a0-5005-8413-7076a5a483c4": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +5",
+  "dn_handle": "h2b048c45gec27g5852g8c35g4b154751c4dd",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_33",
+  "stats": "ARM_ChainMail_Body_33"
  },
  "8e34fd76-8b6d-48a5-89e3-942289bec31e": {
   "desc": "These supple gloves provide both flexibility and protection.",
@@ -4931,6 +5228,15 @@
   "name": "MAG_WoodWoad_Nature_Shield",
   "stats": "MAG_WoodWoad_Nature_Shield"
  },
+ "90c42b2a-50a4-5d79-9697-835842da02eb": {
+  "desc": "Wrought of an artisan's skill and passion, this armour will turn aside all but the fiercest of blades.",
+  "desc_handle": "hc762891bg25e1g44c2g9309g14f7cad6b14c",
+  "dn": "Splint Armour +3",
+  "dn_handle": "hff6228d0gea68g5affgaa42g81784537f06f",
+  "icon": "Generated_ARM_Splint_2_Magic",
+  "name": "CHAOI_ARM_Splint_Body_12",
+  "stats": "ARM_Splint_Body_12"
+ },
  "910ed403-38b3-4128-b07b-0de5d14da8f8": {
   "desc": "Forged from an unfamiliar alloy. Uncommonly rugged.",
   "desc_handle": "h721b279cgc149g403cgae0dge7fb9286d42e",
@@ -4957,6 +5263,15 @@
   "icon": "Item_LOOT_GEN_Amulet_Necklace_F_Gold_A",
   "name": "LOOT_GEN_Amulet_Necklace_F_Gold_A",
   "stats": "ARM_Amulet_Necklace_F_Gold_A"
+ },
+ "91b42324-187c-5078-8547-8cce4ebd2207": {
+  "desc": "This breastplate is far tougher than it appears, taking blows from common weapons without suffering so much as a scratch.",
+  "desc_handle": "hce5961ddg8c6bg4be0g975cg380e51110c20",
+  "dn": "Half Plate Armour +3",
+  "dn_handle": "h7858701cg5446g5dddg8496g6a7349df1814",
+  "icon": "Generated_ARM_HalfPlate_2_Magic",
+  "name": "CHAOI_ARM_HalfPlate_Body_12",
+  "stats": "ARM_HalfPlate_Body_12"
  },
  "91bb667d-239b-4d56-9287-c41124736872": {
   "desc": "Presumably named for a courageous person. Regardless, a marvellously decadent outfit.",
@@ -5074,6 +5389,24 @@
   "icon": "Item_ARM_Hide_1",
   "name": "ARM_Hide_1",
   "stats": "ARM_Hide_Body_1"
+ },
+ "9578e745-ec16-5116-8fa9-1b0fafbab572": {
+  "desc": "Crafted by an artist's hands, this exquisite scale shirt feels like it could turn aside any blade.",
+  "desc_handle": "h67aebab4g33aeg4689g950cg050b0ff24519",
+  "dn": "Scale Mail +3",
+  "dn_handle": "hb16b780ag2947g530cg8f21gec54af6dee82",
+  "icon": "Generated_ARM_ScaleMail_2_Magic",
+  "name": "CHAOI_ARM_ScaleMail_Body_12",
+  "stats": "ARM_ScaleMail_Body_12"
+ },
+ "95898033-b045-59de-8c14-f6a869fc4671": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +3",
+  "dn_handle": "hd6be9c2dgf87cg51a9g870agcf9c72a28100",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_22",
+  "stats": "ARM_ChainMail_Body_22"
  },
  "959e9aa6-b12b-4b71-83b4-0debdf647e9c": {
   "desc": "A shiny, deceptively simple band, designed to look like those worn by battlefield scouts and city pickpockets alike.",
@@ -5371,6 +5704,15 @@
   "icon": "",
   "name": "Underwear_Halsin",
   "stats": "ARM_Underwear_Halsin"
+ },
+ "9ed9751a-aa71-5d40-b3e5-91e2ff1c4885": {
+  "desc": "Superbly shaped, elegantly designed, and tough as ring mail with none of the weight.",
+  "desc_handle": "h2b10a983gb5eeg4ce8g92e0g11793c356004",
+  "dn": "Studded Leather Armour +3",
+  "dn_handle": "h0508f049gafdbg558bg93b8g686dbcf10bbe",
+  "icon": "Generated_ARM_StuddedLeather_2_Magic",
+  "name": "CHAOI_ARM_StuddedLeather_Body_12",
+  "stats": "ARM_StuddedLeather_Body_12"
  },
  "9f0f1c0e-012d-44e1-9b29-86c64d2bf675": {
   "desc": "An aged spear, its steel head nicked by the blows of a dozen battles. ",
@@ -5804,6 +6146,15 @@
   "name": "ARM_Leather_2",
   "stats": "ARM_Leather_Body_2"
  },
+ "ac8a823c-899e-509c-952e-328c7001d666": {
+  "desc": "Made from thick, strong chains loosely-fitted, this armour hangs more heavily than some but protects its wearer with an impenetrable weave of metal.",
+  "desc_handle": "h234ad96cg4202g41ebg920cgc52d76ab01ac",
+  "dn": "Chain Mail +4",
+  "dn_handle": "h8743f70bgf596g560dg9fd1g1b87074ffee7",
+  "icon": "Item_ARM_ChainMail_2_Magic",
+  "name": "CHAOI_ARM_ChainMail_Body_13",
+  "stats": "ARM_ChainMail_Body_13"
+ },
  "ac9145d1-31d0-4aa3-8755-62cc85dad22b": {
   "desc": "Darker than a starless night, Night Walkers are made for secrecy in the honour of Shar.<br>This particular pair was found deep in the ruins of an Underdark fortress. Though the leather is old and the magic is fading, the boots were recently cleaned and oiled with care.",
   "desc_handle": "hd7db0b70g8989g45e0g8af1gc6a9fd7827cc",
@@ -5830,6 +6181,15 @@
   "icon": "Item_ARM_Gloves_Demon_A",
   "name": "MAG_Infernal_Metal_Gloves",
   "stats": "MAG_Infernal_Metal_Gloves"
+ },
+ "ad257ba3-9cf1-54cf-84a4-356c8c0b1dab": {
+  "desc": "The segmented design of this gnome-forged hammer borrows elements of dragonborn weaponry.",
+  "desc_handle": "ha42705cbgf29dg4cc3gaea5gd0eacae53fc8",
+  "dn": "Warhammer +3",
+  "dn_handle": "h0f518e24gf3deg5100g86c4g282d9098d687",
+  "icon": "Item_WPN_HUM_WarHammer_A_1",
+  "name": "CHAOI_WPN_Warhammer_13",
+  "stats": "WPN_Warhammer_13"
  },
  "ad278f33-7c10-4779-88fc-d1448f25ae72": {
   "desc": "The ruby's red reflections look like eerie flames dancing across your skin.",
@@ -5875,6 +6235,15 @@
   "icon": "",
   "name": "ARM_Helmet_Metal_Oathbreaker",
   "stats": ""
+ },
+ "ae434165-8ef1-59c5-9339-f8975746f715": {
+  "desc": "This hide armour, soft to the touch but hard as a zaratan's hide, is stitched together of narrow panels allowing for the wearer's ease of movement and comfort.",
+  "desc_handle": "h7de8a0d2g400fg45fegb8abge196836de712",
+  "dn": "Hide Armour +4",
+  "dn_handle": "hd59502deg3a5bg5750g815dg7a75c7acede6",
+  "icon": "Item_ARM_Hide_2",
+  "name": "CHAOI_ARM_Hide_Body_13",
+  "stats": "ARM_Hide_Body_13"
  },
  "ae4af670-5674-4fed-bbf9-4083f06519b0": {
   "desc": "",
@@ -6137,6 +6506,15 @@
   "name": "WPN_HUM_CleaverAxe_A",
   "stats": "WPN_MeatCleaver"
  },
+ "b6c55bb0-2412-5faf-97d8-ecc597eee650": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Vigilant",
+  "dn_handle": "h45012011gf687g549ag9ca9gea110c9d0344",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_20",
+  "stats": "ARM_Shield_20"
+ },
  "b72c3fb7-c172-4dfa-81bb-f924a3c1ec19": {
   "desc": "A weighted gold ring embellished with emeralds of varying sizes. Simple, but elegant. ",
   "desc_handle": "h577ef372g2cb3g4f96gb845g6c980b9009e7",
@@ -6173,6 +6551,15 @@
   "name": "LOOT_GEN_Ring_D_Gold_A",
   "stats": "ARM_Ring_D_Gold_A"
  },
+ "b8286ed6-ebb0-565f-bce1-cffad5ba0045": {
+  "desc": "A soothing hum drifts through your head whenever you draw this bow.",
+  "desc_handle": "h31ed7786g4eceg4fecg8c2cg9107418a6c75",
+  "dn": "Longbow +3",
+  "dn_handle": "he20afd67ga652g573dgb502g89896a4fe02d",
+  "icon": "Item_WPN_HUM_Longbow_A_1",
+  "name": "CHAOI_WPN_Longbow_13",
+  "stats": "WPN_Longbow_13"
+ },
  "b8468a39-a5ff-4de0-85be-a8883a479628": {
   "desc": "",
   "desc_handle": "",
@@ -6181,6 +6568,15 @@
   "icon": "Item_ARM_Leather_Druid_A",
   "name": "ARM_Leather_Druid_A",
   "stats": "ARM_Leather_Body_Druid"
+ },
+ "b8817f6a-523e-5c99-a9da-678d6c9eb87e": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Plate of the Iron Saint",
+  "dn_handle": "hbf193469g24b3g54a2gbcd3g4cb1c8dde45a",
+  "icon": "Generated_ARM_Plate_2_Magic",
+  "name": "CHAOI_ARM_Plate_Body_150",
+  "stats": "ARM_Plate_Body_150"
  },
  "b8bd447c-eef3-441e-9fb8-303b5b926432": {
   "desc": "This wizardly hat has a little embroidered rabbit inside its lining - the rabbit is called Snowball, and once he was lost, never to be found. ",
@@ -6343,6 +6739,15 @@
   "icon": "Generated_ARM_Camp_Body_Wyll",
   "name": "ARM_Camp_Body_Wyll",
   "stats": "ARM_Camp_Body_Wyll"
+ },
+ "bd8c8d9a-842c-52d7-b91f-920501770c2f": {
+  "desc": "Even the ornamentation at the base of this spear's head is honed to a razor edge.",
+  "desc_handle": "hc1bca072g7b10g40ecga65agcbe5a98d7d00",
+  "dn": "Spear +3",
+  "dn_handle": "h80d79786gcec0g54f4g8ee3gd134e1d3e216",
+  "icon": "Item_WPN_HUM_Spear_A_2",
+  "name": "CHAOI_WPN_Spear_13",
+  "stats": "WPN_Spear_13"
  },
  "be745c7b-f5a0-48cb-a7bd-3b7713f6e702": {
   "desc": "Worked carefully into the locket's metal back are the words, 'Never dark again.'",
@@ -6542,6 +6947,15 @@
   "name": "ARM_Camp_Patriars_A_Green",
   "stats": ""
  },
+ "c291adbb-ac94-5803-8756-5d137fb99e60": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Bulwark",
+  "dn_handle": "hf2c2a1ceg2921g5dfbg9a5fg1100b3005c92",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_21",
+  "stats": "ARM_Shield_21"
+ },
  "c2bbb262-34ee-4483-a0f8-f72cb7794ff1": {
   "desc": "Though they only worked together for a short time, it is hard to overstate the influence Lenore the cleric of Mystra had on Yrre the Sparkstruck, who often likened harnessing lightning to manipulating the Weave.",
   "desc_handle": "h712dd623gf9d5g4f96g82efg9d56056d6170",
@@ -6578,6 +6992,15 @@
   "name": "ARM_HalfPlate_1",
   "stats": "ARM_HalfPlate_Body_1"
  },
+ "c35a1d76-be71-51d6-b6b7-4c6b7ffd5c85": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Ring Mail Armour +4",
+  "dn_handle": "h7c4c0fcega71dg56e0gae79g803948e6d521",
+  "icon": "Item_ARM_RingMail_2",
+  "name": "CHAOI_ARM_RingMail_Body_13",
+  "stats": "ARM_RingMail_Body_13"
+ },
  "c3aaffa5-096d-4d4c-87b6-a9298d306cb6": {
   "desc": "Scorched, stained, and dented, this suit of githyanki armour has survived the unthinkable - and still endured.",
   "desc_handle": "h3f2512bag7082g4210ga78egf030dba53018",
@@ -6604,6 +7027,15 @@
   "icon": "",
   "name": "MAG_Gish_PsychicDamageBonusWhileConcentrating_Ring",
   "stats": "MAG_Gish_PsychicDamageBonusWhileConcentrating_Ring"
+ },
+ "c444c8a5-511f-5c4a-9d3c-0cfe5f6904e4": {
+  "desc": "This armour is stitched together with thick, metal-lined cord, reinforcing it at the seams.",
+  "desc_handle": "h3dec725ag2c5dg40f0gacc0g1eaebbae270c",
+  "dn": "Leather Armour +4",
+  "dn_handle": "h6a712d78g900cg550dgb5f4g63e65b2d6384",
+  "icon": "Item_ARM_Leather_2",
+  "name": "CHAOI_ARM_Leather_Body_13",
+  "stats": "ARM_Leather_Body_13"
  },
  "c4af39d8-628d-4791-9dc4-4446ee31e160": {
   "desc": "The soft hum of a fervent prayer reverberates throughout the armoured plates.",
@@ -6884,6 +7316,15 @@
   "name": "QUEST_TWN_TollCollector_ArmorPart_Leg_R",
   "stats": "TWN_TollCollector_ArmorPart_Leg_R"
  },
+ "cb457aa8-0d6f-5556-bf78-f5a4ee7b62ca": {
+  "desc": "This breastplate is far tougher than it appears, taking blows from common weapons without suffering so much as a scratch.",
+  "desc_handle": "hce5961ddg8c6bg4be0g975cg380e51110c20",
+  "dn": "Half Plate Armour +4",
+  "dn_handle": "h2455cb01g76aag5783ga0a1g92b24da8d42a",
+  "icon": "Generated_ARM_HalfPlate_2_Magic",
+  "name": "CHAOI_ARM_HalfPlate_Body_13",
+  "stats": "ARM_HalfPlate_Body_13"
+ },
  "cbc9b5dd-76e5-4e22-b0cf-26e957033a9d": {
   "desc": "'Beneath the tormented screams, I heard this moaning sound like many people in pain, and I heard the ringing of a great hammer. Carixim's forge was close.' - Overheard from the smith Dammon",
   "desc_handle": "heca380ccg0ef3g4410g9f60g6d71ca02a8f0",
@@ -6892,6 +7333,15 @@
   "icon": "",
   "name": "MAG_Lesser_Infernal_Metal_Gloves",
   "stats": "MAG_Lesser_Infernal_Metal_Gloves"
+ },
+ "ccc4d593-575e-5d02-a4bf-ccffd8e5644b": {
+  "desc": "The shallow etchings along this mace's head seem to change shape, depending on the light.",
+  "desc_handle": "h5fa4f748g1c26g4425gad55gb9326ef5dec4",
+  "dn": "Mace +3",
+  "dn_handle": "he1b52556gbe62g5fd8gb0degfec3aa9e3c28",
+  "icon": "Item_WPN_HUM_Mace_A_2",
+  "name": "CHAOI_WPN_Mace_13",
+  "stats": "WPN_Mace_13"
  },
  "cddea208-03cc-4b67-969d-a038bb233e5d": {
   "desc": "The ring is scuffed and twisted out of shape, as if worn by big stony fingers. The owner of those fingers has carved 'Karthol' into the warped metal in a fit of affection or possessiveness.",
@@ -7163,6 +7613,15 @@
   "name": "LOOT_GEN_Ring_C",
   "stats": "ARM_Ring_C"
  },
+ "d53b881e-d84d-5acc-89b6-12a5736bae55": {
+  "desc": "This armour is stitched together with thick, metal-lined cord, reinforcing it at the seams.",
+  "desc_handle": "h3dec725ag2c5dg40f0gacc0g1eaebbae270c",
+  "dn": "Leather Armour +3",
+  "dn_handle": "hf6d1d66dgc9c7g57e2g944ag450b911d719b",
+  "icon": "Item_ARM_Leather_2",
+  "name": "CHAOI_ARM_Leather_Body_12",
+  "stats": "ARM_Leather_Body_12"
+ },
  "d5617279-2a10-4749-9d2d-686144178689": {
   "desc": "Love is the sweetest bird that might migrate to the charming country of your heart.",
   "desc_handle": "heb25c3f6g3bd1g4a2aga05eg685f80291d9f",
@@ -7243,6 +7702,15 @@
   "icon": "Item_MAG_PHB_OfRegeneration_Ring",
   "name": "MAG_PHB_OfRegeneration_Ring",
   "stats": "MAG_PHB_OfRegeneration_Ring"
+ },
+ "d720a5ad-dbee-55cb-a0c3-717b065fec1b": {
+  "desc": "This longsword never dulls, although an observer may notice it quietly drinks the blood of slain enemies.",
+  "desc_handle": "hb420f2e2gd27bg4490ga4a7gf49a99422f7e",
+  "dn": "Longsword of the Iron Wall",
+  "dn_handle": "h550a14cdg0a14g5e10g9719g36fcc0e2b5ab",
+  "icon": "Item_WPN_HUM_Longsword_A_2",
+  "name": "CHAOI_WPN_Longsword_Tanking_150",
+  "stats": "WPN_Longsword_Tanking_150"
  },
  "d7219371-2f32-4675-b805-a0c9af19c1ff": {
   "desc": "",
@@ -7396,6 +7864,15 @@
   "icon": "",
   "name": "MAG_WYRM_SleepImmunity_Amulet",
   "stats": "MAG_WYRM_SleepImmunity_Amulet"
+ },
+ "da2bae41-2048-5ca5-9012-ac5133ab47db": {
+  "desc": "This breastplate is far tougher than it appears, taking blows from common weapons without suffering so much as a scratch.",
+  "desc_handle": "hce5961ddg8c6bg4be0g975cg380e51110c20",
+  "dn": "Half Plate of the Last Stand",
+  "dn_handle": "h029c1827gff10g5553g8e3eg47d10df8b530",
+  "icon": "Generated_ARM_HalfPlate_2_Magic",
+  "name": "CHAOI_ARM_HalfPlate_Body_150",
+  "stats": "ARM_HalfPlate_Body_150"
  },
  "da345d08-2186-4e4a-857c-3fd6a104cec6": {
   "desc": "",
@@ -7712,6 +8189,15 @@
   "name": "WPN_HUM_Quarterstaff_A_2",
   "stats": "WPN_Quarterstaff_2"
  },
+ "e20b214f-0d59-5c08-a174-a31b26b67ba9": {
+  "desc": "Wrought of an artisan's skill and passion, this armour will turn aside all but the fiercest of blades.",
+  "desc_handle": "hc762891bg25e1g44c2g9309g14f7cad6b14c",
+  "dn": "Splint Armour +4",
+  "dn_handle": "h978ed104ga131g586dgb5a7g02fcf2d075c3",
+  "icon": "Generated_ARM_Splint_2_Magic",
+  "name": "CHAOI_ARM_Splint_Body_13",
+  "stats": "ARM_Splint_Body_13"
+ },
  "e24d6a8b-5489-4c5c-b133-b435fda3918a": {
   "desc": "Silvery wings spread over the stiff unyielding leather.",
   "desc_handle": "h915d70a6gccbcg4178gaba9g130736751292",
@@ -7838,6 +8324,15 @@
   "name": "ARM_ScaleMail_Paladin_Ancients",
   "stats": "ARM_ScaleMail_Body_Paladin_Ancients"
  },
+ "e4e9bee1-3679-5618-9ebb-2d16797ca2cd": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Mirrorguard Shield",
+  "dn_handle": "h4d374d42gb2dbg561eg86a5ge24f7853d9de",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_40",
+  "stats": "ARM_Shield_40"
+ },
  "e6497a0d-94e6-41bd-8bbd-91885bf56313": {
   "desc": "Raffish (meaning sly and disreputable in an alluring way) comes from Raffish Buck Daederum, whose fashion this ensemble mimicks closely.",
   "desc_handle": "hc548c42fg4279g44e7g9489g7d565bc9bf71",
@@ -7927,6 +8422,15 @@
   "icon": "",
   "name": "MAG_OfUndeadServant_Ring",
   "stats": "MAG_OfUndeadServant_Ring"
+ },
+ "e89c0b1c-11f8-53b1-b187-00fc85fb4bce": {
+  "desc": "This garment's previous owner left a few minor personal effects in its inner breast pocket: a scrap of sassafrass, a short bit of thread, and half a peppermint.",
+  "desc_handle": "h9cbda877g2b35g49bcg92cag91847ea1ceed",
+  "dn": "Breastplate +3",
+  "dn_handle": "hfd05dba3g540cg5824ga6e3gbc0facd52a44",
+  "icon": "Generated_ARM_BreastPlate_2_Magic",
+  "name": "CHAOI_ARM_Breastplate_Body_12",
+  "stats": "ARM_Breastplate_Body_12"
  },
  "e89d55a7-9a68-445a-bac9-b4a02654f0c7": {
   "desc": "The dead hold no secrets from Jergal's Scriveners of Doom.",
@@ -8153,6 +8657,15 @@
   "name": "ARM_Shoes_Barbarian_Magic",
   "stats": "MAG_Violence_ViolenceOnDash_Boots"
  },
+ "edbec9ee-a44f-5bb5-bd03-6549688ecaf3": {
+  "desc": "",
+  "desc_handle": "",
+  "dn": "Ring Mail Armour +3",
+  "dn_handle": "hdfa00259g3538g5328g8de7g2789f2573646",
+  "icon": "Item_ARM_RingMail_2",
+  "name": "CHAOI_ARM_RingMail_Body_12",
+  "stats": "ARM_RingMail_Body_12"
+ },
  "ee3c78be-d33b-4d1b-b433-2634a39f50aa": {
   "desc": "The little tentacle engravings are a nice touch. ",
   "desc_handle": "h396ce204ga070g421fgb95bg734455787e2e",
@@ -8242,6 +8755,15 @@
   "icon": "",
   "name": "UNI_FOR_DeathOfATrueSoul_TrueSoul_Ring",
   "stats": "FOR_DeathOfATrueSoul_TrueSoul_Ring"
+ },
+ "f0d1431a-2e6e-50a6-9385-a3a848be89da": {
+  "desc": "Crafted by an artist's hands, this exquisite scale shirt feels like it could turn aside any blade.",
+  "desc_handle": "h67aebab4g33aeg4689g950cg050b0ff24519",
+  "dn": "Scale Mail +4",
+  "dn_handle": "h8ec8d0abg5367g52a1g99a4g4ee5e4fb5f57",
+  "icon": "Generated_ARM_ScaleMail_2_Magic",
+  "name": "CHAOI_ARM_ScaleMail_Body_13",
+  "stats": "ARM_ScaleMail_Body_13"
  },
  "f0e42b7e-4d6b-46fb-85d6-d577afc72040": {
   "desc": "One of the relics of Deep Duerra's rebellious children. Flanked by her court, Duerra shook her head at her children. Had they really believed they could leave her?",
@@ -8468,6 +8990,15 @@
   "name": "MAG_Generic_01_Wizard_Hat_E",
   "stats": "MAG_ofMarksmanship_Hat"
  },
+ "f68bc959-f2f0-55f6-92e1-4ba231c22f37": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Envoy",
+  "dn_handle": "h4dd02b9fg7789g5b4ag8956g4dcceeb33a11",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_22",
+  "stats": "ARM_Shield_22"
+ },
  "f6963e1e-b95a-496d-9d57-d4ad79a4394c": {
   "desc": "A plump mass torn from Sovereign Glut's own flesh. A marker of the colony's esteem - or perhaps its property.",
   "desc_handle": "h951393a1g1b37g47e5g828eg2e7cc5e9fd75",
@@ -8476,6 +9007,15 @@
   "icon": "Item_UNI_UND_MyconidAmulet_Evil_GLOW",
   "name": "UNI_UND_MyconidAmulet_Evil",
   "stats": "UND_MyconidAmulet_Evil"
+ },
+ "f7304aa1-cae6-5984-ac0b-1a48f088bf29": {
+  "desc": "Superbly shaped, elegantly designed, and tough as ring mail with none of the weight.",
+  "desc_handle": "h2b10a983gb5eeg4ce8g92e0g11793c356004",
+  "dn": "Studded Leather of a Thousand Cuts",
+  "dn_handle": "hf37edb5ag0789g5407gbf45gabdd01a7b2b2",
+  "icon": "Generated_ARM_StuddedLeather_2_Magic",
+  "name": "CHAOI_ARM_StuddedLeather_Body_150",
+  "stats": "ARM_StuddedLeather_Body_150"
  },
  "f75005ab-40c3-4e42-b3ed-2b2fb8aa010a": {
   "desc": "",

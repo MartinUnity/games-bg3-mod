@@ -115,6 +115,44 @@ def family_of(name):
     return m.group(1), split_tier(m.group(2))[1]
 
 
+def printed_claim(display_name):
+    """The "+N" a printed item name asserts ("Maul +2" -> 2), None if it claims none."""
+    m = re.search(r"\+(\d+)\s*$", (display_name or "").strip())
+    return int(m.group(1)) if m else None
+
+
+def real_bonus(entry, registry):
+    """What the entry actually grants: the enchantment level for weapons, the
+    ArmorClass delta over the family's mundane piece for armour/shields."""
+    bonus, _ = enchant_level(entry, registry)
+    if bonus is not None:
+        return bonus
+    own_ac, _ = resolved(entry, registry, "ArmorClass")
+    base = registry.get(family_of(entry["name"])[0])
+    base_ac, _ = resolved(base, registry, "ArmorClass") if base else (None, None)
+    try:                            # copies of the vanilla block have no `using`,
+        return int(own_ac) - int(base_ac)   # so the family entry is the reference
+    except (TypeError, ValueError):
+        return None
+
+
+def honest_vanilla_templates(name_index, vanilla_names):
+    """{(family, N): guid} for vanilla items that really ARE "<Family> +N".
+
+    Our own rungs are excluded by design -- `ARM_Breastplate_Body_12` is rung 12 of
+    a ladder, not a "+12" item.
+    """
+    out = {}
+    for guid, t in name_index.items():
+        st = t.get("stats")
+        if not st or st not in vanilla_names:
+            continue
+        claim = printed_claim(t.get("dn"))
+        if claim:
+            out.setdefault((family_of(st)[0], claim), guid)
+    return out
+
+
 def parse(path):
     """Parse one stats Data file into entry dicts (line numbers included)."""
     entries, cur = [], None
@@ -318,16 +356,8 @@ def main():
         else:
             name_index = json.loads(name_index_path.read_text(encoding="utf-8"))
             # vanilla items that really are "<Family> +N": their template is the
-            # only honest name to borrow.  Our own rungs are excluded by design --
-            # `ARM_Breastplate_Body_12` is rung 12 of a ladder, not a "+12" item.
-            tpl_for = {}
-            for guid, t in name_index.items():
-                st = t.get("stats")
-                if not st or st not in vanilla:
-                    continue
-                claim = re.search(r"\+(\d+)\s*$", (t.get("dn") or "").strip())
-                if claim:
-                    tpl_for.setdefault((family_of(st)[0], int(claim.group(1))), guid)
+            # only honest name to borrow.
+            tpl_for = honest_vanilla_templates(name_index, vanilla)
             for e in scope:
                 guid = (e["kv"].get("RootTemplate") or "").lower()
                 own_name = e["name"]
@@ -339,21 +369,10 @@ def main():
                         f"root template {guid[:8]}… is not in the vanilla RootTemplates "
                         f"(stale id, or it lives in a pak the index does not read)", None))
                     continue
-                printed = re.search(r"\+(\d+)\s*$", t["dn"].strip())
-                if not printed:
+                printed = printed_claim(t["dn"])
+                if printed is None:
                     continue                      # the name makes no "+N" claim
-                printed = int(printed.group(1))
-                bonus, _ = enchant_level(e, registry)
-                if bonus is None:                 # armour: its "+N" is AC above the mundane piece
-                    # copies of the vanilla block have no `using`, so the reference
-                    # point is the family's unenchanted entry.
-                    own_ac, _ = resolved(e, registry, "ArmorClass")
-                    base = registry.get(family_of(e["name"])[0])
-                    base_ac, _ = resolved(base, registry, "ArmorClass") if base else (None, None)
-                    try:
-                        bonus = int(own_ac) - int(base_ac)
-                    except (TypeError, ValueError):
-                        bonus = None
+                bonus = real_bonus(e, registry)
                 if bonus is None or bonus == printed:
                     continue
                 own_family, _ = family_of(e["name"])

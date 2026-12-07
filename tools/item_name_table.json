@@ -1,0 +1,15 @@
+{
+  "_comment": "tools/gen_item_templates.py: printed name per stats entry. Anything absent gets \"<family> +<real bonus>\". Edit freely and re-run the generator - a new string is a new loca handle, so old saves keep resolving their old one until the item is seen again.",
+  "ARM_Shield_10": "Edgeward Targe",
+  "ARM_Shield_20": "Shield of the Vigilant",
+  "ARM_Shield_21": "Shield of the Bulwark",
+  "ARM_Shield_22": "Shield of the Envoy",
+  "ARM_Shield_40": "Mirrorguard Shield",
+  "ARM_Shield_150": "Aegis of the Undying",
+  "ARM_Breastplate_Body_150": "Breastplate of the Unbroken",
+  "ARM_HalfPlate_Body_150": "Half Plate of the Last Stand",
+  "ARM_Plate_Body_150": "Plate of the Iron Saint",
+  "ARM_StuddedLeather_Body_150": "Studded Leather of a Thousand Cuts",
+  "WPN_Longbow_150": "Longbow of the Far Mark",
+  "WPN_Longsword_Tanking_150": "Longsword of the Iron Wall"
+}

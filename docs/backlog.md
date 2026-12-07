@@ -292,14 +292,12 @@ need owner references / in-game verdicts before tuning:
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.
 - Weights are first-guess (tank 50/30/20, caster 40/15/15/15/15): tune on feel.
-- OWN ITEM TEMPLATES + `.loca` NAMES (owner call 2026-12-07) — 60 `name-vs-stats` warnings
-  cannot be closed by a template swap because vanilla has no "+3"/"+4"/epic item to borrow:
-  the weapons' `_13` rungs (+3 enchantment), armour `_12`/`_13` (+3/+4 AC), the `*_150` epic
-  items (`ARM_Breastplate_Body_150` grants +12 AC over mundane but prints "Breastplate +1"),
-  and 5 custom shields that print "Shield +1" while their ArmorClass equals a mundane shield
-  (owner: RENAME those, do not buff their AC). Route: clone the donor root template into the SE
-  mod pak (`.lsf` only — landmine) with a fresh MapKey + our own DisplayName handles in the mod
-  `.loca` (the v3.56 pattern), then repoint `data "RootTemplate"`; `gen_item_name_index.py`
-  picks the new GUIDs up and the checker goes family by family. Names/icons for weapons are
-  therefore ours to choose — `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
-  `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now replace.
+- ITEM NAMES / OWN TEMPLATES (v3.85 gate + v3.86 generator, built 2026-12-07):
+  `check_item_rarity.py --only name-vs-stats` is at 0 error / 0 warn. Two follow-ups if the
+  in-game look (HANDOVER v3.86) says no: (a) Data/Public stats cannot reference a pak-side
+  template → revert the `RootTemplate` repoint and accept the vanilla "+2" art for the top
+  rungs; (b) epic/shield names are first drafts in `tools/item_name_table.json` — the owner
+  may want their own flavour names (re-run the generator, old saves keep the old handle).
+  Also unexplored: giving the generated items their own `Icon` (all 60 still wear the donor's
+  `Item_ARM_ChainMail_2_Magic`-style icon), and `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
+  `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now drop.

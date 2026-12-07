@@ -453,6 +453,22 @@ promote to AGENTS.md if a session could trip over it without looking.
   for weapons that changes the model/icon too (A_1 and A_2 differ), for armour only name+icon.
   v3.85 applied 20 such swaps (the reported "vendor sells Maul +2 that is really +1" plus 19
   siblings); the 60 remaining warnings need our own root template + `.loca` name (backlog).
+- **Our own item templates (v3.86)**: `tools/gen_item_templates.py` clones the donor node
+  verbatim from the vanilla dumps into
+  `mods/chaos-reinforcements/Public/ChaosReinforcements/RootTemplates/ChaosItems.lsx`
+  (`CHAOI_<stats entry>`, `Stats` back-pointer = our entry, `DisplayName` = a handle in our
+  own loca block) and repoints the stats `RootTemplate`. MapKeys are `uuid5` from the FROZEN
+  namespace `chaos-reinforcements/items` — changing it orphans every save, same rule as the
+  CHAOST templates (v3.55). Names live in `tools/item_name_table.json` (missing = derived
+  "<family> +<real bonus>"); a changed string mints a new handle, so old saves keep their old
+  name until the item is seen again. `!chaos_root` still expects **1958**: it counts
+  `CHAOST_*` only, the 60 `CHAOI_*` item templates are not part of that number.
+  ⚠️ **UNTESTED LINK**: whether a `data "RootTemplate"` in a *Data/Public override* stats file
+  resolves a template that ships only in a mod `.pak`. Everything offline passes
+  (lsx→lsf→lsx round-trip, 60 nodes, loca converts, `check_item_rarity.py` 0/0/0 because
+  `gen_item_name_index.py` now indexes our staged templates too), but the in-game verdict is
+  pending — see HANDOVER v3.86. If the items come up "Unknown"/still "+2", the stats→pak
+  template route is dead: revert the repoint (`git revert`) and keep vanilla art.
 
 ## 5. Templates / visuals
 
