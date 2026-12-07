@@ -2,6 +2,38 @@
 
 ## Open right now
 
+- **v3.89 — obs #009: the bare-legged wave was our packs never loading (2026-12-07; needs
+  `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart)**: the owner's half-elf
+  TEAM wave (`docs/disposable-text/half-elf-humanoids-spawn-without-pants-boots-009.log`) logged
+  `equip: PACK CHAOS_EQ_HalfPlate` for all five mobs and still arrived with no pants and no boots.
+  Cause found offline, no A/B required: **`new equipment` blocks are a FILE-NAME-keyed stats
+  category** — they register from `Stats/Generated/Equipment.txt` (vanilla per layer,
+  ManyMoreMonsters and FlareCommonerClass likewise), and our v3.81 file sat at
+  `Stats/Generated/Data/CHAOS_Equipment.txt`, where only `new entry` blocks are parsed. So the ten
+  `CHAOS_EQ_*` packs did not exist, `CharacterGiveEquipmentSet` no-opped — and it returns nil for
+  an unknown set just as on success, so the log line proved nothing (the same trap as the v3.37
+  armor tables). Race was irrelevant: every member of that wave was ARMORED, and armour art is
+  pack-composed; the no-armor route uses vanilla `EQ_Underwear_<race>` names and stayed clothed,
+  which is why the hole stayed half-hidden. Full write-up:
+  `docs/disposable-text/obs009-equipment-pack-channel-investigation.md`, rule in GOTCHAS §5.
+  Shipped: packs moved to `Public/ChaosReinforcements/Stats/Generated/Equipment.txt` (blocks
+  byte-identical, pak confirmed to carry it); Equip.lua now checks every pack name against the
+  loaded `Ext.Stats.GetStats("EquipmentSet")` table before the give, logs
+  `equip: EquipmentSets loaded N | our packs visible M/10` once and `pack NOT IN STATS <name>`
+  per miss, and falls back to vanilla armour-only packs (`EQP_Leather`/`EQP_ScaleMail`/
+  `EQP_Splint`/`EQP_Robe`) so a stats-channel mistake can never undress a squad again; new
+  `!chaos_packs [PATTERN]` census (+ `Chaos_equipment_sets.txt` dump), `!chaos_packtest` now
+  reports `in loaded stats: YES/NO` before it gives; `pack_mod.sh` hard-fails on
+  `new equipment|treasuretable|treasurecategory|subtable` inside staged `Stats/Generated/Data/`;
+  new gate `tools/sim_pack_pick.py` (real pick helpers, both states + pack-name definition gate):
+  **403/403 checks pass**, 24/24 pack names defined somewhere.
+  **Owner's next move:** after install+restart run `!chaos_packs` → expect `our packs 10/10`
+  (if `0/10`, the channel rule is wrong a second way and the packs must ride as a layer-level
+  `Equipment.txt` override — the vanilla net means mobs stay clothed either way), then
+  `!chaos_packtest CHAOS_EQ_HalfPlate halfelf_m` (legs/boots = obs #007's A/B re-run on the
+  reported race) and one `!chaos` wave. Still unanswered from obs #007: does pack composition
+  also fix enemy PORTRAITS?
+
 - **v3.88 — caster weapon ladders: Cha / Int / Wis now reach the classes that need them
   (2026-12-07; needs `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart)**:
   implements the v3.87 read-out the owner's way — **additive only, no existing item touched**.

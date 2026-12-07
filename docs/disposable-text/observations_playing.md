@@ -69,3 +69,20 @@ chance 13% -> strength 39% -> budget 12 -> "2 spawned, pack 10 / 12 spent" + the
 join toast ("Regrouped humanoids filter back into the fight."). Kept as evidence; see
 HANDOVER v3.83.3. Retuned right after this run: strength ramp halved (39% here reads ~32%
 now) and the window made party-aware (a 9-person party starts rolling at round 4, not 10).
+
+# 009. Half-elf humanoids spawn without pants & boots
+
+logfile: half-elf-humanoids-spawn-without-pants-boots-009.log
+
+Status: FIXED offline in v3.89, awaiting the owner's in-game confirmation. The log itself showed
+the v3.80 fix firing (`equip: PACK CHAOS_EQ_HalfPlate` x5) — and it was a lie: our `CHAOS_EQ_*`
+packs had shipped since v3.81 in `Stats/Generated/Data/CHAOS_Equipment.txt`, and `new equipment`
+blocks only register from a file NAMED `Stats/Generated/Equipment.txt` (the Data/ channel parses
+`new entry` only). So the packs did not exist, `CharacterGiveEquipmentSet` silently did nothing
+(it returns nil for an unknown set just as on success), and every ARMORED humanoid kept the
+half-composed Guard body: bare legs, bare feet. Race was a red herring — the no-armor route uses
+vanilla `EQ_Underwear_<race>` names and was always fine. Fix = packs moved to the right channel,
+every pack name now checked against `Ext.Stats.GetStats("EquipmentSet")` before the give with
+vanilla `EQP_*` as the net, `!chaos_packs` census, `pack_mod.sh` refuses the wrong channel,
+`tools/sim_pack_pick.py` gate. Details: `obs009-equipment-pack-channel-investigation.md`,
+rule recorded in GOTCHAS §5.

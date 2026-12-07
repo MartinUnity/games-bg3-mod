@@ -28,7 +28,8 @@ game restart, nothing persisted).
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
-| `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`) | n/a (direct spawn) |
+| `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`); v3.89 says up front whether that pack exists in the loaded stats | n/a (direct spawn) |
+| `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed (`Ext.Stats.GetStats("EquipmentSet")`) + how many of our `CHAOS_EQ_*` look-packs are among them; writes the matches to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
@@ -216,17 +217,42 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10 `!chaos_packtest [PACK] [RACE]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81)
+### 3.10 `!chaos_packtest [PACK] [RACE]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89)
 Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
 `CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
 donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
 … default `dwarf_f`), then calls `Osi.CharacterGiveEquipmentSet(spawn, PACK)`
 (default `EQP_Duergar_ScaleMail`). v3.81 use: probe our randomized look-set packs
-(`CHAOS_EQ_*`, see `Stats/Generated/Data/CHAOS_Equipment.txt`) per race before judging
+(`CHAOS_EQ_*`, see `Stats/Generated/Equipment.txt`) per race before judging
 a full squad, e.g. `!chaos_packtest CHAOS_EQ_Plate halfling_m`. Output goes to BOTH
 `ChaosReinforcements.log` and `Chaos_probe.log`. Historical verdict (v3.80): packs DO
 compose body art post-spawn — shipped as the bare-legs fix (EquipMob gives one pack
 per CHAOST humanoid spawn, band-random since v3.81).
+**v3.89 (obs #009):** the command prints the decisive line FIRST —
+
+```
+chaos_packtest: CHAOS_EQ_HalfPlate in loaded stats: YES
+```
+
+`NO - give will do nothing` means the pack name is not in the game's stats at all (obs #009:
+our packs sat in the wrong stats channel for five versions, and the give returned nil for an
+unknown pack just like it does on success, so the old log line proved nothing). See `!chaos_packs`
+for the census.
+
+### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009)
+
+```
+chaos_packs: 512 EquipmentSets loaded | our packs 10/10 | pattern ^CHAOS_EQ_ -> 10 match(es)
+chaos_packs: matching names written to profile file Chaos_equipment_sets.txt
+```
+
+Reads `Ext.Stats.GetStats("EquipmentSet")` — the only honest witness, since neither the give
+call nor our own log can tell a missing pack from a successful one. Expect **10/10** for the
+`CHAOS_EQ_*` look-set packs; `0/10` means they are not being parsed (they must live in a file
+NAMED `Stats/Generated/Equipment.txt`, not under `Data/` — GOTCHAS §5). Pattern arg:
+`!chaos_packs ^EQ` to dump the vanilla `EQP_*` + `EQ_Underwear_*` sets as well. The equip route
+also says it once per session at the first mob:
+`equip: EquipmentSets loaded 512 | our packs visible 10/10`.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

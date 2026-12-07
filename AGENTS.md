@@ -88,8 +88,14 @@ Where things live:
   ability tokens must be spelled out (`Strength`, NOT `STR` — abbreviations silently
   dropped); `Progressions` refs UCL **TableUUIDs** exactly; LevelOverride+Progressions
   grant real levels on top of the cumulative Vitality curve → set Vitality = level-1 pool.
+- ⚠️ Stats **categories are file-name keyed**: `new equipment` packs load ONLY from
+  `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
+  new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`
+  only) and every consumer silently no-ops — obs #009, GOTCHAS §5. `pack_mod.sh` refuses it.
 - ⚠️ Visuals: body-armor art is BAKED into `CharacterVisualResourceID` — BG3 never
-  attaches body gear to NPC bodies (hand props only); explicit `VisualTemplate=""` +
+  attaches body gear to NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but
+  only from an **equipment pack** — and the give call cannot report a missing pack);
+  explicit `VisualTemplate=""` +
   no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
   (runtime instance GUIDs → invisible).
 - ⚠️ Saved spawns come back but `groups` does not → the wild cap must be rebuilt by ADOPTION on
@@ -114,7 +120,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.88**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.89**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -144,7 +150,8 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv
   `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
-  (round clock + escalation math), `tools/sim_join_toast.py` (toast wording).
+  (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
+  `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file).
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds

@@ -877,17 +877,33 @@ Ext.RegisterConsoleCommand("chaos_root", function ()
         found > 0 and "- REGISTERED" or "- NOT LOADED (check pak .lsf!)")
 end)
 
--- !chaos_packtest [EQP_NAME] [RACE] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81):
--- spawn one CHAOST fighter_brute L4 (id from OUR OWN CHAOS_TEAMS table -- hand-typed ids
--- are a trap), RACE = token like dwarf_f / tiefling_m / halfling_m (default dwarf_f),
--- then apply the pack POST-spawn (default EQP_Duergar_ScaleMail; pass e.g. CHAOS_EQ_Plate
--- to eyeball a randomized-look pack on a specific race before whole-squad testing).
+-- !chaos_packs [LUA_PATTERN] -- obs #009 probe (v3.89): the pack give CANNOT report failure
+-- (an Osiris CALL returns nil for an unregistered EquipmentSet exactly like it does on
+-- success), so the loaded stats table is the only honest witness. Prints how many
+-- EquipmentSet entries the game parsed, how many of OUR packs are among them, and writes the
+-- matching names (default: our own CHAOS_EQ_* set; pass e.g. "^EQ" for the vanilla underwear
+-- and EQP packs) to profile file Chaos_equipment_sets.txt.
+Ext.RegisterConsoleCommand("chaos_packs", function (_, pattern)
+    local ok, err = pcall(DumpEquipmentSets, pattern)
+    if not ok then log("chaos_packs threw:", err) end
+end)
+
+-- !chaos_packtest [EQP_NAME] [RACE] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81) +
+-- obs #009 re-test (v3.89): spawn one CHAOST fighter_brute L4 (id from OUR OWN CHAOS_TEAMS
+-- table -- hand-typed ids are a trap), RACE = token like halfelf_m / tiefling_m / halfling_m
+-- (default dwarf_f), then apply the pack POST-spawn (default EQP_Duergar_ScaleMail; pass e.g.
+-- CHAOS_EQ_Plate to eyeball one of our packs on a specific race before whole-squad testing).
+-- v3.89: the command now says up front whether that pack name exists in the loaded stats --
+-- that is the line that would have caught obs #009 days earlier.
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
 Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, raceTok)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
     local who = (raceTok and raceTok ~= "") and raceTok or "dwarf_f"
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_packtest: no host"); return end
+    local known = EquipmentSetLoaded(pack)
+    log("chaos_packtest:", pack, "in loaded stats:",
+        known == true and "YES" or (known == false and "NO - give will do nothing" or "UNCHECKED"))
     local id = nil
     local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
     if list then
@@ -902,7 +918,7 @@ Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, raceTok)
             log("chaos_packtest: default set:", okD and tostring(def) or ("threw: " .. tostring(def)))
             local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
             log("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
-            log("chaos_packtest: inspect the dwarf -- legs/boots yes/no")
+            log("chaos_packtest: inspect the mob -- legs/boots yes/no")
         end
     end)
     if not ok then log("chaos_packtest threw:", res) end

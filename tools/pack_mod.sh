@@ -72,6 +72,22 @@ if [ -d "$stage/Localization" ]; then
         "$DIVINE" -g bg3 -a convert-loca -s "$x" -d "${x%.xml}.loca" >/dev/null
     done < <(find "$stage/Localization" -name "*.xml" 2>/dev/null)
 fi
+# stats channel guard (obs #009, v3.89): equipment packs and treasure tables are categories
+# keyed on their FILE NAME (Stats/Generated/Equipment.txt, .../TreasureTable.txt - vanilla
+# ships one per layer, ManyMoreMonsters/FlareCommonerClass do the same in their paks). Files
+# under Stats/Generated/Data/ are parsed for `new entry` blocks ONLY, so a `new equipment`
+# block hiding there registers NOTHING and every consumer silently no-ops (our CHAOST spawns
+# walked into battle bare-legged for five versions because of it).
+if [ -d "$stage/Public" ]; then
+    bad="$(grep -rlE '^[[:space:]]*new (equipment|treasuretable|treasurecategory|subtable)' \
+            "$stage/Public" --include='*.txt' 2>/dev/null | grep '/Stats/Generated/Data/' || true)"
+    if [ -n "$bad" ]; then
+        echo "error: file-name-keyed stats blocks inside Stats/Generated/Data/ will NOT load:" >&2
+        echo "$bad" >&2
+        echo "  -> move them to Stats/Generated/Equipment.txt / TreasureTable.txt" >&2
+        rm -rf "$stage"; exit 1
+    fi
+fi
 expected="$(find "$stage" -type f | wc -l)"
 "$DIVINE" -g bg3 -a create-package -s "$stage" -d "$stage/$folder.pak" >/dev/null
 # guard: Divine can silently emit a header-only pak

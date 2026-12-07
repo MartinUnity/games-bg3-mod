@@ -494,9 +494,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   `EQP_Chainmail`, `EQP_Leather`…). The root template only carries `Equipment="EQP_X"`.
   **VERDICT (v3.80, owner A/B 2026-12-05): `Osi.CharacterGiveEquipmentSet` applied
   POST-SPAWN DOES compose the body (legs/boots) — unlike raw TemplateAddTo+auto-equip.**
-  Fix shipped: `EquipMob` gives CHAOST humanoids armor-tier packs (EQP_Leather/ScaleMail/
-  Splint) instead of the old armor roll, and `EQ_Underwear_<race>` packs to no-armor ones;
-  `!chaos_packtest` remains as the regression probe.
+  ⚠️⚠️ **v3.89 obs #009: that category is keyed on the FILE NAME.** `new equipment` blocks
+  register only from a file named `Equipment.txt` directly under `Stats/Generated/` (vanilla ships
+  one per layer; ManyMoreMonsters and FlareCommonerClass in our Mods/ do exactly that). In a
+  new-named file under `Stats/Generated/Data/` — where our `CHAOS_Equipment.txt` sat since v3.81 —
+  they are DEAD TEXT: the packs never exist, every give no-ops, and armored CHAOST humanoids walk
+  in bare-legged (`EQ_Underwear_<race>` kept working because it is a vanilla pack, which is why
+  the bug stayed half-hidden). Loot obeys the same rule: `new treasuretable`/`new subtable` belong
+  in `Stats/Generated/TreasureTable.txt`. `tools/pack_mod.sh` now hard-fails both shapes and
+  `tools/sim_pack_pick.py` gates the pick logic plus every pack name Equip.lua can name.
+  ⚠️ The log cannot tell you either: `CharacterGiveEquipmentSet` returns **nil for an unknown pack
+  name** exactly as on success (GOTCHAS 2), so `equip: PACK <name>` was zero evidence for five
+  versions. The honest witness is the stats table — `Ext.Stats.GetStats("EquipmentSet")`,
+  memoized behind Equip.lua's `EquipmentSetLoaded(name)`; `!chaos_packs` dumps it.
+  Fix shipped: `EquipMob` gives CHAOST humanoids armor-tier packs instead of the old armor roll
+  (ours = `CHAOS_EQ_*` in the pak's `Stats/Generated/Equipment.txt`, band-random since v3.81,
+  checked against the loaded stats with vanilla `EQP_Leather`/`EQP_ScaleMail`/`EQP_Splint`/
+  `EQP_Robe` as the net since v3.89) and `EQ_Underwear_<race>` packs to no-armor ones;
+  `!chaos_packtest` / `!chaos_packs` remain as the regression probes.
   Fully-composed
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not

@@ -1,0 +1,119 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON
+[CHAOS +00:00:04] Toggle.lua loaded (shouts: Shout_CHAOS_Wilds, Shout_CHAOS_Reinforce)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:12] toggle: shouts granted to Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_ShadowHeart_3ed74f06-3c60-42dc-83f6-f034cb47c679
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_Laezel_58a69333-40bf-8358-1d17-fff240d7fb12
+[CHAOS +00:00:12] toggle: shouts granted to S_GLO_Hirelings_Paladin_244e782b-a99c-444a-bd8d-d356c26c2902
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_Karlach_2c76687d-93a2-477b-8b18-8a14b549304c
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_Astarion_c7c13742-bacd-460a-8f65-f864fe41f255
+[CHAOS +00:00:12] toggle: shouts granted to S_Player_Wyll_c774d764-4a17-48dc-b470-32ace9ce447d
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] wild: crime-region WLD_Main_A = WLD_Main_A_DEN
+[CHAOS +00:00:16] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:16] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:16] vars: backend modvar | previous-session probe marker: probe 199311230
+[CHAOS +00:00:16] vars: OK | backend modvar | gear 44 | leader names 11 | probes 0 | groups 1 entry(ies)
+[CHAOS +00:00:16] gear: swept 0 leaked item(s) from vanished spawns ( 44 still tracked  )
+[CHAOS +00:00:16] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:16] announce: A stray pack still roams the area - no fight within 5 min and it fades away.
+[CHAOS +00:00:17] names: restored 11 leader name(s) ( 11 tracked   )
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:12] wild: no spawn - load grace ~23s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:44] wild: region -> WLD_Main_A
+[CHAOS +00:04:44] wild: crime-region -> WLD_Main_A_DEN
+[CHAOS +00:04:44] wild: no spawn - safe haven (crime region WLD_Main_A_DEN)
+[CHAOS +00:15:14] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~12min)
+[CHAOS +00:27:15] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~24min)
+[CHAOS +00:39:16] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~36min)
+[CHAOS +00:47:51] toggle: shouts granted to Bipedal_Fey_Dryad_ConjureWoodlandBeings_6f31cf90-9e5a-2c08-557c-c06af7221a91
+[CHAOS +00:49:51] bark started: FOR_VillageHole_VB_edc479e3-6b03-3e6b-a3d3-8e7b15929149
+[CHAOS +00:51:17] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~48min)
+[CHAOS +00:56:06] bark started: DEN_HarpyMeal_VB_PlayerWarnings_f8074f5b-d847-135f-5f46-ae78298a6cc1
+[CHAOS +00:56:10] round clock opened for 88385c2a-6dba-ef8f-4715-686263a9ee6f - participants 11
+[CHAOS +00:56:10] ================ COMBAT 88385c2a-6dba-ef8f-4715-686263a9ee6f STARTED ================
+[CHAOS +00:56:10] CombatStarted 88385c2a-6dba-ef8f-4715-686263a9ee6f TRIGGERED (chance 30%, difficulty baseline) - the wave lands on round 3
+[CHAOS +00:56:10] announce: Boots on the road: reinforcements are inbound.
+[CHAOS +00:56:10] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 88385c2a-6dba-ef8f-4715-686263a9ee6f )
+[CHAOS +00:58:09] round clock: 88385c2a-6dba-ef8f-4715-686263a9ee6f -> round 2 (CombatRoundStarted raw 2) in combat 11
+[CHAOS +00:58:09] round policy: combat 88385c2a-6dba-ef8f-4715-686263a9ee6f - party 9 -> escalation rolls from round 4 (base 8, floor 4)
+[CHAOS +00:59:55] round clock: 88385c2a-6dba-ef8f-4715-686263a9ee6f -> round 3 (CombatRoundStarted raw 3) in combat 11
+[CHAOS +00:59:55] wave scheduled: wave for combat 88385c2a-6dba-ef8f-4715-686263a9ee6f at round 3  
+[CHAOS +00:59:55] toggle: shouts granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:59:55] ================ COMBAT 88385c2a-6dba-ef8f-4715-686263a9ee6f ENDED =================
+[CHAOS +00:59:56] wave stood down: wave - the fight ended before it landed
+[CHAOS +00:59:56] announce: The distant shouting fades - the fight ended before reinforcements arrived.
+[CHAOS +01:00:25] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +01:02:30] round clock opened for c00114fd-b0f0-dcb0-7e18-6cf2864bc405 - participants 15
+[CHAOS +01:02:30] ================ COMBAT c00114fd-b0f0-dcb0-7e18-6cf2864bc405 STARTED ================
+[CHAOS +01:02:30] CombatStarted c00114fd-b0f0-dcb0-7e18-6cf2864bc405 TRIGGERED (chance 30%, difficulty baseline) - the wave lands on round 3
+[CHAOS +01:02:30] announce: Distant shouting - another group has heard this fight.
+[CHAOS +01:02:30] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat c00114fd-b0f0-dcb0-7e18-6cf2864bc405 )
+[CHAOS +01:03:23] wild: still blocked - safe haven (crime region WLD_Main_A_DEN) (~60min)
+[CHAOS +01:07:00] round clock: c00114fd-b0f0-dcb0-7e18-6cf2864bc405 -> round 2 (CombatRoundStarted raw 2) in combat 11
+[CHAOS +01:07:00] round policy: combat c00114fd-b0f0-dcb0-7e18-6cf2864bc405 - party 9 -> escalation rolls from round 4 (base 8, floor 4)
+[CHAOS +01:07:39] round clock: c00114fd-b0f0-dcb0-7e18-6cf2864bc405 -> round 3 (CombatRoundStarted raw 3) in combat 11
+[CHAOS +01:07:39] wave scheduled: wave for combat c00114fd-b0f0-dcb0-7e18-6cf2864bc405 at round 3  
+[CHAOS +01:07:40] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +01:07:40] enemy: S_DEN_CharmedKid_3b92c689-6024-4446-a6c9-584e9e8d77ca lvl 1 race Tiefling type Humanoid faction ACT1_DEN_HarpyKid_8bf1d066-93af-eaa6-d48f-c1db3da5c4cd
+[CHAOS +01:07:40] enemy: S_DEN_Harpy_002_12a20a1e-c588-401c-930e-e755cebf2ff5 lvl 3 race Harpy type ? faction ACT1_DEN_Harpy_8ae4ef27-7ccb-01f0-1c52-10e06bb58d5b
+[CHAOS +01:07:40] enemy: S_DEN_Harpy_004_129b12bf-ee81-46c1-b6fe-155057176d5d lvl 3 race Harpy type ? faction ACT1_DEN_Harpy_8ae4ef27-7ccb-01f0-1c52-10e06bb58d5b
+[CHAOS +01:07:40] enemy: S_DEN_Harpy_000_e5f24d94-a1a9-40e0-b3ee-fe0480c408d3 lvl 3 race Harpy type ? faction ACT1_DEN_Harpy_8ae4ef27-7ccb-01f0-1c52-10e06bb58d5b
+[CHAOS +01:07:40] enemy: REF_CONT_Chest_A_Wood_000_d6fbc78c-31c9-4e89-b64d-b2c0858eccb0 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +01:07:40] enemy: TOOL_Ladder_Roots_12H_A_Moss_000_2248a173-bfb3-8fa0-19e9-b3e9c2167789 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +01:07:40] enemy: TOOL_Ladder_Roots_6H_A_000_06b2bb8b-56c2-8373-23a6-343b48e97564 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +01:07:40] enemy: S_DEN_Harpy_003_8ea6f80a-65e6-44b0-a8ff-9ab5ddd4d8f3 lvl 3 race Harpy type ? faction ACT1_DEN_Harpy_8ae4ef27-7ccb-01f0-1c52-10e06bb58d5b
+[CHAOS +01:07:40] enemy: S_DEN_Harpy_001_9ef79b8f-b516-4a4b-8f57-e93e2a17e6f7 lvl 3 race Harpy type ? faction ACT1_DEN_Harpy_8ae4ef27-7ccb-01f0-1c52-10e06bb58d5b
+[CHAOS +01:07:40] party: 8 enemies: 9
+[CHAOS +01:07:40] wave: type Humanoid budget 36 (base 7 x2-4 x1.0 difficulty baseline, party 9) spawnlevel 7 anchors 9 
+[CHAOS +01:07:40] wave: TEAM mode - tank/melee_dps/ranged/healer/wildcard race halfelf lvl 9 cost 7 size 5
+[CHAOS +01:07:40] spawn CHAOST_fighter_brute_L9_halfelf_m_a2fdcb3a-c497-5670-a068-7c4082d2a68a hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +01:07:40] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +01:07:40] equip: tier 3 (roll) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +01:07:40] equip: class kit 1 template(s) on 206a10c8-8ff2-716e-ca52-c52c91a5482a
+[CHAOS +01:07:40] support: melee band 2 2 item rolls on 206a10c8-8ff2-716e-ca52-c52c91a5482a
+[CHAOS +01:07:40] equip: potions 2
+[CHAOS +01:07:40] spawn CHAOST_druid_shifter_L9_halfelf_m_f1f28cf8-19e6-5a43-9f2b-7ecd821fb1a0 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +01:07:40] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +01:07:40] equip: tier 3 (roll) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +01:07:40] equip: class kit 1 template(s) on e9823402-aef2-d0a1-7cea-9679676984f8
+[CHAOS +01:07:40] support: melee band 2 2 item rolls on e9823402-aef2-d0a1-7cea-9679676984f8
+[CHAOS +01:07:40] equip: potions 1
+[CHAOS +01:07:40] spawn CHAOST_ranger_L9_halfelf_m_3a7d2974-7780-5446-96f3-530f1121fb30 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +01:07:40] equip: PACK CHAOS_EQ_Scale 
+[CHAOS +01:07:40] equip: tier 3 (roll) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +01:07:40] support: ranged band 2 2 item rolls on 39320ce5-c774-507a-bf34-5d29c9060bb3
+[CHAOS +01:07:40] equip: potions 1
+[CHAOS +01:07:40] spawn CHAOST_cleric_L9_halfelf_m_9784494d-b365-5b06-87da-8a8dac4b4f62 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +01:07:40] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +01:07:40] equip: tier 3 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +01:07:40] equip: class kit 2 template(s) on 9b9cdacf-cf79-9a39-a32d-244e90902fa7
+[CHAOS +01:07:40] support: melee band 2 2 item rolls on 9b9cdacf-cf79-9a39-a32d-244e90902fa7
+[CHAOS +01:07:40] equip: potions 1
+[CHAOS +01:07:40] spawn CHAOST_bard_L9_halfelf_m_213da4e7-8442-5c1a-8c64-5739c098b987 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +01:07:40] equip: PACK CHAOS_EQ_Breastplate 
+[CHAOS +01:07:40] equip: tier 3 (roll) role melee ST_MartialMeleeWeapons + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +01:07:40] equip: class kit 1 template(s) on c05b5165-45ac-d2cd-6176-6505dfc80811
+[CHAOS +01:07:40] support: melee band 2 1 item rolls on c05b5165-45ac-d2cd-6176-6505dfc80811
+[CHAOS +01:07:40] equip: potions 1
+[CHAOS +01:07:40] wave done: 5 spawned, pack 35 / 36 spent (leader outside budget)
+[CHAOS +01:07:40] announce: More humanoids crash into the fray.
+[CHAOS +01:07:42] arm check: e63f2090-a595-fcfb-7a44-e6bf94d4ea1d on 39320ce5-c774-507a-bf34-5d29c9060bb3
+[CHAOS +01:07:42] arm check: 06aa76fa-7739-df2d-c9fb-e28a508e794a on e9823402-aef2-d0a1-7cea-9679676984f8
+[CHAOS +01:07:42] arm check: a3398dc0-9d3b-5315-f82e-7a6877136ba2 on c05b5165-45ac-d2cd-6176-6505dfc80811

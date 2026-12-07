@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Offline harness for the equipment-PACK pick in Server/Equip.lua (v3.89, obs #009).
+
+Obs #009: our CHAOS_EQ_* packs shipped in Stats/Generated/Data/CHAOS_Equipment.txt, which is
+the wrong channel - equipment packs are keyed on the file NAME Stats/Generated/Equipment.txt -
+so the names never registered, Osi.CharacterGiveEquipmentSet silently did nothing (an Osiris
+CALL returns nil for an unknown set too), and a reinforcement wave walked in bare-legged.
+
+This harness loads the REAL Equip.lua and drives its real pick helpers against a stubbed
+Ext.Stats.GetStats:
+  - with our packs loaded  -> a CHAOS_EQ_* pack of the right band is handed out,
+  - with our packs MISSING -> the vanilla EQP_* safety net is handed out instead,
+  - with no Ext.Stats at all -> the old trust-the-name behaviour, no crash,
+  - and every pack name the Lua can name must actually be DEFINED somewhere: our staged
+    Equipment.txt, or vanilla Shared/Equipment.txt (extracted with tools/divine.sh).
+
+Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
+Run:
+    /tmp/opencode/luachk/bin/python tools/sim_pack_pick.py
+"""
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EQUIP = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                     "ScriptExtender", "Lua", "Server", "Equip.lua")
+OUR_PACKS = os.path.join(REPO, "mods", "chaos-reinforcements", "Public", "ChaosReinforcements",
+                         "Stats", "Generated", "Equipment.txt")
+VANILLA_PAK = os.path.join(os.path.dirname(REPO), "Shared.pak")     # Data/Shared.pak
+DIVINE = os.path.join(REPO, "tools", "divine.sh")
+VANILLA_TXT = "/tmp/opencode/EQ_Shared_vanilla.txt"
+
+STUBS = r"""
+function log(...) return nil end
+Ext = {
+    Osiris = { RegisterListener = function (name, arity, when, fn) end },
+    Timer = { WaitFor = function (ms, fn) return true end },
+    Events = { SessionLoaded = { Subscribe = function (self, fn) end } },
+    IO = { SaveFile = function () return true end },
+}
+function Ext.RegisterConsoleCommand(name, fn) end
+Osi = setmetatable({}, { __index = function () return function () return nil end end })
+ModuleUUID = "test-uuid"
+
+PASSED, FAILED, FAILS = 0, 0, {}
+function check(name, cond, detail)
+    if cond then
+        PASSED = PASSED + 1
+    else
+        FAILED = FAILED + 1
+        FAILS[#FAILS + 1] = name .. (detail and (" [got " .. tostring(detail) .. "]") or "")
+    end
+end
+"""
+
+# Equip.lua's helpers are file-locals; the appended return hands them to the test chunk.
+EXPORT = ("return { pickPack = pickPack, bandCandidates = bandCandidates, "
+          "EquipmentSetLoaded = EquipmentSetLoaded, EQUIP_PACKS = EQUIP_PACKS, "
+          "EQUIP_PACKS_VANILLA = EQUIP_PACKS_VANILLA, ROBE_PACK = ROBE_PACK, "
+          "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS }")
+
+TESTS = r"""
+math.randomseed(20261207)
+
+local OURS = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded", "CHAOS_EQ_Scale", "CHAOS_EQ_Chain",
+               "CHAOS_EQ_Breastplate", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Ring", "CHAOS_EQ_Splint",
+               "CHAOS_EQ_Plate", "CHAOS_EQ_Robe" }
+local VANILLA = { "EQP_Leather", "EQP_ScaleMail", "EQP_Splint", "EQP_Robe",
+                  "EQ_Underwear_HalfElves" }
+local NET = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
+
+-- what the game's stats table reports, per scenario
+local function statsReport(list)
+    Ext.Stats = { GetStats = function (kind)
+        local t = {}
+        for _, n in ipairs(list) do t[#t + 1] = n end
+        return t
+    end }
+end
+
+local function union(a, b)
+    local t = {}
+    for _, n in ipairs(a) do t[#t + 1] = n end
+    for _, n in ipairs(b) do t[#t + 1] = n end
+    return t
+end
+
+for _, scenario in ipairs({ { name = "packs loaded", ours = true },
+                            { name = "packs missing (obs #009 state)", ours = false } }) do
+    local loaded = scenario.ours and union(OURS, VANILLA) or VANILLA
+    statsReport(loaded)
+    -- fresh chunk per scenario: the loaded-set table is memoized inside the chunk
+    local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
+
+    for _, n in ipairs(OURS) do
+        check(scenario.name .. ": " .. n .. " reported " .. (scenario.ours and "loaded" or "missing"),
+            mod.EquipmentSetLoaded(n) == (scenario.ours and true or false),
+            tostring(mod.EquipmentSetLoaded(n)))
+    end
+
+    -- the band must always hand out a set the game knows
+    for _, band in ipairs({ "light", "medium", "heavy" }) do
+        for _ = 1, 25 do
+            local got = mod.pickPack(mod.bandCandidates(band), band)
+            check(scenario.name .. "/" .. band .. " yields a pack", got ~= nil)
+            if got then
+                check(scenario.name .. "/" .. band .. " pack is loaded",
+                    mod.EquipmentSetLoaded(got) == true, got)
+                if not scenario.ours then
+                    check(scenario.name .. "/" .. band .. " falls back to the vanilla net",
+                        got == NET[band], got)
+                end
+            end
+        end
+    end
+
+    -- our own variety survives when the packs are there: a band shows more than one look
+    if scenario.ours then
+        local seen = {}
+        for _ = 1, 60 do
+            local got = mod.pickPack(mod.bandCandidates("medium"), "medium")
+            if got then seen[got] = (seen[got] or 0) + 1 end
+        end
+        local kinds = 0
+        for _ in pairs(seen) do kinds = kinds + 1 end
+        check("medium band shows several looks", kinds >= 3, kinds)
+    end
+
+    -- no-armor routes: robe net + race underwear (vanilla name always resolvable)
+    local robe = mod.pickPack({ mod.ROBE_PACK, mod.ROBE_PACK_VANILLA }, "robe")
+    check(scenario.name .. " robe route resolves",
+        robe == (scenario.ours and mod.ROBE_PACK or "EQP_Robe"), tostring(robe))
+    local und = mod.pickPack({ mod.UNDERWEAR_PACKS.halfelf }, "underwear")
+    check(scenario.name .. " halfelf underwear resolves",
+        und == "EQ_Underwear_HalfElves", tostring(und))
+
+    -- the obs #009 blind spot: an unloaded name is REJECTED, never handed to Osiris
+    check(scenario.name .. " unknown pack rejected",
+        mod.pickPack({ "CHAOS_EQ_DoesNotExist" }, "probe") == nil)
+end
+
+-- no Ext.Stats at all (older SE): trust the name, never crash
+Ext.Stats = nil
+local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
+check("no Ext.Stats: name trusted", mod.pickPack({ "CHAOS_EQ_Plate" }, "heavy") == "CHAOS_EQ_Plate")
+
+-- the !chaos_packs census must survive both states (it is what the owner reads in game)
+for _, ours in ipairs({ true, false }) do
+    statsReport(ours and union(OURS, VANILLA) or VANILLA)
+    local ok, err = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
+    check("chaos_packs census runs (ours " .. tostring(ours) .. ")", ok, tostring(err))
+end
+"""
+
+
+def run_lua(src):
+    from lupa import LuaRuntime
+    rt = LuaRuntime(unpack_returned_tuples=True)
+    rt.execute(STUBS)
+    g = rt.globals()
+    g["__SRC"] = src
+    g["__EXPORT"] = EXPORT
+    rt.execute(TESTS)
+    msgs_raw = str(rt.eval("table.concat(FAILS, '|')") or "")
+    return int(g["PASSED"]), int(g["FAILED"]), [m for m in msgs_raw.split("|") if m]
+
+
+def vanilla_pack_names():
+    """Pack names vanilla defines (Shared/Equipment.txt) - divine-extracted, cached."""
+    if not os.path.exists(VANILLA_PAK):
+        return None
+    if not os.path.exists(VANILLA_TXT):
+        subprocess.run([DIVINE, "-g", "bg3", "-a", "extract-single-file",
+                        "-s", VANILLA_PAK, "-f", "Public/Shared/Stats/Generated/Equipment.txt",
+                        "-d", VANILLA_TXT], check=True, capture_output=True)
+    txt = open(VANILLA_TXT, encoding="utf-8", errors="replace").read()
+    return set(re.findall(r'^new equipment "([^"]+)"', txt, re.M))
+
+
+def main():
+    src = open(EQUIP, encoding="utf-8").read()
+
+    # 1) the pack file must be in the channel the game reads (obs #009)
+    wrong = os.path.join(os.path.dirname(OUR_PACKS), "Data", "CHAOS_Equipment.txt")
+    if os.path.exists(wrong):
+        print("FAIL: packs back in Stats/Generated/Data/ - that channel is 'new entry' only")
+        return 1
+    ours = re.findall(r'^new equipment "([^"]+)"',
+                      open(OUR_PACKS, encoding="utf-8", errors="replace").read(), re.M)
+    print(f"our Stats/Generated/Equipment.txt defines {len(ours)} packs")
+
+    # 2) every pack name Equip.lua can hand out must be defined: ours or vanilla's
+    lua_names = set(re.findall(r'"(CHAOS_EQ_[A-Za-z0-9_]+|EQP_[A-Za-z0-9_]+|EQ_Underwear_[A-Za-z0-9_]+)"', src))
+    defined = set(ours)
+    van = vanilla_pack_names()
+    if van is None:
+        print("note: Data/Shared.pak not found - vanilla cross-check skipped")
+        van = set(n for n in lua_names if n.startswith(("EQP_", "EQ_Underwear_")))
+        defined |= van
+    else:
+        defined |= van
+        print(f"vanilla Shared/Equipment.txt defines {len(van)} packs")
+    missing = sorted(n for n in lua_names if n not in defined)
+    for n in missing:
+        print(f"  MISSING-DEFINITION: {n} is named by Equip.lua but defined in no stats file")
+    print(f"pack-name gate: {len(lua_names) - len(missing)}/{len(lua_names)} defined")
+
+    # 3) the real pick logic
+    passed, failed, msgs = run_lua(src)
+    for m in msgs:
+        print("   FAIL:", m)
+    print(f"pick logic: {passed - failed}/{passed} checks passed")
+
+    ok = not missing and failed == 0
+    print("PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

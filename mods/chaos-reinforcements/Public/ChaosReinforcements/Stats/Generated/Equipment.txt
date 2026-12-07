@@ -1,8 +1,14 @@
-// CHAOS equipment packs (v3.81, obs #007 follow-up): randomized NPC looks.
-// EquipMob gives CHAOST humanoids one pack per spawn; packs compose body art at
-// application time (A/B 2026-12-05). All ARM_* entry ids appear in vanilla packs
-// (Shared Equipment.txt) -> proven to resolve per race. No weapon entries: our
-// weapon/kits routes stay separate. Grammar = vanilla 'new equipment' blocks.
+// CHAOS equipment packs (v3.81, obs #007 follow-up): randomized NPC looks. EquipMob
+// gives CHAOST humanoids one pack per spawn; packs compose body art at application time
+// (A/B 2026-12-05). All ARM_* entry ids appear in vanilla packs (Shared Equipment.txt)
+// -> proven to resolve per race. No weapon entries: our weapon/kits routes stay separate.
+// Grammar = vanilla equipment blocks.
+// ⚠️ v3.89 obs #009: this file MUST be named Equipment.txt and sit at Stats/Generated/,
+// NOT under Data/. The equipment-pack category is keyed on that FILE NAME: vanilla ships
+// one per layer and every mod on this install that adds packs does the same
+// (ManyMoreMonsters, FlareCommonerClass). A new-named file under Stats/Generated/Data/ is
+// read for 'new entry' blocks only, so these packs never registered and the v3.81 pack
+// give was a silent no-op -> armored spawns bare-legged/bare-foot (obs #009).
 
 new equipment "CHAOS_EQ_Leather"
 add equipmentgroup

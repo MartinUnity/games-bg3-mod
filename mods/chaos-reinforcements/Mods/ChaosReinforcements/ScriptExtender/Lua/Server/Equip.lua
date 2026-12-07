@@ -78,15 +78,27 @@ local ARMOR_BANDS = {
 -- no `<race>_<m|f>_` token -> old TemplateAddTo route unchanged for creatures.
 -- v3.81: per-spawn RANDOM pack from the band list (owner: whole squads looked identical -
 -- same body AND same clothes). Every ARM_* id below appears in vanilla packs (Shared
--- Equipment.txt), i.e. proven to resolve per race; packs ship in our pak
--- (Stats/Generated/Data/CHAOS_Equipment.txt). No weapon entries -> kit routes untouched.
+-- Equipment.txt), i.e. proven to resolve per race. No weapon entries -> kit routes untouched.
+-- ⚠️ v3.89 obs #009 (owner: a half-elf wave arrived with no pants and no boots): the v3.81
+-- packs shipped as `Stats/Generated/Data/CHAOS_Equipment.txt` and were NEVER REGISTERED -
+-- the Data/ channel parses `new entry` blocks only; equipment packs are a FILE-NAME-keyed
+-- category (`Stats/Generated/Equipment.txt`, one per vanilla layer; ManyMoreMonsters and
+-- FlareCommonerClass on this install both do exactly that). The give then did nothing and
+-- the log could not tell us, because an Osiris CALL returns nil for an UNKNOWN set just
+-- like it does on success (GOTCHAS 2) - so "equip: PACK CHAOS_EQ_HalfPlate" was zero
+-- evidence. Packs moved to the right channel here, and every pick is now checked against
+-- the loaded EquipmentSet table before it is handed over, vanilla packs as the net.
 local EQUIP_PACKS = {
     light  = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded" },
     medium = { "CHAOS_EQ_Scale", "CHAOS_EQ_Chain", "CHAOS_EQ_Breastplate",
                "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Studded" },
     heavy  = { "CHAOS_EQ_Ring", "CHAOS_EQ_Splint", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Plate" },
 }
+-- vanilla armour-only packs (Shared/Equipment.txt) - last-resort candidates so a stats
+-- channel mistake can never strip a squad's legs again; no weapon entries either.
+local EQUIP_PACKS_VANILLA = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
 local ROBE_PACK = "CHAOS_EQ_Robe"       -- 40% of no-armor humanoids wear a robe instead of underwear only
+local ROBE_PACK_VANILLA = "EQP_Robe"
 local UNDERWEAR_PACKS = {
     human = "EQ_Underwear_Humans",   elf = "EQ_Underwear_Elves",
     halfelf = "EQ_Underwear_HalfElves", halfling = "EQ_Underwear_Halflings",
@@ -94,6 +106,90 @@ local UNDERWEAR_PACKS = {
     gith = "EQ_Underwear_Githyanki", halforc = "EQ_Underwear_HalfOrcs",
     gnome = "EQ_Underwear_Gnomes",   dragonborn = "EQ_Underwear_Dragonborn",
 }
+
+-- EquipmentSet entries the running game actually parsed (memoized). Returns nil when the
+-- Ext.Stats probe is unavailable/failed, in which case the name is trusted as before.
+-- No SE value is ever compared with `nil` (GOTCHAS 2) - truthiness and type() only.
+local EQUIPMENT_SETS
+local EQUIPMENT_SET_PROBED
+local OUR_PACK_NAMES = {}
+for _, pool in pairs(EQUIP_PACKS) do for _, n in ipairs(pool) do OUR_PACK_NAMES[n] = true end end
+OUR_PACK_NAMES[ROBE_PACK] = true
+
+function EquipmentSetLoaded(name)
+    if EQUIPMENT_SETS == nil and not EQUIPMENT_SET_PROBED then
+        EQUIPMENT_SET_PROBED = true
+        if not (Ext.Stats and Ext.Stats.GetStats) then
+            log("equip: Ext.Stats.GetStats unavailable - pack names UNCHECKED")
+            return nil
+        end
+        local ok, names = pcall(Ext.Stats.GetStats, "EquipmentSet")
+        if not ok or type(names) ~= "table" then
+            log("equip: EquipmentSet probe FAILED -", tostring(names), "- pack names UNCHECKED")
+            return nil
+        end
+        local set, mine = {}, 0
+        for _, n in ipairs(names) do
+            set[tostring(n)] = true
+            if OUR_PACK_NAMES[tostring(n)] then mine = mine + 1 end
+        end
+        EQUIPMENT_SETS = set
+        local want = 0
+        for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
+        log("equip: EquipmentSets loaded", #names, "| our packs visible", mine .. "/" .. want,
+            mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
+    end
+    if EQUIPMENT_SETS == nil then return nil end
+    return EQUIPMENT_SETS[name] and true or false
+end
+
+-- !chaos_packs (Chaos.lua): what the game really parsed - the obs #009 lesson is that the
+-- give call cannot tell us, so the stats table is the only honest witness.
+function DumpEquipmentSets(filterPattern)
+    local sets = EquipmentSetLoaded("")
+    if sets == nil then log("chaos_packs: no EquipmentSet table to read"); return end
+    local names = {}
+    for n in pairs(sets) do names[#names + 1] = n end
+    table.sort(names)
+    local keep, mine = {}, 0
+    local pat = (filterPattern and filterPattern ~= "") and filterPattern or "^CHAOS_EQ_"
+    for _, n in ipairs(names) do
+        if n:find(pat) then keep[#keep + 1] = n end
+        if OUR_PACK_NAMES[n] then mine = mine + 1 end
+    end
+    local want = 0
+    for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
+    log("chaos_packs:", #names, "EquipmentSets loaded | our packs", mine .. "/" .. want,
+        "| pattern", pat, "->", #keep, "match(es)")
+    pcall(function ()
+        Ext.IO.SaveFile("Chaos_equipment_sets.txt",
+            "-- loaded EquipmentSet entries: " .. #names .. ", our packs " .. mine .. "/" .. want
+                .. ", filter " .. pat .. "\n" .. table.concat(keep, "\n"))
+        log("chaos_packs: matching names written to profile file Chaos_equipment_sets.txt")
+    end)
+end
+
+-- First candidate the game knows about (random rotation inside our pool, vanilla last).
+-- Logs the honest verdict instead of the old blind "PACK" line.
+local function pickPack(candidates, what)
+    for _, name in ipairs(candidates) do
+        local known = name and EquipmentSetLoaded(name)
+        if known ~= false then return name end
+        log("equip: pack NOT IN STATS", name, "(" .. what .. ")")
+    end
+    return nil
+end
+
+local function bandCandidates(band)
+    local pool = EQUIP_PACKS[band]
+    if not pool or #pool == 0 then return { EQUIP_PACKS_VANILLA[band] } end
+    local start = math.random(1, #pool)
+    local out = {}
+    for i = 1, #pool do out[#out + 1] = pool[((start + i - 2) % #pool) + 1] end
+    out[#out + 1] = EQUIP_PACKS_VANILLA[band]
+    return out
+end
+
 local T_RANGED = "ST_SimpleRangedWeapons"           -- longbow/shortbow/light crossbow (all simple)
 local T_RANGED_1 = "ST_SimpleRangedWeapons_1"       -- level-scaled variant
 local T_RANGED_M = "ST_MartialRangedWeapons"        -- hand crossbow (martial)
@@ -588,23 +684,30 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     local weapon, armor, extras = equipmentFor(entry, base, tier)
     -- v3.80 obs #007: humanoid CHAOST ids carry a `<race>_<m|f>_<mapkey>` tail; for those,
     -- body art comes from PACK composition (see EQUIP_PACKS note above). Osiris CALLs
-    -- return nil even on success -> only an explicit false is a refusal (GOTCHAS 2).
+    -- return nil even on success -> only an explicit false is a refusal (GOTCHAS 2) - and
+    -- v3.89: they ALSO return nil for a pack name the stats never registered, so the pack
+    -- name is checked against the loaded EquipmentSet table first (obs #009).
     local race = tostring(entry.id or ""):match("_([%a]+)_[mf]_[a-f%d%-]+$")
     local packApplied = false
     if race and (armor or UNDERWEAR_PACKS[race]) then
-        local pack
+        local pack, what
         if armor then
-            local pool = EQUIP_PACKS[armor]
-            pack = pool[rand(1, #pool)]
-        elseif rand(1, 100) <= 40 then
-            pack = ROBE_PACK
+            what = armor
+            pack = pickPack(bandCandidates(what), what)
+        elseif math.random(1, 100) <= 40 then
+            pack, what = pickPack({ ROBE_PACK, ROBE_PACK_VANILLA }, "robe"), "robe"
         else
-            pack = UNDERWEAR_PACKS[race]
+            pack, what = pickPack({ UNDERWEAR_PACKS[race] }, "underwear"), "underwear"
         end
-        local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
-        packApplied = okP and pr ~= false
-        log("equip:", packApplied and "PACK" or "PACK-FAILED", pack,
-            okP and "" or tostring(pr))
+        if pack then
+            local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+            packApplied = okP and pr ~= false
+            log("equip:", packApplied and "PACK" or "PACK-FAILED", pack,
+                okP and "" or tostring(pr))
+        else
+            log("equip: PACK-UNAVAILABLE", armor or race,
+                "- no EquipmentSet matched, gear roll takes the old route")
+        end
     end
     -- no armor (innate/native AC) -> still give a random garment so the mob isn't
     -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting")

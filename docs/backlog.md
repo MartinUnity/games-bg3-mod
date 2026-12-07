@@ -352,3 +352,11 @@ need owner references / in-game verdicts before tuning:
   Also unexplored: giving the generated items their own `Icon` (all 60 still wear the donor's
   `Item_ARM_ChainMail_2_Magic`-style icon), and `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
   `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now drop.
+- EQUIPMENT PACKS / MOB LOOKS (v3.89, obs #009): if `!chaos_packs` still reports `our packs
+  0/10` with the file at `Stats/Generated/Equipment.txt`, the next channel to try is a
+  LAYER-level override (`<Layer>/Stats/Generated/Equipment.txt` under Data/Public, vanilla file
+  identity + append our blocks) — the vanilla `EQP_*` net keeps mobs clothed meanwhile.
+  Other untried levers: (a) stamp `Equipment="CHAOS_EQ_*"` into the CHAOST root templates via
+  gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
+  per template, no per-spawn variety); (b) does pack composition also fix the enemy
+  PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
