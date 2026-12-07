@@ -155,6 +155,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   namespaces are FROZEN). Rules + exceptions: GOTCHAS §4.
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
+- Gear coverage (what each family/ladder carries, per class ability):
+  `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
+  wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability
+  priorities; regenerate the snapshot `docs/item-coverage.md` when item ladders change.
 
 ## docs/ — reference material
 

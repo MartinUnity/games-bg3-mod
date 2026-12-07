@@ -292,6 +292,17 @@ need owner references / in-game verdicts before tuning:
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.
 - Weights are first-guess (tank 50/30/20, caster 40/15/15/15/15): tune on feel.
+- CASTER WEAPONS (from `tools/item_coverage.py --classes`, 2026-12-07): no weapon at +1..+3
+  grants **Cha** to Bard/Sorcerer/Warlock or **Int** to Wizard/Rogue — `WPN_Warhammer_*` is the
+  only Cha weapon and it is Martial, so none of those classes can hold it. Cheapest fixes, in
+  order of leverage: (1) re-aim existing rungs (Dagger `10/11/12/13`, Quarterstaff `10-13` are
+  the whole caster weapon shelf — swap one variant per ladder to cha/int instead of dex/wis),
+  (2) start a `WPN_LightCrossbow` ladder (simple weapon, casters allowed, currently only
+  vanilla +1/+2 with no perks), (3) same for Club/Sickle/Dart/Handaxe/Javelin/LightHammer/
+  Shortbow which have no ladder of ours at all. Wisdom is thin as well (2-3 weapons per band vs
+  7-8 for Str/Dex, 17 for Con) — Morningstar/Mace/Quarterstaff are the only Wis options.
+  Any new rung: `check_item_rarity.py` gates the band, `gen_item_templates.py` mints the
+  honest name when the ladder goes past +2.
 - ITEM NAMES / OWN TEMPLATES (v3.85 gate + v3.86 generator, built 2026-12-07):
   `check_item_rarity.py --only name-vs-stats` is at 0 error / 0 warn. Two follow-ups if the
   in-game look (HANDOVER v3.86) says no: (a) Data/Public stats cannot reference a pak-side

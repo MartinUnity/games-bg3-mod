@@ -2,6 +2,28 @@
 
 ## Open right now
 
+- **v3.87 — gear coverage matrix + the caster-weapon hole (2026-12-07, design read-out, no
+  game data touched)**: new `tools/item_coverage.py` puts every weapon/armour family in the
+  game (vanilla + ours) on one row per ladder with what each rung actually carries — real
+  bonus, stat boosts, extra damage dice, Skill/RollBonus/Advantage/Resistance, passives — and
+  joins it to `docs/wiki-dumps/class_weapons_and_armors.md` (class proficiencies + primary/
+  secondary/tertiary abilities). Snapshot regenerated with `--md docs/item-coverage.md`;
+  `--csv` for spreadsheets. Two parsing traps fixed on the way: the wiki spells
+  "Quarterstaves" where stats say "Quarterstaffs" (tokens are now matched against the real
+  proficiency universe and corrected), and shields/robes/footwear have NO `Proficiency Group`
+  in stats, so they silently dropped out of every class join.
+  **What it says:** ARMOUR is fine — every class finds its own ability at every band (robes
+  carry int/cha/wis, shields carry str/wis/cha/con). WEAPONS are not: **nothing at +1..+3
+  grants Int or Cha to a class that can actually wield it** — the only Cha weapon is
+  `WPN_Warhammer_*`, which is Martial, so Bards/Sorcerers/Warlocks cannot use it; Wizard
+  (int) and Rogue (int tertiary) have no Int weapon at all. Their whole weapon world is
+  Dagger / Quarterstaff / Light Crossbow, and those ladders hand out Dex and Wisdom instead.
+  Wisdom weapons are thin too (2-3 per band: Mace, Quarterstaff, Morningstar) versus 7-8 for
+  Str/Dex and 17 for Con. And these families have no ladder of ours at all: LightCrossbow,
+  Club, Sickle, Dart, Handaxe, Javelin, LightHammer, Shortbow.
+  Next move (owner's call, see backlog): give casters weapons that serve their own score —
+  the cheapest honest fix is Cha on the Dagger/Quarterstaff rungs Bards/Sorcerers/Warlocks can
+  use and Int on Dagger/Quarterstaff for Wizards (plus a LightCrossbow ladder).
 - **v3.86 — 60 items got their OWN root templates + names (2026-12-07; needs `./tools/pack_mod.sh
   mods/chaos-reinforcements --install`, a game restart, and a vendor look)**: closes the 60
   warnings v3.85 left by construction — vanilla has no "+3"/"+4"/epic item, so those rungs
