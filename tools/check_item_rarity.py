@@ -22,6 +22,15 @@ Checks
                    (modal sequence, e.g. Uncommon,Uncommon,Rare,VeryRare).
                    Skipped when every member has the same power score
                    (those are cosmetic variant groups, not ladders).    (warn)
+  name-vs-stats    the name shown in shops/tooltips is the ROOT TEMPLATE's DisplayName
+                   (stats files have no names), so an entry that borrows another
+                   item's template prints that item's "+N".  Compared against the
+                   real bonus: WeaponEnchantment(N) for weapons, the ArmorClass
+                   delta over the inherited base for armor.  Needs
+                   tools/item_name_index.json (run tools/gen_item_name_index.py).
+                   Vanilla only ships "+1"/"+2" item templates, so tiers above +2 can
+                   never print their true bonus -> reported as a warning with the
+                   "own template + own loca" route instead.                 (error/warn)
   value-ladder     ValueScale should not fall as the tier index rises
                    (cheap cross-check that the tier wiring is coherent). (note)
   template-band    --templates: within one weapon family, tiers 0/1 should use
@@ -36,10 +45,12 @@ Usage:
   python3 tools/check_item_rarity.py                 # report
   python3 tools/check_item_rarity.py --verbose        # show groups + shape table
   python3 tools/check_item_rarity.py --fix [NAME,..]  # rewrite the Rarity lines
+  python3 tools/check_item_rarity.py --fix-templates   # rewrite RootTemplate to fix a lying name
   python3 tools/check_item_rarity.py --templates      # add the template-band note
 Exit code 1 if any error is found, 0 otherwise (warnings alone -> 0).
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -90,6 +101,18 @@ def split_tier(suffix):
     else:
         tier, head = int(suffix[-1]), suffix[:-1]
     return head, tier
+
+
+def family_of(name):
+    """`WPN_Maul_150` -> ("WPN_Maul", 50): the item family and its ladder rung.
+
+    The family's own entry (`WPN_Maul`) is the unenchanted reference the "+N"
+    of a magic item has to be measured against.
+    """
+    m = re.match(r"(.*?)_(\d+)$", name)
+    if not m:
+        return name, None
+    return m.group(1), split_tier(m.group(2))[1]
 
 
 def parse(path):
@@ -227,6 +250,9 @@ def main():
     ap.add_argument("--verbose", action="store_true", help="print groups and the shape table")
     ap.add_argument("--fix", nargs="?", const="", default=None, metavar="NAME[,NAME]",
                     help="rewrite data \"Rarity\" for findings (optionally only these entries)")
+    ap.add_argument("--fix-templates", nargs="?", const="", default=None, metavar="NAME[,NAME]",
+                    help="rewrite data \"RootTemplate\" to the family template whose printed "
+                         "name matches the real bonus (cosmetic: look + icon change)")
     args = ap.parse_args()
 
     only = set(args.only)
@@ -256,6 +282,10 @@ def main():
     kind_of = lambda e: "weapon" if e["file"].name.startswith("Weapon") else "armor"
     in_scope = lambda e: args.all or is_custom(e)
     scope = [e for e in entries if in_scope(e)]
+    vanilla = set()
+    for names in base.values():
+        if names:
+            vanilla |= names
     findings = []
 
     # ---- check 1/2: the "+N" law ------------------------------------------
@@ -277,6 +307,75 @@ def main():
         elif magical and declared is None and want("missing-rarity"):
             findings.append(Finding("error", "missing-rarity", e,
                                     "magical item with no Rarity declared", None))
+
+    # ---- check: what the item PRINTS vs what it actually grants ----------
+    tpl_suggest = {}
+    name_index_path = ROOT / "tools" / "item_name_index.json"
+    if want("name-vs-stats"):
+        if not name_index_path.exists():
+            print('note: name-vs-stats skipped — tools/item_name_index.json is missing '
+                  '(build it with tools/gen_item_name_index.py)', file=sys.stderr)
+        else:
+            name_index = json.loads(name_index_path.read_text(encoding="utf-8"))
+            # vanilla items that really are "<Family> +N": their template is the
+            # only honest name to borrow.  Our own rungs are excluded by design --
+            # `ARM_Breastplate_Body_12` is rung 12 of a ladder, not a "+12" item.
+            tpl_for = {}
+            for guid, t in name_index.items():
+                st = t.get("stats")
+                if not st or st not in vanilla:
+                    continue
+                claim = re.search(r"\+(\d+)\s*$", (t.get("dn") or "").strip())
+                if claim:
+                    tpl_for.setdefault((family_of(st)[0], int(claim.group(1))), guid)
+            for e in scope:
+                guid = (e["kv"].get("RootTemplate") or "").lower()
+                own_name = e["name"]
+                if not guid or own_name in ACK:
+                    continue
+                t = name_index.get(guid)
+                if t is None:
+                    findings.append(Finding("note", "name-vs-stats", e,
+                        f"root template {guid[:8]}… is not in the vanilla RootTemplates "
+                        f"(stale id, or it lives in a pak the index does not read)", None))
+                    continue
+                printed = re.search(r"\+(\d+)\s*$", t["dn"].strip())
+                if not printed:
+                    continue                      # the name makes no "+N" claim
+                printed = int(printed.group(1))
+                bonus, _ = enchant_level(e, registry)
+                if bonus is None:                 # armour: its "+N" is AC above the mundane piece
+                    # copies of the vanilla block have no `using`, so the reference
+                    # point is the family's unenchanted entry.
+                    own_ac, _ = resolved(e, registry, "ArmorClass")
+                    base = registry.get(family_of(e["name"])[0])
+                    base_ac, _ = resolved(base, registry, "ArmorClass") if base else (None, None)
+                    try:
+                        bonus = int(own_ac) - int(base_ac)
+                    except (TypeError, ValueError):
+                        bonus = None
+                if bonus is None or bonus == printed:
+                    continue
+                own_family, _ = family_of(e["name"])
+                cand = tpl_for.get((own_family, bonus)) if bonus > 0 else None
+                if cand and cand == guid:
+                    cand = None                 # already wearing that name
+                if cand:
+                    findings.append(Finding("error", "name-vs-stats", e,
+                        f'shows "{t["dn"]}" (template {t["name"]} belongs to {t["stats"]}) '
+                        f"but really grants +{bonus}", None,
+                        note=f'fix: --fix-templates {own_name} -> RootTemplate {cand} '
+                             f'("{name_index[cand]["dn"]}").'))
+                    tpl_suggest[own_name] = (e, cand)
+                else:
+                    own_tier = family_of(e["name"])[1]
+                    why = (f"epic rung: it sits +{bonus} above the mundane piece, far past "
+                           f"the +1/+2 naming scheme" if own_tier == 50 else
+                           f'no vanilla "{own_family} +{bonus}" item exists to borrow the '
+                           f"name from")
+                    findings.append(Finding("warn", "name-vs-stats", e,
+                        f'shows "{t["dn"]}" but really grants +{bonus} ({why}) — a truthful '
+                        f"name needs our own root template + .loca entry", None))
 
     # ---- group into tier families ----------------------------------------
     groups = defaultdict(list)
@@ -396,45 +495,60 @@ def main():
           + "  ".join(f"{c}={n}" for c, n in sorted(counts.items())))
 
     # ---- fix --------------------------------------------------------------
-    if args.fix is None:
+    changed = 0
+
+    def apply(edits, field):
+        """edits = [(entry, value)]: rewrite one `data "<field>"` per entry, CRLF kept,
+        patched from the last line up so the remaining line numbers stay valid."""
+        nonlocal changed
+        per_file = defaultdict(list)
+        for e, val in edits:
+            per_file[e["file"]].append((e, val))
+        for path, todo in per_file.items():
+            lines = path.read_text(encoding="utf-8", newline="").splitlines(True)
+            for e, val in sorted(todo, key=lambda t: -t[0]["line"]):
+                start, end = e["line"] - 1, len(lines)
+                for j in range(start + 1, len(lines)):
+                    if RE_ENTRY.match(lines[j]):
+                        end = j
+                        break
+                crlf = "\r\n" if lines[start].endswith("\r\n") else "\n"
+                new_line = f'data "{field}" "{val}"'
+                hit = False
+                for j in range(start + 1, end):
+                    if re.match(rf'^\s*data "{field}"', lines[j]):
+                        indent = re.match(r"^(\s*)", lines[j]).group(1)
+                        lines[j] = f"{indent}{new_line}{crlf}"
+                        hit = True
+                        break
+                if not hit:
+                    lines.insert(start + 2, f"{new_line}{crlf}")
+                print(f"FIXED  {e['name']:34} {field} -> {val}")
+                changed += 1
+            path.write_text("".join(lines), encoding="utf-8", newline="")
+
+    asked = args.fix is not None or args.fix_templates is not None
+    if args.fix is not None:
+        wanted = set(args.fix.split(",")) if args.fix else None
+        seen, edits = set(), []
+        for f in findings:
+            if f.expected and RARITY_RANK.get(f.expected) is not None \
+                    and f.entry["name"] not in seen:
+                seen.add(f.entry["name"])
+                edits.append((f.entry, f.expected))
+        if wanted:
+            edits = [x for x in edits if x[0]["name"] in wanted]
+        apply(edits, "Rarity")
+    if args.fix_templates is not None:
+        wanted = set(args.fix_templates.split(",")) if args.fix_templates else None
+        edits = [(e, guid) for e, guid in tpl_suggest.values()]
+        if wanted:
+            edits = [x for x in edits if x[0]["name"] in wanted]
+        apply(edits, "RootTemplate")
+    if not asked:
         return 1 if errors else 0
-    wanted = set(args.fix.split(",")) if args.fix else None
-    by_name = {}
-    for f in findings:
-        if f.expected and RARITY_RANK.get(f.expected) is not None:
-            by_name.setdefault(f.entry["name"], f)
-    if wanted:
-        by_name = {k: v for k, v in by_name.items() if k in wanted}
-    if not by_name:
-        print("nothing to fix (no fixable finding matched)")
-        return 0
-    # group per file, patch from the last line up so line numbers stay valid
-    per_file = defaultdict(list)
-    for f in by_name.values():
-        per_file[f.entry["file"]].append(f)
-    for path, fs in per_file.items():
-        lines = path.read_text(encoding="utf-8", newline="").splitlines(True)
-        for f in sorted(fs, key=lambda f: -f.entry["line"]):
-            start = f.entry["line"] - 1
-            end = len(lines)
-            for j in range(start + 1, len(lines)):
-                if RE_ENTRY.match(lines[j]):
-                    end = j
-                    break
-            new_line = f'data "Rarity" "{f.expected}"'
-            crlf = "\r\n" if lines[start].endswith("\r\n") else "\n"
-            patched = False
-            for j in range(start + 1, end):
-                if re.match(r'^\s*data "Rarity"', lines[j]):
-                    indent = re.match(r"^(\s*)", lines[j]).group(1)
-                    lines[j] = f"{indent}{new_line}{crlf}"
-                    patched = True
-                    break
-            if not patched:
-                lines.insert(start + 2, f"{new_line}{crlf}")
-            print(f"FIXED  {f.entry['name']:34} {f.expected}")
-        path.write_text("".join(lines), encoding="utf-8", newline="")
-    print(f"\nrewrote {len(by_name)} Rarity field(s); rerun without --fix to confirm")
+    print(f"\nrewrote {changed} field(s); rerun without --fix to confirm" if changed
+          else "nothing to fix (no fixable finding matched)")
     return 1 if errors else 0
 
 

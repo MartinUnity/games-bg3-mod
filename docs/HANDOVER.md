@@ -1,7 +1,24 @@
-# HANDOVER — state of play (2026-12-06)
+# HANDOVER — state of play (2026-12-07)
 
 ## Open right now
 
+- **v3.85 — item NAMES are now audited against what the stats grant (2026-12-07; game-data
+  edits, needs a vendor walk-through in game)**: the shop "Maul +2" that was really a +1 is a
+  class of bug — our stats entry borrowed a vanilla ROOT TEMPLATE and inherited its printed
+  name (names/icons are loca handles on the template, never in stats: GOTCHAS §4). New gate
+  `tools/check_item_rarity.py --only name-vs-stats`, fed by `tools/gen_item_name_index.py` →
+  `tools/item_name_index.json` (committed; rebuild needs the paks, extracts to
+  `/tmp/opencode/rt`). Weapons measure `WeaponEnchantment(N)`, armour/shields the
+  `ArmorClass` delta over the family's mundane entry. `--fix-templates` applied **20 swaps**:
+  8 weapons (Maul/Dagger/Longsword/HandCrossbow `_10/_11` were +2-named +1 items;
+  Morningstar `12/22` + Battleaxe `12` the reverse — these change model+icon) and 12 armour
+  rungs (`*_Body_11` grant +2 AC and now say "+2"; `ARM_StuddedLeather_Body_10` the reverse).
+  **60 warnings left on purpose**: vanilla ships only "+1"/"+2" item templates, so the `_13`
+  (+3) weapon rungs, armour `_12/_13` (+3/+4 AC), the `*_150` epics (up to +12 AC printing
+  "Breastplate +1") and 5 shields that print "Shield +1" while granting no AC cannot be named
+  honestly by borrowing. Owner calls: build **our own root templates + mod `.loca` names**
+  (pilot = the 5 shields, renamed rather than AC-buffed), then roll out over the ladders —
+  backlog entry "OWN ITEM TEMPLATES + .loca NAMES".
 - **v3.84 — escalation is now a LADDER with free timeslots (owner design, 2026-12-06; pak
   installed, needs a game restart)**: one fight can produce three escalating waves, which is
   the timer on the Honour-style stall tactic (enemy camps, pelt from range, never commit).

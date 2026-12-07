@@ -146,8 +146,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording).
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
-  — the in-game colour band is `data "Rarity"` in stats (never the root template); `--templates`
-  adds the cosmetic template-banding note, `--fix NAME,..` rewrites. Rules + exceptions: GOTCHAS §4.
+  — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
+  NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
+  `tools/item_name_index.json` (extracts RootTemplates + English loca itself) for the
+  `name-vs-stats` check; `--fix NAME,..` rewrites Rarity, `--fix-templates [NAME,..]` repoints
+  RootTemplate. Rules + exceptions: GOTCHAS §4.
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
 

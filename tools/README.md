@@ -61,6 +61,23 @@ Then regenerate the DB: `python3 tools/build_creature_db.py`
 (uses the blocklist `tools/db_blocklist.txt`; user review workflow:
 `tools/CreatureDB.review.lua` — user deletes lines, diff folds into the blocklist, rebuild).
 
+### Recipe 1b — what each template PRINTS (`tools/item_name_index.json`)
+
+Item names/descriptions are NOT in the stats files: they are loca handles on the root
+template. `python3 tools/gen_item_name_index.py` extracts the same `_merged.lsf` set as
+above (it names the Shared one `Shared.lsx`, not `merged.lsx`) plus the shipped loca, and
+writes `{guid: {name, stats, icon, dn, desc, *_handle}}` for every template our
+Weapon/Armor stats reference — `stats` is the template's back-pointer to the vanilla entry
+it belongs to. Feeds the `name-vs-stats` check in `tools/check_item_rarity.py`.
+Manual loca steps, if needed:
+
+```bash
+./tools/divine.sh -g bg3 -a extract-single-file -s "$GAME/Localization/English.pak" \
+  -f Localization/English/English.loca -d /tmp/opencode/rt/English.loca
+./tools/divine.sh -g bg3 -a convert-loca -s /tmp/opencode/rt/English.loca \
+  -d /tmp/opencode/rt/English.xml          # 232k strings
+```
+
 ## Recipe 2 — live Progressions extracts (`/tmp/opencode/prog`)
 
 Needed by `role_catalog.py` / `team_composer.py` (paper-review tools). The live

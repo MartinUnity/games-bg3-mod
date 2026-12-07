@@ -292,10 +292,14 @@ need owner references / in-game verdicts before tuning:
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.
 - Weights are first-guess (tank 50/30/20, caster 40/15/15/15/15): tune on feel.
-- WEAPON VISUAL/NAMED-TEMPLATE BANDS — `tools/check_item_rarity.py --templates` reports 11
-  tier entries whose root template is not the family's band template (tiers 0/1 should use
-  the family "+1" template, 2+ the "+2" one): WPN_Morningstar_12/13/22/23 + WPN_Battleaxe_12/13
-  stay on the +1 look, WPN_Maul_10/11 jump to the +2 look, and WPN_Dagger/HandCrossbow/
-  Longsword `_11` (a +1 enchantment) use the +2 template — so the shop name/look can read
-  "+2" while the stats say +1. Rarity is already fixed (v3.82); this half is cosmetic and
-  needs an owner call per family before swapping template ids.
+- OWN ITEM TEMPLATES + `.loca` NAMES (owner call 2026-12-07) — 60 `name-vs-stats` warnings
+  cannot be closed by a template swap because vanilla has no "+3"/"+4"/epic item to borrow:
+  the weapons' `_13` rungs (+3 enchantment), armour `_12`/`_13` (+3/+4 AC), the `*_150` epic
+  items (`ARM_Breastplate_Body_150` grants +12 AC over mundane but prints "Breastplate +1"),
+  and 5 custom shields that print "Shield +1" while their ArmorClass equals a mundane shield
+  (owner: RENAME those, do not buff their AC). Route: clone the donor root template into the SE
+  mod pak (`.lsf` only — landmine) with a fresh MapKey + our own DisplayName handles in the mod
+  `.loca` (the v3.56 pattern), then repoint `data "RootTemplate"`; `gen_item_name_index.py`
+  picks the new GUIDs up and the checker goes family by family. Names/icons for weapons are
+  therefore ours to choose — `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
+  `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now replace.

@@ -435,12 +435,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   ARM_RingMail_Body_20 legacy row). Rarity changes are display/economy only: the
   per-rarity flag columns in TreasureTable are all `0` and concrete `I_` items ignore
   them (drop-chains §5), and no Lua reads Rarity.
-- Root-template banding within a weapon family: tiers 0/1 use the family's "+1" item
-  template and tiers 2+ the "+2" one (`WPN_Spear_1/_10/_11` = `158e6f29…`,
-  `_12/_13` = `74d9758a…`) — since the printed name comes from the template (§5), a
-  tier outside its band shows the wrong "+N" name. `check_item_rarity.py --templates`
-  lists the offenders (Battleaxe/Morningstar/Maul whole-family, Dagger/HandCrossbow/
-  Longsword `_11`); cosmetic, owner call.
+- **What a shop/tooltip PRINTS comes from the ROOT TEMPLATE, never from stats**: `DisplayName`
+  and `Description` are loca handles on the template, and the template carries a `Stats`
+  back-pointer to the vanilla entry it belongs to (template `WPN_HUM_Maul_A_2` → `WPN_Maul_2`).
+  A stats entry that borrows another item's template therefore prints THAT item's name (and
+  icon/look): `WPN_Maul_10` with `WeaponEnchantment(1)` on the Maul_A_2 template reads
+  "Maul +2". **Vanilla ships only "+1" (46) and "+2" (43) item templates — no "+3" or higher**,
+  so a ladder rung above +2 can never be named honestly by borrowing, and descriptions carry no
+  "+N" at all (verified: 0 of 971 indexed templates) — only names can lie.
+- What a custom entry *really* grants: weapons = `WeaponEnchantment(N)`; armour/shields =
+  `data "ArmorClass"` **minus the family's mundane entry** (`ARM_ChainMail_Body` 16 → `_11` 18 =
+  a "+2" item even though it sits on rung 1 of our ladder; vanilla `ARM_Shield` AC 2, `+1` = 3).
+  Gate: `tools/check_item_rarity.py --only name-vs-stats`, which needs
+  `tools/item_name_index.json` (rebuild: `tools/gen_item_name_index.py`, it extracts the
+  RootTemplates + English loca to `/tmp/opencode/rt` itself). `--fix-templates` repoints
+  `data "RootTemplate"` at the family template whose printed name matches the real bonus —
+  for weapons that changes the model/icon too (A_1 and A_2 differ), for armour only name+icon.
+  v3.85 applied 20 such swaps (the reported "vendor sells Maul +2 that is really +1" plus 19
+  siblings); the 60 remaining warnings need our own root template + `.loca` name (backlog).
 
 ## 5. Templates / visuals
 
