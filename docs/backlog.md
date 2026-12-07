@@ -27,6 +27,22 @@ when they graduate. Date each entry; delete when done or rejected.
   matrix, but the shop will list several identically-named "+1"s per family — if that reads
   badly in game, the lever is distinct `DisplayName`s in `tools/item_name_table.json`
   (re-run `gen_item_templates.py`), not new stats.
+- **Zeth stat-jewellery prints vanilla jewellery names, several of them shared** (owner saw
+  "Burnished Necklace +1 Dex" in a shop, 2026-12-07). The 12 `ARM_Zeth_<ABILITY>_Necklace_1/2`
+  entries (ours, from 39de7a9) borrow `LOOT_GEN_Amulet_Necklace_*` templates, so
+  **"Burnished Necklace" is both +1 Dex and +1 Cha**, and "Polished Necklace" is +1 Wis
+  (Uncommon) *and* +2 Dex (Rare) — same words, different ability and rarity on one shelf.
+  Weapons/armour escape this because the "+N" carries the difference; jewellery has no "+N".
+  If it ever reads badly, the fix is `tools/item_name_table.json` + `gen_item_templates.py`
+  (name variants like *Burnished Necklace of the Quick*), not new stats. 74 printed names are
+  shared by 2+ of our entries overall — most are ladder rungs (three `Chain Mail +1`s from
+  different ladders) and read fine.
+- **Do our robe rungs print a name?** 14 `ARM_Robe_Body_*` rungs + `FOR_Boots_Cha_2` point at
+  root templates with no `DisplayName` (`ARM_Robe_1`, `ARM_Vanity_Circus_Shoes_A`), and two
+  `ARM_Zeth_*_Necklace_2` at unused pearl variants with the same gap. Vanilla does the same
+  thing and is not visibly broken, so the in-game answer decides whether this is worth
+  minting names for (HANDOVER v3.88 has the details; GOTCHAS §5 explains why the offline
+  tools cannot answer it).
 
 ## v3.84 follow-ups (2026-12-06)
 

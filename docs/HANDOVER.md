@@ -27,9 +27,16 @@
   ✅ **Verified in game** (owner, 2026-12-07): a level-7 vendor sold **Sickle +1**
   (`WPN_Sickle_30`) — green/Uncommon, +1d4 poison, Con+1, correct sickle icon. That answers the
   question v3.86 left open: a `data "RootTemplate"` in a Data/Public stats file resolves a
-  template that ships only in the mod pak (GOTCHAS §4). Only 9 of the 72 minted items sit in a
-  level-7 trader window, so the rest (5 renamed shields, Hide/Ring Mail `+3`, and every
-  caster rung above band 1) are still uneyeballed — bands are 6-8 / 7-9 / 9-13 / 13+.
+  template that ships only in the mod pak (GOTCHAS §4). More sightings the same evening:
+  **Ring Mail Armour +3**, **+3 Hide Armour** and **Shield of the Vigilant** (+1 Wis/Con) —
+  4 of the 9 minted-template items that fit a level-7 trader window are now confirmed; the
+  other 4 renamed shields are still unseen. Only 9 of the 72 sit in that window at all, so
+  the rest (every caster rung from band 2 up) need levels 9-13 / 13+.
+  ⚠️ Open question raised by the same shopping trip: our 14 robe rungs (`ARM_Robe_Body_10…62`)
+  and `FOR_Boots_Cha_2` borrow root templates that carry **no `DisplayName` at all**
+  (`ARM_Robe_1`, `ARM_Vanity_Circus_Shoes_A`) — what do they print in a shop: a real name,
+  a generic one, or "Unknown"? Same for the two pearl necklaces (`ARM_Zeth_{CON,WIS}_Necklace_2`
+  → `LOOT_GEN_Amulet_Necklace_E_Pearl_B/C`). See GOTCHAS §5 before building a gate on this.
 - **v3.87 — gear coverage matrix + the caster-weapon hole (2026-12-07, design read-out, no
   game data touched)**: new `tools/item_coverage.py` puts every weapon/armour family in the
   game (vanilla + ours) on one row per ladder with what each rung actually carries — real

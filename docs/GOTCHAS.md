@@ -568,6 +568,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   item's `RootTemplate`, so it *prints the ancestor's name* while granting our bonuses — the
   name/rarity gate (v3.85+) exists exactly for this.
 
+- **An empty `DisplayName` on a root template does NOT prove the item prints no name**
+  (v3.88.2, so do not gate on it). Vanilla ships item templates with the attribute absent or
+  the handle empty — `MAG_Hat_Butler`, `ARM_Robe_1`, `LOOT_GEN_Amulet_Necklace_E_Pearl_B/C`,
+  `ARM_Vanity_Circus_Shoes_A` — and the string isn't in the loca either: the only text source
+  on this install is `Localization/English.pak → Localization/English/english.loca`
+  (30.8 MB, 232,878 entries; `Game/Gustav/GustavX/Shared.pak` carry **no** `.loca`, and the
+  gender/`M_to_X` files are 12-byte stubs), and e.g. "Butler Hat" appears nowhere in it. So
+  there is a naming path (auto-translation / story name) our RootTemplate+loca index cannot
+  see, and `dn == ''` in `tools/item_name_index.json` is not evidence of a blank tooltip —
+  a `name-missing` gate built on it fired 23 times and was reverted.
+  What IS proven the other way: our own entries get no automatic name — `WPN_Sickle_30` only
+  printed "Sickle +1" after `gen_item_templates.py` minted a template + `.loca` handle
+  (v3.86/v3.88.1). So: mint names for what we invent, and treat vanilla's blanks as unknown
+  until seen in a shop (14 robe rungs + 2 pearl necklaces + 1 boot pair still unconfirmed).
+
 ## 6. Environment (Proton)
 
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,
