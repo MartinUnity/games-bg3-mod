@@ -2,6 +2,49 @@
 
 ## Open right now
 
+- **v3.90 — the pressure channels dialled DOWN: the ladder becomes WINDOWS, the opening roll
+  gets a ceiling (2026-12-07, Lua only; `!chaos_root` still 1958; PAK REBUILT BUT NOT
+  INSTALLED — game running; needs `./tools/pack_mod.sh mods/chaos-reinforcements --install` +
+  restart)**: the owner played v3.84 and called it "a little too aggressive — almost always the
+  toast in round 1 and reinforcements by round 3 or 4, which removes pretty much all the Chaos
+  factor". The diagnosis, asked for before touching code: there was ONE trigger
+  (`CombatStarted` → `reinforce()`), ratcheted by `reinforcementPenalty`, and it fed BOTH the
+  round-arrival wave and the escalation accumulator, on top of wild ambushes that reinforce into
+  any fight and the honour second wave — three channels, all biased to yes. Rework (the owner's
+  calls, mine the shape):
+  * **Opening roll has a ceiling**: new `chanceCap` per profile — **33 / 45 / 60%**
+    (baseline/tactician/honour). The ratchet is kept, so a stall-heavy session still drifts up,
+    but it stops at 1/3 of baseline fights.
+  * **The ladder no longer accumulates per round**: `RoundEscRoll` and the `cs.esc` accumulator
+    are gone. Each tier gets a **fixed set of rolls** around the party-aware anchor — tier 1:
+    **anchor-2 / anchor / anchor+2 at 8 / 30 / 50%**; tiers 2-3: two rolls after the free
+    timeslot at **25 / 50%**; both clamped by `escChanceCap` 75. Miss the tier's last roll and
+    **the ladder is spent**: that fight gets no escalation wave at all, however long it runs
+    (owner: "there should always be a chance it will work"). Per-combat state
+    `escTier / escSlotDone / escBaseRound`; `!chaos_rounds` prints
+    `escalation ladder: tier 1 - next roll round 6 (30%)` or `tier 1 SPENT - no more waves`.
+    A round can hold at most ONE window roll — with grace the tiers never overlap, but a
+    fast-forwarded clock or a party-size change mid-fight could, and one roll per round keeps
+    that from doubling the odds.
+  * **Anchor pushed back**: `escalate` (the party-4 base) 8/7/6 → **10/9/8**, floor `escalateFloor`
+    4/4/3 unchanged. Owner's 8-char party: anchor **6** → tier-1 windows on **rounds 4, 6, 8**.
+  * **Wave size now rides the round** (no accumulator left to share): `escStrMin` 20% at the
+    first window + `escStrMax` 5% per round after, cap `escCap` 60 — the later hit is the bigger
+    wave (4/6/8 → 20/30/40%). Tier multipliers x1/x2/x3, the spawn-capacity raise and the elite
+    toast band from v3.84 are untouched.
+  * **Second wave is a per-encounter draw**: flat honour-only 35% → `secondWaveMin/Max`
+    **0-10 / 0-20 / 0-30%** by profile (honour ≈ 1 fight in 7), rolled at `CombatStarted`,
+    shown by `!chaos_rounds` (`second wave 17% (this encounter's draw)`).
+  * Measured on the harness, 8-char party, baseline: opening wave 75%, escalation tier 1 68%,
+    second wave 18%, **all three in one fight 9%** (the rare pile-up the owner wants), **nothing
+    at all 5%**. Harness `tools/sim_rounds.py` 61 → **65 checks** (its `ladderRun` mirrors the
+    subscriber's state machine — if the subscriber changes, the harness must match).
+  * Knobs: `chanceCap`; the curve itself is `WINDOW_CHANCES` in Rounds.lua (one array per tier
+    group); `escalate`/`escalateFloor`; `escStrMin/Max`, `escCap`, `escChanceCap`,
+    `escGraceMul`; `ESC_TIER_MUL` in Chaos.lua.
+  The v3.83.3 and v3.84 escalation entries below are cut as superseded — the trail (half ramp,
+  party-aware anchor, three-wave ladder, spawn capacity) lives in `git log --grep=v3.8`.
+  Farming the ladder for XP/gear stays parked in `docs/backlog.md`.
 - **v3.89 — obs #009: the bare-legged wave was our packs never loading (2026-12-07; needs
   `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart)**: the owner's half-elf
   TEAM wave (`docs/disposable-text/half-elf-humanoids-spawn-without-pants-boots-009.log`) logged
@@ -125,55 +168,6 @@
   honestly by borrowing. Owner calls: build **our own root templates + mod `.loca` names**
   (pilot = the 5 shields, renamed rather than AC-buffed), then roll out over the ladders —
   backlog entry "OWN ITEM TEMPLATES + .loca NAMES".
-- **v3.84 — escalation is now a LADDER with free timeslots (owner design, 2026-12-06; pak
-  installed, needs a game restart)**: one fight can produce three escalating waves, which is
-  the timer on the Honour-style stall tactic (enemy camps, pelt from range, never commit).
-  * **Three tiers** (`escMaxWaves = 3` on every profile): each tier rolls the accumulator
-    again after the previous wave's free timeslot, and tier N's budget is `ESC_TIER_MUL[N]`
-    (x1/x2/x3) times the strength of the wave that landed FIRST (`cs.escBaseStrength`) — the
-    owner's "double the budget… +180%", relative to what actually showed up rather than a
-    flat table. Strength >= 100% draws the new `elite` toast pool.
-  * **Free timeslot** (`RoundEscGrace`, Rounds.lua): after a wave lands the party is left
-    alone for as many rounds as that wave took to arrive, floor `escalateFloor` (4/4/3).
-    The harness reproduces the owner's worked example: window round 4 → wave lands 4 →
-    rounds 5-8 safe → rolls again round 9 → wave 2 → quiet 10-14 → wave 3 round 15.
-  * **Nudge toast** (`armNudge` + the `nudge`/`nudgeElite` pools): the round after ANY wave
-    lands (the opening wave counts too) one vague toast appears — "the fighting carries down
-    the road" — no creature family, no number, no promise, because whether the next wave
-    comes is still a dice roll (owner: "you might regret it, or you might not, you don't
-    know"). The nudge previewing tier 3 is the long one (10 s, "a large warband… not passing
-    through").
-  * A tier-2/3 crowd may exceed the difficulty's per-combat spawn cap (`ESC_CAP_MUL`
-    1.5x/2x, hard ceiling `ESC_SPAWN_CEILING` 16): a 3x budget clipped to cap-1 mobs would
-    have made "elite warband" a lie.
-  * Harness: `tools/sim_rounds.py` 46 → **61 checks** (a full ladder sequence: landing
-    rounds, tiers, x1/x2/x3 strengths, grace windows, nudge rounds) and
-    `tools/sim_join_toast.py` 25 → **35** (elite band edges, nudge vagueness; also fixed a
-    no-op assertion in its length gate).
-  * Parked on purpose in `docs/backlog.md`: stalling a fight is now a way to farm
-    mobs/XP/gear. Owner's call — leave XP alone for now.
-- **v3.83.3 — escalation retuned on the owner's two calls (2026-12-06, pak installed,
-  needs a game restart to take effect)**:
-  * *size*: the accumulator feeds the wave's SIZE at HALF (`rand(escStrMin,escStrMax)% +
-    floor(accumulator/2)`, cap `escCap`); the TRIGGER still rolls against the full accumulator.
-    Reason: a hit typically lands 3-5 rounds into the window, so the full ramp (obs #008:
-    accumulator 13 → strength 39%) pinned every payoff onto the 60% ceiling and the quiet
-    "slow tail end" toast band was unreachable.
-  * *window*: party-aware — new `escalateRoundFor(P, party)` (Rounds.lua) treats
-    `escalate` as the **party-4 base** (now 8/7/6 baseline→honour, was 10/9/8), shaves one
-    round per character past `PARTY_BASELINE` (4) and floors at `escalateFloor` (4/4/3).
-    Owner's 8-9 party on baseline: rolls from **round 4**. Resolved lazily on the combat's
-    first round tick (the party counters disagree at `CombatStarted`, v3.30) and logged once:
-    `round policy: combat … - party 9 -> escalation rolls from round 4 (base 8, floor 4)`.
-    `partyInCombat()` is now shared with `waveBudget` (same read, one place).
-    Harness: `tools/sim_rounds.py` → 46 checks (adds half-ramp + party-window cases).
-- **Escalation path PROVEN live (owner forced test via `!chaos_round`, obs #008 log)**:
-  ten presses in one fight → `round 10 +6 -> chance 6%, rolled 69 miss`, then
-  `round 11 +7 -> chance 13%, rolled 4 HIT, strength 39%` →
-  `wave: escalation strength 39% -> budget 12` → `wave done: 2 spawned, pack 10 / 12 spent
-  (leader outside budget)` + toast "Regrouped humanoids filter back into the fight." (the
-  enemy-family substitution works). 39% ≈ 2 mobs against a 9-character party, which is what
-  started the v3.84 ladder (above)."
 - **Round clock VERIFIED FIRING (owner log 2026-12-06, first v3.83 fight)**:
   `rounds: 1 open combat(s) - round 1 (osiris, 11 turns, 6 participants)` in round 1 of a
   boss-spider fight → the engine's `CombatRoundStarted(CombatGuid, Round)` DOES fire, and its
@@ -184,16 +178,16 @@
   `DB_Is_InCombat` at `CombatStarted` under-counts badly (6 rows for a ~12-actor fight).
   v3.83.1 therefore re-reads participants every round step and `!chaos_rounds` now prints
   `round N [osiris raw N] T turn events, M in combat` plus a second `round policy:` line
-  (wave rolled / arrival round / escalation waves spent / accumulator %). Full findings:
-  GOTCHAS §3.
+  (wave rolled / arrival round / escalation ladder tier and its next window — v3.90 wording).
+  Full findings: GOTCHAS §3.
 - **STILL OPEN on v3.83 (needs play data, not code)**:
   * raw round base: `raw 0` vs `raw 1` still unseen (both normalize to round 1 — cosmetic).
   * Never yet seen live: a warned wave actually LANDING (round 3) in a fight that runs past
     it, and the turned-back "distant shouting fades" toast (v3.83.2). The escalation wave,
     its budget share and the family-aware join toast are now proven (above).
-  * Watch the `round policy: … party N -> escalation rolls from round R` line of a real
-    (unstaged) fight: v3.83.3 put a 9-party's window at round 4 on baseline, which is the
-    number to judge by feel over the next few sessions.
+  * Watch the `escalation window: combat … round 6 (30%) -> chance 30%, rolled 42 miss` lines of
+    real (unstaged) fights: v3.90 puts an 8-party's tier-1 windows on rounds 4/6/8 on baseline —
+    the numbers to judge by feel. (`round policy:` still prints the party->anchor line.)
 - **v3.83.2 — warned wave that stands down now says so (owner log 2026-12-06)**: a fight that
   "ended in round 2" still produced `CombatRoundStarted raw 3` one second BEFORE
   `CombatEnded`, so the round-3 arrival armed and the settle-delay guard stood it down

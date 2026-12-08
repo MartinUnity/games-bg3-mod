@@ -116,13 +116,11 @@ function RoundsTick(combatId, steps)
 end
 
 -- ---------------------------------------------------------------------------
--- when the escalation clock opens (v3.83.3, owner: "the grace period is sized for a
--- 4-character party and we run 8-9"). P.escalate is the party-4 BASE (8/7/6
--- baseline->honour); every character past PARTY_BASELINE shortens the wait by one round,
--- never below P.escalateFloor. Baseline: party 4 -> round 8, party 8 -> round 4,
--- party 9+ -> floor 4. Only the START moves - the accumulator still has to pay out
--- (rand(escMin,escMax) per round against 1d100), so an early window means more rolls, not
--- a guaranteed wave.
+-- the escalation ANCHOR round (v3.85). P.escalate is the anchor for a party of
+-- PARTY_BASELINE (10/9/8 baseline->honour); each character past the baseline pulls it one
+-- round earlier, never below P.escalateFloor. Baseline: party 4 -> round 10, party 8 -> 6,
+-- party 9 -> 5. The anchor is where the MIDDLE roll window sits, so an 8-character party has
+-- its first (small) chance in round 4, a real one in round 6 and its best one in round 8.
 -- ---------------------------------------------------------------------------
 PARTY_BASELINE = 4
 function escalateRoundFor(P, party)
@@ -132,19 +130,75 @@ function escalateRoundFor(P, party)
 end
 
 -- ---------------------------------------------------------------------------
--- escalation LADDER (v3.84, owner: "trigger this at later intervals at increasingly higher
--- budgets to put a real timer on fight duration... but allow longer fights without them
--- being constantly interrupted"). Two pure helpers, driven by Chaos.lua:
+-- escalation LADDER (v3.84 ladder; v3.85 swapped the accumulator for fixed roll WINDOWS -
+-- owner: "almost guaranteed around round 8-9... there should always be a chance it will
+-- [not] happen"). A cumulative accumulator that rolls every round becomes certain whatever
+-- cap sits on it - 75% a round over six rounds is 99.9% - so the ladder now gets a handful
+-- of fixed rolls and is then SPENT for this fight:
 --
---   RoundEscGrace   - the free timeslot after a wave lands: as many rounds as the last wave
---                     took to arrive (rounds since the previous wave, or since combat start
---                     for the first one), never below P.escalateFloor. Owner's example:
---                     window opens round 4, wave lands round 4 -> grace 4 -> rounds 5-8 are
---                     safe, rolls resume round 9.
---   RoundEscStrength- tier N's budget is tierMul[N] x the strength of the wave that landed
---                     first (owner: x1, x2, x3 of what actually showed up, so the ladder
---                     stays proportional to how big the first escalation was).
+--   tier 1: three rolls around the anchor (anchor-2, anchor, anchor+2)
+--   tier 2+: two rolls after the free timeslot (+2, +5)
+--   miss every window of a tier and the ladder is over, because tier N needs tier N-1 to
+--   have landed (owner) - so a long fight genuinely can stay escalation-free.
+--
+-- The percentages are the owner's curve (8/30/50 for tier 1, 25/50 later) and each one is
+-- clamped by P.escChanceCap (75), so no single roll is ever certain.
+--
+--   RoundEscNextSlot    - which window (if any) is due this round, and its chance
+--   RoundEscWindowRounds- the tier's window rounds, for !chaos_rounds
+--   RoundEscSizeFor     - tier-1 size: later = bigger (20% + 5% a round from round 4, cap
+--                         P.escCap). v3.85 replaced "half the accumulator" as the size
+--                         driver, because the accumulator is gone; "the longer they stall
+--                         the worse it gets" carries the same meaning
+--   RoundEscGrace       - the free timeslot after a wave lands (unchanged since v3.84)
+--   RoundEscStrength    - tier N = tierMul[N] x the tier-1 wave that landed (unchanged)
 -- ---------------------------------------------------------------------------
+local ESC_OFFS1 = { -2, 0, 2 }        -- tier 1 windows, relative to the anchor
+local ESC_OFFSN = { 2, 5 }            -- tier 2+ windows, relative to the quiet timeslot end
+local ESC_PCT1 = { 8, 30, 50 }        -- the owner's curve
+local ESC_PCTN = { 25, 50 }
+local ESC_STR_ANCHOR, ESC_STR_BASE, ESC_STR_PER_ROUND = 4, 20, 5
+
+-- Pure: the earliest unspent window whose round has passed (">=" so a fast-forwarded clock
+-- via !chaos_round still catches windows it jumped over). `done` is the caller's per-tier
+-- bookkeeping and is never mutated here. baseRound = the anchor for tier 1, the quiet
+-- timeslot end for later tiers. Returns (slot, chance) or nil when no window is due.
+-- NOTE nil means "nothing due (yet)", NOT "this tier is over" - the caller decides that when
+-- the LAST window of a tier rolls and misses (slot == #windows), which is what keeps the
+-- ladder from ending after its first miss.
+function RoundEscNextSlot(P, tier, round, baseRound, done)
+    if not baseRound or not round then return nil end
+    local first = (tier or 1) <= 1
+    local offs = first and ESC_OFFS1 or ESC_OFFSN
+    local pct = first and ((P and P.escW1) or ESC_PCT1) or ((P and P.escWN) or ESC_PCTN)
+    local cap = (P and P.escChanceCap) or 75
+    -- no ladder roll in the opening rounds: the warned opening wave already lands on round
+    -- 2-3, and a ladder wave before it would read as one huge arrival, not a second lever
+    local wf = (P and P.escWindowFloor) or 3
+    for i = 1, #offs do
+        local wr = baseRound + offs[i]
+        if wr >= wf and not (done and done[i]) and round >= wr then
+            return i, math.min(cap, pct[i] or 50)
+        end
+    end
+    return nil
+end
+
+function RoundEscWindowRounds(P, tier, baseRound)
+    if not baseRound then return {} end
+    local offs = (tier or 1) <= 1 and ESC_OFFS1 or ESC_OFFSN
+    local out = {}
+    for i = 1, #offs do out[i] = baseRound + offs[i] end
+    return out
+end
+
+function RoundEscSizeFor(P, round)
+    local per = (P and P.escStrPerRound) or ESC_STR_PER_ROUND
+    local base = (P and P.escStrBase) or ESC_STR_BASE
+    return math.min((P and P.escCap) or 60,
+                    base + per * math.max(0, (round or ESC_STR_ANCHOR) - ESC_STR_ANCHOR))
+end
+
 function RoundEscGrace(P, round, lastRound)
     return math.max(P.escalateFloor or 4, (round or 0) - (lastRound or 0))
 end
@@ -152,34 +206,6 @@ end
 function RoundEscStrength(baseStrength, tier, tierMul)
     local mul = (tierMul and tierMul[tier]) or tier or 1
     return math.floor((baseStrength or 0) * mul)
-end
-
--- ---------------------------------------------------------------------------
--- long-fight escalation formula (owner spec, v3.83; size retuned v3.83.3)
---
--- From the escalation window every round adds rand(escMin, escMax) to an accumulator that
--- rolls under 1d100. On a hit the wave's STRENGTH is rand(strMin, strMax)% + HALF that
--- accumulator, capped at P.escCap. Half, not the whole thing (owner call 2026-12-06): a hit
--- typically lands 3-5 rounds into the window, so the full accumulator (20-45) pushed
--- strength onto the ceiling nearly always and the "slow tail end" wording was unreachable.
--- The trigger still rolls against the FULL accumulator - only the size ramp is softer.
--- Pure function: state in, roll out, RNG injectable so a harness can drive it (Chaos.lua owns
--- when to call it and what to spawn with the result).
--- ---------------------------------------------------------------------------
-function RoundEscRoll(st, P, rnd)
-    rnd = rnd or math.random
-    if not st or not P or not P.escalate or P.escalate <= 0 then return nil end
-    local escMin, escMax = P.escMin or 5, P.escMax or 10
-    local strMin, strMax = P.escStrMin or 20, P.escStrMax or 40
-    local add = rnd(escMin, escMax)
-    st.chance = (st.chance or 0) + add
-    local roll = rnd(1, 100)
-    local out = { add = add, chance = st.chance, roll = roll, hit = roll <= st.chance }
-    if out.hit then
-        out.strength = math.min(P.escCap or 60, rnd(strMin, strMax) + math.floor(st.chance / 2))
-        st.chance = 0     -- the clock pays out and resets
-    end
-    return out
 end
 
 -- one-line snapshot for !chaos_rounds (and !chaos_status). Vocabulary matters here (owner

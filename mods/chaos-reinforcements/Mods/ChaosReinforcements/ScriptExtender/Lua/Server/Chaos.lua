@@ -32,13 +32,13 @@ local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classif
 local SECOND_WAVE_DELAY_MS = 12000  -- honour: gap before a second wave lands
 -- v3.83 arrival timing + long-fight pressure (owner spec, knobs live in DIFF_PROFILES):
 -- a triggered wave ARRIVES on round P.waveRound instead of at CombatStarted, announced up
--- front so a fast finish turns them back; and from a party-aware round (base P.escalate,
--- one round earlier per character past PARTY_BASELINE, floor P.escalateFloor - v3.83.3) a
--- per-round accumulator can call an extra, smaller wave. ESC_WAVE_PENALTY keeps the extra
--- wave fair when this combat already got one (owner: "unfair to bring this in at full
--- strength").
-local ESC_WAVE_PENALTY = 15       -- escalation strength -15% when a wave already landed here
-local ESC_STRENGTH_FLOOR = 20     -- the low end of the owner's rand(20,40)% band
+-- front so a fast finish turns them back; and the long-fight LADDER (v3.84, re-timed in
+-- v3.85) gets a handful of fixed roll windows around a party-aware anchor instead of an
+-- every-round accumulator, so a stalled fight faces real pressure that it can still escape.
+-- ESC_WAVE_PENALTY keeps a ladder wave fair when this combat already got a wave (owner:
+-- "unfair to bring this in at full strength").
+local ESC_WAVE_PENALTY = 15       -- ladder strength -15% when a wave already landed here
+local ESC_STRENGTH_FLOOR = 20     -- never shrink the tier-1 wave below the light band
 local ESC_BUDGET_FLOOR = 3        -- never shrink an escalation to a token single mob
 -- v3.84 escalation LADDER (owner: "later intervals at increasingly higher budgets, to put a
 -- real timer on fight duration" + wave 3 "is likely a party wipe if it spawns"). Tier N's
@@ -129,14 +129,18 @@ local raceDumped = false
 -- and must also punish fights the opening roll skipped.
 --   pending  = a warned-about wave that is waiting for its arrival round
 --   waves    = waves this combat already got (escalation fairness)
---   escWaves = escalation waves this combat already got (P.escMaxWaves cap = ladder length)
---   esc      = the escalation accumulator state handed to RoundEscRoll
---   escalateFrom    = the party-aware round this combat's escalation clock opens
---   escBaseStrength = strength % of this combat's FIRST escalation wave: the ruler the
---                     later ladder tiers multiply (v3.84)
---   escLastRound    = round the last escalation wave landed; the free timeslot counts from it
---   escQuietUntil   = rolls are paused through this round (v3.84 free timeslot)
+--   escWaves = ladder waves this combat already got (P.escMaxWaves cap = ladder length)
+--   escTier  = the tier currently being attempted (1..P.escMaxWaves; > max = ladder spent)
+--   escSlotDone[t] = this tier's roll window t already happened (v3.85 windows)
+--   escBaseRound   = what the tier's window offsets count from: the party-aware anchor for
+--                    tier 1, the end of the free timeslot for later tiers
+--   escalateFrom    = the party-aware anchor for this combat
+--   escBaseStrength = strength % of this combat's FIRST ladder wave: the ruler the
+--                     later tiers multiply (v3.84)
+--   escLastRound    = round the last ladder wave landed; the free timeslot counts from it
+--   escQuietUntil   = the ladder pauses through this round (v3.84 free timeslot)
 --   nudgeAt         = round to fire the vague long-fight nudge toast (v3.84)
+--   secondWavePct   = this encounter's drawn second-wave chance (v3.85, 0-band = never)
 local armed = {}
 local function armCombat(combatId)
     if not combatId or combatId == "" then return nil end
@@ -145,8 +149,10 @@ local function armCombat(combatId)
         local n = 0
         for _ in pairs(armed) do n = n + 1 end
         if n >= 40 then armed = {} end   -- old combats are long dead (same cap as combatRoster)
-        cs = { pending = false, waves = 0, escWaves = 0, esc = { chance = 0 },
-               escBaseStrength = nil, escLastRound = nil, escQuietUntil = nil, nudgeAt = nil }
+        cs = { pending = false, waves = 0, escWaves = 0,
+               escTier = 1, escSlotDone = {}, escBaseRound = nil,
+               escBaseStrength = nil, escLastRound = nil, escQuietUntil = nil,
+               nudgeAt = nil, secondWavePct = nil }
         armed[combatId] = cs
     end
     return cs
@@ -171,17 +177,25 @@ function ChaosRoundsDebug()
         if cs.pending then wave = "warned, arrives round " .. (P.waveRound or 2)
         elseif cs.waves > 0 then wave = cs.waves .. " landed"
         else wave = "not rolled" end
-        local from = cs.escalateFrom or escalateRoundFor(P, PARTY_BASELINE) or 0
-        -- the v3.84 ladder state: what the tiers multiply, and how long the quiet is
-        local ladder = ""
+        local anchor = cs.escBaseRound or escalateRoundFor(P, PARTY_BASELINE) or 0
+        -- v3.85: the ladder is a handful of fixed windows, so show them and which are spent
+        local tier = math.min(cs.escTier or 1, P.escMaxWaves or 1)
+        local spent = (cs.escTier or 1) > (P.escMaxWaves or 1)
+        local wins, txt = RoundEscWindowRounds(P, tier, anchor), {}
+        for i, r in ipairs(wins) do
+            txt[i] = ("r%d%s"):format(r, cs.escSlotDone[i] and " (rolled)" or "")
+        end
+        local ladder = ("ladder tier %d/%d: %s"):format(tier, (P.escMaxWaves or 1),
+            spent and "SPENT (all tiers rolled or missed)" or table.concat(txt, " "))
         if cs.escBaseStrength then
             ladder = ladder .. (", tier-1 wave %d%% -> tiers x1/x2/x3"):format(cs.escBaseStrength)
         end
         if cs.escQuietUntil then ladder = ladder .. (", quiet through round %d"):format(cs.escQuietUntil) end
         if cs.nudgeAt then ladder = ladder .. (", nudge round %d"):format(cs.nudgeAt) end
-        parts[#parts + 1] = ("%s: wave %s | escalation %d/%d used, accumulator %d%%, rolls from round %d%s%s"):format(
-            tostring(id), wave, cs.escWaves, (P.escMaxWaves or 1), cs.esc.chance, from,
-            cs.escalateFrom and "" or " (until the party count settles)", ladder)
+        if cs.secondWavePct then ladder = ladder .. (", second-wave draw %d%%"):format(cs.secondWavePct) end
+        parts[#parts + 1] = ("%s: wave %s | ladder waves %d/%d, anchor round %d%s, %s"):format(
+            tostring(id), wave, cs.escWaves, (P.escMaxWaves or 1), anchor,
+            cs.escalateFrom and "" or " (party-4 estimate)", ladder)
     end
     if #parts == 0 then
         return "round policy: no armed combat (gates skipped it, toggle off, or it was cleaned up)"
@@ -540,10 +554,14 @@ local function reinforce(host, enemies, combatId, depth, opts)
     end
 
     -- v3.74 honour lever: a triggered wave can be followed by a SECOND wave ~12 s later
+    -- v3.85 (owner): the second-wave chance is drawn PER ENCOUNTER from P.secondWaveMin..Max
+    -- and carried on the combat, so most encounters draw near zero and a real cascade stays
+    -- rare. Now available on every difficulty, unlike the flat honour-only 35% of v3.74.
     -- (depth guard: the second wave never chains into a third)
-    if depth == 0 and P.secondWave > 0 and rand(1, 100) <= P.secondWave then
+    local sw = opts.secondWavePct or 0
+    if depth == 0 and sw > 0 and rand(1, 100) <= sw then
         log("wave: SECOND WAVE incoming in", SECOND_WAVE_DELAY_MS / 1000, "s (",
-            P.secondWave .. "% roll, difficulty " .. P.label .. ")")
+            sw .. "% encounter draw, difficulty " .. P.label .. ")")
         pcall(Ext.Timer.WaitFor, SECOND_WAVE_DELAY_MS, function ()
             local okH, host2 = pcall(Osi.GetHostCharacter)
             if okH and host2 and host2 ~= "" then
@@ -562,9 +580,14 @@ end
 -- after being warned).
 -- The small settle delay is kept for every path: at CombatStarted it lets the enemies finish
 -- entering the fight, at a round boundary it lets the round-transition animations settle.
-local function deliverWave(combatId, kind, round, strengthPct, warned, tier)
+-- opts (v3.85, a table because the positional version had six args): { kind = "wave" |
+-- "second" | "escalation", round, strengthPct, warned, tier, secondWavePct }
+local function deliverWave(combatId, opts)
+    opts = opts or {}
+    local kind, tier = opts.kind or "wave", opts.tier
     log("wave scheduled:", kind, "for combat", combatId or "(current fight)",
-        "at round", round or "?", strengthPct and (", strength " .. strengthPct .. "%") or "",
+        "at round", opts.round or "?",
+        opts.strengthPct and (", strength " .. opts.strengthPct .. "%") or "",
         (tier and tier > 1) and ("(ladder tier " .. tier .. ")") or "")
     pcall(Ext.Timer.WaitFor, WAVE_DELAY_MS, function ()
         -- the settle delay is a window the fight can close in: never drop a wave into a
@@ -596,7 +619,8 @@ local function deliverWave(combatId, kind, round, strengthPct, warned, tier)
             log("wave: ladder tier", tier, "- spawn cap", Pd.maxSpawns - 1, "->", spawnCap)
         end
         reinforce(host, enemies, combatId, kind == "wave" and 0 or 1,
-                  { kind = kind, strengthPct = strengthPct, spawnCap = spawnCap })
+                  { kind = kind, strengthPct = opts.strengthPct, spawnCap = spawnCap,
+                    secondWavePct = opts.secondWavePct })
     end)
 end
 
@@ -679,9 +703,22 @@ local ok, err = pcall(function ()
         -- v3.83: arm this combat's round bookkeeping as soon as it passes the gates - the
         -- long-fight escalation is its own lever and must also cover fights whose opening
         -- roll missed (owner: a drawn-out fight needs its own danger)
-        armCombat(combatId)
+        local cs0 = armCombat(combatId)
+        if cs0 then
+            -- v3.85 (owner): draw this encounter's second-wave chance up front, from
+            -- P.secondWaveMin..Max. Most draws land near zero, so the "a second group lands
+            -- on top of the first" cascade stays rare instead of being a difficulty constant.
+            cs0.secondWavePct = rand(P.secondWaveMin or 0, P.secondWaveMax or 0)
+            if (P.secondWaveMax or 0) > 0 then
+                log("encounter draw: second wave", cs0.secondWavePct .. "%",
+                    "(band 0-" .. P.secondWaveMax .. "%, difficulty " .. P.label .. ")")
+            end
+        end
 
-        local chance = math.min(100, P.reinforce + misses * rand(P.stackMin, P.stackMax))
+        -- v3.85 (owner): the miss stack can now only lift a profile up to its own ceiling
+        -- (chanceCap 33/45/60), so "reinforcements in every fight" stops being the norm:
+        -- at its highest the opening roll fires one time in three on baseline.
+        local chance = math.min(P.chanceCap or 100, P.reinforce + misses * rand(P.stackMin, P.stackMax))
         local roll = rand(1, 100)
         if roll > chance then
             misses = misses + 1
@@ -739,49 +776,47 @@ pcall(function ()
 
         if cs.pending and round >= (P.waveRound or 2) then
             cs.pending = false
-            deliverWave(combatId, "wave", round, nil, true)
+            deliverWave(combatId, { kind = "wave", round = round, warned = true,
+                                    secondWavePct = cs.secondWavePct })
             armNudge(cs, P, round)   -- the opening wave counts too: same nudge next round
         end
 
-        -- owner idea 3 + the v3.84 ladder: a fight that will not end must become dangerous.
-        -- From the party-aware escalation round (escalateRoundFor: base P.escalate, one round
-        -- earlier per character past 4, floor P.escalateFloor) the accumulator grows by
-        -- rand(escMin,escMax) every round and rolls. On a hit the wave's SIZE is
-        -- rand(escStrMin,escStrMax)% + HALF the accumulator (capped at escCap) of a normal
-        -- wave budget, and ladder tier N multiplies THAT by ESC_TIER_MUL[N] (x1/x2/x3) - a
-        -- real timer on fight duration. The party then gets a free timeslot (RoundEscGrace:
-        -- as many quiet rounds as this wave took to arrive, floor escalateFloor) before the
-        -- clock starts climbing again, so long fights are pressured without being
-        -- interrupted every round.
-        -- The window resolves on the first round tick, not at CombatStarted: the involved
+        -- owner idea 3 + the v3.85 ladder WINDOWS: a fight that will not end must become
+        -- dangerous, but never inevitably so (owner: "there should always be a chance it will
+        -- [not] happen"). Tier 1 gets THREE rolls around the party-aware anchor
+        -- (anchor-2 / anchor / anchor+2 at 8/30/50%), tiers 2-3 get TWO rolls after the free
+        -- timeslot (25/50%), all clamped by P.escChanceCap. Miss every window of a tier and
+        -- the ladder is spent for this fight, because a tier only exists if the one before it
+        -- landed - so a long fight really can stay escalation-free. Size: tier 1 = 20% + 5% a
+        -- round (later means worse, cap escCap), tier N = ESC_TIER_MUL[N] x that.
+        -- The anchor resolves on the first round tick, not at CombatStarted: the involved
         -- party count is not settled that early (v3.30). Note: save/loading mid-fight clears
-        -- `armed` (the Lua state resets), so a restored fight restarts its clock.
+        -- `armed` (the Lua state resets), so a restored fight restarts its ladder.
         if P.escalate and P.escalate > 0
-           and cs.escWaves < (P.escMaxWaves or 1) then
-            if not cs.escalateFrom then
+           and (cs.escTier or 1) <= (P.escMaxWaves or 1) then
+            if not cs.escBaseRound then
                 local party = partyInCombat(combatId)
                 cs.escalateFrom = escalateRoundFor(P, party)
-                log("round policy: combat", combatId, "- party", party .. " -> escalation rolls from round",
-                    cs.escalateFrom, "(base", P.escalate .. ", floor", (P.escalateFloor or 4) .. ")")
+                cs.escBaseRound, cs.escTier, cs.escSlotDone = cs.escalateFrom, 1, {}
+                log("round policy: combat", combatId, "- party", party .. " -> escalation anchor round",
+                    cs.escBaseRound, "(party-4", P.escalate .. ", floor", (P.escalateFloor or 4) .. ")",
+                    "- tier 1 windows in rounds",
+                    table.concat(RoundEscWindowRounds(P, 1, cs.escBaseRound), "/"))
             end
-            if cs.escQuietUntil and round <= cs.escQuietUntil then
-                -- free timeslot: the last wave is still being dealt with - no rolls at all
-            elseif round >= cs.escalateFrom then
-                if cs.escQuietUntil then
-                    log("escalation: quiet timeslot over in round", round, "- the clock climbs again",
-                        "(next wave would be tier", (cs.escWaves + 1) .. " of", (P.escMaxWaves or 1) .. ")")
-                    cs.escQuietUntil = nil
-                end
-                local out = RoundEscRoll(cs.esc, P)
-                if out then
-                    log("escalation roll: combat", combatId, "round", round, "+" .. out.add,
-                        "-> chance", out.chance .. "%, rolled", out.roll,
-                        out.hit and (" HIT, strength " .. out.strength .. "%")
-                                or (" miss (escalation waves so far " .. cs.escWaves .. ")"))
-                    if out.hit then
-                        local tier = cs.escWaves + 1
-                        local strength = out.strength
+            if not (cs.escQuietUntil and round <= cs.escQuietUntil) then
+                local slot, chance = RoundEscNextSlot(P, cs.escTier, round, cs.escBaseRound, cs.escSlotDone)
+                if slot then
+                    cs.escSlotDone[slot] = true
+                    local roll, wins = rand(1, 100), RoundEscWindowRounds(P, cs.escTier, cs.escBaseRound)
+                    log("escalation window: combat", combatId, "tier", cs.escTier,
+                        "window", slot .. "/" .. #wins, "round", round, chance .. "%", "rolled", roll,
+                        (roll <= chance) and " HIT" or (" miss (" .. (#wins - slot) ..
+                            " window(s) left this tier, waves so far " .. cs.escWaves .. ")"))
+                    if roll <= chance then
+                        local tier = cs.escTier
+                        local strength
                         if tier == 1 then
+                            strength = RoundEscSizeFor(P, round)
                             if cs.waves > 0 then
                                 strength = math.max(ESC_STRENGTH_FLOOR, strength - ESC_WAVE_PENALTY)
                                 log("escalation: this combat already had", cs.waves,
@@ -798,11 +833,29 @@ pcall(function ()
                         local grace = RoundEscGrace(P, round, cs.escLastRound)
                         cs.escLastRound = round
                         cs.escQuietUntil = round + grace
-                        cs.nudgeAt = (tier < (P.escMaxWaves or 1)) and (round + 1) or nil
-                        log("escalation: wave", tier, "lands in round", round, "- quiet through round",
-                            cs.escQuietUntil, "(grace", grace .. " rounds)",
-                            cs.nudgeAt and (" nudge in round " .. cs.nudgeAt) or "- ladder spent")
-                        deliverWave(combatId, "escalation", round, strength, false, tier)
+                        cs.escTier, cs.escSlotDone = tier + 1, {}
+                        cs.escBaseRound = cs.escQuietUntil   -- next tier's windows: +2 and +5
+                        if cs.escTier <= (P.escMaxWaves or 1) then
+                            cs.nudgeAt = round + 1
+                            log("escalation: wave", tier, "lands in round", round, "(strength",
+                                strength .. "%) - quiet through round", cs.escQuietUntil, "(grace",
+                                grace .. " rounds), tier", cs.escTier, "windows in rounds",
+                                table.concat(RoundEscWindowRounds(P, cs.escTier, cs.escBaseRound), "/"),
+                                "- nudge in round " .. cs.nudgeAt)
+                        else
+                            cs.nudgeAt = nil
+                            log("escalation: wave", tier, "lands in round", round, "(strength",
+                                strength .. "%) - ladder spent - quiet through round",
+                                cs.escQuietUntil)
+                        end
+                        deliverWave(combatId, { kind = "escalation", round = round,
+                                                strengthPct = strength, tier = tier })
+                    elseif slot >= #wins then
+                        -- the tier's LAST window missed: windows are spent, and a later tier
+                        -- only exists if this one landed, so the ladder is over for this fight
+                        log("escalation: tier", cs.escTier, "last window missed in round", round,
+                            "- no ladder wave this fight (a later tier needs this one to land)")
+                        cs.escTier = (P.escMaxWaves or 1) + 1   -- spent: the outer guard stops here
                     end
                 end
             end
@@ -816,7 +869,7 @@ Ext.RegisterConsoleCommand("chaos", function ()
     -- force a wave into the current fight NOW: skips the opening roll and the arrival round
     -- (the round clock still keeps running for whatever this combat is armed for)
     log("chaos: forced wave (roll + arrival round skipped)")
-    deliverWave(nil, "wave")
+    deliverWave(nil, { kind = "wave" })
 end)
 Ext.RegisterConsoleCommand("chaos_status", function ()
     local n = 0
@@ -830,12 +883,17 @@ Ext.RegisterConsoleCommand("chaos_status", function ()
     log("status: difficulty", difficultyTier(), "| level", currentLevel ~= "" and currentLevel or "?",
         currentLevel:find("^TUT_") and "(TUTORIAL: rolls off)" or "",
         "| misses", misses, "combats seen", n, "armed", armedN, "waves pending", pendingN,
-        "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax,
+        "| wave chance", P.reinforce .. "% +stack " .. P.stackMin .. "-" .. P.stackMax ..
+            " capped at " .. (P.chanceCap or 100) .. "%",
         "budget x" .. P.budgetMul, "cap", P.maxSpawns, "leader", P.leader .. "%",
-        "extraDice", P.extraDice, "secondWave", P.secondWave .. "%", "chaosType", P.chaosType .. "%",
-        "| arrival round", P.waveRound or 2, "escalation base round", P.escalate or "off",
-        "(party-4, floor", P.escalateFloor or 4, ") cap", (P.escCap or 60) .. "%",
-        "esc waves/combat", P.escMaxWaves or 1,
+        "extraDice", P.extraDice, "secondWave draw 0-" .. (P.secondWaveMax or 0) .. "% per fight",
+        "chaosType", P.chaosType .. "%",
+        "| arrival round", P.waveRound or 2,
+        "| ladder anchor", P.escalate or "off", "(party-4, floor", (P.escalateFloor or 4) .. ")",
+        "tier1 windows", table.concat(P.escW1 or { 8, 30, 50 }, "/") .. "%",
+        "tier2+", table.concat(P.escWN or { 25, 50 }, "/") .. "%",
+        "each roll capped", (P.escChanceCap or 75) .. "%",
+        "ladder waves", P.escMaxWaves or 1, "size cap", (P.escCap or 60) .. "%",
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
     if RoundsStatus then log(RoundsStatus()) end   -- round clock (Rounds.lua)

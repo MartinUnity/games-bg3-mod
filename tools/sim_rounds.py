@@ -162,155 +162,171 @@ for i = 1, 60 do if RoundsCurrent("X" .. i) then live = live + 1 end end
 check("clock cap holds", live > 0 and live <= 40, live)
 check("newest combat survives eviction", RoundsCurrent("X60") ~= nil)
 
--- ---- escalation formula ------------------------------------------------------------
-local P = { escalate = 8, escMin = 5, escMax = 5, escStrMin = 20, escStrMax = 20, escCap = 60 }
-local function scripted(vals)
-    local i = 0
-    return function (lo, hi) i = i + 1; return vals[i] or lo end
-end
-local st = { chance = 0 }
-local out = RoundEscRoll(st, P, scripted({ 5, 100 }))     -- +5, roll 100 -> miss
-check("first escalation round misses", out.hit == false and out.chance == 5, out.chance)
-out = RoundEscRoll(st, P, scripted({ 5, 9 }))             -- +5 -> 10, roll 9 -> hit
-check("escalation hits under the accumulator", out.hit == true and out.chance == 10, out.chance)
-check("strength = band + HALF the accumulator", out.strength == 25, out.strength)
-check("accumulator resets after paying out", st.chance == 0, st.chance)
-local big = { chance = 100 }
-out = RoundEscRoll(big, P, scripted({ 10, 1 }))
-check("strength capped at escCap", out.strength == 60, out.strength)
-check("accumulator resets even on a capped hit", big.chance == 0, big.chance)
-check("no escalation when the knob is off",
-      RoundEscRoll({ chance = 0 }, { escalate = 0 }) == nil
-      and RoundEscRoll({ chance = 0 }, {}) == nil)
--- v3.83.3 (owner call): the SIZE ramp is half the accumulator, the TRIGGER is not.
--- Two rolls into a window (accumulator 10) the old formula was already 30%; the softer
--- ramp keeps the "slow tail end" band reachable instead of pinning every wave to the cap.
-check("trigger still uses the full accumulator",
-      RoundEscRoll({ chance = 9 }, P, scripted({ 5, 15 })).hit == false
-      and RoundEscRoll({ chance = 9 }, P, scripted({ 5, 14 })).hit == true)
-check("early hit stays under the cap band",
-      RoundEscRoll({ chance = 0 }, P, scripted({ 5, 1 })).strength == 22)
--- a long grind: +5 every round, rolls high until the accumulator catches up
-local grind = { chance = 0 }
-local firstHitRound, worstStrength = nil, 0
-for r = 8, 30 do
-    local o = RoundEscRoll(grind, { escalate = 8, escMin = 5, escMax = 5,
-                                    escStrMin = 20, escStrMax = 20, escCap = 60 },
-                           scripted({ 5, 99 }))
-    if o.hit then
-        if not firstHitRound then firstHitRound = r end
-        if o.strength > worstStrength then worstStrength = o.strength end
-    end
-end
-check("grind eventually pays out", firstHitRound ~= nil and firstHitRound >= 12,
-      tostring(firstHitRound))
-check("grind strength never exceeds the cap", worstStrength > 0 and worstStrength <= 60,
-      worstStrength)
-
--- ---- defaults when a profile omits the knobs ----------------------------------------
-local dflt = { escalate = 8 }
-local o2 = RoundEscRoll({ chance = 0 }, dflt, scripted({ 7, 1 }))
-check("defaults fill in (5-10 add, 20-40 band, half ramp)",
-      o2.add == 7 and o2.strength == 23, o2.strength)
-
--- ---- party-aware escalation window (v3.83.3) ----------------------------------------
--- P.escalate is the party-4 base; one round shaved per character past PARTY_BASELINE (4),
--- down to P.escalateFloor. Owner runs 8-9, so on baseline the clock opens at round 4.
-local BASE = { escalate = 8, escalateFloor = 4 }      -- baseline
-local TACT = { escalate = 7, escalateFloor = 4 }      -- tactician
-local HON  = { escalate = 6, escalateFloor = 3 }      -- honour
-check("party 4 keeps the profile base",
-      escalateRoundFor(BASE, 4) == 8 and escalateRoundFor(TACT, 4) == 7
-      and escalateRoundFor(HON, 4) == 6,
-      escalateRoundFor(BASE, 4))
-check("owner-sized party 8 -> round 4 on baseline",
-      escalateRoundFor(BASE, 8) == 4, escalateRoundFor(BASE, 8))
-check("party 9 and beyond sit on the floor",
-      escalateRoundFor(BASE, 9) == 4 and escalateRoundFor(BASE, 12) == 4
+-- ---- the v3.85 ladder: party-aware ANCHOR --------------------------------------------
+local BASE = { escalate = 10, escalateFloor = 4 }      -- baseline
+local TACT = { escalate = 9, escalateFloor = 4 }       -- tactician
+local HON  = { escalate = 8, escalateFloor = 3 }       -- honour
+check("party 4 sits on the profile anchor",
+      escalateRoundFor(BASE, 4) == 10 and escalateRoundFor(TACT, 4) == 9
+      and escalateRoundFor(HON, 4) == 8, escalateRoundFor(BASE, 4))
+check("owner-sized party 8 -> anchor 6 on baseline",
+      escalateRoundFor(BASE, 8) == 6, escalateRoundFor(BASE, 8))
+check("party 9+ sit towards the floor",
+      escalateRoundFor(BASE, 9) == 5 and escalateRoundFor(BASE, 12) == 4
       and escalateRoundFor(HON, 9) == 3, escalateRoundFor(HON, 9))
-check("a smaller party is not punished with an earlier clock",
-      escalateRoundFor(BASE, 1) == 8 and escalateRoundFor(BASE, 3) == 8)
-check("missing party count falls back to the base",
-      escalateRoundFor(BASE, nil) == 8 and escalateRoundFor(BASE, "?") == 8)
-check("window off stays off",
+check("a smaller party is not punished with an earlier anchor",
+      escalateRoundFor(BASE, 1) == 10 and escalateRoundFor(BASE, 3) == 10)
+check("missing party count falls back to the anchor",
+      escalateRoundFor(BASE, nil) == 10 and escalateRoundFor(BASE, "?") == 10)
+check("ladder off stays off",
       escalateRoundFor({ escalate = 0 }, 9) == nil and escalateRoundFor({}, 9) == nil)
-check("no profile opens the window before round 3",
+check("no profile anchors below round 3 even for a huge party",
       escalateRoundFor(BASE, 99) >= 4 and escalateRoundFor(TACT, 99) >= 4
       and escalateRoundFor(HON, 99) >= 3)
 
--- ---- the v3.84 ladder: grace period + tier multipliers --------------------------------
-check("grace = rounds the wave took to arrive",
-      RoundEscGrace(BASE, 4, nil) == 4 and RoundEscGrace(BASE, 9, 4) == 5
-      and RoundEscGrace(BASE, 15, 9) == 6, RoundEscGrace(BASE, 9, 4))
-check("grace never below the profile floor",
-      RoundEscGrace(BASE, 5, 4) == 4 and RoundEscGrace(BASE, 4, 3) == 4
-      and RoundEscGrace(HON, 4, 3) == 3, RoundEscGrace(BASE, 5, 4))
+-- ---- roll WINDOWS (v3.85: a handful of rolls, then the ladder is spent) --------------
+check("nothing is due before the first window",
+      RoundEscNextSlot(BASE, 1, 3, 6, {}) == nil)
+local w1, p1 = RoundEscNextSlot(BASE, 1, 4, 6, {})
+local w2, p2 = RoundEscNextSlot(BASE, 1, 6, 6, { [1] = true })
+local w3, p3 = RoundEscNextSlot(BASE, 1, 8, 6, { [1] = true, [2] = true })
+check("tier 1 windows sit at anchor-2 / anchor / anchor+2",
+      w1 == 1 and w2 == 2 and w3 == 3,
+      tostring(w1) .. "/" .. tostring(w2) .. "/" .. tostring(w3))
+check("the owner's curve: 8 / 30 / 50 percent",
+      p1 == 8 and p2 == 30 and p3 == 50, tostring(p1) .. "/" .. tostring(p2) .. "/" .. tostring(p3))
+check("a tier is spent once its last window has rolled",
+      RoundEscNextSlot(BASE, 1, 30, 6, { [1] = true, [2] = true, [3] = true }) == nil)
+check("a clock fast-forwarded past windows still rolls them, one per round",
+      RoundEscNextSlot(BASE, 1, 40, 6, {}) == 1
+      and RoundEscNextSlot(BASE, 1, 40, 6, { [1] = true }) == 2
+      and RoundEscNextSlot(BASE, 1, 40, 6, { [1] = true, [2] = true }) == 3)
+check("later tiers roll twice, 2 and 5 rounds after the free timeslot",
+      RoundEscNextSlot(BASE, 2, 9, 8, {}) == nil
+      and (RoundEscNextSlot(BASE, 2, 10, 8, {})) == 1
+      and RoundEscNextSlot(BASE, 2, 12, 8, { [1] = true }) == nil
+      and (RoundEscNextSlot(BASE, 2, 13, 8, { [1] = true })) == 2
+      and RoundEscNextSlot(BASE, 2, 99, 8, { [1] = true, [2] = true }) == nil)
+check("later tiers cost 25 / 50 percent",
+      select(2, RoundEscNextSlot(BASE, 2, 10, 8, {})) == 25
+      and select(2, RoundEscNextSlot(BASE, 3, 13, 8, { [1] = true })) == 50)
+check("escChanceCap clamps any window (never one roll from certain)",
+      select(2, RoundEscNextSlot({ escalate = 10, escW1 = { 90, 95, 99 } }, 1, 4, 6, {})) == 75
+      and select(2, RoundEscNextSlot({ escalate = 10, escChanceCap = 40,
+                                      escW1 = { 90, 95, 99 } }, 1, 4, 6, {})) == 40)
+local r1 = RoundEscWindowRounds(BASE, 1, 6)
+local r2 = RoundEscWindowRounds(BASE, 2, 8)
+check("window rounds (for !chaos_rounds): tier 1 = 4/6/8, tier 2 = 10/13",
+      r1[1] == 4 and r1[2] == 6 and r1[3] == 8 and r2[1] == 10 and r2[2] == 13,
+      (r2[1] or 0))
+-- the design target the owner picked: ~1 in 3 long fights stay escalation-free
+local clean = (1 - 0.08) * (1 - 0.30) * (1 - 0.50)
+check("tier 1 leaves a third of long fights escalation-free",
+      clean > 0.30 and clean < 0.36, string.format("%.3f", clean))
+
+-- ---- size: later means worse (the accumulator is gone) -------------------------------
+check("tier-1 size 20% at round 4, +5% a round",
+      RoundEscSizeFor({}, 4) == 20 and RoundEscSizeFor({}, 6) == 30
+      and RoundEscSizeFor({}, 8) == 40, RoundEscSizeFor({}, 6))
+check("tier-1 size caps at escCap", RoundEscSizeFor({}, 12) == 60 and RoundEscSizeFor({}, 30) == 60)
+check("an early window never sizes below the light band", RoundEscSizeFor({}, 2) == 20)
 check("tier budgets multiply the wave that landed first",
       RoundEscStrength(40, 1, { 1, 2, 3 }) == 40 and RoundEscStrength(40, 2, { 1, 2, 3 }) == 80
       and RoundEscStrength(40, 3, { 1, 2, 3 }) == 120, RoundEscStrength(40, 3, { 1, 2, 3 }))
 check("fractional multipliers round down", RoundEscStrength(25, 2, { 1, 1.5, 2 }) == 37,
       RoundEscStrength(25, 2, { 1, 1.5, 2 }))
-check("missing multiplier table falls back to the tier number",
-      RoundEscStrength(30, 3, nil) == 90)
+check("grace = rounds the wave took to arrive, floored",
+      RoundEscGrace(BASE, 4, nil) == 4 and RoundEscGrace(BASE, 10, 4) == 6
+      and RoundEscGrace(BASE, 5, 4) == 4 and RoundEscGrace(HON, 4, 3) == 3)
 
--- The whole ladder as the round subscriber runs it (always-min RNG: add 5, roll 1 = every
--- round hits, so the sequence is fully determined). Baseline, party 8 -> window round 4.
-local LP = { escalate = 8, escalateFloor = 4, escMin = 5, escMax = 5,
-             escStrMin = 20, escStrMax = 20, escCap = 60, escMaxWaves = 3 }
-local function ladderRun(P, party)
-    local cs = { esc = { chance = 0 }, escWaves = 0, waves = 0 }
-    local waves, nudges = {}, {}
-    local from = escalateRoundFor(P, party)
-    for round = 1, 40 do
-        if cs.nudgeAt and round >= cs.nudgeAt then
-            cs.nudgeAt = nil
-            nudges[#nudges + 1] = round
-        end
-        if cs.escWaves < (P.escMaxWaves or 1)
-           and not (cs.escQuietUntil and round <= cs.escQuietUntil)
-           and round >= from then
-            local out = RoundEscRoll(cs.esc, P, function (lo, hi) return lo end)
-            if out and out.hit then
-                local tier = cs.escWaves + 1
-                local strength = out.strength
-                if tier == 1 then cs.escBaseStrength = strength
-                else strength = RoundEscStrength(cs.escBaseStrength, tier, { 1, 2, 3 }) end
-                cs.escWaves = tier
-                local grace = RoundEscGrace(P, round, cs.escLastRound)
-                cs.escLastRound = round
-                cs.escQuietUntil = round + grace
-                if tier < (P.escMaxWaves or 1) then cs.nudgeAt = round + 1 end
-                waves[#waves + 1] = { tier = tier, round = round, strength = strength,
-                                      grace = grace, quietUntil = cs.escQuietUntil }
+-- ---- the whole ladder, driven the way the round subscriber drives it ------------------
+local LP = { escalate = 10, escalateFloor = 4, escMaxWaves = 3, escChanceCap = 75, escCap = 60 }
+-- alwaysHit: 1 <= every window chance.  neverHit: 100 > every window chance.
+local function ladderRun(P, party, rollFn, maxRound)
+    local cs = { escTier = 1, escSlotDone = {}, escBaseRound = nil, escWaves = 0, waves = 0,
+                 escBaseStrength = nil, escLastRound = nil, escQuietUntil = nil, nudgeAt = nil }
+    local waves, nudges, rolls = {}, {}, 0
+    for round = 1, (maxRound or 40) do
+        if cs.nudgeAt and round >= cs.nudgeAt then cs.nudgeAt = nil; nudges[#nudges + 1] = round end
+        if (cs.escTier or 1) <= (P.escMaxWaves or 1) then
+            if not cs.escBaseRound then
+                cs.escBaseRound = escalateRoundFor(P, party)
+                cs.escTier, cs.escSlotDone = 1, {}
+            end
+            if not (cs.escQuietUntil and round <= cs.escQuietUntil) then
+                local slot, chance = RoundEscNextSlot(P, cs.escTier, round, cs.escBaseRound, cs.escSlotDone)
+                if slot then
+                    cs.escSlotDone[slot] = true
+                    rolls = rolls + 1
+                    local wins = RoundEscWindowRounds(P, cs.escTier, cs.escBaseRound)
+                    local roll = rollFn(chance)
+                    if roll <= chance then
+                        local tier = cs.escTier
+                        local strength
+                        if tier == 1 then strength = RoundEscSizeFor(P, round); cs.escBaseStrength = strength
+                        else strength = RoundEscStrength(cs.escBaseStrength, tier, { 1, 2, 3 }) end
+                        cs.escWaves = tier
+                        local grace = RoundEscGrace(P, round, cs.escLastRound)
+                        cs.escLastRound = round
+                        cs.escQuietUntil = round + grace
+                        cs.escTier, cs.escSlotDone = tier + 1, {}
+                        cs.escBaseRound = cs.escQuietUntil
+                        if cs.escTier <= (P.escMaxWaves or 1) then cs.nudgeAt = round + 1 end
+                        waves[#waves + 1] = { tier = tier, round = round, strength = strength,
+                                             grace = grace, quietUntil = cs.escQuietUntil }
+                    elseif slot >= #wins then
+                        cs.escTier = (P.escMaxWaves or 1) + 1     -- ladder over
+                    end
+                end
             end
         end
     end
-    return waves, nudges
+    return waves, nudges, rolls
 end
-local w, nd = ladderRun(LP, 8)
-check("ladder runs exactly escMaxWaves waves", #w == 3, #w)
-check("tiers land in order", w[1].tier == 1 and w[2].tier == 2 and w[3].tier == 3)
--- owner's worked example: window round 4 -> wave lands 4 -> rounds 5-8 free -> round 9 again
-check("wave 1 lands in the window round", w[1].round == 4, w[1].round)
-check("free timeslot matches the owner example (5-8 safe, 9 rolls again)",
-      w[1].grace == 4 and w[1].quietUntil == 8 and w[2].round == 9, w[1].quietUntil)
-check("strengths follow x1/x2/x3 of the first wave",
-      w[1].strength == 22 and w[2].strength == 44 and w[3].strength == 66,
-      tostring(w[2].strength))
-check("timeslot grows with the interval the fight just showed",
-      w[2].grace == 5 and w[2].quietUntil == 14 and w[3].round == 15, w[2].grace)
--- nudge the round after wave 1 and wave 2, none after the ladder's last tier
+-- party 8 on baseline: anchor 6 -> tier-1 windows rounds 4 / 6 / 8
+local hit = function () return 1 end
+local a, aN, aRolls = ladderRun(LP, 8, hit, 40)
+check("all-hits ladder = exactly escMaxWaves waves", #a == 3, #a)
+check("tiers land in order 1/2/3", a[1].tier == 1 and a[2].tier == 2 and a[3].tier == 3)
+check("free timeslot pauses the next tier (4 -> quiet 8 -> 10 -> quiet 16 -> 18)",
+      a[1].round == 4 and a[2].round == 10 and a[3].round == 18, a[2].round)
+check("sizes ramp 20 / 40 / 60 percent",
+      a[1].strength == 20 and a[2].strength == 40 and a[3].strength == 60, a[2].strength)
+check("grace follows the interval the fight just showed",
+      a[1].grace == 4 and a[2].grace == 6 and a[3].grace == 8, a[2].grace)
 check("nudge lands the round after each wave but the last",
-      #nd == 2 and nd[1] == 5 and nd[2] == 10, #nd)
-check("the ladder never rolls once spent", #w == 3 and (function()
-      local more = 0
-      for _, x in ipairs(w) do if x.round > 15 then more = more + 1 end end
-      return more == 0 end)())
-local hw = ladderRun({ escalate = 6, escalateFloor = 3, escMin = 5, escMax = 5,
-                       escStrMin = 20, escStrMax = 20, escCap = 60, escMaxWaves = 3 }, 9)
-check("honour + party 9: ladder starts round 3 and stays tight",
-      hw[1].round == 3 and hw[2].round == 7 and hw[3].round == 12, hw[1].round)
-check("honour grace uses its lower floor", hw[1].grace == 3 and hw[2].grace == 4, hw[1].grace)
+      #aN == 2 and aN[1] == 5 and aN[2] == 11, #aN)
+check("each tier stops rolling once it has landed", aRolls == 3, aRolls)
+-- never a hit: three rolls, then the fight is escalation-free forever
+local miss = function () return 100 end
+local b, bN, bRolls = ladderRun(LP, 8, miss, 40)
+check("missing every tier-1 window ends the ladder (no waves at all)",
+      #b == 0 and bRolls == 3, bRolls)
+check("a tier that never landed cannot open the next one",
+      #b == 0 and #bN == 0)
+-- only the 50% window hits: the wave lands late and therefore lands big
+local late = function (chance) return chance >= 50 and 1 or 100 end
+local c = ladderRun(LP, 8, late, 45)
+check("a late hit lands in the last window and sizes at 40%",
+      #c >= 1 and c[1].round == 8 and c[1].strength == 40,
+      tostring(c[1] and c[1].round))
+check("and its tiers follow off the later timeslot (21 then 39)",
+      #c == 3 and c[2].round == 21 and c[3].round == 39
+      and c[2].strength == 80 and c[3].strength == 120, tostring(c[2] and c[2].round))
+-- a 4-character party: the whole ladder drifts three rounds later
+local d = ladderRun(LP, 4, hit, 60)
+check("party 4 anchors at 10 -> its first window is round 8", d[1].round == 8, d[1].round)
+check("and it sizes bigger for landing that late (40%)", d[1].strength == 40, d[1].strength)
+check("no ladder window rolls before round 3 (the opening wave owns rounds 1-2)",
+      RoundEscNextSlot(BASE, 1, 1, 3, {}) == nil
+      and (RoundEscNextSlot(BASE, 1, 3, 3, {})) == 2
+      and (RoundEscNextSlot({ escalate = 10, escWindowFloor = 6 }, 1, 8, 6, {})) == 2)
+check("honour + party 9 opens two rounds earlier than baseline",
+      (function ()
+          local h = ladderRun({ escalate = 8, escalateFloor = 3, escMaxWaves = 3, escCap = 60 }, 9, hit, 40)
+          -- anchor 3: the round-1 window is clamped away, so the ladder starts in round 3
+          return escalateRoundFor(HON, 9) == 3 and h[1].round == 3 and h[1].strength == 20
+      end)())
 """
 
 
