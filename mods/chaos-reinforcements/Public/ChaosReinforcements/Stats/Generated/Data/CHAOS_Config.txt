@@ -1,0 +1,35 @@
+// v3.91 CONFIG PANEL - the "Configurable Party Limit" pattern, built from vanilla primitives
+// only (no UI code at all): one TOGGLED PASSIVE = one hotbar button. Toggling it ON applies
+// CHAOS_CONFIG_MENU, and that status' UnlockSpell boosts make the option shouts show up on the
+// action bar; toggling OFF removes the status and the buttons vanish again.
+// Vanilla precedent for every half of this: Shared Passive.txt "NonLethal"
+// (IsToggled;ToggledDefaultAddToHotbar + ToggleOnFunctors ApplyStatus(NON_LETHAL,100,-1)), and
+// 152 vanilla statuses use UnlockSpell. The third-party mod does the same thing but adds and
+// removes the spells from Osiris on StatusApplied/StatusRemoved - UnlockSpell does it for us,
+// for free and save-safe.
+// The passive is granted to the HOST CHARACTER ONLY (Toggle.lua, Osi.AddPassive); the option
+// shouts are no longer taught with AddSpell, so pre-v3.91 saves have them un-learned there.
+// Adding an option = one shout in CHAOS_Spells.txt + one UnlockSpell() in the Boosts below.
+
+new entry "Passive_CHAOS_Config"
+type "PassiveData"
+data "DisplayName" "h7515e34dgc67ega43bgbfa2g7cceec0112a2;1"
+data "Description" "h1361e93agc905g7fbfgdd1dgb586101dace9;1"
+data "Icon" "PassiveFeature_Generic_Info"
+data "Properties" "IsToggled;ToggledDefaultAddToHotbar;Highlighted"
+data "ToggleOnFunctors" "ApplyStatus(SELF,CHAOS_CONFIG_MENU,100,-1)"
+data "ToggleOffFunctors" "RemoveStatus(SELF,CHAOS_CONFIG_MENU)"
+data "ToggleGroup" "ChaosConfig"
+
+// The "panel is open" marker, and the option buttons themselves. No overhead/curtain, but the
+// portrait indicator stays on purpose: it is the visible proof the panel is open. Duration -1
+// (permanent until the toggle removes it) and it saves with the character.
+new entry "CHAOS_CONFIG_MENU"
+type "StatusData"
+data "StatusType" "BOOST"
+data "StackId" "CHAOS_CONFIG_MENU"
+data "DisplayName" "he7242c31g43a2g373fgf754g8a2503d5374b;1"
+data "Description" "he8a9e7ffg74cag1c48g60d9g2c1f7064c279;1"
+data "Icon" "PassiveFeature_Generic_Info"
+data "Boosts" "UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce);"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog"

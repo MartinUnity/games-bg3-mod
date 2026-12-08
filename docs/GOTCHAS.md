@@ -472,6 +472,25 @@ promote to AGENTS.md if a session could trip over it without looking.
   round-trip, 72 nodes, loca converts, `check_item_rarity.py` 0/0/0 — the name index reads our
   own staged templates, so it cannot catch a template the game fails to load.)
 
+- **An in-game "settings panel" is pure vanilla stats — no UI code (v3.91)**. Reverse-engineered
+  from the installed `Configurable Party Limit` pak: the button + options menu is a `PassiveData`
+  with `data "Properties" "IsToggled;ToggledDefaultAddToHotbar;Highlighted"` plus
+  `ToggleOnFunctors "ApplyStatus(SELF,X,100,-1)"` / `ToggleOffFunctors "RemoveStatus(SELF,X)"`,
+  and status `X` carries `Boosts "UnlockSpell(Shout_...);UnlockSpell(...)"`. The option buttons
+  exist only while that status does → "one call opens a panel of options". Both halves are
+  stock BG3: 45 vanilla passives use `ToggledDefaultAddToHotbar` (`NonLethal`, Shared
+  Passive.txt:90 is the exact toggle→status shape), 152 vanilla statuses use `UnlockSpell`
+  (several on `Shout_*`). CPL instead teaches/removes its shouts from Osiris on
+  `StatusApplied`/`StatusRemoved`, and pays for it with the "after loading a save the spells are
+  missing, toggle off/on to fix" note in its own tooltip — `UnlockSpell` removes both the code
+  and that bug. Consequences for us: option shouts must NOT be `AddSpell`-taught any more (a
+  `RemoveSpell` pass migrates pre-panel saves), the panel-open flag has to be replayed after a
+  load (`CHAOS_STATE.menu` → `Osi.ApplyStatus` in Toggle.lua), and `ToggleForParty` (NonLethal)
+  is the flag if a toggle should be party-wide. Grant passives with
+  `Osi.AddPassive(entity, passiveID)` (story_header.div:867); `RemoveStatus` is arity **3**
+  (`target,status,cause`, :851), `ApplyStatus` arity 5 (:850), `StatusApplied/Removed`
+  listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
+
 ## 5. Templates / visuals
 
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
