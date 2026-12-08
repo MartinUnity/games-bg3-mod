@@ -157,6 +157,9 @@ local ESC_OFFS1 = { -2, 0, 2 }        -- tier 1 windows, relative to the anchor
 local ESC_OFFSN = { 2, 5 }            -- tier 2+ windows, relative to the quiet timeslot end
 local ESC_PCT1 = { 8, 30, 50 }        -- the owner's curve
 local ESC_PCTN = { 25, 50 }
+-- exported for the live tuning layer (Tune.lua scales these into P.escW1 / P.escWN, which
+-- RoundEscNextSlot prefers over the locals above) - single source of truth stays here
+ESC_PCT1_DEFAULT, ESC_PCTN_DEFAULT = ESC_PCT1, ESC_PCTN
 local ESC_STR_ANCHOR, ESC_STR_BASE, ESC_STR_PER_ROUND = 4, 20, 5
 
 -- Pure: the earliest unspent window whose round has passed (">=" so a fast-forwarded clock

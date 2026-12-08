@@ -896,6 +896,11 @@ Ext.RegisterConsoleCommand("chaos_status", function ()
         "ladder waves", P.escMaxWaves or 1, "size cap", (P.escCap or 60) .. "%",
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
+    if type(tuneSummaryLine) == "function" then
+        -- the numbers above are the LIVE ones (Tune.lua wraps diffProfile); this line names the
+        -- knobs the owner bent, so a tuned session can never read as vanilla
+        log("tuning (" .. difficultyTier() .. "):", tuneSummaryLine())
+    end
     if RoundsStatus then log(RoundsStatus()) end   -- round clock (Rounds.lua)
     if WILD_STATUS then log(WILD_STATUS()) end   -- wild pipeline snapshot (Wild.lua)
 end)

@@ -491,6 +491,23 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`target,status,cause`, :851), `ApplyStatus` arity 5 (:850), `StatusApplied/Removed`
   listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
 
+- **The engine's numbers have ONE read point, and two couplings to respect (v3.92)**. Every wave /
+  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua:218) at roll time — nothing
+  caches the profile — so wrapping that function (`Server/Tune.lua`, loaded in BootstrapServer
+  *after* Common/Toggle and *before* Chaos/Wild) retunes the whole engine mid-fight, next roll
+  onward: no stats edit, no repack, no restart. Two traps found while doing it:
+  * raising `reinforce` without raising `chanceCap` does **nothing** — v3.90 clamps the opening roll
+    and its miss-stack ratchet at `chanceCap`, so a chance knob must scale both (33→41 with +25%).
+  * the ladder percentages are `local ESC_PCT1/ESC_PCTN` in Rounds.lua, but `RoundEscNextSlot`
+    already prefers `P.escW1`/`P.escWN`; exporting `ESC_PCT1_DEFAULT`/`ESC_PCTN_DEFAULT` from
+    Rounds.lua and re-publishing scaled copies as those keys is how the odds knob works without
+    touching the ladder code. `escMaxWaves = 0` cleanly switches escalation off (the outer guard
+    `escTier <= escMaxWaves` fails on tier 1).
+  Gate: `tools/sim_tune.py` runs the real Tune.lua (step/wrap/default-index-clears, tier isolation,
+  settings round-trip, revert shout) **and** cross-checks the wiring the game would silently drop —
+  each knob shout must have a `new entry` in stats, an `UnlockSpell` in `CHAOS_CONFIG_MENU`, and
+  both loca handles in the xml; a defined shout that no status unlocks is reported too.
+
 ## 5. Templates / visuals
 
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each

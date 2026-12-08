@@ -65,6 +65,7 @@ Ext.Require("Server/TeamTemplates.lua")
 Ext.Require("Server/Equip.lua")
 Ext.Require("Server/Flavor.lua")
 Ext.Require("Server/Toggle.lua")
+Ext.Require("Server/Tune.lua")     -- wraps diffProfile(): live number tuning, must load before the engines
 Ext.Require("Server/Chaos.lua")
 Ext.Require("Server/Wild.lua")
 for _, note in ipairs(notes) do log(note) end

@@ -31,5 +31,7 @@ data "StackId" "CHAOS_CONFIG_MENU"
 data "DisplayName" "he7242c31g43a2g373fgf754g8a2503d5374b;1"
 data "Description" "he8a9e7ffg74cag1c48g60d9g2c1f7064c279;1"
 data "Icon" "PassiveFeature_Generic_Info"
-data "Boosts" "UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce);"
+// v3.92: the live tuning shouts (Tune.lua) join the switches - the panel is the single place
+// both the on/off switches and the number knobs show up.
+data "Boosts" "UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce);UnlockSpell(Shout_CHAOS_TuneChance);UnlockSpell(Shout_CHAOS_TuneRound);UnlockSpell(Shout_CHAOS_TuneLadder);UnlockSpell(Shout_CHAOS_TuneOdds);UnlockSpell(Shout_CHAOS_TuneSize);UnlockSpell(Shout_CHAOS_TuneReset);"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog"

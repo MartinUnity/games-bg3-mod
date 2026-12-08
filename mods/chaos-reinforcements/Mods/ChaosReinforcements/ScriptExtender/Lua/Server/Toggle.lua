@@ -204,7 +204,15 @@ pcall(function ()
         CHAOS_STATE.menu = true
         persist()
         log("panel: OPEN on", tostring(obj))
-        if menuToastArmed then Announce("Chaos: settings panel open - switches on the action bar") end
+        if menuToastArmed then
+            -- opening the panel is the moment to show the live numbers: the tuning shouts
+            -- (Tune.lua) step-and-wrap, so the toast is how you see where you are
+            local line = "Chaos: settings panel open"
+            if type(tuneSummaryLine) == "function" then
+                line = line .. " - " .. tuneSummaryLine()
+            end
+            Announce(line)
+        end
     end)
 
     Ext.Osiris.RegisterListener("StatusRemoved", 4, "after", function (obj, status)
