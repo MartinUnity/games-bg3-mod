@@ -1057,8 +1057,11 @@ local function dressPool()
 end
 dressPool()
 
--- The command spawns bare and dressed side by side so the difference is unmistakable; the optional
--- PACK argument also answers the next question: do garments compose on a body that has a CVRID?
+-- The command spawns the bare pool template and EVERY minted variant, each labelled above its head
+-- (SetStoryDisplayName is session-local - exactly what a throwaway probe wants). v3.96 spawned only
+-- bare+dressed and both landed on the host tile (CreateAtObject has no offset parameter, v3.49 note),
+-- which made the report unreadable: "a floating head and then a fully naked vampire", in unknown
+-- order. The optional PACK argument re-tests the garment route on each body.
 Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     if not CHAOS_LOOK or #CHAOS_LOOK == 0 then
         log("chaos_look: CHAOS_LOOK is empty - run tools/gen_look_templates.py")
@@ -1075,26 +1078,37 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         end
     end
     if #picked == 0 then
-        log("chaos_look: no match for '" .. needle .. "', known pairs:")
-        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm .. "  " .. e.dressed) end
+        log("chaos_look: no match for '" .. needle .. "', known entries:")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
         return
     end
     for _, e in ipairs(picked) do
-        for _, variant in ipairs({ { "BARE", e.base }, { "DRESSED", e.dressed } }) do
-            local label, tpl = variant[1], variant[2]
+        local lineup = { { label = "BARE", id = e.base, cvrid = "(the pool template's own)",
+                          visual = "-", note = "what the engine spawns today" } }
+        for _, v in ipairs(e.variants or {}) do lineup[#lineup + 1] = v end
+        for _, v in ipairs(lineup) do
             local ok, res = pcall(function ()
-                local created = Osi.CreateAtObject(tpl, host, 1, 0, "", 1)
-                log("chaos_look:", e.nm, label, "->", created, "|", tpl)
-                if created and created ~= "" and pack and pack ~= "" then
-                    local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
-                    log("chaos_look:   pack", pack, "->",
-                        okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                local created = Osi.CreateAtObject(v.id, host, 1, 0, "", 1)
+                log("chaos_look:", e.nm, v.label, "->", created, "|", v.id)
+                log("chaos_look:   ", v.label, "cvrid", v.cvrid, "| VisualTemplate", v.visual,
+                    "|", v.note or "")
+                if created and created ~= "" then
+                    -- the label is the whole point: without it the owner cannot say which actor
+                    -- is which, and every previous answer had to be guessed.
+                    local okN = pcall(Osi.SetStoryDisplayName, created, "LOOK " .. v.label)
+                    if not okN then log("chaos_look:   " .. v.label .. " label refused") end
+                    if pack and pack ~= "" then
+                        local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+                        log("chaos_look:   ", v.label, "pack", pack, "->",
+                            okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                    end
                 end
             end)
             if not ok then log("chaos_look threw:", res) end
         end
-        log("chaos_look:", e.nm, "|", e.note or "")
     end
-    log("chaos_look: compare them - DRESSED should be clothed; with a PACK argument this also says")
-    log("chaos_look: whether garments compose on a body that HAS a CVRID")
+    log("chaos_look: labels are above the heads (LOOK BARE / LOOK A / LOOK B ...). One of B/C/D")
+    log("chaos_look: should be CLOTHED: those clear the inherited VisualTemplate the way vanilla's")
+    log("chaos_look: own vampire NPCs do. If a PACK was given, it also says whether garments")
+    log("chaos_look: compose on top of a dressed body.")
 end)

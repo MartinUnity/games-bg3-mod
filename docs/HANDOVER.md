@@ -90,13 +90,29 @@
     so every spawn route picks the dressed template with the stat block, AC and abilities untouched.
     First entry: `CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef` for `BASE_Undead_Vampire`
     (donor `bafff507-…`). `!chaos_look [n|fragment] [PACK]` now spawns bare and dressed side by side.
-  ⏭️ **Owner's next move**: `!chaos_look` → DRESSED should be a clothed complete vampire, BARE the old
-    one; then a real wave/wild vampire (`!chaos_force` / natural) to see the dressed template in play and
-    confirm `!chaos_packtest vampire` still resolves the swapped name. `!chaos_look 1 EQP_Leather` would
-    also settle whether garments now compose on a CVRID-dressed monster body. Known cosmetic gap:
-    dressed spawns show the default face-in-shadow portrait (no `Portrait` override in the minted node).
-    Dress the other 12 generic-body entries only if they show up bare in play — and never with Cazador's
-    or a human donor.
+  ⚠️ **RUNNED (obs #011 third run, 2026-12-10) — v3.96's dressed template is NOT dressed**:
+  the owner saw "a floating head and then a fully naked vampire". The order was unknowable because
+  both actors spawn on the host tile (`CreateAtObject` has no offset parameter, v3.49 signature), so
+  the second half of this is a measurement fix as much as a rendering fix.
+  * The vanilla data says why CVRID-only fails: `Vampire_Spawn_A` **inherits** `BASE_Undead_Vampire`'s
+    `VisualTemplate` `e6e5f405-…`, while every vampire that is actually clothed in the shipped game
+    (`Vampire_Spawn_Human_Female`, `Vampire_Spawn_Gnomes_Male`, `S_WYR_VampireSpawns_Dalyria*`) sets
+    **`VisualTemplate=""` + its own CVRID**. And neither `Vampire` nor `Vampire_Spawn` stats carries an
+    `Equipment`/`EquipmentSets` field (`Shared/.../Character.txt:4240/4264`), so nothing else can put
+    clothes on them.
+  * **v3.97 ladder**: the generator now mints four variants per entry and `!chaos_look` spawns them all
+    with `LOOK <label>` names above their heads — `A` CVRID only (still the one in the pool), `B` +
+    `VisualTemplate=""`, `C` the same one level under vanilla's `Vampire_Spawn_A`, `D` the CVRID of a
+    clothed vampire NPC (`13f69fca-…` = `Vampire_Spawn_Human_Male`). MapKeys of already-spawned
+    variants are frozen (A keeps `9b57719f-…`); installed pak's `ChaosDressed.lsf` carries all 4
+    (extracted, converted back, 4 `GameObjects` nodes verified).
+  ⏭️ **Owner's next move**: `!chaos_look` (five actors, labelled `LOOK BARE / A / B / C / D`) and report
+    **which label is clothed** — that single answer picks the variant `dressPool()` should put in the
+    pool (one line: `"pool": "<label>"`). Then `!chaos` / a wild vampire confirms the pool pick, and
+    `!chaos_look 1 EQP_Leather` says whether garments compose on top of a dressed body.
+    Known cosmetic gap: dressed spawns show the default face-in-shadow portrait (no `Portrait`
+    override in the minted node). Dress the other 12 generic-body entries only if they show up bare
+    in play — and never with Cazador's or a human donor.
 
 - **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
   new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs

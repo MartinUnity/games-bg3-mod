@@ -13,6 +13,36 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="bafff507-e818-d88f-5a96-ade975329de7" />
 					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_Vampire_VisualCleared" />
+						<attribute id="MapKey" type="FixedString" value="f445ad28-cff9-5690-8ffb-523728822382" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d9f878df-5c96-4ab1-87e4-a6c9d655dfae" />
+						<attribute id="Stats" type="FixedString" value="Vampire" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="bafff507-e818-d88f-5a96-ade975329de7" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_Vampire_SpawnParent" />
+						<attribute id="MapKey" type="FixedString" value="587cdfbb-8e3e-500d-bd93-215b77cbc9fe" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c8bdda43-03ed-4e01-a596-bf67d0b8f6d0" />
+						<attribute id="Stats" type="FixedString" value="Vampire" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="bafff507-e818-d88f-5a96-ade975329de7" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_Vampire_NpcBody" />
+						<attribute id="MapKey" type="FixedString" value="4eb5875c-7c7e-5eb1-8d55-451ffa733ac5" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d9f878df-5c96-4ab1-87e4-a6c9d655dfae" />
+						<attribute id="Stats" type="FixedString" value="Vampire" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="13f69fca-ea86-3bb8-c416-079eda253230" />
+					</node>
 			</children>
 		</node>
 	</region>

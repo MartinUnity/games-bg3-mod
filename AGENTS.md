@@ -111,8 +111,10 @@ Where things live:
   pack** — and the give call cannot report a missing pack; obs #011: they compose **only if the
   template's effective CVRID is a real family body** — the generic `BASE_Bipedal` one composes
   nothing, so a naked spawn is a CVRID question, not a pack one); a donor CVRID must come from the
-  **same creature family** (Cazador's on a vampire → head only; a human body → torso only);
-  explicit `VisualTemplate=""` +
+  **same creature family** (Cazador's on a vampire → head only; a human body → torso only), and it
+  only carries clothes once the **inherited `VisualTemplate` is cleared** (v3.97: every clothed
+  vampire NPC in vanilla = `VisualTemplate=""` + own CVRID; CVRID-only renders a full but unrobed
+  body); explicit `VisualTemplate=""` +
   no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
   (runtime instance GUIDs → invisible). Bare-body pool entries are dressed by a minted child template
   (`tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf` + `CHAOS_DRESSED`;

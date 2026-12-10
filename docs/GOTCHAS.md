@@ -673,7 +673,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`GetStats("Character")` → pairs threw). Count/sample by INDEX first, `pairs()` only as fallback,
   and log which walk produced the number — "empty table" and "table we cannot read" are different
   diagnoses (that is the obs #009 lesson again).
-- **What decides whether a pack show anything on a creature is the EFFECTIVE body resource
+- **What decides whether a pack shows anything on a creature is the EFFECTIVE body resource
   (own or inherited `CharacterVisualResourceID`) — v3.95/v3.96, obs #011**: on a spawn whose
   template rides the generic `BASE_Bipedal` CVRID `c0807a07-…` (that is where `BASE_Undead_Vampire`,
   `BASE_Humans` and the `Humans_Male_*` faction templates end up), the pack give composes NOTHING —
@@ -683,16 +683,33 @@ promote to AGENTS.md if a session could trip over it without looking.
   `ParentTemplateId`): **506 of 525** entries carry a family body, **13** ride the generic one,
   **6** have none — the naked-vampire problem is rare, not systemic.
 - **A borrowed CVRID must come from the SAME creature family (v3.96, live `!chaos_look` on child
-  templates of `BASE_Undead_Vampire`)**: `bafff507-…` (vanilla `Vampire_Spawn_A`'s body) → complete,
-  clothed body; `9101c480-…` (Cazador's body) → a bare HEAD only; `f70e62b1-…` (our human_m body) →
-  a TORSO only, no head/limbs. Cross-family body resources lose parts. Route that works: child of
-  the pool entry's OWN template (keeps visual/physics/race/name/stats), changing ONLY
-  `CharacterVisualResourceID` — that is `tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf`
-  + `CHAOS_DRESSED`, and `Chaos.lua dressPool()` swaps the pool id at load, so no spawn call site
-  changes and the stat block/AC/abilities are untouched.
+  templates of `BASE_Undead_Vampire`)**: `9101c480-…` (Cazador's body) → a bare HEAD only;
+  `f70e62b1-…` (our human_m body) → a TORSO only, no head/limbs. Cross-family body resources lose
+  parts, so only curated same-family donors go in (`BAD_DONORS` guard in the generator).
+- **Swapping only the CVRID gets a complete body, not the clothes (v3.97, obs #011 third run)**:
+  `CHAOSDRESSED_Vampire` (child of `BASE_Undead_Vampire`, `CharacterVisualResourceID = bafff507-…`)
+  rendered a full but **unrobed** body, while the bare pool template in the same run looked like a
+  head without a body. What vanilla's *clothed* vampire NPCs do differently is clear in the data:
+  `Vampire_Spawn_Human_Female`, `Vampire_Spawn_Gnomes_Male`, `S_WYR_VampireSpawns_Dalyria*` … all set
+  **`VisualTemplate=""` (cleared) + their own CVRID**, whereas `Vampire_Spawn_A` inherits
+  `BASE_Undead_Vampire`'s `VisualTemplate` `e6e5f405-…` — and that inherited visual actor is also the
+  best explanation for it rendering a HEAD ONLY when spawned directly. So the CVRID is the clothes
+  carrier only once the inherited `VisualTemplate` stops driving the actor. Ladder: `!chaos_look`
+  variants B (CVRID + `VisualTemplate=""`), C (same under vanilla `Vampire_Spawn_A`), D (the CVRID of
+  an NPC that IS clothed: `13f69fca-…` from `Vampire_Spawn_Human_Male`).
+  Neither `Vampire` nor `Vampire_Spawn` stats carries an `Equipment`/`EquipmentSets` field
+  (`Shared/.../Character.txt:4240/4264`) — the clothes are never stats-driven, so the body resource
+  is the only lever.
+- **Probe spawns land on top of each other: `CreateAtObject` has NO offset parameter**
+  (v3.49 signature: TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent, MatchOrientation).
+  Two variants at one anchor overlap until the engine's settle pass pushes them apart, which is what
+  made the v3.96 pair report unreadable ("a floating head and then a fully naked vampire" — in
+  unknown order). Label actors instead: `Osi.SetStoryDisplayName(guid, "LOOK B")` is session-local
+  and enough for a throwaway probe.
 - **Spawning vanilla's own clothed story template is NOT a fix**: `Vampire_Spawn_A`
-  (`c8bdda43-…`, own CVRID, no VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`) rendered a
-  HEAD ONLY through `CreateAtObject` (obs #011). Only its body resource is reusable, on our own child.
+  (`c8bdda43-…`, own CVRID, inherited VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`)
+  rendered a HEAD ONLY through `CreateAtObject` (obs #011). Only its body resource is reusable, on
+  our own child.
 - **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
   `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
   AC-neutral by design, while every pack proven to change an NPC's look on this install

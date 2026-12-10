@@ -93,7 +93,7 @@ logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log
 
 # 011. Vampire spawned without clothes and only weapon - 002
 
-logfile: 011-2-vampire-spawned-without-clothes-and-only-weapon.log
+logfile: 011-3-vampire-spawned-without-clothes-and-only-weapon.log
 
 Status: diagnosed + fixed at template level in v3.96 (installed, awaiting confirmation). This run
 answered the ladder: `!chaos_packs` is dead (SE has no stats reader for equipment sets —
@@ -109,3 +109,18 @@ Cazador's body → **bare head**, our human body → **torso, no head/limbs**; s
 stats/AC untouched. Side note from the same run: all three look-test spawns show the **default
 face-in-shadow portrait** (the minted node has no `Portrait` override) — cosmetic, still open.
 Details: HANDOVER v3.93 entry + GOTCHAS §5.
+
+Third run (v3.96 installed, this logfile): `!chaos_look` and `!chaos_look 1 EQP_Leather` each gave
+"a floating head and then a fully naked vampire" — the dressed template (CVRID swapped only) is
+**not** dressed, and the pool entry may be worse than thought. Which actor was which could not be
+established: `CreateAtObject` has no offset parameter, so both spawned on the host tile and the
+order in the report is ambiguous. The earlier "vanilla vampire-spawn body → complete and clothed"
+reading is therefore unreliable too (that run also piled three spawns on one tile).
+
+v3.97 fixes the measurement first: every probe actor now carries a `LOOK <label>` name, and the
+ladder adds the shape vanilla's actually-clothed vampires use — **`VisualTemplate=""` cleared plus
+their own CVRID** (ours only swapped the CVRID and inherited `BASE_Undead_Vampire`'s `VisualTemplate`;
+`Vampire_Spawn_A` inherits it too, which may be why spawning it gave a head only). Neither `Vampire`
+nor `Vampire_Spawn` stats has an `Equipment` field, so the body resource is the only lever.
+Next answer needed: **which label (B/C/D) is clothed** — then one line in the generator picks it for
+the pool.
