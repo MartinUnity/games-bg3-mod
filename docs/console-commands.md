@@ -29,7 +29,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head (the ladder now holds only the proven body resource, so this is the regression check: BARE naked / DRESSED clothed); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head, and say whether that entry is live in the pool or probe-only (4 ladders since v3.100: vampire + the human stems Commoner/Guard/Harper); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -356,25 +356,32 @@ Three numbers/objects on one line: census size, a vanilla pack, one of ours.
 honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
 `./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
 
-### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98)
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100)
 
 Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
 puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
 offset parameter, so the actors pile up on one tile until the engine settles them (that overlap made
 the v3.96 pair report unreadable). Since v3.98 the ladder holds only the proven variant, so the
-command is now the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
+command is also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
+Since v3.100 an entry can be **probe-only** (minted templates with no `pool` key in
+`tools/gen_look_templates.py`): it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and
+the command says so — `the pool spawns <id>` vs `PROBE ONLY: the pool still spawns BARE`.
 
 ```
-!chaos_look                  → every entry (currently one: the vampire = 2 actors)
-!chaos_look vampire          → one entry by fragment
+!chaos_look                  → every entry (4 since v3.100: Commoner 3 + Vampire 2 + Guard 3 +
+                                Harper 3 actors — all on the host tile, so prefer a fragment)
+!chaos_look guard            → one entry by fragment (commoner / guard / harper / vampire, or idx)
 !chaos_look 1 EQP_Leather    → same, and give every actor a pack afterwards
 ```
 
 ```
+chaos_look: Vampire - the pool spawns CHAOSDRESSED_Vampire_9b57719f…
 chaos_look: Vampire BARE -> <guid> | BASE_Undead_Vampire_d9f878df…
 chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
 chaos_look: Vampire DRESSED -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
 chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | proven live obs #011 #4 …
+chaos_look: Guard - PROBE ONLY: the pool still spawns BARE until a variant is promoted in
+chaos_look:   tools/gen_look_templates.py (give it a "pool" label)
 ```
 
 **Verdicts (owner's runs, obs #011 #4 — the labelled ladder, all unambiguous):**
@@ -392,6 +399,25 @@ nothing, and `bafff507-…` (the donor v3.96 trusted) is now in `BAD_DONORS`. v3
 into the pool template's own frozen id (`CHAOSDRESSED_Vampire_9b57719f-…`), so saved spawns of that id
 pick up the fixed body. Dressed spawns still wear the **default face-in-shadow portrait** (no
 `Portrait` override in the minted node).
+
+**The human ladders (v3.100, probe-only — awaiting the owner's eye).** These 12 pool entries inherit
+`c0807a07-…`, which is `BASE_Humans_Male`'s *own* body resource (GOTCHAS §5), so they show
+half-composed rather than invisible; the question is whether that body composes gear at all, and the
+pack argument answers it without minting anything. Every candidate is a vanilla human CVRID from a
+neighbouring stem — no male Guard/Harper template in vanilla carries one of its own:
+
+| entry (`!chaos_look <fragment>`) | label | body resource |
+|---|---|---|
+| `commoner` (`BASE_Humans`) | CROWD | `4047c801-…` `BASE_Humans_Male_Crowd` — street clothes |
+| | RICH | `6efa6e3e-…` `BASE_Humans_Male_Crowd_Rich_A` — fine clothes |
+| `guard` (`Humans_Male_Guard_Melee`) | GUARDA | `d1f4b7e5-…` `BASE_Humans_Male_Crowd_Guard_A` — a guard crowd body |
+| | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` — plain clothes |
+| `harper` (`Humans_Male_Harper_Melee`) | GUILD | `2f4005b0-…` `Cine_Humans_Male_Guild_Melee_01` — the only male faction human with a CVRID |
+| | PATTERNED | `7b2a4fad-…` `..._Crowd_Citizen_A_Patterned` |
+
+Run `!chaos_look guard CHAOS_EQ_Outfit_Camp` first: if **LOOK BARE** arrives dressed, the stem needs
+no minting and only the variants that look *better* matter. A winner is made live by giving it a
+`pool` label in `tools/gen_look_templates.py` (one command, then rebuild + install).
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

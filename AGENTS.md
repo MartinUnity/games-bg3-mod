@@ -115,7 +115,10 @@ Where things live:
   actually clothed in the shipped game (v3.98: `13f69fca-…` from `Vampire_Spawn_Human_Male` works;
   `Vampire_Spawn_A`'s own `bafff507-…` gives a floating head in every shape);
   explicit `VisualTemplate=""` +
-  no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
+  no own CVRID = invisible mob, and a monster body whose effective CVRID is the shared
+  `c0807a07-…` (`BASE_Humans_Male`'s) composes NOTHING from a pack — the fix is a minted child
+  template carrying a *clothed NPC's* CVRID + `VisualTemplate=""` (obs #010/#011, GOTCHAS §5,
+  `tools/gen_look_templates.py`); parent/donor ids must be root-template **MapKeys**
   (runtime instance GUIDs → invisible). Bare-body pool entries are dressed by a minted child template
   (`tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf` + `CHAOS_DRESSED`;
   `Chaos.lua dressPool()` swaps the id in `CHAOS_DB` at load — stats/AC untouched), eye-tested with
@@ -142,7 +145,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.94**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.100**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

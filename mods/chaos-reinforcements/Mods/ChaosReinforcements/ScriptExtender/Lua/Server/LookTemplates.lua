@@ -5,8 +5,23 @@ CHAOS_DRESSED = {
   ["BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae"] = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef",
 }
 CHAOS_LOOK = {
-  { idx = 1, nm = "Vampire", base = "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae", dressed = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef",
+  { idx = 1, nm = "Commoner", base = "BASE_Humans_26287685-17a9-443d-ab87-9d00f9fa7b3d", dressed = "",
+    variants = {
+      { label = "CROWD", id = "CHAOSDRESSED_CommonerCrowd_a1dfe3f5-54c1-532f-84eb-f0224be8716a", cvrid = "4047c801-a7df-3040-9d96-6e2484ee8f94", visual = "cleared", note = "human male crowd body (vanilla street clothes)" },
+      { label = "RICH", id = "CHAOSDRESSED_CommonerRich_aa0c767a-86ad-5525-ad99-77d9ad384ffd", cvrid = "6efa6e3e-e314-5b8d-1ad1-c73fb7a2e652", visual = "cleared", note = "human male rich-citizen crowd body (fine clothes)" },
+    } },
+  { idx = 2, nm = "Vampire", base = "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae", dressed = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef",
     variants = {
       { label = "DRESSED", id = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef", cvrid = "13f69fca-ea86-3bb8-c416-079eda253230", visual = "cleared", note = "proven live obs #011 #4: body resource of a clothed vampire NPC + VisualTemplate cleared" },
+    } },
+  { idx = 3, nm = "Guard", base = "Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37", dressed = "",
+    variants = {
+      { label = "GUARDA", id = "CHAOSDRESSED_GuardCrowdA_b5408483-63b6-5592-87e3-b369d7bb0ddc", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", note = "vanilla human male GUARD crowd body - same job, same race/gender" },
+      { label = "CITIZEN", id = "CHAOSDRESSED_GuardCitizen_34a706d8-c987-5a20-b870-6c91d00a1154", cvrid = "b447444a-3bde-fcbb-1395-50e2ff889dd1", visual = "cleared", note = "human male citizen body (plain clothes, no armour)" },
+    } },
+  { idx = 4, nm = "Harper", base = "Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04", dressed = "",
+    variants = {
+      { label = "GUILD", id = "CHAOSDRESSED_HarperGuild_4e897bf0-fb70-5c10-963b-f5a774b4acd0", cvrid = "2f4005b0-42d4-b4a3-741c-137af0f0fc33", visual = "cleared", note = "the only male faction human with its own body resource (a cutscene Guild double of the same stem family)" },
+      { label = "PATTERNED", id = "CHAOSDRESSED_HarperCitizen_9639b8ad-e019-5745-bfdb-47ae3bd6b470", cvrid = "7b2a4fad-9af4-928c-288e-76e8d01f31c5", visual = "cleared", note = "human male citizen body, patterned variant" },
     } },
 }

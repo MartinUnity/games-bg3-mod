@@ -1083,6 +1083,15 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         return
     end
     for _, e in ipairs(picked) do
+        -- v3.100: an entry may be probe-only (minted, not in CHAOS_DRESSED) - say so, or the
+        -- owner reads a winning variant as "now live in the pool" when it is not.
+        local live = CHAOS_DRESSED and CHAOS_DRESSED[e.base]
+        if live then
+            log("chaos_look:", e.nm, "- the pool spawns", live)
+        else
+            log("chaos_look:", e.nm, "- PROBE ONLY: the pool still spawns BARE until a variant is")
+            log("chaos_look:   promoted in tools/gen_look_templates.py (give it a \"pool\" label)")
+        end
         local lineup = { { label = "BARE", id = e.base, cvrid = "(the pool template's own)",
                           visual = "-", note = "what the engine spawns today" } }
         for _, v in ipairs(e.variants or {}) do lineup[#lineup + 1] = v end
@@ -1107,8 +1116,10 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
             if not ok then log("chaos_look threw:", res) end
         end
     end
-    log("chaos_look: labels are above the heads (LOOK BARE / LOOK DRESSED). Since v3.98 the ladder")
-    log("chaos_look: only holds the PROVEN shape (body resource of a clothed vanilla NPC +")
-    log("chaos_look: VisualTemplate=\"\"), so this is now the regression check: BARE bare, DRESSED")
-    log("chaos_look: clothed. A PACK argument says whether garments compose on top of that body.")
+    log("chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the")
+    log("chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate=\"\").")
+    log("chaos_look: A PACK argument says whether garments compose on top of each body - run that")
+    log("chaos_look: FIRST for a human stem: if LOOK BARE arrives dressed, the stem needs no mint.")
+    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire) - a bare")
+    log("chaos_look: !chaos_look spawns every entry's whole lineup on the host tile.")
 end)

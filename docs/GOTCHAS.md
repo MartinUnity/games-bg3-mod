@@ -683,13 +683,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   — SE's own proxy, harmless, expect it on every call.
 - **What decides whether a pack shows anything on a creature is the EFFECTIVE body resource
   (own or inherited `CharacterVisualResourceID`) — v3.95/v3.96, obs #011**: on a spawn whose
-  template rides the generic `BASE_Bipedal` CVRID `c0807a07-…` (that is where `BASE_Undead_Vampire`,
-  `BASE_Humans` and the `Humans_Male_*` faction templates end up), the pack give composes NOTHING —
+  template inherits `c0807a07-…` (that is where `BASE_Undead_Vampire`, `BASE_Humans` and the
+  `Humans_Male_*` faction templates end up), the pack give composes NOTHING —
   our `CHAOS_EQ_Outfit_*` and vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` alike. So obs #007's
   "packs compose body art post-spawn" is conditional on a real per-family CVRID (our CHAOST templates
   always set one). Scope in the pool (measured across all six `_merged` lsx files, walking
-  `ParentTemplateId`): **506 of 525** entries carry a family body, **13** ride the generic one,
-  **6** have none — the naked-vampire problem is rare, not systemic.
+  `ParentTemplateId`): **507 of 526** entries carry a family body, **13** rode the shared one
+  (the vampire has since been minted a body of its own → 12 left), **6** have none — the
+  naked-vampire problem is rare, not systemic.
+- **`c0807a07-…` is not a "no body" marker — it is `BASE_Humans_Male`'s OWN body resource**
+  (v3.100 census; `BASE_Bipedal` carries the same id, plus the props `Brewer` /
+  `PUZ_SHA_TrapJunction_Thief`). Inheriting it renders a *human* body that composes partially
+  (obs #009's Guard traveller: fine shirt torso, bare legs, bare feet), whereas a CVRID that is not a
+  complete character resource renders a floating head. So "rides `c0807a07-…`" ≠ "invisible": before
+  minting anything for a human stem, test the garment route first (`!chaos_look <stem> <PACK>` — if
+  LOOK BARE arrives dressed, the stem needs nothing). No *male* Guard/Harper/Zhentarim/Aggressive/
+  StoneCursed template in vanilla carries its own CVRID, so a donor has to come from a neighbouring
+  human stem (`BASE_Humans_Male_Crowd_Guard_A` `d1f4b7e5-…`, `Cine_Humans_Male_Guild_Melee_01`
+  `2f4005b0-…`, the `..._Crowd_Citizen_*`/`_Crowd_Rich_A` set), and there is no offline way to rank
+  them: the shipped `[PAK]_CharacterVisuals/_merged.lsf` and `[PAK]_Character_Visual_Templates/_merged.lsf`
+  are `MaterialPresetBank`s (id → CVRID, Name → owning template, no garments).
 - **A CVRID only dresses a mob if it is a COMPLETE NPC body resource — "same family" is not the test
   (v3.97/v3.98, obs #011 #4, labelled ladder on children of `BASE_Undead_Vampire`)**:
   `13f69fca-…` (`Vampire_Spawn_Human_Male`, an NPC that is clothed in the shipped game) +

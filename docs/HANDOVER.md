@@ -1,6 +1,33 @@
-# HANDOVER — state of play (2026-12-08)
+# HANDOVER — state of play (2026-12-10)
 
 ## Open right now
+
+- **v3.100 — the naked-body case: whole pool censused, three human ladders pre-staged as PROBES
+  (2026-12-10, branch `fix-monster-clothes`; PAK INSTALLED, 7 templates in `ChaosDressed.lsf`)**:
+  owner asked whether the other naked-candidate monsters can be found up front instead of bumping
+  into them. Answer: yes, and the surface is small — of **526** `CHAOS_DB` entries, **507** carry a
+  body resource of their own, **13** inherited `c0807a07-…` (the vampire has since been minted a body
+  → **12** left) and **6** have none at all (Beholder, Vampire Squid + Tentacle, Corpse Flower,
+  Myconid). The 12 are all *humans* — the neutral-traveller stems of obs #009, already seen
+  half-composed — and `c0807a07-…` turns out to be **`BASE_Humans_Male`'s own** resource
+  (`BASE_Bipedal` carries the same id), so they are half-dressed, not invisible. Donor search: no
+  male Guard/Harper/Zhentarim/Aggressive/StoneCursed template in vanilla carries a CVRID of its own,
+  so the candidates are human resources from neighbouring stems (`..._Crowd_Guard_A d1f4b7e5-…`,
+  `Cine_Humans_Male_Guild_Melee_01 2f4005b0-…`, `..._Crowd`, `..._Crowd_Rich_A`, the citizen
+  patterns). No offline ranking exists: both shipped visual catalogs in `Shared.pak` are
+  `MaterialPresetBank`s (pointer + owning template, no garments).
+  Shipped: `tools/gen_look_templates.py` gained **probe-only entries** (no `pool` key ⇒ template in
+  the pak, listed by `!chaos_look`, never in `CHAOS_DRESSED`, so an unproven body cannot reach a live
+  spawn) and minted Commoner (CROWD/RICH), Guard (GUARDA/CITIZEN), Harper (GUILD/PATTERNED);
+  `!chaos_look` now logs `the pool spawns <id>` vs `PROBE ONLY` per entry and points at the fragment
+  filter. **Pending the owner's run** (see `docs/console-commands.md` §3.10c): first
+  `!chaos_look guard CHAOS_EQ_Outfit_Camp` — if LOOK BARE arrives dressed the stem needs nothing;
+  then the labelled ladder per stem. A winner is promoted by giving its variant a `pool` label.
+  Gates: lint_lua 16 files 0 errors, sim_pack_pick 712/712, sim_rounds 65/0, sim_tune,
+  sim_panel_toggle, sim_join_toast 35/0, check_pack_entries PASS; the installed pak's
+  `ChaosDressed.lsf` was re-extracted and read back (7 nodes, each parented to the pool entry's own
+  MapKey, `VisualTemplate=""`, a vanilla CVRID). `!chaos_root` still expects 1958 (probe templates are
+  not pool entries). Table + remaining candidates in `docs/backlog.md`.
 
 - **v3.93 — obs #010: spawned monster creatures (the vampire) are naked except for our weapon —
   garment packs for them (2026-12-10, branch `fix-monster-clothes`; PAK INSTALLED incl. v3.94)**:

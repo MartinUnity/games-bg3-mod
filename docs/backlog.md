@@ -9,11 +9,11 @@ when they graduate. Date each entry; delete when done or rejected.
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
   `ParentTemplateId` through the six cached RootTemplate extracts)**: **507** carry a body
   resource of their own (wolf, bear, devil, displacer beast ... — a creature's resource *is* its
-  pelt, so they are dressed by definition), **12 still ride the generic `BASE_Bipedal` resource
-  `c0807a07-...`**, and **6** have none at all (Beholder, both Vampire Squids + the Tentacle,
-  Corpse Flower, Myconid — body-less by nature, and nobody has ever seen them naked). So the 12
-  are the whole remaining naked-risk surface, and they are all humans — the "neutral traveller"
-  spawns of obs #009, which already showed as *half-composed* (fine shirt torso, bare legs, bare
+  pelt, so they are dressed by definition), **12 still inherit `c0807a07-...`**, and **6** have none
+  at all (Beholder, both Vampire Squids + the Tentacle, Corpse Flower, Myconid — body-less by nature,
+  and nobody has ever seen them naked). `c0807a07-...` is **`BASE_Humans_Male`'s own** body resource
+  (`BASE_Bipedal` carries the same id), so these 12 are not invisible — they are the "neutral
+  traveller" spawns of obs #009, already showing as *half-composed* (fine shirt torso, bare legs, bare
   feet): same disease as the vampire's, milder stage.
 
   | pool entry | MapKey | same-stem template that HAS a body resource |
@@ -27,18 +27,32 @@ when they graduate. Date each entry; delete when done or rejected.
   | Human Melee / Ranger — Zhentarim | `Humans_Male_Zhentarim_Melee_58876bb3-...`, `_Ranger_5c6e3640-...` | none |
   | Human Melee — Oathbound | `UND_StoneCursed_99e81cea-...` | none |
 
-  Only two of the twelve have a same-family donor; for the rest a human resource from another
-  stem has to be tried (the vampire's donor came from a different template in the same family —
-  a *monster's* resource is what breaks). **There is no offline shortcut for the rest**: the
-  resource is only a pointer. `Shared.pak`'s `Content/[PAK]_CharacterVisuals/_merged.lsf`
+  Only Commoner and FlamingFist have a same-stem template with its own body resource; for Guard,
+  Harper, Guild, Zhentarim, Aggressive and StoneCursed the male stem has **zero** same-stem donors, so
+  the candidate is a human resource from a neighbouring stem (the vampire's donor came from a
+  different template in the same family — a *monster's* resource is what breaks). Human candidates
+  worth trying, all copied from vanilla root templates: `BASE_Humans_Male_Crowd` `4047c801-…` (street
+  clothes), `BASE_Humans_Male_Crowd_Rich_A` `6efa6e3e-…` (fine clothes),
+  `BASE_Humans_Male_Crowd_Guard_A` `d1f4b7e5-…` (a guard crowd body — same job, same race/gender),
+  `BASE_Humans_Male_Crowd_Citizen_A_Pattern_A` `b447444a-…` / `_Patterned` `7b2a4fad-…`, and
+  `Cine_Humans_Male_Guild_Melee_01` `2f4005b0-…` (the only male faction human with a CVRID).
+  **v3.100 pre-staged the probes**: Commoner + Guard(melee) + Harper(melee) each have TWO minted
+  variants that are *not* in `CHAOS_DRESSED` — an entry without a `pool` key is template-only, so an
+  unproven body can never reach a live spawn — and `!chaos_look` now logs "PROBE ONLY" per entry.
+  Test order matters: run `!chaos_look guard CHAOS_EQ_Outfit_Camp` FIRST — if LOOK BARE arrives
+  dressed, that stem composes gear fine and needs no minting at all. Still untouched: the `_Ranger`
+  variants of Guard/Harper/Zhentarim (separate pool ids), `Humans_Male_Guild_Melee`,
+  `Humans_Male_Zhentarim_*`, `BASE_Humans_Male_Aggressive`, `UND_StoneCursed`, FlamingFist.
+  **There is no offline shortcut for the rest**: the resource is only a pointer. `Shared.pak`'s
+  `Content/[PAK]_CharacterVisuals/_merged.lsf`
   (1.97 MB) is a `MaterialPresetBank` — 622 `Resource` nodes, id → CVRID, `Name` → the owning
   template (`bafff507-...` → `Vampire_Spawn_A_c8bdda43-...`) — and
   `[PAK]_Character_Visual_Templates/_merged.lsf` (18 KB, 168 nodes) is the same kind of thing.
   Neither lists garments, so "has a CVRID" ≠ "is clothed": every candidate earns its place by an
   in-game eye test. Recipe to extend the ladder: add the entry to `DRESSED` in
-  `tools/gen_look_templates.py` (one `variants` line per candidate donor) and re-run it —
-  `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled. Smallest useful first
-  session: Commoner + Guard + Harper = 3 entries × (BARE + 2 donors) = 9 actors, one look.
+  `tools/gen_look_templates.py` (one `variants` line per candidate donor, and NO `pool` key while
+  probing) and re-run it — `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled;
+  give the winner a `pool` label to make it live.
 - **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
   `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
   turn bar shows), one attribute if the owner wants it fixed.

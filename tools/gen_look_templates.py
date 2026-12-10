@@ -27,6 +27,13 @@ character resource that vanilla actually dresses an NPC with. Clearing `VisualTe
 nor breaks it. The winner keeps the v3.96 MapKey (`CHAOSDRESSED_Vampire`), so saved spawns of that id
 simply get the fixed body.
 
+v3.100 - probe-only entries (no `pool` key): the 12 human stems of CHAOS_DB (the "neutral
+traveller" spawns of obs #009) get a labelled ladder WITHOUT joining CHAOS_DRESSED, so an
+unproven donor can never reach a live spawn. Note they do not lack a body resource: they inherit
+`c0807a07-...`, which is `BASE_Humans_Male`'s OWN resource (`BASE_Bipedal` carries the same id),
+which is why they showed half-composed rather than invisible. Decisive test first: run the probe
+WITH a pack argument - if LOOK BARE composes the pack, the stem needs no minting at all.
+
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
 ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
 children. The parent is the pool entry's OWN template, so physics, race and display name all stay
@@ -57,7 +64,9 @@ TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/dressed")
 
 # pool entry id -> the ladder to mint for it. `label` is what the probe shows above the actor's
 # head; `short` freezes the MapKey (uuid5 of CHAOSDRESSED_<short>), so keep names for anything a
-# save may hold. `pool` names the variant dressPool() puts into CHAOS_DB.
+# save may hold. `pool` names the variant dressPool() puts into CHAOS_DB; LEAVE `pool` OUT to mint
+# a probe-only entry (template in the pak, listed by !chaos_look, but NOT in the live pool) - use
+# that for donors nobody has eyeballed yet, so an unproven body resource cannot reach a real spawn.
 DRESSED = {
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
         "nm": "Vampire",                                # label for !chaos_look
@@ -71,6 +80,79 @@ DRESSED = {
                 "visual": "",                           # cleared: obs #011 #4 = fully clothed
                 "note": "proven live obs #011 #4: body resource of a clothed vampire NPC + "
                         "VisualTemplate cleared",
+            },
+        ],
+    },
+    # v4.00 - the human stems of the pool (the "neutral traveller" spawns of obs #009, which showed
+    # half-composed: fine shirt torso, bare legs, bare feet). These do NOT lack a body resource:
+    # they inherit c0807a07-..., which is BASE_Humans_Male's OWN resource (BASE_Bipedal uses the same
+    # id). So the open question is whether that base body composes gear at all - run the probe WITH
+    # a pack argument (`!chaos_look guard CHAOS_EQ_Outfit_Camp`): if LOOK BARE arrives dressed, the
+    # stem needs no minting and only the variants below that beat it matter.
+    # No same-stem male donor exists for Guard/Harper (0 templates of that stem carry a CVRID), so
+    # every candidate here is a human resource from a neighbouring stem - race and gender match,
+    # role matches where a vanilla crowd template for the same job exists.
+    "BASE_Humans_26287685-17a9-443d-ab87-9d00f9fa7b3d": {
+        "nm": "Commoner",
+        "variants": [
+            {
+                "label": "CROWD",
+                "short": "CommonerCrowd",
+                "stats": "Human_Commoner",
+                "cvrid": "4047c801-a7df-3040-9d96-6e2484ee8f94",    # BASE_Humans_Male_Crowd
+                "visual": "",
+                "note": "human male crowd body (vanilla street clothes)",
+            },
+            {
+                "label": "RICH",
+                "short": "CommonerRich",
+                "stats": "Human_Commoner",
+                "cvrid": "6efa6e3e-e314-5b8d-1ad1-c73fb7a2e652",    # BASE_Humans_Male_Crowd_Rich_A
+                "visual": "",
+                "note": "human male rich-citizen crowd body (fine clothes)",
+            },
+        ],
+    },
+    "Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37": {
+        "nm": "Guard",
+        "variants": [
+            {
+                "label": "GUARDA",
+                "short": "GuardCrowdA",
+                "stats": "Human_Melee",
+                "cvrid": "d1f4b7e5-4f38-478e-0416-b269639e2184",    # BASE_Humans_Male_Crowd_Guard_A
+                "visual": "",
+                "note": "vanilla human male GUARD crowd body - same job, same race/gender",
+            },
+            {
+                "label": "CITIZEN",
+                "short": "GuardCitizen",
+                "stats": "Human_Melee",
+                "cvrid": "b447444a-3bde-fcbb-1395-50e2ff889dd1",    # ..._Crowd_Citizen_A_Pattern_A
+                "visual": "",
+                "note": "human male citizen body (plain clothes, no armour)",
+            },
+        ],
+    },
+    "Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04": {
+        "nm": "Harper",
+        "variants": [
+            {
+                "label": "GUILD",
+                "short": "HarperGuild",
+                "stats": "Human_Melee",
+                "cvrid": "2f4005b0-42d4-b4a3-741c-137af0f0fc33",    # Cine_Humans_Male_Guild_Melee_01
+                "visual": "",
+                "note": "the only male faction human with its own body resource (a cutscene Guild "
+                        "double of the same stem family)",
+            },
+            {
+                "label": "PATTERNED",
+                "short": "HarperCitizen",
+                "stats": "Human_Melee",
+                "cvrid": "7b2a4fad-9af4-928c-288e-76e8d01f31c5",    # ..._Crowd_Citizen_A_Patterned
+                "visual": "",
+                "note": "human male citizen body, patterned variant",
             },
         ],
     },
@@ -108,7 +190,7 @@ def mint(name, parent, spec):
 def main() -> int:
     for entry in DRESSED.values():
         labels = [v["label"] for v in entry["variants"]]
-        if entry["pool"] not in labels:
+        if entry.get("pool") and entry["pool"] not in labels:
             print(f"FAIL: pool variant '{entry['pool']}' is not in the ladder {labels}")
             return 1
         for var in entry["variants"]:
@@ -129,7 +211,7 @@ def main() -> int:
             name = f"CHAOSDRESSED_{var['short']}"
             node, dressed_id, _ = mint(name, var.get("parent", pool_parent), var)
             nodes.append(node)
-            if var["label"] == entry["pool"]:
+            if var["label"] == entry.get("pool"):
                 chosen = dressed_id
                 lua.append(f'  ["{pool_id}"] = "{dressed_id}",')
             variants.append((var["label"], dressed_id, var["cvrid"],
@@ -139,7 +221,8 @@ def main() -> int:
     lua.append("}")
     lua.append("CHAOS_LOOK = {")
     for i, (short, base_id, chosen, variants) in enumerate(pairs, 1):
-        lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", dressed = "{chosen}",')
+        lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", '
+                   f'dressed = "{chosen or ""}",')
         lua.append("    variants = {")
         for label, dressed_id, cvrid, vis, note in variants:
             lua.append(f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
@@ -163,7 +246,9 @@ def main() -> int:
     for pool_id, entry in sorted(DRESSED.items()):
         print(f"  {pool_id}")
         for var in entry["variants"]:
-            mark = "  <- in the pool" if var["label"] == entry["pool"] else ""
+            mark = "  <- in the pool" if var["label"] == entry.get("pool") else ""
+            if not mark and not entry.get("pool"):
+                mark = "  (probe only)"
             print(f"      {var['label']} CHAOSDRESSED_{var['short']}"
                   f"_{uuid.uuid5(TEMPLATE_NS, 'CHAOSDRESSED_' + var['short'])}{mark}")
     return 0
