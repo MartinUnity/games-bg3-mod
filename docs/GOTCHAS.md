@@ -548,6 +548,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   checked against the loaded stats with vanilla `EQP_Leather`/`EQP_ScaleMail`/`EQP_Splint`/
   `EQP_Robe` as the net since v3.89) and `EQ_Underwear_<race>` packs to no-armor ones;
   `!chaos_packtest` / `!chaos_packs` remain as the regression probes.
+- ⚠️⚠️ **v3.93 obs #010 — bare monster templates: `BASE_*` creature root templates carry NO
+  `Equipment` attribute at all** (verified in `Public/Shared/RootTemplates/_merged.lsf`:
+  `BASE_Undead_Vampire` MapKey `d9f878df-…`, Stats `Vampire`, no Equipment, no own CVRID — the
+  clothed vanilla vampires are separate story templates `Vampire_Spawn_Human_Male` etc., which
+  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body, and the only
+  post-spawn route that composes art is a pack give; the old armour-ITEM fallback cannot compose
+  and just replaces what the template was born with (none). Monsters also fight in their NATIVE
+  AC — the Vampire sheet is `data "Armor" "12"` + `data "ArmorType" "Cloth"`, i.e. designed to wear
+  clothes, not plate. Fix shipped (v3.93): non-CHAOST spawns get a GARMENT pack
+  (`CHAOS_EQ_Outfit_*` in our `Stats/Generated/Equipment.txt`, entries = vanilla `ARM_Vanity_Body_*`
+  / `ARM_Camp_*` — all non-Breast-slot, so native AC is untouched; race chosen by `Osi.GetRace`,
+  humanoid races still get their `EQ_Underwear_<race>`, unknown races are logged `LOOK-SKIPPED` and
+  left as vanilla dressed them). ⚠️ Vanilla's own monster packs are weapon + optional `ARM_*_Body`
+  only — no monster pack references clothing entries — so whether a garment renders on a given
+  monster body is an IN-GAME question: A/B it with `!chaos_packtest <pack> vampire` (now takes a
+  creature name, and logs race + default equipment set). Offline gate for the new failure class
+  (pack entry that resolves to nothing): `python3 tools/check_pack_entries.py` — every
+  `add equipment entry` must exist in vanilla stats with a RootTemplate on its `using` chain.
+  Vanilla stats have NO race gate on items (0 of 545 Armor.txt entries carry `data "Race"`), so a
+  garment entry resolves for any race string; only the art fit is unproven.
   Fully-composed
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not

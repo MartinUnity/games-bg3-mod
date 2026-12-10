@@ -91,6 +91,10 @@ local RACE_TO_TYPE = {
     Halfling = "Humanoid", Bugbear = "Humanoid", Gnoll = "Humanoid", Meazel = "Humanoid",
     Imp = "Fiend", Devil = "Fiend", Demon = "Fiend",
     Skeleton = "Undead", Zombie = "Undead", Ghoul = "Undead",
+    -- v3.93: live-verified in the owner's log ("enemy: BASE_Undead_Vampire_… lvl 1 race Vampire
+    -- type ?"), which also left our wild-pack typing blind for vampires (type "?")
+    Vampire = "Undead", Ghast = "Undead", Mummy = "Undead", Wight = "Undead",
+    Banshee = "Undead", Specter = "Undead", Lich = "Undead", DarkJusticiar = "Undead",
     Owlbear = "Monstrosity", Bulette = "Monstrosity", HookHorror = "Monstrosity",
     Worg = "Monstrosity", DisplacerBeast = "Monstrosity",
     Ogre = "Giant",
@@ -951,37 +955,61 @@ Ext.RegisterConsoleCommand("chaos_packs", function (_, pattern)
     if not ok then log("chaos_packs threw:", err) end
 end)
 
--- !chaos_packtest [EQP_NAME] [RACE] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81) +
+-- !chaos_packtest [EQP_NAME] [TARGET] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81) +
 -- obs #009 re-test (v3.89): spawn one CHAOST fighter_brute L4 (id from OUR OWN CHAOS_TEAMS
--- table -- hand-typed ids are a trap), RACE = token like halfelf_m / tiefling_m / halfling_m
+-- table -- hand-typed ids are a trap), TARGET = token like halfelf_m / tiefling_m / halfling_m
 -- (default dwarf_f), then apply the pack POST-spawn (default EQP_Duergar_ScaleMail; pass e.g.
 -- CHAOS_EQ_Plate to eyeball one of our packs on a specific race before whole-squad testing).
 -- v3.89: the command now says up front whether that pack name exists in the loaded stats --
 -- that is the line that would have caught obs #009 days earlier.
+-- v3.93 obs #010: TARGET may also be a CREATURE - a CreatureDB stats name or id substring
+-- ("vampire", "BASE_Undead_Vampire", "ghast"...) or a full template id - so a garment pack can
+-- be A/B-ed on a bare monster body in one command, e.g. !chaos_packtest CHAOS_EQ_Outfit_Rich vampire.
+-- The log then also prints the spawned creature's race and its default equipment set, which
+-- settles what the template is born with vs what the pack adds.
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
-Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, raceTok)
+local function packtestCreatureId(who)
+    if who:find("[a-f%d][a-f%d][a-f%d][a-f%d]%-", 1) then return who end   -- full template id
+    local needle = who:lower()
+    for _, group in pairs(CHAOS_DB or {}) do
+        for _, e in ipairs(group) do
+            if e.id:lower() == needle or (e.nm and e.nm:lower():find(needle, 1, true)) then
+                return e.id
+            end
+        end
+    end
+    return nil
+end
+Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
-    local who = (raceTok and raceTok ~= "") and raceTok or "dwarf_f"
+    local who = (target and target ~= "") and target or "dwarf_f"
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_packtest: no host"); return end
     local known = EquipmentSetLoaded(pack)
     log("chaos_packtest:", pack, "in loaded stats:",
         known == true and "YES" or (known == false and "NO - give will do nothing" or "UNCHECKED"))
     local id = nil
-    local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
-    if list then
-        for _, s in ipairs(list) do if s:find("_" .. who) then id = s end end
+    if who:match("^[a-z]+_[mf]$") then
+        local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
+        if list then
+            for _, s in ipairs(list) do if s:find("_" .. who) then id = s end end
+        end
+        if not id then log("chaos_packtest: fighter_brute L4 '" .. who .. "' not in CHAOS_TEAMS"); return end
+    else
+        id = packtestCreatureId(who)
+        if not id then log("chaos_packtest: no creature in CHAOS_DB matches '" .. who .. "'"); return end
     end
-    if not id then log("chaos_packtest: fighter_brute L4 '" .. who .. "' not in CHAOS_TEAMS"); return end
     local ok, res = pcall(function ()
         local created = Osi.CreateAtObject(id, host, 1, 0, "", 1)
         log("chaos_packtest: spawn", id, "->", created)
         if created and created ~= "" then
+            local okR, r = pcall(Osi.GetRace, created, 0)
+            log("chaos_packtest: race:", (okR and tostring(r)) or ("threw: " .. tostring(r)))
             local okD, def = pcall(Osi.GetDefaultEquipmentSet, created)
             log("chaos_packtest: default set:", okD and tostring(def) or ("threw: " .. tostring(def)))
             local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
             log("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
-            log("chaos_packtest: inspect the mob -- legs/boots yes/no")
+            log("chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)")
         end
     end)
     if not ok then log("chaos_packtest threw:", res) end

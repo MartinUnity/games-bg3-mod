@@ -28,7 +28,7 @@ game restart, nothing persisted).
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
-| `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`); v3.89 says up front whether that pack exists in the loaded stats | n/a (direct spawn) |
+| `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed (`Ext.Stats.GetStats("EquipmentSet")`) + how many of our `CHAOS_EQ_*` look-packs are among them; writes the matches to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -235,7 +235,7 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10 `!chaos_packtest [PACK] [RACE]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89)
+### 3.10 `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93)
 Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
 `CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
 donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
@@ -256,6 +256,26 @@ chaos_packtest: CHAOS_EQ_HalfPlate in loaded stats: YES
 our packs sat in the wrong stats channel for five versions, and the give returned nil for an
 unknown pack just like it does on success, so the old log line proved nothing). See `!chaos_packs`
 for the census.
+
+**v3.93 (obs #010, naked vampire):** TARGET may also name a CREATURE — a `CHAOS_DB` stats name
+or id substring (`vampire`, `BASE_Undead_Vampire`, `ghast`, …) or a full template id. The mob
+spawned is then a bare monster template (root templates like `BASE_Undead_Vampire` carry NO
+`Equipment` attribute — the clothed vanilla vampires are separate story templates), so this is
+the one-command A/B for the garment packs: `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`.
+The log prints the spawn's `race` (`Osi.GetRace`) and its `default set`
+(`Osi.GetDefaultEquipmentSet`) before the give, so "born with nothing" vs "the pack added it"
+is explicit:
+
+```
+chaos_packtest: CHAOS_EQ_Outfit_Rich in loaded stats: YES
+chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-… -> <guid>
+chaos_packtest: race: Vampire
+chaos_packtest: default set: <whatever the template was born with, often empty>
+chaos_packtest: GiveEquipmentSet CHAOS_EQ_Outfit_Rich -> nil   (nil = call ran, NOT proof — GOTCHAS 2)
+```
+
+Whether the garments actually render on that body is a visual question only you can answer —
+that is the point of the probe.
 
 ### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009)
 

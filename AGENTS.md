@@ -163,7 +163,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
   `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
   round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),
-  `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file).
+  `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file)
+  and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
+  `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
+  chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds

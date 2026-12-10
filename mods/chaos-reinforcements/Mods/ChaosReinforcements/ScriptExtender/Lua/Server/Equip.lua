@@ -107,6 +107,37 @@ local UNDERWEAR_PACKS = {
     gnome = "EQ_Underwear_Gnomes",   dragonborn = "EQ_Underwear_Dragonborn",
 }
 
+-- v3.93 obs #010 (owner: "my first vampire was completely naked except for the weapon"):
+-- the pack route above only ever fired for ids carrying a `<race>_<m|f>_<guid>` token, i.e. our
+-- own CHAOST humanoids. Creature spawns from CreatureDB (BASE_Undead_Vampire and friends) have no
+-- such token, so they took the armour-ITEM fallback - which cannot compose a body (obs #007) and
+-- only overwrites whatever the template was born with. Ground truth from merged.lsx:
+-- BASE_Undead_Vampire (stats entry `Vampire`) has NO `Equipment` attribute at all - vanilla's
+-- clothed vampires are separate story templates (Vampire_Spawn_Human_Male, Cazador's court) that
+-- build_creature_db.py filters out. A BASE_* spawn is a bare body, and the only post-spawn route
+-- that composes art is a pack give.
+-- So creatures get a GARMENT pack instead of an armour item. Two properties matter:
+--   1. no Breast-slot entry -> the creature keeps its NATIVE AC (stats data "Armor"; the Vampire
+--      sheet itself says data "ArmorType" "Cloth" - monsters are designed to wear clothes), and
+--   2. race-agnostic entries (ARM_Camp_* / ARM_Vanity_Body_*), because a creature's race string is
+--      "Vampire"/"Ghoul" and there is no `ARM_Underwear_Vampire` to resolve.
+-- Packs live in our Stats/Generated/Equipment.txt (CHAOS_EQ_Outfit_*); the Camp set is first
+-- because ARM_Camp_Body/ARM_Camp_Shoes are the garments vanilla itself ships inside packs.
+local OUTFIT_PACKS = {
+    "CHAOS_EQ_Outfit_Camp", "CHAOS_EQ_Outfit_Traveller", "CHAOS_EQ_Outfit_Shirt",
+    "CHAOS_EQ_Outfit_Leathers", "CHAOS_EQ_Outfit_Rags", "CHAOS_EQ_Outfit_Rich",
+    "CHAOS_EQ_Outfit_Noble",
+}
+-- Live race strings (Osiris GetRace) we know are humanoid-shaped and worth dressing. Grown from
+-- playtest logs exactly like RACE_TO_TYPE: anything missing logs `equip: LOOK-SKIPPED <race>` and
+-- keeps the vanilla look, because a tunic on a spider is worse than a bare vampire.
+local CLOTHED_RACES = {
+    Vampire = true, Ghoul = true, Ghast = true, Zombie = true, Mummy = true, Wight = true,
+    Banshee = true, Specter = true, Lich = true, DarkJusticiar = true, Doppleganger = true,
+    Cambion = true, ArchCambion = true, Deva = true, Meenlock = true, Redcap = true,
+    Dryad = true, Hag = true, Grell = true, IntellectDevourer = true,
+}
+
 -- EquipmentSet entries the running game actually parsed (memoized). Returns nil when the
 -- Ext.Stats probe is unavailable/failed, in which case the name is trusted as before.
 -- No SE value is ever compared with `nil` (GOTCHAS 2) - truthiness and type() only.
@@ -115,6 +146,7 @@ local EQUIPMENT_SET_PROBED
 local OUR_PACK_NAMES = {}
 for _, pool in pairs(EQUIP_PACKS) do for _, n in ipairs(pool) do OUR_PACK_NAMES[n] = true end end
 OUR_PACK_NAMES[ROBE_PACK] = true
+for _, n in ipairs(OUTFIT_PACKS) do OUR_PACK_NAMES[n] = true end
 
 function EquipmentSetLoaded(name)
     if EQUIPMENT_SETS == nil and not EQUIPMENT_SET_PROBED then
@@ -188,6 +220,40 @@ local function bandCandidates(band)
     for i = 1, #pool do out[#out + 1] = pool[((start + i - 2) % #pool) + 1] end
     out[#out + 1] = EQUIP_PACKS_VANILLA[band]
     return out
+end
+
+-- Random rotation over our garment packs (same "no two mobs in a squad look identical" rule as
+-- the armour bands). No vanilla net on purpose: for a creature, "give nothing" IS the safe net -
+-- it keeps exactly the look vanilla gave the template.
+local function outfitCandidates()
+    local start = math.random(1, #OUTFIT_PACKS)
+    local out = {}
+    for i = 1, #OUTFIT_PACKS do out[#out + 1] = OUTFIT_PACKS[((start + i - 2) % #OUTFIT_PACKS) + 1] end
+    return out
+end
+
+-- The creature's own race as the engine knows it ("Vampire", "Ghoul", "Skeleton"...). The enemy
+-- probe in Chaos.lua reads the same call, so the value shape is live-verified.
+local function creatureRace(created)
+    local okR, r = pcall(Osi.GetRace, created, 0)
+    if not okR or not r or r == "" or r == "nil" then return nil end
+    return tostring(r)
+end
+
+-- Garment candidates for a creature spawn, returned as (candidates, label); candidates is nil when
+-- the race is unknown - then the creature keeps exactly the look vanilla gave its template:
+--   race resolves to one of our donor races -> that race's vanilla underwear pack (the pack that
+--     already composes legs for our CHAOST humanoids),
+--   race in CLOTHED_RACES -> our OUTFIT ladder,
+--   anything else -> nil (leave the creature exactly as vanilla dressed it).
+local function creatureOutfit(raceStr)
+    if not raceStr then return nil, "race unknown" end
+    local donor = RACE_TO_DONOR and RACE_TO_DONOR[raceStr]
+    if donor and UNDERWEAR_PACKS[donor] then
+        return { UNDERWEAR_PACKS[donor] }, "underwear/" .. raceStr
+    end
+    if CLOTHED_RACES[raceStr] then return outfitCandidates(), "outfit/" .. raceStr end
+    return nil, raceStr
 end
 
 local T_RANGED = "ST_SimpleRangedWeapons"           -- longbow/shortbow/light crossbow (all simple)
@@ -688,6 +754,17 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     -- v3.89: they ALSO return nil for a pack name the stats never registered, so the pack
     -- name is checked against the loaded EquipmentSet table first (obs #009).
     local race = tostring(entry.id or ""):match("_([%a]+)_[mf]_[a-f%d%-]+$")
+    -- v3.93 obs #010: no token -> a CreatureDB creature (BASE_Undead_Vampire and friends), whose
+    -- root templates carry no Equipment attribute at all - bare bodies. Ask the engine for the
+    -- creature's own race and dress it in GARMENTS (see OUTFIT_PACKS above) instead of armour
+    -- items: armour=nil keeps the creature's NATIVE AC, which is what its stats sheet designed.
+    local lookRace = race
+    local outfit, outfitLabel = nil, nil
+    if not race then
+        lookRace = creatureRace(created)
+        outfit, outfitLabel = creatureOutfit(lookRace)
+        if outfit then armor = nil end
+    end
     local packApplied = false
     if race and (armor or UNDERWEAR_PACKS[race]) then
         local pack, what
@@ -708,17 +785,33 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
             log("equip: PACK-UNAVAILABLE", armor or race,
                 "- no EquipmentSet matched, gear roll takes the old route")
         end
+    elseif outfit then
+        local pack = pickPack(outfit, outfitLabel)
+        if pack then
+            local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+            packApplied = okP and pr ~= false
+            log("equip:", packApplied and "LOOK" or "LOOK-FAILED", pack, outfitLabel,
+                okP and "" or tostring(pr))
+        else
+            log("equip: LOOK-UNAVAILABLE", outfitLabel,
+                "- no EquipmentSet matched, creature keeps its vanilla look")
+        end
+    elseif not race then
+        log("equip: LOOK-SKIPPED", tostring(lookRace),
+            "- race not in CLOTHED_RACES (add it if the mob looks naked)")
     end
     -- no armor (innate/native AC) -> still give a random garment so the mob isn't
-    -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting")
+    -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting").
+    -- v3.93: a creature already dressed via the LOOK pack above skips this roll - one garment
+    -- route is enough, and GenerateTreasure garments never compose body art anyway (obs #007).
     local clothes = nil
-    if not armor then
+    if not armor and not outfit then
         clothes = (tier == 4) and T_CLOTHES_RICH or T_CLOTHES_COMMON
     end
     local tag = groupTier and ("(group " .. groupTier .. (isBoss and " boss" or "") .. ")") or "(roll)"
     log("equip: tier", tier, tag, "role", weaponRoleFor(entry),
         weapon or (extras and "kit-only") or "innate",
-        "+", armor and (armor .. "-armor") or (clothes and "clothes" or "native-armor"),
+        "+", armor and (armor .. "-armor") or (outfit and "garments") or (clothes and "clothes" or "native-armor"),
         "+", extras and (#extras .. " extra") or "no extra",
         "prof", entry.prof or (entry.unarmed and "innate" or "-"))
     -- v3.37: GenerateTreasure failures must be LOUD (the armor tables failed silently

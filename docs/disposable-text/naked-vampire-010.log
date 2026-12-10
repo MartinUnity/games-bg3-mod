@@ -1,0 +1,297 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:03] difficulty probe: baseline
+[CHAOS +00:00:03] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:03] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:03] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:03] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:03] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:03] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:13] wild: crime-region WLD_Main_A = WLD_Main_A_GOB
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 26505978
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 131 | leader names 19 | probes 0 | groups 3 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 113 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 3 persisted group(s) from the save ( 3 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: 3 stray packs still roam the area - no fight within 5 min and they fade away.
+[CHAOS +00:00:16] names: restored 17 leader name(s) ( 17 tracked , 2 forgotten  )
+[CHAOS +00:00:22] wild: group 7 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:22] wild: group 8 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:22] wild: group 9 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:54] round clock opened for 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba - participants 11
+[CHAOS +00:00:54] ================ COMBAT 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba STARTED ================
+[CHAOS +00:00:54] encounter draw: second wave 10% (band 0-10%, difficulty baseline)
+[CHAOS +00:00:54] CombatStarted 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba no reinforcements (roll 51 > 30 stack 1)
+[CHAOS +00:00:54] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba )
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:11] wild: no spawn - load grace ~23s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:41] wild: region -> WLD_Main_A
+[CHAOS +00:04:41] wild: crime-region -> WLD_Main_A_GOB
+[CHAOS +00:04:41] wild: no spawn - max groups (3)
+[CHAOS +00:08:07] wild: group 8 aggroed by S_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604 ( 10 mobs ); backoff arms only after a real fight
+[CHAOS +00:08:23] wild: real fight confirmed (group 8) - backoff 9min
+[CHAOS +00:09:11] wild: no spawn - encounter backoff ~9min left
+[CHAOS +00:10:42] wild: no spawn - encounter backoff ~7min left
+[CHAOS +00:12:12] wild: no spawn - encounter backoff ~6min left
+[CHAOS +00:12:13] round clock: 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba -> round 2 (CombatRoundStarted raw 2) in combat 23
+[CHAOS +00:12:13] round policy: combat 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba - party 10 -> escalation anchor round 4 (party-4 10, floor 4) - tier 1 windows in rounds 2/4/6
+[CHAOS +00:13:42] wild: no spawn - encounter backoff ~4min left
+[CHAOS +00:15:13] wild: no spawn - encounter backoff ~3min left
+[CHAOS +00:16:26] wild: group 7 despawns in ~ 4 min
+[CHAOS +00:16:26] wild: group 9 despawns in ~ 4 min
+[CHAOS +00:16:43] wild: no spawn - encounter backoff ~1min left
+[CHAOS +00:17:45] round clock: 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba -> round 3 (CombatRoundStarted raw 3) in combat 16
+[CHAOS +00:18:13] wild: no spawn - host in combat
+[CHAOS +00:18:27] wild: group 7 despawns in ~ 2 min
+[CHAOS +00:18:27] wild: group 9 despawns in ~ 2 min
+[CHAOS +00:20:27] wild: group 7 despawns in ~ 1 min
+[CHAOS +00:20:27] wild: group 7 expired ( 2 mobs wandered on, 0 corpses left ) at 364 41
+[CHAOS +00:20:27] wild: group 9 despawns in ~ 1 min
+[CHAOS +00:20:27] wild: group 9 expired ( 4 mobs wandered on, 0 corpses left ) at 228 41
+[CHAOS +00:21:50] round clock: 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba -> round 4 (CombatRoundStarted raw 4) in combat 15
+[CHAOS +00:21:50] escalation window: combat 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba tier 1 window 2/3 round 4 30% rolled 17  HIT
+[CHAOS +00:21:50] escalation: wave 1 lands in round 4 (strength 20%) - quiet through round 8 (grace 4 rounds), tier 2 windows in rounds 10/13 - nudge in round 5
+[CHAOS +00:21:50] wave scheduled: escalation for combat 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba at round 4 , strength 20% 
+[CHAOS +00:21:52] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:21:52] enemy: BASE_Undead_Vampire_ddd3b237-9656-7287-d31c-9beaea065ba2 lvl 1 race Vampire type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: BASE_Undead_Vampire_7f7a119f-da58-d088-25d8-2361357f0d42 lvl 1 race Vampire type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: S_GOB_GoblinLush_d738c9a4-a031-4dd9-912f-93cda8d8d8b7 lvl 1 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_RaiderHefty_fcbb04a8-f4e6-4065-901c-1a4a708ccd54 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_PainPriest_cad1854b-8f41-4038-b640-156ee0272f81 lvl 3 race Human type Humanoid faction ACT1_FOR_PainPriest_59c586cd-eca6-26bf-7f5a-b6fca6f3e016
+[CHAOS +00:21:52] enemy: WorgCompanion_Summon_6aeff05b-a26a-aaa4-adb5-9d687b3b464a lvl 2 race Monstrosity type ? faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_WarchiefGrumpy_126e39d1-7c38-453c-888b-4cddce7f3e41 lvl 3 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: Base_Crawling_Claw_858cbf7f-d7d0-44ca-8ab6-217c53df31a0 lvl 1 race CrawlingClaw type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:21:52] enemy: Undead_Zombie_Melee_FungalInfestation_8ffd2595-2c94-4a8e-2b73-43580e5921c6 lvl 3 race Zombie type Undead faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:21:52] enemy: Undead_Zombie_Melee_FungalInfestation_039cc4cf-42c0-b4ef-85d8-0bc4af66c560 lvl 3 race Zombie type Undead faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:21:52] enemy: BASE_Undead_Skeleton_77224326-99f5-615d-78f4-0a3509d0737b lvl 1 race Skeleton type Undead faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: Undead_Ghast_170ee4d3-5780-5e78-6dd3-45b28dc47484 lvl 6 race Ghast type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: Undead_Ghast_81881c01-c016-3822-8606-41c28f946177 lvl 6 race Ghast type ? faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: SHA_Skeleton_Ranger_8e0406b9-a257-1596-ac48-cea5d0dbf4cc lvl 1 race Skeleton type Undead faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: SHA_Skeleton_Melee_fa9ffc6f-1824-798f-2bd3-642b8462b0c7 lvl 1 race Skeleton type Undead faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_028_becef6c7-3c84-338f-af9d-82723da865c6 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_017_9f834efc-4c5c-329c-b031-cec9c2d983ea lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_108_eccf7545-cafb-429a-afe3-c5c2caad9cd8 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_109_5be62055-6e4a-443d-8ba2-244371cb687a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_107_5744803a-a28d-48c7-8634-83b2ef0eeb56 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_A_001_c2bfbd68-a611-4283-b8fb-4073ce9c1ceb lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: TOOL_Goblins_Ladder_10n5H_A_001_3a3e02a5-af2d-3857-b2d8-819269e32cf9 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_Potion_Healing_A_001_7b89d68c-281e-4e99-a0f4-cc8fc8981d66 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_Poison_Basic_000_554c4064-862b-45e2-87e4-8306608dfc01 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_110_3182eebd-58f6-4faf-9cf8-0b697bb42959 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_105_1f00a137-01c6-4ec0-826e-366dec25ef48 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_Volo_ChapelDoor_000_65830ed7-1358-4d46-b388-1d0476d9474f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_C_005_5d552daf-3b03-47d1-bcf6-92c6a1ab9510 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_C_004_182ce5a3-897c-4513-b71d-f7d95d14013f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_008_23525123-b293-403f-8f09-7c6db0b17c4a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_D_010_5496d577-d871-4aa3-a45b-344ac4f8bdb7 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_PenanceSlashing_fa96689e-264c-4e98-ba30-33be0a3b5371 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_PenancePiercing_da629f99-adbc-4c77-ae5f-a06b997b3a8a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GoblinPriestess_Statue_03_554a7eef-6b57-4b3f-a844-673b300a8f8a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GoblinPriestess_Statue_04_d00851b1-cc9f-4c72-bb26-477be47ac005 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: LTS_DUN_Candlestick_Wall_A_106_c2576eea-47b4-40f7-8366-5842b18dd080 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_067_4cfac25c-a5db-3092-aa14-073078b166a9 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_A_002_717ff00f-da0c-4292-a228-efb8a5eea573 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: GOB_TorturerSpear_003_8e89b27e-2c35-4f08-a0b1-01433a72f0c8 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_002_0f38697a-966d-4acf-9854-2575588a4064 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: INTERACT_LTS_GOB_Camp_Firebowl_B_000_59ee6e8a-607d-4011-a231-dfd6fd337e48 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_F_001_2bb04ed6-9e67-436f-9920-d410eded70ce lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_030_cd048993-edbc-3e54-a6ba-0dd5e8f50c09 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_F_000_6cc4f62e-bccc-457b-9316-5c8a89044246 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_B_002_a101f79f-2c5e-49f9-b29a-c00d923ef209 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_037_dfc96b0b-0c2a-32db-b482-9f6bb6094674 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_004_b9d72f47-96b0-466b-8a37-ab1480a8fbfc lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_003_d8f71d88-1e59-4995-a9f5-6f6678c0886b lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_VoloBallad_CageDoor_e370ae71-e10a-4a6c-9635-94783ae772cd lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_F_002_6e2f49cd-450d-4c7b-bc02-65f67a5fcbdd lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Bowls_H_002_fa42acbd-cd2d-4026-8e8a-7319466f1496 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_AlarmSystem_Main_B_161e3796-a279-4f21-b6ed-0529d800b27c lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: ALCH_Solution_Grenade_SporesToxic_e6b69507-56d6-2b61-2b79-baefff9081ff lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: LTS_GOB_Camp_Torch_B_015_16900d37-b52f-4a6f-9898-277acd9ba8db lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: Bipedal_Fey_Dryad_ConjureWoodlandBeings_6f31cf90-9e5a-2c08-557c-c06af7221a91 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_086_f90dee5d-5656-470e-8426-c693ec9ff4f9 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_015_8b2a0428-6317-3f6f-8b53-f57fe4d2d44a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_B_002_42dc6e17-c783-4ad0-9680-504c3e82d122 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_B_000_7556ba8a-36ff-4dcd-af2d-940f2fab7955 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_B_003_505615f2-ce7b-49f2-97c5-d0dda85f38d2 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_B_001_30fb9b3e-4762-4301-9c85-1e2223d3f44e lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_D_014_5fa7e2d2-2fa2-49ef-9e0a-657db1c56925 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_009_ad25fb0e-be0d-44f9-89b3-e92436def196 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_011_6fc7811a-fce2-4ebf-8a53-ee784b0439cc lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_Cluster_D_000_69e7c749-4125-4b19-9cfe-717c7f66e517 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Bowls_F_008_e3463877-9467-43dd-9403-06f8504a0527 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_Firebowl_Bowl_005_0ad92e4a-8d39-4bb0-888d-84c30bd19785 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Bowls_F_007_5af0d04e-9ae7-4692-b71a-c32a23f00a94 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: TOOL_Ladder_Rope_4n5H_A_277c4528-a519-41ca-8781-1339921cb361 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: GRN_AcidBottle_A_f429a2aa-2708-67fb-f08b-f1f5d3e43159 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: GRN_AcidBottle_A_9fb00ef2-84eb-c3cd-b4f7-f49a1efe65d9 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: S_GOB_GoblinWily_d8667091-dd64-499c-8bee-000cf42175fc lvl 1 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_010_50e48ecc-90ee-443c-9f49-0f21174d2b59 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GoblinPriestess_Statue_02_84e50877-e8b2-4a9c-89f1-c589fdb63643 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_Cluster_B_000_64c640a0-a0c3-40ed-b0f5-98970a404787 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Bowls_F_004_09662dab-635d-4e8c-a54f-efc4f7d77a2a lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_D_021_5264e81e-59fe-45aa-9347-034b5e0476f7 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_E_012_4be3e963-6d2f-4bd3-9c35-03b0a1768153 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_DUN_Candles_C_007_2f96863d-cbea-428b-8825-8841d344e77e lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_GOB_Camp_Torch_A_004_125e1dec-e106-47bb-9678-2302e2608ad4 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GoblinPriestess_Statue_01_dc68d2e5-b526-424b-ad9a-316238a75f65 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_102_51381623-d943-42b8-bc75-71d26554bb13 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_Firebowl_Bowl_007_8b1cbb19-a89a-40ee-8fcf-9410d3efe0b5 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_PainBible_cde9e487-07e4-43a8-a07c-a29890a1abd2 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: S_GOB_GoblinGlib_f63f921c-ae35-4574-9a70-30aee55fdb26 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GoblinJolly_59557329-d49b-448b-bdd0-fd66ae0d67f6 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GoblinBrash_35ffa172-7f23-4452-8f90-5dc24fd3bb6d lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GoblinPriest_b983c336-9a14-4e9b-adb9-4689e7e0afa9 lvl 4 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GoblinSulky_dd21e1d9-c426-4b12-b5a0-ef3445e9e967 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: LTS_Goblins_Camp_Torch_A_089_f8c6f007-39bd-4386-a87f-f7ccf984f251 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_SpiderNest_CageDoor_5c819af6-4db1-459f-8f83-ce9bf2bae07b lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_SpiderNest_Lever_Outside_0c21d309-f308-4174-9bef-b42fcf11fc07 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_SpiderNest_Lever_Inside_1465d82c-6979-4e9b-8026-c3100916b4f3 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_Torturers_Spike_3f1fa953-6a0d-4589-adfd-23c69603da2f lvl 3 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_Torturers_Goblet_0f18201e-2836-4642-8a26-d0a6e1a8a8cc lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GuardPolite_56540e3d-f1ac-441b-a690-5f9602c04b86 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_GuardVulgar_a063d18e-d513-4d30-80ea-40a5bffb4bd7 lvl 2 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: S_GOB_RaiderHardy_6687f78f-5d6a-40d4-8cfd-2b972dacde3c lvl 1 race Goblin type Humanoid faction ACT1_GOB_BattleStations_55f55a92-c2bf-4d69-a9aa-03f1178e5812
+[CHAOS +00:21:52] enemy: ALCH_Solution_Grenade_SporesToxic_18551245-7b33-bc14-27f8-4e6a68ec3d12 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: S_VFX_Cinematic_GOB_Camp_Firebowl_B_001_134b398b-ce91-4b6f-811e-ab83b6b85fb8 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: S_GOB_GoblinPriest_BrandingTool_9f58a5ab-aaed-44b5-8652-22ffc047a9d1 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_Drink_Cup_Metal_A_Water_000_96485b12-dc36-45d5-a389-7bb3fc35481e lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_Underdark_Gnomes_Sack_A_eb658494-6582-437e-a265-7dfbf1d1016c lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_B_b5237188-c96b-4ab6-a950-ade2dddf543d lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_B_341c5c68-8dce-45fa-8344-22ff043c6996 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_F_e6644878-8af8-4179-afa7-e0d7cc1ef2f3 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: BOOK_GOB_VoloElminsterGoblinLetter_000_3422ae8b-4af8-4f18-89f6-f39128454792 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: ALCH_Solution_Grenade_SporesToxic_89b4ab47-480b-c634-eb0c-a441c94e1622 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: CONT_Barrel_Alcohol_A_010_561db70c-b99a-4836-a670-b3ec31ed7d57 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_I_d17e9763-4643-4e1c-b9c3-2d4f78ec1888 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: BOOK_GEN_Gods_LoviatarScreed_000_d0829f42-d7f0-4f91-946d-201be3eadae5 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_Underdark_Gnomes_Sack_A_73def697-18ea-4508-82e8-00a4b6b094de lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_FOOD_Vegetable_SweetPotato_A_NOTAPPROVED_a1ec5dc2-d634-4caa-974e-c32c7854ae16 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: ALCH_Solution_Grenade_SporesToxic_4ca2e141-c737-980e-c8b5-fe4772208a38 lvl nil race nil type ? faction nil
+[CHAOS +00:21:52] enemy: CONS_FOOD_Vegetable_SweetPotato_A_NOTAPPROVED_4272f3bc-a44e-4f09-8371-81fe7a2180f1 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_FOOD_Vegetable_Cabbage_A_NOTAPPROVED_77bcd372-c118-4929-b1be-73653153b2c0 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_J_a673f97f-1fae-4260-a695-c73c9fd3c8dd lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_K_631baf7b-b2ab-410c-a7b9-7c5230afd773 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONS_FOOD_Vegetable_SweetPotato_A_NOTAPPROVED_e6327735-4202-4766-843f-6f39daf66a3b lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: DEC_GEN_KitchenInstrument_Bowl_A_Wood_A_b2035ccb-d1d0-4186-b521-a10b1ab93c24 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_F_2677a950-60ef-4ef6-95c8-647be17d4a15 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] enemy: CONT_GEN_Burlap_Sack_F_fbb16f4b-adf4-49a7-b8bc-6b52d17144ff lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:21:52] party: 8 enemies: 122
+[CHAOS +00:21:52] fight vs our own patrol - no reinforcements
+[CHAOS +00:26:13] round clock: 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba -> round 5 (CombatRoundStarted raw 5) in combat 10
+[CHAOS +00:26:13] escalation nudge: combat 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba round 5 - nudge (wave 2 of 3 still possible)
+[CHAOS +00:26:13] announce: The fighting carries down the road. Something is taking note.
+[CHAOS +00:26:25] round clock: 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba -> round 6 (CombatRoundStarted raw 6) in combat 10
+[CHAOS +00:26:25] ================ COMBAT 4d23c5b2-6ed1-5e1d-1aac-c3c9f3033cba ENDED =================
+[CHAOS +00:26:50] round clock opened for 42b71f23-6ba1-5c4f-8c14-693e8677e81f - participants 10
+[CHAOS +00:26:50] ================ COMBAT 42b71f23-6ba1-5c4f-8c14-693e8677e81f STARTED ================
+[CHAOS +00:26:50] encounter draw: second wave 1% (band 0-10%, difficulty baseline)
+[CHAOS +00:26:50] CombatStarted 42b71f23-6ba1-5c4f-8c14-693e8677e81f no reinforcements (roll 76 > 33 stack 2)
+[CHAOS +00:26:50] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 42b71f23-6ba1-5c4f-8c14-693e8677e81f )
+[CHAOS +00:27:52] round clock: 42b71f23-6ba1-5c4f-8c14-693e8677e81f -> round 2 (CombatRoundStarted raw 2) in combat 10
+[CHAOS +00:27:52] round policy: combat 42b71f23-6ba1-5c4f-8c14-693e8677e81f - party 8 -> escalation anchor round 6 (party-4 10, floor 4) - tier 1 windows in rounds 4/6/8
+[CHAOS +00:27:52] ================ COMBAT 42b71f23-6ba1-5c4f-8c14-693e8677e81f ENDED =================
+[CHAOS +00:28:00] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +00:28:36] wild: at CAMP ( S_GLO_Volo_2af25a85-5b9a-4794-85d3-0bd4c4d262fa) - spawns + aggro paused
+[CHAOS +00:28:46] wild: no spawn - CAMP quiet window (camp events flapping - sleep/wake/gathering)
+[CHAOS +00:30:18] wild: no spawn - chance roll 37 (need <=25, miss 1)
+[CHAOS +00:31:49] equip: tier 3 (group 2) role caster kit-only + clothes + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:31:49] equip: class kit 1 template(s) on a8dc1cad-dfbc-fe35-0078-8b3f03d56c78
+[CHAOS +00:31:49] support: caster band 3 2 item rolls on a8dc1cad-dfbc-fe35-0078-8b3f03d56c78
+[CHAOS +00:31:49] equip: potions 2
+[CHAOS +00:31:49] equip: tier 3 (group 2) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof MediumArmor;LightArmor;Shields;SimpleWeapons;MartialWeapons
+[CHAOS +00:31:49] equip: armor ARM_ChainShirt_921cd1e1 (medium)
+[CHAOS +00:31:49] support: ranged band 3 2 item rolls on 3a424704-2826-4261-69b0-5563a7b79f5c
+[CHAOS +00:31:49] equip: potions 2
+[CHAOS +00:31:49] magic: leader lvl 7 20% 2 roll(s) got WPN_HUM_Longbow_A_1 on 3a424704
+[CHAOS +00:31:49] rename(SetStoryDisplayName): called
+[CHAOS +00:31:49] DisplayName component dump: {
+    "Name": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF8959F90",
+        "Handle": {
+            "Handle": "h6b0de476g1e88g455ega7cdgb4190bf76d75",
+            "Version": 1
+        }
+    },
+    "Title": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF8959F90",
+        "Handle": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        }
+    }
+}
+[CHAOS +00:31:49] leader buffs: CHAOS_VIT_1 ok | CHAOS_STAT_3 ok
+[CHAOS +00:31:49] gold: Gold_Pocket_Poor lvl 1 on 3a424704-2826-4261-69b0-5563a7b79f5c
+[CHAOS +00:31:49] announce: Vorhax Butcher of Blighted Village joins the battle with reinforcements!
+[CHAOS +00:31:49] wild: leader Vorhax Butcher of Blighted Village
+[CHAOS +00:31:49] equip: tier 3 (group 2) role melee ST_MartialMeleeWeapons + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;MediumArmor;HeavyArmor;LightArmor;Shields
+[CHAOS +00:31:49] equip: armor ARM_Hide_b78fabcc (medium)
+[CHAOS +00:31:49] equip: class kit 1 template(s) on 52065cc6-19a6-0255-bca5-87128fc19215
+[CHAOS +00:31:49] support: melee band 3 2 item rolls on 52065cc6-19a6-0255-bca5-87128fc19215
+[CHAOS +00:31:49] equip: potions 2
+[CHAOS +00:31:49] equip: tier 3 (group 2) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof MediumArmor;LightArmor;Shields;SimpleWeapons;MartialWeapons
+[CHAOS +00:31:49] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:31:49] support: ranged band 3 2 item rolls on 1aa3103b-f713-cff4-bb7e-c1dc72395141
+[CHAOS +00:31:49] equip: potions 1
+[CHAOS +00:31:49] equip: tier 3 (group 2) role caster kit-only + clothes + 1 extra prof Darts;Daggers;Slings;LightCrossbows;Quarterstaffs
+[CHAOS +00:31:49] equip: class kit 1 template(s) on 3c920e59-7e6e-5d40-74e0-17e4018364e1
+[CHAOS +00:31:49] support: caster band 3 3 item rolls on 3c920e59-7e6e-5d40-74e0-17e4018364e1
+[CHAOS +00:31:49] equip: potions 2
+[CHAOS +00:31:49] wild: spawned group 10 tier 2 (roll 93) 5 mobs, (neutral travelers) type Humanoid at ~ 57m map (354, -40) h 36
+[CHAOS +00:31:49] announce: Travelers pass through the area...
+[CHAOS +00:31:49] wild: stack reset (spawned after 1 misses)
+[CHAOS +00:31:49] namefix: a8dc1cad-dfbc-fe35-0078-8b3f03d56c78 (Elf) -> Elf Caster
+[CHAOS +00:31:49] wild: member placed, drift 0.0m -
+[CHAOS +00:31:49] namefix: 52065cc6-19a6-0255-bca5-87128fc19215 (Drow) -> Elf Drow Melee
+[CHAOS +00:31:49] wild: member placed, drift 0.0m -
+[CHAOS +00:31:49] wild: member placed, drift 0.0m -
+[CHAOS +00:31:49] namefix: 3a424704-2826-4261-69b0-5563a7b79f5c (Vorhax Butcher of Blighted Village) -> Half Elf Ranger
+[CHAOS +00:31:49] wild: member placed, drift 0.0m -
+[CHAOS +00:31:49] namefix: 3c920e59-7e6e-5d40-74e0-17e4018364e1 (Halfling) -> Halfling Caster
+[CHAOS +00:31:49] wild: member placed, drift 0.0m -
+[CHAOS +00:31:49] namefix: 1aa3103b-f713-cff4-bb7e-c1dc72395141 (Tiefling) -> Tiefling Ranger
+[CHAOS +00:31:50] arm check: 4b71acc4-2548-ca79-a2de-a3d4f4c91019 on 3a424704-2826-4261-69b0-5563a7b79f5c
+[CHAOS +00:31:50] arm check: ac6d15bd-372c-e283-daad-25bcdbb5b433 on 3c920e59-7e6e-5d40-74e0-17e4018364e1
+[CHAOS +00:31:50] arm check: 9c855266-c76e-d252-2689-88868dcbe4bb on a8dc1cad-dfbc-fe35-0078-8b3f03d56c78
+[CHAOS +00:31:50] arm check: d9b9ae98-d924-31e9-6ffa-cefb1e6eadc4 on 1aa3103b-f713-cff4-bb7e-c1dc72395141
+[CHAOS +00:31:50] arm check: 67ef3742-45bc-4248-b61a-50a3c2e24174 on 52065cc6-19a6-0255-bca5-87128fc19215
+[CHAOS +00:33:21] wild: no spawn - chance roll 44 (need <=25, miss 1)
+[CHAOS +00:33:57] wild: group 10 despawns in ~ 21 min
+[CHAOS +00:34:51] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;MediumArmor;HeavyArmor;Shields;Greatclubs
+[CHAOS +00:34:51] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:34:51] equip: class kit 1 template(s) on caea8995-4c88-21ad-8967-026d05e1cd4f
+[CHAOS +00:34:51] support: melee band 2 1 item rolls on caea8995-4c88-21ad-8967-026d05e1cd4f
+[CHAOS +00:34:51] equip: potions 2
+[CHAOS +00:34:51] wild: spawned group 11 tier 1 (roll 73) 4 mobs, (evil pack) type Undead at ~ 56m map (258, 21) h 41
+[CHAOS +00:34:51] announce: A hostile warband prowls nearby...
+[CHAOS +00:34:51] wild: stack reset (spawned after 1 misses)
+[CHAOS +00:34:52] wild: member placed, drift 9.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:34:52] wild: member placed, drift 9.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:34:52] namefix: a4623171-d8fa-22d1-23f4-537f00ee72dc (nil) -> Ghoul
+[CHAOS +00:34:52] wild: member placed, drift 15.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:34:52] namefix: caea8995-4c88-21ad-8967-026d05e1cd4f (Death Shepherd) -> Skeleton Giant Cultist Myrkul Death Shepherd
+[CHAOS +00:34:52] wild: member placed, drift 0.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:34:53] arm check: 991fc8a5-b359-c790-2624-c1d2d3f4c8ca on caea8995-4c88-21ad-8967-026d05e1cd4f
+[CHAOS +00:35:59] wild: group 10 despawns in ~ 19 min
+[CHAOS +00:36:23] wild: no spawn - chance roll 77 (need <=25, miss 1)

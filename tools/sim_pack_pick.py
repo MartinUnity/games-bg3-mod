@@ -43,6 +43,11 @@ Ext = {
 function Ext.RegisterConsoleCommand(name, fn) end
 Osi = setmetatable({}, { __index = function () return function () return nil end end })
 ModuleUUID = "test-uuid"
+-- Common.lua normally supplies this (enemy race string -> donor race key); stub the verified keys
+RACE_TO_DONOR = { Human = "human", ElfHigh = "elf", DrowElf = "elf", HalfElf = "halfelf",
+                  Dwarf = "dwarf", DwarfHill = "dwarf", Duergar = "dwarf", Halfling = "halfling",
+                  Tiefling = "tiefling", Githyanki = "gith", Goblin = "goblin",
+                  Goblinoid = "goblin", Hobgoblin = "goblin", HalfOrc = "halforc" }
 
 PASSED, FAILED, FAILS = 0, 0, {}
 function check(name, cond, detail)
@@ -59,14 +64,19 @@ end
 EXPORT = ("return { pickPack = pickPack, bandCandidates = bandCandidates, "
           "EquipmentSetLoaded = EquipmentSetLoaded, EQUIP_PACKS = EQUIP_PACKS, "
           "EQUIP_PACKS_VANILLA = EQUIP_PACKS_VANILLA, ROBE_PACK = ROBE_PACK, "
-          "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS }")
+          "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS, "
+          "OUTFIT_PACKS = OUTFIT_PACKS, CLOTHED_RACES = CLOTHED_RACES, OUR_PACK_NAMES = OUR_PACK_NAMES, "
+          "creatureOutfit = creatureOutfit, outfitCandidates = outfitCandidates }")
 
 TESTS = r"""
 math.randomseed(20261207)
 
 local OURS = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded", "CHAOS_EQ_Scale", "CHAOS_EQ_Chain",
                "CHAOS_EQ_Breastplate", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Ring", "CHAOS_EQ_Splint",
-               "CHAOS_EQ_Plate", "CHAOS_EQ_Robe" }
+               "CHAOS_EQ_Plate", "CHAOS_EQ_Robe",
+               "CHAOS_EQ_Outfit_Camp", "CHAOS_EQ_Outfit_Traveller", "CHAOS_EQ_Outfit_Shirt",
+               "CHAOS_EQ_Outfit_Leathers", "CHAOS_EQ_Outfit_Rags", "CHAOS_EQ_Outfit_Rich",
+               "CHAOS_EQ_Outfit_Noble" }
 local VANILLA = { "EQP_Leather", "EQP_ScaleMail", "EQP_Splint", "EQP_Robe",
                   "EQ_Underwear_HalfElves" }
 local NET = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
@@ -139,7 +149,47 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     -- the obs #009 blind spot: an unloaded name is REJECTED, never handed to Osiris
     check(scenario.name .. " unknown pack rejected",
         mod.pickPack({ "CHAOS_EQ_DoesNotExist" }, "probe") == nil)
+
+    -- v3.93 obs #010: the creature (garment) route. Every outfit pack must be in OUR_PACK_NAMES
+    -- (that is what the stats gate in EquipmentSetLoaded checks at runtime).
+    for _, n in ipairs(mod.OUTFIT_PACKS) do
+        check(scenario.name .. ": outfit pack " .. n .. " registered as ours",
+            mod.OUR_PACK_NAMES[n] == true)
+    end
+    -- humanoid race resolves to that race's vanilla underwear pack (RACE_TO_DONOR -> UNDERWEAR)
+    local cand, label = mod.creatureOutfit("Human")
+    check(scenario.name .. ": Human -> underwear route",
+        cand ~= nil and cand[1] == "EQ_Underwear_Humans", tostring(label))
+    -- a clothed creature race gets our outfit ladder; every candidate must be a known pack
+    cand, label = mod.creatureOutfit("Vampire")
+    check(scenario.name .. ": Vampire -> outfit ladder", cand ~= nil and #cand == #mod.OUTFIT_PACKS,
+        tostring(label))
+    if cand then
+        for _, n in ipairs(cand) do
+            check(scenario.name .. ": outfit candidate " .. n .. " is one of ours",
+                mod.OUR_PACK_NAMES[n] == true, n)
+        end
+        local got = mod.pickPack(cand, label or "outfit")
+        if scenario.ours then
+            check(scenario.name .. ": outfit pick resolves to a loaded pack",
+                got ~= nil and mod.EquipmentSetLoaded(got) == true, tostring(got))
+        else
+            -- obs #009 state: an unregistered outfit pack is REJECTED, and the creature then
+            -- keeps its vanilla look (the safe net for a creature is "give nothing")
+            check(scenario.name .. ": outfit pick rejected when packs unregistered", got == nil, tostring(got))
+        end
+    end
+    -- unknown race and missing race -> nil (the creature keeps exactly its vanilla look)
+    check(scenario.name .. ": unknown race -> no outfit", mod.creatureOutfit("Spider") == nil)
+    check(scenario.name .. ": no race -> no outfit", mod.creatureOutfit(nil) == nil)
+    -- the ladder rotates so a squad is not one costume
+    local seen = {}
+    for _ = 1, 60 do local c = mod.creatureOutfit("Ghoul") if c then seen[c[1]] = true end end
+    local kinds = 0
+    for _ in pairs(seen) do kinds = kinds + 1 end
+    check(scenario.name .. ": outfit ladder varies", kinds >= 3, kinds)
 end
+
 
 -- no Ext.Stats at all (older SE): trust the name, never crash
 Ext.Stats = nil

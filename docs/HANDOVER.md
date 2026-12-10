@@ -2,6 +2,44 @@
 
 ## Open right now
 
+- **v3.93 — obs #010: spawned monster creatures (the vampire) are naked except for our weapon —
+  garment packs for them (2026-12-10, branch `fix-monster-clothes`; PAK BUILT, NOT INSTALLED)**:
+  owner's first vampire sighting: `BASE_Undead_Vampire` spawned bare, holding only the weapon the
+  engine rolled for it. Root cause (root-template ground truth, `merged.lsx`): `BASE_Undead_Vampire`
+  (MapKey `d9f878df-…`, stats `Vampire`) has **no `Equipment` attribute and no own CVRID** — vanilla's
+  clothed vampires are separate story templates (`Vampire_Spawn_Human_Male`, Cazador's court) that
+  `build_creature_db.py` filters out, so a spawned pool creature is a bare body. The pack route only
+  fired for CHAOST ids (they carry a `<race>_<m|f>_` token); creatures took the armour-item fallback,
+  which cannot compose a body (obs #007) and only overwrites the (empty) birth state. Monsters also
+  keep NATIVE AC — the Vampire sheet is `Armor 12` + `ArmorType "Cloth"`.
+  Shipped shape:
+  * 7 new garment packs `CHAOS_EQ_Outfit_*` in `Public/ChaosReinforcements/Stats/Generated/Equipment.txt`
+    (vanilla `ARM_Camp_*`/`ARM_Vanity_Body_*` + `ARM_Shoes`/`ARM_Boots_Leather`; no Breast-slot entry
+    → native AC untouched). Camp set leads the pool (those are the garments vanilla ships in packs);
+    the `ARM_Vanity_Body_*` variants are real stats entries no vanilla pack references — the variety
+    bet, to be confirmed in-game.
+  * `Equip.lua`: non-CHAOST spawns now read their race (`Osi.GetRace`), get `EQ_Underwear_<donor>` if
+    the race is a known humanoid one, else a random `CHAOS_EQ_Outfit_*` if the race is in the new
+    `CLOTHED_RACES` allow-list (Vampire/Ghoul/Ghast/Zombie/Mummy/… — grow it from `LOOK-SKIPPED` log
+    lines like `RACE_TO_TYPE`), else nothing (`LOOK-SKIPPED`). armour items are no longer handed to
+    creatures when a garment is applied (`armor = nil` → native AC, no magic-armour slot either).
+  * `Chaos.lua`: `!chaos_packtest [PACK] [TARGET]` now also takes a creature (`vampire`,
+    `BASE_Undead_Vampire`, full id) and logs race + default equipment set — the one-command A/B for
+    "do garments render on a monster body?". `RACE_TO_TYPE` learned Vampire/Ghast/Mummy/Wight/
+    Banshee/Specter/Lich/DarkJusticiar = Undead (vampires used to log `type ?`).
+  * Gates: `tools/check_pack_entries.py` (NEW — every pack entry must exist in vanilla stats with a
+    RootTemplate on its using-chain; PASS, 24/24); `tools/sim_pack_pick.py` extended to the outfit
+    route (459/459, incl. the obs-#009 state where an unregistered outfit pack is rejected and the
+    creature keeps its vanilla look); 15/15 Lua files compile; pak rebuilt and lists
+    `Stats/Generated/Equipment.txt` (17 packs). `sim_wild_monitor.py` fails identically on pristine
+    `main` (harness stub vs recreated lupa venv) — pre-existing, not from this change.
+  ⚠️ **Needs an in-game pass**: install (`./tools/pack_mod.sh mods/chaos-reinforcements --install`) +
+    restart; `!chaos_packs` must read `our packs 17/17`; then `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`
+    and 2-3 more outfit packs on `vampire`/`ghoul`/`ghast` — the verdict decides whether the
+    `ARM_Vanity_Body_*` family composes on monster bodies or only the Camp set does (then prune the
+    ladder); one real `!chaos` wave / wild undead pack: expect `equip: LOOK CHAOS_EQ_Outfit_* outfit/Vampire`
+    lines and visibly dressed mobs.
+
 - **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
   new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs
   `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart; `!chaos_root` still 1958)**:

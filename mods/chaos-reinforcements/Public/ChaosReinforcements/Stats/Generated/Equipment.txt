@@ -1,5 +1,5 @@
-// CHAOS equipment packs (v3.81, obs #007 follow-up): randomized NPC looks. EquipMob
-// gives CHAOST humanoids one pack per spawn; packs compose body art at application time
+// CHAOS equipment packs (v3.81, obs #007 follow-up): randomized NPC looks. EquipMob gives
+// CHAOST humanoids one pack per spawn; packs compose body art at application time
 // (A/B 2026-12-05). All ARM_* entry ids appear in vanilla packs (Shared Equipment.txt)
 // -> proven to resolve per race. No weapon entries: our weapon/kits routes stay separate.
 // Grammar = vanilla equipment blocks.
@@ -65,3 +65,65 @@ add equipment entry "ARM_Helmet_Metal"
 new equipment "CHAOS_EQ_Robe"
 add equipmentgroup
 add equipment entry "ARM_Robe_Body"
+
+// v3.93 creature OUTFITS (obs #010: our spawned BASE_Undead_Vampire turned up naked except for
+// the weapon WE handed it). Root-template ground truth (Public/Shared/RootTemplates/_merged.lsx):
+// BASE_Undead_Vampire (MapKey d9f878df-…, stats entry `Vampire`) has NO Equipment attribute and no
+// own CharacterVisualResourceID - vanilla's *finished* vampires (Vampire_Spawn_Human_Male,
+// Cazador's court) are separate story templates that do carry packs, and build_creature_db.py
+// filters exactly those out (S_/named). A spawned BASE_* monster is therefore a BARE body: the
+// only thing that composes art post-spawn is an equipment PACK (obs #007), and the old
+// armour-item fallback cannot compose - it only replaces what the template was born with.
+// These packs are CLOTHES, not armour: no Breast-slot entry, so a creature's NATIVE AC (stats
+// data "Armor") is never touched. Vanilla agrees with the model - the Vampire sheet says
+// data "Armor" "12" AND data "ArmorType" "Cloth", i.e. it fights in its natural AC and wears
+// garments. Every entry below is verified to exist in vanilla stats WITH its own
+// data "RootTemplate" (offline gate: tools/check_pack_entries.py) - the failure class to avoid is
+// a pack entry that resolves to nothing, i.e. obs #009 all over again one level down.
+// Several packs, not one, so a warband is not a single costume (v3.81 lesson). The Camp set leads
+// Equip.lua's pool: ARM_Camp_Body/ARM_Camp_Shoes are garments vanilla itself ships inside packs
+// (17 EQP_CC_* packs); the ARM_Vanity_Body_* variants are real stats entries that no vanilla pack
+// references, so they are our variety bet - the !chaos_packtest A/B says which families actually
+// compose on a monster body.
+
+new equipment "CHAOS_EQ_Outfit_Camp"
+add equipmentgroup
+add equipment entry "ARM_Camp_Body"
+add equipmentgroup
+add equipment entry "ARM_Camp_Shoes"
+
+new equipment "CHAOS_EQ_Outfit_Traveller"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Body_Citizen"
+add equipmentgroup
+add equipment entry "ARM_Shoes"
+
+new equipment "CHAOS_EQ_Outfit_Shirt"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Body_Shirt_Black"
+add equipmentgroup
+add equipment entry "ARM_Camp_Shoes_B"
+
+new equipment "CHAOS_EQ_Outfit_Leathers"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Body_Leather"
+add equipmentgroup
+add equipment entry "ARM_Boots_Leather"
+
+new equipment "CHAOS_EQ_Outfit_Rags"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Prison_Poor"
+add equipmentgroup
+add equipment entry "ARM_Camp_Sandals"
+
+new equipment "CHAOS_EQ_Outfit_Rich"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Body_Rich"
+add equipmentgroup
+add equipment entry "ARM_Camp_Shoes_C"
+
+new equipment "CHAOS_EQ_Outfit_Noble"
+add equipmentgroup
+add equipment entry "ARM_Vanity_Body_Patriars"
+add equipmentgroup
+add equipment entry "ARM_Camp_Shoes"
