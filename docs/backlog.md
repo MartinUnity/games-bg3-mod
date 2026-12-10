@@ -6,13 +6,39 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
-- **13 pool entries still ride the generic body resource** (`BASE_Humans`,
-  `BASE_Humans_Male_Aggressive`, the `Humans_Male_{FlamingFist,Guard,Guild,Harper,Zhentarim}_*`
-  faction templates, `UND_StoneCursed`; `BASE_Undead_Vampire` is now dressed). Only worth minting if
-  one shows up bare in play, and each needs a donor proven with `!chaos_look`. The recipe that worked:
-  **`VisualTemplate=""` + the CVRID of a vanilla template that is actually clothed in the shipped
-  game**. Dead ends so far: `bafff507-…` (`Vampire_Spawn_A`'s own resource — floating head in every
-  shape), Cazador's `9101c480-…` (bare head), our `human_m` body on a vampire (torso only).
+- **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
+  `ParentTemplateId` through the six cached RootTemplate extracts)**: **507** carry a body
+  resource of their own (wolf, bear, devil, displacer beast ... — a creature's resource *is* its
+  pelt, so they are dressed by definition), **12 still ride the generic `BASE_Bipedal` resource
+  `c0807a07-...`**, and **6** have none at all (Beholder, both Vampire Squids + the Tentacle,
+  Corpse Flower, Myconid — body-less by nature, and nobody has ever seen them naked). So the 12
+  are the whole remaining naked-risk surface, and they are all humans — the "neutral traveller"
+  spawns of obs #009, which already showed as *half-composed* (fine shirt torso, bare legs, bare
+  feet): same disease as the vampire's, milder stage.
+
+  | pool entry | MapKey | same-stem template that HAS a body resource |
+  |---|---|---|
+  | Human Commoner | `BASE_Humans_26287685-...` | many (`BASE_Humans_Female*`, `HumansCrowd_*`, `HumansCitizen_*`) |
+  | Human Commoner (aggressive) | `BASE_Humans_Male_Aggressive_e0eaf4bd-...` | none |
+  | Human Melee — FlamingFist | `Humans_Male_FlamingFist_Melee_e135793f-...` | `..._Melee_Attacker`, `..._Melee_Defender`, `HAV_Marcus...` |
+  | Human Melee / Ranger — Guard | `Humans_Male_Guard_Melee_d3b7cade-...`, `_Ranger_d69a8013-...` | none |
+  | Human Melee — Guild | `Humans_Male_Guild_Melee_20ad8b35-...` | none |
+  | Human Melee / Ranger — Harper | `Humans_Male_Harper_Melee_1954daf0-...`, `_Ranger_a196cb6b-...` | none |
+  | Human Melee / Ranger — Zhentarim | `Humans_Male_Zhentarim_Melee_58876bb3-...`, `_Ranger_5c6e3640-...` | none |
+  | Human Melee — Oathbound | `UND_StoneCursed_99e81cea-...` | none |
+
+  Only two of the twelve have a same-family donor; for the rest a human resource from another
+  stem has to be tried (the vampire's donor came from a different template in the same family —
+  a *monster's* resource is what breaks). **There is no offline shortcut for the rest**: the
+  resource is only a pointer. `Shared.pak`'s `Content/[PAK]_CharacterVisuals/_merged.lsf`
+  (1.97 MB) is a `MaterialPresetBank` — 622 `Resource` nodes, id → CVRID, `Name` → the owning
+  template (`bafff507-...` → `Vampire_Spawn_A_c8bdda43-...`) — and
+  `[PAK]_Character_Visual_Templates/_merged.lsf` (18 KB, 168 nodes) is the same kind of thing.
+  Neither lists garments, so "has a CVRID" ≠ "is clothed": every candidate earns its place by an
+  in-game eye test. Recipe to extend the ladder: add the entry to `DRESSED` in
+  `tools/gen_look_templates.py` (one `variants` line per candidate donor) and re-run it —
+  `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled. Smallest useful first
+  session: Commoner + Guard + Harper = 3 entries × (BARE + 2 donors) = 9 actors, one look.
 - **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
   `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
   turn bar shows), one attribute if the owner wants it fixed.
