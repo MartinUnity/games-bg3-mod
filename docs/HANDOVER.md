@@ -147,7 +147,7 @@
   Farming the ladder for XP/gear stays parked in `docs/backlog.md`.
 - **v3.89 — obs #009: the bare-legged wave was our packs never loading (2026-12-07; needs
   `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart)**: the owner's half-elf
-  TEAM wave (`docs/disposable-text/half-elf-humanoids-spawn-without-pants-boots-009.log`) logged
+  TEAM wave (`docs/disposable-text/009-half-elf-humanoids-spawn-without-pants-boots.log`) logged
   `equip: PACK CHAOS_EQ_HalfPlate` for all five mobs and still arrived with no pants and no boots.
   Cause found offline, no A/B required: **`new equipment` blocks are a FILE-NAME-keyed stats
   category** — they register from `Stats/Generated/Equipment.txt` (vanilla per layer,

@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Hard rule, until further notice: no subagents
+
+Do not spawn child/subagent sessions in this project — do the research, edits and
+verification in the main thread. The "Subagent delegation" section at the bottom
+describes how to delegate *if* this rule is ever lifted.
+
 ## Use git as snapshot
 
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
@@ -19,7 +25,9 @@ never version narrative, never feature internals. Budget: ~10KB.
 - Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
   (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
   overwritten every session, so copy it out before quitting); promote confirmed findings to
-  GOTCHAS/HANDOVER.
+  GOTCHAS/HANDOVER. **Log copies are named `NNN-<slug>.log` (observation number FIRST, e.g.
+  `010-vampire-spawned-without-clothes-and-only-weapon.log`) so the directory sorts by
+  observation; `observations_playing.md` points at them via `logfile:` lines.**
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is
@@ -222,7 +230,7 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 Update these docs when you change how items/loot are wired; they are the
 project's memory.
 
-## Subagent delegation (guideline, not a rule)
+## Subagent delegation (guideline, not a rule — currently suspended by the rule at the top)
 
 Context is small (~128K), so treat it as a budget: keep the main thread for
 user interaction, planning, and final integration. Consider a subagent when

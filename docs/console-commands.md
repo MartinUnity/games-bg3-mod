@@ -332,7 +332,7 @@ says `quiet through round N` and no rolls happen during it), then wave 2 at doub
 and so on — one press per round, so a 3-wave ladder is reachable in ~15 presses.
 `chaos_round: <combat> clock now at round 9 (synthetic - the engine is unaffected)`
 
-PROVEN live (owner test 2026-12-06, `disposable-text/reinfocement-v2-arriving-after-round-1-008.log`):
+PROVEN live (owner test 2026-12-06, `disposable-text/008-reinfocement-v2-arriving-after-round-1.log`):
 ten presses inside one fight produced `escalation roll: … round 10 +6 -> chance 6%, rolled 69
 miss`, then `round 11 +7 -> chance 13%, rolled 4 HIT, strength 39%` →
 `wave: escalation strength 39% -> budget 12` → `wave done: 2 spawned, pack 10 / 12 spent`

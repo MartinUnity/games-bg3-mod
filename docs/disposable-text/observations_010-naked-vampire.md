@@ -3,7 +3,7 @@
 Owner report: first encounter with an undead vampire; it was naked except for the weapon in hand.
 They have native armor (stats) and only need clothes.
 
-## Evidence in this session's log (`naked-vampire-010.log`)
+## Evidence in this session's log (`010-naked-vampire.log`)
 
 ```
 [CHAOS +00:21:52] enemy: BASE_Undead_Vampire_ddd3b237-9656-7287-d31c-9beaea065ba2 lvl 1 race Vampire type ? faction Evil_4be9261a-…

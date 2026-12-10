@@ -10,14 +10,14 @@ While I haven't seen any mobs in the camps, the text it there and sometimes the 
 It should never happen in the first place though.
 
 Status: Fixed in v3.48.2 (camped flag persisted in ModVar across save/load + GUID-normalized latch; see HANDOVER 2026-12-03)
-logfile: warbands-still-spawn-in-camp-002.log
+logfile: 002-warbands-still-spawn-in-camp.log
 
 # 003. Party joined by a lvl1 commoner
 
 Warband was triggered while I spoke to Karlack (an npc that can join the party) - and I think the warband spawned sometime in between that chat - after Karlach joined me, I had a lvl1 commoner in my party as well. And this lvl1 commoner is part of a party of 3 other rangers waiting for me. They're not hostile to her. All seem to be level 1 as well while I'm lvl4; not sure if that should be possible?
 
 Status: Fixed in v3.48.3 (root cause: neutral-traveler pool contained *_Player_Trailer_* root templates - spawning from a player template creates a player-flagged lvl1 character that can join the party; passesGate now rejects any `_Player_` id. See HANDOVER 2026-12-03)
-logfile: party-joined-by-a-lvl1-commoner-003.log
+logfile: 003-party-joined-by-a-lvl1-commoner.log
 
 # 004. Not Found humanoid
 
@@ -26,14 +26,14 @@ A group 4 halfling humanoids - all named Not Found.
 I unfortunately do not know if they're freshly spawned or just spawned.
 
 Status: Fixed in v3.48.4 (namefix raced entity creation - single +500ms check, no retry when the DisplayName component wasn't there yet, mob kept unresolved template loca = "Not Found"; now a retry ladder, and spawn names are remembered in a savegame ModVar so a SessionLoaded sweep re-fixes mobs persisted from older saves. See HANDOVER 2026-12-03)
-logfile: not-found-humanoid-004.log
+logfile: 004-not-found-humanoid.log
 
 # 005. Goblin druid has a fireball spell.
 
 Just got hit by a fireball from a goblin druid; this is a sorcerer, warlock of mage spell only - druids does not have it. 
 
 Status: Fixed in v3.48.5 (it was not a druid spell - the caster support slot handed out a Fireball SCROLL from the mid band (party lvl 4-8); lvl3+ scrolls Fireball/ChainLightning/Confusion moved to the top band, mid band keeps lvl<=2 scrolls Web/Shatter. See HANDOVER 2026-12-03)
-logfile: goblin-druid-has-a-fireball-spell-005-2.log
+logfile: 005-2-goblin-druid-has-a-fireball-spell.log
 
 # 006. Monk abilities not seen
 
@@ -61,7 +61,7 @@ the pak. See docs/GOTCHAS.md §5 / docs/backlog.md cosmetic visuals note.
 
 # 008. Reinfocement v2 - arriving after round 1
 
-logfile: reinfocement-v2-arriving-after-round-1-008.log
+logfile: 008-reinfocement-v2-arriving-after-round-1.log
 
 Status: Not a defect - staged test (owner fast-forwarded one fight with !chaos_round x10).
 The log is the first live proof of the escalation path: round 10 roll missed, round 11 HIT at
@@ -72,7 +72,7 @@ now) and the window made party-aware (a 9-person party starts rolling at round 4
 
 # 009. Half-elf humanoids spawn without pants & boots
 
-logfile: half-elf-humanoids-spawn-without-pants-boots-009.log
+logfile: 009-half-elf-humanoids-spawn-without-pants-boots.log
 
 Status: FIXED offline in v3.89, awaiting the owner's in-game confirmation. The log itself showed
 the v3.80 fix firing (`equip: PACK CHAOS_EQ_HalfPlate` x5) — and it was a lie: our `CHAOS_EQ_*`
@@ -86,3 +86,7 @@ every pack name now checked against `Ext.Stats.GetStats("EquipmentSet")` before 
 vanilla `EQP_*` as the net, `!chaos_packs` census, `pack_mod.sh` refuses the wrong channel,
 `tools/sim_pack_pick.py` gate. Details: `obs009-equipment-pack-channel-investigation.md`,
 rule recorded in GOTCHAS §5.
+
+# 010. Vampire spawned without clothes and only weapon
+
+logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log

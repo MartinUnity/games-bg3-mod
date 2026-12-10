@@ -2,7 +2,7 @@
 
 Owner report: a TEAM-mode half-elf wave (5 CHAOST L9: fighter_brute / druid_shifter / ranger /
 cleric / bard) arrived bare-legged and bare-foot. Log:
-`half-elf-humanoids-spawn-without-pants-boots-009.log`. The log ALSO shows the v3.80/v3.81 fix
+`009-half-elf-humanoids-spawn-without-pants-boots.log`. The log ALSO shows the v3.80/v3.81 fix
 firing for every one of them:
 
 ```
