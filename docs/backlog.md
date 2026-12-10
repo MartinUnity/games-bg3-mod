@@ -305,7 +305,7 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   TemplateAddTo armor roll (kept as fallback), plus `EQ_Underwear_<race>` packs for
   no-armor humanoids. Verify in normal play (legs/boots on dwarf/halfling/gnome/tiefling
   spawns; `equip: PACK …` log lines). Chain + design notes:
-  `docs/disposable-text/obs007-bare-legs-investigation.md`.
+  `docs/disposable-text/007-bare-legs-investigation.md`.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:

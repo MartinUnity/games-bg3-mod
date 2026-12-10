@@ -519,7 +519,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
   NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
   which our post-spawn GenerateTreasure/TemplateAddTo route never triggers (obs #007 dig,
-  2026-12-05, `docs/disposable-text/obs007-bare-legs-investigation.md`). **CONFIRMED by A/B**:
+  2026-12-05, `docs/disposable-text/007-bare-legs-investigation.md`). **CONFIRMED by A/B**:
   vanilla `Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-…` (same CVRID `ef5208d8` as our
   dwarf_f stamp) spawned fully clothed → the art is fine, composition is the missing piece;
   this also REVISES the v3.41 bullet above — BG3 *does* compose body/leg art, but only from the
@@ -659,17 +659,33 @@ promote to AGENTS.md if a session could trip over it without looking.
   (v3.86/v3.88.1). So: mint names for what we invent, and treat vanilla's blanks as unknown
   until seen in a shop (14 robe rungs + 2 pearl necklaces + 1 boot pair still unconfirmed).
 
-- **`Ext.Stats.GetStats("<type>")` is not a trustworthy EquipmentSet census on this SE build
-  (v3.94, obs #010)**: every type name tried — `Equipment`, `EquipmentSet`, `EquipmentSets` — is
-  rejected by the C++ side (`bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: X`)
-  and Lua receives an EMPTY table, even though the vendored API docs list `EquipmentSet` as
-  supported. A gate reading that empty table rejects every pack and reads like a mod bug.
-  What works instead: ask only about the name you care about — `Ext.Stats.Get(name)` hands back a
-  stat object only for a parsed entry — and calibrate that witness against names that MUST exist
-  (`EQP_Robe`, `EQ_Underwear_Humans`, `EQP_Splint`): controls invisible ⇒ witness blind ⇒ report
-  UNCHECKED, never a fake NO. `Equip.lua` `probeEquipmentSets`/`calibrateWitness` do exactly this,
-  and log every attempt's shape (count + first names) because "empty table" and "threw" are
-  different diagnoses.
+- **SE has NO read API for equipment sets on this build (v3.94/v3.95, obs #011)** — do not build a
+  gate on one. Live evidence: `Ext.Stats.GetStats("Equipment"/"EquipmentSet"/"EquipmentSets"/"SpellSet")`
+  → C++ `bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: X` + Lua receives an EMPTY
+  table, while `GetStats("Character")` works (it is a real type here). The docs' type list is
+  aspirational: only the stats-object types (Spell/Status/Passive/Interrupt/Armor/Weapon/Character/
+  Object) exist, and the per-name route is blind too — `Ext.Stats.Get("EQP_Robe")` → nil, so an
+  EquipmentSet is not in the stats registry at all. Registration of our packs is therefore
+  **unknowable from Lua**: the only witnesses are (a) `divine -a list-package` on the built pak and
+  (b) what you see in game. `!chaos_packs` now reports the census failure honestly instead of
+  pretending `0/N`.
+  Second gotcha in the same call: SE's returned tables may not be walkable by `pairs()`
+  (`GetStats("Character")` → pairs threw). Count/sample by INDEX first, `pairs()` only as fallback,
+  and log which walk produced the number — "empty table" and "table we cannot read" are different
+  diagnoses (that is the obs #009 lesson again).
+- **A root template with no `CharacterVisualResourceID` composes NOTHING (v3.95, obs #011)**: on
+  `BASE_Undead_Vampire` (VisualTemplate set, no CVRID) the pack give was a no-op for our vanity
+  packs AND for vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` (Breast-slot, exactly the kind
+  that works on our CHAOST spawns). So obs #007's "packs compose body art post-spawn" is conditional:
+  it holds only for templates that already carry a CVRID. Check the CVRID before blaming a pack:
+  197 of the resolvable `CHAOS_DB` pool templates carry one, `BASE_Undead_Vampire` is the only
+  VisualTemplate-only entry — which is why this never appeared before.
+- **Do not "fix" that by spawning vanilla's clothed story templates: `Vampire_Spawn_A`
+  (`c8bdda43-…`, own CVRID, no VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`) spawned via
+  `CreateAtObject` rendered a HEAD ONLY (obs #011).** The route under test instead mints our own
+  child of the bare template that changes ONLY the CVRID (parent/visual/race/stats stay the monster's)
+  — `tools/gen_look_templates.py` + `!chaos_look`, shape copied from the proven CHAOST override nodes
+  (Name/MapKey/ParentTemplateId/Stats/SpellSet/Type/CharacterVisualResourceID, no children).
 - **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
   `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
   AC-neutral by design, while every pack proven to change an NPC's look on this install

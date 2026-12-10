@@ -59,20 +59,31 @@
     And vanilla never dresses its vampires by pack either: `Vampire_Spawn_A` (MapKey
     `c8bdda43-03ed-4e01-a596-bf67d0b8f6d0`, child of `BASE_Undead_Vampire`, stats `Vampire_Spawn`)
     carries its own `CharacterVisualResourceID` — clothes baked into the CVRID, no equipment list.
-  ⚠️ **Needs an in-game pass** (v3.94 pak installed — reload, no restart needed): run these in order
-    and report which ones rendered —
-    1. `!chaos_packs` → either a census (`our packs 17/17`) or `witness verdicts N/17`;
-    2. `!chaos_packtest CHAOS_EQ_Outfit_Camp vampire` — our vanity-slot pack;
-    3. `!chaos_packtest EQP_Leather vampire`, then `!chaos_packtest EQP_Robe vampire` — vanilla
-       **Breast-slot** bodies, the kind proven to compose: if these dress it, the fix is
-       Breast-slot garments (then we owe the native AC an explicit keep);
-    4. `!chaos_packtest EQP_CC_Barbarian vampire` — ugly (brings axes) but decides whether vanity
-       slots exist on a monster at all;
-    5. control for "what a dressed vampire spawn even looks like": spawn vanilla's clothed template
-       by id — `!chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0`.
-    Plus one real `!chaos` wave / wild undead pack: expect `equip: LOOK CHAOS_EQ_Outfit_*
-    outfit/Vampire` (or `pack NOT IN STATS …`) lines. If NOTHING of 2-4 renders, the fix moves to
-    the template level (clothed child template / own CVRID), not the pack channel.
+  ⚠️ **RUNNED (obs #011, 2026-12-10) — the ladder answered**:
+    * census AND witness are dead: `GetStats("Equipment"/"EquipmentSet"/"EquipmentSets"/"SpellSet")`
+      → C++ "Unknown stats entry type" + an empty table, while `GetStats("Character")` DOES return a
+      table — one our `pairs()` could not walk (v3.95 reads by index first and logs the pairs error).
+      `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`/`EQP_Underwear_Humans`/`EQP_Splint`
+      ⇒ **SE has no eyes on equipment sets on this build at all**; whether our packs registered is
+      unknowable from Lua (the pak does ship `Public/ChaosReinforcements/Stats/Generated/Equipment.txt`
+      — verified with `divine -a list-package`).
+    * the visual answer: our `CHAOS_EQ_Outfit_Camp` AND vanilla `EQP_Leather`, `EQP_Robe`,
+      `EQP_CC_Barbarian` (Breast-slot, the proven kind) all left the vampire **naked**. Slot was not
+      the issue: a template with **no `CharacterVisualResourceID` composes nothing**. obs #007's
+      "packs compose body art" only holds for templates that already carry a CVRID — our CHAOST
+      donors do, and 197 of the resolvable `CHAOS_DB` entries do; `BASE_Undead_Vampire` is the only
+      VisualTemplate-only one in the pool (and the only template in the data with stats `Vampire`).
+    * spawning vanilla's clothed child template (`Vampire_Spawn_A`, own CVRID, no VisualTemplate of
+      its own) rendered a **head only** ⇒ routing the pool through vanilla story templates is out.
+  * **v3.95 (installed, the decisive probe)**: `tools/gen_look_templates.py` mints three tiny child
+    templates of `BASE_Undead_Vampire` (Stats `Vampire` → same stat block/race/physics/visual) whose
+    only change is a clothed CVRID: vanilla's vampire-spawn body `bafff507-…`, Cazador's shirt body
+    `9101c480-…`, and our own proven `human_m` melee body `f70e62b1-…` as the mechanism control.
+    `!chaos_look 1..3` spawns them (`!chaos_look 2 EQP_Leather` re-tests a pack on a dressed body);
+    pak lists `RootTemplates/ChaosLookTest.lsf`. If one renders dressed → the fix is a CVRID template
+    layer for the pool's bare-body entries and the pack route stays as it is; if all three are broken
+    → monsters keep the vanilla bare look and `CLOTHED_RACES`/the outfit ladder gets pruned to the
+    CVRID-carrying templates.
 
 - **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
   new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs
@@ -184,7 +195,7 @@
   armor tables). Race was irrelevant: every member of that wave was ARMORED, and armour art is
   pack-composed; the no-armor route uses vanilla `EQ_Underwear_<race>` names and stayed clothed,
   which is why the hole stayed half-hidden. Full write-up:
-  `docs/disposable-text/obs009-equipment-pack-channel-investigation.md`, rule in GOTCHAS §5.
+  `docs/disposable-text/009-equipment-pack-channel-investigation.md`, rule in GOTCHAS §5.
   Shipped: packs moved to `Public/ChaosReinforcements/Stats/Generated/Equipment.txt` (blocks
   byte-identical, pak confirmed to carry it); Equip.lua now checks every pack name against the
   loaded `Ext.Stats.GetStats("EquipmentSet")` table before the give, logs
@@ -383,7 +394,7 @@
   (fallback kept); no-armor humanoids get race `EQ_Underwear_<race>` packs (leg layer).
   BASE_* creatures and weapon/shield kits untouched. To verify: normal play — watch
   dwarf/halfling/gnome/tiefling spawns for legs+boots; log line `equip: PACK <name>` per mob.
-  Details + full chain: `docs/disposable-text/obs007-bare-legs-investigation.md`.
+  Details + full chain: `docs/disposable-text/007-bare-legs-investigation.md`.
 - **Installed pak was STALE (2026-12-05 finding)**: the live game ran the Dec-3 v3.48.5
   playtest-line build — i.e. WITHOUT the merged v3.49-v3.78 fix-wild line, and with
   pre-v3.55 churned MapKeys (hand-typed repo template ids don't exist in game until a

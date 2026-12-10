@@ -25,9 +25,9 @@ never version narrative, never feature internals. Budget: ~10KB.
 - Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
   (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
   overwritten every session, so copy it out before quitting); promote confirmed findings to
-  GOTCHAS/HANDOVER. **Log copies are named `NNN-<slug>.log` (observation number FIRST, e.g.
-  `010-vampire-spawned-without-clothes-and-only-weapon.log`) so the directory sorts by
-  observation; `observations_playing.md` points at them via `logfile:` lines.**
+  GOTCHAS/HANDOVER. **Everything in there is named `NNN-<slug>` (observation number FIRST —
+  `010-vampire-spawned-without-clothes-and-only-weapon.log`, `009-equipment-pack-channel-investigation.md`)
+  so the directory sorts by observation; `observations_playing.md` points at the logs via `logfile:` lines.**
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is
@@ -149,7 +149,8 @@ factors on the current difficulty. Two couplings: a raised `reinforce` is dead u
 moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
 (GOTCHAS §4).
 Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
-`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`):
+`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`,
+`!chaos_packs`, `!chaos_packtest`, `!chaos_look`):
 `docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 

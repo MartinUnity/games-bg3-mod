@@ -1034,3 +1034,50 @@ Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     end)
     if not ok then log("chaos_packtest threw:", res) end
 end)
+
+-- !chaos_look [n|name-fragment] [PACK] -- obs #011 dress-test (v3.95). The A/B ladder proved a
+-- BASE_* body with no CharacterVisualResourceID composes NOTHING (vanilla EQP_Leather/EQP_Robe did
+-- no more than our packs), so the only route left is the one vanilla uses: bake the clothes into a
+-- CVRID on a child template. tools/gen_look_templates.py mints exactly those (bare vampire parent,
+-- our own stats Vampire, a clothed CVRID copied from a vanilla body) and this command spawns them.
+-- PACK is optional: with it, the command also re-tests the pack give on the dressed body.
+Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
+    if not CHAOS_LOOK or #CHAOS_LOOK == 0 then
+        log("chaos_look: CHAOS_LOOK is empty - run tools/gen_look_templates.py")
+        return
+    end
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_look: no host"); return end
+    local needle = (which and which ~= "") and which:lower() or ""
+    local picked = {}
+    for _, e in ipairs(CHAOS_LOOK) do
+        if needle == "" or tostring(e.idx) == needle or e.nm:lower() == needle
+           or e.nm:lower():find(needle, 1, true) then
+            picked[#picked + 1] = e
+        end
+    end
+    if #picked == 0 then
+        log("chaos_look: no match for '" .. needle .. "', known templates:")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm .. "  " .. e.id) end
+        return
+    end
+    for _, e in ipairs(picked) do
+        local ok, res = pcall(function ()
+            local created = Osi.CreateAtObject(e.id, host, 1, 0, "", 1)
+            log("chaos_look:", e.nm, "->", created, "|", e.note)
+            if created and created ~= "" then
+                local okR, r = pcall(Osi.GetRace, created, 0)
+                log("chaos_look: race:", (okR and tostring(r)) or ("threw: " .. tostring(r)))
+                if pack and pack ~= "" then
+                    local known = EquipmentSetLoaded(pack)
+                    local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+                    log("chaos_look: pack", pack, "in stats:",
+                        known == true and "YES" or (known == false and "NO" or "UNCHECKED"),
+                        "-> give", okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                end
+                log("chaos_look: BODY VISIBLE / CLOTHED? only you can tell - this is the whole probe")
+            end
+        end)
+        if not ok then log("chaos_look threw:", res) end
+    end
+end)

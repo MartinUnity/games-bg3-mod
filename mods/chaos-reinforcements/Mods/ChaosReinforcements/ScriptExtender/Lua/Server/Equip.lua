@@ -153,6 +153,12 @@ local CLOTHED_RACES = {
 -- ONLY for an entry the game parsed. That witness calibrates itself first against vanilla pack
 -- names that MUST exist - if those read NO, the witness cannot see equipment sets either, and
 -- then its verdict on our packs is reported as UNCHECKED instead of pretending to be a NO.
+-- LIVE VERDICT (obs #011, v3.95): both routes are dead on this SE build. GetStats knows only the
+-- stats-OBJECT types (GetStats("Character") returns a real table - read it BY INDEX, pairs() throws
+-- on it; SpellSet and every Equipment* name are rejected), and Ext.Stats.Get cannot see ANY
+-- EquipmentSet, vanilla packs included. Equipment-set registration is therefore UNKNOWABLE from
+-- Lua here: this probe stays as an honest reporter and a future-SE safety net, while the witnesses
+-- that matter are the player's eyes and `divine -a list-package` on the built pak (GOTCHAS §5).
 local EQUIPMENT_SETS
 local EQUIP_SET_SOURCE
 local EQUIP_SET_PROBED
@@ -165,19 +171,41 @@ local function packNameish(s)
     return s:find("^CHAOS_EQ_") ~= nil or s:find("^EQP_") ~= nil or s:find("^EQ_Underwear_") ~= nil
 end
 
--- One line describing whatever a native call handed back. pairs() is wrapped because an SE
--- return can be a proxy table, and a probe that crashes is worse than a probe that says NO.
+-- One line describing whatever a native call handed back. Live finding (obs #011):
+-- GetStats("Character") returns a table that pairs() CANNOT walk, so the sequence part is read by
+-- index FIRST and pairs() is only the fallback - and its error is logged, because "an empty table"
+-- and "a table we cannot read" are different diagnoses (that difference is the whole obs #009 lesson).
+local function readSeq(res)
+    local n, sample = 0, {}
+    local ok = pcall(function ()
+        while res[n + 1] ~= nil do
+            n = n + 1
+            if #sample < 10 then sample[#sample + 1] = tostring(res[n]) end
+        end
+    end)
+    return n, sample, ok
+end
+
+local function countEntries(res)
+    if type(res) ~= "table" then return 0 end
+    local n = readSeq(res)
+    if n > 0 then return n end
+    local m = 0
+    pcall(function () for _ in pairs(res) do m = m + 1 end end)
+    return m
+end
+
 local function shapeOf(res)
     local t = type(res)
     if t ~= "table" then return t .. "(" .. tostring(res) .. ")" end
-    local n, sample, okIter = 0, {}, pcall(function ()
-        for _, v in pairs(res) do
-            n = n + 1
-            if #sample < 10 then sample[#sample + 1] = tostring(v) end
-        end
-    end)
-    if not okIter then return "table(uniterable)" end
-    return "table, " .. n .. " entries [" .. table.concat(sample, ", ")
+    local n, sample = readSeq(res)
+    local how = "indexed"
+    if n == 0 then
+        local m = 0
+        local okP, perr = pcall(function () for _, v in pairs(res) do m = m + 1 end end)
+        n, how = m, okP and "via pairs" or ("pairs unreadable: " .. tostring(perr))
+    end
+    return "table, " .. n .. " entries " .. how .. " [" .. table.concat(sample, ", ")
         .. (n > #sample and ", ..." or "") .. "]"
 end
 
@@ -186,9 +214,7 @@ local function probeEquipmentSets()
     for _, t in ipairs(EQUIP_SET_TYPE_CANDIDATES) do
         local ok, res = pcall(Ext.Stats.GetStats, t)
         log('equip: GetStats("' .. t .. '") ->', ok and shapeOf(res) or ("threw: " .. tostring(res)))
-        local n = 0
-        if ok then pcall(function () for _ in pairs(res) do n = n + 1 end end) end
-        if n > 0 then return res, 'type "' .. t .. '"' end
+        if ok and countEntries(res) > 0 then return res, 'type "' .. t .. '"' end
     end
     for _, t in ipairs(EQUIP_SET_CONTROL_TYPES) do
         local ok, res = pcall(Ext.Stats.GetStats, t)
@@ -198,13 +224,22 @@ local function probeEquipmentSets()
     local ok, res = pcall(Ext.Stats.GetStats)
     log("equip: control GetStats() no-arg ->", ok and shapeOf(res) or ("threw: " .. tostring(res)))
     if ok then
-        local out = {}
+        local out, seen = {}, {}
+        local n = readSeq(res)
         pcall(function ()
-            for _, v in pairs(res) do
-                local s = tostring(v)
-                if packNameish(s) then out[#out + 1] = s end
+            for i = 1, n do
+                local s = tostring(res[i])
+                if packNameish(s) and not seen[s] then seen[s] = true; out[#out + 1] = s end
             end
         end)
+        if #out == 0 then
+            pcall(function ()
+                for _, v in pairs(res) do
+                    local s = tostring(v)
+                    if packNameish(s) and not seen[s] then seen[s] = true; out[#out + 1] = s end
+                end
+            end)
+        end
         if #out > 0 then return out, "no-arg GetStats + prefix filter" end
     end
     return nil, "no candidate returned entries"

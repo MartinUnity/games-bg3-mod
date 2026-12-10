@@ -84,7 +84,7 @@ half-composed Guard body: bare legs, bare feet. Race was a red herring — the n
 vanilla `EQ_Underwear_<race>` names and was always fine. Fix = packs moved to the right channel,
 every pack name now checked against `Ext.Stats.GetStats("EquipmentSet")` before the give with
 vanilla `EQP_*` as the net, `!chaos_packs` census, `pack_mod.sh` refuses the wrong channel,
-`tools/sim_pack_pick.py` gate. Details: `obs009-equipment-pack-channel-investigation.md`,
+`tools/sim_pack_pick.py` gate. Details: `009-equipment-pack-channel-investigation.md`,
 rule recorded in GOTCHAS §5.
 
 # 010. Vampire spawned without clothes and only weapon
