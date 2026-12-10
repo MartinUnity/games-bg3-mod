@@ -28,8 +28,9 @@ game restart, nothing persisted).
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
-| `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`); v3.89 says up front whether that pack exists in the loaded stats | n/a (direct spawn) |
-| `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed (`Ext.Stats.GetStats("EquipmentSet")`) + how many of our `CHAOS_EQ_*` look-packs are among them; writes the matches to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
+| `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head, and say whether that entry is live in the pool or probe-only (4 ladders since v3.100: vampire + the human stems Commoner/Guard/Harper); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
+| `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
@@ -235,7 +236,7 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10 `!chaos_packtest [PACK] [RACE]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89)
+### 3.10 `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93)
 Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
 `CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
 donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
@@ -257,20 +258,181 @@ our packs sat in the wrong stats channel for five versions, and the give returne
 unknown pack just like it does on success, so the old log line proved nothing). See `!chaos_packs`
 for the census.
 
-### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009)
+**v3.93 (obs #010, naked vampire):** TARGET may also name a CREATURE — a `CHAOS_DB` stats name
+or id substring (`vampire`, `BASE_Undead_Vampire`, `ghast`, …) or a full template id. The mob
+spawned is then a bare monster template (root templates like `BASE_Undead_Vampire` carry NO
+`Equipment` attribute — the clothed vanilla vampires are separate story templates), so this is
+the one-command A/B for the garment packs: `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`.
+The log prints the spawn's `race` (`Osi.GetRace`) and its `default set`
+(`Osi.GetDefaultEquipmentSet`) before the give, so "born with nothing" vs "the pack added it"
+is explicit:
 
 ```
-chaos_packs: 512 EquipmentSets loaded | our packs 10/10 | pattern ^CHAOS_EQ_ -> 10 match(es)
+chaos_packtest: CHAOS_EQ_Outfit_Rich in loaded stats: YES
+chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-… -> <guid>
+chaos_packtest: race: Vampire
+chaos_packtest: default set: <whatever the template was born with, often empty>
+chaos_packtest: GiveEquipmentSet CHAOS_EQ_Outfit_Rich -> nil   (nil = call ran, NOT proof — GOTCHAS 2)
+```
+
+Whether the garments actually render on that body is a visual question only you can answer —
+that is the point of the probe.
+
+**v3.94 — the obs #010 A/B ladder** (run top to bottom, report which ones rendered; the log can
+see registration but never the pixels). The point of 3-4 is that they separate the three causes
+of "nothing appeared": pack not registered, slot not present on a monster body, or the body's art
+cannot compose garments at all (GOTCHAS §5).
+
+```
+!chaos_packs                                             registration verdict first
+!chaos_packtest CHAOS_EQ_Outfit_Camp vampire             our pack: VanityBody + VanityBoots
+!chaos_packtest EQP_Leather vampire                      vanilla Breast-slot body (proven kind)
+!chaos_packtest EQP_Robe vampire                         vanilla Breast-slot robe
+!chaos_packtest EQP_CC_Barbarian vampire                 vanity garments + a pile of axes (ugly)
+!chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0   control: vanilla's own CLOTHED
+```
+
+The last line spawns `Vampire_Spawn_A` (a CHILD template of `BASE_Undead_Vampire` with its own
+`CharacterVisualResourceID`, stats entry `Vampire_Spawn`) — that is what "a dressed vampire
+spawn" looks like, and vanilla gets it from the CVRID, not from a pack. If nothing in 2-4 renders
+but that control does, the fix belongs at template level (clothed child template), not in the pack
+channel. A full template id is accepted as TARGET; anything that looks like a
+GUID is passed straight to `Osi.CreateAtObject`.
+
+**Verdict (obs #011, closed in v3.98):** lines 2-4 all rendered **nothing** — ours and vanilla's
+Breast-slot packs alike — and the `Vampire_Spawn_A` control rendered a **head only**. The cause is the
+body resource, not the pack: `BASE_Undead_Vampire` has no CVRID and inherits `BASE_Bipedal`'s generic
+one, which composes nothing. Fixed at template level (`CHAOS_DRESSED` + `dressPool()`), so
+`!chaos_packtest <PACK> vampire` now spawns the **dressed** vampire (`CHAOSDRESSED_Vampire_9b57719f-…`)
+— confirmed in-game 2026-12-10. The pack give is still a no-op on such a body: its clothes are baked
+into the body resource, and SE cannot even confirm the pack name (`in loaded stats: UNCHECKED`).
+Note (v3.99): the `FetchStatEntries(): Unknown stats entry type` lines that used to follow this
+command are our own census; it now only runs under `!chaos_packs`.
+
+### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009; witness fallback v3.94)
+
+```
+chaos_packs: 512 EquipmentSets loaded via type "EquipmentSet" | our packs 10/10 | pattern ^CHAOS_EQ_ -> 10 match(es)
 chaos_packs: matching names written to profile file Chaos_equipment_sets.txt
 ```
 
-Reads `Ext.Stats.GetStats("EquipmentSet")` — the only honest witness, since neither the give
-call nor our own log can tell a missing pack from a successful one. Expect **10/10** for the
-`CHAOS_EQ_*` look-set packs; `0/10` means they are not being parsed (they must live in a file
-NAMED `Stats/Generated/Equipment.txt`, not under `Data/` — GOTCHAS §5). Pattern arg:
-`!chaos_packs ^EQ` to dump the vanilla `EQP_*` + `EQ_Underwear_*` sets as well. The equip route
-also says it once per session at the first mob:
-`equip: EquipmentSets loaded 512 | our packs visible 10/10`.
+Reads the equipment sets the game parsed — the only honest witness, since neither the give call
+nor our own log can tell a missing pack from a successful one. Expect **17/17** for the
+`CHAOS_EQ_*` look-packs (10 armour/robe + 7 outfit); `0/17` means they are not being parsed (they
+must live in a file NAMED `Stats/Generated/Equipment.txt`, not under `Data/` — GOTCHAS §5).
+Pattern arg: `!chaos_packs ^EQ` to dump the vanilla `EQP_*` + `EQ_Underwear_*` sets as well. The
+equip route also says it once per session at the first mob:
+`equip: EquipmentSets loaded 512 via … | our packs visible 10/10`.
+
+⚠️ On this SE build the census itself is suspect: `GetStats("EquipmentSet")` (and `Equipment`,
+`EquipmentSets`) print `Unknown stats entry type` on the C++ side and return an empty table
+(v3.94, GOTCHAS §5). Since v3.94 the command arms the probe itself and, when the census fails,
+falls back to per-name `Ext.Stats.Get` checks calibrated on vanilla controls. **v3.99: this command is
+now the ONLY thing that runs the census** — the give path and `!chaos_packtest` just calibrate the
+witness (three quiet `Ext.Stats.Get` calls), so those four C++ lines no longer follow every spawn.
+
+```
+equip: GetStats("EquipmentSet") -> table, 0 entries []
+equip: control GetStats("SpellSet") -> table, 412 entries [CommonNPCActions, …]
+equip: EquipmentSet census FAILED - no candidate returned entries - trying the per-name witness
+equip: witness control Ext.Stats.Get EQP_Robe -> OBJECT
+equip: witness CALIBRATED - per-name checks are DECISIVE
+chaos_packs: no census - witness verdicts 0/17 of our packs confirmed - see file Chaos_equipment_sets.txt
+```
+
+`witness BLIND` in that output means even the vanilla packs are invisible to the route, so
+registration is UNKNOWN (names stay trusted) and the only remaining witness is what you see.
+
+Cross-check from raw Lua (no `!` — client VM, where `Ext.Stats` works fine, §4):
+
+```
+print(#Ext.Stats.GetStats("EquipmentSet"), Ext.Stats.Get("EQP_Robe"), Ext.Stats.Get("CHAOS_EQ_Outfit_Camp"))
+```
+
+Three numbers/objects on one line: census size, a vanilla pack, one of ours.
+
+⚠️ As of obs #011 both routes are known dead on this build (`GetStats` rejects the type name,
+`Ext.Stats.Get` cannot see any EquipmentSet, not even vanilla's), so the expected output IS the
+honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
+`./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
+
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101)
+
+Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
+puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
+offset parameter, so the actors pile up on one tile until the engine settles them (that overlap made
+the v3.96 pair report unreadable). Since v3.98 the ladder holds only the proven variant, so the
+command is also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
+Since v3.100 an entry can be **probe-only** (minted templates with no `pool` key in
+`tools/gen_look_templates.py`): it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and
+the command says so — `the pool spawns <id>` vs `PROBE ONLY: the pool still spawns BARE`.
+
+```
+!chaos_look                  → every entry (4 since v3.100: Commoner 3 + Vampire 2 + Guard 3 +
+                                Harper 3 actors — all on the host tile, so prefer a fragment)
+!chaos_look guard            → one entry by fragment (commoner / guard / harper / vampire, or idx)
+!chaos_look 1 EQP_Leather    → same, and give every actor a pack afterwards
+```
+
+```
+chaos_look: Vampire - the pool spawns CHAOSDRESSED_Vampire_9b57719f…
+chaos_look: Vampire BARE -> <guid> | BASE_Undead_Vampire_d9f878df…
+chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+chaos_look: Vampire DRESSED -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
+chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | proven live obs #011 #4 …
+chaos_look: Guard - PROBE ONLY: the pool still spawns BARE until a variant is promoted in
+chaos_look:   tools/gen_look_templates.py (give it a "pool" label)
+```
+
+**Verdicts (owner's runs, obs #011 #4 — the labelled ladder, all unambiguous):**
+
+| variant on a `BASE_Undead_Vampire` child | what rendered |
+|---|---|
+| `BARE` = the pool template (generic body) | naked ("well bare") |
+| A: CVRID `bafff507-…`, VisualTemplate inherited | floating head ✘ |
+| B: same CVRID + `VisualTemplate=""` | floating head ✘ |
+| C: same again, parented to vanilla `Vampire_Spawn_A` | floating head ✘ |
+| **D: CVRID `13f69fca-…` (`Vampire_Spawn_Human_Male`) + `VisualTemplate=""`** | **fully clothed ✔** |
+
+⇒ the body resource has to be one vanilla dresses a real NPC with; `VisualTemplate=""` alone rescues
+nothing, and `bafff507-…` (the donor v3.96 trusted) is now in `BAD_DONORS`. v3.98 minted the winner
+into the pool template's own frozen id (`CHAOSDRESSED_Vampire_9b57719f-…`), so saved spawns of that id
+pick up the fixed body. Dressed spawns still wear the **default face-in-shadow portrait** (no
+`Portrait` override in the minted node).
+
+**The human ladders (v3.100 probes → v3.101 verdicts, all promoted except `stonecursed`).** These 12
+pool entries inherit `c0807a07-…`, which is `BASE_Humans_Male`'s *own* body resource (GOTCHAS §5), so
+they showed half-composed rather than invisible — but `BARE + pack` stayed **naked** (obs #012), so
+packs compose nothing here and each stem got a minted body. Every candidate is a vanilla human CVRID
+from a neighbouring stem — no male Guard/Harper/Guild/Zhentarim/Aggressive/StoneCursed template in
+vanilla carries one of its own:
+
+| entry (`!chaos_look <fragment>`) | label | body resource | owner's eye (obs #012) | live since |
+|---|---|---|---|---|
+| `commoner` (`BASE_Humans`) | CROWD | `4047c801-…` `BASE_Humans_Male_Crowd` | street clothes ✔ | v3.101 |
+| | RICH | `6efa6e3e-…` `..._Crowd_Rich_A` | finer clothes ✔ | — (variety) |
+| `aggressive` (`BASE_Humans_Male_Aggressive`) | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` | (same body as Guard CITIZEN) | v3.101 |
+| `guard` (`Humans_Male_Guard_Melee`) | GUARDA | `d1f4b7e5-…` `..._Crowd_Guard_A` | clothes + armour ✔ | v3.101 |
+| | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` | normal clothes ✔ | — |
+| `guard ranger` / `flamingfist` (×2) | GUARDA / CITIZEN | same two bodies | — | v3.101 |
+| `guild` (`Humans_Male_Guild_Melee`) | GUILD | `2f4005b0-…` `Cine_Humans_Male_Guild_Melee_01` | armour + clothes ✔ | v3.101 |
+| `harper` / `harper ranger` | PATTERNED | `7b2a4fad-…` `..._Crowd_Citizen_A_Patterned` | clothes ✔ | v3.101 |
+| | GUILD | `2f4005b0-…` | armour + clothes, no weapon ✔ | — |
+| `zhentarim` (melee / ranger) | CITIZEN / CROWD | `b447444a-…` / `4047c801-…` | — | v3.101 |
+| `stonecursed` (`UND_StoneCursed`) | GUARDA | `d1f4b7e5-…` | armoured, reads right for an Oathbound ✔ | **v3.102** |
+| | CROWD | `4047c801-…` | civilian — kept as the contrast case | — |
+
+That closes the hunt: **13 `CHAOS_DRESSED` rewrites** (the vampire + all 12 human stems), and
+`!chaos_look` with no filter is a refusal, not a spawn. A fragment can match several ladders —
+`!chaos_look guard` = 5 actors (BARE×2 for Guard Melee + Guard Ranger, CITIZEN from the melee ladder
+only, GUARDA×2), and the extra BARE rows are the pre-fix templates, never what the live pool spawns.
+
+Promotion is one line: give the variant a `pool` label in `tools/gen_look_templates.py`, re-run it,
+rebuild + install. The load log then counts them: `chaos: pool dressed - 12 entries swapped to a
+CHAOSDRESSED template` (only 1 while the human ladders were probes).
+**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 13 ladders would drop
+~27 actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass a
+fragment or the entry index.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```
@@ -312,7 +474,7 @@ says `quiet through round N` and no rolls happen during it), then wave 2 at doub
 and so on — one press per round, so a 3-wave ladder is reachable in ~15 presses.
 `chaos_round: <combat> clock now at round 9 (synthetic - the engine is unaffected)`
 
-PROVEN live (owner test 2026-12-06, `disposable-text/reinfocement-v2-arriving-after-round-1-008.log`):
+PROVEN live (owner test 2026-12-06, `disposable-text/008-reinfocement-v2-arriving-after-round-1.log`):
 ten presses inside one fight produced `escalation roll: … round 10 +6 -> chance 6%, rolled 69
 miss`, then `round 11 +7 -> chance 13%, rolled 4 HIT, strength 39%` →
 `wave: escalation strength 39% -> budget 12` → `wave done: 2 spawned, pack 10 / 12 spent`

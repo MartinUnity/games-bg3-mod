@@ -4,6 +4,75 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
+
+- **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
+  `ParentTemplateId` through the six cached RootTemplate extracts)**: **507** carry a body
+  resource of their own (wolf, bear, devil, displacer beast ... — a creature's resource *is* its
+  pelt, so they are dressed by definition), **12 still inherit `c0807a07-...`**, and **6** have none
+  at all (Beholder, both Vampire Squids + the Tentacle, Corpse Flower, Myconid — body-less by nature,
+  and nobody has ever seen them naked). `c0807a07-...` is **`BASE_Humans_Male`'s own** body resource
+  (`BASE_Bipedal` carries the same id), so these 12 are not invisible — they are the "neutral
+  traveller" spawns of obs #009, already showing as *half-composed* (fine shirt torso, bare legs, bare
+  feet): same disease as the vampire's, milder stage.
+
+  | pool entry | MapKey | same-stem template that HAS a body resource |
+  |---|---|---|
+  | Human Commoner | `BASE_Humans_26287685-...` | many (`BASE_Humans_Female*`, `HumansCrowd_*`, `HumansCitizen_*`) |
+  | Human Commoner (aggressive) | `BASE_Humans_Male_Aggressive_e0eaf4bd-...` | none |
+  | Human Melee — FlamingFist | `Humans_Male_FlamingFist_Melee_e135793f-...` | `..._Melee_Attacker`, `..._Melee_Defender`, `HAV_Marcus...` |
+  | Human Melee / Ranger — Guard | `Humans_Male_Guard_Melee_d3b7cade-...`, `_Ranger_d69a8013-...` | none |
+  | Human Melee — Guild | `Humans_Male_Guild_Melee_20ad8b35-...` | none |
+  | Human Melee / Ranger — Harper | `Humans_Male_Harper_Melee_1954daf0-...`, `_Ranger_a196cb6b-...` | none |
+  | Human Melee / Ranger — Zhentarim | `Humans_Male_Zhentarim_Melee_58876bb3-...`, `_Ranger_5c6e3640-...` | none |
+  | Human Melee — Oathbound | `UND_StoneCursed_99e81cea-...` | none |
+
+  Only Commoner and FlamingFist have a same-stem template with its own body resource; for Guard,
+  Harper, Guild, Zhentarim, Aggressive and StoneCursed the male stem has **zero** same-stem donors, so
+  the candidate is a human resource from a neighbouring stem (the vampire's donor came from a
+  different template in the same family — a *monster's* resource is what breaks). Human candidates
+  worth trying, all copied from vanilla root templates: `BASE_Humans_Male_Crowd` `4047c801-…` (street
+  clothes), `BASE_Humans_Male_Crowd_Rich_A` `6efa6e3e-…` (fine clothes),
+  `BASE_Humans_Male_Crowd_Guard_A` `d1f4b7e5-…` (a guard crowd body — same job, same race/gender),
+  `BASE_Humans_Male_Crowd_Citizen_A_Pattern_A` `b447444a-…` / `_Patterned` `7b2a4fad-…`, and
+  `Cine_Humans_Male_Guild_Melee_01` `2f4005b0-…` (the only male faction human with a CVRID).
+  **Closed by v3.101/v3.102**: all 12 human stems now carry a promoted body (`CHAOS_DRESSED` = 13
+  entries with the vampire), each dressed node carrying the pool entry's own vanilla stats, so
+  `chaos: pool dressed - 13 entries` is the line to watch in the load log. The probe mechanism
+  (an entry with no `pool` key) stays in the generator for the next candidate that shows up.
+  What is left, if the owner ever wants it:
+  * **Body variety**: `CHAOS_DRESSED` maps exactly one body per pool entry, so the unused variants
+    (`RICH`, `GUILD`, `CROWD`-on-Guard, `CROWD`-on-StoneCursed) never spawn. Mixing bodies across a
+    squad needs `dressPool()` to pick per spawn (roll, or hash the actor) instead of rewriting the id
+    once at load — a small change in `Chaos.lua`, not in the generator.
+  * **FlamingFist livery**: those two stems currently get the generic guard-crowd armour. Vanilla's
+    own same-stem bodies exist and are untried — `Humans_Male_FlamingFist_Melee_Attacker`
+    `9328ba05-…`, `..._Melee_Defender` `e4fa651c-…`, `..._Ranger_B` `f534bbdd-…`, `..._Cleric`
+    `6e90a7dd-…` — one `!chaos_look flamingfist` ladder each to see whether the red livery is worth
+    the swap.
+  * **Female faction humans**: the pool only draws `Humans_Male_*` stems, so a
+    `Humans_Female_Guard_Melee` body (`80b279c0-…` carries its own CVRID) is moot unless the roster
+    grows.
+  **There is no offline shortcut for the rest**: the resource is only a pointer. `Shared.pak`'s
+  `Content/[PAK]_CharacterVisuals/_merged.lsf`
+  (1.97 MB) is a `MaterialPresetBank` — 622 `Resource` nodes, id → CVRID, `Name` → the owning
+  template (`bafff507-...` → `Vampire_Spawn_A_c8bdda43-...`) — and
+  `[PAK]_Character_Visual_Templates/_merged.lsf` (18 KB, 168 nodes) is the same kind of thing.
+  Neither lists garments, so "has a CVRID" ≠ "is clothed": every candidate earns its place by an
+  in-game eye test. Recipe to extend the ladder: add the entry to `DRESSED` in
+  `tools/gen_look_templates.py` (one `variants` line per candidate donor, and NO `pool` key while
+  probing) and re-run it — `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled;
+  give the winner a `pool` label to make it live.
+- **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
+  `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
+  turn bar shows), one attribute if the owner wants it fixed.
+- Now that a dressed vampire's look is baked into its body resource, the garment **pack** give on such
+  races is a visual no-op but may still fill equipment slots (loot). Worth a look if a dressed mob
+  starts carrying gear nobody asked for: `Equip.lua`'s `CLOTHED_RACES` route vs `CHAOS_DRESSED` entries.
+- `tools/build_creature_db.py` keys `CHAOS_DRESSED` on the BARE pool id, so if that tool ever
+  reads our own pak templates it would list `CHAOSDRESSED_*` as a second entry. Add a name
+  filter then; today it only reads vanilla extracts, so this is latent.
+
 ## v3.88 follow-ups (2026-12-07)
 
 - **Weapon stat distribution needs a balance pass (owner asked for this note)**: v3.88 closed
@@ -305,7 +374,7 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   TemplateAddTo armor roll (kept as fallback), plus `EQ_Underwear_<race>` packs for
   no-armor humanoids. Verify in normal play (legs/boots on dwarf/halfling/gnome/tiefling
   spawns; `equip: PACK …` log lines). Chain + design notes:
-  `docs/disposable-text/obs007-bare-legs-investigation.md`.
+  `docs/disposable-text/007-bare-legs-investigation.md`.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:

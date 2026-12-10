@@ -10,14 +10,14 @@ While I haven't seen any mobs in the camps, the text it there and sometimes the 
 It should never happen in the first place though.
 
 Status: Fixed in v3.48.2 (camped flag persisted in ModVar across save/load + GUID-normalized latch; see HANDOVER 2026-12-03)
-logfile: warbands-still-spawn-in-camp-002.log
+logfile: 002-warbands-still-spawn-in-camp.log
 
 # 003. Party joined by a lvl1 commoner
 
 Warband was triggered while I spoke to Karlack (an npc that can join the party) - and I think the warband spawned sometime in between that chat - after Karlach joined me, I had a lvl1 commoner in my party as well. And this lvl1 commoner is part of a party of 3 other rangers waiting for me. They're not hostile to her. All seem to be level 1 as well while I'm lvl4; not sure if that should be possible?
 
 Status: Fixed in v3.48.3 (root cause: neutral-traveler pool contained *_Player_Trailer_* root templates - spawning from a player template creates a player-flagged lvl1 character that can join the party; passesGate now rejects any `_Player_` id. See HANDOVER 2026-12-03)
-logfile: party-joined-by-a-lvl1-commoner-003.log
+logfile: 003-party-joined-by-a-lvl1-commoner.log
 
 # 004. Not Found humanoid
 
@@ -26,14 +26,14 @@ A group 4 halfling humanoids - all named Not Found.
 I unfortunately do not know if they're freshly spawned or just spawned.
 
 Status: Fixed in v3.48.4 (namefix raced entity creation - single +500ms check, no retry when the DisplayName component wasn't there yet, mob kept unresolved template loca = "Not Found"; now a retry ladder, and spawn names are remembered in a savegame ModVar so a SessionLoaded sweep re-fixes mobs persisted from older saves. See HANDOVER 2026-12-03)
-logfile: not-found-humanoid-004.log
+logfile: 004-not-found-humanoid.log
 
 # 005. Goblin druid has a fireball spell.
 
 Just got hit by a fireball from a goblin druid; this is a sorcerer, warlock of mage spell only - druids does not have it. 
 
 Status: Fixed in v3.48.5 (it was not a druid spell - the caster support slot handed out a Fireball SCROLL from the mid band (party lvl 4-8); lvl3+ scrolls Fireball/ChainLightning/Confusion moved to the top band, mid band keeps lvl<=2 scrolls Web/Shatter. See HANDOVER 2026-12-03)
-logfile: goblin-druid-has-a-fireball-spell-005-2.log
+logfile: 005-2-goblin-druid-has-a-fireball-spell.log
 
 # 006. Monk abilities not seen
 
@@ -61,7 +61,7 @@ the pak. See docs/GOTCHAS.md §5 / docs/backlog.md cosmetic visuals note.
 
 # 008. Reinfocement v2 - arriving after round 1
 
-logfile: reinfocement-v2-arriving-after-round-1-008.log
+logfile: 008-reinfocement-v2-arriving-after-round-1.log
 
 Status: Not a defect - staged test (owner fast-forwarded one fight with !chaos_round x10).
 The log is the first live proof of the escalation path: round 10 roll missed, round 11 HIT at
@@ -72,7 +72,7 @@ now) and the window made party-aware (a 9-person party starts rolling at round 4
 
 # 009. Half-elf humanoids spawn without pants & boots
 
-logfile: half-elf-humanoids-spawn-without-pants-boots-009.log
+logfile: 009-half-elf-humanoids-spawn-without-pants-boots.log
 
 Status: FIXED offline in v3.89, awaiting the owner's in-game confirmation. The log itself showed
 the v3.80 fix firing (`equip: PACK CHAOS_EQ_HalfPlate` x5) — and it was a lie: our `CHAOS_EQ_*`
@@ -84,5 +84,101 @@ half-composed Guard body: bare legs, bare feet. Race was a red herring — the n
 vanilla `EQ_Underwear_<race>` names and was always fine. Fix = packs moved to the right channel,
 every pack name now checked against `Ext.Stats.GetStats("EquipmentSet")` before the give with
 vanilla `EQP_*` as the net, `!chaos_packs` census, `pack_mod.sh` refuses the wrong channel,
-`tools/sim_pack_pick.py` gate. Details: `obs009-equipment-pack-channel-investigation.md`,
+`tools/sim_pack_pick.py` gate. Details: `009-equipment-pack-channel-investigation.md`,
 rule recorded in GOTCHAS §5.
+
+# 010. Vampire spawned without clothes and only weapon
+
+logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log
+
+Status: same defect as #011 (see #011 for the full ladder) — FIXED in v3.98: the pool's vampire entry
+is rewritten at load to a minted child template whose body resource carries the clothes.
+
+# 011. Vampire spawned without clothes and only weapon - 002
+
+logfile: 011-5-vampire-spawned-without-clothes-and-only-weapon.log
+
+Status: diagnosed + fixed at template level in v3.96 (installed, awaiting confirmation). This run
+answered the ladder: `!chaos_packs` is dead (SE has no stats reader for equipment sets —
+`FetchStatEntries(): Unknown stats entry type` for `Equipment`/`EquipmentSet`/`EquipmentSets`/`SpellSet`,
+and `Ext.Stats.Get` nil even for vanilla `EQP_Robe`), and `!chaos_packtest` with our outfit pack *and*
+vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` all left the vampire naked — so it is not the pack,
+it is the body: `BASE_Undead_Vampire` has no `CharacterVisualResourceID` and inherits the generic
+`BASE_Bipedal` one, which composes nothing. `!chaos_look` (three `BASE_Undead_Vampire` children that
+change only the CVRID) then ranked the donors: vanilla vampire-spawn body → **complete and clothed**,
+Cazador's body → **bare head**, our human body → **torso, no head/limbs**; spawning vanilla's own
+`Vampire_Spawn_A` also gave a head only. Same-family donor only. Fix: `CHAOSDRESSED_Vampire_9b57719f-…`
+(child of the pool template, CVRID swapped) and `Chaos.lua dressPool()` puts it in the pool at load —
+stats/AC untouched. Side note from the same run: all three look-test spawns show the **default
+face-in-shadow portrait** (the minted node has no `Portrait` override) — cosmetic, still open.
+Details: HANDOVER v3.93 entry + GOTCHAS §5.
+
+Third run (v3.96 installed, this logfile): `!chaos_look` and `!chaos_look 1 EQP_Leather` each gave
+"a floating head and then a fully naked vampire" — the dressed template (CVRID swapped only) is
+**not** dressed, and the pool entry may be worse than thought. Which actor was which could not be
+established: `CreateAtObject` has no offset parameter, so both spawned on the host tile and the
+order in the report is ambiguous. The earlier "vanilla vampire-spawn body → complete and clothed"
+reading is therefore unreliable too (that run also piled three spawns on one tile).
+
+v3.97 fixes the measurement first: every probe actor now carries a `LOOK <label>` name, and the
+ladder adds the shape vanilla's actually-clothed vampires use — **`VisualTemplate=""` cleared plus
+their own CVRID** (ours only swapped the CVRID and inherited `BASE_Undead_Vampire`'s `VisualTemplate`;
+`Vampire_Spawn_A` inherits it too, which may be why spawning it gave a head only). Neither `Vampire`
+nor `Vampire_Spawn` stats has an `Equipment` field, so the body resource is the only lever.
+Next answer needed: **which label (B/C/D) is clothed** — then one line in the generator picks it for
+the pool.
+
+Fourth run (v3.97 installed): **`LOOK A`, `LOOK B` and `LOOK C` = a floating head only; `LOOK D` = a
+fully clothed body that "looks good"; `LOOK BARE` = "well bare"**. That closes it: the body resource
+itself is the discriminator — `bafff507-…` (`Vampire_Spawn_A`'s own resource) is unusable in every
+shape, while `13f69fca-…` (`Vampire_Spawn_Human_Male`, an NPC vanilla ships clothed) +
+`VisualTemplate=""` works. v3.98 minted that shape into the pool template's existing frozen id
+(`CHAOSDRESSED_Vampire_9b57719f-…`) and `dressPool()` puts it in `CHAOS_DB`, so real vampire spawns
+get it; the bad donor is now refused by the generator (`BAD_DONORS`).
+
+Status: **FIXED in v3.98** (installed), pending the owner seeing a real spawn clothed in play. The
+portrait is still the default face-in-shadow (backlog).
+
+Fifth run (v3.98, this logfile): `!chaos_look` → 2 actors, `LOOK BARE` + `LOOK DRESSED`;
+`!chaos_packtest CHAOS_EQ_Outfit_Camp vampire` → **spawned a dressed vampire**; `!chaos_root` →
+1958 REGISTERED. The console after the packtest showed four
+`bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: Equipment/EquipmentSet/
+EquipmentSets/SpellSet` lines and `!chaos_root` showed
+`MakePolymorphicRef(): Found template of unknown type 'lightProbe'` — neither is a failure: the first
+four are our own stats-census probe (blind on this SE build, GOTCHAS §5) and the second is SE proxying
+a vanilla template type while it walks 34k of them. v3.99 stopped running the census under
+`!chaos_packtest`/the give path; only `!chaos_packs` runs it now.
+
+# 012. Testing clothing on multiple chars / types
+
+logfile: 012-testing-clothing-on-multiple-chars-types.log
+
+Owner ran the three pre-staged human ladders (v3.100) on the host tile, labelled:
+
+- `!chaos_look guard CHAOS_EQ_Outfit_Camp` → **BARE = weapon only, no clothes** (so garment packs
+  compose nothing on these human bodies either — the log's `BARE pack CHAOS_EQ_Outfit_Camp -> nil`
+  agrees, and `nil` from an Osiris CALL means "not refused", not "worked": the eye is the only
+  witness); **CITIZEN = normal clothes + weapon**; **GUARDA = weapon + armour + clothing**.
+  All three had correct portraits in this run.
+- `!chaos_look commoner` → **CROWD = clothes**, **RICH = finer clothes**; portraits shadowed.
+- `!chaos_look harper` → **PATTERNED** and (from the guard run) **CITIZEN** look the same except
+  CITIZEN carries a weapon; **GUILD = armour + clothes, no weapon**. All had portraits.
+
+Verdict: every minted body arrived clothed — the six donor CVRIDs (`4047c801-…` crowd,
+`6efa6e3e-…` rich, `d1f4b7e5-…` guard-crowd, `b447444a-…` citizen, `7b2a4fad-…` patterned,
+`2f4005b0-…` Guild) are proven on a human-male parent — while the garment-pack route is dead for
+these stems. v3.101 therefore promotes a role-appropriate proven body for all 11 remaining human
+pool stems (only `UND_StoneCursed` stays probe-only for the owner's eye) and adds a guard so a bare
+`!chaos_look` with 13 ladders no longer dumps ~27 actors on one tile.
+
+Status: ** FIXED in v3.101** (installed) — the load log should now read
+`chaos: pool dressed - 12 entries swapped to a CHAOSDRESSED template` (it said `1 entry` in this
+logfile). Portrait: the shadowed face is not fixable by copying a donor attribute — none of these
+vanilla donors carries a `Portrait` attribute at all.
+
+Later runs (no log copied): `!chaos_look stonecursed` → "they all look like their name suggests"
+(BARE bare, GUARDA armoured, CROWD civilian) → v3.102 promotes GUARDA for the Oathbound.
+`!chaos_look guard` → 5 actors: **BARE ×2** (the two pool templates the fragment matches — Guard
+Melee and Guard Ranger, each with its own rolled weapon), **CITIZEN ×1** (only the melee ladder has
+it), **GUARDA ×2** (both entries' live bodies: armour + clothing + weapon). That is the expected
+shape, not a bug: the BARE rows are pre-fix templates and never get spawned by the pool.

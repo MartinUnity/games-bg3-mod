@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Hard rule, until further notice: no subagents
+
+Do not spawn child/subagent sessions in this project — do the research, edits and
+verification in the main thread. The "Subagent delegation" section at the bottom
+describes how to delegate *if* this rule is ever lifted.
+
 ## Use git as snapshot
 
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
@@ -19,7 +25,11 @@ never version narrative, never feature internals. Budget: ~10KB.
 - Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
   (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
   overwritten every session, so copy it out before quitting); promote confirmed findings to
-  GOTCHAS/HANDOVER.
+  GOTCHAS/HANDOVER. **Everything there is named `NNN-<slug>` (observation number FIRST:
+  `010-naked-vampire.log`, `009-equipment-pack-channel-investigation.md`) so the directory sorts
+  by observation; `observations_playing.md` points at the logs via `logfile:` lines.
+  `docs/disposable-text/link-log.py NNN [log]` does the copy and the `logfile:` line for you
+  (`--check` reports broken links / unlinked logs; it never overwrites an earlier capture).**
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is
@@ -92,12 +102,27 @@ Where things live:
   `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
   new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`
   only) and every consumer silently no-ops — obs #009, GOTCHAS §5. `pack_mod.sh` refuses it.
-- ⚠️ Visuals: body-armor art is BAKED into `CharacterVisualResourceID` — BG3 never
-  attaches body gear to NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but
-  only from an **equipment pack** — and the give call cannot report a missing pack);
+  ⚠️ SE has no read API for them at all on this build (`GetStats("Equipment*")` → empty + "Unknown
+  stats entry type"; `Ext.Stats.Get` nil even for vanilla `EQP_Robe`) — the pak listing is the only
+  witness (v3.95, GOTCHAS §5). Monster garments are slot-sensitive (`VanityBody` ≠ `Breast`), and
+  vanilla dresses mobs by CVRID, not pack.
+- ⚠️ Visuals: body art is BAKED into `CharacterVisualResourceID` — BG3 never attaches body gear to
+  NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but only from an **equipment
+  pack** — and the give call cannot report a missing pack; obs #011: they compose **only if the
+  template's effective CVRID is a real family body** — the generic `BASE_Bipedal` one composes
+  nothing, so a naked spawn is a CVRID question, not a pack one); a donor CVRID must come from the
+  **a COMPLETE NPC body resource** — `VisualTemplate=""` + the CVRID of a vanilla template that is
+  actually clothed in the shipped game (v3.98: `13f69fca-…` from `Vampire_Spawn_Human_Male` works;
+  `Vampire_Spawn_A`'s own `bafff507-…` gives a floating head in every shape);
   explicit `VisualTemplate=""` +
-  no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
-  (runtime instance GUIDs → invisible).
+  no own CVRID = invisible mob, and a monster body whose effective CVRID is the shared
+  `c0807a07-…` (`BASE_Humans_Male`'s) composes NOTHING from a pack — the fix is a minted child
+  template carrying a *clothed NPC's* CVRID + `VisualTemplate=""` (obs #010/#011, GOTCHAS §5,
+  `tools/gen_look_templates.py`); parent/donor ids must be root-template **MapKeys**
+  (runtime instance GUIDs → invisible). Bare-body pool entries are dressed by a minted child template
+  (`tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf` + `CHAOS_DRESSED`;
+  `Chaos.lua dressPool()` swaps the id in `CHAOS_DB` at load — stats/AC untouched), eye-tested with
+  `!chaos_look` (bare vs dressed).
 - ⚠️ Saved spawns come back but `groups` does not → the wild cap must be rebuilt by ADOPTION on
   load (`ChaosGroups` ledger, v3.59) or every load stacks another 3 packs; the idle reaper (5 min
   without a fight) then frees the slot and deletes their gear.
@@ -120,7 +145,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.92**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.100**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -138,7 +163,8 @@ factors on the current difficulty. Two couplings: a raised `reinforce` is dead u
 moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
 (GOTCHAS §4).
 Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
-`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`):
+`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`,
+`!chaos_packs`, `!chaos_packtest`, `!chaos_look`):
 `docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
@@ -157,13 +183,21 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
   boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
   digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv
-  `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone).
+  `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone):
+  `python3 tools/lint_lua.py` parses every Server lua (parse only — the sims cover logic).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
   `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
   `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
   round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),
-  `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file).
+  `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file)
+  and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
+  `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
+  chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
+- Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
+  `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
+  (parent = the pool template, only the CVRID changes; it refuses known-bad donor CVRIDs and the
+  uuid5 namespace is frozen). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
@@ -177,6 +211,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   (GOTCHAS §5).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
+  **Always just install the newest pak: `./tools/pack_mod.sh mods/chaos-reinforcements --install`
+  rebuilds from the workspace and copies it into the profile's `Mods/` — safe to run even while
+  the game is up (it does not touch the running process; the next load/reload picks it up), and
+  reversible (`--remove`, or re-run after reverting the workspace). If a change must NOT be
+  installed yet, the owner says so in the HANDOVER entry for that version.**
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability
@@ -214,7 +253,7 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 Update these docs when you change how items/loot are wired; they are the
 project's memory.
 
-## Subagent delegation (guideline, not a rule)
+## Subagent delegation (guideline, not a rule — currently suspended by the rule at the top)
 
 Context is small (~128K), so treat it as a budget: keep the main thread for
 user interaction, planning, and final integration. Consider a subagent when

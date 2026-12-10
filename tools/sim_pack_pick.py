@@ -43,6 +43,11 @@ Ext = {
 function Ext.RegisterConsoleCommand(name, fn) end
 Osi = setmetatable({}, { __index = function () return function () return nil end end })
 ModuleUUID = "test-uuid"
+-- Common.lua normally supplies this (enemy race string -> donor race key); stub the verified keys
+RACE_TO_DONOR = { Human = "human", ElfHigh = "elf", DrowElf = "elf", HalfElf = "halfelf",
+                  Dwarf = "dwarf", DwarfHill = "dwarf", Duergar = "dwarf", Halfling = "halfling",
+                  Tiefling = "tiefling", Githyanki = "gith", Goblin = "goblin",
+                  Goblinoid = "goblin", Hobgoblin = "goblin", HalfOrc = "halforc" }
 
 PASSED, FAILED, FAILS = 0, 0, {}
 function check(name, cond, detail)
@@ -59,14 +64,20 @@ end
 EXPORT = ("return { pickPack = pickPack, bandCandidates = bandCandidates, "
           "EquipmentSetLoaded = EquipmentSetLoaded, EQUIP_PACKS = EQUIP_PACKS, "
           "EQUIP_PACKS_VANILLA = EQUIP_PACKS_VANILLA, ROBE_PACK = ROBE_PACK, "
-          "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS }")
+          "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS, "
+          "OUTFIT_PACKS = OUTFIT_PACKS, CLOTHED_RACES = CLOTHED_RACES, OUR_PACK_NAMES = OUR_PACK_NAMES, "
+          "creatureOutfit = creatureOutfit, outfitCandidates = outfitCandidates, "
+          "EquipmentSetTable = EquipmentSetTable }")
 
 TESTS = r"""
 math.randomseed(20261207)
 
 local OURS = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded", "CHAOS_EQ_Scale", "CHAOS_EQ_Chain",
                "CHAOS_EQ_Breastplate", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Ring", "CHAOS_EQ_Splint",
-               "CHAOS_EQ_Plate", "CHAOS_EQ_Robe" }
+               "CHAOS_EQ_Plate", "CHAOS_EQ_Robe",
+               "CHAOS_EQ_Outfit_Camp", "CHAOS_EQ_Outfit_Traveller", "CHAOS_EQ_Outfit_Shirt",
+               "CHAOS_EQ_Outfit_Leathers", "CHAOS_EQ_Outfit_Rags", "CHAOS_EQ_Outfit_Rich",
+               "CHAOS_EQ_Outfit_Noble" }
 local VANILLA = { "EQP_Leather", "EQP_ScaleMail", "EQP_Splint", "EQP_Robe",
                   "EQ_Underwear_HalfElves" }
 local NET = { light = "EQP_Leather", medium = "EQP_ScaleMail", heavy = "EQP_Splint" }
@@ -88,9 +99,25 @@ local function union(a, b)
 end
 
 for _, scenario in ipairs({ { name = "packs loaded", ours = true },
-                            { name = "packs missing (obs #009 state)", ours = false } }) do
+                            { name = "packs missing (obs #009 state)", ours = false },
+                            { name = "named type unknown (live SE v33), no-arg fallback", ours = true,
+                              brokenTypes = true } }) do
     local loaded = scenario.ours and union(OURS, VANILLA) or VANILLA
-    statsReport(loaded)
+    if scenario.brokenTypes then
+        -- live behaviour seen in the owner's console: GetStats("EquipmentSet") prints
+        -- "Unknown stats entry type" on the C++ side and returns an EMPTY table; the no-arg
+        -- call returns everything and has to be prefix-filtered
+        Ext.Stats = { GetStats = function (kind)
+            if kind == nil then
+                local t = {}
+                for _, n in ipairs(loaded) do t[#t + 1] = n end
+                return t
+            end
+            return {}
+        end }
+    else
+        statsReport(loaded)
+    end
     -- fresh chunk per scenario: the loaded-set table is memoized inside the chunk
     local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
 
@@ -139,12 +166,118 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     -- the obs #009 blind spot: an unloaded name is REJECTED, never handed to Osiris
     check(scenario.name .. " unknown pack rejected",
         mod.pickPack({ "CHAOS_EQ_DoesNotExist" }, "probe") == nil)
+    -- the probe must have produced a real table (not nil) in every scenario, and the census
+    -- must read it without crashing (v3.93.1: pairs() on the boolean from EquipmentSetLoaded("")).
+    -- v3.99 keeps that census on the passive path HERE, because these scenarios define no
+    -- Ext.Stats.Get - with no witness route the census is the only way to learn what registered.
+    check(scenario.name .. ": probe produced a table", type(mod.EquipmentSetTable()) == "table",
+        tostring(mod.EquipmentSetTable()))
+    local okC, errC = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
+    check(scenario.name .. ": chaos_packs census does not crash", okC, tostring(errC))
+    -- and in the fallback scenario the packs are still recognised as loaded
+    if scenario.brokenTypes then
+        check("fallback: our pack reported loaded", mod.EquipmentSetLoaded("CHAOS_EQ_Outfit_Camp") == true)
+    end
+
+    -- v3.93 obs #010: the creature (garment) route. Every outfit pack must be in OUR_PACK_NAMES
+    -- (that is what the stats gate in EquipmentSetLoaded checks at runtime).
+    for _, n in ipairs(mod.OUTFIT_PACKS) do
+        check(scenario.name .. ": outfit pack " .. n .. " registered as ours",
+            mod.OUR_PACK_NAMES[n] == true)
+    end
+    -- humanoid race resolves to that race's vanilla underwear pack (RACE_TO_DONOR -> UNDERWEAR)
+    local cand, label = mod.creatureOutfit("Human")
+    check(scenario.name .. ": Human -> underwear route",
+        cand ~= nil and cand[1] == "EQ_Underwear_Humans", tostring(label))
+    -- a clothed creature race gets our outfit ladder; every candidate must be a known pack
+    cand, label = mod.creatureOutfit("Vampire")
+    check(scenario.name .. ": Vampire -> outfit ladder", cand ~= nil and #cand == #mod.OUTFIT_PACKS,
+        tostring(label))
+    if cand then
+        for _, n in ipairs(cand) do
+            check(scenario.name .. ": outfit candidate " .. n .. " is one of ours",
+                mod.OUR_PACK_NAMES[n] == true, n)
+        end
+        local got = mod.pickPack(cand, label or "outfit")
+        if scenario.ours then
+            check(scenario.name .. ": outfit pick resolves to a loaded pack",
+                got ~= nil and mod.EquipmentSetLoaded(got) == true, tostring(got))
+        else
+            -- obs #009 state: an unregistered outfit pack is REJECTED, and the creature then
+            -- keeps its vanilla look (the safe net for a creature is "give nothing")
+            check(scenario.name .. ": outfit pick rejected when packs unregistered", got == nil, tostring(got))
+        end
+    end
+    -- unknown race and missing race -> nil (the creature keeps exactly its vanilla look)
+    check(scenario.name .. ": unknown race -> no outfit", mod.creatureOutfit("Spider") == nil)
+    check(scenario.name .. ": no race -> no outfit", mod.creatureOutfit(nil) == nil)
+    -- the ladder rotates so a squad is not one costume
+    local seen = {}
+    for _ = 1, 60 do local c = mod.creatureOutfit("Ghoul") if c then seen[c[1]] = true end end
+    local kinds = 0
+    for _ in pairs(seen) do kinds = kinds + 1 end
+    check(scenario.name .. ": outfit ladder varies", kinds >= 3, kinds)
 end
+
 
 -- no Ext.Stats at all (older SE): trust the name, never crash
 Ext.Stats = nil
 local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
 check("no Ext.Stats: name trusted", mod.pickPack({ "CHAOS_EQ_Plate" }, "heavy") == "CHAOS_EQ_Plate")
+
+-- v3.94: the live SE v33 state - NO type name yields a census (C++ "Unknown stats entry type",
+-- Lua gets an empty table). The gate then falls back to the per-name Ext.Stats.Get witness, and
+-- the witness calibrates itself on vanilla pack names. Two outcomes must behave differently:
+--   calibrated (vanilla controls visible)  -> our packs get an honest NO, never handed to Osiris,
+--                                            the band falls back to the vanilla EQP_* net,
+--   blind (vanilla controls invisible too) -> the witness says nothing: names stay trusted, and
+--                                            !chaos_packs still has to run without crashing.
+for _, witness in ipairs({ "calibrated", "blind" }) do
+    local censusCalls = 0
+    Ext.Stats = {
+        GetStats = function (kind) censusCalls = censusCalls + 1 return {} end,
+        Get = function (name, level, warnOnError)
+            if witness == "blind" then return nil end
+            for _, v in ipairs(VANILLA) do if v == name then return { probe = true } end end
+            return nil
+        end,
+    }
+    local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
+    -- v3.99 (owner's console paste): a passive verdict must NOT wake the GetStats census - its
+    -- four "FetchStatEntries(): Unknown stats entry type" C++ lines are what the owner saw under
+    -- !chaos_packtest and they read like a failure. The witness answers on its own here.
+    local controlVerdict = mod.EquipmentSetLoaded("EQP_Robe")
+    check(witness .. ": passive verdict does not wake the census", censusCalls == 0, censusCalls)
+    -- forcing it (what !chaos_packs does) must still work, and still report nil on this build
+    check(witness .. ": census stays nil when forced", mod.EquipmentSetTable(true) == nil,
+        tostring(mod.EquipmentSetTable(true)))
+    check(witness .. ": census CAN be forced", censusCalls > 0, censusCalls)
+    -- the vanilla controls are what makes the witness's answer mean something
+    local wantControl = (witness == "calibrated") and true or nil
+    check(witness .. ": control EQP_Robe", controlVerdict == wantControl, tostring(controlVerdict))
+    local wantOurs = nil          -- blind: UNCHECKED (nil); calibrated: honest NO (false)
+    if witness == "calibrated" then wantOurs = false end
+    for _, n in ipairs(OURS) do
+        check(witness .. ": " .. n .. " verdict", mod.EquipmentSetLoaded(n) == wantOurs,
+            tostring(mod.EquipmentSetLoaded(n)))
+    end
+    for _, band in ipairs({ "light", "medium", "heavy" }) do
+        local got = mod.pickPack(mod.bandCandidates(band), band)
+        check(witness .. "/" .. band .. " still resolves a pack", got ~= nil, tostring(got))
+        if witness == "calibrated" then
+            check(witness .. "/" .. band .. " falls back to the vanilla net", got == NET[band], tostring(got))
+        end
+    end
+    local cand = mod.creatureOutfit("Vampire")
+    local got = mod.pickPack(cand, "outfit/vampire")
+    if witness == "calibrated" then
+        check(witness .. ": unregistered outfit pack NOT handed to Osiris", got == nil, tostring(got))
+    else
+        check(witness .. ": blind witness keeps trusting the name", got ~= nil, tostring(got))
+    end
+    local okC, errC = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
+    check(witness .. ": chaos_packs verdict dump does not crash", okC, tostring(errC))
+end
 
 -- the !chaos_packs census must survive both states (it is what the owner reads in game)
 for _, ours in ipairs({ true, false }) do

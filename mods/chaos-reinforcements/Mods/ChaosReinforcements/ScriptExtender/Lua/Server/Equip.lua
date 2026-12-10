@@ -107,47 +107,276 @@ local UNDERWEAR_PACKS = {
     gnome = "EQ_Underwear_Gnomes",   dragonborn = "EQ_Underwear_Dragonborn",
 }
 
+-- v3.93 obs #010 (owner: "my first vampire was completely naked except for the weapon"):
+-- the pack route above only ever fired for ids carrying a `<race>_<m|f>_<guid>` token, i.e. our
+-- own CHAOST humanoids. Creature spawns from CreatureDB (BASE_Undead_Vampire and friends) have no
+-- such token, so they took the armour-ITEM fallback - which cannot compose a body (obs #007) and
+-- only overwrites whatever the template was born with. Ground truth from merged.lsx:
+-- BASE_Undead_Vampire (stats entry `Vampire`) has NO `Equipment` attribute at all - vanilla's
+-- clothed vampires are separate story templates (Vampire_Spawn_Human_Male, Cazador's court) that
+-- build_creature_db.py filters out. A BASE_* spawn is a bare body, and the only post-spawn route
+-- that composes art is a pack give.
+-- So creatures get a GARMENT pack instead of an armour item. Two properties matter:
+--   1. no Breast-slot entry -> the creature keeps its NATIVE AC (stats data "Armor"; the Vampire
+--      sheet itself says data "ArmorType" "Cloth" - monsters are designed to wear clothes), and
+--   2. race-agnostic entries (ARM_Camp_* / ARM_Vanity_Body_*), because a creature's race string is
+--      "Vampire"/"Ghoul" and there is no `ARM_Underwear_Vampire` to resolve.
+-- Packs live in our Stats/Generated/Equipment.txt (CHAOS_EQ_Outfit_*); the Camp set is first
+-- because ARM_Camp_Body/ARM_Camp_Shoes are the garments vanilla itself ships inside packs.
+local OUTFIT_PACKS = {
+    "CHAOS_EQ_Outfit_Camp", "CHAOS_EQ_Outfit_Traveller", "CHAOS_EQ_Outfit_Shirt",
+    "CHAOS_EQ_Outfit_Leathers", "CHAOS_EQ_Outfit_Rags", "CHAOS_EQ_Outfit_Rich",
+    "CHAOS_EQ_Outfit_Noble",
+}
+-- Live race strings (Osiris GetRace) we know are humanoid-shaped and worth dressing. Grown from
+-- playtest logs exactly like RACE_TO_TYPE: anything missing logs `equip: LOOK-SKIPPED <race>` and
+-- keeps the vanilla look, because a tunic on a spider is worse than a bare vampire.
+local CLOTHED_RACES = {
+    Vampire = true, Ghoul = true, Ghast = true, Zombie = true, Mummy = true, Wight = true,
+    Banshee = true, Specter = true, Lich = true, DarkJusticiar = true, Doppleganger = true,
+    Cambion = true, ArchCambion = true, Deva = true, Meenlock = true, Redcap = true,
+    Dryad = true, Hag = true, Grell = true, IntellectDevourer = true,
+}
+
 -- EquipmentSet entries the running game actually parsed (memoized). Returns nil when the
 -- Ext.Stats probe is unavailable/failed, in which case the name is trusted as before.
 -- No SE value is ever compared with `nil` (GOTCHAS 2) - truthiness and type() only.
+-- v3.93.1 (obs #010 follow-up, live console): `Ext.Stats.GetStats("EquipmentSet")` is NOT a
+-- known type name on this SE build - the C++ side prints "Unknown stats entry type:
+-- EquipmentSet" and the Lua call returns an EMPTY table, so the gate read 0/17 packs and
+-- every give silently fell back / was rejected.
+-- v3.94 makes the probe tell us WHY it failed, because a C++ warning line proves nothing about
+-- what Lua received: every attempt logs its own shape (threw / entry count / first names), a
+-- control type the docs promise (SpellSet, Character) shows whether GetStats works at all on
+-- this build or only the equipment-set type is missing, and when no type name yields a census
+-- the gate falls back to a per-name witness: `Ext.Stats.Get(name)` hands back a stat object
+-- ONLY for an entry the game parsed. That witness calibrates itself first against vanilla pack
+-- names that MUST exist - if those read NO, the witness cannot see equipment sets either, and
+-- then its verdict on our packs is reported as UNCHECKED instead of pretending to be a NO.
+-- LIVE VERDICT (obs #011, v3.95): both routes are dead on this SE build. GetStats knows only the
+-- stats-OBJECT types (GetStats("Character") returns a real table - read it BY INDEX, pairs() throws
+-- on it; SpellSet and every Equipment* name are rejected), and Ext.Stats.Get cannot see ANY
+-- EquipmentSet, vanilla packs included. Equipment-set registration is therefore UNKNOWABLE from
+-- Lua here: this probe stays as an honest reporter and a future-SE safety net, while the witnesses
+-- that matter are the player's eyes and `divine -a list-package` on the built pak (GOTCHAS §5).
 local EQUIPMENT_SETS
-local EQUIPMENT_SET_PROBED
+local EQUIP_SET_SOURCE
+local EQUIP_SET_PROBED
+local EQUIP_SET_TYPE_CANDIDATES = { "Equipment", "EquipmentSet", "EquipmentSets" }
+local EQUIP_SET_CONTROL_TYPES = { "SpellSet", "Character" }
+local EQUIP_SET_CONTROL_PACKS = { "EQP_Robe", "EQ_Underwear_Humans", "EQP_Splint" }
+local WITNESS_PROBED, WITNESS_OK
+
+local function packNameish(s)
+    return s:find("^CHAOS_EQ_") ~= nil or s:find("^EQP_") ~= nil or s:find("^EQ_Underwear_") ~= nil
+end
+
+-- One line describing whatever a native call handed back. Live finding (obs #011):
+-- GetStats("Character") returns a table that pairs() CANNOT walk, so the sequence part is read by
+-- index FIRST and pairs() is only the fallback - and its error is logged, because "an empty table"
+-- and "a table we cannot read" are different diagnoses (that difference is the whole obs #009 lesson).
+local function readSeq(res)
+    local n, sample = 0, {}
+    local ok = pcall(function ()
+        while res[n + 1] ~= nil do
+            n = n + 1
+            if #sample < 10 then sample[#sample + 1] = tostring(res[n]) end
+        end
+    end)
+    return n, sample, ok
+end
+
+local function countEntries(res)
+    if type(res) ~= "table" then return 0 end
+    local n = readSeq(res)
+    if n > 0 then return n end
+    local m = 0
+    pcall(function () for _ in pairs(res) do m = m + 1 end end)
+    return m
+end
+
+local function shapeOf(res)
+    local t = type(res)
+    if t ~= "table" then return t .. "(" .. tostring(res) .. ")" end
+    local n, sample = readSeq(res)
+    local how = "indexed"
+    if n == 0 then
+        local m = 0
+        local okP, perr = pcall(function () for _, v in pairs(res) do m = m + 1 end end)
+        n, how = m, okP and "via pairs" or ("pairs unreadable: " .. tostring(perr))
+    end
+    return "table, " .. n .. " entries " .. how .. " [" .. table.concat(sample, ", ")
+        .. (n > #sample and ", ..." or "") .. "]"
+end
+
+local function probeEquipmentSets()
+    if not (Ext.Stats and Ext.Stats.GetStats) then return nil, "no Ext.Stats.GetStats" end
+    for _, t in ipairs(EQUIP_SET_TYPE_CANDIDATES) do
+        local ok, res = pcall(Ext.Stats.GetStats, t)
+        log('equip: GetStats("' .. t .. '") ->', ok and shapeOf(res) or ("threw: " .. tostring(res)))
+        if ok and countEntries(res) > 0 then return res, 'type "' .. t .. '"' end
+    end
+    for _, t in ipairs(EQUIP_SET_CONTROL_TYPES) do
+        local ok, res = pcall(Ext.Stats.GetStats, t)
+        log('equip: control GetStats("' .. t .. '") ->',
+            ok and shapeOf(res) or ("threw: " .. tostring(res)))
+    end
+    local ok, res = pcall(Ext.Stats.GetStats)
+    log("equip: control GetStats() no-arg ->", ok and shapeOf(res) or ("threw: " .. tostring(res)))
+    if ok then
+        local out, seen = {}, {}
+        local n = readSeq(res)
+        pcall(function ()
+            for i = 1, n do
+                local s = tostring(res[i])
+                if packNameish(s) and not seen[s] then seen[s] = true; out[#out + 1] = s end
+            end
+        end)
+        if #out == 0 then
+            pcall(function ()
+                for _, v in pairs(res) do
+                    local s = tostring(v)
+                    if packNameish(s) and not seen[s] then seen[s] = true; out[#out + 1] = s end
+                end
+            end)
+        end
+        if #out > 0 then return out, "no-arg GetStats + prefix filter" end
+    end
+    return nil, "no candidate returned entries"
+end
+
+-- The per-name witness (see the note above). Returns true/false when calibrated, nil when the
+-- route cannot see equipment sets at all - nil means UNCHECKED, and pickPack keeps the old
+-- trust-the-name behaviour in that case.
+local function calibrateWitness()
+    if WITNESS_PROBED then return WITNESS_OK end
+    if not (Ext.Stats and Ext.Stats.Get) then return nil end
+    WITNESS_PROBED = true
+    local seen = 0
+    for _, ctrl in ipairs(EQUIP_SET_CONTROL_PACKS) do
+        local ok, obj = pcall(Ext.Stats.Get, ctrl, nil, false)
+        local shape = (not ok) and ("threw: " .. tostring(obj)) or (obj and "OBJECT" or "nil")
+        log("equip: witness control Ext.Stats.Get", ctrl, "->", shape)
+        if ok and obj then seen = seen + 1 end
+    end
+    WITNESS_OK = seen > 0
+    log("equip: witness", WITNESS_OK and "CALIBRATED - per-name checks are DECISIVE"
+        or "BLIND (no vanilla pack visible) - pack names stay UNCHECKED")
+    return WITNESS_OK
+end
+
+local function statEntryExists(name)
+    if not calibrateWitness() then return nil end
+    local ok, obj = pcall(Ext.Stats.Get, name, nil, false)
+    if not ok then
+        log("equip: witness threw on", name, tostring(obj))
+        return nil
+    end
+    return obj and true or false
+end
 local OUR_PACK_NAMES = {}
 for _, pool in pairs(EQUIP_PACKS) do for _, n in ipairs(pool) do OUR_PACK_NAMES[n] = true end end
 OUR_PACK_NAMES[ROBE_PACK] = true
+for _, n in ipairs(OUTFIT_PACKS) do OUR_PACK_NAMES[n] = true end
 
-function EquipmentSetLoaded(name)
-    if EQUIPMENT_SETS == nil and not EQUIPMENT_SET_PROBED then
-        EQUIPMENT_SET_PROBED = true
-        if not (Ext.Stats and Ext.Stats.GetStats) then
-            log("equip: Ext.Stats.GetStats unavailable - pack names UNCHECKED")
-            return nil
+-- Run the probe once, on the first thing that asks - including !chaos_packs, which used to read
+-- the memo table before any probe had happened and printed "probe failed" as if it had tried.
+-- v3.99 (owner's console paste): the GetStats census prints four C++ "FetchStatEntries(): Unknown
+-- stats entry type" lines on this SE build, which look like a failure under every give/
+-- !chaos_packtest. On this build the per-name witness route exists (Ext.Stats.Get) and calibrates
+-- itself blind, so the census adds noise and nothing else - it is skipped. Where the witness route
+-- does NOT exist at all (older/other SE, and the sim's census scenarios) the census stays as the
+-- only way to learn what registered. !chaos_packs always forces the full census.
+local function ensureProbed(force)
+    if EQUIP_SET_PROBED then return end
+    if not force then
+        if Ext.Stats and Ext.Stats.Get then
+            -- the witness can answer (or can not): either way no GetStats call is needed here
+            if calibrateWitness() then EQUIP_SET_SOURCE = "Ext.Stats.Get witness" end
+            return
         end
-        local ok, names = pcall(Ext.Stats.GetStats, "EquipmentSet")
-        if not ok or type(names) ~= "table" then
-            log("equip: EquipmentSet probe FAILED -", tostring(names), "- pack names UNCHECKED")
-            return nil
-        end
-        local set, mine = {}, 0
-        for _, n in ipairs(names) do
-            set[tostring(n)] = true
-            if OUR_PACK_NAMES[tostring(n)] then mine = mine + 1 end
-        end
-        EQUIPMENT_SETS = set
-        local want = 0
-        for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
-        log("equip: EquipmentSets loaded", #names, "| our packs visible", mine .. "/" .. want,
-            mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
     end
-    if EQUIPMENT_SETS == nil then return nil end
-    return EQUIPMENT_SETS[name] and true or false
+    EQUIP_SET_PROBED = true
+    local names, source = probeEquipmentSets()
+    if not names then
+        log("equip: EquipmentSet census FAILED -", source, "- trying the per-name witness")
+        if calibrateWitness() then EQUIP_SET_SOURCE = "Ext.Stats.Get witness" end
+        return
+    end
+    EQUIP_SET_SOURCE = source
+    local set, count, mine = {}, 0, 0
+    local okIter = pcall(function ()
+        for _, v in ipairs(names) do
+            local s = tostring(v)
+            count = count + 1
+            set[s] = true
+            if OUR_PACK_NAMES[s] then mine = mine + 1 end
+        end
+    end)
+    if not okIter then
+        log("equip: EquipmentSet census unreadable -", shapeOf(names), "- pack names UNCHECKED")
+        return
+    end
+    EQUIPMENT_SETS = set
+    local want = 0
+    for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
+    log("equip: EquipmentSets loaded", count, "via", source,
+        "| our packs visible", mine .. "/" .. want,
+        mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
+end
+
+function EquipmentSetTable(force)
+    ensureProbed(force)
+    return EQUIPMENT_SETS
+end
+
+-- true = the game parsed this pack, false = it did NOT (never hand it to Osiris),
+-- nil = no witness available, so the name stays trusted.
+function EquipmentSetLoaded(name)
+    ensureProbed()
+    if EQUIPMENT_SETS ~= nil then return EQUIPMENT_SETS[name] and true or false end
+    return statEntryExists(name)
 end
 
 -- !chaos_packs (Chaos.lua): what the game really parsed - the obs #009 lesson is that the
 -- give call cannot tell us, so the stats table is the only honest witness.
 function DumpEquipmentSets(filterPattern)
-    local sets = EquipmentSetLoaded("")
-    if sets == nil then log("chaos_packs: no EquipmentSet table to read"); return end
+    -- v3.93.1: read the raw probed table, not EquipmentSetLoaded("") - that returns a BOOLEAN
+    -- (true/false) for a name, and pairs() on it threw "table expected, got boolean"
+    -- v3.99: this is THE on-demand path, so it forces the census (the noisy GetStats ladder) that
+    -- the passive give/packtest route no longer triggers.
+    local sets = EquipmentSetTable(true)
+    if sets == nil then
+        -- v3.94: no census on this SE build. The witness route still answers the question the
+        -- owner actually has ("did OUR packs register?"), one name at a time; the vanilla
+        -- controls in the same list keep the verdict honest - they can only read YES if the
+        -- witness sees equipment sets at all.
+        local names = {}
+        for n in pairs(OUR_PACK_NAMES) do names[#names + 1] = n end
+        for _, n in ipairs(EQUIP_SET_CONTROL_PACKS) do names[#names + 1] = n end
+        table.sort(names)
+        local lines, yes, want = {}, 0, 0
+        for _, n in ipairs(names) do
+            local v = EquipmentSetLoaded(n)
+            lines[#lines + 1] = ((v == true and "YES ") or (v == false and "NO  ") or "?  ") .. n
+            if OUR_PACK_NAMES[n] then
+                want = want + 1
+                if v == true then yes = yes + 1 end
+            end
+        end
+        log("chaos_packs: no census - witness verdicts", yes .. "/" .. want,
+            "of our packs confirmed",
+            WITNESS_OK and "- see file Chaos_equipment_sets.txt"
+                or "(witness BLIND too: every name stays UNCHECKED)")
+        pcall(function ()
+            Ext.IO.SaveFile("Chaos_equipment_sets.txt",
+                "-- no EquipmentSet census on this build; per-name Ext.Stats.Get witness\n"
+                    .. "-- our packs confirmed " .. yes .. "/" .. want .. "\n"
+                    .. table.concat(lines, "\n"))
+            log("chaos_packs: verdicts written to profile file Chaos_equipment_sets.txt")
+        end)
+        return
+    end
     local names = {}
     for n in pairs(sets) do names[#names + 1] = n end
     table.sort(names)
@@ -159,8 +388,8 @@ function DumpEquipmentSets(filterPattern)
     end
     local want = 0
     for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
-    log("chaos_packs:", #names, "EquipmentSets loaded | our packs", mine .. "/" .. want,
-        "| pattern", pat, "->", #keep, "match(es)")
+    log("chaos_packs:", #names, "EquipmentSets loaded via", EQUIP_SET_SOURCE or "?",
+        "| our packs", mine .. "/" .. want, "| pattern", pat, "->", #keep, "match(es)")
     pcall(function ()
         Ext.IO.SaveFile("Chaos_equipment_sets.txt",
             "-- loaded EquipmentSet entries: " .. #names .. ", our packs " .. mine .. "/" .. want
@@ -188,6 +417,40 @@ local function bandCandidates(band)
     for i = 1, #pool do out[#out + 1] = pool[((start + i - 2) % #pool) + 1] end
     out[#out + 1] = EQUIP_PACKS_VANILLA[band]
     return out
+end
+
+-- Random rotation over our garment packs (same "no two mobs in a squad look identical" rule as
+-- the armour bands). No vanilla net on purpose: for a creature, "give nothing" IS the safe net -
+-- it keeps exactly the look vanilla gave the template.
+local function outfitCandidates()
+    local start = math.random(1, #OUTFIT_PACKS)
+    local out = {}
+    for i = 1, #OUTFIT_PACKS do out[#out + 1] = OUTFIT_PACKS[((start + i - 2) % #OUTFIT_PACKS) + 1] end
+    return out
+end
+
+-- The creature's own race as the engine knows it ("Vampire", "Ghoul", "Skeleton"...). The enemy
+-- probe in Chaos.lua reads the same call, so the value shape is live-verified.
+local function creatureRace(created)
+    local okR, r = pcall(Osi.GetRace, created, 0)
+    if not okR or not r or r == "" or r == "nil" then return nil end
+    return tostring(r)
+end
+
+-- Garment candidates for a creature spawn, returned as (candidates, label); candidates is nil when
+-- the race is unknown - then the creature keeps exactly the look vanilla gave its template:
+--   race resolves to one of our donor races -> that race's vanilla underwear pack (the pack that
+--     already composes legs for our CHAOST humanoids),
+--   race in CLOTHED_RACES -> our OUTFIT ladder,
+--   anything else -> nil (leave the creature exactly as vanilla dressed it).
+local function creatureOutfit(raceStr)
+    if not raceStr then return nil, "race unknown" end
+    local donor = RACE_TO_DONOR and RACE_TO_DONOR[raceStr]
+    if donor and UNDERWEAR_PACKS[donor] then
+        return { UNDERWEAR_PACKS[donor] }, "underwear/" .. raceStr
+    end
+    if CLOTHED_RACES[raceStr] then return outfitCandidates(), "outfit/" .. raceStr end
+    return nil, raceStr
 end
 
 local T_RANGED = "ST_SimpleRangedWeapons"           -- longbow/shortbow/light crossbow (all simple)
@@ -688,6 +951,17 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     -- v3.89: they ALSO return nil for a pack name the stats never registered, so the pack
     -- name is checked against the loaded EquipmentSet table first (obs #009).
     local race = tostring(entry.id or ""):match("_([%a]+)_[mf]_[a-f%d%-]+$")
+    -- v3.93 obs #010: no token -> a CreatureDB creature (BASE_Undead_Vampire and friends), whose
+    -- root templates carry no Equipment attribute at all - bare bodies. Ask the engine for the
+    -- creature's own race and dress it in GARMENTS (see OUTFIT_PACKS above) instead of armour
+    -- items: armour=nil keeps the creature's NATIVE AC, which is what its stats sheet designed.
+    local lookRace = race
+    local outfit, outfitLabel = nil, nil
+    if not race then
+        lookRace = creatureRace(created)
+        outfit, outfitLabel = creatureOutfit(lookRace)
+        if outfit then armor = nil end
+    end
     local packApplied = false
     if race and (armor or UNDERWEAR_PACKS[race]) then
         local pack, what
@@ -708,17 +982,33 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
             log("equip: PACK-UNAVAILABLE", armor or race,
                 "- no EquipmentSet matched, gear roll takes the old route")
         end
+    elseif outfit then
+        local pack = pickPack(outfit, outfitLabel)
+        if pack then
+            local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+            packApplied = okP and pr ~= false
+            log("equip:", packApplied and "LOOK" or "LOOK-FAILED", pack, outfitLabel,
+                okP and "" or tostring(pr))
+        else
+            log("equip: LOOK-UNAVAILABLE", outfitLabel,
+                "- no EquipmentSet matched, creature keeps its vanilla look")
+        end
+    elseif not race then
+        log("equip: LOOK-SKIPPED", tostring(lookRace),
+            "- race not in CLOTHED_RACES (add it if the mob looks naked)")
     end
     -- no armor (innate/native AC) -> still give a random garment so the mob isn't
-    -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting")
+    -- naked; jackpot tier gets the rich wardrobe (owner: "make it interesting").
+    -- v3.93: a creature already dressed via the LOOK pack above skips this roll - one garment
+    -- route is enough, and GenerateTreasure garments never compose body art anyway (obs #007).
     local clothes = nil
-    if not armor then
+    if not armor and not outfit then
         clothes = (tier == 4) and T_CLOTHES_RICH or T_CLOTHES_COMMON
     end
     local tag = groupTier and ("(group " .. groupTier .. (isBoss and " boss" or "") .. ")") or "(roll)"
     log("equip: tier", tier, tag, "role", weaponRoleFor(entry),
         weapon or (extras and "kit-only") or "innate",
-        "+", armor and (armor .. "-armor") or (clothes and "clothes" or "native-armor"),
+        "+", armor and (armor .. "-armor") or (outfit and "garments") or (clothes and "clothes" or "native-armor"),
         "+", extras and (#extras .. " extra") or "no extra",
         "prof", entry.prof or (entry.unarmed and "innate" or "-"))
     -- v3.37: GenerateTreasure failures must be LOUD (the armor tables failed silently

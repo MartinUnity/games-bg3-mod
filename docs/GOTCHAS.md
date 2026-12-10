@@ -519,7 +519,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
   NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
   which our post-spawn GenerateTreasure/TemplateAddTo route never triggers (obs #007 dig,
-  2026-12-05, `docs/disposable-text/obs007-bare-legs-investigation.md`). **CONFIRMED by A/B**:
+  2026-12-05, `docs/disposable-text/007-bare-legs-investigation.md`). **CONFIRMED by A/B**:
   vanilla `Dwarves_Female_Duergar_StoneGuard_Melee_55afea2c-…` (same CVRID `ef5208d8` as our
   dwarf_f stamp) spawned fully clothed → the art is fine, composition is the missing piece;
   this also REVISES the v3.41 bullet above — BG3 *does* compose body/leg art, but only from the
@@ -541,13 +541,38 @@ promote to AGENTS.md if a session could trip over it without looking.
   `tools/sim_pack_pick.py` gates the pick logic plus every pack name Equip.lua can name.
   ⚠️ The log cannot tell you either: `CharacterGiveEquipmentSet` returns **nil for an unknown pack
   name** exactly as on success (GOTCHAS 2), so `equip: PACK <name>` was zero evidence for five
-  versions. The honest witness is the stats table — `Ext.Stats.GetStats("EquipmentSet")`,
+  versions. The honest witness is the stats table —
   memoized behind Equip.lua's `EquipmentSetLoaded(name)`; `!chaos_packs` dumps it.
+  ⚠️ v3.93.1 (live console): on this SE build `Ext.Stats.GetStats("EquipmentSet")` is an UNKNOWN
+  type name (C++ prints `Unknown stats entry type: EquipmentSet`, the Lua call returns an EMPTY
+  table) — the probe therefore tries `"Equipment"`, `"EquipmentSet"`, `"EquipmentSets"`, then
+  falls back to the no-arg `GetStats()` filtered by the pack-name prefixes (`^CHAOS_EQ_`,
+  `^EQP_`, `^EQ_Underwear_`), and logs which source worked.
   Fix shipped: `EquipMob` gives CHAOST humanoids armor-tier packs instead of the old armor roll
   (ours = `CHAOS_EQ_*` in the pak's `Stats/Generated/Equipment.txt`, band-random since v3.81,
   checked against the loaded stats with vanilla `EQP_Leather`/`EQP_ScaleMail`/`EQP_Splint`/
   `EQP_Robe` as the net since v3.89) and `EQ_Underwear_<race>` packs to no-armor ones;
   `!chaos_packtest` / `!chaos_packs` remain as the regression probes.
+- ⚠️⚠️ **v3.93 obs #010 — bare monster templates: `BASE_*` creature root templates carry NO
+  `Equipment` attribute at all** (verified in `Public/Shared/RootTemplates/_merged.lsf`:
+  `BASE_Undead_Vampire` MapKey `d9f878df-…`, Stats `Vampire`, no Equipment, no own CVRID — the
+  clothed vanilla vampires are separate story templates `Vampire_Spawn_Human_Male` etc., which
+  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body, and the only
+  post-spawn route that composes art is a pack give; the old armour-ITEM fallback cannot compose
+  and just replaces what the template was born with (none). Monsters also fight in their NATIVE
+  AC — the Vampire sheet is `data "Armor" "12"` + `data "ArmorType" "Cloth"`, i.e. designed to wear
+  clothes, not plate. Fix shipped (v3.93): non-CHAOST spawns get a GARMENT pack
+  (`CHAOS_EQ_Outfit_*` in our `Stats/Generated/Equipment.txt`, entries = vanilla `ARM_Vanity_Body_*`
+  / `ARM_Camp_*` — all non-Breast-slot, so native AC is untouched; race chosen by `Osi.GetRace`,
+  humanoid races still get their `EQ_Underwear_<race>`, unknown races are logged `LOOK-SKIPPED` and
+  left as vanilla dressed them). ⚠️ Vanilla's own monster packs are weapon + optional `ARM_*_Body`
+  only — no monster pack references clothing entries — so whether a garment renders on a given
+  monster body is an IN-GAME question: A/B it with `!chaos_packtest <pack> vampire` (now takes a
+  creature name, and logs race + default equipment set). Offline gate for the new failure class
+  (pack entry that resolves to nothing): `python3 tools/check_pack_entries.py` — every
+  `add equipment entry` must exist in vanilla stats with a RootTemplate on its `using` chain.
+  Vanilla stats have NO race gate on items (0 of 545 Armor.txt entries carry `data "Race"`), so a
+  garment entry resolves for any race string; only the art fit is unproven.
   Fully-composed
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
@@ -633,6 +658,85 @@ promote to AGENTS.md if a session could trip over it without looking.
   printed "Sickle +1" after `gen_item_templates.py` minted a template + `.loca` handle
   (v3.86/v3.88.1). So: mint names for what we invent, and treat vanilla's blanks as unknown
   until seen in a shop (14 robe rungs + 2 pearl necklaces + 1 boot pair still unconfirmed).
+
+- **SE has NO read API for equipment sets on this build (v3.94/v3.95, obs #011)** — do not build a
+  gate on one. Live evidence: `Ext.Stats.GetStats("Equipment"/"EquipmentSet"/"EquipmentSets"/"SpellSet")`
+  → C++ `bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: X` + Lua receives an EMPTY
+  table, while `GetStats("Character")` works (it is a real type here). The docs' type list is
+  aspirational: only the stats-object types (Spell/Status/Passive/Interrupt/Armor/Weapon/Character/
+  Object) exist, and the per-name route is blind too — `Ext.Stats.Get("EQP_Robe")` → nil, so an
+  EquipmentSet is not in the stats registry at all. Registration of our packs is therefore
+  **unknowable from Lua**: the only witnesses are (a) `divine -a list-package` on the built pak and
+  (b) what you see in game. `!chaos_packs` now reports the census failure honestly instead of
+  pretending `0/N`.
+  Second gotcha in the same call: SE's returned tables may not be walkable by `pairs()`
+  (`GetStats("Character")` → pairs threw). Count/sample by INDEX first, `pairs()` only as fallback,
+  and log which walk produced the number — "empty table" and "table we cannot read" are different
+  diagnoses (that is the obs #009 lesson again).
+  ⚠️ v3.99 — **those four `FetchStatEntries()` lines under `!chaos_packtest` are OUR own census**, not
+  a game fault, and they made a clean v3.98 run look broken. Since the route is known blind here, the
+  give/`!chaos_packtest` path no longer runs it (it calibrates the per-name witness only, which costs
+  three quiet `Ext.Stats.Get` calls); the census runs only when forced — `!chaos_packs` — or when
+  `Ext.Stats.Get` is missing entirely (another SE build, and the sim's census scenarios). Related
+  console noise that is NOT ours: `!chaos_root` walking 34k vanilla templates prints
+  `MakePolymorphicRef(): Found template of unknown type 'lightProbe' … proxied as GameObjectTemplate`
+  — SE's own proxy, harmless, expect it on every call.
+- **What decides whether a pack shows anything on a creature is the EFFECTIVE body resource
+  (own or inherited `CharacterVisualResourceID`) — v3.95/v3.96, obs #011**: on a spawn whose
+  template inherits `c0807a07-…` (that is where `BASE_Undead_Vampire`, `BASE_Humans` and the
+  `Humans_Male_*` faction templates end up), the pack give composes NOTHING —
+  our `CHAOS_EQ_Outfit_*` and vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` alike. So obs #007's
+  "packs compose body art post-spawn" is conditional on a real per-family CVRID (our CHAOST templates
+  always set one). Scope in the pool (measured across all six `_merged` lsx files, walking
+  `ParentTemplateId`): **507 of 526** entries carry a family body, **13** rode the shared one
+  (the vampire has since been minted a body of its own → 12 left), **6** have none — the
+  naked-vampire problem is rare, not systemic.
+- **`c0807a07-…` is not a "no body" marker — it is `BASE_Humans_Male`'s OWN body resource**
+  (v3.100 census; `BASE_Bipedal` carries the same id, plus the props `Brewer` /
+  `PUZ_SHA_TrapJunction_Thief`). Inheriting it renders a *human* body that composes partially
+  (obs #009's Guard traveller: fine shirt torso, bare legs, bare feet), whereas a CVRID that is not a
+  complete character resource renders a floating head. So "rides `c0807a07-…`" ≠ "invisible": before
+  minting anything for a human stem, test the garment route first (`!chaos_look <stem> <PACK>` — if
+  LOOK BARE arrives dressed, the stem needs nothing). No *male* Guard/Harper/Zhentarim/Aggressive/
+  StoneCursed template in vanilla carries its own CVRID, so a donor has to come from a neighbouring
+  human stem (`BASE_Humans_Male_Crowd_Guard_A` `d1f4b7e5-…`, `Cine_Humans_Male_Guild_Melee_01`
+  `2f4005b0-…`, the `..._Crowd_Citizen_*`/`_Crowd_Rich_A` set), and there is no offline way to rank
+  them: the shipped `[PAK]_CharacterVisuals/_merged.lsf` and `[PAK]_Character_Visual_Templates/_merged.lsf`
+  are `MaterialPresetBank`s (id → CVRID, Name → owning template, no garments).
+- **A CVRID only dresses a mob if it is a COMPLETE NPC body resource — "same family" is not the test
+  (v3.97/v3.98, obs #011 #4, labelled ladder on children of `BASE_Undead_Vampire`)**:
+  `13f69fca-…` (`Vampire_Spawn_Human_Male`, an NPC that is clothed in the shipped game) +
+  `VisualTemplate=""` → **fully clothed**; `bafff507-…` (`Vampire_Spawn_A`'s own body resource) →
+  **a floating head in all three shapes** (inherited VisualTemplate / cleared / one level under the
+  donor template); Cazador's `9101c480-…` → bare head; our `human_m` body `f70e62b1-…` → torso only.
+  So the CVRID must be a resource vanilla dresses a real NPC with; `VisualTemplate=""` neither fixes
+  nor breaks it, but it is part of the proven shape. Neither `Vampire` nor `Vampire_Spawn` stats
+  carries `Equipment`/`EquipmentSets` (`Shared/.../Character.txt:4240/4264`), so the body resource is
+  the only lever — packs cannot dress these bodies at all.
+- **Probe spawns land on top of each other: `CreateAtObject` has NO offset parameter**
+  (v3.49 signature: TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent, MatchOrientation).
+  Two variants at one anchor overlap until the engine's settle pass pushes them apart, which is what
+  made the v3.96 pair report unreadable ("a floating head and then a fully naked vampire" — in
+  unknown order, and it poisoned the v3.95 verdict too). Label actors instead:
+  `Osi.SetStoryDisplayName(guid, "LOOK <label>")` is session-local and made the next answer exact.
+- **Spawning vanilla's own clothed story template is NOT a fix**: `Vampire_Spawn_A`
+  (`c8bdda43-…`, own CVRID, inherited VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`)
+  rendered a HEAD ONLY through `CreateAtObject` (obs #011). What transfers is its CVRID — but only
+  when the CVRID itself is a complete body resource (see above: `bafff507-…` is not).
+- **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
+  `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
+  AC-neutral by design, while every pack proven to change an NPC's look on this install
+  (`EQP_Duergar_ScaleMail`, the `EQP_*` bands) uses Breast-slot `_Body` items. So "the pack give
+  did nothing" has three causes the log cannot separate: pack not registered, slot not present on
+  that body, or that body's art cannot compose garments. A/B across both slot kinds to tell them
+  apart (`EQP_Leather`/`EQP_Robe` = Breast, `CHAOS_EQ_Outfit_*` = vanity).
+- **Vanilla dresses monsters by CVRID, not by equipment (v3.94)**. `BASE_Undead_Vampire`
+  (MapKey `d9f878df-…`, stats `Vampire`, `VisualTemplate` set, **no** `CharacterVisualResourceID`,
+  no equipment list) is a bare body by design; the clothed vampires are CHILD templates —
+  `Vampire_Spawn_A` (`c8bdda43-…`, own CVRID `bafff507-…`, stats `Vampire_Spawn`),
+  `Vampire_Spawn_Male_Cazador`, `Vampire_Spawn_Male_Cazador_Shirt` — each with its own CVRID.
+  Different clothes = different CVRID, never a pack give. If pack gives cannot compose on a
+  creature body, the template-level route (clothed child template) is how vanilla does it.
 
 ## 6. Environment (Proton)
 

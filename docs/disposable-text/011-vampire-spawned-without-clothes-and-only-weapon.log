@@ -1,0 +1,75 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:13] wild: crime-region WLD_Main_A = WLD_Main_A_GOB
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 90845655
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 148 | leader names 24 | probes 0 | groups 2 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 2 persisted group(s) from the save ( 2 / 3 slots now used, 2 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: 2 stray packs still roam the area - no fight within 5 min and they fade away.
+[CHAOS +00:00:16] names: restored 23 leader name(s) ( 23 tracked , 1 forgotten  )
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:42] equip: GetStats("Equipment") -> table, 0 entries []
+[CHAOS +00:00:42] equip: GetStats("EquipmentSet") -> table, 0 entries []
+[CHAOS +00:00:42] equip: GetStats("EquipmentSets") -> table, 0 entries []
+[CHAOS +00:00:42] equip: control GetStats("SpellSet") -> table, 0 entries []
+[CHAOS +00:00:42] equip: control GetStats("Character") -> table(uniterable)
+[CHAOS +00:00:42] equip: control GetStats() no-arg -> table(uniterable)
+[CHAOS +00:00:42] equip: EquipmentSet census FAILED - no candidate returned entries - trying the per-name witness
+[CHAOS +00:00:42] equip: witness control Ext.Stats.Get EQP_Robe -> nil
+[CHAOS +00:00:42] equip: witness control Ext.Stats.Get EQ_Underwear_Humans -> nil
+[CHAOS +00:00:42] equip: witness control Ext.Stats.Get EQP_Splint -> nil
+[CHAOS +00:00:42] equip: witness BLIND (no vanilla pack visible) - pack names stay UNCHECKED
+[CHAOS +00:00:42] chaos_packs: no census - witness verdicts 0/17 of our packs confirmed (witness BLIND too: every name stays UNCHECKED)
+[CHAOS +00:00:42] chaos_packs: verdicts written to profile file Chaos_equipment_sets.txt
+[CHAOS +00:00:52] chaos_packtest: CHAOS_EQ_Outfit_Camp in loaded stats: UNCHECKED
+[CHAOS +00:00:52] chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae -> 49350619-2426-d94d-efb6-d200a07215e1
+[CHAOS +00:00:52] chaos_packtest: race: Vampire
+[CHAOS +00:00:52] chaos_packtest: default set: 
+[CHAOS +00:00:52] chaos_packtest: GiveEquipmentSet CHAOS_EQ_Outfit_Camp -> nil
+[CHAOS +00:00:52] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)
+[CHAOS +00:01:16] chaos_packtest: EQP_Leather in loaded stats: UNCHECKED
+[CHAOS +00:01:16] chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae -> d75c6780-103e-1043-1a6b-801c9190315c
+[CHAOS +00:01:16] chaos_packtest: race: Vampire
+[CHAOS +00:01:16] chaos_packtest: default set: 
+[CHAOS +00:01:16] chaos_packtest: GiveEquipmentSet EQP_Leather -> nil
+[CHAOS +00:01:16] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)
+[CHAOS +00:01:28] chaos_packtest: EQP_Robe in loaded stats: UNCHECKED
+[CHAOS +00:01:28] chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae -> 868485f4-f6b1-2d56-3e86-bbc4ca499937
+[CHAOS +00:01:28] chaos_packtest: race: Vampire
+[CHAOS +00:01:28] chaos_packtest: default set: 
+[CHAOS +00:01:28] chaos_packtest: GiveEquipmentSet EQP_Robe -> nil
+[CHAOS +00:01:28] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)
+[CHAOS +00:01:39] chaos_packtest: EQP_CC_Barbarian in loaded stats: UNCHECKED
+[CHAOS +00:01:39] chaos_packtest: spawn BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae -> d0ca93f9-5f88-0220-466e-1dac2971d9ce
+[CHAOS +00:01:39] chaos_packtest: race: Vampire
+[CHAOS +00:01:39] chaos_packtest: default set: 
+[CHAOS +00:01:39] chaos_packtest: GiveEquipmentSet EQP_CC_Barbarian -> nil
+[CHAOS +00:01:39] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)
+[CHAOS +00:01:40] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:01:52] chaos_packtest: EQP_Robe in loaded stats: UNCHECKED
+[CHAOS +00:01:52] chaos_packtest: spawn c8bdda43-03ed-4e01-a596-bf67d0b8f6d0 -> 6c2a8683-d22b-5209-a586-e3c5176aa000
+[CHAOS +00:01:52] chaos_packtest: race: VampireSpawn
+[CHAOS +00:01:52] chaos_packtest: default set: 
+[CHAOS +00:01:52] chaos_packtest: GiveEquipmentSet EQP_Robe -> nil
+[CHAOS +00:01:52] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)

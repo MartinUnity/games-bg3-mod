@@ -91,6 +91,10 @@ local RACE_TO_TYPE = {
     Halfling = "Humanoid", Bugbear = "Humanoid", Gnoll = "Humanoid", Meazel = "Humanoid",
     Imp = "Fiend", Devil = "Fiend", Demon = "Fiend",
     Skeleton = "Undead", Zombie = "Undead", Ghoul = "Undead",
+    -- v3.93: live-verified in the owner's log ("enemy: BASE_Undead_Vampire_… lvl 1 race Vampire
+    -- type ?"), which also left our wild-pack typing blind for vampires (type "?")
+    Vampire = "Undead", Ghast = "Undead", Mummy = "Undead", Wight = "Undead",
+    Banshee = "Undead", Specter = "Undead", Lich = "Undead", DarkJusticiar = "Undead",
     Owlbear = "Monstrosity", Bulette = "Monstrosity", HookHorror = "Monstrosity",
     Worg = "Monstrosity", DisplacerBeast = "Monstrosity",
     Ogre = "Giant",
@@ -946,43 +950,184 @@ end)
 -- EquipmentSet entries the game parsed, how many of OUR packs are among them, and writes the
 -- matching names (default: our own CHAOS_EQ_* set; pass e.g. "^EQ" for the vanilla underwear
 -- and EQP packs) to profile file Chaos_equipment_sets.txt.
+-- v3.94: the census type name is rejected by this SE build, so the command arms the probe itself
+-- and, with no census, prints per-name witness verdicts (YES/NO/?) for our packs plus the vanilla
+-- controls - "NO" only ever appears when those controls read YES (Equip.lua: calibrateWitness).
 Ext.RegisterConsoleCommand("chaos_packs", function (_, pattern)
     local ok, err = pcall(DumpEquipmentSets, pattern)
     if not ok then log("chaos_packs threw:", err) end
 end)
 
--- !chaos_packtest [EQP_NAME] [RACE] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81) +
+-- !chaos_packtest [EQP_NAME] [TARGET] -- obs #007 A/B #2 (v3.79) + look-set probe (v3.81) +
 -- obs #009 re-test (v3.89): spawn one CHAOST fighter_brute L4 (id from OUR OWN CHAOS_TEAMS
--- table -- hand-typed ids are a trap), RACE = token like halfelf_m / tiefling_m / halfling_m
+-- table -- hand-typed ids are a trap), TARGET = token like halfelf_m / tiefling_m / halfling_m
 -- (default dwarf_f), then apply the pack POST-spawn (default EQP_Duergar_ScaleMail; pass e.g.
 -- CHAOS_EQ_Plate to eyeball one of our packs on a specific race before whole-squad testing).
 -- v3.89: the command now says up front whether that pack name exists in the loaded stats --
 -- that is the line that would have caught obs #009 days earlier.
+-- v3.93 obs #010: TARGET may also be a CREATURE - a CreatureDB stats name or id substring
+-- ("vampire", "BASE_Undead_Vampire", "ghast"...) or a full template id - so a garment pack can
+-- be A/B-ed on a bare monster body in one command, e.g. !chaos_packtest CHAOS_EQ_Outfit_Rich vampire.
+-- The log then also prints the spawned creature's race and its default equipment set, which
+-- settles what the template is born with vs what the pack adds.
+-- v3.94: "in loaded stats" now has three honest answers - YES, NO, and UNCHECKED (no census and
+-- a blind witness). Use the ladder in docs/console-commands.md 3.10: our vanity-slot pack, then a
+-- vanilla Breast-slot one (EQP_Leather / EQP_Robe), because "nothing appeared" can mean the pack
+-- is unregistered, the slot does not exist on that body, or the body cannot compose garments.
+-- A full template id as TARGET is passed straight to CreateAtObject - the control for "what a
+-- dressed vampire spawn looks like" is vanilla's own Vampire_Spawn_A:
+--   !chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
-Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, raceTok)
+local function packtestCreatureId(who)
+    if who:find("[a-f%d][a-f%d][a-f%d][a-f%d]%-", 1) then return who end   -- full template id
+    local needle = who:lower()
+    -- rank matches so a short needle picks the creature it names, not a longer name that merely
+    -- contains it ("vampire" must be the Undead Vampire, not BASE_Aberration_VampireSquid):
+    --   1 exact id, 2 exact nm, 3 id contains, 4 nm contains (shortest nm wins)
+    local best, bestTier, bestLen = nil, 99, 0
+    for _, group in pairs(CHAOS_DB or {}) do
+        for _, e in ipairs(group) do
+            local idl, nml = e.id:lower(), (e.nm or ""):lower()
+            local tier, len = nil, math.huge
+            if idl == needle then tier, len = 1, #idl
+            elseif nml == needle then tier, len = 2, #nml
+            elseif idl:find(needle, 1, true) then tier, len = 3, #idl
+            elseif nml:find(needle, 1, true) then tier, len = 4, #nml end
+            if tier and (tier < bestTier or (tier == bestTier and len < bestLen)) then
+                best, bestTier, bestLen = e.id, tier, len
+            end
+        end
+    end
+    return best
+end
+Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
-    local who = (raceTok and raceTok ~= "") and raceTok or "dwarf_f"
+    local who = (target and target ~= "") and target or "dwarf_f"
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_packtest: no host"); return end
     local known = EquipmentSetLoaded(pack)
     log("chaos_packtest:", pack, "in loaded stats:",
         known == true and "YES" or (known == false and "NO - give will do nothing" or "UNCHECKED"))
     local id = nil
-    local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
-    if list then
-        for _, s in ipairs(list) do if s:find("_" .. who) then id = s end end
+    if who:match("^[a-z]+_[mf]$") then
+        local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
+        if list then
+            for _, s in ipairs(list) do if s:find("_" .. who) then id = s end end
+        end
+        if not id then log("chaos_packtest: fighter_brute L4 '" .. who .. "' not in CHAOS_TEAMS"); return end
+    else
+        id = packtestCreatureId(who)
+        if not id then log("chaos_packtest: no creature in CHAOS_DB matches '" .. who .. "'"); return end
     end
-    if not id then log("chaos_packtest: fighter_brute L4 '" .. who .. "' not in CHAOS_TEAMS"); return end
     local ok, res = pcall(function ()
         local created = Osi.CreateAtObject(id, host, 1, 0, "", 1)
         log("chaos_packtest: spawn", id, "->", created)
         if created and created ~= "" then
+            local okR, r = pcall(Osi.GetRace, created, 0)
+            log("chaos_packtest: race:", (okR and tostring(r)) or ("threw: " .. tostring(r)))
             local okD, def = pcall(Osi.GetDefaultEquipmentSet, created)
             log("chaos_packtest: default set:", okD and tostring(def) or ("threw: " .. tostring(def)))
             local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
             log("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
-            log("chaos_packtest: inspect the mob -- legs/boots yes/no")
+            log("chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)")
         end
     end)
     if not ok then log("chaos_packtest threw:", res) end
+end)
+
+-- !chaos_look [n|name-fragment] [PACK] -- obs #011 dress test, v3.96 version.
+-- First: dress the pool. Entries whose root template rides the generic BASE_Bipedal body resource
+-- compose NOTHING from an equipment pack (obs #011: our packs AND vanilla EQP_Leather/EQP_Robe left
+-- the vampire naked), so tools/gen_look_templates.py mints child templates that carry a real
+-- CharacterVisualResourceID (the way vanilla dresses its own vampires). Rewriting the pool ids HERE
+-- means no spawn call site has to change; the stat block, race and name are untouched.
+local function dressPool()
+    if not CHAOS_DRESSED or not CHAOS_DB then
+        log("chaos: CHAOS_DRESSED/CHAOS_DB missing - pool dressing skipped")
+        return
+    end
+    local n = 0
+    for _, group in pairs(CHAOS_DB) do
+        for _, e in ipairs(group) do
+            local dressed = CHAOS_DRESSED[e.id]
+            if dressed then e.id = dressed; n = n + 1 end
+        end
+    end
+    log("chaos: pool dressed -", n, "entr", n == 1 and "y" or "ies", "swapped to a CHAOSDRESSED template")
+end
+dressPool()
+
+-- The command spawns the bare pool template and EVERY minted variant, each labelled above its head
+-- (SetStoryDisplayName is session-local - exactly what a throwaway probe wants). v3.96 spawned only
+-- bare+dressed and both landed on the host tile (CreateAtObject has no offset parameter, v3.49 note),
+-- which made the report unreadable: "a floating head and then a fully naked vampire", in unknown
+-- order. The optional PACK argument re-tests the garment route on each body.
+Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
+    if not CHAOS_LOOK or #CHAOS_LOOK == 0 then
+        log("chaos_look: CHAOS_LOOK is empty - run tools/gen_look_templates.py")
+        return
+    end
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_look: no host"); return end
+    local needle = (which and which ~= "") and which:lower() or ""
+    local picked = {}
+    for _, e in ipairs(CHAOS_LOOK) do
+        if needle == "" or tostring(e.idx) == needle or e.nm:lower() == needle
+           or e.nm:lower():find(needle, 1, true) then
+            picked[#picked + 1] = e
+        end
+    end
+    if #picked == 0 then
+        log("chaos_look: no match for '" .. needle .. "', known entries:")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
+        return
+    end
+    -- v3.101: thirteen ladders means an unfiltered call drops ~27 actors on the host tile, and
+    -- overlapping actors make the report unreadable (obs #011). Say so instead of spawning them.
+    if needle == "" and #picked > 3 then
+        log("chaos_look:", #picked, "entries - too many actors on one tile to judge anything.")
+        log("chaos_look: pass a fragment (commoner / guard / harper / stonecursed ...) or an index.")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
+        return
+    end
+    for _, e in ipairs(picked) do
+        -- v3.100: an entry may be probe-only (minted, not in CHAOS_DRESSED) - say so, or the
+        -- owner reads a winning variant as "now live in the pool" when it is not.
+        local live = CHAOS_DRESSED and CHAOS_DRESSED[e.base]
+        if live then
+            log("chaos_look:", e.nm, "- the pool spawns", live)
+        else
+            log("chaos_look:", e.nm, "- PROBE ONLY: the pool still spawns BARE until a variant is")
+            log("chaos_look:   promoted in tools/gen_look_templates.py (give it a \"pool\" label)")
+        end
+        local lineup = { { label = "BARE", id = e.base, cvrid = "(the pool template's own)",
+                          visual = "-", note = "what the engine spawns today" } }
+        for _, v in ipairs(e.variants or {}) do lineup[#lineup + 1] = v end
+        for _, v in ipairs(lineup) do
+            local ok, res = pcall(function ()
+                local created = Osi.CreateAtObject(v.id, host, 1, 0, "", 1)
+                log("chaos_look:", e.nm, v.label, "->", created, "|", v.id)
+                log("chaos_look:   ", v.label, "cvrid", v.cvrid, "| VisualTemplate", v.visual,
+                    "|", v.note or "")
+                if created and created ~= "" then
+                    -- the label is the whole point: without it the owner cannot say which actor
+                    -- is which, and every previous answer had to be guessed.
+                    local okN = pcall(Osi.SetStoryDisplayName, created, "LOOK " .. v.label)
+                    if not okN then log("chaos_look:   " .. v.label .. " label refused") end
+                    if pack and pack ~= "" then
+                        local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+                        log("chaos_look:   ", v.label, "pack", pack, "->",
+                            okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                    end
+                end
+            end)
+            if not ok then log("chaos_look threw:", res) end
+        end
+    end
+    log("chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the")
+    log("chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate=\"\").")
+    log("chaos_look: obs #012 settled the garment route: BARE + pack stays NAKED on every one of")
+    log("chaos_look: these bodies, so a PACK argument is only a regression check now.")
+    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed ...) -")
+    log("chaos_look: a bare !chaos_look spawns every entry's whole lineup on the host tile.")
 end)

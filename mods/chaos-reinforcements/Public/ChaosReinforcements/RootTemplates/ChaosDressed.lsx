@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+	<version major="4" minor="0" revision="9" build="0" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_CommonerCrowd" />
+						<attribute id="MapKey" type="FixedString" value="a1dfe3f5-54c1-532f-84eb-f0224be8716a" />
+						<attribute id="ParentTemplateId" type="FixedString" value="26287685-17a9-443d-ab87-9d00f9fa7b3d" />
+						<attribute id="Stats" type="FixedString" value="Human_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_CommonerRich" />
+						<attribute id="MapKey" type="FixedString" value="aa0c767a-86ad-5525-ad99-77d9ad384ffd" />
+						<attribute id="ParentTemplateId" type="FixedString" value="26287685-17a9-443d-ab87-9d00f9fa7b3d" />
+						<attribute id="Stats" type="FixedString" value="Human_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6efa6e3e-e314-5b8d-1ad1-c73fb7a2e652" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_AggressiveCitizen" />
+						<attribute id="MapKey" type="FixedString" value="012eda1d-c7cb-57ca-95ad-51bb1b43cc01" />
+						<attribute id="ParentTemplateId" type="FixedString" value="e0eaf4bd-1c00-4947-aaa1-b1801fbfadfe" />
+						<attribute id="Stats" type="FixedString" value="Human_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_Vampire" />
+						<attribute id="MapKey" type="FixedString" value="9b57719f-0849-5e75-be9f-7ff7c8f683ef" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d9f878df-5c96-4ab1-87e4-a6c9d655dfae" />
+						<attribute id="Stats" type="FixedString" value="Vampire" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="13f69fca-ea86-3bb8-c416-079eda253230" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_FlamingFistMeleeGuardA" />
+						<attribute id="MapKey" type="FixedString" value="3b90fa87-b2df-5433-a6ab-cd6ff9977602" />
+						<attribute id="ParentTemplateId" type="FixedString" value="e135793f-301a-47a6-9880-c9d766e17df7" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_FlamingFistRangerCitizen" />
+						<attribute id="MapKey" type="FixedString" value="aeaf576e-dc43-50d4-a1c2-4a712bdfde25" />
+						<attribute id="ParentTemplateId" type="FixedString" value="f4d79969-2e36-43b3-a9d4-2b93b47c3a77" />
+						<attribute id="Stats" type="FixedString" value="Human_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardCrowdA" />
+						<attribute id="MapKey" type="FixedString" value="b5408483-63b6-5592-87e3-b369d7bb0ddc" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d3b7cade-c52e-47dc-816d-067c00d08f37" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardCitizen" />
+						<attribute id="MapKey" type="FixedString" value="34a706d8-c987-5a20-b870-6c91d00a1154" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d3b7cade-c52e-47dc-816d-067c00d08f37" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardRangerGuardA" />
+						<attribute id="MapKey" type="FixedString" value="8f6c456e-3462-5c82-87b8-b7cb24af26f6" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d69a8013-83f5-43fc-a2d9-6946016b0d4c" />
+						<attribute id="Stats" type="FixedString" value="Human_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuildMeleeGuild" />
+						<attribute id="MapKey" type="FixedString" value="2f48b20b-e49b-5fd6-b976-fc1fcfcff71b" />
+						<attribute id="ParentTemplateId" type="FixedString" value="20ad8b35-d285-436b-b0ad-a12cb095270e" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f4005b0-42d4-b4a3-741c-137af0f0fc33" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperGuild" />
+						<attribute id="MapKey" type="FixedString" value="4e897bf0-fb70-5c10-963b-f5a774b4acd0" />
+						<attribute id="ParentTemplateId" type="FixedString" value="1954daf0-8259-4894-882f-4262611a3a04" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f4005b0-42d4-b4a3-741c-137af0f0fc33" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperCitizen" />
+						<attribute id="MapKey" type="FixedString" value="9639b8ad-e019-5745-bfdb-47ae3bd6b470" />
+						<attribute id="ParentTemplateId" type="FixedString" value="1954daf0-8259-4894-882f-4262611a3a04" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="7b2a4fad-9af4-928c-288e-76e8d01f31c5" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperRangerCitizen" />
+						<attribute id="MapKey" type="FixedString" value="6ab28d2f-a7b4-5da0-93df-c4c6036ef32d" />
+						<attribute id="ParentTemplateId" type="FixedString" value="a196cb6b-eb71-43de-91de-a0181d544ccb" />
+						<attribute id="Stats" type="FixedString" value="Human_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="7b2a4fad-9af4-928c-288e-76e8d01f31c5" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_ZhentarimMeleeCitizen" />
+						<attribute id="MapKey" type="FixedString" value="2d04168c-b2c5-54d3-b524-e6a9a2519045" />
+						<attribute id="ParentTemplateId" type="FixedString" value="58876bb3-f26d-452f-911e-9cc01ebb36df" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_ZhentarimRangerCrowd" />
+						<attribute id="MapKey" type="FixedString" value="3adc350a-3ed0-595c-89fa-ab7bc15f48e4" />
+						<attribute id="ParentTemplateId" type="FixedString" value="5c6e3640-6a45-4807-b46e-4f8999c78c8c" />
+						<attribute id="Stats" type="FixedString" value="Human_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_StoneCursedGuardA" />
+						<attribute id="MapKey" type="FixedString" value="ac6fff7d-9494-5290-baa8-9acf95a6e983" />
+						<attribute id="ParentTemplateId" type="FixedString" value="99e81cea-befa-4e76-865d-31f4e0afc058" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_StoneCursedCrowd" />
+						<attribute id="MapKey" type="FixedString" value="3d8a487f-b82e-57b0-888c-8c1372df4149" />
+						<attribute id="ParentTemplateId" type="FixedString" value="99e81cea-befa-4e76-865d-31f4e0afc058" />
+						<attribute id="Stats" type="FixedString" value="Human_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+					</node>
+			</children>
+		</node>
+	</region>
+</save>

@@ -1,0 +1,80 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 1 entr y swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:13] wild: crime-region WLD_Main_A = WLD_Main_A_GOB
+[CHAOS +00:00:13] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 90845655
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 148 | leader names 24 | probes 0 | groups 2 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 2 persisted group(s) from the save ( 2 / 3 slots now used, 2 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: 2 stray packs still roam the area - no fight within 5 min and they fade away.
+[CHAOS +00:00:16] names: restored 23 leader name(s) ( 23 tracked , 1 forgotten  )
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:01:19] chaos_look: Guard - PROBE ONLY: the pool still spawns BARE until a variant is
+[CHAOS +00:01:19] chaos_look:   promoted in tools/gen_look_templates.py (give it a "pool" label)
+[CHAOS +00:01:19] chaos_look: Guard BARE -> 1bc2e63f-c035-8a0f-a9b8-9229d29ea22e | Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37
+[CHAOS +00:01:19] chaos_look:    BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+[CHAOS +00:01:19] chaos_look:    BARE pack CHAOS_EQ_Outfit_Camp -> nil
+[CHAOS +00:01:19] chaos_look: Guard GUARDA -> fb8404cd-0718-cb59-cb99-6c0935e58dd9 | CHAOSDRESSED_GuardCrowdA_b5408483-63b6-5592-87e3-b369d7bb0ddc
+[CHAOS +00:01:19] chaos_look:    GUARDA cvrid d1f4b7e5-4f38-478e-0416-b269639e2184 | VisualTemplate cleared | vanilla human male GUARD crowd body - same job, same race/gender
+[CHAOS +00:01:19] chaos_look:    GUARDA pack CHAOS_EQ_Outfit_Camp -> nil
+[CHAOS +00:01:19] chaos_look: Guard CITIZEN -> 02c8459b-501c-1a4d-af4d-b9b65789b327 | CHAOSDRESSED_GuardCitizen_34a706d8-c987-5a20-b870-6c91d00a1154
+[CHAOS +00:01:19] chaos_look:    CITIZEN cvrid b447444a-3bde-fcbb-1395-50e2ff889dd1 | VisualTemplate cleared | human male citizen body (plain clothes, no armour)
+[CHAOS +00:01:19] chaos_look:    CITIZEN pack CHAOS_EQ_Outfit_Camp -> nil
+[CHAOS +00:01:19] chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the
+[CHAOS +00:01:19] chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate="").
+[CHAOS +00:01:19] chaos_look: A PACK argument says whether garments compose on top of each body - run that
+[CHAOS +00:01:19] chaos_look: FIRST for a human stem: if LOOK BARE arrives dressed, the stem needs no mint.
+[CHAOS +00:01:19] chaos_look: Filter to one entry (commoner / guard / harper / vampire) - a bare
+[CHAOS +00:01:19] chaos_look: !chaos_look spawns every entry's whole lineup on the host tile.
+[CHAOS +00:01:40] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:10] wild: no spawn - load grace ~24s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:27] chaos_look: Commoner - PROBE ONLY: the pool still spawns BARE until a variant is
+[CHAOS +00:03:27] chaos_look:   promoted in tools/gen_look_templates.py (give it a "pool" label)
+[CHAOS +00:03:27] chaos_look: Commoner BARE -> 5bcb2e05-ec7a-7326-6b54-dc976a8f1039 | BASE_Humans_26287685-17a9-443d-ab87-9d00f9fa7b3d
+[CHAOS +00:03:27] chaos_look:    BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+[CHAOS +00:03:27] chaos_look: Commoner CROWD -> 8ffcd4b8-efb8-2df3-d53e-f745788456ad | CHAOSDRESSED_CommonerCrowd_a1dfe3f5-54c1-532f-84eb-f0224be8716a
+[CHAOS +00:03:27] chaos_look:    CROWD cvrid 4047c801-a7df-3040-9d96-6e2484ee8f94 | VisualTemplate cleared | human male crowd body (vanilla street clothes)
+[CHAOS +00:03:27] chaos_look: Commoner RICH -> 80dff351-d156-2b45-c28d-6b301957fb1c | CHAOSDRESSED_CommonerRich_aa0c767a-86ad-5525-ad99-77d9ad384ffd
+[CHAOS +00:03:27] chaos_look:    RICH cvrid 6efa6e3e-e314-5b8d-1ad1-c73fb7a2e652 | VisualTemplate cleared | human male rich-citizen crowd body (fine clothes)
+[CHAOS +00:03:27] chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the
+[CHAOS +00:03:27] chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate="").
+[CHAOS +00:03:27] chaos_look: A PACK argument says whether garments compose on top of each body - run that
+[CHAOS +00:03:27] chaos_look: FIRST for a human stem: if LOOK BARE arrives dressed, the stem needs no mint.
+[CHAOS +00:03:27] chaos_look: Filter to one entry (commoner / guard / harper / vampire) - a bare
+[CHAOS +00:03:27] chaos_look: !chaos_look spawns every entry's whole lineup on the host tile.
+[CHAOS +00:04:40] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:04:55] chaos_look: Harper - PROBE ONLY: the pool still spawns BARE until a variant is
+[CHAOS +00:04:55] chaos_look:   promoted in tools/gen_look_templates.py (give it a "pool" label)
+[CHAOS +00:04:55] chaos_look: Harper BARE -> b2faa15c-6088-115e-91a4-3465c46f7b94 | Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04
+[CHAOS +00:04:55] chaos_look:    BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+[CHAOS +00:04:55] chaos_look: Harper GUILD -> dd570e7a-3924-0849-0802-cf45d05772d0 | CHAOSDRESSED_HarperGuild_4e897bf0-fb70-5c10-963b-f5a774b4acd0
+[CHAOS +00:04:55] chaos_look:    GUILD cvrid 2f4005b0-42d4-b4a3-741c-137af0f0fc33 | VisualTemplate cleared | the only male faction human with its own body resource (a cutscene Guild double of the same stem family)
+[CHAOS +00:04:55] chaos_look: Harper PATTERNED -> 6791bbfe-110b-6d57-47ce-96f92a5f7804 | CHAOSDRESSED_HarperCitizen_9639b8ad-e019-5745-bfdb-47ae3bd6b470
+[CHAOS +00:04:55] chaos_look:    PATTERNED cvrid 7b2a4fad-9af4-928c-288e-76e8d01f31c5 | VisualTemplate cleared | human male citizen body, patterned variant
+[CHAOS +00:04:55] chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the
+[CHAOS +00:04:55] chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate="").
+[CHAOS +00:04:55] chaos_look: A PACK argument says whether garments compose on top of each body - run that
+[CHAOS +00:04:55] chaos_look: FIRST for a human stem: if LOOK BARE arrives dressed, the stem needs no mint.
+[CHAOS +00:04:55] chaos_look: Filter to one entry (commoner / guard / harper / vampire) - a bare
+[CHAOS +00:04:55] chaos_look: !chaos_look spawns every entry's whole lineup on the host tile.
