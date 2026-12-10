@@ -1,0 +1,43 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] wild: crime-region WLD_Main_A = WLD_Main_A_GOB
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 90845655
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 148 | leader names 24 | probes 0 | groups 2 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 2 persisted group(s) from the save ( 2 / 3 slots now used, 2 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: 2 stray packs still roam the area - no fight within 5 min and they fade away.
+[CHAOS +00:00:16] names: restored 23 leader name(s) ( 23 tracked , 1 forgotten  )
+[CHAOS +00:00:21] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:32] chaos_look: CHAOSLOOK_Vampire_CazadorShirt -> 649fac52-7438-7d18-361b-54ae96950b32 | Cazador's shirt body (second vanilla vampire body resource, in case bafff507 is broken)
+[CHAOS +00:00:32] chaos_look: race: Vampire
+[CHAOS +00:00:32] chaos_look: BODY VISIBLE / CLOTHED? only you can tell - this is the whole probe
+[CHAOS +00:00:32] chaos_look: CHAOSLOOK_Vampire_HumanGuard -> 51eaee59-461f-e65b-20e5-5cb779f33852 | human_m melee CVRID from our own RACE_VISUALS (proven to compose) - the mechanism control
+[CHAOS +00:00:32] chaos_look: race: Vampire
+[CHAOS +00:00:32] chaos_look: BODY VISIBLE / CLOTHED? only you can tell - this is the whole probe
+[CHAOS +00:00:32] chaos_look: CHAOSLOOK_Vampire_SpawnBody -> 747f94f4-59c5-053f-54c4-dacef7ef2d37 | vanilla Vampire_Spawn_A's clothed body on the bare BASE vampire (the exact vanilla look)
+[CHAOS +00:00:32] chaos_look: race: Vampire
+[CHAOS +00:00:32] chaos_look: BODY VISIBLE / CLOTHED? only you can tell - this is the whole probe
+[CHAOS +00:01:41] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:11] wild: no spawn - load grace ~24s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:41] wild: no spawn - host CAMPED (TeleportedToCamp latched)

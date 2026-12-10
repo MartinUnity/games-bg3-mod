@@ -93,4 +93,19 @@ logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log
 
 # 011. Vampire spawned without clothes and only weapon - 002
 
-logfile: 011-vampire-spawned-without-clothes-and-only-weapon.log
+logfile: 011-2-vampire-spawned-without-clothes-and-only-weapon.log
+
+Status: diagnosed + fixed at template level in v3.96 (installed, awaiting confirmation). This run
+answered the ladder: `!chaos_packs` is dead (SE has no stats reader for equipment sets —
+`FetchStatEntries(): Unknown stats entry type` for `Equipment`/`EquipmentSet`/`EquipmentSets`/`SpellSet`,
+and `Ext.Stats.Get` nil even for vanilla `EQP_Robe`), and `!chaos_packtest` with our outfit pack *and*
+vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` all left the vampire naked — so it is not the pack,
+it is the body: `BASE_Undead_Vampire` has no `CharacterVisualResourceID` and inherits the generic
+`BASE_Bipedal` one, which composes nothing. `!chaos_look` (three `BASE_Undead_Vampire` children that
+change only the CVRID) then ranked the donors: vanilla vampire-spawn body → **complete and clothed**,
+Cazador's body → **bare head**, our human body → **torso, no head/limbs**; spawning vanilla's own
+`Vampire_Spawn_A` also gave a head only. Same-family donor only. Fix: `CHAOSDRESSED_Vampire_9b57719f-…`
+(child of the pool template, CVRID swapped) and `Chaos.lua dressPool()` puts it in the pool at load —
+stats/AC untouched. Side note from the same run: all three look-test spawns show the **default
+face-in-shadow portrait** (the minted node has no `Portrait` override) — cosmetic, still open.
+Details: HANDOVER v3.93 entry + GOTCHAS §5.

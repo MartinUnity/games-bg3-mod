@@ -673,19 +673,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`GetStats("Character")` → pairs threw). Count/sample by INDEX first, `pairs()` only as fallback,
   and log which walk produced the number — "empty table" and "table we cannot read" are different
   diagnoses (that is the obs #009 lesson again).
-- **A root template with no `CharacterVisualResourceID` composes NOTHING (v3.95, obs #011)**: on
-  `BASE_Undead_Vampire` (VisualTemplate set, no CVRID) the pack give was a no-op for our vanity
-  packs AND for vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` (Breast-slot, exactly the kind
-  that works on our CHAOST spawns). So obs #007's "packs compose body art post-spawn" is conditional:
-  it holds only for templates that already carry a CVRID. Check the CVRID before blaming a pack:
-  197 of the resolvable `CHAOS_DB` pool templates carry one, `BASE_Undead_Vampire` is the only
-  VisualTemplate-only entry — which is why this never appeared before.
-- **Do not "fix" that by spawning vanilla's clothed story templates: `Vampire_Spawn_A`
-  (`c8bdda43-…`, own CVRID, no VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`) spawned via
-  `CreateAtObject` rendered a HEAD ONLY (obs #011).** The route under test instead mints our own
-  child of the bare template that changes ONLY the CVRID (parent/visual/race/stats stay the monster's)
-  — `tools/gen_look_templates.py` + `!chaos_look`, shape copied from the proven CHAOST override nodes
-  (Name/MapKey/ParentTemplateId/Stats/SpellSet/Type/CharacterVisualResourceID, no children).
+- **What decides whether a pack show anything on a creature is the EFFECTIVE body resource
+  (own or inherited `CharacterVisualResourceID`) — v3.95/v3.96, obs #011**: on a spawn whose
+  template rides the generic `BASE_Bipedal` CVRID `c0807a07-…` (that is where `BASE_Undead_Vampire`,
+  `BASE_Humans` and the `Humans_Male_*` faction templates end up), the pack give composes NOTHING —
+  our `CHAOS_EQ_Outfit_*` and vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` alike. So obs #007's
+  "packs compose body art post-spawn" is conditional on a real per-family CVRID (our CHAOST templates
+  always set one). Scope in the pool (measured across all six `_merged` lsx files, walking
+  `ParentTemplateId`): **506 of 525** entries carry a family body, **13** ride the generic one,
+  **6** have none — the naked-vampire problem is rare, not systemic.
+- **A borrowed CVRID must come from the SAME creature family (v3.96, live `!chaos_look` on child
+  templates of `BASE_Undead_Vampire`)**: `bafff507-…` (vanilla `Vampire_Spawn_A`'s body) → complete,
+  clothed body; `9101c480-…` (Cazador's body) → a bare HEAD only; `f70e62b1-…` (our human_m body) →
+  a TORSO only, no head/limbs. Cross-family body resources lose parts. Route that works: child of
+  the pool entry's OWN template (keeps visual/physics/race/name/stats), changing ONLY
+  `CharacterVisualResourceID` — that is `tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf`
+  + `CHAOS_DRESSED`, and `Chaos.lua dressPool()` swaps the pool id at load, so no spawn call site
+  changes and the stat block/AC/abilities are untouched.
+- **Spawning vanilla's own clothed story template is NOT a fix**: `Vampire_Spawn_A`
+  (`c8bdda43-…`, own CVRID, no VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`) rendered a
+  HEAD ONLY through `CreateAtObject` (obs #011). Only its body resource is reusable, on our own child.
 - **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
   `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
   AC-neutral by design, while every pack proven to change an NPC's look on this install

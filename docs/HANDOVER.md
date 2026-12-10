@@ -71,19 +71,32 @@
       `EQP_CC_Barbarian` (Breast-slot, the proven kind) all left the vampire **naked**. Slot was not
       the issue: a template with **no `CharacterVisualResourceID` composes nothing**. obs #007's
       "packs compose body art" only holds for templates that already carry a CVRID — our CHAOST
-      donors do, and 197 of the resolvable `CHAOS_DB` entries do; `BASE_Undead_Vampire` is the only
-      VisualTemplate-only one in the pool (and the only template in the data with stats `Vampire`).
+      donors do. (v3.96 counted this properly, walking `ParentTemplateId`: 506 of 525 pool entries
+      inherit a family body, 13 ride the generic `BASE_Bipedal` one — `BASE_Undead_Vampire`,
+      `BASE_Humans`, the `Humans_Male_*` faction templates, `UND_StoneCursed` — and 6 have none:
+      beholder, squid/tentacle, myconid, corpse flower.)
     * spawning vanilla's clothed child template (`Vampire_Spawn_A`, own CVRID, no VisualTemplate of
       its own) rendered a **head only** ⇒ routing the pool through vanilla story templates is out.
-  * **v3.95 (installed, the decisive probe)**: `tools/gen_look_templates.py` mints three tiny child
-    templates of `BASE_Undead_Vampire` (Stats `Vampire` → same stat block/race/physics/visual) whose
-    only change is a clothed CVRID: vanilla's vampire-spawn body `bafff507-…`, Cazador's shirt body
-    `9101c480-…`, and our own proven `human_m` melee body `f70e62b1-…` as the mechanism control.
-    `!chaos_look 1..3` spawns them (`!chaos_look 2 EQP_Leather` re-tests a pack on a dressed body);
-    pak lists `RootTemplates/ChaosLookTest.lsf`. If one renders dressed → the fix is a CVRID template
-    layer for the pool's bare-body entries and the pack route stays as it is; if all three are broken
-    → monsters keep the vanilla bare look and `CLOTHED_RACES`/the outfit ladder gets pruned to the
-    CVRID-carrying templates.
+  * **v3.95 donor probe — answered live**: three child templates of `BASE_Undead_Vampire`, only the
+    CVRID differing — vanilla `Vampire_Spawn_A` body → **complete, clothed body**; Cazador's shirt
+    body → **bare head only**; our own `human_m` melee body → **torso only, no head or limbs**.
+    ⇒ a borrowed body resource must come from the SAME creature family (`BAD_DONORS` guard).
+  * **v3.96 — the dress layer (installed, awaiting the eye test)**: `tools/gen_look_templates.py`
+    mints one child per dressed entry from the pool template's OWN template (Name/MapKey/Stats/
+    SpellSet/Type/Visual kept, only `CharacterVisualResourceID` swapped) →
+    `RootTemplates/ChaosDressed.lsf` (names `CHAOSDRESSED_<stats>_<uuid>`, uuid5 namespace frozen) +
+    `Server/LookTemplates.lua` (`CHAOS_DRESSED` id→{parent, cvrid}, plus `CHAOS_LOOK` bare/dressed
+    pairs for the probe). `Chaos.lua dressPool()` runs at load and rewrites the id inside `CHAOS_DB`,
+    so every spawn route picks the dressed template with the stat block, AC and abilities untouched.
+    First entry: `CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef` for `BASE_Undead_Vampire`
+    (donor `bafff507-…`). `!chaos_look [n|fragment] [PACK]` now spawns bare and dressed side by side.
+  ⏭️ **Owner's next move**: `!chaos_look` → DRESSED should be a clothed complete vampire, BARE the old
+    one; then a real wave/wild vampire (`!chaos_force` / natural) to see the dressed template in play and
+    confirm `!chaos_packtest vampire` still resolves the swapped name. `!chaos_look 1 EQP_Leather` would
+    also settle whether garments now compose on a CVRID-dressed monster body. Known cosmetic gap:
+    dressed spawns show the default face-in-shadow portrait (no `Portrait` override in the minted node).
+    Dress the other 12 generic-body entries only if they show up bare in play — and never with Cazador's
+    or a human donor.
 
 - **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
   new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs

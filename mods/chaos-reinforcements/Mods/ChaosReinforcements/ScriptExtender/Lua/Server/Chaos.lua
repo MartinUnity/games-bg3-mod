@@ -1035,12 +1035,30 @@ Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     if not ok then log("chaos_packtest threw:", res) end
 end)
 
--- !chaos_look [n|name-fragment] [PACK] -- obs #011 dress-test (v3.95). The A/B ladder proved a
--- BASE_* body with no CharacterVisualResourceID composes NOTHING (vanilla EQP_Leather/EQP_Robe did
--- no more than our packs), so the only route left is the one vanilla uses: bake the clothes into a
--- CVRID on a child template. tools/gen_look_templates.py mints exactly those (bare vampire parent,
--- our own stats Vampire, a clothed CVRID copied from a vanilla body) and this command spawns them.
--- PACK is optional: with it, the command also re-tests the pack give on the dressed body.
+-- !chaos_look [n|name-fragment] [PACK] -- obs #011 dress test, v3.96 version.
+-- First: dress the pool. Entries whose root template rides the generic BASE_Bipedal body resource
+-- compose NOTHING from an equipment pack (obs #011: our packs AND vanilla EQP_Leather/EQP_Robe left
+-- the vampire naked), so tools/gen_look_templates.py mints child templates that carry a real
+-- CharacterVisualResourceID (the way vanilla dresses its own vampires). Rewriting the pool ids HERE
+-- means no spawn call site has to change; the stat block, race and name are untouched.
+local function dressPool()
+    if not CHAOS_DRESSED or not CHAOS_DB then
+        log("chaos: CHAOS_DRESSED/CHAOS_DB missing - pool dressing skipped")
+        return
+    end
+    local n = 0
+    for _, group in pairs(CHAOS_DB) do
+        for _, e in ipairs(group) do
+            local dressed = CHAOS_DRESSED[e.id]
+            if dressed then e.id = dressed; n = n + 1 end
+        end
+    end
+    log("chaos: pool dressed -", n, "entr", n == 1 and "y" or "ies", "swapped to a CHAOSDRESSED template")
+end
+dressPool()
+
+-- The command spawns bare and dressed side by side so the difference is unmistakable; the optional
+-- PACK argument also answers the next question: do garments compose on a body that has a CVRID?
 Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     if not CHAOS_LOOK or #CHAOS_LOOK == 0 then
         log("chaos_look: CHAOS_LOOK is empty - run tools/gen_look_templates.py")
@@ -1057,27 +1075,26 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         end
     end
     if #picked == 0 then
-        log("chaos_look: no match for '" .. needle .. "', known templates:")
-        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm .. "  " .. e.id) end
+        log("chaos_look: no match for '" .. needle .. "', known pairs:")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm .. "  " .. e.dressed) end
         return
     end
     for _, e in ipairs(picked) do
-        local ok, res = pcall(function ()
-            local created = Osi.CreateAtObject(e.id, host, 1, 0, "", 1)
-            log("chaos_look:", e.nm, "->", created, "|", e.note)
-            if created and created ~= "" then
-                local okR, r = pcall(Osi.GetRace, created, 0)
-                log("chaos_look: race:", (okR and tostring(r)) or ("threw: " .. tostring(r)))
-                if pack and pack ~= "" then
-                    local known = EquipmentSetLoaded(pack)
+        for _, variant in ipairs({ { "BARE", e.base }, { "DRESSED", e.dressed } }) do
+            local label, tpl = variant[1], variant[2]
+            local ok, res = pcall(function ()
+                local created = Osi.CreateAtObject(tpl, host, 1, 0, "", 1)
+                log("chaos_look:", e.nm, label, "->", created, "|", tpl)
+                if created and created ~= "" and pack and pack ~= "" then
                     local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
-                    log("chaos_look: pack", pack, "in stats:",
-                        known == true and "YES" or (known == false and "NO" or "UNCHECKED"),
-                        "-> give", okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                    log("chaos_look:   pack", pack, "->",
+                        okP and tostring(pr) or ("threw: " .. tostring(pr)))
                 end
-                log("chaos_look: BODY VISIBLE / CLOTHED? only you can tell - this is the whole probe")
-            end
-        end)
-        if not ok then log("chaos_look threw:", res) end
+            end)
+            if not ok then log("chaos_look threw:", res) end
+        end
+        log("chaos_look:", e.nm, "|", e.note or "")
     end
+    log("chaos_look: compare them - DRESSED should be clothed; with a PACK argument this also says")
+    log("chaos_look: whether garments compose on a body that HAS a CVRID")
 end)

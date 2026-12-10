@@ -102,15 +102,22 @@ Where things live:
   `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
   new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`
   only) and every consumer silently no-ops — obs #009, GOTCHAS §5. `pack_mod.sh` refuses it.
-  ⚠️ The SE census of them is dead here (`GetStats("EquipmentSet")` → empty + "Unknown stats entry
-  type"): trust `!chaos_packs`'s calibrated per-name `Ext.Stats.Get` witness (GOTCHAS §5). Monster
-  garments are slot-sensitive (`VanityBody` ≠ `Breast`), and vanilla dresses mobs by CVRID, not pack.
-- ⚠️ Visuals: body-armor art is BAKED into `CharacterVisualResourceID` — BG3 never
-  attaches body gear to NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but
-  only from an **equipment pack** — and the give call cannot report a missing pack);
+  ⚠️ SE has no read API for them at all on this build (`GetStats("Equipment*")` → empty + "Unknown
+  stats entry type"; `Ext.Stats.Get` nil even for vanilla `EQP_Robe`) — the pak listing is the only
+  witness (v3.95, GOTCHAS §5). Monster garments are slot-sensitive (`VanityBody` ≠ `Breast`), and
+  vanilla dresses mobs by CVRID, not pack.
+- ⚠️ Visuals: body art is BAKED into `CharacterVisualResourceID` — BG3 never attaches body gear to
+  NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but only from an **equipment
+  pack** — and the give call cannot report a missing pack; obs #011: they compose **only if the
+  template's effective CVRID is a real family body** — the generic `BASE_Bipedal` one composes
+  nothing, so a naked spawn is a CVRID question, not a pack one); a donor CVRID must come from the
+  **same creature family** (Cazador's on a vampire → head only; a human body → torso only);
   explicit `VisualTemplate=""` +
   no own CVRID = invisible mob; parent/donor ids must be root-template **MapKeys**
-  (runtime instance GUIDs → invisible).
+  (runtime instance GUIDs → invisible). Bare-body pool entries are dressed by a minted child template
+  (`tools/gen_look_templates.py` → `RootTemplates/ChaosDressed.lsf` + `CHAOS_DRESSED`;
+  `Chaos.lua dressPool()` swaps the id in `CHAOS_DB` at load — stats/AC untouched), eye-tested with
+  `!chaos_look` (bare vs dressed).
 - ⚠️ Saved spawns come back but `groups` does not → the wild cap must be rebuilt by ADOPTION on
   load (`ChaosGroups` ledger, v3.59) or every load stacks another 3 packs; the idle reaper (5 min
   without a fight) then frees the slot and deletes their gear.
@@ -171,7 +178,8 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
   boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh
   digest after updating UtutsCoreLibrary); offline Lua syntax check via python+lupa (venv
-  `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone).
+  `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone):
+  `python3 tools/lint_lua.py` parses every Server lua (parse only — the sims cover logic).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
   `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
@@ -181,6 +189,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
+- Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
+  `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
+  (parent = the pool template, only the CVRID changes; it refuses known-bad donor CVRIDs and the
+  uuid5 namespace is frozen). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds

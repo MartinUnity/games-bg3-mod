@@ -1,24 +1,33 @@
 #!/usr/bin/env python3
-"""Generate the obs #011 look-test root templates (v3.95, throwaway probe - not a feature).
+"""Dressed variants for the pool entries whose body cannot compose gear (obs #010/#011, v3.96).
 
-Why: the owner's A/B ladder (obs #011) proved a `BASE_*` creature body that carries NO
-CharacterVisualResourceID cannot compose garments AT ALL - vanilla packs (EQP_Leather,
-EQP_Robe, EQP_CC_Barbarian) did nothing any more than our CHAOS_EQ_Outfit_* packs did. Vanilla
-dresses such mobs by baking the clothes into a CVRID on a CHILD template (Vampire_Spawn_A ->
-bafff507-...), but spawning that template straight gives a head-only body (obs #011), so the
-mechanism needs its own test before it can become the fix.
+The live A/B ladder (obs #011) proved that a creature spawn whose root template rides the generic
+`BASE_Bipedal` body resource (`c0807a07-...`) composes NOTHING from an equipment pack - our
+CHAOS_EQ_Outfit_* packs and vanilla EQP_Leather/EQP_Robe/EQP_CC_Barbarian all left the vampire
+naked. Dressing such a mob works the way vanilla does it: a child root template that carries a
+`CharacterVisualResourceID` (clothes baked into the body resource).
 
-This tool mints tiny override nodes (the proven CHAOST shape from gen_teams.py: parent + Stats +
-CVRID, no children) as children of the BARE body template, so the monster keeps its own
-visual/physics/race/stats and only the body resource changes. Spawn them with `!chaos_look`.
+Proven live (obs #011, `!chaos_look`):
+  OK   bafff507-..  (Vampire_Spawn_A's body) as a child of BASE_Undead_Vampire -> complete body.
+  BAD  9101c480-..  (Cazador's body) on the same parent          -> a bare HEAD only.
+  BAD  f70e62b1-..  (our human_m melee body) on the same parent  -> a TORSO only, no head/limbs.
+So the donor CVRID must come from the SAME creature family (a template that shares the body
+preset); a cross-species body resource loses its parts. Only curated, same-family donors go in.
 
-Outputs (both staged into the pak workspace):
-  mods/.../Public/ChaosReinforcements/RootTemplates/ChaosLookTest.lsx  (pack_mod converts .lsx)
-  mods/.../ScriptExtender/Lua/Server/LookTemplates.lua                 (CHAOS_LOOK for !chaos_look)
+Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
+ParentTemplateId / Stats / SpellSet / Type / CharacterVisualResourceID - no children. The parent is
+the pool entry's OWN template, so visual, physics, race and display name all stay the monster's;
+only the body resource changes.
 
-Every CVRID is copied from a vanilla root template (or from our own RACE_VISUALS set) - never
-invented. Verify with: python3 -c "import xml.etree.ElementTree as ET; ET.parse(<lsx>)", then
-./tools/pack_mod.sh mods/chaos-reinforcements and confirm the pak lists ChaosLookTest.lsf.
+Outputs:
+  mods/.../Public/ChaosReinforcements/RootTemplates/ChaosDressed.lsx  (pack_mod converts to .lsf)
+  mods/.../ScriptExtender/Lua/Server/LookTemplates.lua
+      CHAOS_DRESSED  original pool id -> dressed template id (rewrites CHAOS_DB at load, so the
+                     engine spawns the dressed body without touching any spawn call site)
+      CHAOS_LOOK     the pairs !chaos_look spawns side by side (bare vs dressed)
+
+Every CVRID is copied from a vanilla root template, never invented. Verify: ET.parse the .lsx,
+then ./tools/pack_mod.sh mods/chaos-reinforcements and confirm the pak lists ChaosDressed.lsf.
 """
 import os
 import uuid
@@ -26,48 +35,66 @@ import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WS = os.path.join(REPO, "mods", "chaos-reinforcements")
-OUT_TPL = os.path.join(WS, "Public", "ChaosReinforcements", "RootTemplates", "ChaosLookTest.lsx")
+OUT_TPL = os.path.join(WS, "Public", "ChaosReinforcements", "RootTemplates", "ChaosDressed.lsx")
 OUT_LUA = os.path.join(WS, "Mods", "ChaosReinforcements", "ScriptExtender", "Lua", "Server",
                        "LookTemplates.lua")
 
-# FROZEN once spawned (same reason as the CHAOST/item namespaces: a re-minted MapKey breaks
-# saves). Do not change.
-TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/looktest")
+# FROZEN once spawned (a re-minted MapKey breaks saved spawns - see gen_teams.py). Do not change.
+TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/dressed")
 
-# name -> (parent template MapKey, stats entry, CVRID, what it tests)
-TESTS = {
-    # BASE_Undead_Vampire: VisualTemplate set, NO CVRID (stats `Vampire`) - the naked vampire.
-    "CHAOSLOOK_Vampire_SpawnBody": (
-        "d9f878df-5c96-4ab1-87e4-a6c9d655dfae", "Vampire",
-        "bafff507-e818-d88f-5a96-ade975329de7",
-        "vanilla Vampire_Spawn_A's clothed body on the bare BASE vampire (the exact vanilla look)"),
-    "CHAOSLOOK_Vampire_CazadorShirt": (
-        "d9f878df-5c96-4ab1-87e4-a6c9d655dfae", "Vampire",
-        "9101c480-db65-8ab3-0992-e21f8bdb9af7",
-        "Cazador's shirt body (second vanilla vampire body resource, in case bafff507 is broken)"),
-    "CHAOSLOOK_Vampire_HumanGuard": (
-        "d9f878df-5c96-4ab1-87e4-a6c9d655dfae", "Vampire",
-        "f70e62b1-4c33-df8a-674d-3533518224bd",
-        "human_m melee CVRID from our own RACE_VISUALS (proven to compose) - the mechanism control"),
+# pool entry id -> what to mint for it
+DRESSED = {
+    "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
+        "short": "Vampire",
+        "stats": "Vampire",
+        "cvrid": "bafff507-e818-d88f-5a96-ade975329de7",
+        "donor": "vanilla Vampire_Spawn_A (c8bdda43-...) body resource - PROVEN complete in obs #011",
+    },
+}
+
+# Curated dead ends: keep so nobody re-tries a cross-family body resource.
+BAD_DONORS = {
+    "9101c480-db65-8ab3-0992-e21f8bdb9af7": "Cazador's body on a BASE vampire parent -> bare head only",
+    "f70e62b1-4c33-df8a-674d-3533518224bd": "our human_m melee body on a vampire preset -> torso only",
 }
 
 
-def main():
-    nodes, rows = [], []
-    for name in sorted(TESTS):
-        parent, stats, cvrid, note = TESTS[name]
+def main() -> int:
+    for cid in DRESSED.values():
+        if cid["cvrid"] in BAD_DONORS:
+            print(f"FAIL: {cid['short']} uses a known-bad donor: {BAD_DONORS[cid['cvrid']]}")
+            return 1
+
+    nodes, lua = [], ["-- Auto-generated by tools/gen_look_templates.py - dressed variants for the",
+                      "-- pool entries whose body cannot compose gear (obs #010/#011).",
+                      "-- CHAOS_DRESSED rewrites CHAOS_DB ids at load; CHAOS_LOOK feeds !chaos_look.",
+                      "CHAOS_DRESSED = {"]
+    pairs = []
+    for pool_id, spec in sorted(DRESSED.items()):
+        parent = pool_id.split("_")[-1]                      # the MapKey tail of the pool id
+        name = f"CHAOSDRESSED_{spec['short']}"
         mapkey = str(uuid.uuid5(TEMPLATE_NS, name))
+        dressed_id = f"{name}_{mapkey}"
         nodes.append(
             '\t\t\t\t\t<node id="GameObjects">\r\n'
             f'\t\t\t\t\t\t<attribute id="Name" type="LSString" value="{name}" />\r\n'
             f'\t\t\t\t\t\t<attribute id="MapKey" type="FixedString" value="{mapkey}" />\r\n'
             f'\t\t\t\t\t\t<attribute id="ParentTemplateId" type="FixedString" value="{parent}" />\r\n'
-            f'\t\t\t\t\t\t<attribute id="Stats" type="FixedString" value="{stats}" />\r\n'
+            f'\t\t\t\t\t\t<attribute id="Stats" type="FixedString" value="{spec["stats"]}" />\r\n'
             '\t\t\t\t\t\t<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />\r\n'
             '\t\t\t\t\t\t<attribute id="Type" type="FixedString" value="character" />\r\n'
-            f'\t\t\t\t\t\t<attribute id="CharacterVisualResourceID" type="FixedString" value="{cvrid}" />\r\n'
+            f'\t\t\t\t\t\t<attribute id="CharacterVisualResourceID" type="FixedString" '
+            f'value="{spec["cvrid"]}" />\r\n'
             '\t\t\t\t\t</node>')
-        rows.append((name, f"{name}_{mapkey}", note))
+        lua.append(f'  ["{pool_id}"] = "{dressed_id}",')
+        pairs.append((spec["short"], pool_id, dressed_id, spec["donor"]))
+
+    lua.append("}")
+    lua.append("CHAOS_LOOK = {")
+    for i, (short, base_id, dressed_id, donor) in enumerate(pairs, 1):
+        lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", '
+                   f'dressed = "{dressed_id}", note = "{donor}" }},')
+    lua.append("}")
 
     os.makedirs(os.path.dirname(OUT_TPL), exist_ok=True)
     lsx = ('<?xml version="1.0" encoding="UTF-8"?>\r\n<save>\r\n\t<version major="4" minor="0" '
@@ -75,21 +102,16 @@ def main():
            '\t\t\t<children>\r\n' + "\r\n".join(nodes) +
            '\r\n\t\t\t</children>\r\n\t\t</node>\r\n\t</region>\r\n</save>\r\n')
     open(OUT_TPL, "w", encoding="utf-8", newline="").write(lsx)
-    ET.parse(OUT_TPL)  # a malformed .lsx ships as ZERO templates - fail here instead
+    ET.parse(OUT_TPL)   # a malformed .lsx ships as ZERO templates - fail here instead
 
-    lua = ["-- Auto-generated by tools/gen_look_templates.py - obs #011 look-test templates.",
-           "-- Spawn with !chaos_look [n|name-fragment] [PACK]; ids are uuid5-stable (FROZEN).",
-           "CHAOS_LOOK = {"]
-    for i, (name, tplid, note) in enumerate(rows, 1):
-        lua.append(f'  {{ idx = {i}, nm = "{name}", id = "{tplid}", note = "{note}" }},')
-    lua.append("}")
     os.makedirs(os.path.dirname(OUT_LUA), exist_ok=True)
     open(OUT_LUA, "w", encoding="utf-8").write("\n".join(lua) + "\n")
 
-    print(f"{len(rows)} look-test templates -> {os.path.relpath(OUT_TPL, REPO)}")
-    for name, tplid, _ in rows:
-        print(f"  {name}: {tplid}")
+    print(f"{len(DRESSED)} dressed template(s) -> {os.path.relpath(OUT_TPL, REPO)}")
+    for short, base_id, dressed_id, _ in pairs:
+        print(f"  {short}: {base_id}\n        -> {dressed_id}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
