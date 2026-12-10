@@ -8,6 +8,22 @@
 	<content contentuid="h9d4f2a8bg3e71g4c5agb8f6g2a9d0e5c1b83" version="1">Currently DISABLED: no new wild encounter groups will spawn (existing patrols stay until they expire). Cast to enable them.</content>
 	<content contentuid="h4c8b1e6fg2d93g4a7eg9f5cg6a1b7d3e9c24" version="1">Currently ENABLED: combat reinforcements (extra mobs joining fights) are rolling. Cast to disable them.</content>
 	<content contentuid="h6f3a7c5dg8e42g4b19ga2d7g4f8c1e6b9a35" version="1">Currently DISABLED: no extra mobs will join fights. Cast to enable them.</content>
+	<content contentuid="h7515e34dgc67ega43bgbfa2g7cceec0112a2" version="1">Chaos: Settings Panel</content>
+	<content contentuid="h1361e93agc905g7fbfgdd1dgb586101dace9" version="1">Toggle ON and the Chaos Reinforcements options appear as spells on this character&apos;s action bar (currently: the wild-groups switch and the reinforcements switch). Toggle OFF and those buttons disappear again. No action cost, and the switches keep their values while the panel is closed.</content>
+	<content contentuid="he7242c31g43a2g373fgf754g8a2503d5374b" version="1">Chaos Settings Open</content>
+	<content contentuid="he8a9e7ffg74cag1c48g60d9g2c1f7064c279" version="1">The Chaos Reinforcements option buttons are on this character&apos;s action bar. Close them with the &quot;Chaos: Settings Panel&quot; toggle - the switches keep their values while the panel is closed.</content>
+	<content contentuid="h3111d7ccg19a2gd62agdf54g0f5ea9205e5e" version="1">Chaos Tune: Wave Chance</content>
+	<content contentuid="hf7fedc50g9545g1797g61c5ge8e498d26695" version="1">Raises how often a fight gets a reinforcement wave, one step at a time (each step is about a quarter of this difficulty&apos;s base rate, and the ceiling on the opening roll moves with it). Past the highest step it wraps back to the lowest. The new number is announced on screen after every cast; the difficulty ladder itself is never touched.</content>
+	<content contentuid="h9eebbd2bg5cb0gb95cg8021gbf12ce6b52c6" version="1">Chaos Tune: Arrival Round</content>
+	<content contentuid="h3395f6c4g79fbgedc3g6cc6g0914e1a05d80" version="1">Pushes the round the warned reinforcement wave joins a fight, one round at a time (round 1 to round 6, then wraps). Ending the fight before that round still means nothing arrives.</content>
+	<content contentuid="h2bbe2025gfb89ge202g0b1bg95daba0a73b0" version="1">Chaos Tune: Escalation Waves</content>
+	<content contentuid="h4b45bf83gc832g2889g8abag42fccc3ec777" version="1">How many escalation waves one long fight may still get (0 to 5, then wraps). 0 switches escalation off; each wave still needs the previous one to have landed, and a missed window can end the ladder early.</content>
+	<content contentuid="h85a487f3gcef8gc083gb230g67aa69769a9d" version="1">Chaos Tune: Ladder Odds</content>
+	<content contentuid="h4c51dd6eg3318g72fcg4f29g04ebf8cd59cf" version="1">Raises the odds of every escalation window (0.5x to 2x, then wraps). Each individual roll stays capped, so a long fight can still stay escalation-free.</content>
+	<content contentuid="had827404g3078g026cg0a15g1242c4250f78" version="1">Chaos Tune: Wave Size</content>
+	<content contentuid="h8e2e366ega9cbg4ff0gfb48gd093ac04443e" version="1">Raises how big an arriving wave is, as a multiple of this difficulty&apos;s reinforcement budget (0.5x to 1.75x, then wraps). The per-wave spawn cap and the squad tiers still apply.</content>
+	<content contentuid="h431054eagf77cg6db4g8119g7b4910c587f2" version="1">Chaos Tune: Revert To Defaults</content>
+	<content contentuid="hde35b0dfg970cg20acg0069g684fb132423a" version="1">Puts every tuned number back to the default for the difficulty you are playing right now. Other difficulties were never modified.</content>
 	<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->
 	<content contentuid="h032a584ag22fdg5b30gbd7bg902dd5aeee5b" version="1">Halfling Hunter</content>
 	<content contentuid="h0380afbdge8fbg5879g8586gb4e09fff2068" version="1">Half-Orc Paladin</content>

@@ -120,7 +120,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.90**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.92**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -129,8 +129,17 @@ combat clock. The engine's `CombatRoundStarted(CombatGuid, Round)` (arity 2) **d
 (owner log 2026-12-06: `!chaos_rounds` → `round 1 (osiris, …)`) — the `TurnStarted`
 estimate is insurance only; the raw engine value is printed (`[osiris raw N]`) to settle
 0- vs 1-based numbering.
+⚠️ The in-game options UI is vanilla stats, not code: a toggled passive (`Passive_CHAOS_Config`)
+→ status `CHAOS_CONFIG_MENU` whose `UnlockSpell` boosts *are* the option buttons
+(`Stats/Generated/Data/CHAOS_Config.txt`). A new option = a shout + one `UnlockSpell` there —
+never `Osi.AddSpell` (that path is what the panel replaces; GOTCHAS §4).
+⚠️ Live number tuning (`Server/Tune.lua`) hooks the ONE profile read point `diffProfile()`; knobs are
+factors on the current difficulty. Two couplings: a raised `reinforce` is dead unless `chanceCap`
+moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
+(GOTCHAS §4).
 Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
-`!chaos_rounds`, `!chaos_round`, `!chaos_toast`): `docs/console-commands.md`.
+`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`):
+`docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ## Validate after touching things
@@ -151,6 +160,9 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `/tmp/opencode/luachk` — recreate with `python3 -m venv` + `pip install lupa` if gone).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
+  `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
+  `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
+  round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),
   `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file).
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed

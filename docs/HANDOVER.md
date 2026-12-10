@@ -1,7 +1,61 @@
-# HANDOVER — state of play (2026-12-07)
+# HANDOVER — state of play (2026-12-08)
 
 ## Open right now
 
+- **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
+  new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs
+  `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart; `!chaos_root` still 1958)**:
+  the owner's real problem is iteration cost — "tweak a config, repack + relaunch and get back is
+  5min+ (the game takes ages to load)" — while the three reinforcement waves still need balancing.
+  The enabling fact (GOTCHAS §4): every decision calls `diffProfile()` at roll time, so wrapping
+  that one function bends the engine mid-fight, from the next roll on.
+  * Six shouts under the panel (v3.91's `CHAOS_CONFIG_MENU` unlocks them): **Wave Chance**, **Arrival
+    Round**, **Escalation Waves**, **Ladder Odds**, **Wave Size**, plus **Revert To Defaults**. Owner
+    picked the compact interaction: one button per knob, cast = one step up, **wraps** back to the
+    lowest after the highest — so opening the panel toasts the whole current line
+    (`wave chance 38% | arrival round *4 | escalation waves *2 | ladder odds 1x | size 1.0x`, `*`
+    = bent) and every cast toasts the new value too.
+  * Knobs are **factors on the current difficulty's profile** (chance/odds/size) or absolute small
+    ranges (round 1-6, ladder 0-5), so the difficulty ladder keeps its shape and Honour's numbers
+    stay vanilla while you tune Tactician. Landing back on the default index clears the knob.
+  * Persistence: `ChaosReinforcements.tune` (`tier:knob=idx,...`), restored at SessionLoaded and
+    logged; `!chaos_status` now prints a `tuning (tier): ...` line so a bent session can never read
+    as vanilla. Console: `!chaos_tune` (list) / `!chaos_tune <knob> [index]` / `!chaos_tune reset`
+    (exact values, since the shouts only step).
+  * Offline: `tools/sim_tune.py` — 16 checks on the real Tune.lua (step, wrap, default-clears,
+    chanceCap scaling, `escW1/escWN` rescale, tier isolation, save/load round-trip, revert shout,
+    toast wording) **plus** the wiring gate (every knob shout exists in stats, is unlocked by the
+    panel, and has both loca handles). All pass; `sim_rounds.py` still 65/65 (Rounds.lua now exports
+    `ESC_PCT1_DEFAULT/ESC_PCTN_DEFAULT`); 15 Lua files compile; pak 690305 bytes.
+  ⚠️ **Needs an in-game pass**: the six new buttons appear when the panel is open (10 total);
+  casting one mid-fight changes the *next* roll (a wave already armed for this combat keeps its
+  plan); `!chaos_status` shows the tuned line. Untouched knobs to add later if the owner wants them:
+  `stackMin/stackMax` (the miss ratchet), `heartbeatMs`/`wild` (the wild engine), `secondWaveMax`,
+  `extraDice`, `leader`, `maxSpawns`, and the dynamic tooltip (per-value loca handles, ~42 strings —
+  skipped in favour of toasts).
+- **v3.91 — the two switches move behind a settings PANEL toggle (2026-12-08, stats + Lua, branch
+  `feat-config-panel`; PAK BUILT BUT NOT INSTALLED — needs
+  `./tools/pack_mod.sh mods/chaos-reinforcements --install` + restart; `!chaos_root` still 1958)**:
+  the owner pointed at the installed `Configurable Party Limit` mod ("one call opens a small
+  side-panel with all the options") and asked whether we can do the same, because more options are
+  coming. Answer: yes, and with zero UI code — the effect is built out of a toggled passive + a
+  status whose `UnlockSpell` boosts make the option shouts appear (full write-up GOTCHAS §4).
+  Shipped shape (owner's two calls: this pass only moves the existing switches, and the button goes
+  on the HOST character only):
+  * new stats file `Stats/Generated/Data/CHAOS_Config.txt`: `Passive_CHAOS_Config`
+    (`IsToggled;ToggledDefaultAddToHotbar;Highlighted`, `ToggleGroup "ChaosConfig"`) →
+    `CHAOS_CONFIG_MENU` status (`UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce)`,
+    portrait indicator kept on purpose so "the panel is open" is visible). 4 new loca handles.
+  * `Toggle.lua`: grants the **passive** (was: `AddSpell` of both shouts), un-learns those shouts
+    across `DB_Players` (pre-panel saves carry them permanently), persists a third settings field
+    (`w r m`) and replays an open panel after a load, and listens to `StatusApplied`/`StatusRemoved`
+    (arity 4) so any route — hotbar toggle, console, right-clicking the status — reports the same.
+  * new console command `!chaos_menu [on|off]` (recovery path if `AddPassive` is refused; docs).
+  ⚠️ **Needs an in-game pass**: host shows the "Chaos: Settings Panel" button (log
+  `panel: passive granted to <guid>`); ON → toast + both shouts on the bar + status icon; OFF →
+  they vanish; companions no longer have the shouts permanently; save with the panel open → reload
+  → log `panel: re-opened after load`. Known cosmetic wart: `!chaos_menu off` does not un-tick the
+  hotbar toggle, so one click re-syncs it.
 - **v3.90 — the pressure channels dialled DOWN: the ladder becomes WINDOWS, the opening roll
   gets a ceiling (2026-12-07, Lua only; `!chaos_root` still 1958; PAK REBUILT BUT NOT
   INSTALLED — game running; needs `./tools/pack_mod.sh mods/chaos-reinforcements --install` +

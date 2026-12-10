@@ -472,6 +472,42 @@ promote to AGENTS.md if a session could trip over it without looking.
   round-trip, 72 nodes, loca converts, `check_item_rarity.py` 0/0/0 — the name index reads our
   own staged templates, so it cannot catch a template the game fails to load.)
 
+- **An in-game "settings panel" is pure vanilla stats — no UI code (v3.91)**. Reverse-engineered
+  from the installed `Configurable Party Limit` pak: the button + options menu is a `PassiveData`
+  with `data "Properties" "IsToggled;ToggledDefaultAddToHotbar;Highlighted"` plus
+  `ToggleOnFunctors "ApplyStatus(SELF,X,100,-1)"` / `ToggleOffFunctors "RemoveStatus(SELF,X)"`,
+  and status `X` carries `Boosts "UnlockSpell(Shout_...);UnlockSpell(...)"`. The option buttons
+  exist only while that status does → "one call opens a panel of options". Both halves are
+  stock BG3: 45 vanilla passives use `ToggledDefaultAddToHotbar` (`NonLethal`, Shared
+  Passive.txt:90 is the exact toggle→status shape), 152 vanilla statuses use `UnlockSpell`
+  (several on `Shout_*`). CPL instead teaches/removes its shouts from Osiris on
+  `StatusApplied`/`StatusRemoved`, and pays for it with the "after loading a save the spells are
+  missing, toggle off/on to fix" note in its own tooltip — `UnlockSpell` removes both the code
+  and that bug. Consequences for us: option shouts must NOT be `AddSpell`-taught any more (a
+  `RemoveSpell` pass migrates pre-panel saves), the panel-open flag has to be replayed after a
+  load (`CHAOS_STATE.menu` → `Osi.ApplyStatus` in Toggle.lua), and `ToggleForParty` (NonLethal)
+  is the flag if a toggle should be party-wide. Grant passives with
+  `Osi.AddPassive(entity, passiveID)` (story_header.div:867); `RemoveStatus` is arity **3**
+  (`target,status,cause`, :851), `ApplyStatus` arity 5 (:850), `StatusApplied/Removed`
+  listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
+
+- **The engine's numbers have ONE read point, and two couplings to respect (v3.92)**. Every wave /
+  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua:218) at roll time — nothing
+  caches the profile — so wrapping that function (`Server/Tune.lua`, loaded in BootstrapServer
+  *after* Common/Toggle and *before* Chaos/Wild) retunes the whole engine mid-fight, next roll
+  onward: no stats edit, no repack, no restart. Two traps found while doing it:
+  * raising `reinforce` without raising `chanceCap` does **nothing** — v3.90 clamps the opening roll
+    and its miss-stack ratchet at `chanceCap`, so a chance knob must scale both (33→41 with +25%).
+  * the ladder percentages are `local ESC_PCT1/ESC_PCTN` in Rounds.lua, but `RoundEscNextSlot`
+    already prefers `P.escW1`/`P.escWN`; exporting `ESC_PCT1_DEFAULT`/`ESC_PCTN_DEFAULT` from
+    Rounds.lua and re-publishing scaled copies as those keys is how the odds knob works without
+    touching the ladder code. `escMaxWaves = 0` cleanly switches escalation off (the outer guard
+    `escTier <= escMaxWaves` fails on tier 1).
+  Gate: `tools/sim_tune.py` runs the real Tune.lua (step/wrap/default-index-clears, tier isolation,
+  settings round-trip, revert shout) **and** cross-checks the wiring the game would silently drop —
+  each knob shout must have a `new entry` in stats, an `UnlockSpell` in `CHAOS_CONFIG_MENU`, and
+  both loca handles in the xml; a defined shout that no status unlocks is reported too.
+
 ## 5. Templates / visuals
 
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each

@@ -30,7 +30,8 @@ game restart, nothing persisted).
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [RACE]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (RACE token, default `dwarf_f`) and apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`; e.g. `CHAOS_EQ_Plate halfling_m`); v3.89 says up front whether that pack exists in the loaded stats | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed (`Ext.Stats.GetStats("EquipmentSet")`) + how many of our `CHAOS_EQ_*` look-packs are among them; writes the matches to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
-| `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two self-shouts on the action bar) | n/a |
+| `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
+| `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
 | `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
@@ -38,12 +39,23 @@ game restart, nothing persisted).
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
+| `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers): list the current values, step a knob, or set one exactly; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
+| `!chaos_tune_next <knob>` | Same single step as casting the knob's shout (wrap included) | as above |
 
 ## 2. Non-console equivalent
 
-Two **self-shouts** on every character's action bar (granted automatically):
-`Chaos Wilds` and `Chaos Reinforce` toggle the wandering-groups / combat-reinforcement
-engines. Same state as `!chaos_toggle`.
+**The settings panel** (v3.91, extended by v3.92): one toggle passive button — **"Chaos: Settings
+Panel"** — sits on the **host character's** action bar (granted automatically). Toggle it ON and
+eight shouts appear next to it: the two switches (`Chaos Wilds`, `Chaos Reinforce`) plus the six
+number knobs — `Chaos Tune: Wave Chance / Arrival Round / Escalation Waves / Ladder Odds / Wave
+Size` (one button each, cast = one step up, wraps after the highest) and `Chaos Tune: Revert To
+Defaults`. Toggle OFF and they all vanish; the values stay. Opening the panel toasts the current
+numbers (`wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | size 1.0x`, `*`
+marks the bent ones), and every tuning cast toasts the new value (§3.14).
+Same state as `!chaos_toggle` / `!chaos_tune`; `!chaos_menu on|off` drives the same panel from the
+console, which is also the recovery route if the passive ever fails to grant — the shouts come from
+the panel *status*, not from a learned spell. Built entirely from vanilla stats (toggled passive →
+`ApplyStatus` → `UnlockSpell`), no UI code: see GOTCHAS §4.
 
 ## 3. Commands in detail
 
@@ -94,8 +106,14 @@ Prints `chaos_root: 1958/32xxx CHAOST_*` — our generated team templates as loa
 engine. **Anything but 1958 means the pak's RootTemplates .lsf didn't load** (lsx-only paks
 register ZERO — pack_mod.sh converts automatically). Run it after every fresh install.
 
-### 3.5 `!chaos_toggle wilds|reinforce`
-Same flip as the shouts; argument-less call prints usage.
+### 3.5 `!chaos_toggle wilds|reinforce` and `!chaos_menu [on|off]`
+`!chaos_toggle` is the same flip as the option shouts; an argument-less call prints usage.
+`!chaos_menu` (v3.91) opens/closes the panel itself — logs `panel: OPEN on <guid>` /
+`panel: CLOSED on <guid>` and toasts the same, whoever caused it (the hotbar toggle, this
+command, or a right-click that clears the status icon). Known quirk: the console path does not
+move the hotbar *toggle* visual, so after `!chaos_menu off` the button can still look toggled-ON
+and needs one click to re-sync. Opening the panel is also how you reach the switches if
+`Osi.AddPassive` is ever refused (e.g. a save that loads straight into combat).
 
 ### 3.6 `!chaos_force` — targeted test overrides (v3.35)
 ```
@@ -305,6 +323,36 @@ Pushes one announcement through `Channels.Announce` to the client IMGUI toast. B
 sends a sample line at the combat stay (3 s). With ms: `!chaos_toast 8000 long stay test`.
 Use it to check that the toast channel is up, that a wording line is not too wide, and to
 compare stays (combat toasts 3 s vs the 10 s load-time summaries) without needing a fight.
+
+### 3.14 `!chaos_tune` / `!chaos_tune_next` — the numbers, live (v3.92)
+
+Built for the balance loop: the panel shouts step the reinforcement numbers, and this sets them
+exactly — no stats edit, no repack, no relaunch. Every decision re-reads `diffProfile()` at roll
+time, so a change lands on the **next** roll (a wave already armed for the current fight keeps its
+plan).
+
+```
+!chaos_tune                  # the live line for this difficulty + the knob table
+!chaos_tune chance           # one step up, same as casting the shout (wraps at the top)
+!chaos_tune odds 6           # jump straight to an index
+!chaos_tune reset            # this difficulty back to its defaults
+```
+
+| knob | what it bends | steps (index) |
+|---|---|---|
+| `chance` | `reinforce` **and** `chanceCap` (the ceiling moves with it, or the knob is dead) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 1.75 of the difficulty base |
+| `round` | `waveRound` — the round the warned wave joins | 1 / 2 / 3 / 4 / 5 / 6 |
+| `ladder` | `escMaxWaves` — ladder length (0 = escalation off) | 0 / 1 / 2 / 3 / 4 / 5 |
+| `odds` | the ladder window percentages (`escW1` 8/30/50, `escWN` 25/50) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 (each roll still capped by `escChanceCap` 75) |
+| `size` | `budgetMul` — how big a wave is | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 1.75 |
+
+Knobs are factors on the difficulty you are playing, so Tactician stays Tactician and Honour keeps
+its own vanilla numbers; landing back on the default index clears a knob. Bent values are marked
+`*` in the summary, shown on the panel-open toast, printed after every cast, and listed by
+`!chaos_status` (`tuning (tactician): ...`). They persist in `ChaosReinforcements.tune` and are
+logged at load — never silently on.
+Still console-only (not knobs): `stackMin/stackMax` (the miss ratchet), `wild`/`heartbeatMs`,
+`secondWaveMax`, `extraDice`, `leader`, `maxSpawns`, `chanceType`.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
