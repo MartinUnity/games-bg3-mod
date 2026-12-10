@@ -223,6 +223,53 @@ Ext.Stats = nil
 local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
 check("no Ext.Stats: name trusted", mod.pickPack({ "CHAOS_EQ_Plate" }, "heavy") == "CHAOS_EQ_Plate")
 
+-- v3.94: the live SE v33 state - NO type name yields a census (C++ "Unknown stats entry type",
+-- Lua gets an empty table). The gate then falls back to the per-name Ext.Stats.Get witness, and
+-- the witness calibrates itself on vanilla pack names. Two outcomes must behave differently:
+--   calibrated (vanilla controls visible)  -> our packs get an honest NO, never handed to Osiris,
+--                                            the band falls back to the vanilla EQP_* net,
+--   blind (vanilla controls invisible too) -> the witness says nothing: names stay trusted, and
+--                                            !chaos_packs still has to run without crashing.
+for _, witness in ipairs({ "calibrated", "blind" }) do
+    Ext.Stats = {
+        GetStats = function (kind) return {} end,
+        Get = function (name, level, warnOnError)
+            if witness == "blind" then return nil end
+            for _, v in ipairs(VANILLA) do if v == name then return { probe = true } end end
+            return nil
+        end,
+    }
+    local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
+    check(witness .. ": census stays nil", mod.EquipmentSetTable() == nil,
+        tostring(mod.EquipmentSetTable()))
+    -- the vanilla controls are what makes the witness's answer mean something
+    local wantControl = (witness == "calibrated") and true or nil
+    check(witness .. ": control EQP_Robe", mod.EquipmentSetLoaded("EQP_Robe") == wantControl,
+        tostring(mod.EquipmentSetLoaded("EQP_Robe")))
+    local wantOurs = nil          -- blind: UNCHECKED (nil); calibrated: honest NO (false)
+    if witness == "calibrated" then wantOurs = false end
+    for _, n in ipairs(OURS) do
+        check(witness .. ": " .. n .. " verdict", mod.EquipmentSetLoaded(n) == wantOurs,
+            tostring(mod.EquipmentSetLoaded(n)))
+    end
+    for _, band in ipairs({ "light", "medium", "heavy" }) do
+        local got = mod.pickPack(mod.bandCandidates(band), band)
+        check(witness .. "/" .. band .. " still resolves a pack", got ~= nil, tostring(got))
+        if witness == "calibrated" then
+            check(witness .. "/" .. band .. " falls back to the vanilla net", got == NET[band], tostring(got))
+        end
+    end
+    local cand = mod.creatureOutfit("Vampire")
+    local got = mod.pickPack(cand, "outfit/vampire")
+    if witness == "calibrated" then
+        check(witness .. ": unregistered outfit pack NOT handed to Osiris", got == nil, tostring(got))
+    else
+        check(witness .. ": blind witness keeps trusting the name", got ~= nil, tostring(got))
+    end
+    local okC, errC = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
+    check(witness .. ": chaos_packs verdict dump does not crash", okC, tostring(errC))
+end
+
 -- the !chaos_packs census must survive both states (it is what the owner reads in game)
 for _, ours in ipairs({ true, false }) do
     statsReport(ours and union(OURS, VANILLA) or VANILLA)

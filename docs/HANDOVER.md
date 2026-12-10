@@ -3,7 +3,7 @@
 ## Open right now
 
 - **v3.93 — obs #010: spawned monster creatures (the vampire) are naked except for our weapon —
-  garment packs for them (2026-12-10, branch `fix-monster-clothes`; PAK BUILT, NOT INSTALLED)**:
+  garment packs for them (2026-12-10, branch `fix-monster-clothes`; PAK INSTALLED incl. v3.94)**:
   owner's first vampire sighting: `BASE_Undead_Vampire` spawned bare, holding only the weapon the
   engine rolled for it. Root cause (root-template ground truth, `merged.lsx`): `BASE_Undead_Vampire`
   (MapKey `d9f878df-…`, stats `Vampire`) has **no `Equipment` attribute and no own CVRID** — vanilla's
@@ -41,12 +41,38 @@
     `pairs(boolean)` (it read `EquipmentSetLoaded("")` instead of the probed table); and
     `!chaos_packtest … vampire` no longer matches "Vampire Squid" (ranked match: exact nm wins).
     sim_pack_pick.py covers all three probe paths (657/657).**
-  ⚠️ **Needs an in-game pass** (pak re-installed — boot and reload): `!chaos_packs` must now
-    read `our packs 17/17` via a working source; then `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`
-    and 2-3 more outfit packs on `vampire`/`ghoul`/`ghast` — the verdict decides whether the
-    `ARM_Vanity_Body_*` family composes on monster bodies or only the Camp set does (then prune the
-    ladder); one real `!chaos` wave / wild undead pack: expect `equip: LOOK CHAOS_EQ_Outfit_* outfit/Vampire`
-    lines and visibly dressed mobs.
+  * **v3.94 (probe v2 + calibrated witness)**: the census route looks dead on this SE build, so the
+    probe now says so out loud instead of silently mis-gating. Every `GetStats` attempt logs its own
+    shape (`threw:` / entry count / first names), two control types (`SpellSet`, `Character`) show
+    whether `GetStats` works at all here or only the equipment-set type is missing, and when no
+    census exists the gate falls back to a per-name witness, `Ext.Stats.Get(name)` (hands back an
+    object only for an entry the game parsed). That witness **calibrates itself on vanilla pack
+    names first**: if `EQP_Robe`/`EQ_Underwear_Humans`/`EQP_Splint` are invisible too the witness is
+    blind and every name stays UNCHECKED — a fake NO can never reject a give again. `!chaos_packs`
+    now arms the probe itself (it used to read the memo table before anything had probed) and in
+    witness mode writes YES/NO verdicts for all our packs + the vanilla controls to
+    `Chaos_equipment_sets.txt`. `tools/sim_pack_pick.py` covers calibrated/blind/no-Ext.Stats (708/708).
+  * **Offline finding that reframes obs #010**: all seven `CHAOS_EQ_Outfit_*` packs put their garment
+    in a **VanityBody/VanityBoots** slot (`ARM_Camp_Body`, `ARM_Vanity_Body_*` → `data "Slot"
+    "VanityBody"`), while the packs PROVEN to compose in the v3.81 A/B (`EQP_Duergar_ScaleMail` on
+    `dwarf_f`) are **Breast-slot** (`_Body`). Vanity slots may simply not exist on a monster body.
+    And vanilla never dresses its vampires by pack either: `Vampire_Spawn_A` (MapKey
+    `c8bdda43-03ed-4e01-a596-bf67d0b8f6d0`, child of `BASE_Undead_Vampire`, stats `Vampire_Spawn`)
+    carries its own `CharacterVisualResourceID` — clothes baked into the CVRID, no equipment list.
+  ⚠️ **Needs an in-game pass** (v3.94 pak installed — reload, no restart needed): run these in order
+    and report which ones rendered —
+    1. `!chaos_packs` → either a census (`our packs 17/17`) or `witness verdicts N/17`;
+    2. `!chaos_packtest CHAOS_EQ_Outfit_Camp vampire` — our vanity-slot pack;
+    3. `!chaos_packtest EQP_Leather vampire`, then `!chaos_packtest EQP_Robe vampire` — vanilla
+       **Breast-slot** bodies, the kind proven to compose: if these dress it, the fix is
+       Breast-slot garments (then we owe the native AC an explicit keep);
+    4. `!chaos_packtest EQP_CC_Barbarian vampire` — ugly (brings axes) but decides whether vanity
+       slots exist on a monster at all;
+    5. control for "what a dressed vampire spawn even looks like": spawn vanilla's clothed template
+       by id — `!chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0`.
+    Plus one real `!chaos` wave / wild undead pack: expect `equip: LOOK CHAOS_EQ_Outfit_*
+    outfit/Vampire` (or `pack NOT IN STATS …`) lines. If NOTHING of 2-4 renders, the fix moves to
+    the template level (clothed child template / own CVRID), not the pack channel.
 
 - **v3.92 — live number TUNING behind that panel: rebalance the waves in-game, no repack (2026-12-08,
   new `Server/Tune.lua`; PAK BUILT BUT NOT INSTALLED — needs

@@ -29,7 +29,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed (`Ext.Stats.GetStats("EquipmentSet")`) + how many of our `CHAOS_EQ_*` look-packs are among them; writes the matches to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
+| `!chaos_packs [PATTERN]` | census of the equipment sets the game actually parsed + how many of our `CHAOS_EQ_*` look-packs are among them; since v3.94 it falls back to per-name `Ext.Stats.Get` verdicts (calibrated on vanilla packs) when the census type name is unknown on this SE build; writes the names to `Chaos_equipment_sets.txt` (v3.89, obs #009) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
@@ -277,20 +277,58 @@ chaos_packtest: GiveEquipmentSet CHAOS_EQ_Outfit_Rich -> nil   (nil = call ran, 
 Whether the garments actually render on that body is a visual question only you can answer —
 that is the point of the probe.
 
-### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009)
+**v3.94 — the obs #010 A/B ladder** (run top to bottom, report which ones rendered; the log can
+see registration but never the pixels). The point of 3-4 is that they separate the three causes
+of "nothing appeared": pack not registered, slot not present on a monster body, or the body's art
+cannot compose garments at all (GOTCHAS §5).
 
 ```
-chaos_packs: 512 EquipmentSets loaded | our packs 10/10 | pattern ^CHAOS_EQ_ -> 10 match(es)
+!chaos_packs                                             registration verdict first
+!chaos_packtest CHAOS_EQ_Outfit_Camp vampire             our pack: VanityBody + VanityBoots
+!chaos_packtest EQP_Leather vampire                      vanilla Breast-slot body (proven kind)
+!chaos_packtest EQP_Robe vampire                         vanilla Breast-slot robe
+!chaos_packtest EQP_CC_Barbarian vampire                 vanity garments + a pile of axes (ugly)
+!chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0   control: vanilla's own CLOTHED
+```
+
+The last line spawns `Vampire_Spawn_A` (a CHILD template of `BASE_Undead_Vampire` with its own
+`CharacterVisualResourceID`, stats entry `Vampire_Spawn`) — that is what "a dressed vampire
+spawn" looks like, and vanilla gets it from the CVRID, not from a pack. If nothing in 2-4 renders
+but that control does, the fix belongs at template level (clothed child template), not in the pack
+channel. A full template id is accepted as TARGET by `!chaos_packtest`; anything that looks like a
+GUID is passed straight to `Osi.CreateAtObject`.
+
+### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009; witness fallback v3.94)
+
+```
+chaos_packs: 512 EquipmentSets loaded via type "EquipmentSet" | our packs 10/10 | pattern ^CHAOS_EQ_ -> 10 match(es)
 chaos_packs: matching names written to profile file Chaos_equipment_sets.txt
 ```
 
-Reads `Ext.Stats.GetStats("EquipmentSet")` — the only honest witness, since neither the give
-call nor our own log can tell a missing pack from a successful one. Expect **10/10** for the
-`CHAOS_EQ_*` look-set packs; `0/10` means they are not being parsed (they must live in a file
-NAMED `Stats/Generated/Equipment.txt`, not under `Data/` — GOTCHAS §5). Pattern arg:
-`!chaos_packs ^EQ` to dump the vanilla `EQP_*` + `EQ_Underwear_*` sets as well. The equip route
-also says it once per session at the first mob:
-`equip: EquipmentSets loaded 512 | our packs visible 10/10`.
+Reads the equipment sets the game parsed — the only honest witness, since neither the give call
+nor our own log can tell a missing pack from a successful one. Expect **17/17** for the
+`CHAOS_EQ_*` look-packs (10 armour/robe + 7 outfit); `0/17` means they are not being parsed (they
+must live in a file NAMED `Stats/Generated/Equipment.txt`, not under `Data/` — GOTCHAS §5).
+Pattern arg: `!chaos_packs ^EQ` to dump the vanilla `EQP_*` + `EQ_Underwear_*` sets as well. The
+equip route also says it once per session at the first mob:
+`equip: EquipmentSets loaded 512 via … | our packs visible 10/10`.
+
+⚠️ On this SE build the census itself is suspect: `GetStats("EquipmentSet")` (and `Equipment`,
+`EquipmentSets`) print `Unknown stats entry type` on the C++ side and return an empty table
+(v3.94, GOTCHAS §5). Since v3.94 the command arms the probe itself and, when the census fails,
+falls back to per-name `Ext.Stats.Get` checks calibrated on vanilla controls:
+
+```
+equip: GetStats("EquipmentSet") -> table, 0 entries []
+equip: control GetStats("SpellSet") -> table, 412 entries [CommonNPCActions, …]
+equip: EquipmentSet census FAILED - no candidate returned entries - trying the per-name witness
+equip: witness control Ext.Stats.Get EQP_Robe -> OBJECT
+equip: witness CALIBRATED - per-name checks are DECISIVE
+chaos_packs: no census - witness verdicts 0/17 of our packs confirmed - see file Chaos_equipment_sets.txt
+```
+
+`witness BLIND` in that output means even the vanilla packs are invisible to the route, so
+registration is UNKNOWN (names stay trusted) and the only remaining witness is what you see.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

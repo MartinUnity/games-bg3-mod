@@ -100,6 +100,9 @@ Where things live:
   `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
   new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`
   only) and every consumer silently no-ops — obs #009, GOTCHAS §5. `pack_mod.sh` refuses it.
+  ⚠️ The SE census of them is dead here (`GetStats("EquipmentSet")` → empty + "Unknown stats entry
+  type"): trust `!chaos_packs`'s calibrated per-name `Ext.Stats.Get` witness (GOTCHAS §5). Monster
+  garments are slot-sensitive (`VanityBody` ≠ `Breast`), and vanilla dresses mobs by CVRID, not pack.
 - ⚠️ Visuals: body-armor art is BAKED into `CharacterVisualResourceID` — BG3 never
   attaches body gear to NPC bodies (hand props only; revised v3.80: legs/boots DO compose, but
   only from an **equipment pack** — and the give call cannot report a missing pack);
@@ -128,7 +131,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.92**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.94**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.

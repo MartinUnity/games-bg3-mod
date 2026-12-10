@@ -950,6 +950,9 @@ end)
 -- EquipmentSet entries the game parsed, how many of OUR packs are among them, and writes the
 -- matching names (default: our own CHAOS_EQ_* set; pass e.g. "^EQ" for the vanilla underwear
 -- and EQP packs) to profile file Chaos_equipment_sets.txt.
+-- v3.94: the census type name is rejected by this SE build, so the command arms the probe itself
+-- and, with no census, prints per-name witness verdicts (YES/NO/?) for our packs plus the vanilla
+-- controls - "NO" only ever appears when those controls read YES (Equip.lua: calibrateWitness).
 Ext.RegisterConsoleCommand("chaos_packs", function (_, pattern)
     local ok, err = pcall(DumpEquipmentSets, pattern)
     if not ok then log("chaos_packs threw:", err) end
@@ -967,6 +970,13 @@ end)
 -- be A/B-ed on a bare monster body in one command, e.g. !chaos_packtest CHAOS_EQ_Outfit_Rich vampire.
 -- The log then also prints the spawned creature's race and its default equipment set, which
 -- settles what the template is born with vs what the pack adds.
+-- v3.94: "in loaded stats" now has three honest answers - YES, NO, and UNCHECKED (no census and
+-- a blind witness). Use the ladder in docs/console-commands.md 3.10: our vanity-slot pack, then a
+-- vanilla Breast-slot one (EQP_Leather / EQP_Robe), because "nothing appeared" can mean the pack
+-- is unregistered, the slot does not exist on that body, or the body cannot compose garments.
+-- A full template id as TARGET is passed straight to CreateAtObject - the control for "what a
+-- dressed vampire spawn looks like" is vanilla's own Vampire_Spawn_A:
+--   !chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
 local function packtestCreatureId(who)
     if who:find("[a-f%d][a-f%d][a-f%d][a-f%d]%-", 1) then return who end   -- full template id

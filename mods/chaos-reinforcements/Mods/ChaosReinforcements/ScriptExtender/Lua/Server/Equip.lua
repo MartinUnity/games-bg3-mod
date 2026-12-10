@@ -144,65 +144,150 @@ local CLOTHED_RACES = {
 -- v3.93.1 (obs #010 follow-up, live console): `Ext.Stats.GetStats("EquipmentSet")` is NOT a
 -- known type name on this SE build - the C++ side prints "Unknown stats entry type:
 -- EquipmentSet" and the Lua call returns an EMPTY table, so the gate read 0/17 packs and
--- every give silently fell back / was rejected. The probe therefore tries several type
--- names and finally the no-arg GetStats() filtered by the pack-name prefixes (unique to
--- equipment sets), and logs which source actually worked.
+-- every give silently fell back / was rejected.
+-- v3.94 makes the probe tell us WHY it failed, because a C++ warning line proves nothing about
+-- what Lua received: every attempt logs its own shape (threw / entry count / first names), a
+-- control type the docs promise (SpellSet, Character) shows whether GetStats works at all on
+-- this build or only the equipment-set type is missing, and when no type name yields a census
+-- the gate falls back to a per-name witness: `Ext.Stats.Get(name)` hands back a stat object
+-- ONLY for an entry the game parsed. That witness calibrates itself first against vanilla pack
+-- names that MUST exist - if those read NO, the witness cannot see equipment sets either, and
+-- then its verdict on our packs is reported as UNCHECKED instead of pretending to be a NO.
 local EQUIPMENT_SETS
 local EQUIP_SET_SOURCE
 local EQUIP_SET_PROBED
 local EQUIP_SET_TYPE_CANDIDATES = { "Equipment", "EquipmentSet", "EquipmentSets" }
+local EQUIP_SET_CONTROL_TYPES = { "SpellSet", "Character" }
+local EQUIP_SET_CONTROL_PACKS = { "EQP_Robe", "EQ_Underwear_Humans", "EQP_Splint" }
+local WITNESS_PROBED, WITNESS_OK
+
 local function packNameish(s)
     return s:find("^CHAOS_EQ_") ~= nil or s:find("^EQP_") ~= nil or s:find("^EQ_Underwear_") ~= nil
 end
+
+-- One line describing whatever a native call handed back. pairs() is wrapped because an SE
+-- return can be a proxy table, and a probe that crashes is worse than a probe that says NO.
+local function shapeOf(res)
+    local t = type(res)
+    if t ~= "table" then return t .. "(" .. tostring(res) .. ")" end
+    local n, sample, okIter = 0, {}, pcall(function ()
+        for _, v in pairs(res) do
+            n = n + 1
+            if #sample < 10 then sample[#sample + 1] = tostring(v) end
+        end
+    end)
+    if not okIter then return "table(uniterable)" end
+    return "table, " .. n .. " entries [" .. table.concat(sample, ", ")
+        .. (n > #sample and ", ..." or "") .. "]"
+end
+
 local function probeEquipmentSets()
     if not (Ext.Stats and Ext.Stats.GetStats) then return nil, "no Ext.Stats.GetStats" end
     for _, t in ipairs(EQUIP_SET_TYPE_CANDIDATES) do
-        local ok, names = pcall(Ext.Stats.GetStats, t)
-        if ok and type(names) == "table" and #names > 0 then return names, 'type "' .. t .. '"' end
+        local ok, res = pcall(Ext.Stats.GetStats, t)
+        log('equip: GetStats("' .. t .. '") ->', ok and shapeOf(res) or ("threw: " .. tostring(res)))
+        local n = 0
+        if ok then pcall(function () for _ in pairs(res) do n = n + 1 end end) end
+        if n > 0 then return res, 'type "' .. t .. '"' end
     end
-    local ok, names = pcall(Ext.Stats.GetStats)
-    if ok and type(names) == "table" then
+    for _, t in ipairs(EQUIP_SET_CONTROL_TYPES) do
+        local ok, res = pcall(Ext.Stats.GetStats, t)
+        log('equip: control GetStats("' .. t .. '") ->',
+            ok and shapeOf(res) or ("threw: " .. tostring(res)))
+    end
+    local ok, res = pcall(Ext.Stats.GetStats)
+    log("equip: control GetStats() no-arg ->", ok and shapeOf(res) or ("threw: " .. tostring(res)))
+    if ok then
         local out = {}
-        for _, n in ipairs(names) do
-            local s = tostring(n)
-            if packNameish(s) then out[#out + 1] = s end
-        end
+        pcall(function ()
+            for _, v in pairs(res) do
+                local s = tostring(v)
+                if packNameish(s) then out[#out + 1] = s end
+            end
+        end)
         if #out > 0 then return out, "no-arg GetStats + prefix filter" end
     end
     return nil, "no candidate returned entries"
+end
+
+-- The per-name witness (see the note above). Returns true/false when calibrated, nil when the
+-- route cannot see equipment sets at all - nil means UNCHECKED, and pickPack keeps the old
+-- trust-the-name behaviour in that case.
+local function calibrateWitness()
+    if WITNESS_PROBED then return WITNESS_OK end
+    if not (Ext.Stats and Ext.Stats.Get) then return nil end
+    WITNESS_PROBED = true
+    local seen = 0
+    for _, ctrl in ipairs(EQUIP_SET_CONTROL_PACKS) do
+        local ok, obj = pcall(Ext.Stats.Get, ctrl, nil, false)
+        local shape = (not ok) and ("threw: " .. tostring(obj)) or (obj and "OBJECT" or "nil")
+        log("equip: witness control Ext.Stats.Get", ctrl, "->", shape)
+        if ok and obj then seen = seen + 1 end
+    end
+    WITNESS_OK = seen > 0
+    log("equip: witness", WITNESS_OK and "CALIBRATED - per-name checks are DECISIVE"
+        or "BLIND (no vanilla pack visible) - pack names stay UNCHECKED")
+    return WITNESS_OK
+end
+
+local function statEntryExists(name)
+    if not calibrateWitness() then return nil end
+    local ok, obj = pcall(Ext.Stats.Get, name, nil, false)
+    if not ok then
+        log("equip: witness threw on", name, tostring(obj))
+        return nil
+    end
+    return obj and true or false
 end
 local OUR_PACK_NAMES = {}
 for _, pool in pairs(EQUIP_PACKS) do for _, n in ipairs(pool) do OUR_PACK_NAMES[n] = true end end
 OUR_PACK_NAMES[ROBE_PACK] = true
 for _, n in ipairs(OUTFIT_PACKS) do OUR_PACK_NAMES[n] = true end
 
+-- Run the probe once, on the first thing that asks - including !chaos_packs, which used to read
+-- the memo table before any probe had happened and printed "probe failed" as if it had tried.
+local function ensureProbed()
+    if EQUIP_SET_PROBED then return end
+    EQUIP_SET_PROBED = true
+    local names, source = probeEquipmentSets()
+    if not names then
+        log("equip: EquipmentSet census FAILED -", source, "- trying the per-name witness")
+        if calibrateWitness() then EQUIP_SET_SOURCE = "Ext.Stats.Get witness" end
+        return
+    end
+    EQUIP_SET_SOURCE = source
+    local set, count, mine = {}, 0, 0
+    local okIter = pcall(function ()
+        for _, v in ipairs(names) do
+            local s = tostring(v)
+            count = count + 1
+            set[s] = true
+            if OUR_PACK_NAMES[s] then mine = mine + 1 end
+        end
+    end)
+    if not okIter then
+        log("equip: EquipmentSet census unreadable -", shapeOf(names), "- pack names UNCHECKED")
+        return
+    end
+    EQUIPMENT_SETS = set
+    local want = 0
+    for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
+    log("equip: EquipmentSets loaded", count, "via", source,
+        "| our packs visible", mine .. "/" .. want,
+        mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
+end
+
 function EquipmentSetTable()
+    ensureProbed()
     return EQUIPMENT_SETS
 end
 
+-- true = the game parsed this pack, false = it did NOT (never hand it to Osiris),
+-- nil = no witness available, so the name stays trusted.
 function EquipmentSetLoaded(name)
-    if EQUIPMENT_SETS == nil and not EQUIP_SET_PROBED then
-        EQUIP_SET_PROBED = true
-        local names, source = probeEquipmentSets()
-        if not names then
-            log("equip: EquipmentSet probe FAILED -", source, "- pack names UNCHECKED")
-            return nil
-        end
-        EQUIP_SET_SOURCE = source
-        local set, mine = {}, 0
-        for _, n in ipairs(names) do
-            set[tostring(n)] = true
-            if OUR_PACK_NAMES[tostring(n)] then mine = mine + 1 end
-        end
-        EQUIPMENT_SETS = set
-        local want = 0
-        for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
-        log("equip: EquipmentSets loaded", #names, "via", source,
-            "| our packs visible", mine .. "/" .. want,
-            mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
-    end
-    if EQUIPMENT_SETS == nil then return nil end
-    return EQUIPMENT_SETS[name] and true or false
+    ensureProbed()
+    if EQUIPMENT_SETS ~= nil then return EQUIPMENT_SETS[name] and true or false end
+    return statEntryExists(name)
 end
 
 -- !chaos_packs (Chaos.lua): what the game really parsed - the obs #009 lesson is that the
@@ -212,7 +297,34 @@ function DumpEquipmentSets(filterPattern)
     -- (true/false) for a name, and pairs() on it threw "table expected, got boolean"
     local sets = EquipmentSetTable()
     if sets == nil then
-        log("chaos_packs: no EquipmentSet table to read (probe failed - names UNCHECKED)")
+        -- v3.94: no census on this SE build. The witness route still answers the question the
+        -- owner actually has ("did OUR packs register?"), one name at a time; the vanilla
+        -- controls in the same list keep the verdict honest - they can only read YES if the
+        -- witness sees equipment sets at all.
+        local names = {}
+        for n in pairs(OUR_PACK_NAMES) do names[#names + 1] = n end
+        for _, n in ipairs(EQUIP_SET_CONTROL_PACKS) do names[#names + 1] = n end
+        table.sort(names)
+        local lines, yes, want = {}, 0, 0
+        for _, n in ipairs(names) do
+            local v = EquipmentSetLoaded(n)
+            lines[#lines + 1] = ((v == true and "YES ") or (v == false and "NO  ") or "?  ") .. n
+            if OUR_PACK_NAMES[n] then
+                want = want + 1
+                if v == true then yes = yes + 1 end
+            end
+        end
+        log("chaos_packs: no census - witness verdicts", yes .. "/" .. want,
+            "of our packs confirmed",
+            WITNESS_OK and "- see file Chaos_equipment_sets.txt"
+                or "(witness BLIND too: every name stays UNCHECKED)")
+        pcall(function ()
+            Ext.IO.SaveFile("Chaos_equipment_sets.txt",
+                "-- no EquipmentSet census on this build; per-name Ext.Stats.Get witness\n"
+                    .. "-- our packs confirmed " .. yes .. "/" .. want .. "\n"
+                    .. table.concat(lines, "\n"))
+            log("chaos_packs: verdicts written to profile file Chaos_equipment_sets.txt")
+        end)
         return
     end
     local names = {}

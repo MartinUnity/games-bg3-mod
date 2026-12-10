@@ -659,6 +659,32 @@ promote to AGENTS.md if a session could trip over it without looking.
   (v3.86/v3.88.1). So: mint names for what we invent, and treat vanilla's blanks as unknown
   until seen in a shop (14 robe rungs + 2 pearl necklaces + 1 boot pair still unconfirmed).
 
+- **`Ext.Stats.GetStats("<type>")` is not a trustworthy EquipmentSet census on this SE build
+  (v3.94, obs #010)**: every type name tried — `Equipment`, `EquipmentSet`, `EquipmentSets` — is
+  rejected by the C++ side (`bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: X`)
+  and Lua receives an EMPTY table, even though the vendored API docs list `EquipmentSet` as
+  supported. A gate reading that empty table rejects every pack and reads like a mod bug.
+  What works instead: ask only about the name you care about — `Ext.Stats.Get(name)` hands back a
+  stat object only for a parsed entry — and calibrate that witness against names that MUST exist
+  (`EQP_Robe`, `EQ_Underwear_Humans`, `EQP_Splint`): controls invisible ⇒ witness blind ⇒ report
+  UNCHECKED, never a fake NO. `Equip.lua` `probeEquipmentSets`/`calibrateWitness` do exactly this,
+  and log every attempt's shape (count + first names) because "empty table" and "threw" are
+  different diagnoses.
+- **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
+  `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
+  AC-neutral by design, while every pack proven to change an NPC's look on this install
+  (`EQP_Duergar_ScaleMail`, the `EQP_*` bands) uses Breast-slot `_Body` items. So "the pack give
+  did nothing" has three causes the log cannot separate: pack not registered, slot not present on
+  that body, or that body's art cannot compose garments. A/B across both slot kinds to tell them
+  apart (`EQP_Leather`/`EQP_Robe` = Breast, `CHAOS_EQ_Outfit_*` = vanity).
+- **Vanilla dresses monsters by CVRID, not by equipment (v3.94)**. `BASE_Undead_Vampire`
+  (MapKey `d9f878df-…`, stats `Vampire`, `VisualTemplate` set, **no** `CharacterVisualResourceID`,
+  no equipment list) is a bare body by design; the clothed vampires are CHILD templates —
+  `Vampire_Spawn_A` (`c8bdda43-…`, own CVRID `bafff507-…`, stats `Vampire_Spawn`),
+  `Vampire_Spawn_Male_Cazador`, `Vampire_Spawn_Male_Cazador_Shirt` — each with its own CVRID.
+  Different clothes = different CVRID, never a pack give. If pack gives cannot compose on a
+  creature body, the template-level route (clothed child template) is how vanilla does it.
+
 ## 6. Environment (Proton)
 
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,
