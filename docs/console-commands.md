@@ -330,6 +330,14 @@ chaos_packs: no census - witness verdicts 0/17 of our packs confirmed - see file
 `witness BLIND` in that output means even the vanilla packs are invisible to the route, so
 registration is UNKNOWN (names stay trusted) and the only remaining witness is what you see.
 
+Cross-check from raw Lua (no `!` — client VM, where `Ext.Stats` works fine, §4):
+
+```
+print(#Ext.Stats.GetStats("EquipmentSet"), Ext.Stats.Get("EQP_Robe"), Ext.Stats.Get("CHAOS_EQ_Outfit_Camp"))
+```
+
+Three numbers/objects on one line: census size, a vanilla pack, one of ours.
+
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
