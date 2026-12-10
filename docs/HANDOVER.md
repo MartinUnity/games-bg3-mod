@@ -92,6 +92,14 @@
     dressed body with stat block/AC/abilities untouched. The winner reuses the v3.96 MapKey
     (`CHAOSDRESSED_Vampire_9b57719f-…`), so spawns saved under the old broken shape simply get the
     fixed body.
+  ✅ **VERIFIED in play (2026-12-10)**: `!chaos_look` → `LOOK BARE` bare, `LOOK DRESSED` clothed;
+  `!chaos_packtest CHAOS_EQ_Outfit_Camp vampire` spawns a **dressed** vampire; `!chaos_root` still 1958.
+  * **v3.99 console hygiene**: the owner's paste showed four `FetchStatEntries(): Unknown stats entry
+    type` lines after `!chaos_packtest` — that was OUR census (known blind, GOTCHAS §5), not a failure.
+    The give/`!chaos_packtest` path now calibrates only the per-name witness; the census runs when
+    forced (`!chaos_packs`) or when `Ext.Stats.Get` is absent. `sim_pack_pick` grew the two checks that
+    pin that behaviour (712/712). Also recorded: `!chaos_root` prints SE's own
+    `MakePolymorphicRef(): … unknown type 'lightProbe'` noise when it walks 34k vanilla templates.
   ⏭️ **Owner's next move**: a REAL vampire in play (`!chaos_force` / wild ambush) should now be clothed;
     `!chaos_look` is the regression check (BARE naked / LOOK DRESSED clothed), and
     `!chaos_look 1 EQP_Leather` says whether garments compose on top of a dressed body. Known cosmetic

@@ -281,8 +281,21 @@ for _, n in ipairs(OUTFIT_PACKS) do OUR_PACK_NAMES[n] = true end
 
 -- Run the probe once, on the first thing that asks - including !chaos_packs, which used to read
 -- the memo table before any probe had happened and printed "probe failed" as if it had tried.
-local function ensureProbed()
+-- v3.99 (owner's console paste): the GetStats census prints four C++ "FetchStatEntries(): Unknown
+-- stats entry type" lines on this SE build, which look like a failure under every give/
+-- !chaos_packtest. On this build the per-name witness route exists (Ext.Stats.Get) and calibrates
+-- itself blind, so the census adds noise and nothing else - it is skipped. Where the witness route
+-- does NOT exist at all (older/other SE, and the sim's census scenarios) the census stays as the
+-- only way to learn what registered. !chaos_packs always forces the full census.
+local function ensureProbed(force)
     if EQUIP_SET_PROBED then return end
+    if not force then
+        if Ext.Stats and Ext.Stats.Get then
+            -- the witness can answer (or can not): either way no GetStats call is needed here
+            if calibrateWitness() then EQUIP_SET_SOURCE = "Ext.Stats.Get witness" end
+            return
+        end
+    end
     EQUIP_SET_PROBED = true
     local names, source = probeEquipmentSets()
     if not names then
@@ -312,8 +325,8 @@ local function ensureProbed()
         mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
 end
 
-function EquipmentSetTable()
-    ensureProbed()
+function EquipmentSetTable(force)
+    ensureProbed(force)
     return EQUIPMENT_SETS
 end
 
@@ -330,7 +343,9 @@ end
 function DumpEquipmentSets(filterPattern)
     -- v3.93.1: read the raw probed table, not EquipmentSetLoaded("") - that returns a BOOLEAN
     -- (true/false) for a name, and pairs() on it threw "table expected, got boolean"
-    local sets = EquipmentSetTable()
+    -- v3.99: this is THE on-demand path, so it forces the census (the noisy GetStats ladder) that
+    -- the passive give/packtest route no longer triggers.
+    local sets = EquipmentSetTable(true)
     if sets == nil then
         -- v3.94: no census on this SE build. The witness route still answers the question the
         -- owner actually has ("did OUR packs register?"), one name at a time; the vanilla

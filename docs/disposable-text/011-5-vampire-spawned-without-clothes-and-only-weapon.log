@@ -1,0 +1,59 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 1 entr y swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:13] wild: crime-region WLD_Main_A = WLD_Main_A_GOB
+[CHAOS +00:00:13] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 90845655
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 148 | leader names 24 | probes 0 | groups 2 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 2 persisted group(s) from the save ( 2 / 3 slots now used, 2 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: 2 stray packs still roam the area - no fight within 5 min and they fade away.
+[CHAOS +00:00:16] names: restored 23 leader name(s) ( 23 tracked , 1 forgotten  )
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:35] chaos_look: Vampire BARE -> 20476037-6d9c-83a8-e688-98c199235b5a | BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae
+[CHAOS +00:00:35] chaos_look:    BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+[CHAOS +00:00:35] chaos_look: Vampire DRESSED -> c49995da-3913-2ec2-a0cb-e0357a12813f | CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef
+[CHAOS +00:00:35] chaos_look:    DRESSED cvrid 13f69fca-ea86-3bb8-c416-079eda253230 | VisualTemplate cleared | proven live obs #011 #4: body resource of a clothed vampire NPC + VisualTemplate cleared
+[CHAOS +00:00:35] chaos_look: labels are above the heads (LOOK BARE / LOOK DRESSED). Since v3.98 the ladder
+[CHAOS +00:00:35] chaos_look: only holds the PROVEN shape (body resource of a clothed vanilla NPC +
+[CHAOS +00:00:35] chaos_look: VisualTemplate=""), so this is now the regression check: BARE bare, DRESSED
+[CHAOS +00:00:35] chaos_look: clothed. A PACK argument says whether garments compose on top of that body.
+[CHAOS +00:01:14] equip: GetStats("Equipment") -> table, 0 entries via pairs []
+[CHAOS +00:01:14] equip: GetStats("EquipmentSet") -> table, 0 entries via pairs []
+[CHAOS +00:01:14] equip: GetStats("EquipmentSets") -> table, 0 entries via pairs []
+[CHAOS +00:01:14] equip: control GetStats("SpellSet") -> table, 0 entries via pairs []
+[CHAOS +00:01:14] equip: control GetStats("Character") -> table, 2074 entries indexed [_Base, Stats_Placeholder, _Hero, HeroDwarfFemale, HeroDwarfMale, HeroElfFemale, HeroElfMale, HeroGithFemale, HeroGithMale, HeroGnomeFemale, ...]
+[CHAOS +00:01:14] equip: control GetStats() no-arg -> table, 19384 entries indexed [_Body, ARM_Padded_Body, ARM_Leather_Body, ARM_StuddedLeather_Body, ARM_Hide_Body, ARM_ChainShirt_Body, ARM_ScaleMail_Body, ARM_Breastplate_Body, ARM_HalfPlate_Body, ARM_RingMail_Body, ...]
+[CHAOS +00:01:14] equip: EquipmentSet census FAILED - no candidate returned entries - trying the per-name witness
+[CHAOS +00:01:14] equip: witness control Ext.Stats.Get EQP_Robe -> nil
+[CHAOS +00:01:14] equip: witness control Ext.Stats.Get EQ_Underwear_Humans -> nil
+[CHAOS +00:01:14] equip: witness control Ext.Stats.Get EQP_Splint -> nil
+[CHAOS +00:01:14] equip: witness BLIND (no vanilla pack visible) - pack names stay UNCHECKED
+[CHAOS +00:01:14] chaos_packtest: CHAOS_EQ_Outfit_Camp in loaded stats: UNCHECKED
+[CHAOS +00:01:14] chaos_packtest: spawn CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef -> c358f1d2-0e5e-bf11-0504-4ca9b4b3e31c
+[CHAOS +00:01:14] chaos_packtest: race: Vampire
+[CHAOS +00:01:14] chaos_packtest: default set: 
+[CHAOS +00:01:14] chaos_packtest: GiveEquipmentSet CHAOS_EQ_Outfit_Camp -> nil
+[CHAOS +00:01:14] chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)
+[CHAOS +00:01:40] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:02:04] chaos_root: 1958 CHAOST templates among 34048 root templates - REGISTERED

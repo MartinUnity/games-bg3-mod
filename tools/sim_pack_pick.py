@@ -167,7 +167,9 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     check(scenario.name .. " unknown pack rejected",
         mod.pickPack({ "CHAOS_EQ_DoesNotExist" }, "probe") == nil)
     -- the probe must have produced a real table (not nil) in every scenario, and the census
-    -- must read it without crashing (v3.93.1: pairs() on the boolean from EquipmentSetLoaded(""))
+    -- must read it without crashing (v3.93.1: pairs() on the boolean from EquipmentSetLoaded("")).
+    -- v3.99 keeps that census on the passive path HERE, because these scenarios define no
+    -- Ext.Stats.Get - with no witness route the census is the only way to learn what registered.
     check(scenario.name .. ": probe produced a table", type(mod.EquipmentSetTable()) == "table",
         tostring(mod.EquipmentSetTable()))
     local okC, errC = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
@@ -231,8 +233,9 @@ check("no Ext.Stats: name trusted", mod.pickPack({ "CHAOS_EQ_Plate" }, "heavy") 
 --   blind (vanilla controls invisible too) -> the witness says nothing: names stay trusted, and
 --                                            !chaos_packs still has to run without crashing.
 for _, witness in ipairs({ "calibrated", "blind" }) do
+    local censusCalls = 0
     Ext.Stats = {
-        GetStats = function (kind) return {} end,
+        GetStats = function (kind) censusCalls = censusCalls + 1 return {} end,
         Get = function (name, level, warnOnError)
             if witness == "blind" then return nil end
             for _, v in ipairs(VANILLA) do if v == name then return { probe = true } end end
@@ -240,12 +243,18 @@ for _, witness in ipairs({ "calibrated", "blind" }) do
         end,
     }
     local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
-    check(witness .. ": census stays nil", mod.EquipmentSetTable() == nil,
-        tostring(mod.EquipmentSetTable()))
+    -- v3.99 (owner's console paste): a passive verdict must NOT wake the GetStats census - its
+    -- four "FetchStatEntries(): Unknown stats entry type" C++ lines are what the owner saw under
+    -- !chaos_packtest and they read like a failure. The witness answers on its own here.
+    local controlVerdict = mod.EquipmentSetLoaded("EQP_Robe")
+    check(witness .. ": passive verdict does not wake the census", censusCalls == 0, censusCalls)
+    -- forcing it (what !chaos_packs does) must still work, and still report nil on this build
+    check(witness .. ": census stays nil when forced", mod.EquipmentSetTable(true) == nil,
+        tostring(mod.EquipmentSetTable(true)))
+    check(witness .. ": census CAN be forced", censusCalls > 0, censusCalls)
     -- the vanilla controls are what makes the witness's answer mean something
     local wantControl = (witness == "calibrated") and true or nil
-    check(witness .. ": control EQP_Robe", mod.EquipmentSetLoaded("EQP_Robe") == wantControl,
-        tostring(mod.EquipmentSetLoaded("EQP_Robe")))
+    check(witness .. ": control EQP_Robe", controlVerdict == wantControl, tostring(controlVerdict))
     local wantOurs = nil          -- blind: UNCHECKED (nil); calibrated: honest NO (false)
     if witness == "calibrated" then wantOurs = false end
     for _, n in ipairs(OURS) do

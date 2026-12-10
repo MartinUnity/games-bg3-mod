@@ -96,7 +96,7 @@ is rewritten at load to a minted child template whose body resource carries the 
 
 # 011. Vampire spawned without clothes and only weapon - 002
 
-logfile: 011-4-vampire-spawned-without-clothes-and-only-weapon.log
+logfile: 011-5-vampire-spawned-without-clothes-and-only-weapon.log
 
 Status: diagnosed + fixed at template level in v3.96 (installed, awaiting confirmation). This run
 answered the ladder: `!chaos_packs` is dead (SE has no stats reader for equipment sets —
@@ -138,3 +138,13 @@ get it; the bad donor is now refused by the generator (`BAD_DONORS`).
 
 Status: **FIXED in v3.98** (installed), pending the owner seeing a real spawn clothed in play. The
 portrait is still the default face-in-shadow (backlog).
+
+Fifth run (v3.98, this logfile): `!chaos_look` → 2 actors, `LOOK BARE` + `LOOK DRESSED`;
+`!chaos_packtest CHAOS_EQ_Outfit_Camp vampire` → **spawned a dressed vampire**; `!chaos_root` →
+1958 REGISTERED. The console after the packtest showed four
+`bg3se::lua::stats::FetchStatEntries(): Unknown stats entry type: Equipment/EquipmentSet/
+EquipmentSets/SpellSet` lines and `!chaos_root` showed
+`MakePolymorphicRef(): Found template of unknown type 'lightProbe'` — neither is a failure: the first
+four are our own stats-census probe (blind on this SE build, GOTCHAS §5) and the second is SE proxying
+a vanilla template type while it walks 34k of them. v3.99 stopped running the census under
+`!chaos_packtest`/the give path; only `!chaos_packs` runs it now.

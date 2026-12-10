@@ -299,12 +299,15 @@ but that control does, the fix belongs at template level (clothed child template
 channel. A full template id is accepted as TARGET; anything that looks like a
 GUID is passed straight to `Osi.CreateAtObject`.
 
-**Verdict (obs #011, run 2026-12-10):** lines 2-4 all rendered **nothing** — ours and vanilla's
+**Verdict (obs #011, closed in v3.98):** lines 2-4 all rendered **nothing** — ours and vanilla's
 Breast-slot packs alike — and the `Vampire_Spawn_A` control rendered a **head only**. The cause is the
 body resource, not the pack: `BASE_Undead_Vampire` has no CVRID and inherits `BASE_Bipedal`'s generic
-one, which composes nothing. Fixed at template level in v3.96 (`CHAOS_DRESSED`, `!chaos_look`), so
-`!chaos_packtest vampire` now matches the dressed id by fragment — use it to see whether garments
-compose on a CVRID-dressed monster body.
+one, which composes nothing. Fixed at template level (`CHAOS_DRESSED` + `dressPool()`), so
+`!chaos_packtest <PACK> vampire` now spawns the **dressed** vampire (`CHAOSDRESSED_Vampire_9b57719f-…`)
+— confirmed in-game 2026-12-10. The pack give is still a no-op on such a body: its clothes are baked
+into the body resource, and SE cannot even confirm the pack name (`in loaded stats: UNCHECKED`).
+Note (v3.99): the `FetchStatEntries(): Unknown stats entry type` lines that used to follow this
+command are our own census; it now only runs under `!chaos_packs`.
 
 ### 3.10b `!chaos_packs [LUA_PATTERN]` — which equipment sets does the game really have? (v3.89, obs #009; witness fallback v3.94)
 
@@ -324,7 +327,9 @@ equip route also says it once per session at the first mob:
 ⚠️ On this SE build the census itself is suspect: `GetStats("EquipmentSet")` (and `Equipment`,
 `EquipmentSets`) print `Unknown stats entry type` on the C++ side and return an empty table
 (v3.94, GOTCHAS §5). Since v3.94 the command arms the probe itself and, when the census fails,
-falls back to per-name `Ext.Stats.Get` checks calibrated on vanilla controls:
+falls back to per-name `Ext.Stats.Get` checks calibrated on vanilla controls. **v3.99: this command is
+now the ONLY thing that runs the census** — the give path and `!chaos_packtest` just calibrate the
+witness (three quiet `Ext.Stats.Get` calls), so those four C++ lines no longer follow every spawn.
 
 ```
 equip: GetStats("EquipmentSet") -> table, 0 entries []

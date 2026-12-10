@@ -673,6 +673,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`GetStats("Character")` → pairs threw). Count/sample by INDEX first, `pairs()` only as fallback,
   and log which walk produced the number — "empty table" and "table we cannot read" are different
   diagnoses (that is the obs #009 lesson again).
+  ⚠️ v3.99 — **those four `FetchStatEntries()` lines under `!chaos_packtest` are OUR own census**, not
+  a game fault, and they made a clean v3.98 run look broken. Since the route is known blind here, the
+  give/`!chaos_packtest` path no longer runs it (it calibrates the per-name witness only, which costs
+  three quiet `Ext.Stats.Get` calls); the census runs only when forced — `!chaos_packs` — or when
+  `Ext.Stats.Get` is missing entirely (another SE build, and the sim's census scenarios). Related
+  console noise that is NOT ours: `!chaos_root` walking 34k vanilla templates prints
+  `MakePolymorphicRef(): Found template of unknown type 'lightProbe' … proxied as GameObjectTemplate`
+  — SE's own proxy, harmless, expect it on every call.
 - **What decides whether a pack shows anything on a creature is the EFFECTIVE body resource
   (own or inherited `CharacterVisualResourceID`) — v3.95/v3.96, obs #011**: on a spawn whose
   template rides the generic `BASE_Bipedal` CVRID `c0807a07-…` (that is where `BASE_Undead_Vampire`,
