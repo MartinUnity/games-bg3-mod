@@ -7,9 +7,6 @@ CHAOS_DRESSED = {
 CHAOS_LOOK = {
   { idx = 1, nm = "Vampire", base = "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae", dressed = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef",
     variants = {
-      { label = "A", id = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef", cvrid = "bafff507-e818-d88f-5a96-ade975329de7", visual = "inherited", note = "CVRID only, parent VisualTemplate inherited: obs #011 #3 complete body, v3.97 run complete but unrobed" },
-      { label = "B", id = "CHAOSDRESSED_Vampire_VisualCleared_f445ad28-cff9-5690-8ffb-523728822382", cvrid = "bafff507-e818-d88f-5a96-ade975329de7", visual = "cleared", note = "same body, VisualTemplate cleared - how Vampire_Spawn_Human_* are built" },
-      { label = "C", id = "CHAOSDRESSED_Vampire_SpawnParent_587cdfbb-8e3e-500d-bd93-215b77cbc9fe", cvrid = "bafff507-e818-d88f-5a96-ade975329de7", visual = "cleared", note = "child of vanilla's Vampire_Spawn_A instead of the bare pool template" },
-      { label = "D", id = "CHAOSDRESSED_Vampire_NpcBody_4eb5875c-7c7e-5eb1-8d55-451ffa733ac5", cvrid = "13f69fca-ea86-3bb8-c416-079eda253230", visual = "cleared", note = "body resource of a vampire NPC that IS clothed in the shipped game" },
+      { label = "DRESSED", id = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef", cvrid = "13f69fca-ea86-3bb8-c416-079eda253230", visual = "cleared", note = "proven live obs #011 #4: body resource of a clothed vampire NPC + VisualTemplate cleared" },
     } },
 }

@@ -91,9 +91,12 @@ rule recorded in GOTCHAS §5.
 
 logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log
 
+Status: same defect as #011 (see #011 for the full ladder) — FIXED in v3.98: the pool's vampire entry
+is rewritten at load to a minted child template whose body resource carries the clothes.
+
 # 011. Vampire spawned without clothes and only weapon - 002
 
-logfile: 011-3-vampire-spawned-without-clothes-and-only-weapon.log
+logfile: 011-4-vampire-spawned-without-clothes-and-only-weapon.log
 
 Status: diagnosed + fixed at template level in v3.96 (installed, awaiting confirmation). This run
 answered the ladder: `!chaos_packs` is dead (SE has no stats reader for equipment sets —
@@ -124,3 +127,14 @@ their own CVRID** (ours only swapped the CVRID and inherited `BASE_Undead_Vampir
 nor `Vampire_Spawn` stats has an `Equipment` field, so the body resource is the only lever.
 Next answer needed: **which label (B/C/D) is clothed** — then one line in the generator picks it for
 the pool.
+
+Fourth run (v3.97 installed): **`LOOK A`, `LOOK B` and `LOOK C` = a floating head only; `LOOK D` = a
+fully clothed body that "looks good"; `LOOK BARE` = "well bare"**. That closes it: the body resource
+itself is the discriminator — `bafff507-…` (`Vampire_Spawn_A`'s own resource) is unusable in every
+shape, while `13f69fca-…` (`Vampire_Spawn_Human_Male`, an NPC vanilla ships clothed) +
+`VisualTemplate=""` works. v3.98 minted that shape into the pool template's existing frozen id
+(`CHAOSDRESSED_Vampire_9b57719f-…`) and `dressPool()` puts it in `CHAOS_DB`, so real vampire spawns
+get it; the bad donor is now refused by the generator (`BAD_DONORS`).
+
+Status: **FIXED in v3.98** (installed), pending the owner seeing a real spawn clothed in play. The
+portrait is still the default face-in-shadow (backlog).

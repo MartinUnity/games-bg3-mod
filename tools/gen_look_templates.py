@@ -7,20 +7,25 @@ CHAOS_EQ_Outfit_* packs and vanilla EQP_Leather/EQP_Robe/EQP_CC_Barbarian all le
 naked. Dressing such a mob works the way vanilla does it: a child root template that carries a
 `CharacterVisualResourceID` (clothes baked into the body resource).
 
-Proven live (obs #011, `!chaos_look`):
-  OK   bafff507-..  (Vampire_Spawn_A's body) as a child of BASE_Undead_Vampire -> complete body.
-  BAD  9101c480-..  (Cazador's body) on the same parent          -> a bare HEAD only.
-  BAD  f70e62b1-..  (our human_m melee body) on the same parent  -> a TORSO only, no head/limbs.
-So the donor CVRID must come from the SAME creature family (a template that shares the body
-preset); a cross-species body resource loses its parts. Only curated, same-family donors go in.
+Tested donors on a child of BASE_Undead_Vampire (obs #011):
+  OK   13f69fca-..  body resource of Vampire_Spawn_Human_Male (a clothed NPC) -> fully clothed.
+  BAD  bafff507-..  body resource of Vampire_Spawn_A                         -> a floating head, in
+                       three different shapes (inherited / cleared VisualTemplate / under the donor).
+  BAD  9101c480-..  Cazador's body                                           -> a bare HEAD only.
+  BAD  f70e62b1-..  our human_m melee body                                   -> a TORSO only.
+"Same creature family" is not the test - the CVRID has to be a complete character resource that
+vanilla dresses an NPC with. Only curated, live-verified donors go in (BAD_DONORS below).
 
 v3.97 - the second run (`!chaos_look` pair spawn, obs #011 #3) reported "a floating head and then a
-fully naked vampire", so CVRID-only is not enough: the likely cause is the INHERITED `VisualTemplate`
-(BASE_Undead_Vampire sets e6e5f405-..), which keeps driving the actor while the CVRID never composes
-its baked clothes. Every clothed vampire NPC in vanilla (Vampire_Spawn_Human_*, S_WYR_VampireSpawns_*)
-avoids exactly that: `VisualTemplate=""` (cleared) + its own CVRID. The variants below are the ladder
-for that, labelled in-world, because CreateAtObject has no offset parameter (v3.49 note) and the pair
-used to land on one tile - which is what made the run ambiguous in the first place.
+fully naked vampire", so CVRID-only was not enough either. The labelled ladder (obs #011 #4) settled
+it: A (CVRID bafff507, VisualTemplate inherited), B (same body + VisualTemplate cleared) and C (same
+again one level under vanilla's Vampire_Spawn_A) ALL rendered a floating head, while D - the SAME
+shape (child of the pool template + `VisualTemplate=""`) but the body resource of a vampire NPC that
+is clothed in the shipped game (`Vampire_Spawn_Human_Male`, `13f69fca-...`) - rendered a fully
+clothed body. So the discriminator is the body resource itself: a CVRID only works if it is a complete
+character resource that vanilla actually dresses an NPC with. Clearing `VisualTemplate` neither fixes
+nor breaks it. The winner keeps the v3.96 MapKey (`CHAOSDRESSED_Vampire`), so saved spawns of that id
+simply get the fixed body.
 
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
 ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
@@ -56,49 +61,27 @@ TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/dressed")
 DRESSED = {
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
         "nm": "Vampire",                                # label for !chaos_look
-        "pool": "A",
+        "pool": "DRESSED",
         "variants": [
             {
-                "label": "A",
+                "label": "DRESSED",
                 "short": "Vampire",                     # MapKey FROZEN since v3.96 (in live use)
                 "stats": "Vampire",
-                "cvrid": "bafff507-e818-d88f-5a96-ade975329de7",
-                "note": "CVRID only, parent VisualTemplate inherited: obs #011 #3 complete body, "
-                        "v3.97 run complete but unrobed",
-            },
-            {
-                "label": "B",
-                "short": "Vampire_VisualCleared",
-                "stats": "Vampire",
-                "cvrid": "bafff507-e818-d88f-5a96-ade975329de7",
-                "visual": "",                           # the vanilla story-variant shape
-                "note": "same body, VisualTemplate cleared - how Vampire_Spawn_Human_* are built",
-            },
-            {
-                "label": "C",
-                "short": "Vampire_SpawnParent",
-                "stats": "Vampire",
-                "parent": "c8bdda43-03ed-4e01-a596-bf67d0b8f6d0",   # vanilla Vampire_Spawn_A
-                "cvrid": "bafff507-e818-d88f-5a96-ade975329de7",
-                "visual": "",
-                "note": "child of vanilla's Vampire_Spawn_A instead of the bare pool template",
-            },
-            {
-                "label": "D",
-                "short": "Vampire_NpcBody",
-                "stats": "Vampire",
                 "cvrid": "13f69fca-ea86-3bb8-c416-079eda253230",    # Vampire_Spawn_Human_Male
-                "visual": "",
-                "note": "body resource of a vampire NPC that IS clothed in the shipped game",
+                "visual": "",                           # cleared: obs #011 #4 = fully clothed
+                "note": "proven live obs #011 #4: body resource of a clothed vampire NPC + "
+                        "VisualTemplate cleared",
             },
         ],
     },
 }
 
-# Curated dead ends: keep so nobody re-tries a cross-family body resource.
+# Curated dead ends (live verdicts): keep so nobody re-tries a body resource that cannot work.
 BAD_DONORS = {
     "9101c480-db65-8ab3-0992-e21f8bdb9af7": "Cazador's body on a BASE vampire parent -> bare head only",
     "f70e62b1-4c33-df8a-674d-3533518224bd": "our human_m melee body on a vampire preset -> torso only",
+    "bafff507-e818-d88f-5a96-ade975329de7": "Vampire_Spawn_A's body resource -> floating head in all "
+                                            "three shapes (obs #011 #4: variants A/B/C)",
 }
 
 ATTR = '\t\t\t\t\t\t<attribute id="{}" type="{}" value="{}" />\r\n'

@@ -4,16 +4,21 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
-## v3.96 follow-ups (2026-12-10, dress layer)
+## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
+- **13 pool entries still ride the generic body resource** (`BASE_Humans`,
+  `BASE_Humans_Male_Aggressive`, the `Humans_Male_{FlamingFist,Guard,Guild,Harper,Zhentarim}_*`
+  faction templates, `UND_StoneCursed`; `BASE_Undead_Vampire` is now dressed). Only worth minting if
+  one shows up bare in play, and each needs a donor proven with `!chaos_look`. The recipe that worked:
+  **`VisualTemplate=""` + the CVRID of a vanilla template that is actually clothed in the shipped
+  game**. Dead ends so far: `bafff507-…` (`Vampire_Spawn_A`'s own resource — floating head in every
+  shape), Cazador's `9101c480-…` (bare head), our `human_m` body on a vampire (torso only).
 - **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
   `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
   turn bar shows), one attribute if the owner wants it fixed.
-- **12 more pool entries ride the generic body resource** (`BASE_Humans`,
-  `BASE_Humans_Male_Aggressive`, the `Humans_Male_{FlamingFist,Guard,Guild,Harper,Zhentarim}_*`
-  faction templates, `UND_StoneCursed`). Only worth dressing if they actually show up bare in
-  play — and each needs a donor from its OWN family (Cazador/human donors produce body parts,
-  not bodies).
+- Now that a dressed vampire's look is baked into its body resource, the garment **pack** give on such
+  races is a visual no-op but may still fill equipment slots (loot). Worth a look if a dressed mob
+  starts carrying gear nobody asked for: `Equip.lua`'s `CLOTHED_RACES` route vs `CHAOS_DRESSED` entries.
 - `tools/build_creature_db.py` keys `CHAOS_DRESSED` on the BARE pool id, so if that tool ever
   reads our own pak templates it would list `CHAOSDRESSED_*` as a second entry. Add a name
   filter then; today it only reads vanilla extracts, so this is latent.

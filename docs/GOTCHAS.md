@@ -682,34 +682,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   always set one). Scope in the pool (measured across all six `_merged` lsx files, walking
   `ParentTemplateId`): **506 of 525** entries carry a family body, **13** ride the generic one,
   **6** have none — the naked-vampire problem is rare, not systemic.
-- **A borrowed CVRID must come from the SAME creature family (v3.96, live `!chaos_look` on child
-  templates of `BASE_Undead_Vampire`)**: `9101c480-…` (Cazador's body) → a bare HEAD only;
-  `f70e62b1-…` (our human_m body) → a TORSO only, no head/limbs. Cross-family body resources lose
-  parts, so only curated same-family donors go in (`BAD_DONORS` guard in the generator).
-- **Swapping only the CVRID gets a complete body, not the clothes (v3.97, obs #011 third run)**:
-  `CHAOSDRESSED_Vampire` (child of `BASE_Undead_Vampire`, `CharacterVisualResourceID = bafff507-…`)
-  rendered a full but **unrobed** body, while the bare pool template in the same run looked like a
-  head without a body. What vanilla's *clothed* vampire NPCs do differently is clear in the data:
-  `Vampire_Spawn_Human_Female`, `Vampire_Spawn_Gnomes_Male`, `S_WYR_VampireSpawns_Dalyria*` … all set
-  **`VisualTemplate=""` (cleared) + their own CVRID**, whereas `Vampire_Spawn_A` inherits
-  `BASE_Undead_Vampire`'s `VisualTemplate` `e6e5f405-…` — and that inherited visual actor is also the
-  best explanation for it rendering a HEAD ONLY when spawned directly. So the CVRID is the clothes
-  carrier only once the inherited `VisualTemplate` stops driving the actor. Ladder: `!chaos_look`
-  variants B (CVRID + `VisualTemplate=""`), C (same under vanilla `Vampire_Spawn_A`), D (the CVRID of
-  an NPC that IS clothed: `13f69fca-…` from `Vampire_Spawn_Human_Male`).
-  Neither `Vampire` nor `Vampire_Spawn` stats carries an `Equipment`/`EquipmentSets` field
-  (`Shared/.../Character.txt:4240/4264`) — the clothes are never stats-driven, so the body resource
-  is the only lever.
+- **A CVRID only dresses a mob if it is a COMPLETE NPC body resource — "same family" is not the test
+  (v3.97/v3.98, obs #011 #4, labelled ladder on children of `BASE_Undead_Vampire`)**:
+  `13f69fca-…` (`Vampire_Spawn_Human_Male`, an NPC that is clothed in the shipped game) +
+  `VisualTemplate=""` → **fully clothed**; `bafff507-…` (`Vampire_Spawn_A`'s own body resource) →
+  **a floating head in all three shapes** (inherited VisualTemplate / cleared / one level under the
+  donor template); Cazador's `9101c480-…` → bare head; our `human_m` body `f70e62b1-…` → torso only.
+  So the CVRID must be a resource vanilla dresses a real NPC with; `VisualTemplate=""` neither fixes
+  nor breaks it, but it is part of the proven shape. Neither `Vampire` nor `Vampire_Spawn` stats
+  carries `Equipment`/`EquipmentSets` (`Shared/.../Character.txt:4240/4264`), so the body resource is
+  the only lever — packs cannot dress these bodies at all.
 - **Probe spawns land on top of each other: `CreateAtObject` has NO offset parameter**
   (v3.49 signature: TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent, MatchOrientation).
   Two variants at one anchor overlap until the engine's settle pass pushes them apart, which is what
   made the v3.96 pair report unreadable ("a floating head and then a fully naked vampire" — in
-  unknown order). Label actors instead: `Osi.SetStoryDisplayName(guid, "LOOK B")` is session-local
-  and enough for a throwaway probe.
+  unknown order, and it poisoned the v3.95 verdict too). Label actors instead:
+  `Osi.SetStoryDisplayName(guid, "LOOK <label>")` is session-local and made the next answer exact.
 - **Spawning vanilla's own clothed story template is NOT a fix**: `Vampire_Spawn_A`
   (`c8bdda43-…`, own CVRID, inherited VisualTemplate, stats `Vampire_Spawn`, Archetype `beast`)
-  rendered a HEAD ONLY through `CreateAtObject` (obs #011). Only its body resource is reusable, on
-  our own child.
+  rendered a HEAD ONLY through `CreateAtObject` (obs #011). What transfers is its CVRID — but only
+  when the CVRID itself is a complete body resource (see above: `bafff507-…` is not).
 - **Equipment slots decide whether a pack is visible at all: vanity ≠ Breast (v3.94, obs #010)**.
   `ARM_Camp_Body` / `ARM_Vanity_Body_*` are `data "Slot" "VanityBody"` (+ `VanityBoots`) and
   AC-neutral by design, while every pack proven to change an NPC's look on this install

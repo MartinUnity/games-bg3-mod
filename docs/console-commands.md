@@ -29,7 +29,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress ladder, v3.97 shape: spawn the bare pool template plus every `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head (A = CVRID only, B = + `VisualTemplate=""`, C = under vanilla `Vampire_Spawn_A`, D = a clothed NPC's body resource); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head (the ladder now holds only the proven body resource, so this is the regression check: BARE naked / DRESSED clothed); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -351,15 +351,16 @@ Three numbers/objects on one line: census size, a vanilla pack, one of ours.
 honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
 `./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
 
-### 3.10c `!chaos_look [n|name-fragment] [PACK]` — the dress ladder, labelled (v3.95; variants v3.97)
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98)
 
 Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
 puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
 offset parameter, so the actors pile up on one tile until the engine settles them (that overlap made
-the v3.96 pair report unreadable).
+the v3.96 pair report unreadable). Since v3.98 the ladder holds only the proven variant, so the
+command is now the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
 
 ```
-!chaos_look                  → every entry (currently one: the vampire = 5 actors)
+!chaos_look                  → every entry (currently one: the vampire = 2 actors)
 !chaos_look vampire          → one entry by fragment
 !chaos_look 1 EQP_Leather    → same, and give every actor a pack afterwards
 ```
@@ -367,26 +368,25 @@ the v3.96 pair report unreadable).
 ```
 chaos_look: Vampire BARE -> <guid> | BASE_Undead_Vampire_d9f878df…
 chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
-chaos_look: Vampire A -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
-chaos_look:       A cvrid bafff507-… | VisualTemplate inherited | …
-chaos_look: Vampire B -> <guid> | CHAOSDRESSED_Vampire_VisualCleared_f445ad28…
-chaos_look:       B cvrid bafff507-… | VisualTemplate cleared | how Vampire_Spawn_Human_* are built
-chaos_look:      … C (child of vanilla Vampire_Spawn_A) … D (the CVRID of a clothed vampire NPC) …
+chaos_look: Vampire DRESSED -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
+chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | proven live obs #011 #4 …
 ```
 
-**Verdicts so far (owner's runs, obs #011):**
+**Verdicts (owner's runs, obs #011 #4 — the labelled ladder, all unambiguous):**
 
-| what was tried | what rendered |
+| variant on a `BASE_Undead_Vampire` child | what rendered |
 |---|---|
-| `bafff507-…` on a `BASE_Undead_Vampire` child, VisualTemplate inherited (A) | v3.95: "gold-plated, intact"; v3.97: complete but **unrobed** |
-| Cazador's body `9101c480-…` on the same parent | a bare head only ✘ |
-| our `human_m` melee body `f70e62b1-…` on the same parent | torso, no head/arms/legs ✘ |
-| `Vampire_Spawn_A` spawned directly (inherits a VisualTemplate) | a bare head only ✘ |
-| our outfit packs / vanilla `EQP_Leather`/`EQP_Robe`/`EQP_CC_Barbarian` on the bare template | nothing, naked ✘ |
+| `BARE` = the pool template (generic body) | naked ("well bare") |
+| A: CVRID `bafff507-…`, VisualTemplate inherited | floating head ✘ |
+| B: same CVRID + `VisualTemplate=""` | floating head ✘ |
+| C: same again, parented to vanilla `Vampire_Spawn_A` | floating head ✘ |
+| **D: CVRID `13f69fca-…` (`Vampire_Spawn_Human_Male`) + `VisualTemplate=""`** | **fully clothed ✔** |
 
-⇒ same-family donor only, and (v3.97 hypothesis) the inherited `VisualTemplate` has to be cleared for
-the CVRID to compose the clothes — which is what B/C/D test. Dressed spawns also still wear the
-**default face-in-shadow portrait** (no `Portrait` override in the minted node).
+⇒ the body resource has to be one vanilla dresses a real NPC with; `VisualTemplate=""` alone rescues
+nothing, and `bafff507-…` (the donor v3.96 trusted) is now in `BAD_DONORS`. v3.98 minted the winner
+into the pool template's own frozen id (`CHAOSDRESSED_Vampire_9b57719f-…`), so saved spawns of that id
+pick up the fixed body. Dressed spawns still wear the **default face-in-shadow portrait** (no
+`Portrait` override in the minted node).
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

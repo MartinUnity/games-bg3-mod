@@ -1107,8 +1107,8 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
             if not ok then log("chaos_look threw:", res) end
         end
     end
-    log("chaos_look: labels are above the heads (LOOK BARE / LOOK A / LOOK B ...). One of B/C/D")
-    log("chaos_look: should be CLOTHED: those clear the inherited VisualTemplate the way vanilla's")
-    log("chaos_look: own vampire NPCs do. If a PACK was given, it also says whether garments")
-    log("chaos_look: compose on top of a dressed body.")
+    log("chaos_look: labels are above the heads (LOOK BARE / LOOK DRESSED). Since v3.98 the ladder")
+    log("chaos_look: only holds the PROVEN shape (body resource of a clothed vanilla NPC +")
+    log("chaos_look: VisualTemplate=\"\"), so this is now the regression check: BARE bare, DRESSED")
+    log("chaos_look: clothed. A PACK argument says whether garments compose on top of that body.")
 end)
