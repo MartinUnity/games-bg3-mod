@@ -180,6 +180,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   (GOTCHAS §5).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
+  **Always just install the newest pak: `./tools/pack_mod.sh mods/chaos-reinforcements --install`
+  rebuilds from the workspace and copies it into the profile's `Mods/` — safe to run even while
+  the game is up (it does not touch the running process; the next load/reload picks it up), and
+  reversible (`--remove`, or re-run after reverting the workspace). If a change must NOT be
+  installed yet, the owner says so in the HANDOVER entry for that version.**
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability
