@@ -31,8 +31,21 @@ v3.100 - probe-only entries (no `pool` key): the 12 human stems of CHAOS_DB (the
 traveller" spawns of obs #009) get a labelled ladder WITHOUT joining CHAOS_DRESSED, so an
 unproven donor can never reach a live spawn. Note they do not lack a body resource: they inherit
 `c0807a07-...`, which is `BASE_Humans_Male`'s OWN resource (`BASE_Bipedal` carries the same id),
-which is why they showed half-composed rather than invisible. Decisive test first: run the probe
-WITH a pack argument - if LOOK BARE composes the pack, the stem needs no minting at all.
+which is why they showed half-composed rather than invisible.
+
+v3.101 - obs #012 verdicts: on these human stems `BARE + pack` stayed NAKED too, so garment packs
+compose nothing here either and minting is required; and EVERY minted body arrived clothed -
+CROWD (street clothes), RICH (finer clothes), GUARDA (clothes + armour), CITIZEN/PATTERNED (clothes),
+GUILD (clothes + armour). Six CVRIDs are now PROVEN on a human-male parent, which is what makes the
+remaining 9 human stems promotable without a probe each (same race, same gender, same body).
+v3.102 promoted the last one (`!chaos_look stonecursed` -> GUARDA armoured / CROWD civilian; armour
+for an Oathbound), so all 12 human stems plus the vampire are live = 13 CHAOS_DRESSED rewrites.
+Promotion changes only the template id the
+pool path spawns: each dressed node carries the pool entry's OWN vanilla stats
+(`Human_Commoner`/`Human_Melee`/`Human_Ranger`), and the CHAOST class templates are keyed off their
+own names, not off these ids, so no stats or behaviour shift. Dressed spawns keep the default
+face-in-shadow portrait because none of these vanilla donors carries a `Portrait` attribute either -
+there is nothing to copy.
 
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
 ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
@@ -83,17 +96,18 @@ DRESSED = {
             },
         ],
     },
-    # v4.00 - the human stems of the pool (the "neutral traveller" spawns of obs #009, which showed
-    # half-composed: fine shirt torso, bare legs, bare feet). These do NOT lack a body resource:
-    # they inherit c0807a07-..., which is BASE_Humans_Male's OWN resource (BASE_Bipedal uses the same
-    # id). So the open question is whether that base body composes gear at all - run the probe WITH
-    # a pack argument (`!chaos_look guard CHAOS_EQ_Outfit_Camp`): if LOOK BARE arrives dressed, the
-    # stem needs no minting and only the variants below that beat it matter.
-    # No same-stem male donor exists for Guard/Harper (0 templates of that stem carry a CVRID), so
-    # every candidate here is a human resource from a neighbouring stem - race and gender match,
-    # role matches where a vanilla crowd template for the same job exists.
+    # v3.100/v3.101 - the human stems of the pool (the "neutral traveller" spawns of obs #009, which
+    # showed half-composed: fine shirt torso, bare legs, bare feet). These do NOT lack a body
+    # resource: they inherit c0807a07-..., which is BASE_Humans_Male's OWN resource (BASE_Bipedal
+    # uses the same id). obs #012 settled the rest: `BARE + pack` stayed NAKED (packs compose
+    # nothing here either) and every minted body arrived clothed, so the six CVRIDs below are PROVEN
+    # on a human-male parent and every human stem now carries one - no same-stem male donor exists
+    # for Guard/Harper/Guild/Zhentarim/Aggressive/StoneCursed (0 templates of that stem carry a
+    # CVRID), so each body is a human resource from a neighbouring stem: same race, same gender,
+    # and the same job where vanilla happens to have a crowd template for it.
     "BASE_Humans_26287685-17a9-443d-ab87-9d00f9fa7b3d": {
         "nm": "Commoner",
+        "pool": "CROWD",                                # proven live obs #012
         "variants": [
             {
                 "label": "CROWD",
@@ -115,6 +129,7 @@ DRESSED = {
     },
     "Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37": {
         "nm": "Guard",
+        "pool": "GUARDA",                               # proven live obs #012 (clothes + armour)
         "variants": [
             {
                 "label": "GUARDA",
@@ -136,6 +151,7 @@ DRESSED = {
     },
     "Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04": {
         "nm": "Harper",
+        "pool": "PATTERNED",                            # proven live obs #012 (clothes)
         "variants": [
             {
                 "label": "GUILD",
@@ -153,6 +169,148 @@ DRESSED = {
                 "cvrid": "7b2a4fad-9af4-928c-288e-76e8d01f31c5",    # ..._Crowd_Citizen_A_Patterned
                 "visual": "",
                 "note": "human male citizen body, patterned variant",
+            },
+        ],
+    },
+    # The other nine human stems: one PROVEN body each (no probe needed - same race/gender/parent
+    # family as the three above), role-appropriate. Pick a different donor only if the owner asks
+    # for more street variety.
+    "BASE_Humans_Male_Aggressive_e0eaf4bd-1c00-4947-aaa1-b1801fbfadfe": {
+        "nm": "Aggressive",
+        "pool": "CITIZEN",
+        "variants": [
+            {
+                "label": "CITIZEN",
+                "short": "AggressiveCitizen",
+                "stats": "Human_Commoner",
+                "cvrid": "b447444a-3bde-fcbb-1395-50e2ff889dd1",
+                "visual": "",
+                "note": "citizen body (plain clothes) - differs from the calm commoner's crowd body",
+            },
+        ],
+    },
+    "Humans_Male_Guard_Ranger_d69a8013-83f5-43fc-a2d9-6946016b0d4c": {
+        "nm": "Guard Ranger",
+        "pool": "GUARDA",
+        "variants": [
+            {
+                "label": "GUARDA",
+                "short": "GuardRangerGuardA",
+                "stats": "Human_Ranger",
+                "cvrid": "d1f4b7e5-4f38-478e-0416-b269639e2184",
+                "visual": "",
+                "note": "same guard crowd body as Guard Melee (proven obs #012)",
+            },
+        ],
+    },
+    "Humans_Male_Guild_Melee_20ad8b35-d285-436b-b0ad-a12cb095270e": {
+        "nm": "Guild",
+        "pool": "GUILD",
+        "variants": [
+            {
+                "label": "GUILD",
+                "short": "GuildMeleeGuild",
+                "stats": "Human_Melee",
+                "cvrid": "2f4005b0-42d4-b4a3-741c-137af0f0fc33",
+                "visual": "",
+                "note": "vanilla's own cutscene Guild body - exact faction match (clothes + armour)",
+            },
+        ],
+    },
+    "Humans_Male_Harper_Ranger_a196cb6b-eb71-43de-91de-a0181d544ccb": {
+        "nm": "Harper Ranger",
+        "pool": "PATTERNED",
+        "variants": [
+            {
+                "label": "PATTERNED",
+                "short": "HarperRangerCitizen",
+                "stats": "Human_Ranger",
+                "cvrid": "7b2a4fad-9af4-928c-288e-76e8d01f31c5",
+                "visual": "",
+                "note": "same citizen body as Harper Melee (proven obs #012)",
+            },
+        ],
+    },
+    "Humans_Male_Zhentarim_Melee_58876bb3-f26d-452f-911e-9cc01ebb36df": {
+        "nm": "Zhentarim Melee",
+        "pool": "CITIZEN",
+        "variants": [
+            {
+                "label": "CITIZEN",
+                "short": "ZhentarimMeleeCitizen",
+                "stats": "Human_Melee",
+                "cvrid": "b447444a-3bde-fcbb-1395-50e2ff889dd1",
+                "visual": "",
+                "note": "plain clothes: the Zhentarim pose as merchants",
+            },
+        ],
+    },
+    "Humans_Male_Zhentarim_Ranger_5c6e3640-6a45-4807-b46e-4f8999c78c8c": {
+        "nm": "Zhentarim Ranger",
+        "pool": "CROWD",
+        "variants": [
+            {
+                "label": "CROWD",
+                "short": "ZhentarimRangerCrowd",
+                "stats": "Human_Ranger",
+                "cvrid": "4047c801-a7df-3040-9d96-6e2484ee8f94",
+                "visual": "",
+                "note": "street-clothes crowd body",
+            },
+        ],
+    },
+    "Humans_Male_FlamingFist_Melee_e135793f-301a-47a6-9880-c9d766e17df7": {
+        "nm": "FlamingFist Melee",
+        "pool": "GUARDA",
+        "variants": [
+            {
+                "label": "GUARDA",
+                "short": "FlamingFistMeleeGuardA",
+                "stats": "Human_Melee",
+                "cvrid": "d1f4b7e5-4f38-478e-0416-b269639e2184",
+                "visual": "",
+                "note": "armour suits the zealots. Untried same-stem donors exist "
+                        "(Attacker 9328ba05-.., Defender e4fa651c-..) if the owner wants the "
+                        "real FlamingFist livery instead",
+            },
+        ],
+    },
+    "Humans_Male_FlamingFist_Ranger_f4d79969-2e36-43b3-a9d4-2b93b47c3a77": {
+        "nm": "FlamingFist Ranger",
+        "pool": "CITIZEN",
+        "variants": [
+            {
+                "label": "CITIZEN",
+                "short": "FlamingFistRangerCitizen",
+                "stats": "Human_Ranger",
+                "cvrid": "b447444a-3bde-fcbb-1395-50e2ff889dd1",
+                "visual": "",
+                "note": "plain clothes for the bow variant",
+            },
+        ],
+    },
+    # v3.102: promoted on the owner's run (`!chaos_look stonecursed` - GUARDA reads armoured, CROWD
+    # reads civilian). Armour wins: an Oathbound statue-curse warrior should not walk around in a
+    # shirt. CROWD stays in the ladder as the contrast case.
+    "UND_StoneCursed_99e81cea-befa-4e76-865d-31f4e0afc058": {
+        "nm": "StoneCursed",
+        "pool": "GUARDA",
+        "variants": [
+            {
+                "label": "GUARDA",
+                "short": "StoneCursedGuardA",
+                "stats": "Human_Melee",
+                "cvrid": "d1f4b7e5-4f38-478e-0416-b269639e2184",
+                "visual": "",
+                "note": "armoured body - fits the Oathbound flavour",
+            },
+            {
+                "label": "CROWD",
+                "short": "StoneCursedCrowd",
+                "stats": "Human_Melee",
+                "cvrid": "4047c801-a7df-3040-9d96-6e2484ee8f94",
+                "visual": "",
+                "note": "civilian body, for contrast",
             },
         ],
     },
@@ -198,6 +356,14 @@ def main() -> int:
                 print(f"FAIL: variant {var['label']} uses a known-bad donor: "
                       f"{BAD_DONORS[var['cvrid']]}")
                 return 1
+
+    # one MapKey per template: a repeated `short` would mint two nodes with the same uuid5 and the
+    # game keeps one - a silently missing body.
+    shorts = [v["short"] for e in DRESSED.values() for v in e["variants"]]
+    dupes = {s for s in shorts if shorts.count(s) > 1}
+    if dupes:
+        print(f"FAIL: duplicate variant name(s) -> colliding MapKeys: {sorted(dupes)}")
+        return 1
 
     nodes, lua = [], ["-- Auto-generated by tools/gen_look_templates.py - dressed variants for the",
                       "-- pool entries whose body cannot compose gear (obs #010/#011).",

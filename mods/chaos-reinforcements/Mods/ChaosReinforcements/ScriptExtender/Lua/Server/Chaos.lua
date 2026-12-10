@@ -1082,6 +1082,14 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
         return
     end
+    -- v3.101: thirteen ladders means an unfiltered call drops ~27 actors on the host tile, and
+    -- overlapping actors make the report unreadable (obs #011). Say so instead of spawning them.
+    if needle == "" and #picked > 3 then
+        log("chaos_look:", #picked, "entries - too many actors on one tile to judge anything.")
+        log("chaos_look: pass a fragment (commoner / guard / harper / stonecursed ...) or an index.")
+        for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
+        return
+    end
     for _, e in ipairs(picked) do
         -- v3.100: an entry may be probe-only (minted, not in CHAOS_DRESSED) - say so, or the
         -- owner reads a winning variant as "now live in the pool" when it is not.
@@ -1118,8 +1126,8 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     end
     log("chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the")
     log("chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate=\"\").")
-    log("chaos_look: A PACK argument says whether garments compose on top of each body - run that")
-    log("chaos_look: FIRST for a human stem: if LOOK BARE arrives dressed, the stem needs no mint.")
-    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire) - a bare")
-    log("chaos_look: !chaos_look spawns every entry's whole lineup on the host tile.")
+    log("chaos_look: obs #012 settled the garment route: BARE + pack stays NAKED on every one of")
+    log("chaos_look: these bodies, so a PACK argument is only a regression check now.")
+    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed ...) -")
+    log("chaos_look: a bare !chaos_look spawns every entry's whole lineup on the host tile.")
 end)

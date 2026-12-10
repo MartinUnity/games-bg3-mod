@@ -356,7 +356,7 @@ Three numbers/objects on one line: census size, a vanilla pack, one of ours.
 honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
 `./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
 
-### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100)
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101)
 
 Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
 puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
@@ -400,24 +400,39 @@ into the pool template's own frozen id (`CHAOSDRESSED_Vampire_9b57719f-…`), so
 pick up the fixed body. Dressed spawns still wear the **default face-in-shadow portrait** (no
 `Portrait` override in the minted node).
 
-**The human ladders (v3.100, probe-only — awaiting the owner's eye).** These 12 pool entries inherit
-`c0807a07-…`, which is `BASE_Humans_Male`'s *own* body resource (GOTCHAS §5), so they show
-half-composed rather than invisible; the question is whether that body composes gear at all, and the
-pack argument answers it without minting anything. Every candidate is a vanilla human CVRID from a
-neighbouring stem — no male Guard/Harper template in vanilla carries one of its own:
+**The human ladders (v3.100 probes → v3.101 verdicts, all promoted except `stonecursed`).** These 12
+pool entries inherit `c0807a07-…`, which is `BASE_Humans_Male`'s *own* body resource (GOTCHAS §5), so
+they showed half-composed rather than invisible — but `BARE + pack` stayed **naked** (obs #012), so
+packs compose nothing here and each stem got a minted body. Every candidate is a vanilla human CVRID
+from a neighbouring stem — no male Guard/Harper/Guild/Zhentarim/Aggressive/StoneCursed template in
+vanilla carries one of its own:
 
-| entry (`!chaos_look <fragment>`) | label | body resource |
-|---|---|---|
-| `commoner` (`BASE_Humans`) | CROWD | `4047c801-…` `BASE_Humans_Male_Crowd` — street clothes |
-| | RICH | `6efa6e3e-…` `BASE_Humans_Male_Crowd_Rich_A` — fine clothes |
-| `guard` (`Humans_Male_Guard_Melee`) | GUARDA | `d1f4b7e5-…` `BASE_Humans_Male_Crowd_Guard_A` — a guard crowd body |
-| | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` — plain clothes |
-| `harper` (`Humans_Male_Harper_Melee`) | GUILD | `2f4005b0-…` `Cine_Humans_Male_Guild_Melee_01` — the only male faction human with a CVRID |
-| | PATTERNED | `7b2a4fad-…` `..._Crowd_Citizen_A_Patterned` |
+| entry (`!chaos_look <fragment>`) | label | body resource | owner's eye (obs #012) | live since |
+|---|---|---|---|---|
+| `commoner` (`BASE_Humans`) | CROWD | `4047c801-…` `BASE_Humans_Male_Crowd` | street clothes ✔ | v3.101 |
+| | RICH | `6efa6e3e-…` `..._Crowd_Rich_A` | finer clothes ✔ | — (variety) |
+| `aggressive` (`BASE_Humans_Male_Aggressive`) | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` | (same body as Guard CITIZEN) | v3.101 |
+| `guard` (`Humans_Male_Guard_Melee`) | GUARDA | `d1f4b7e5-…` `..._Crowd_Guard_A` | clothes + armour ✔ | v3.101 |
+| | CITIZEN | `b447444a-…` `..._Crowd_Citizen_A_Pattern_A` | normal clothes ✔ | — |
+| `guard ranger` / `flamingfist` (×2) | GUARDA / CITIZEN | same two bodies | — | v3.101 |
+| `guild` (`Humans_Male_Guild_Melee`) | GUILD | `2f4005b0-…` `Cine_Humans_Male_Guild_Melee_01` | armour + clothes ✔ | v3.101 |
+| `harper` / `harper ranger` | PATTERNED | `7b2a4fad-…` `..._Crowd_Citizen_A_Patterned` | clothes ✔ | v3.101 |
+| | GUILD | `2f4005b0-…` | armour + clothes, no weapon ✔ | — |
+| `zhentarim` (melee / ranger) | CITIZEN / CROWD | `b447444a-…` / `4047c801-…` | — | v3.101 |
+| `stonecursed` (`UND_StoneCursed`) | GUARDA | `d1f4b7e5-…` | armoured, reads right for an Oathbound ✔ | **v3.102** |
+| | CROWD | `4047c801-…` | civilian — kept as the contrast case | — |
 
-Run `!chaos_look guard CHAOS_EQ_Outfit_Camp` first: if **LOOK BARE** arrives dressed, the stem needs
-no minting and only the variants that look *better* matter. A winner is made live by giving it a
-`pool` label in `tools/gen_look_templates.py` (one command, then rebuild + install).
+That closes the hunt: **13 `CHAOS_DRESSED` rewrites** (the vampire + all 12 human stems), and
+`!chaos_look` with no filter is a refusal, not a spawn. A fragment can match several ladders —
+`!chaos_look guard` = 5 actors (BARE×2 for Guard Melee + Guard Ranger, CITIZEN from the melee ladder
+only, GUARDA×2), and the extra BARE rows are the pre-fix templates, never what the live pool spawns.
+
+Promotion is one line: give the variant a `pool` label in `tools/gen_look_templates.py`, re-run it,
+rebuild + install. The load log then counts them: `chaos: pool dressed - 12 entries swapped to a
+CHAOSDRESSED template` (only 1 while the human ladders were probes).
+**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 13 ladders would drop
+~27 actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass a
+fragment or the entry index.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

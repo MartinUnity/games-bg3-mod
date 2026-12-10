@@ -148,3 +148,37 @@ EquipmentSets/SpellSet` lines and `!chaos_root` showed
 four are our own stats-census probe (blind on this SE build, GOTCHAS §5) and the second is SE proxying
 a vanilla template type while it walks 34k of them. v3.99 stopped running the census under
 `!chaos_packtest`/the give path; only `!chaos_packs` runs it now.
+
+# 012. Testing clothing on multiple chars / types
+
+logfile: 012-testing-clothing-on-multiple-chars-types.log
+
+Owner ran the three pre-staged human ladders (v3.100) on the host tile, labelled:
+
+- `!chaos_look guard CHAOS_EQ_Outfit_Camp` → **BARE = weapon only, no clothes** (so garment packs
+  compose nothing on these human bodies either — the log's `BARE pack CHAOS_EQ_Outfit_Camp -> nil`
+  agrees, and `nil` from an Osiris CALL means "not refused", not "worked": the eye is the only
+  witness); **CITIZEN = normal clothes + weapon**; **GUARDA = weapon + armour + clothing**.
+  All three had correct portraits in this run.
+- `!chaos_look commoner` → **CROWD = clothes**, **RICH = finer clothes**; portraits shadowed.
+- `!chaos_look harper` → **PATTERNED** and (from the guard run) **CITIZEN** look the same except
+  CITIZEN carries a weapon; **GUILD = armour + clothes, no weapon**. All had portraits.
+
+Verdict: every minted body arrived clothed — the six donor CVRIDs (`4047c801-…` crowd,
+`6efa6e3e-…` rich, `d1f4b7e5-…` guard-crowd, `b447444a-…` citizen, `7b2a4fad-…` patterned,
+`2f4005b0-…` Guild) are proven on a human-male parent — while the garment-pack route is dead for
+these stems. v3.101 therefore promotes a role-appropriate proven body for all 11 remaining human
+pool stems (only `UND_StoneCursed` stays probe-only for the owner's eye) and adds a guard so a bare
+`!chaos_look` with 13 ladders no longer dumps ~27 actors on one tile.
+
+Status: ** FIXED in v3.101** (installed) — the load log should now read
+`chaos: pool dressed - 12 entries swapped to a CHAOSDRESSED template` (it said `1 entry` in this
+logfile). Portrait: the shadowed face is not fixable by copying a donor attribute — none of these
+vanilla donors carries a `Portrait` attribute at all.
+
+Later runs (no log copied): `!chaos_look stonecursed` → "they all look like their name suggests"
+(BARE bare, GUARDA armoured, CROWD civilian) → v3.102 promotes GUARDA for the Oathbound.
+`!chaos_look guard` → 5 actors: **BARE ×2** (the two pool templates the fragment matches — Guard
+Melee and Guard Ranger, each with its own rolled weapon), **CITIZEN ×1** (only the melee ladder has
+it), **GUARDA ×2** (both entries' live bodies: armour + clothing + weapon). That is the expected
+shape, not a bug: the BARE rows are pre-fix templates and never get spawned by the pool.

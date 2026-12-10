@@ -36,13 +36,23 @@ when they graduate. Date each entry; delete when done or rejected.
   `BASE_Humans_Male_Crowd_Guard_A` `d1f4b7e5-…` (a guard crowd body — same job, same race/gender),
   `BASE_Humans_Male_Crowd_Citizen_A_Pattern_A` `b447444a-…` / `_Patterned` `7b2a4fad-…`, and
   `Cine_Humans_Male_Guild_Melee_01` `2f4005b0-…` (the only male faction human with a CVRID).
-  **v3.100 pre-staged the probes**: Commoner + Guard(melee) + Harper(melee) each have TWO minted
-  variants that are *not* in `CHAOS_DRESSED` — an entry without a `pool` key is template-only, so an
-  unproven body can never reach a live spawn — and `!chaos_look` now logs "PROBE ONLY" per entry.
-  Test order matters: run `!chaos_look guard CHAOS_EQ_Outfit_Camp` FIRST — if LOOK BARE arrives
-  dressed, that stem composes gear fine and needs no minting at all. Still untouched: the `_Ranger`
-  variants of Guard/Harper/Zhentarim (separate pool ids), `Humans_Male_Guild_Melee`,
-  `Humans_Male_Zhentarim_*`, `BASE_Humans_Male_Aggressive`, `UND_StoneCursed`, FlamingFist.
+  **Closed by v3.101/v3.102**: all 12 human stems now carry a promoted body (`CHAOS_DRESSED` = 13
+  entries with the vampire), each dressed node carrying the pool entry's own vanilla stats, so
+  `chaos: pool dressed - 13 entries` is the line to watch in the load log. The probe mechanism
+  (an entry with no `pool` key) stays in the generator for the next candidate that shows up.
+  What is left, if the owner ever wants it:
+  * **Body variety**: `CHAOS_DRESSED` maps exactly one body per pool entry, so the unused variants
+    (`RICH`, `GUILD`, `CROWD`-on-Guard, `CROWD`-on-StoneCursed) never spawn. Mixing bodies across a
+    squad needs `dressPool()` to pick per spawn (roll, or hash the actor) instead of rewriting the id
+    once at load — a small change in `Chaos.lua`, not in the generator.
+  * **FlamingFist livery**: those two stems currently get the generic guard-crowd armour. Vanilla's
+    own same-stem bodies exist and are untried — `Humans_Male_FlamingFist_Melee_Attacker`
+    `9328ba05-…`, `..._Melee_Defender` `e4fa651c-…`, `..._Ranger_B` `f534bbdd-…`, `..._Cleric`
+    `6e90a7dd-…` — one `!chaos_look flamingfist` ladder each to see whether the red livery is worth
+    the swap.
+  * **Female faction humans**: the pool only draws `Humans_Male_*` stems, so a
+    `Humans_Female_Guard_Melee` body (`80b279c0-…` carries its own CVRID) is moot unless the roster
+    grows.
   **There is no offline shortcut for the rest**: the resource is only a pointer. `Shared.pak`'s
   `Content/[PAK]_CharacterVisuals/_merged.lsf`
   (1.97 MB) is a `MaterialPresetBank` — 622 `Resource` nodes, id → CVRID, `Name` → the owning

@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **v3.102 — dress hunt CLOSED: 13 `CHAOS_DRESSED` rewrites, no probes left (2026-12-10, branch
+  `fix-monster-clothes`; PAK INSTALLED: `ChaosDressed.lsf` = 17 templates)**:
+  obs #012's owner runs settled the last open stem — `!chaos_look stonecursed` rendered
+  GUARDA = armoured, CROWD = civilian, BARE = bare ("all look like their name suggests"), so the
+  Oathbound mob gets the armoured body (`CHAOSDRESSED_StoneCursedGuardA_ac6fff7d-…`) and CROWD stays
+  in the ladder as the contrast case. `!chaos_look guard` spawning 5 actors (BARE×2 + CITIZEN +
+  GUARDA×2) is correct: the fragment matches Guard Melee and Guard Ranger, CITIZEN only exists on the
+  melee ladder, and every BARE row is the pre-fix template, not a live spawn.
+  Live dressing (verified re-extracted from the installed pak): vampire + `BASE_Humans`,
+  `BASE_Humans_Male_Aggressive`, `Humans_Male_{Guard,Guild,Harper,Zhentarim,FlamingFist}_{Melee,Ranger}`,
+  `UND_StoneCursed` — 13 keys, all present in `CHAOS_DB`, each dressed node carrying the pool entry's
+  own vanilla stats. The load log now reads `chaos: pool dressed - 13 entries swapped to a
+  CHAOSDRESSED template`; that line is the marker to watch on the owner's next session.
+  Gates: lint_lua 16/0, sim_pack_pick 712/712, sim_rounds 65/0, sim_tune 0, sim_panel_toggle 0,
+  sim_join_toast 35/0, check_pack_entries PASS.
+  Open follow-ups (not defects): the unused variants (`RICH`, `GUILD`, `CROWD`-on-Guard,
+  `CROWD`-on-StoneCursed) are only there for variety if the owner wants the pool to mix bodies —
+  `CHAOS_DRESSED` maps one body per pool entry today, so mixing needs a small code change; and
+  dressed spawns still show the default face-in-shadow portrait (no vanilla donor in this family has
+  a `Portrait` attribute to copy).
+
 - **v3.100 — the naked-body case: whole pool censused, three human ladders pre-staged as PROBES
   (2026-12-10, branch `fix-monster-clothes`; PAK INSTALLED, 7 templates in `ChaosDressed.lsf`)**:
   owner asked whether the other naked-candidate monsters can be found up front instead of bumping
