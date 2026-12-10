@@ -25,9 +25,11 @@ never version narrative, never feature internals. Budget: ~10KB.
 - Raw per-run playtest notes (log excerpts, what happened, repro) → `docs/disposable-text/`
   (`observations_*.md` + a copy of the session's `ChaosReinforcements.log` — the live log is
   overwritten every session, so copy it out before quitting); promote confirmed findings to
-  GOTCHAS/HANDOVER. **Everything in there is named `NNN-<slug>` (observation number FIRST —
-  `010-vampire-spawned-without-clothes-and-only-weapon.log`, `009-equipment-pack-channel-investigation.md`)
-  so the directory sorts by observation; `observations_playing.md` points at the logs via `logfile:` lines.**
+  GOTCHAS/HANDOVER. **Everything there is named `NNN-<slug>` (observation number FIRST:
+  `010-naked-vampire.log`, `009-equipment-pack-channel-investigation.md`) so the directory sorts
+  by observation; `observations_playing.md` points at the logs via `logfile:` lines.
+  `docs/disposable-text/link-log.py NNN [log]` does the copy and the `logfile:` line for you
+  (`--check` reports broken links / unlinked logs; it never overwrites an earlier capture).**
 - Version story ("we tried X, then Y") → the commit message you're already writing.
 
 ## What this repo is
