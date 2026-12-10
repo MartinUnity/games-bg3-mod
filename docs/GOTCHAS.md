@@ -541,8 +541,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   `tools/sim_pack_pick.py` gates the pick logic plus every pack name Equip.lua can name.
   ⚠️ The log cannot tell you either: `CharacterGiveEquipmentSet` returns **nil for an unknown pack
   name** exactly as on success (GOTCHAS 2), so `equip: PACK <name>` was zero evidence for five
-  versions. The honest witness is the stats table — `Ext.Stats.GetStats("EquipmentSet")`,
+  versions. The honest witness is the stats table —
   memoized behind Equip.lua's `EquipmentSetLoaded(name)`; `!chaos_packs` dumps it.
+  ⚠️ v3.93.1 (live console): on this SE build `Ext.Stats.GetStats("EquipmentSet")` is an UNKNOWN
+  type name (C++ prints `Unknown stats entry type: EquipmentSet`, the Lua call returns an EMPTY
+  table) — the probe therefore tries `"Equipment"`, `"EquipmentSet"`, `"EquipmentSets"`, then
+  falls back to the no-arg `GetStats()` filtered by the pack-name prefixes (`^CHAOS_EQ_`,
+  `^EQP_`, `^EQ_Underwear_`), and logs which source worked.
   Fix shipped: `EquipMob` gives CHAOST humanoids armor-tier packs instead of the old armor roll
   (ours = `CHAOS_EQ_*` in the pak's `Stats/Generated/Equipment.txt`, band-random since v3.81,
   checked against the loaded stats with vanilla `EQP_Leather`/`EQP_ScaleMail`/`EQP_Splint`/

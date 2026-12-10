@@ -33,8 +33,16 @@
     creature keeps its vanilla look); 15/15 Lua files compile; pak rebuilt and lists
     `Stats/Generated/Equipment.txt` (17 packs). `sim_wild_monitor.py` fails identically on pristine
     `main` (harness stub vs recreated lupa venv) — pre-existing, not from this change.
-  ⚠️ **Needs an in-game pass** (pak already installed — just boot and reload): `!chaos_packs`
-    must read `our packs 17/17`; then `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`
+  ⚠️ **v3.93.1 (live console finding): `Ext.Stats.GetStats("EquipmentSet")` is an unknown type
+    name on this SE build — it returned an EMPTY table, so the runtime gate read `0/17` and every
+    pack give fell back / was rejected (the whole look route was a no-op). Fixed: the probe now
+    tries `"Equipment"`/`"EquipmentSet"`/`"EquipmentSets"`, then the no-arg `GetStats()` with a
+    pack-name prefix filter, and logs the source; `!chaos_packs` no longer crashes on
+    `pairs(boolean)` (it read `EquipmentSetLoaded("")` instead of the probed table); and
+    `!chaos_packtest … vampire` no longer matches "Vampire Squid" (ranked match: exact nm wins).
+    sim_pack_pick.py covers all three probe paths (657/657).**
+  ⚠️ **Needs an in-game pass** (pak re-installed — boot and reload): `!chaos_packs` must now
+    read `our packs 17/17` via a working source; then `!chaos_packtest CHAOS_EQ_Outfit_Rich vampire`
     and 2-3 more outfit packs on `vampire`/`ghoul`/`ghast` — the verdict decides whether the
     `ARM_Vanity_Body_*` family composes on monster bodies or only the Camp set does (then prune the
     ladder); one real `!chaos` wave / wild undead pack: expect `equip: LOOK CHAOS_EQ_Outfit_* outfit/Vampire`

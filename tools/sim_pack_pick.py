@@ -66,7 +66,8 @@ EXPORT = ("return { pickPack = pickPack, bandCandidates = bandCandidates, "
           "EQUIP_PACKS_VANILLA = EQUIP_PACKS_VANILLA, ROBE_PACK = ROBE_PACK, "
           "ROBE_PACK_VANILLA = ROBE_PACK_VANILLA, UNDERWEAR_PACKS = UNDERWEAR_PACKS, "
           "OUTFIT_PACKS = OUTFIT_PACKS, CLOTHED_RACES = CLOTHED_RACES, OUR_PACK_NAMES = OUR_PACK_NAMES, "
-          "creatureOutfit = creatureOutfit, outfitCandidates = outfitCandidates }")
+          "creatureOutfit = creatureOutfit, outfitCandidates = outfitCandidates, "
+          "EquipmentSetTable = EquipmentSetTable }")
 
 TESTS = r"""
 math.randomseed(20261207)
@@ -98,9 +99,25 @@ local function union(a, b)
 end
 
 for _, scenario in ipairs({ { name = "packs loaded", ours = true },
-                            { name = "packs missing (obs #009 state)", ours = false } }) do
+                            { name = "packs missing (obs #009 state)", ours = false },
+                            { name = "named type unknown (live SE v33), no-arg fallback", ours = true,
+                              brokenTypes = true } }) do
     local loaded = scenario.ours and union(OURS, VANILLA) or VANILLA
-    statsReport(loaded)
+    if scenario.brokenTypes then
+        -- live behaviour seen in the owner's console: GetStats("EquipmentSet") prints
+        -- "Unknown stats entry type" on the C++ side and returns an EMPTY table; the no-arg
+        -- call returns everything and has to be prefix-filtered
+        Ext.Stats = { GetStats = function (kind)
+            if kind == nil then
+                local t = {}
+                for _, n in ipairs(loaded) do t[#t + 1] = n end
+                return t
+            end
+            return {}
+        end }
+    else
+        statsReport(loaded)
+    end
     -- fresh chunk per scenario: the loaded-set table is memoized inside the chunk
     local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
 
@@ -149,6 +166,16 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     -- the obs #009 blind spot: an unloaded name is REJECTED, never handed to Osiris
     check(scenario.name .. " unknown pack rejected",
         mod.pickPack({ "CHAOS_EQ_DoesNotExist" }, "probe") == nil)
+    -- the probe must have produced a real table (not nil) in every scenario, and the census
+    -- must read it without crashing (v3.93.1: pairs() on the boolean from EquipmentSetLoaded(""))
+    check(scenario.name .. ": probe produced a table", type(mod.EquipmentSetTable()) == "table",
+        tostring(mod.EquipmentSetTable()))
+    local okC, errC = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
+    check(scenario.name .. ": chaos_packs census does not crash", okC, tostring(errC))
+    -- and in the fallback scenario the packs are still recognised as loaded
+    if scenario.brokenTypes then
+        check("fallback: our pack reported loaded", mod.EquipmentSetLoaded("CHAOS_EQ_Outfit_Camp") == true)
+    end
 
     -- v3.93 obs #010: the creature (garment) route. Every outfit pack must be in OUR_PACK_NAMES
     -- (that is what the stats gate in EquipmentSetLoaded checks at runtime).

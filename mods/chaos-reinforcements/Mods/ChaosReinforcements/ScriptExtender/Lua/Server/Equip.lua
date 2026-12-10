@@ -141,25 +141,54 @@ local CLOTHED_RACES = {
 -- EquipmentSet entries the running game actually parsed (memoized). Returns nil when the
 -- Ext.Stats probe is unavailable/failed, in which case the name is trusted as before.
 -- No SE value is ever compared with `nil` (GOTCHAS 2) - truthiness and type() only.
+-- v3.93.1 (obs #010 follow-up, live console): `Ext.Stats.GetStats("EquipmentSet")` is NOT a
+-- known type name on this SE build - the C++ side prints "Unknown stats entry type:
+-- EquipmentSet" and the Lua call returns an EMPTY table, so the gate read 0/17 packs and
+-- every give silently fell back / was rejected. The probe therefore tries several type
+-- names and finally the no-arg GetStats() filtered by the pack-name prefixes (unique to
+-- equipment sets), and logs which source actually worked.
 local EQUIPMENT_SETS
-local EQUIPMENT_SET_PROBED
+local EQUIP_SET_SOURCE
+local EQUIP_SET_PROBED
+local EQUIP_SET_TYPE_CANDIDATES = { "Equipment", "EquipmentSet", "EquipmentSets" }
+local function packNameish(s)
+    return s:find("^CHAOS_EQ_") ~= nil or s:find("^EQP_") ~= nil or s:find("^EQ_Underwear_") ~= nil
+end
+local function probeEquipmentSets()
+    if not (Ext.Stats and Ext.Stats.GetStats) then return nil, "no Ext.Stats.GetStats" end
+    for _, t in ipairs(EQUIP_SET_TYPE_CANDIDATES) do
+        local ok, names = pcall(Ext.Stats.GetStats, t)
+        if ok and type(names) == "table" and #names > 0 then return names, 'type "' .. t .. '"' end
+    end
+    local ok, names = pcall(Ext.Stats.GetStats)
+    if ok and type(names) == "table" then
+        local out = {}
+        for _, n in ipairs(names) do
+            local s = tostring(n)
+            if packNameish(s) then out[#out + 1] = s end
+        end
+        if #out > 0 then return out, "no-arg GetStats + prefix filter" end
+    end
+    return nil, "no candidate returned entries"
+end
 local OUR_PACK_NAMES = {}
 for _, pool in pairs(EQUIP_PACKS) do for _, n in ipairs(pool) do OUR_PACK_NAMES[n] = true end end
 OUR_PACK_NAMES[ROBE_PACK] = true
 for _, n in ipairs(OUTFIT_PACKS) do OUR_PACK_NAMES[n] = true end
 
+function EquipmentSetTable()
+    return EQUIPMENT_SETS
+end
+
 function EquipmentSetLoaded(name)
-    if EQUIPMENT_SETS == nil and not EQUIPMENT_SET_PROBED then
-        EQUIPMENT_SET_PROBED = true
-        if not (Ext.Stats and Ext.Stats.GetStats) then
-            log("equip: Ext.Stats.GetStats unavailable - pack names UNCHECKED")
+    if EQUIPMENT_SETS == nil and not EQUIP_SET_PROBED then
+        EQUIP_SET_PROBED = true
+        local names, source = probeEquipmentSets()
+        if not names then
+            log("equip: EquipmentSet probe FAILED -", source, "- pack names UNCHECKED")
             return nil
         end
-        local ok, names = pcall(Ext.Stats.GetStats, "EquipmentSet")
-        if not ok or type(names) ~= "table" then
-            log("equip: EquipmentSet probe FAILED -", tostring(names), "- pack names UNCHECKED")
-            return nil
-        end
+        EQUIP_SET_SOURCE = source
         local set, mine = {}, 0
         for _, n in ipairs(names) do
             set[tostring(n)] = true
@@ -168,7 +197,8 @@ function EquipmentSetLoaded(name)
         EQUIPMENT_SETS = set
         local want = 0
         for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
-        log("equip: EquipmentSets loaded", #names, "| our packs visible", mine .. "/" .. want,
+        log("equip: EquipmentSets loaded", #names, "via", source,
+            "| our packs visible", mine .. "/" .. want,
             mine == want and "" or "- MISSING ONES FALL BACK TO VANILLA EQP_*")
     end
     if EQUIPMENT_SETS == nil then return nil end
@@ -178,8 +208,13 @@ end
 -- !chaos_packs (Chaos.lua): what the game really parsed - the obs #009 lesson is that the
 -- give call cannot tell us, so the stats table is the only honest witness.
 function DumpEquipmentSets(filterPattern)
-    local sets = EquipmentSetLoaded("")
-    if sets == nil then log("chaos_packs: no EquipmentSet table to read"); return end
+    -- v3.93.1: read the raw probed table, not EquipmentSetLoaded("") - that returns a BOOLEAN
+    -- (true/false) for a name, and pairs() on it threw "table expected, got boolean"
+    local sets = EquipmentSetTable()
+    if sets == nil then
+        log("chaos_packs: no EquipmentSet table to read (probe failed - names UNCHECKED)")
+        return
+    end
     local names = {}
     for n in pairs(sets) do names[#names + 1] = n end
     table.sort(names)
@@ -191,8 +226,8 @@ function DumpEquipmentSets(filterPattern)
     end
     local want = 0
     for _ in pairs(OUR_PACK_NAMES) do want = want + 1 end
-    log("chaos_packs:", #names, "EquipmentSets loaded | our packs", mine .. "/" .. want,
-        "| pattern", pat, "->", #keep, "match(es)")
+    log("chaos_packs:", #names, "EquipmentSets loaded via", EQUIP_SET_SOURCE or "?",
+        "| our packs", mine .. "/" .. want, "| pattern", pat, "->", #keep, "match(es)")
     pcall(function ()
         Ext.IO.SaveFile("Chaos_equipment_sets.txt",
             "-- loaded EquipmentSet entries: " .. #names .. ", our packs " .. mine .. "/" .. want

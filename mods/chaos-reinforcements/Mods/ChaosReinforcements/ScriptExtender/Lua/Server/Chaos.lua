@@ -971,14 +971,24 @@ end)
 local function packtestCreatureId(who)
     if who:find("[a-f%d][a-f%d][a-f%d][a-f%d]%-", 1) then return who end   -- full template id
     local needle = who:lower()
+    -- rank matches so a short needle picks the creature it names, not a longer name that merely
+    -- contains it ("vampire" must be the Undead Vampire, not BASE_Aberration_VampireSquid):
+    --   1 exact id, 2 exact nm, 3 id contains, 4 nm contains (shortest nm wins)
+    local best, bestTier, bestLen = nil, 99, 0
     for _, group in pairs(CHAOS_DB or {}) do
         for _, e in ipairs(group) do
-            if e.id:lower() == needle or (e.nm and e.nm:lower():find(needle, 1, true)) then
-                return e.id
+            local idl, nml = e.id:lower(), (e.nm or ""):lower()
+            local tier, len = nil, math.huge
+            if idl == needle then tier, len = 1, #idl
+            elseif nml == needle then tier, len = 2, #nml
+            elseif idl:find(needle, 1, true) then tier, len = 3, #idl
+            elseif nml:find(needle, 1, true) then tier, len = 4, #nml end
+            if tier and (tier < bestTier or (tier == bestTier and len < bestLen)) then
+                best, bestTier, bestLen = e.id, tier, len
             end
         end
     end
-    return nil
+    return best
 end
 Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
