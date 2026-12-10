@@ -90,3 +90,7 @@ rule recorded in GOTCHAS §5.
 # 010. Vampire spawned without clothes and only weapon
 
 logfile: 010-vampire-spawned-without-clothes-and-only-weapon.log
+
+# 011. Vampire spawned without clothes and only weapon - 002
+
+logfile: 011-vampire-spawned-without-clothes-and-only-weapon.log
