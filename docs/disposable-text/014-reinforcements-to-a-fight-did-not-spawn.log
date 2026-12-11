@@ -1,0 +1,131 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was open
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:456: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:456: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:211: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] wild: crime-region WLD_Main_A = WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 170880661
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 128 | leader names 19 | probes 0 | groups 0 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: no persisted groups in this save (ledger empty) - nothing to adopt
+[CHAOS +00:00:16] names: restored 19 leader name(s) ( 19 tracked   )
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:31] difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:01:51] round clock opened for 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 - participants 16
+[CHAOS +00:01:51] ================ COMBAT 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 STARTED ================
+[CHAOS +00:01:51] encounter draw: second wave 6% (band 0-30%, difficulty honour)
+[CHAOS +00:01:51] CombatStarted 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 TRIGGERED (chance 60%, difficulty honour) - the wave lands on round 2
+[CHAOS +00:01:51] announce: A whistle carries from the treeline - help is coming.
+[CHAOS +00:01:51] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 )
+[CHAOS +00:02:41] wild: no spawn - load grace ~53s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:41] wild: region -> WLD_Main_A
+[CHAOS +00:03:41] wild: no spawn - host in combat
+[CHAOS +00:04:42] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:05:42] wild: crime-region -> (nil)
+[CHAOS +00:06:42] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:07:42] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:07:42] wild: no spawn - host in combat
+[CHAOS +00:08:42] wild: crime-region -> (nil)
+[CHAOS +00:09:40] round clock: 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 -> round 2 (CombatRoundStarted raw 2) in combat 16
+[CHAOS +00:09:40] wave scheduled: wave for combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 at round 2  
+[CHAOS +00:09:40] round policy: combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 - party 9 -> escalation anchor round 3 (party-4 8, floor 3) - tier 1 windows in rounds 1/3/5
+[CHAOS +00:09:41] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:09:41] enemy: QUEST_MOO_Drow_Female_AbsoluteGuard_Melee_000_31e885fc-06b4-4181-99b2-099fc7edfa96 lvl 8 race Drow_LolthSworn type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): QUEST_MOO_Drow_Female_AbsoluteGuard_Melee_000_31e885fc-06b4-4181-99b2-099fc7edfa96
+[CHAOS +00:09:41] enemy: S_UND_DuergarSquadAlchemist_000_c70d73e3-8ea8-433d-90d4-8be65a42325d lvl 5 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarSquadAlchemist_000_c70d73e3-8ea8-433d-90d4-8be65a42325d
+[CHAOS +00:09:41] enemy: S_UND_DuergarLoyalFocused_000_fd0fc79f-f4a6-49bd-8685-e144ecd1569f lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarLoyalFocused_000_fd0fc79f-f4a6-49bd-8685-e144ecd1569f
+[CHAOS +00:09:41] enemy: S_UND_DuergarLoyalNervous_000_2f718b5e-deb5-4224-9ee8-3b1e30acb439 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarLoyalNervous_000_2f718b5e-deb5-4224-9ee8-3b1e30acb439
+[CHAOS +00:09:41] enemy: S_UND_CheckpointMyconid_003_82a62ddf-f80a-4606-81b8-652e677ccf13 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_CheckpointMyconid_003_82a62ddf-f80a-4606-81b8-652e677ccf13
+[CHAOS +00:09:41] enemy: S_UND_CheckpointMyconid_002_82c4e48d-a058-430a-b538-9cfbf883c070 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_CheckpointMyconid_002_82c4e48d-a058-430a-b538-9cfbf883c070
+[CHAOS +00:09:41] enemy: S_UND_MyconidCircle_ServantHookHorror_01_6ccbf16f-4c9f-4975-b43d-e8569fd1c566 lvl 4 race Hook Horror type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_MyconidCircle_ServantHookHorror_01_6ccbf16f-4c9f-4975-b43d-e8569fd1c566
+[CHAOS +00:09:41] enemy: S_UND_DuergarLoyalWry_000_209fa604-0c5b-4aa6-a74b-20b7ec95dff2 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarLoyalWry_000_209fa604-0c5b-4aa6-a74b-20b7ec95dff2
+[CHAOS +00:09:41] enemy: QUEST_MOO_Duergar_Male_AbsoluteGuard_Caster_Weak_000_86ca7ff6-8987-40b7-b76b-f3d787684b70 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): QUEST_MOO_Duergar_Male_AbsoluteGuard_Caster_Weak_000_86ca7ff6-8987-40b7-b76b-f3d787684b70
+[CHAOS +00:09:41] enemy: S_UND_DuergarSquadRatty_000_0370625e-f8fe-4998-98a7-f38efb93fb42 lvl 5 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarSquadRatty_000_0370625e-f8fe-4998-98a7-f38efb93fb42
+[CHAOS +00:09:41] enemy: LTS_Underdark_Bubbly_Fireflies_B_012_b0128b48-3336-4096-ad61-0afba143e55b lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): LTS_Underdark_Bubbly_Fireflies_B_012_b0128b48-3336-4096-ad61-0afba143e55b
+[CHAOS +00:09:41] enemy: S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_2_7fbc1d31-c70e-4d84-8909-d9be9c21b8fe lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_2_7fbc1d31-c70e-4d84-8909-d9be9c21b8fe
+[CHAOS +00:09:41] enemy: S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_1_b2720c34-4937-41e7-8bd7-eb6b2833af58 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_1_b2720c34-4937-41e7-8bd7-eb6b2833af58
+[CHAOS +00:09:41] enemy: LTS_GEN_Torch_A_000_8fa302ec-e521-46be-ad52-1ed19e3048a8 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): LTS_GEN_Torch_A_000_8fa302ec-e521-46be-ad52-1ed19e3048a8
+[CHAOS +00:09:41] enemy: CONS_Potion_Poison_Resistance_001_46c2a510-be0b-46da-a026-c94c49684bca lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): CONS_Potion_Poison_Resistance_001_46c2a510-be0b-46da-a026-c94c49684bca
+[CHAOS +00:09:41] enemy: CONS_Potion_Healing_A_005_8854d488-574f-40ae-9690-a88cfd4fe14f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): CONS_Potion_Healing_A_005_8854d488-574f-40ae-9690-a88cfd4fe14f
+[CHAOS +00:09:41] enemy: CONS_Potion_AnimalSpeaking_A_000_bbc48e0f-0d78-40a4-82d5-8950d7df9bb5 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): CONS_Potion_AnimalSpeaking_A_000_bbc48e0f-0d78-40a4-82d5-8950d7df9bb5
+[CHAOS +00:09:41] enemy: LOOT_Mushroom_Swarmingtoadstool_A_017_fb6dc2be-4348-47a4-94af-360237f8111f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): LOOT_Mushroom_Swarmingtoadstool_A_017_fb6dc2be-4348-47a4-94af-360237f8111f
+[CHAOS +00:09:41] enemy: GRN_Bomb_A_70ada2c8-20f5-af8d-3d85-e009bcbba902 lvl nil race nil type ? faction nil
+[CHAOS +00:09:41] honour boost applied (CHAOS_HONOUR_BOOST): GRN_Bomb_A_70ada2c8-20f5-af8d-3d85-e009bcbba902
+[CHAOS +00:09:41] party: 8 enemies: 19
+[CHAOS +00:09:41] fight vs our own patrol - no reinforcements
+[CHAOS +00:11:43] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:12:43] wild: no spawn - host in combat
+[CHAOS +00:12:45] round clock: 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 -> round 3 (CombatRoundStarted raw 3) in combat 13
+[CHAOS +00:12:45] escalation nudge: combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 round 3 - nudge (wave 1 of 3 still possible)
+[CHAOS +00:12:45] announce: Shouting, but not from this fight. Not yet.
+[CHAOS +00:12:45] escalation window: combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 tier 1 window 2/3 round 3 30% rolled 16  HIT
+[CHAOS +00:12:45] escalation: this combat already had 1 wave(s) - strength -15% -> 20%
+[CHAOS +00:12:45] escalation: wave 1 lands in round 3 (strength 20%) - quiet through round 6 (grace 3 rounds), tier 2 windows in rounds 8/11 - nudge in round 4
+[CHAOS +00:12:45] wave scheduled: escalation for combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 at round 3 , strength 20% 
+[CHAOS +00:12:47] enemy: S_UND_DuergarLoyalNervous_000_2f718b5e-deb5-4224-9ee8-3b1e30acb439 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] enemy: S_UND_CheckpointMyconid_003_82a62ddf-f80a-4606-81b8-652e677ccf13 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:12:47] enemy: S_UND_CheckpointMyconid_002_82c4e48d-a058-430a-b538-9cfbf883c070 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:12:47] enemy: S_UND_MyconidCircle_ServantHookHorror_01_6ccbf16f-4c9f-4975-b43d-e8569fd1c566 lvl 4 race Hook Horror type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:12:47] enemy: QUEST_MOO_Drow_Female_AbsoluteGuard_Melee_000_31e885fc-06b4-4181-99b2-099fc7edfa96 lvl 8 race Drow_LolthSworn type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): QUEST_MOO_Drow_Female_AbsoluteGuard_Melee_000_31e885fc-06b4-4181-99b2-099fc7edfa96
+[CHAOS +00:12:47] enemy: S_UND_DuergarLoyalWry_000_209fa604-0c5b-4aa6-a74b-20b7ec95dff2 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarLoyalWry_000_209fa604-0c5b-4aa6-a74b-20b7ec95dff2
+[CHAOS +00:12:47] enemy: QUEST_MOO_Duergar_Male_AbsoluteGuard_Caster_Weak_000_86ca7ff6-8987-40b7-b76b-f3d787684b70 lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): QUEST_MOO_Duergar_Male_AbsoluteGuard_Caster_Weak_000_86ca7ff6-8987-40b7-b76b-f3d787684b70
+[CHAOS +00:12:47] enemy: S_UND_DuergarSquadAlchemist_000_c70d73e3-8ea8-433d-90d4-8be65a42325d lvl 5 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarSquadAlchemist_000_c70d73e3-8ea8-433d-90d4-8be65a42325d
+[CHAOS +00:12:47] enemy: S_UND_DuergarLoyalFocused_000_fd0fc79f-f4a6-49bd-8685-e144ecd1569f lvl 4 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarLoyalFocused_000_fd0fc79f-f4a6-49bd-8685-e144ecd1569f
+[CHAOS +00:12:47] enemy: S_UND_DuergarSquadRatty_000_0370625e-f8fe-4998-98a7-f38efb93fb42 lvl 5 race Duergar type Humanoid faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_DuergarSquadRatty_000_0370625e-f8fe-4998-98a7-f38efb93fb42
+[CHAOS +00:12:47] enemy: LTS_Underdark_Bubbly_Fireflies_B_012_b0128b48-3336-4096-ad61-0afba143e55b lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_2_7fbc1d31-c70e-4d84-8909-d9be9c21b8fe lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: S_UND_MyconidCircle_Checkpoint_LakeSide_ToxicWall_1_b2720c34-4937-41e7-8bd7-eb6b2833af58 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: LTS_GEN_Torch_A_000_8fa302ec-e521-46be-ad52-1ed19e3048a8 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: CONS_Potion_Poison_Resistance_001_46c2a510-be0b-46da-a026-c94c49684bca lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: CONS_Potion_Healing_A_005_8854d488-574f-40ae-9690-a88cfd4fe14f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: CONS_Potion_AnimalSpeaking_A_000_bbc48e0f-0d78-40a4-82d5-8950d7df9bb5 lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: LOOT_Mushroom_Swarmingtoadstool_A_017_fb6dc2be-4348-47a4-94af-360237f8111f lvl nil race nil type ? faction Item_Neutral_376e33c4-dd15-4c46-a586-87d8b421a0c7
+[CHAOS +00:12:47] enemy: GRN_Bomb_A_70ada2c8-20f5-af8d-3d85-e009bcbba902 lvl nil race nil type ? faction nil
+[CHAOS +00:12:47] honour boost applied (CHAOS_HONOUR_BOOST): GRN_Bomb_A_70ada2c8-20f5-af8d-3d85-e009bcbba902
+[CHAOS +00:12:47] party: 8 enemies: 19
+[CHAOS +00:12:47] fight vs our own patrol - no reinforcements

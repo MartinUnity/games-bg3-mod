@@ -198,6 +198,27 @@ promote to AGENTS.md if a session could trip over it without looking.
   `CHARACTERROOT_` literals — spawn only from **global root templates** (`Name_GUID`),
   as enumerated by the live template dump.
 - `GetHostCharacter` = the network host's PLAYER — spawning "on" it drops mobs on the party.
+- **A FACTION IS NOT AN IDENTITY MARKER (v3.104, obs #014).** The reinforcement engine used to
+  cancel a rolled wave when an enemy's faction equalled `WILD_EVIL_FACTION`
+  (`"Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6"`), believing that faction marked our wild
+  packs. It is **vanilla's generic evil-NPC faction** — vanilla goals assign it
+  (`SetFaction(_Druid, (FACTION)Evil_NPC_64321d50-…)` at
+  `Gustav/Story/RawFiles/Goals/Act1_DEN_DruidAttack.txt:2072`) and whole shipped encounters are
+  baked into it: the owner's Underdark fight (Duergar squad + drow Absolute Guard) had it on
+  **every mob**, so the guard fired on enemy #1 and both the opening wave and the escalation wave
+  were cancelled as "fight vs our own patrol". The faction is still fine as the faction we
+  *spawn into* (hostility comes from it) — it just identifies nothing about who created the actor.
+  Ownership channels that do work: our registry (`markSpawned`, rebuilt on load from the
+  savegame-persistent `SpawnNames` ledger) and our own tag `CHAOS_Spawn` (`SetTag`/`IsTagged`,
+  tags survive saves). `isOurs` now returns the channel so a cancel can name its evidence.
+  Harness: `tools/sim_ownership.py`.
+- **A combat roster is not a mob list.** `DB_Is_InCombat` + the `EnteredCombat` roster also carry
+  items, decoders and surfaces: the obs #014 fight started over picked-up stolen goods, so
+  potions, torches, bombs, mushroom piles, a toxic wall and decoder "fireflies" showed up as
+  enemies (19 participants, ~9 mobs) and each got a `CHAOS_HONOUR_BOOST`. Filter with the vanilla
+  query `Osi.IsCharacter(guid)` (`IsCharacter(_Object, _Result)`, used e.g. by
+  `SharedDev/.../GLO_DifficultyModes.txt`); if SE refuses the call, say so ONCE and keep the
+  actor — dropping a real mob is worse than keeping a torch.
 - **Every spawn we make is a TEMPORARY actor**: `CreateAtObject`'s 3rd arg is
   `_Temporary` and both engines pass `1` (v3.49 fixed the reinforcement engine, which fed
   `rand(1,3)` dx/dy into the `_Temporary`/`PlaySpawn` slots from the old "args are

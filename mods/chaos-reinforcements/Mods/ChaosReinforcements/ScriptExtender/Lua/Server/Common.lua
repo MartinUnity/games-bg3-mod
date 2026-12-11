@@ -343,7 +343,12 @@ end
 -- 2026-10-31: a wild pack survived a save/load and became an orphan - not in any
 -- Lua table, so it had no TTL/monitoring and the reinforcement engine waved onto
 -- it). Tags persist in saves, so every spawn gets tagged and discovery checks the
--- tag; the wild evil-pack faction is a second, proven channel.
+-- tag. ⚠️ The faction is NOT an identity marker (v3.104, obs #014): WILD_EVIL_FACTION is
+-- vanilla's GENERIC evil-NPC faction (`SetFaction(_Druid,
+-- (FACTION)Evil_NPC_64321d50-…)` at Gustav/.../Act1_DEN_DruidAttack.txt:2072), and whole
+-- vanilla encounters are baked into it - the owner's Underdark fight (Duergar squad, drow
+-- Absolute Guard) carried it on every mob, so a faction hit cancelled two rolled waves as
+-- "our own patrol". It stays only as the faction we SPAWN packs into (Wild.lua).
 CHAOS_TAG = "CHAOS_Spawn"
 WILD_EVIL_FACTION = "Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6"
 
@@ -353,6 +358,44 @@ function tagAsOurs(guid)
         if not ok then log("SetTag threw for", guid, "-", tostring(err)) end
     end
 end
+
+-- Returns (bool, channel) so a cancel can name WHICH channel matched - obs #014 was
+-- un-debuggable because the log said only "our own patrol" without saying on what evidence.
+function isOurs(guid)
+    if guid == nil then return false end
+    if isSpawned(guid) then return true, "registry" end
+    local ok, tagged = pcall(Osi.IsTagged, guid, CHAOS_TAG)
+    if ok and tonumber(tagged) == 1 then
+        markSpawned(guid)
+        return true, "tag"
+    end
+    return false
+end
+
+-- Is the Osiris object a CHARACTER? A fight roster also carries items, decoders and
+-- surfaces (obs #014: a stolen-goods brawl had potions, torches, bombs, mushroom piles and
+-- toxic walls as "enemies" - 19 participants of which ~9 were mobs, and CHAOS_HONOUR_BOOST
+-- went onto the lot). `IsCharacter(_Object, _Result)` is a vanilla query (used by
+-- SharedDev/.../GLO_DifficultyModes.txt), so SE answers it; no usable answer = keep the
+-- actor, because dropping a real mob is worse than keeping a torch.
+local characterQueryOk = nil
+function isCharacterGuid(guid)
+    local ok, res = pcall(Osi.IsCharacter, guid)
+    if not ok then
+        -- say once that the filter is inert, so a log full of potions has a reason attached
+        if characterQueryOk ~= false then
+            characterQueryOk = false
+            log("isCharacter: Osi.IsCharacter unavailable -", tostring(res),
+                "- roster filter OFF, items stay in the enemy list")
+        end
+        return true
+    end
+    if characterQueryOk == nil then characterQueryOk = true end
+    if type(res) == "boolean" then return res end
+    local n = tonumber(res)
+    return n == nil or n ~= 0
+end
+
 
 -- v3.48.4 (obs #004 "Not Found" humanoids): spawn names are remembered in a savegame-
 -- persistent ModVar so a SessionLoaded sweep can re-apply them to mobs that survived a
@@ -405,18 +448,26 @@ function SweepSpawnNames(tag)
     end)
 end
 
--- "is this ours?", session-independent: registry first (cheap), then the
--- persistent tag query; a tag hit re-registers the guid so later checks are cheap
-function isOurs(guid)
-    if guid == nil then return false end
-    if isSpawned(guid) then return true end
-    local ok, tagged = pcall(Osi.IsTagged, guid, CHAOS_TAG)
-    if ok and tonumber(tagged) == 1 then
-        markSpawned(guid)
-        return true
-    end
-    return false
+-- v3.104: the SpawnNames ledger (guid -> name, savegame-persistent) is a second registry
+-- source: every named spawn from a previous session is "ours" again on load, without
+-- waiting for a tag hit. (The wild adopt pass covers group members; this covers wave
+-- leftovers, which is what the patrol guard needs.)
+function RebuildSpawnRegistry()
+    pcall(function ()
+        local vars = Ext.Vars.GetModVariables(CHAOS_MODULE_UUID)
+        local names = type(vars) == "table" and vars.SpawnNames or nil
+        if type(names) ~= "table" then return end
+        local n = 0
+        for guid in pairs(names) do
+            markSpawned(guid)
+            n = n + 1
+        end
+        if n > 0 then log("registry:", n, "spawn(s) re-registered from the SpawnNames ledger") end
+    end)
 end
+
+-- "is this ours?" used to live here; v3.104 moved it next to the tag constant above so the
+-- faction landmine and the ownership channels sit in one place.
 
 -- over-level tolerance: SetLevel is refused by some templates (in-game: a native
 -- lvl-10 Flaming Fist caster kept its lvl-10 spell list while "hp 7" passed every
@@ -1372,6 +1423,7 @@ function RunLoadWork(origin)
     log("load: running the load-time ledger pass (triggered by", tostring(origin) .. ")")
     pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
     pcall(ReportLedgerSizes)
+    pcall(RebuildSpawnRegistry)     -- v3.104: survivors of a save are "ours" again before any sweep
     pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
     pcall(ReportProbeSpawns)
 end

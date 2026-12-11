@@ -216,3 +216,50 @@ honour short-circuits it anyway. First real fight of that session, honour ladder
 The buggy capture (quoted above) is kept next to it as `013-encounter-second-wave-seems-wrong-band-0-10-on-h.log`.
 
 logfile: 013-2-encounter-second-wave-seems-wrong-band-0-10-on-h.log
+
+# 014. Reinforcements to a fight did not spawn
+
+From log:
+"[CHAOS +00:01:51] ================ COMBAT 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 STARTED ================
+[CHAOS +00:01:51] encounter draw: second wave 6% (band 0-30%, difficulty honour)
+[CHAOS +00:01:51] CombatStarted 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 TRIGGERED (chance 60%, difficulty honour) - the wave lands on round 2
+[CHAOS +00:01:51] announce: A whistle carries from the treeline - help is coming.
+[CHAOS +00:01:51] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 )
+[CHAOS +00:02:41] wild: no spawn - load grace ~53s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:41] wild: region -> WLD_Main_A
+[CHAOS +00:03:41] wild: no spawn - host in combat
+[CHAOS +00:04:42] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:05:42] wild: crime-region -> (nil)
+[CHAOS +00:06:42] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:07:42] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:07:42] wild: no spawn - host in combat
+[CHAOS +00:08:42] wild: crime-region -> (nil)
+[CHAOS +00:09:40] round clock: 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 -> round 2 (CombatRoundStarted raw 2) in combat 16
+[CHAOS +00:09:40] wave scheduled: wave for combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 at round 2  
+[CHAOS +00:09:40] round policy: combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 - party 9 -> escalation anchor round 3 (party-4 8, floor 3) - tier 1 windows in rounds 1/3/5
+[CHAOS +00:09:41] Race static sample written to profile file Chaos_race_dump.txt"
+
+However, no spawns ever happened.
+
+Since it referenced a second logfile (Chaos_race_dump.txt) I've copied that in here as: 014-Chaos_race_dump.txt
+(that file is ours, not the game's: `discover()` writes one Race static sample per session to keep the
+combat log readable — it is a side effect of the delivery attempt, not an error.)
+
+Root cause: the wave WAS rolled and DID arrive at its round, then the patrol guard cancelled it —
+`party: 8 enemies: 19` followed by `fight vs our own patrol - no reinforcements` (twice: the round-2
+opening wave and the round-3 escalation wave). The guard asked
+`e.fac == WILD_EVIL_FACTION`, but `Evil NPC_64321d50-…` is vanilla's *generic* evil-NPC faction
+(vanilla assigns it itself: `SetFaction(_Druid, (FACTION)Evil_NPC_64321d50-…)` at
+`Gustav/.../Act1_DEN_DruidAttack.txt:2072`) — every Duergar and the drow Absolute Guard in this
+Underdark fight carried it, so the first enemy matched and the fight read as one of our own patrols.
+The 19 "enemies" are the other half of the picture: the stolen-goods brawl rosters the goods too
+(potions, torches, bombs, mushroom piles, toxic walls, decoder fireflies), and each of those got a
+`CHAOS_HONOUR_BOOST`. Knock-on: the cancelled opening wave still counted as a wave, so the escalation
+wave paid `strength -15% -> 20%` for help that never came.
+
+Status: ** FIXED in v3.104** (installed, awaiting owner re-test) — ownership is registry + our own
+`CHAOS_Spawn` tag only (rebuilt on load from the `SpawnNames` ledger), the cancel now prints which
+channel matched, non-characters are filtered out of the roster via `Osi.IsCharacter`, and only waves
+that actually spawned count against the ladder. Harness: `tools/sim_ownership.py` (18 checks).
+
+logfile: 014-reinforcements-to-a-fight-did-not-spawn.log

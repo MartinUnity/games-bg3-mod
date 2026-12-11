@@ -2,6 +2,33 @@
 
 ## Open right now
 
+- **v3.104 — obs #014: rolled waves were being cancelled by a false "our own patrol" (2026-12-11,
+  branch `fix-difficulty-probe`; PAK INSTALLED)**:
+  the owner's honour fight rolled twice (`TRIGGERED (chance 60%)` → round-2 wave; escalation
+  `30% rolled 16 HIT`) and nothing ever spawned. The log names the culprit:
+  `party: 8 enemies: 19` then `fight vs our own patrol - no reinforcements`. The patrol guard tested
+  `e.fac == WILD_EVIL_FACTION`, but `Evil NPC_64321d50-…` is **vanilla's generic evil-NPC faction**
+  (vanilla assigns it in `Act1_DEN_DruidAttack.txt:2072`; whole encounters are baked into it) — every
+  Duergar and the drow Absolute Guard in that Underdark fight carried it, so enemy #1 matched and both
+  waves were cancelled. Ownership is now registry + our own `CHAOS_Spawn` tag only (both persist; the
+  registry is also rebuilt on load from the `SpawnNames` ledger), and the cancel logs **which**
+  channel matched, which it never did before. Same roster, second defect: that fight started over
+  picked-up stolen goods, so potions/torches/bombs/mushroom piles/a toxic wall/decoder fireflies were
+  counted as enemies (19 "enemies", ~9 mobs) and each got a `CHAOS_HONOUR_BOOST`; `discover()` now
+  filters through the vanilla `Osi.IsCharacter` query and says so once if SE refuses that call.
+  Knock-on fixed: a cancelled wave still incremented `cs.waves`, so the next wave paid the 15% size
+  penalty for help that never arrived (`already had 1 wave(s) - strength -15% -> 20%` in that log) —
+  `reinforce` now returns the spawned count and only landed waves count.
+  Gates: lint_lua 16/0, **new** `tools/sim_ownership.py` 18/18 (vanilla evil-NPC mob is not ours +
+  source guard that the faction clause stays out + registry/tag channels + ledger rebuild + item
+  filter incl. the "query unavailable" fallback), sim_load_work 20/20, sim_difficulty_probe 29/29,
+  sim_rounds 65/0, sim_tune 0, sim_panel_toggle 0, sim_join_toast 35/0, sim_pack_pick 712/712,
+  check_pack_entries PASS.
+  **Owner re-test pending**: the same kind of fight should now spawn
+  (`wave: type … budget …` → `spawn …` → `wave done: N spawned`), the roster lines should drop the
+  goods (`discovery: skipped N non-character participant(s): …`), and a genuine own-patrol cancel
+  should read `fight vs our own patrol - no reinforcements ( <guid> is ours by tag|registry )`.
+
 - **v3.103 — the difficulty probe was never firing: honour playtests ran the BASELINE ladder
   (2026-12-11, branch `fix-difficulty-probe`; PAK INSTALLED)**:
   obs #013 ("second wave band 0-10% on Honour") is not a wave-math bug — the engine never knew the
