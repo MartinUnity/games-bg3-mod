@@ -148,7 +148,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.104**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.105**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -167,7 +167,7 @@ moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`
 (GOTCHAS §4).
 Console commands (`!chaos`, `!chaos_status`, `!chaos_diff`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
 `!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`,
-`!chaos_packs`, `!chaos_packtest`, `!chaos_look`):
+`!chaos_packs`, `!chaos_packtest`, `!chaos_look`, `!chaos_up`):
 `docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 

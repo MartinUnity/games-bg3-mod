@@ -26,6 +26,7 @@ game restart, nothing persisted).
 |---|---|---|
 | `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
+| `!chaos_up` | How many wild packs are up right now (0-3) — one line each: alive/total, type, faction, map coords, distance from the host, which clock ends it (v3.105) (§3.16) | nothing, read-only |
 | `!chaos_diff [tier]` | Probe the game difficulty and print the **raw evidence** behind the tier + the live ladder; `honour\|tactician\|baseline` forces a tier (memory-only), `auto` clears it (§3.15) | nothing, read-only unless forced |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
@@ -546,6 +547,41 @@ Reading the evidence half:
 cleared by `!chaos_diff auto` or a save load — so both ladders can be A/B-ed in one session.
 Note the ladder difference is large (baseline 30% waves / band 0-10 vs honour 60% / band 0-30,
 plus `extraDice`, `chaosType`, wild rate and budget), which is exactly what obs #013 was missing.
+
+### 3.16 `!chaos_up` — how many packs are up, and where (v3.105)
+
+The owner's convenience ask: the wild engine holds up to `WILD_MAX_GROUPS` = 3 packs at a time and
+there was no way to see the current number in play.
+
+⚠️ **A number badge over the settings-panel hotbar icon is not reachable from Lua** (checked
+2026-12-11, do not re-litigate): BG3 draws that corner number from a spell's CHARGES, and nothing
+can set charges at runtime — no `Charge*` call exists in `story_header.div`, none in the vendored
+SE API; the shout's hover text is a static loca handle (`data "Description"`), so "hover shows the
+count" is out for the same reason. The live count therefore rides the toasts the wilds already fire:
+
+```
+A hostile warband prowls nearby... (2/3 up)
+The wilds quiet down (1/3 up)
+```
+
+- **up = roaming, not yet engaged**: a pack that aggros leaves `groups` and becomes an ordinary
+  fight, so it is not counted (and the `dropped` toast deliberately does not fire for aggro — the
+  party notices that by itself).
+- The count suffix is on the three arrival toasts, the load-time adopt toast, and on every removal
+  the party did not cause by fighting (idle reaper, TTL expiry, wiped-out pack).
+- Toast width: the project rule is ≤82 chars/line (`sim_join_toast.py`); the adopt wording was
+  shortened so the suffix fits.
+
+Console detail, one line per pack (shape, not a capture):
+
+```
+wild packs up: 2/3
+  pack 3 - 5/5 alive, Humanoid (evil) map 118, -241 96m away - fades in ~5min
+  pack 4 - 3/6 alive, Undead (evil) map 305, -118 214m away - fades in ~17min
+```
+
+The total is also in the pipeline snapshot: `!chaos_status` → `groups 2/3` (§3.2). `!chaos_kit`
+(§3.10) inspects the nearest pack's gear.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

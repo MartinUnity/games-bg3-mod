@@ -528,6 +528,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`target,status,cause`, :851), `ApplyStatus` arity 5 (:850), `StatusApplied/Removed`
   listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
 
+- **A hotbar icon cannot carry a live number, and its tooltip is static (v3.105 — do not
+  re-litigate)**. BG3 draws the corner badge on an ability icon from the spell's CHARGES, and
+  nothing can set charges at runtime: no `Charge*` call in `story_header.div`, none in the vendored
+  SE API. `DisplayName`/`Description` on a passive, shout or status are loca handles, so
+  hover-over text is fixed at build time — "show the current count on the settings button" has no
+  stats/Lua route. The dynamic-text channel that DOES work is the IMGUI toast (`Announce`,
+  Common.lua), width rule ≤82 chars per line (`sim_join_toast.py`), plus console readouts.
+
 - **The engine's numbers have ONE read point, and two couplings to respect (v3.92)**. Every wave /
   escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua) at roll time — nothing
   caches the profile numbers (v3.103 caches only the positively-probed difficulty *tier*, and a

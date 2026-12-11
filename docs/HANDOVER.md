@@ -2,6 +2,23 @@
 
 ## Open right now
 
+- **v3.105 — "how many wild packs are up?" is visible in play (2026-12-11, branch
+  `fix-difficulty-probe`; PAK INSTALLED)**:
+  the owner asked for the 0-3 wild count on the settings-panel button (or as hover text). Both are
+  **impossible from Lua** — that badge is a spell's CHARGES and nothing sets charges at runtime, and
+  tooltips are loca handles (GOTCHAS §4, new bullet, so this is not re-litigated). What shipped
+  instead rides channels we already own: the live count is a suffix on the wild toasts —
+  `A hostile warband prowls nearby... (2/3 up)`, and on the side that removes a pack
+  (`The wilds quiet down (1/3 up)`, fired by the idle reaper / TTL expiry / a wiped pack, never by
+  aggro: an engaged pack left the pool and the party notices) — plus **`!chaos_up`** (one line per
+  pack: alive/total, type, faction, map coords, metres from the host, which clock ends it).
+  `!chaos_status` already carried the total as `groups N/3`. Adopt toast wording was shortened so the
+  suffix stays inside the 82-char toast width. Gates: lint_lua 16/0, all eight sims green; no harness
+  executes Wild.lua, so the count lines themselves are unverified until the owner runs
+  `!chaos_up` (also: `dropped` counter + `Announce` sit inside the wild monitor tick, which has no
+  sim).
+  Untouched from v3.104: **obs #014 owner re-test still pending.**
+
 - **v3.104 — obs #014: rolled waves were being cancelled by a false "our own patrol" (2026-12-11,
   branch `fix-difficulty-probe`; PAK INSTALLED)**:
   the owner's honour fight rolled twice (`TRIGGERED (chance 60%)` → round-2 wave; escalation
