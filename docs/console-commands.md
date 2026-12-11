@@ -26,6 +26,7 @@ game restart, nothing persisted).
 |---|---|---|
 | `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
+| `!chaos_diff [tier]` | Probe the game difficulty and print the **raw evidence** behind the tier + the live ladder; `honour\|tactician\|baseline` forces a tier (memory-only), `auto` clears it (§3.15) | nothing, read-only unless forced |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
@@ -70,15 +71,20 @@ combat already ended in the meantime the wave stands down instead of spawning
 it acts like a no-fight call (pool fallback), so call it DURING a fight.
 
 ### 3.2 `!chaos_status` — pipeline snapshot
-Two lines (v3.74 adds the difficulty profile to both; v3.83 adds arrival/escalation knobs
-and a third line from the round clock):
+Three lines (v3.74 adds the difficulty profile to both; v3.83 adds arrival/escalation knobs
+and a line from the round clock; v3.103 adds the probe-evidence line):
 ```
-status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave 35% chaosType 30% | arrival round 2 escalation base round 6 (party-4, floor 3) cap 60% esc waves/combat 3 | toggles: wilds ON reinforce ON
+status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave draw 0-30% per fight chaosType 30% | arrival round 2 | ladder anchor 8 (party-4, floor 3) tier1 windows 8/30/50% tier2+ 25/50% each roll capped 75% ladder waves 3 size cap 60% | toggles: wilds ON reinforce ON
+difficulty probe: honour - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE active on mob …
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
 wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
 ```
 - `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
   knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
+- `difficulty probe:` (v3.103) = the raw evidence behind that tier — what each of the two
+  checks answered. If the tier ever looks wrong again this line names the cause (a refused DB
+  read, an honour fact that is not written yet, no mob in reach for the hard-status check).
+  `!chaos_diff` (§3.15) re-runs the probe and prints the ladder it implies.
 - `misses` = combat rolls without a wave (each adds +stack to the next roll)
 - `armed N` = combats the round clock is driving (arrival + escalation), `waves pending` =
   warned-about waves still waiting for their arrival round
@@ -515,6 +521,31 @@ its own vanilla numbers; landing back on the default index clears a knob. Bent v
 logged at load — never silently on.
 Still console-only (not knobs): `stackMin/stackMax` (the miss ratchet), `wild`/`heartbeatMs`,
 `secondWaveMax`, `extraDice`, `leader`, `maxSpawns`, `chanceType`.
+
+### 3.15 `!chaos_diff [auto|baseline|tactician|honor]` — the difficulty probe, probed (v3.103)
+
+Obs #013: an Honour playtest logged `encounter draw: second wave 10% (band 0-10%, difficulty
+baseline)` — i.e. the honour ladder had never been live in any captured session (GOTCHAS §3).
+This command runs the probe on demand and prints what each check actually saw:
+
+```
+difficulty: honour (console) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE active on mob 4adb3f0f-…
+difficulty now: honour | wave chance 60% (cap 60%) | second wave draw 0-30% per fight | extra dice 2 | chaos type 30% | wild chance 45% | budget x1.5 | arrival round 2 | ladder anchor 8
+```
+
+Reading the evidence half:
+
+| Evidence says | Meaning |
+|---|---|
+| `DB_HonorMode_Enabled = nil` / `:Get refused` | the Osiris story is not queryable in this context — the probe is running too early (it must not run inside `SessionLoaded`) |
+| `DB_HonorMode_Enabled empty` | the level is up but vanilla has not written the honour fact yet (it is written off `LevelLoaded`), **or** the game really is not Honour |
+| `HEALTHBOOST_HARDCORE: no mob in reach to test` | the hard check had no subject (out of combat); a `baseline` read like this stays *provisional* and is retried (throttled 15 s) |
+| `HEALTHBOOST_HARDCORE absent on N mob(s)` | positively not hard — Tactician/Honour put that status on **mobs**, never on players |
+
+`!chaos_diff honour` (or `tactician` / `baseline`) pins the tier without probing — memory-only,
+cleared by `!chaos_diff auto` or a save load — so both ladders can be A/B-ed in one session.
+Note the ladder difference is large (baseline 30% waves / band 0-10 vs honour 60% / band 0-30,
+plus `extraDice`, `chaosType`, wild rate and budget), which is exactly what obs #013 was missing.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

@@ -190,4 +190,19 @@ This is while playing on Honour.
 From log:
 "[CHAOS +00:18:53] encounter draw: second wave 10% (band 0-10%, difficulty baseline)"
 
+Root cause (settled offline): the band was computed correctly — for the **baseline** profile. The
+engine never detected Honour: `difficulty probe: baseline` appears in *every* captured log since
+v3.74. The probe ran inside the `SessionLoaded` handler (+4 s), where Osiris DB reads are refused
+("restricted context"), and `DB_HonorMode_Enabled` is only written by the vanilla `GLO_HonorMode`
+goal off `LevelLoaded` (~+14 s here, cf. the `wild: gate OPEN WLD_Main_A` line); its fallback half
+read `HEALTHBOOST_HARDCORE` off the host, which `_Hero` guarantees players never carry. So the
+whole honour ladder (second wave 0-30, wave chance 60/cap 60, extra dice, chaos type, wild rate,
+`CHAOS_HONOUR_BOOST`) has been dead in every session — obs #013 is the symptom, not a wave-math bug.
+
+Status: ** FIXED in v3.103** (installed) — probe moved to `LevelGameplayStarted+3s` + lazy re-probe
+at roll points, the hard-status check now runs on mobs, and the evidence is printed by
+`!chaos_status` plus the new `!chaos_diff`. Expected next Honour session:
+`difficulty: honour (LevelGameplayStarted+3s) …` and
+`encounter draw: second wave N% (band 0-30%, difficulty honour)`.
+
 logfile: 013-encounter-second-wave-seems-wrong-band-0-10-on-h.log

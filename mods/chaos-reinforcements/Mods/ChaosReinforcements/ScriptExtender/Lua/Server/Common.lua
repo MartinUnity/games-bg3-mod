@@ -107,18 +107,17 @@ HEAVY_TYPES = { Dragon = true, Giant = true, Celestial = true }
 LEVEL_JITTER = 2     -- SetLevel target = hostLevel + rand(-J, +J) above the soft cap
 
 -- Difficulty profiles (v3.74, owner: scale the chaos levers by game difficulty instead of
--- a flat baseline). Detection is engine-native, no custom stats needed:
---   honour    = Osi.DB_HonorMode_Enabled has a row (vanilla engine-written DB, arity 1 -
---               the same fact our story goals gate on; whitelisted as an ENGINE_DB in
---               tools/compile_goals.py)
---   tactician = any "hard" difficulty: vanilla Character.txt _Base maps
---               DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE", and STATUS_HARD
---               covers Tactician AND Honour -> an active HEALTHBOOST_HARDCORE on the host
---               means "hard or above" (our GustavDev override only commented the Boosts
---               lines; the status itself is still applied). Honour is then split off by
---               the DB above. Everything else = baseline.
--- Difficulty is fixed per savegame, so the probe is cached per session and re-run on
--- SessionLoaded (new game / save load).
+-- a flat baseline). Detection uses vanilla facts only, no custom stats:
+--   honour    = `DB_HonorMode_Enabled` has a row (arity 1 - the same fact our story goals
+--               gate on). NB it is NOT engine-written: the vanilla goal
+--               `SharedDev/.../Goals/GLO_HonorMode.txt` writes it from a rule that fires on
+--               `LevelLoaded`, so it does not exist until the level is up (v3.103).
+--   tactician = "hard or above" = `HEALTHBOOST_HARDCORE` is active on a MOB. Vanilla
+--               `Character.txt _Base` maps `DifficultyStatuses "STATUS_HARD:
+--               HEALTHBOOST_HARDCORE"`, but `_Hero` (every player character) REPLACES that
+--               field with `STATUS_EASY:PLAYER_BONUSES_EASYMODE` - players never carry it,
+--               so the probe reads it off the characters in the live fight (v3.103).
+--   baseline  = neither of the above, positively observed.
 DIFF_PROFILES = {
     baseline = { label = "baseline", reinforce = 30, stackMin = 10, stackMax = 30, chanceCap = 33,
                  wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
@@ -183,41 +182,117 @@ DIFF_PROFILES = {
 --   escMaxWaves    the ladder's length - how many escalation waves one combat may get.
 --   escChanceCap   v3.85 clamp on any single ladder window (75: whatever the window
 --                  percentages become, no one roll is ever certain).
-local cachedTier = nil
-local function probeDifficulty()
-    local honour = false
-    pcall(function ()
-        local db = Osi.DB_HonorMode_Enabled
-        if db then
-            local ok, rows = pcall(function () return db:Get(nil) end)
-            if ok and type(rows) == "table" then
-                for _ in pairs(rows) do honour = true break end
-            end
+local cachedTier = nil        -- set ONLY by a positive (honour/tactician) read: sticky per save
+local hardSeen = false        -- sticky latch: HEALTHBOOST_HARDCORE seen on a mob
+local forcedTier = nil        -- !chaos_diff override, memory-only (console-commands.md §1)
+local tierEvidence = "not probed yet"
+local lastLoggedTier = nil
+local lastProbeMs = nil
+local PROBE_RETRY_MS = 15000  -- a provisional "baseline" is re-probed at most this often
+local HARD_STATUS = "HEALTHBOOST_HARDCORE"
+local PROBE_SUBJECTS = 8      -- status checks per probe (any fight fits, no per-frame cost)
+
+-- v3.103 (obs #013): the old probe ran INSIDE the SessionLoaded handler (+4 s) and cached its
+-- answer for the whole session. Two things made that always read "baseline", so every honour
+-- playtest in every captured log ran the baseline profile (second wave band 0-10, reinforce 30):
+--   1. Osiris DB reads at SessionLoaded time are refused ("Attempted to read Osiris database in
+--      restricted context" - already recorded in Probe.lua from v2), and even when a read is
+--      allowed the honour fact does not exist yet: the vanilla GLO_HonorMode goal writes it from
+--      a `LevelLoaded` rule, i.e. ~10 s after SessionLoaded.
+--   2. The "hard or above" half tested the HOST, and players never carry HEALTHBOOST_HARDCORE
+--      (`_Hero` replaces `_Base`'s DifficultyStatuses - see GOTCHAS §4).
+-- The probe therefore runs at roll points and once the level is up, never from SessionLoaded,
+-- and keeps its raw evidence so a future report settles itself from the log.
+local function honourEvidence()
+    local db = Osi.DB_HonorMode_Enabled
+    if db == nil then
+        return false, "DB_HonorMode_Enabled = nil (Osiris story not loaded yet)"
+    end
+    local ok, rows = pcall(function () return db:Get(nil) end)
+    if not ok then
+        return false, "DB_HonorMode_Enabled:Get refused - " .. tostring(rows)
+    end
+    local n = 0
+    if type(rows) == "table" then
+        for _ in pairs(rows) do n = n + 1 end
+    end
+    if n > 0 then return true, "DB_HonorMode_Enabled has " .. n .. " row(s)" end
+    return false, "DB_HonorMode_Enabled empty (fact is written on LevelLoaded)"
+end
+
+-- The hard check needs a subject that CAN carry the status: mobs of the live fight.
+-- DB_Is_InCombat (arity 2) is already populated when the CombatStarted "after" listener runs -
+-- Rounds.lua prints its participant count in that very moment.
+local function hardEvidence()
+    local skip, tested, hit = {}, 0, nil
+    for _, g in ipairs(factGuids("DB_Players", 1)) do skip[tostring(g)] = true end
+    for _, g in ipairs(factGuids("DB_Is_InCombat", 2)) do
+        local key = tostring(g)
+        if not skip[key] and tested < PROBE_SUBJECTS then
+            tested = tested + 1
+            local ok, has = pcall(Osi.HasActiveStatus, g, HARD_STATUS)
+            if ok and (has == 1 or has == true) then hit = key break end
         end
-    end)
-    if honour then return "honour" end
-    -- STATUS_HARD (Tactician/Honour): the host carries HEALTHBOOST_HARDCORE
-    local host = nil
-    pcall(function ()
-        local okH, h = pcall(Osi.GetHostCharacter)
-        if okH and h and h ~= "" then host = h end
-    end)
-    if host then
-        local okS, has = pcall(Osi.HasActiveStatus, host, "HEALTHBOOST_HARDCORE")
-        if okS and (has == 1 or has == true) then return "tactician" end
     end
-    return "baseline"
+    if hit then return true, HARD_STATUS .. " active on mob " .. hit end
+    if tested == 0 then return false, HARD_STATUS .. ": no mob in reach to test" end
+    return false, HARD_STATUS .. " absent on " .. tested .. " mob(s) tested"
 end
+
+function difficultyEvidence() return tierEvidence end
+
+-- Runs a probe. A positive tier is cached for the session (difficulty is fixed per savegame);
+-- "baseline" is kept PROVISIONAL so the next roll point tries again. Logs on change or when
+-- forced from a hook / the console.
+function ProbeDifficulty(origin)
+    local hon, evH = honourEvidence()
+    local hard, evHard = hardEvidence()
+    if hard then hardSeen = true end
+    local tier, how = forcedTier, "override"
+    if not tier then
+        if hon then tier = "honour"
+        elseif hardSeen then tier = "tactician"
+        else tier = "baseline" end
+        how = tostring(origin or "probe")
+    end
+    lastProbeMs = MonotonicMs()
+    tierEvidence = forcedTier and ("FORCED " .. forcedTier .. " | honour: " .. evH ..
+                                   " | hard: " .. evHard)
+                         or ("honour: " .. evH .. " | hard: " .. evHard)
+    if tier ~= "baseline" and not forcedTier then cachedTier = tier end
+    if forcedTier or tier ~= lastLoggedTier then
+        log("difficulty:", tier, "(" .. how .. ")", "-", tierEvidence)
+        lastLoggedTier = tier
+    end
+    return tier
+end
+
 function difficultyTier()
-    if cachedTier == nil then
-        cachedTier = probeDifficulty()
-        log("difficulty probe:", cachedTier)
+    if forcedTier then return forcedTier end
+    if cachedTier then return cachedTier end
+    local now = MonotonicMs()
+    if not lastProbeMs or not now or (now - lastProbeMs) >= PROBE_RETRY_MS then
+        ProbeDifficulty("lazy")
     end
-    return cachedTier
+    return cachedTier or "baseline"
 end
+
 function diffProfile()
     return DIFF_PROFILES[difficultyTier()] or DIFF_PROFILES.baseline
 end
+
+function ResetDifficultyProbe(reason)
+    cachedTier, hardSeen, forcedTier, lastProbeMs, lastLoggedTier = nil, false, nil, nil, nil
+    tierEvidence = "not probed yet"
+    log("difficulty: reset (" .. tostring(reason) .. ") - probe deferred to the level-up hook" ..
+        " / the first roll (DB reads at SessionLoaded are refused)")
+end
+
+pcall(function ()
+    Ext.Events.SessionLoaded:Subscribe(function ()
+        ResetDifficultyProbe("SessionLoaded")   -- a load can be a different save
+    end)
+end)
 
 -- v3.75 honour-only random stat boost. The stats layer cannot split Tactician vs Honour
 -- (DifficultyStatuses keys are only EASY/MEDIUM/NORMAL/HARD), so HEALTHBOOST_HARDCORE carries
@@ -239,12 +314,6 @@ function applyHonourBoost(guid)
         end
     end)
 end
-pcall(function ()
-    Ext.Events.SessionLoaded:Subscribe(function ()
-        cachedTier = nil   -- new game / save load: re-probe (difficulty is fixed per save)
-        log("difficulty re-probe on SessionLoaded:", difficultyTier())
-    end)
-end)
 
 -- registry of every character THIS MOD spawned (wave reinforcements + wild groups):
 -- lets the reinforcement engine recognize "this fight is against our own patrol"
@@ -1258,6 +1327,34 @@ pcall(function ()
     end)
 end)
 
+-- v3.103 (obs #013): a probe FOR the difficulty probe. It prints the raw evidence behind the
+-- tier (which of the two checks answered, and what each one actually saw), plus the ladder the
+-- engine is playing with right now - so "the honour levers never fired" is a one-line question.
+-- Forcing a tier is memory-only, like every other console override.
+pcall(function ()
+    Ext.RegisterConsoleCommand("chaos_diff", function (arg)
+        arg = tostring(arg or ""):lower()
+        if arg == "honour" or arg == "honor" then
+            forcedTier = "honour"; log("difficulty: override set -> honour (memory-only)")
+        elseif arg == "tactician" then
+            forcedTier = "tactician"; log("difficulty: override set -> tactician (memory-only)")
+        elseif arg == "baseline" then
+            forcedTier = "baseline"; log("difficulty: override set -> baseline (memory-only)")
+        elseif arg == "auto" or arg == "clear" then
+            forcedTier = nil; log("difficulty: override cleared, probing again")
+        end
+        ProbeDifficulty("console")
+        local P = diffProfile()
+        log("difficulty now:", difficultyTier(),
+            "| wave chance", P.reinforce .. "% (cap " .. (P.chanceCap or 100) .. "%)",
+            "| second wave draw 0-" .. (P.secondWaveMax or 0) .. "% per fight",
+            "| extra dice", P.extraDice, "| chaos type", P.chaosType .. "%",
+            "| wild chance", P.wild .. "%", "| budget x" .. P.budgetMul,
+            "| arrival round", P.waveRound or 2,
+            "| ladder anchor", P.escalate or "off")
+    end)
+end)
+
 -- v3.63 ONE load-time pass, TWO triggers. ⚠️ Owner session 2026-11-30 (v3.61/62, 3 min in the
 -- game): NONE of the `SessionLoaded`+`WaitFor(5000)` callbacks ever ran - no `vars:` line, no
 -- `gear: swept`, no adopt - while the Osiris-driven wild monitor ticked happily ("wild: no spawn"
@@ -1288,8 +1385,16 @@ if not okSub then log("hooks: SessionLoaded subscribe FAILED -", tostring(errSub
 
 local okEvt, errEvt = pcall(function ()
     Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function ()
-        pcall(Ext.Timer.WaitForRealtime, 3000, function () pcall(RunLoadWork, "LevelGameplayStarted+3s") end)
+        pcall(Ext.Timer.WaitForRealtime, 3000, function ()
+            pcall(RunLoadWork, "LevelGameplayStarted+3s")
+            -- v3.103: this is also the first moment the honour fact EXISTS (the vanilla
+            -- GLO_HonorMode goal writes DB_HonorMode_Enabled off LevelLoaded), so the
+            -- difficulty probe hangs here too - on every level, not run-once, until it lands
+            -- on a positive tier (after that the tier is sticky for the save).
+            if cachedTier == nil then pcall(ProbeDifficulty, "LevelGameplayStarted+3s") end
+        end)
     end)
 end)
 if not okEvt then log("hooks: LevelGameplayStarted listener FAILED -", tostring(errEvt)) end
-log("hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)")
+log("hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s" ..
+    ", difficulty probe on the level-up trigger)")

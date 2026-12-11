@@ -165,15 +165,31 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 3. Osiris / spawn & combat behaviour
 
-- **Reading the game difficulty from Lua (v3.74)**: honour = `Osi.DB_HonorMode_Enabled:Get(nil)`
-  returns a row (vanilla engine-written DB, arity 1 — the same fact the story goals gate on);
-  "hard or above" (Tactician AND Honour) = the host has an active `HEALTHBOOST_HARDCORE`
-  status (`Osi.HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`), because vanilla
-  `Character.txt _Base` maps `DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE"` and
-  our GustavDev override only commented the Boosts lines — the status is still applied.
-  Split: honour DB first, then the status → tactician, else baseline. Cache per session,
-  re-probe on `SessionLoaded` (difficulty is fixed per savegame). Implemented as
-  `difficultyTier()`/`diffProfile()` in `Server/Common.lua`.
+- **Reading the game difficulty from Lua (v3.103 rewrite, obs #013)** — three facts, the first
+  two of which silently killed the v3.74 probe in EVERY captured session (all said
+  `difficulty baseline`, so honour playtests ran baseline numbers: second-wave band 0-10
+  instead of 0-30, wave chance 30 instead of 60…):
+  1. **Osiris DB reads inside the `SessionLoaded` handler are refused** —
+     "Attempted to read Osiris database in restricted context" (known since Probe.lua v2).
+     Any fact probe must run later: from an Osiris listener, a `WaitForRealtime` off
+     `LevelGameplayStarted`, or lazily at a roll point.
+  2. **`DB_HonorMode_Enabled` is NOT engine-written.** The vanilla goal
+     `SharedDev/Story/RawFiles/Goals/GLO_HonorMode.txt` writes `DB_HonorMode_Enabled(1)` from
+     rules that fire on `LevelLoaded(_LevelName)` / `RulesetModifierChangedBool(HONOUR_STATS_…)`,
+     ~10 s after SessionLoaded. Reading it earlier = empty, and a *negative* read is only
+     meaningful once the level is actually up.
+  3. **`HEALTHBOOST_HARDCORE` never sits on a player.** `Character.txt _Hero` (the base of
+     every player character) REPLACES `_Base`'s `DifficultyStatuses` with
+     `STATUS_EASY:PLAYER_BONUSES_EASYMODE` — the hard status lands on **mobs** only. Probe it
+     off a mob: `factGuids("DB_Is_InCombat", 2)` minus `DB_Players`, `HasActiveStatus`.
+     (`DB_Is_InCombat` IS populated while the `CombatStarted` "after" listener runs — that is
+     exactly when `Rounds.lua` prints its participant count.)
+  Working shape (`difficultyTier()`/`ProbeDifficulty()` in `Server/Common.lua`): positive tiers
+  are sticky for the session (difficulty is fixed per savegame), a `baseline` read stays
+  *provisional* and is re-tried (throttled 15 s), everything is reset on `SessionLoaded`
+  without probing, and each probe keeps its raw evidence string → printed by `!chaos_status`
+  and `!chaos_diff`, which can also force a tier for A/B testing. Harness:
+  `tools/sim_difficulty_probe.py`.
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
   MatchOrientation, out)`; `CreateAt(TemplateId, X, Y, Z, ...)` — absolute coords, not
   dx/dy. `GetPosition(out X,Y,Z)`. Minimap axes are **x/z**, y = height
@@ -345,8 +361,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   despite our GustavDev override having all Boosts lines commented. To actually set/clear a
   field, assign it explicitly (`data "Boosts" ""` clears; pattern used by vanilla at
   Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept) stays so the
-  status is still APPLIED on hard — the v3.74 Lua difficulty probe reads exactly that
-  status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+  status is still APPLIED on hard — but only on **non-players** (`_Hero` replaces the field),
+  which is why the Lua difficulty probe reads it off mobs, not off the host: GOTCHAS §3.
 - **Boost syntax trust levels (v3.75, from full vanilla pak greps):** flat dice
   (`IncreaseMaxHP(-2d8)`), flat `%` (`IncreaseMaxHP(30%)`), `RollBonus` dice (`1d4`) and
   ranges (`SavingThrow,0-2`), flat `SpellSaveDC(2)` are all vanilla-proven. `Level*` dice
@@ -492,8 +508,10 @@ promote to AGENTS.md if a session could trip over it without looking.
   listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
 
 - **The engine's numbers have ONE read point, and two couplings to respect (v3.92)**. Every wave /
-  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua:218) at roll time — nothing
-  caches the profile — so wrapping that function (`Server/Tune.lua`, loaded in BootstrapServer
+  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua) at roll time — nothing
+  caches the profile numbers (v3.103 caches only the positively-probed difficulty *tier*, and a
+  tier can be forced from the console, so the knobs still resolve per roll) — so wrapping that
+  function (`Server/Tune.lua`, loaded in BootstrapServer
   *after* Common/Toggle and *before* Chaos/Wild) retunes the whole engine mid-fight, next roll
   onward: no stats edit, no repack, no restart. Two traps found while doing it:
   * raising `reinforce` without raising `chanceCap` does **nothing** — v3.90 clamps the opening roll

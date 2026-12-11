@@ -1,6 +1,34 @@
-# HANDOVER — state of play (2026-12-10)
+# HANDOVER — state of play (2026-12-11)
 
 ## Open right now
+
+- **v3.103 — the difficulty probe was never firing: honour playtests ran the BASELINE ladder
+  (2026-12-11, branch `fix-difficulty-probe`; PAK INSTALLED)**:
+  obs #013 ("second wave band 0-10% on Honour") is not a wave-math bug — the engine never knew the
+  save was Honour. Every captured log since v3.74 prints `difficulty probe: baseline`, so the whole
+  honour ladder (`secondWaveMax 30`, `reinforce 60`, `chanceCap 60`, `extraDice 2`, `chaosType 30`,
+  wild 45 / 60 s, budget ×1.5, arrival round 2, anchor 8, and `CHAOS_HONOUR_BOOST` on our mobs) has
+  been dead in every session. Three facts, all in GOTCHAS §3: Osiris DB reads are **refused inside
+  the `SessionLoaded` handler** ("restricted context", already known from Probe.lua v2);
+  `DB_HonorMode_Enabled` is written by the vanilla `GLO_HonorMode` goal off **`LevelLoaded`**, ~10 s
+  later, so the early read was empty; and the fallback half read `HEALTHBOOST_HARDCORE` off the
+  **host**, which `_Hero` guarantees can never carry it (players get
+  `STATUS_EASY:PLAYER_BONUSES_EASYMODE` instead). The probe now runs on `LevelGameplayStarted+3s`
+  and lazily at roll points, tests the status on **mobs** (`DB_Is_InCombat` minus `DB_Players`),
+  keeps positive tiers sticky for the save while a `baseline` read stays provisional and retried
+  (15 s throttle), resets (without probing) on `SessionLoaded`, and keeps a raw evidence string
+  printed by `!chaos_status` and the new `!chaos_diff` (which can also force a tier for A/B,
+  console-commands.md §3.15). Gates: lint_lua 16/0, **new** `tools/sim_difficulty_probe.py` 29/29
+  (restricted read, honour-arrives-with-the-level, mob-only hard check, host-with-status must not
+  read tactician, throttle + self-heal, override), sim_load_work 20/20, sim_rounds 65/0, sim_tune 0,
+  sim_panel_toggle 0, sim_join_toast 35/0, sim_pack_pick 0, check_pack_entries PASS.
+  **Owner eye-test pending**: load a Honour save, the log should read
+  `difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s)` within
+  a few seconds of the level coming up, `!chaos_diff` should print `wave chance 60% … second wave
+  draw 0-30% per fight`, and the next `encounter draw: second wave N%` should show `band 0-30%` and
+  `difficulty honour`. Expect the session to feel clearly harder — that ladder is the v3.74 design,
+  only now actually running; `!chaos_tune` knobs (v3.92) are the lever if it overshoots.
+
 
 - **v3.102 — dress hunt CLOSED: 13 `CHAOS_DRESSED` rewrites, no probes left (2026-12-10, branch
   `fix-monster-clothes`; PAK INSTALLED: `ChaosDressed.lsf` = 17 templates)**:
