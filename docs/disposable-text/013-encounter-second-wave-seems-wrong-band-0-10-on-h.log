@@ -1,0 +1,93 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty probe: baseline
+[CHAOS +00:00:04] difficulty re-probe on SessionLoaded: baseline
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:16] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:16] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:16] vars: backend modvar | previous-session probe marker: probe 143935660
+[CHAOS +00:00:16] vars: OK | backend modvar | gear 159 | leader names 24 | probes 0 | groups 0 entry(ies)
+[CHAOS +00:00:16] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:16] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] wild: no persisted groups in this save (ledger empty) - nothing to adopt
+[CHAOS +00:00:17] names: restored 19 leader name(s) ( 19 tracked , 5 forgotten  )
+[CHAOS +00:00:21] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:42] wild: restored AT CAMP from save (modvar WildAtCamp, + 30.0s) - spawns + aggro paused
+[CHAOS +00:01:42] wild: no spawn - load grace ~112s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:12] wild: no spawn - load grace ~22s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:04:14] round clock opened for 998bd31c-acca-8f5b-4e6b-37a394facade - participants 9
+[CHAOS +00:04:14] ================ COMBAT 998bd31c-acca-8f5b-4e6b-37a394facade STARTED ================
+[CHAOS +00:04:14] encounter draw: second wave 9% (band 0-10%, difficulty baseline)
+[CHAOS +00:04:14] CombatStarted 998bd31c-acca-8f5b-4e6b-37a394facade no reinforcements (roll 93 > 30 stack 1)
+[CHAOS +00:04:14] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 998bd31c-acca-8f5b-4e6b-37a394facade )
+[CHAOS +00:04:43] wild: region -> WLD_Main_A
+[CHAOS +00:04:43] wild: no spawn - host in combat
+[CHAOS +00:07:38] round clock: 998bd31c-acca-8f5b-4e6b-37a394facade -> round 2 (CombatRoundStarted raw 2) in combat 11
+[CHAOS +00:07:38] round policy: combat 998bd31c-acca-8f5b-4e6b-37a394facade - party 8 -> escalation anchor round 6 (party-4 10, floor 4) - tier 1 windows in rounds 4/6/8
+[CHAOS +00:09:13] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:09:29] round clock: 998bd31c-acca-8f5b-4e6b-37a394facade -> round 3 (CombatRoundStarted raw 3) in combat 10
+[CHAOS +00:10:43] wild: no spawn - host in combat
+[CHAOS +00:11:14] round clock: 998bd31c-acca-8f5b-4e6b-37a394facade -> round 4 (CombatRoundStarted raw 4) in combat 9
+[CHAOS +00:11:14] escalation window: combat 998bd31c-acca-8f5b-4e6b-37a394facade tier 1 window 1/3 round 4 8% rolled 10  miss (2 window(s) left this tier, waves so far 0)
+[CHAOS +00:12:06] round clock: 998bd31c-acca-8f5b-4e6b-37a394facade -> round 5 (CombatRoundStarted raw 5) in combat 9
+[CHAOS +00:12:06] ================ COMBAT 998bd31c-acca-8f5b-4e6b-37a394facade ENDED =================
+[CHAOS +00:12:13] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:12:37] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +00:13:44] wild: no spawn - chance roll 77 (need <=25, miss 1)
+[CHAOS +00:13:48] bark started: UND_ZhentStash_Skeletons_VB_406b853b-d9c2-6934-49c2-c00aeb3f73f4
+[CHAOS +00:14:45] round clock opened for 4adb3f0f-9620-a07f-69d7-c01b66bce5fd - participants 2
+[CHAOS +00:14:45] ================ COMBAT 4adb3f0f-9620-a07f-69d7-c01b66bce5fd STARTED ================
+[CHAOS +00:14:45] encounter draw: second wave 1% (band 0-10%, difficulty baseline)
+[CHAOS +00:14:45] CombatStarted 4adb3f0f-9620-a07f-69d7-c01b66bce5fd no reinforcements (roll 51 > 33 stack 2)
+[CHAOS +00:14:45] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 4adb3f0f-9620-a07f-69d7-c01b66bce5fd )
+[CHAOS +00:15:16] wild: no spawn - chance roll 95 (need <=27, miss 2)
+[CHAOS +00:15:42] round clock: 4adb3f0f-9620-a07f-69d7-c01b66bce5fd -> round 2 (CombatRoundStarted raw 2) in combat 2
+[CHAOS +00:15:42] round policy: combat 4adb3f0f-9620-a07f-69d7-c01b66bce5fd - party 8 -> escalation anchor round 6 (party-4 10, floor 4) - tier 1 windows in rounds 4/6/8
+[CHAOS +00:15:42] ================ COMBAT 4adb3f0f-9620-a07f-69d7-c01b66bce5fd ENDED =================
+[CHAOS +00:16:48] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:18:20] wild: no spawn - chance roll 85 (need <=39, miss 3)
+[CHAOS +00:18:53] round clock opened for 4b92ba45-968e-5b97-3916-7cdd2b07628c - participants 9
+[CHAOS +00:18:53] ================ COMBAT 4b92ba45-968e-5b97-3916-7cdd2b07628c STARTED ================
+[CHAOS +00:18:53] encounter draw: second wave 10% (band 0-10%, difficulty baseline)
+[CHAOS +00:18:53] CombatStarted 4b92ba45-968e-5b97-3916-7cdd2b07628c no reinforcements (roll 63 > 33 stack 3)
+[CHAOS +00:18:53] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 4b92ba45-968e-5b97-3916-7cdd2b07628c )
+[CHAOS +00:19:50] wild: no spawn - host in combat
+[CHAOS +00:21:20] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:22:50] round clock: 4b92ba45-968e-5b97-3916-7cdd2b07628c -> round 2 (CombatRoundStarted raw 2) in combat 9
+[CHAOS +00:22:50] round policy: combat 4b92ba45-968e-5b97-3916-7cdd2b07628c - party 8 -> escalation anchor round 6 (party-4 10, floor 4) - tier 1 windows in rounds 4/6/8
+[CHAOS +00:24:20] wild: no spawn - host in combat
+[CHAOS +00:25:23] round clock: 4b92ba45-968e-5b97-3916-7cdd2b07628c -> round 3 (CombatRoundStarted raw 3) in combat 9
+[CHAOS +00:26:23] round clock: 4b92ba45-968e-5b97-3916-7cdd2b07628c -> round 4 (CombatRoundStarted raw 4) in combat 9
+[CHAOS +00:26:23] escalation window: combat 4b92ba45-968e-5b97-3916-7cdd2b07628c tier 1 window 1/3 round 4 8% rolled 67  miss (2 window(s) left this tier, waves so far 0)
+[CHAOS +00:26:23] ================ COMBAT 4b92ba45-968e-5b97-3916-7cdd2b07628c ENDED =================
+[CHAOS +00:27:21] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:28:55] bark started: UND_MyconidCircle_VB_SawCorpse_dd67fc5d-0a77-36a9-21ab-670974b8478e
+[CHAOS +00:33:40] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:33:40] wild: no spawn - chance roll 64 (need <=31, miss 4)
+[CHAOS +00:35:10] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:45:43] wild: no spawn - chance roll 84 (need <=37, miss 5)
+[CHAOS +00:47:14] wild: no spawn - host CAMPED (TeleportedToCamp latched)
+[CHAOS +00:48:23] panel: OPEN on Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:48:23] announce: Chaos: settings panel open - wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x
+[CHAOS +00:49:09] tune: nothing to revert for baseline
+[CHAOS +00:49:09] announce: Chaos: no tuning active - baseline defaults already in use
+[CHAOS +00:51:10] panel: CLOSED on Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:51:10] announce: Chaos: settings panel closed
+[CHAOS +00:51:11] panel: OPEN on Dwarves_Female_Hill_Player_Dev_ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:51:11] announce: Chaos: settings panel open - wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x

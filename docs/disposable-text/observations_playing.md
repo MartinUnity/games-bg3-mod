@@ -182,3 +182,12 @@ Later runs (no log copied): `!chaos_look stonecursed` → "they all look like th
 Melee and Guard Ranger, each with its own rolled weapon), **CITIZEN ×1** (only the melee ladder has
 it), **GUARDA ×2** (both entries' live bodies: armour + clothing + weapon). That is the expected
 shape, not a bug: the BARE rows are pre-fix templates and never get spawned by the pool.
+
+# 013. Encounter - second wave seems wrong (band 0-10%) on honour mode.
+
+This is while playing on Honour.
+
+From log:
+"[CHAOS +00:18:53] encounter draw: second wave 10% (band 0-10%, difficulty baseline)"
+
+logfile: 013-encounter-second-wave-seems-wrong-band-0-10-on-h.log
