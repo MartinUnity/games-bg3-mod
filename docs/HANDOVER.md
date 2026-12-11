@@ -22,12 +22,19 @@
   (restricted read, honour-arrives-with-the-level, mob-only hard check, host-with-status must not
   read tactician, throttle + self-heal, override), sim_load_work 20/20, sim_rounds 65/0, sim_tune 0,
   sim_panel_toggle 0, sim_join_toast 35/0, sim_pack_pick 0, check_pack_entries PASS.
-  **Owner eye-test pending**: load a Honour save, the log should read
-  `difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s)` within
-  a few seconds of the level coming up, `!chaos_diff` should print `wave chance 60% … second wave
-  draw 0-30% per fight`, and the next `encounter draw: second wave N%` should show `band 0-30%` and
-  `difficulty honour`. Expect the session to feel clearly harder — that ladder is the v3.74 design,
-  only now actually running; `!chaos_tune` knobs (v3.92) are the lever if it overshoots.
+  **VERIFIED in play by the owner (2026-12-11)**: the load log now reads
+  `difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) |
+  hard: HEALTHBOOST_HARDCORE: no mob in reach to test` (+00:00:31) and the first fight draws
+  `encounter draw: second wave 6% (band 0-30%, difficulty honour)` (+00:01:51) — honour found the
+  moment the level is up; `no mob in reach` at load is the expected shape (the hard check only has
+  subjects in a fight, and honour short-circuits it). The +4 s line still prints
+  `baseline (lazy) … DB_HonorMode_Enabled:Get refused - … restricted context`, which is now the
+  point: a too-early probe says so and stays provisional instead of lying for the session.
+  obs #013 closed (both captures: `013-…log` / `013-2-…log`).
+  Still untested live: the **mob-status path on its own** (a Tactician-without-Honour save), and how
+  the honour ladder *feels* now that it actually runs — wave chance 60 / cap 60, band 0-30, extra
+  dice, chaos type, wild 45% / 60 s, budget ×1.5. `!chaos_diff` prints the live ladder, `!chaos_tune`
+  (v3.92) is the lever if it overshoots.
 
 
 - **v3.102 — dress hunt CLOSED: 13 `CHAOS_DRESSED` rewrites, no probes left (2026-12-10, branch

@@ -1,0 +1,42 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was open
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:456: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:456: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:211: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] wild: crime-region WLD_Main_A = WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 170880661
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 128 | leader names 19 | probes 0 | groups 0 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 128 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: no persisted groups in this save (ledger empty) - nothing to adopt
+[CHAOS +00:00:16] names: restored 19 leader name(s) ( 19 tracked   )
+[CHAOS +00:00:20] wild: restored AT CAMP from save (modvar WildAtCamp, + 10.0s) - spawns + aggro paused
+[CHAOS +00:00:31] difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:01:51] round clock opened for 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 - participants 16
+[CHAOS +00:01:51] ================ COMBAT 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 STARTED ================
+[CHAOS +00:01:51] encounter draw: second wave 6% (band 0-30%, difficulty honour)
+[CHAOS +00:01:51] CombatStarted 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 TRIGGERED (chance 60%, difficulty honour) - the wave lands on round 2
+[CHAOS +00:01:51] announce: A whistle carries from the treeline - help is coming.
+[CHAOS +00:01:51] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 9c1d44b4-8f0d-75ca-d466-031e27c9cdc7 )
+[CHAOS +00:02:41] wild: no spawn - load grace ~53s left (camp events may still arrive - save could be at camp)

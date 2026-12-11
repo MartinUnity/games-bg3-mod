@@ -199,10 +199,20 @@ read `HEALTHBOOST_HARDCORE` off the host, which `_Hero` guarantees players never
 whole honour ladder (second wave 0-30, wave chance 60/cap 60, extra dice, chaos type, wild rate,
 `CHAOS_HONOUR_BOOST`) has been dead in every session — obs #013 is the symptom, not a wave-math bug.
 
-Status: ** FIXED in v3.103** (installed) — probe moved to `LevelGameplayStarted+3s` + lazy re-probe
-at roll points, the hard-status check now runs on mobs, and the evidence is printed by
-`!chaos_status` plus the new `!chaos_diff`. Expected next Honour session:
-`difficulty: honour (LevelGameplayStarted+3s) …` and
-`encounter draw: second wave N% (band 0-30%, difficulty honour)`.
+Status: ** FIXED in v3.103 — VERIFIED in play (2026-12-11)** — probe moved to `LevelGameplayStarted+3s`
++ lazy re-probe at roll points, the hard-status check now runs on mobs, and the evidence is printed
+by `!chaos_status` plus the new `!chaos_diff`. The v3.103 session log shows both halves working:
 
-logfile: 013-encounter-second-wave-seems-wrong-band-0-10-on-h.log
+```
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:211: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:31] difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+```
+
+That is the intended shape: the +4 s read is refused exactly as GOTCHAS §3 now says (so a too-early
+probe reports itself instead of lying for the session), honour is found the moment the level is up,
+and `no mob in reach` at load is expected — the hard check only has subjects during a fight, and
+honour short-circuits it anyway. First real fight of that session, honour ladder live:
+`[CHAOS +00:01:51] encounter draw: second wave 6% (band 0-30%, difficulty honour)`.
+The buggy capture (quoted above) is kept next to it as `013-encounter-second-wave-seems-wrong-band-0-10-on-h.log`.
+
+logfile: 013-2-encounter-second-wave-seems-wrong-band-0-10-on-h.log
