@@ -159,10 +159,8 @@ never `Osi.AddSpell` (that path is what the panel replaces; GOTCHAS §4).
 factors on the current difficulty. Two couplings: a raised `reinforce` is dead unless `chanceCap`
 moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
 (GOTCHAS §4).
-Console commands (`!chaos`, `!chaos_status`, `!chaos_diff`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
-`!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`,
-`!chaos_packs`, `!chaos_packtest`, `!chaos_look`, `!chaos_up`):
-`docs/console-commands.md`.
+Console commands: `docs/console-commands.md` — its §1 at-a-glance table is the authority
+(one row per live command; grep that table rather than enumerating them here).
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ## Validate after touching things
@@ -253,10 +251,13 @@ project's memory.
 ## Subagents
 
 No project rule — delegate or keep it in the main thread by your own judgment.
-The native `subagent` tool is wired up here: `delegate` (small 35B worker on a
-separate GPU; it cannot see this session, so briefs must be self-contained) plus
-`explore` / `general`. The worker is up and down at random intervals: on a 503 /
-"worker offline" error, do the task yourself rather than retrying.
+The native `subagent` tool is wired up here. **Configs depend on the harness** — ask
+`list_configs`, never assume a name: Vibe has `delegate` only, OpenChamber adds
+`explore` / `general`. `delegate` = small 35B worker on a separate GPU; blind to this
+session, so briefs must be self-contained, and **grep-check its findings before
+acting** (leads good, conclusions not always: its "undocumented command" sat in a file
+`BootstrapServer.lua` never requires — dead code). Up/down at random intervals: on a
+503 / "worker offline" error, do the task yourself rather than retrying.
 
 Delegate when working inline would burn a lot of context — multi-file research
 (it reads, you get a digest), long/noisy command output, drafting a large
