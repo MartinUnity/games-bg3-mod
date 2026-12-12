@@ -1,11 +1,5 @@
 # AGENTS.md
 
-## Hard rule, until further notice: no subagents
-
-Do not spawn child/subagent sessions in this project — do the research, edits and
-verification in the main thread. The "Subagent delegation" section at the bottom
-describes how to delegate *if* this rule is ever lifted.
-
 ## Use git as snapshot
 
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
@@ -256,19 +250,18 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 Update these docs when you change how items/loot are wired; they are the
 project's memory.
 
-## Subagent delegation (guideline, not a rule — currently suspended by the rule at the top)
+## Subagents
 
-Context is small (~128K), so treat it as a budget: keep the main thread for
-user interaction, planning, and final integration. Consider a subagent when
-working inline would burn a lot of it — multi-file research (subagent reads,
-you get a digest), long/noisy command output, drafting a large self-contained
-chunk whose spec can be stated fully, or a fresh-eyes review of a plan/diff.
+No project rule — delegate or keep it in the main thread by your own judgment.
+The native `subagent` tool is wired up here: `delegate` (small 35B worker on a
+separate GPU; it cannot see this session, so briefs must be self-contained) plus
+`explore` / `general`. The worker is up and down at random intervals: on a 503 /
+"worker offline" error, do the task yourself rather than retrying.
 
-Skip delegation when the task is smaller than the brief it needs, needs tight
-back-and-forth, or can't be described self-contained — and use judgment; this
-is a default, not the only allowed way.
-
-If delegating: briefs must be self-contained (objective, exact paths,
-definition of done, report format); reports must come back short (~400 words
-max, file path + a few lines if the output is a file, never raw transcripts
-or full file dumps).
+Delegate when working inline would burn a lot of context — multi-file research
+(it reads, you get a digest), long/noisy command output, drafting a large
+self-contained chunk whose spec can be stated fully, or a fresh-eyes review of a
+plan/diff. Skip it when the task is smaller than the brief it needs, needs tight
+back-and-forth, or can't be stated self-contained. Briefs: objective, exact paths,
+definition of done, report format. Reports: short (~400 words max, file path + a
+few lines if the output is a file, never raw transcripts or full file dumps).
