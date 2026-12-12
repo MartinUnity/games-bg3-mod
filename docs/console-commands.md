@@ -39,6 +39,7 @@ game restart, nothing persisted).
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
 | `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
+| `!chaos_kit [guid]` | Live kit inspector (v3.73) — what the **engine** thinks a mob is: level/HP, post-progression abilities, the shipped kit from the stat's `DefaultBoosts`, then the live spellbook + action resources (§3.10) | nothing, read-only |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -243,7 +244,7 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10 `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93)
+### 3.10a `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93)
 Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
 `CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
 donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
@@ -602,11 +603,19 @@ crash-prone API for a reason (`Osi.SetLevel` — NEVER).
 ## 5. Not (yet) commands — candidates when a need shows up
 
 Things people try first that DON'T exist as commands (say the word and we'll add):
-- `!chaos_wild` — trigger a wild heartbeat roll NOW instead of waiting ≤90 s
+- `!chaos_wild` — trigger a wild heartbeat roll NOW instead of waiting ≤90 s (crude stand-in
+  today: `!chaos_force spawn on` makes every heartbeat spawn, at the forced tier/type)
 - `!chaos_despawn` — despawn all tracked wild groups (clean slate between test waves)
 - `!chaos_reset` — clear backoff + miss stacks (skip the 8-10 min post-fight cooldown while iterating)
 - `!chaos_force race <key>` — pin the TEAM donor race (human/elf/halfelf/halfling/dwarf/tiefling/gith/goblin/halforc) instead of random-per-wave
 - `!chaos_force leader on` — force the 10% leader roll (removed with TEST_MODE in v3.33)
 
+Registered in code but **inert**, so it belongs here and not in §1:
+- `!chaos_spawn` (`Server/Probe.lua`) — spawns every `TEMPLATES` entry at the host. `Probe.lua`
+  is reference-only: `BootstrapServer.lua` never `Ext.Require`s it, so the handler never
+  registers in a running game. **Trap: grepping `RegisterConsoleCommand` finds dead files too —
+  a command is live only if its file is in the `BootstrapServer.lua` require list (11 files).**
+
 Maintenance: when you add/remove an `Ext.RegisterConsoleCommand`, update this file —
-this table is the single reference point.
+this table is the single reference point. Diff against the **live** set (commands in
+`Ext.Require`d `Server/*.lua`), never against a raw `RegisterConsoleCommand` grep.
