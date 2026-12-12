@@ -1,6 +1,85 @@
-# HANDOVER — state of play (2026-12-10)
+# HANDOVER — state of play (2026-12-11)
 
 ## Open right now
+
+- **v3.105 — "how many wild packs are up?" is visible in play (2026-12-11, branch
+  `fix-difficulty-probe`; PAK INSTALLED)**:
+  the owner asked for the 0-3 wild count on the settings-panel button (or as hover text). Both are
+  **impossible from Lua** — that badge is a spell's CHARGES and nothing sets charges at runtime, and
+  tooltips are loca handles (GOTCHAS §4, new bullet, so this is not re-litigated). What shipped
+  instead rides channels we already own: the live count is a suffix on the wild toasts —
+  `A hostile warband prowls nearby... (2/3 up)`, and on the side that removes a pack
+  (`The wilds quiet down (1/3 up)`, fired by the idle reaper / TTL expiry / a wiped pack, never by
+  aggro: an engaged pack left the pool and the party notices) — plus **`!chaos_up`** (one line per
+  pack: alive/total, type, faction, map coords, metres from the host, which clock ends it).
+  `!chaos_status` already carried the total as `groups N/3`. Adopt toast wording was shortened so the
+  suffix stays inside the 82-char toast width. Gates: lint_lua 16/0, all eight sims green; no harness
+  executes Wild.lua, so the count lines themselves are unverified until the owner runs
+  `!chaos_up` (also: `dropped` counter + `Announce` sit inside the wild monitor tick, which has no
+  sim).
+  Untouched from v3.104: **obs #014 owner re-test still pending.**
+
+- **v3.104 — obs #014: rolled waves were being cancelled by a false "our own patrol" (2026-12-11,
+  branch `fix-difficulty-probe`; PAK INSTALLED)**:
+  the owner's honour fight rolled twice (`TRIGGERED (chance 60%)` → round-2 wave; escalation
+  `30% rolled 16 HIT`) and nothing ever spawned. The log names the culprit:
+  `party: 8 enemies: 19` then `fight vs our own patrol - no reinforcements`. The patrol guard tested
+  `e.fac == WILD_EVIL_FACTION`, but `Evil NPC_64321d50-…` is **vanilla's generic evil-NPC faction**
+  (vanilla assigns it in `Act1_DEN_DruidAttack.txt:2072`; whole encounters are baked into it) — every
+  Duergar and the drow Absolute Guard in that Underdark fight carried it, so enemy #1 matched and both
+  waves were cancelled. Ownership is now registry + our own `CHAOS_Spawn` tag only (both persist; the
+  registry is also rebuilt on load from the `SpawnNames` ledger), and the cancel logs **which**
+  channel matched, which it never did before. Same roster, second defect: that fight started over
+  picked-up stolen goods, so potions/torches/bombs/mushroom piles/a toxic wall/decoder fireflies were
+  counted as enemies (19 "enemies", ~9 mobs) and each got a `CHAOS_HONOUR_BOOST`; `discover()` now
+  filters through the vanilla `Osi.IsCharacter` query and says so once if SE refuses that call.
+  Knock-on fixed: a cancelled wave still incremented `cs.waves`, so the next wave paid the 15% size
+  penalty for help that never arrived (`already had 1 wave(s) - strength -15% -> 20%` in that log) —
+  `reinforce` now returns the spawned count and only landed waves count.
+  Gates: lint_lua 16/0, **new** `tools/sim_ownership.py` 18/18 (vanilla evil-NPC mob is not ours +
+  source guard that the faction clause stays out + registry/tag channels + ledger rebuild + item
+  filter incl. the "query unavailable" fallback), sim_load_work 20/20, sim_difficulty_probe 29/29,
+  sim_rounds 65/0, sim_tune 0, sim_panel_toggle 0, sim_join_toast 35/0, sim_pack_pick 712/712,
+  check_pack_entries PASS.
+  **Owner re-test pending**: the same kind of fight should now spawn
+  (`wave: type … budget …` → `spawn …` → `wave done: N spawned`), the roster lines should drop the
+  goods (`discovery: skipped N non-character participant(s): …`), and a genuine own-patrol cancel
+  should read `fight vs our own patrol - no reinforcements ( <guid> is ours by tag|registry )`.
+
+- **v3.103 — the difficulty probe was never firing: honour playtests ran the BASELINE ladder
+  (2026-12-11, branch `fix-difficulty-probe`; PAK INSTALLED)**:
+  obs #013 ("second wave band 0-10% on Honour") is not a wave-math bug — the engine never knew the
+  save was Honour. Every captured log since v3.74 prints `difficulty probe: baseline`, so the whole
+  honour ladder (`secondWaveMax 30`, `reinforce 60`, `chanceCap 60`, `extraDice 2`, `chaosType 30`,
+  wild 45 / 60 s, budget ×1.5, arrival round 2, anchor 8, and `CHAOS_HONOUR_BOOST` on our mobs) has
+  been dead in every session. Three facts, all in GOTCHAS §3: Osiris DB reads are **refused inside
+  the `SessionLoaded` handler** ("restricted context", already known from Probe.lua v2);
+  `DB_HonorMode_Enabled` is written by the vanilla `GLO_HonorMode` goal off **`LevelLoaded`**, ~10 s
+  later, so the early read was empty; and the fallback half read `HEALTHBOOST_HARDCORE` off the
+  **host**, which `_Hero` guarantees can never carry it (players get
+  `STATUS_EASY:PLAYER_BONUSES_EASYMODE` instead). The probe now runs on `LevelGameplayStarted+3s`
+  and lazily at roll points, tests the status on **mobs** (`DB_Is_InCombat` minus `DB_Players`),
+  keeps positive tiers sticky for the save while a `baseline` read stays provisional and retried
+  (15 s throttle), resets (without probing) on `SessionLoaded`, and keeps a raw evidence string
+  printed by `!chaos_status` and the new `!chaos_diff` (which can also force a tier for A/B,
+  console-commands.md §3.15). Gates: lint_lua 16/0, **new** `tools/sim_difficulty_probe.py` 29/29
+  (restricted read, honour-arrives-with-the-level, mob-only hard check, host-with-status must not
+  read tactician, throttle + self-heal, override), sim_load_work 20/20, sim_rounds 65/0, sim_tune 0,
+  sim_panel_toggle 0, sim_join_toast 35/0, sim_pack_pick 0, check_pack_entries PASS.
+  **VERIFIED in play by the owner (2026-12-11)**: the load log now reads
+  `difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) |
+  hard: HEALTHBOOST_HARDCORE: no mob in reach to test` (+00:00:31) and the first fight draws
+  `encounter draw: second wave 6% (band 0-30%, difficulty honour)` (+00:01:51) — honour found the
+  moment the level is up; `no mob in reach` at load is the expected shape (the hard check only has
+  subjects in a fight, and honour short-circuits it). The +4 s line still prints
+  `baseline (lazy) … DB_HonorMode_Enabled:Get refused - … restricted context`, which is now the
+  point: a too-early probe says so and stays provisional instead of lying for the session.
+  obs #013 closed (both captures: `013-…log` / `013-2-…log`).
+  Still untested live: the **mob-status path on its own** (a Tactician-without-Honour save), and how
+  the honour ladder *feels* now that it actually runs — wave chance 60 / cap 60, band 0-30, extra
+  dice, chaos type, wild 45% / 60 s, budget ×1.5. `!chaos_diff` prints the live ladder, `!chaos_tune`
+  (v3.92) is the lever if it overshoots.
+
 
 - **v3.102 — dress hunt CLOSED: 13 `CHAOS_DRESSED` rewrites, no probes left (2026-12-10, branch
   `fix-monster-clothes`; PAK INSTALLED: `ChaosDressed.lsf` = 17 templates)**:

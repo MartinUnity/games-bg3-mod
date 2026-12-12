@@ -70,6 +70,9 @@ Where things live:
 - ⚠️ Goal files: a whole-file grammar error **refuses new-game creation**; a wrong name
   in ONE rule can drop just that rule silently. Always run `tools/check_goal.py`.
 - ⚠️ Server Lua: **`os` is nil**; `Ext.Print` nil on server; RNG = `math.random` only.
+- ⚠️ Osiris **DB reads inside the `SessionLoaded` handler are refused** ("restricted context"), and
+  engine-adjacent facts like `DB_HonorMode_Enabled` only exist after vanilla reacts to
+  `LevelLoaded` — fact probes belong on `LevelGameplayStarted`/roll points (GOTCHAS §3, v3.103).
 - ⚠️ SE v33 logging needs `"LogRuntime": true` in `bin/ScriptExtenderSettings.json`
   (`LogEnabled`/`bg3-print.log` obsolete); logs live in the Larian profile
   (`Script Extender Logs/…`, mod log `Script Extender/ChaosReinforcements.log`).
@@ -145,7 +148,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.100**
+reinforcements + wild ambushes + CHAOST team composer; current version **v3.105**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
@@ -162,9 +165,9 @@ never `Osi.AddSpell` (that path is what the panel replaces; GOTCHAS §4).
 factors on the current difficulty. Two couplings: a raised `reinforce` is dead unless `chanceCap`
 moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
 (GOTCHAS §4).
-Console commands (`!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
+Console commands (`!chaos`, `!chaos_status`, `!chaos_diff`, `!chaos_wolf`, `!chaos_root`, `!chaos_force`,
 `!chaos_rounds`, `!chaos_round`, `!chaos_toast`, `!chaos_toggle`, `!chaos_menu`, `!chaos_tune`,
-`!chaos_packs`, `!chaos_packtest`, `!chaos_look`):
+`!chaos_packs`, `!chaos_packtest`, `!chaos_look`, `!chaos_up`):
 `docs/console-commands.md`.
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 

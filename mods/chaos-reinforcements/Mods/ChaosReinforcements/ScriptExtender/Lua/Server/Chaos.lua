@@ -303,19 +303,34 @@ local function discover(combatId, players)
         candidates[#candidates + 1] = g
     end
 
-    local enemies, dedup = {}, {}
+    local enemies, dedup, skipped = {}, {}, {}
     for _, g in ipairs(candidates) do
         if g and g ~= "" and not dedup[g] and not isFriendly(g) then
             dedup[g] = true
-            local lvl = select(2, pcall(Osi.GetLevel, g))
-            local race = select(2, pcall(Osi.GetRace, g, 0))
-            local fac = select(2, pcall(Osi.GetFaction, g))
-            local t = RACE_TO_TYPE[tostring(race)] or "?"
-            log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
-            applyHonourBoost(g)   -- v3.75: honour random buff on world enemies in the fight
-            enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
-                                       type = t, fac = tostring(fac) }
+            if not isCharacterGuid(g) then
+                -- v3.104 (obs #014): a stolen-goods brawl rosters the goods too - potions,
+                -- torches, bombs, mushroom piles, toxic walls, decoder fireflies. They are not
+                -- mobs: they used to inflate the enemy count (19 "enemies", ~9 mobs), skew the
+                -- dominant-type pick, hand out CHAOS_HONOUR_BOOST to a potion and let the
+                -- patrol guard match on an item's faction.
+                skipped[#skipped + 1] = tostring(g)
+            else
+                local lvl = select(2, pcall(Osi.GetLevel, g))
+                local race = select(2, pcall(Osi.GetRace, g, 0))
+                local fac = select(2, pcall(Osi.GetFaction, g))
+                local t = RACE_TO_TYPE[tostring(race)] or "?"
+                log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
+                applyHonourBoost(g)   -- v3.75: honour random buff on world enemies in the fight
+                enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
+                                           type = t, fac = tostring(fac) }
+            end
         end
+    end
+    if #skipped > 0 then
+        local shown = {}
+        for i = 1, math.min(3, #skipped) do shown[#shown + 1] = skipped[i] end
+        log("discovery: skipped", #skipped, "non-character participant(s):",
+            table.concat(shown, ", ") .. (#skipped > 3 and " ..." or ""))
     end
     return enemies
 end
@@ -373,14 +388,17 @@ local function reinforce(host, enemies, combatId, depth, opts)
     local spawnCap = opts.spawnCap or (P.maxSpawns - 1)
     -- never stack reinforcements on top of our own patrols/leftovers (owner request:
     -- wave survivors became a roving pack, and the engine waved again onto them).
-    -- Covers ORPHANS too: BG3 saves temporary chars, so packs from a previous
-    -- session (no registry entries) are recognized by tag or by our wild
-    -- evil-pack faction - both persist in the savegame.
+    -- Ownership = our registry or our own tag (both persist), NEVER the faction:
+    -- WILD_EVIL_FACTION is vanilla's generic evil-NPC faction and vanilla mobs wear it too
+    -- (obs #014: a Duergar-squad fight in the Underdark had it on every mob, and two rolled
+    -- waves were cancelled as "our own patrol"). The guard names what it matched.
     for _, e in ipairs(enemies) do
-        if isOurs(e.guid) or e.fac == WILD_EVIL_FACTION then
+        local ours, channel = isOurs(e.guid)
+        if ours then
             markSpawned(e.guid)
-            log("fight vs our own patrol - no reinforcements")
-            return
+            log("fight vs our own patrol - no reinforcements (", e.guid,
+                "is ours by " .. tostring(channel) .. ")")
+            return 0
         end
     end
     local okL, hostLevel = pcall(Osi.GetLevel, host)
@@ -574,6 +592,8 @@ local function reinforce(host, enemies, combatId, depth, opts)
             end
         end)
     end
+    return spawned   -- v3.104: the caller counts ONLY waves that actually landed (obs #014:
+                     -- two cancelled waves still drove the ladder's size penalty)
 end
 
 -- send a scheduled wave into the fight it was armed for (v3.83). kind drives the toast
@@ -608,7 +628,6 @@ local function deliverWave(combatId, opts)
         local enemies = discover(combatId, players)
         log("party:", #players, "enemies:", #enemies)
         local cs = combatId and armed[combatId] or nil
-        if cs then cs.waves = cs.waves + 1 end
         -- depth: the on-schedule wave can still chain the honour second wave; an escalation
         -- wave never chains anything (depth 1) - the round clock is the only thing that
         -- gets to add waves after it
@@ -622,9 +641,12 @@ local function deliverWave(combatId, opts)
                                 math.floor((Pd.maxSpawns - 1) * (ESC_CAP_MUL[tier] or tier)))
             log("wave: ladder tier", tier, "- spawn cap", Pd.maxSpawns - 1, "->", spawnCap)
         end
-        reinforce(host, enemies, combatId, kind == "wave" and 0 or 1,
+        local landed = reinforce(host, enemies, combatId, kind == "wave" and 0 or 1,
                   { kind = kind, strengthPct = opts.strengthPct, spawnCap = spawnCap,
                     secondWavePct = opts.secondWavePct })
+        -- v3.104 (obs #014): a wave that got cancelled at delivery time used to count as one
+        -- that landed, so a silent cancel still cost the next wave 15% of its size.
+        if cs and landed and landed > 0 then cs.waves = cs.waves + 1 end
     end)
 end
 
@@ -900,6 +922,11 @@ Ext.RegisterConsoleCommand("chaos_status", function ()
         "ladder waves", P.escMaxWaves or 1, "size cap", (P.escCap or 60) .. "%",
         "| toggles: wilds", CHAOS_STATE.wilds and "ON" or "OFF",
         "reinforce", CHAOS_STATE.reinforce and "ON" or "OFF")
+    if type(difficultyEvidence) == "function" then
+        -- v3.103: the tier alone could not be trusted (obs #013) - this line says WHICH probe
+        -- answered and what each of them actually saw, so a wrong tier names its own cause.
+        log("difficulty probe:", difficultyTier(), "-", difficultyEvidence())
+    end
     if type(tuneSummaryLine) == "function" then
         -- the numbers above are the LIVE ones (Tune.lua wraps diffProfile); this line names the
         -- knobs the owner bent, so a tuned session can never read as vanilla

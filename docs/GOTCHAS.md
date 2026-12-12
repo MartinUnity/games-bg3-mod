@@ -165,15 +165,31 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 3. Osiris / spawn & combat behaviour
 
-- **Reading the game difficulty from Lua (v3.74)**: honour = `Osi.DB_HonorMode_Enabled:Get(nil)`
-  returns a row (vanilla engine-written DB, arity 1 — the same fact the story goals gate on);
-  "hard or above" (Tactician AND Honour) = the host has an active `HEALTHBOOST_HARDCORE`
-  status (`Osi.HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`), because vanilla
-  `Character.txt _Base` maps `DifficultyStatuses "STATUS_HARD: HEALTHBOOST_HARDCORE"` and
-  our GustavDev override only commented the Boosts lines — the status is still applied.
-  Split: honour DB first, then the status → tactician, else baseline. Cache per session,
-  re-probe on `SessionLoaded` (difficulty is fixed per savegame). Implemented as
-  `difficultyTier()`/`diffProfile()` in `Server/Common.lua`.
+- **Reading the game difficulty from Lua (v3.103 rewrite, obs #013)** — three facts, the first
+  two of which silently killed the v3.74 probe in EVERY captured session (all said
+  `difficulty baseline`, so honour playtests ran baseline numbers: second-wave band 0-10
+  instead of 0-30, wave chance 30 instead of 60…):
+  1. **Osiris DB reads inside the `SessionLoaded` handler are refused** —
+     "Attempted to read Osiris database in restricted context" (known since Probe.lua v2).
+     Any fact probe must run later: from an Osiris listener, a `WaitForRealtime` off
+     `LevelGameplayStarted`, or lazily at a roll point.
+  2. **`DB_HonorMode_Enabled` is NOT engine-written.** The vanilla goal
+     `SharedDev/Story/RawFiles/Goals/GLO_HonorMode.txt` writes `DB_HonorMode_Enabled(1)` from
+     rules that fire on `LevelLoaded(_LevelName)` / `RulesetModifierChangedBool(HONOUR_STATS_…)`,
+     ~10 s after SessionLoaded. Reading it earlier = empty, and a *negative* read is only
+     meaningful once the level is actually up.
+  3. **`HEALTHBOOST_HARDCORE` never sits on a player.** `Character.txt _Hero` (the base of
+     every player character) REPLACES `_Base`'s `DifficultyStatuses` with
+     `STATUS_EASY:PLAYER_BONUSES_EASYMODE` — the hard status lands on **mobs** only. Probe it
+     off a mob: `factGuids("DB_Is_InCombat", 2)` minus `DB_Players`, `HasActiveStatus`.
+     (`DB_Is_InCombat` IS populated while the `CombatStarted` "after" listener runs — that is
+     exactly when `Rounds.lua` prints its participant count.)
+  Working shape (`difficultyTier()`/`ProbeDifficulty()` in `Server/Common.lua`): positive tiers
+  are sticky for the session (difficulty is fixed per savegame), a `baseline` read stays
+  *provisional* and is re-tried (throttled 15 s), everything is reset on `SessionLoaded`
+  without probing, and each probe keeps its raw evidence string → printed by `!chaos_status`
+  and `!chaos_diff`, which can also force a tier for A/B testing. Harness:
+  `tools/sim_difficulty_probe.py`.
 - `CreateAtObject(TemplateId, Anchor, Temporary, PlaySpawn, SpawnFinishEvent,
   MatchOrientation, out)`; `CreateAt(TemplateId, X, Y, Z, ...)` — absolute coords, not
   dx/dy. `GetPosition(out X,Y,Z)`. Minimap axes are **x/z**, y = height
@@ -182,6 +198,27 @@ promote to AGENTS.md if a session could trip over it without looking.
   `CHARACTERROOT_` literals — spawn only from **global root templates** (`Name_GUID`),
   as enumerated by the live template dump.
 - `GetHostCharacter` = the network host's PLAYER — spawning "on" it drops mobs on the party.
+- **A FACTION IS NOT AN IDENTITY MARKER (v3.104, obs #014).** The reinforcement engine used to
+  cancel a rolled wave when an enemy's faction equalled `WILD_EVIL_FACTION`
+  (`"Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6"`), believing that faction marked our wild
+  packs. It is **vanilla's generic evil-NPC faction** — vanilla goals assign it
+  (`SetFaction(_Druid, (FACTION)Evil_NPC_64321d50-…)` at
+  `Gustav/Story/RawFiles/Goals/Act1_DEN_DruidAttack.txt:2072`) and whole shipped encounters are
+  baked into it: the owner's Underdark fight (Duergar squad + drow Absolute Guard) had it on
+  **every mob**, so the guard fired on enemy #1 and both the opening wave and the escalation wave
+  were cancelled as "fight vs our own patrol". The faction is still fine as the faction we
+  *spawn into* (hostility comes from it) — it just identifies nothing about who created the actor.
+  Ownership channels that do work: our registry (`markSpawned`, rebuilt on load from the
+  savegame-persistent `SpawnNames` ledger) and our own tag `CHAOS_Spawn` (`SetTag`/`IsTagged`,
+  tags survive saves). `isOurs` now returns the channel so a cancel can name its evidence.
+  Harness: `tools/sim_ownership.py`.
+- **A combat roster is not a mob list.** `DB_Is_InCombat` + the `EnteredCombat` roster also carry
+  items, decoders and surfaces: the obs #014 fight started over picked-up stolen goods, so
+  potions, torches, bombs, mushroom piles, a toxic wall and decoder "fireflies" showed up as
+  enemies (19 participants, ~9 mobs) and each got a `CHAOS_HONOUR_BOOST`. Filter with the vanilla
+  query `Osi.IsCharacter(guid)` (`IsCharacter(_Object, _Result)`, used e.g. by
+  `SharedDev/.../GLO_DifficultyModes.txt`); if SE refuses the call, say so ONCE and keep the
+  actor — dropping a real mob is worse than keeping a torch.
 - **Every spawn we make is a TEMPORARY actor**: `CreateAtObject`'s 3rd arg is
   `_Temporary` and both engines pass `1` (v3.49 fixed the reinforcement engine, which fed
   `rand(1,3)` dx/dy into the `_Temporary`/`PlaySpawn` slots from the old "args are
@@ -345,8 +382,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   despite our GustavDev override having all Boosts lines commented. To actually set/clear a
   field, assign it explicitly (`data "Boosts" ""` clears; pattern used by vanilla at
   Status_BOOST.txt:2249). The GustavDev HEALTHBOOST_HARDCORE shell (entry kept) stays so the
-  status is still APPLIED on hard — the v3.74 Lua difficulty probe reads exactly that
-  status (`HasActiveStatus(host, "HEALTHBOOST_HARDCORE")`).
+  status is still APPLIED on hard — but only on **non-players** (`_Hero` replaces the field),
+  which is why the Lua difficulty probe reads it off mobs, not off the host: GOTCHAS §3.
 - **Boost syntax trust levels (v3.75, from full vanilla pak greps):** flat dice
   (`IncreaseMaxHP(-2d8)`), flat `%` (`IncreaseMaxHP(30%)`), `RollBonus` dice (`1d4`) and
   ranges (`SavingThrow,0-2`), flat `SpellSaveDC(2)` are all vanilla-proven. `Level*` dice
@@ -491,9 +528,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`target,status,cause`, :851), `ApplyStatus` arity 5 (:850), `StatusApplied/Removed`
   listeners arity **4** (`object,status,causee,storyActionID`, :1169/1170).
 
+- **A hotbar icon cannot carry a live number, and its tooltip is static (v3.105 — do not
+  re-litigate)**. BG3 draws the corner badge on an ability icon from the spell's CHARGES, and
+  nothing can set charges at runtime: no `Charge*` call in `story_header.div`, none in the vendored
+  SE API. `DisplayName`/`Description` on a passive, shout or status are loca handles, so
+  hover-over text is fixed at build time — "show the current count on the settings button" has no
+  stats/Lua route. The dynamic-text channel that DOES work is the IMGUI toast (`Announce`,
+  Common.lua), width rule ≤82 chars per line (`sim_join_toast.py`), plus console readouts.
+
 - **The engine's numbers have ONE read point, and two couplings to respect (v3.92)**. Every wave /
-  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua:218) at roll time — nothing
-  caches the profile — so wrapping that function (`Server/Tune.lua`, loaded in BootstrapServer
+  escalation / wild-heartbeat decision calls `diffProfile()` (Common.lua) at roll time — nothing
+  caches the profile numbers (v3.103 caches only the positively-probed difficulty *tier*, and a
+  tier can be forced from the console, so the knobs still resolve per roll) — so wrapping that
+  function (`Server/Tune.lua`, loaded in BootstrapServer
   *after* Common/Toggle and *before* Chaos/Wild) retunes the whole engine mid-fight, next roll
   onward: no stats edit, no repack, no restart. Two traps found while doing it:
   * raising `reinforce` without raising `chanceCap` does **nothing** — v3.90 clamps the opening roll

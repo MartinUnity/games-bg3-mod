@@ -445,6 +445,16 @@ local function groupLine(g)
         table.concat(ids, ",") }, "|")
 end
 
+-- v3.105 "how many packs are up right now?" (owner): a number badge over the config hotbar
+-- icon is NOT reachable from Lua - BG3 draws that badge from a spell's CHARGES and neither
+-- Osiris nor SE can set charges (no `Charge*` call in story_header.div, none in the SE API),
+-- and a shout's hover text is a static loca handle. So the live count rides the world-flavour
+-- toasts the wilds already fire: the last toast seen is the current state. Console read of the
+-- same number: `!chaos_up` (per-pack detail) and `!chaos_status` (`groups N/3`).
+local function wildUpNote()
+    return " (" .. #groups .. "/" .. WILD_MAX_GROUPS .. " up)"
+end
+
 local function persistGroups()
     if not LedgerWrite then return end
     local out = {}
@@ -542,10 +552,12 @@ local function adoptPersistedGroups(attempt)
         WILD_MAX_GROUPS, "slots now used,", corpses, "corpse(s) left as loot,",
         dropped, "stale line(s) dropped )")
     if adopted > 0 then
-        Announce(adopted == 1
-            and "A stray pack still roams the area - no fight within 5 min and it fades away."
-            or (tostring(adopted) .. " stray packs still roam the area - no fight within 5 min "
-                .. "and they fade away."))
+        -- v3.105: wording shortened so the count suffix stays inside the 82-char toast width
+        -- the join-toast sim holds (the old line alone was 76).
+        Announce((adopted == 1
+            and "A stray pack still roams - 5 min without a fight and it fades."
+            or (tostring(adopted) .. " stray packs still roam - 5 min without a fight "
+                .. "and they fade.")) .. wildUpNote())
     end
     return adopted
 end
@@ -719,11 +731,11 @@ local function spawnWildGroup(host, base)
     persistGroups()   -- v3.59: the save must know which packs exist
     -- subtle world-flavor announcement (client toast); tier 3 earns the scary wording
     if tier == 3 then
-        Announce("The wilds stir - a dangerous horde gathers nearby...")
+        Announce("The wilds stir - a dangerous horde gathers nearby..." .. wildUpNote())
     elseif groupFaction then
-        Announce("A hostile warband prowls nearby...")
+        Announce("A hostile warband prowls nearby..." .. wildUpNote())
     else
-        Announce("Travelers pass through the area...")
+        Announce("Travelers pass through the area..." .. wildUpNote())
     end
     return true
 end
@@ -926,6 +938,7 @@ local function monitor()
 
     local remaining = {}
     local changed = false
+    local dropped = 0   -- v3.105: packs that left the list on their own (see the tail below)
     for _, group in ipairs(groups) do
         local nearest, nearDist = nil, math.huge
         local sanity2 = WILD_MEMBER_SANITY_M * WILD_MEMBER_SANITY_M
@@ -987,6 +1000,7 @@ local function monitor()
         if group.idleMs and group.idleMs <= 0 and not anyFight then
             reapGroup(group, "idle timeout")
             changed = true
+            dropped = dropped + 1
         elseif deadCount > 0 and deadCount >= #group.members then
             -- 2026-11-29 log: a fully-dead group kept re-aggroing for minutes (corpses
             -- read as "5 mobs" and answered no combat). Untrack: corpses stay where
@@ -994,6 +1008,7 @@ local function monitor()
             log("wild: group", group.id, "wiped (", deadCount,
                 "corpses ) - untracked, loot left in place")
             changed = true
+            dropped = dropped + 1
         elseif group.settleMs and group.settleMs > 0 then
             group.settleMs = group.settleMs - WILD_MONITOR_MS
             remaining[#remaining + 1] = group   -- settling: no aggro, expiry holds
@@ -1049,6 +1064,7 @@ local function monitor()
                 log("wild: group", group.id, "expired (", deleted, "mobs wandered on,",
                     kept, "corpses left ) at", math.floor(group.cx or 0), math.floor(group.cy or 0))
                 changed = true
+                dropped = dropped + 1
             else
                 remaining[#remaining + 1] = group
             end
@@ -1056,6 +1072,10 @@ local function monitor()
     end
     groups = remaining
     if changed then persistGroups() end
+    -- v3.105: the count in the arrival toast is only trustworthy if the leaving side says so
+    -- too. Aggro is deliberately NOT counted: there the pack is attacking, which the party
+    -- notices on its own.
+    if dropped > 0 then Announce("The wilds quiet down" .. wildUpNote()) end
 end
 
 -- one-line wild-pipeline snapshot for the !chaos_status console command (Chaos.lua):
@@ -1196,6 +1216,31 @@ end)
 --                                  Humanoid/Undead/Fiend; overrides region theme,
 --                                  forces evil packs -> Humanoid = TEAM-mode squads)
 --   !chaos_force tier 2         -> force the squad tier (1/2/3)
+-- v3.105 the convenience readout the owner asked for: "how many are up, and where?" One line
+-- per tracked pack (alive/total, type, faction, map coords, distance from the host, which
+-- clock will end it). The same total sits in `!chaos_status` as `groups N/3`.
+Ext.RegisterConsoleCommand("chaos_up", function ()
+    log("wild packs up:", #groups .. "/" .. WILD_MAX_GROUPS)
+    if #groups == 0 then log("  none - the wilds are quiet") return end
+    local hx, hz
+    local okH, hxx, _, hzz = pcall(Osi.GetPosition, Osi.GetHostCharacter())
+    if okH and tonumber(hxx) and tonumber(hzz) then hx, hz = tonumber(hxx), tonumber(hzz) end
+    for _, g in ipairs(groups) do
+        local live = 0
+        for _, guid in ipairs(g.members or {}) do
+            if not isDeadGuid(guid) then live = live + 1 end
+        end
+        local clock = g.idleMs or g.ttlMs
+        log("  pack", g.id, "-", live .. "/" .. #(g.members or {}), "alive,",
+            tostring(g.type or "?"), g.faction and "(evil)" or "(neutral)",
+            string.format("map %.0f, %.0f", g.cx or 0, g.cz or 0),
+            hx and g.cx and string.format("%.0fm away",
+                math.sqrt((g.cx - hx) ^ 2 + (g.cz - hz) ^ 2)) or "",
+            clock and string.format("- fades in ~%dmin",
+                math.max(1, math.ceil(clock / 60000))) or "")
+    end
+end)
+
 Ext.RegisterConsoleCommand("chaos_force", function (_, a1, a2)
     local function show()
         local f = {}
