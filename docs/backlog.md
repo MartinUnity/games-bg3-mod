@@ -429,8 +429,3 @@ need owner references / in-game verdicts before tuning:
   gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
   per template, no per-spawn variety); (b) does pack composition also fix the enemy
   PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
-- BROKEN HARNESS (found 2026-12-17, pre-existing): `tools/sim_wild_monitor.py` fails on
-  committed code too - `Wild.lua` main chunk hits `attempt to index a function value
-  (field 'Vars')` because the sim's Ext mock predates the Ext.Vars usage. All other 12
-  sims green. Fix the mock (provide Ext.Vars as a table) so the wild monitor gate logic
-  (safe patterns, backoff, reaper) gets harness coverage again.
