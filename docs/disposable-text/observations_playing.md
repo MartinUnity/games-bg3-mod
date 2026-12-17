@@ -288,3 +288,25 @@ logfile: 015-wild-tiefling-team-spawned-completely-naked-ac-w.log
 (178x new CVRID, 0x old player bodies). Side effect: gen_teams.py regen re-rolled the cleric/druid
 spell kits (by design - every regen re-rolls). Owner to confirm on the next wild tiefling team.
 See GOTCHAS §5.
+
+# 016. Wild spawns inside Ebonlake Grotto (Myconid Colony hub)
+
+In the Underdark, at the big hub (Ebonlake Grotto / Myconid Colony), wild spawns keep
+happening - also inside the colony itself. Owner teleported there and got spawns live
+(5x Fiend pack at map (74,-53), then 6x Beast at (137,-123)).
+
+Root cause (found from the level data, not just the log): the Underdark shares WLD_Main_A
+with the surface - entering the colony fires NO LevelLoaded, so the level gate stays OPEN.
+The colony's crime-region trigger S_UND_MyconidCircle_CrimeRegion (MapKey d8a5e451-...,
+~90x76m polygon around (79,-100)) has an EMPTY TriggerRegion attribute, so the engine
+names the region by fallback: WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4 - which
+matched no safe pattern (only _DEN$ and CAMP existed).
+
+Status: ** FIXED in v3.107** (installed 2026-12-17) - "d8a5e451" added to
+logfile: 016-wild-spawns-inside-ebonlake-grotto-myconid-colon.log
+WILD_SAFE_CRIME_PATTERNS in Wild.lua. Rolls now stop while the host is inside the
+colony's crime-region polygon; the outskirts outside the polygon still roll (same
+granularity as the DEN carve-out). Owner to verify the colony edges in play; if the
+outskirts still spawn inside the visual hub, the next step is a position-based gate.
+Note: tools/sim_wild_monitor.py is broken PRE-EXISTING (Ext.Vars mock stale, fails on
+committed code too) - not caused by this change; all other 12 sims green.

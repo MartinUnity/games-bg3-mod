@@ -2,6 +2,21 @@
 
 ## Open right now
 
+- **v3.107 — wild spawns inside Ebonlake Grotto FIXED (2026-12-17, branch
+  `fix-tiefling-team-bodies`; PAK INSTALLED)**: owner reported wild packs spawning inside
+  the Myconid Colony hub (obs #016, captured live: Fiend pack at map (74,-53), Beast pack
+  at (137,-123)). Root cause: the Underdark shares WLD_Main_A with the surface (no
+  LevelLoaded entering the colony), and the colony's crime trigger has an EMPTY
+  TriggerRegion, so the crime region reads as the GUID fallback
+  `WLD_Main_A_d8a5e451-…` — matching no safe pattern (GOTCHAS §3, new bullet). Fix:
+  `"d8a5e451"` added to WILD_SAFE_CRIME_PATTERNS. **Owner: reload, then walk the colony
+  edges** — rolls stop inside the ~90x76m trigger polygon; if packs still spawn within
+  the visual hub from the outskirts, next step is a position-based gate. Harness: lint
+  16/0, 12/13 sims green — `sim_wild_monitor.py` is broken PRE-EXISTING (stale Ext.Vars
+  mock, fails on committed code too; backlog entry added). Untouched from v3.106:
+  **tiefling team body fix awaiting owner confirmation on the next wild tiefling team**;
+  **obs #014 re-test still pending** from v3.104.
+
 - **v3.106 — naked CHAOST tiefling teams FIXED (2026-12-17, branch `fix-tiefling-team-bodies`;
   PAK INSTALLED)**: owner reported a wild team-mode pack of 4 naked tieflings with full AC +
   equipped weapons (obs #015, wild log group 18). Root cause: RACE_VISUALS["tiefling_m"] stamped

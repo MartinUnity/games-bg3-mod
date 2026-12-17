@@ -1,0 +1,289 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:507: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:507: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:211: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:14] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:14] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] wild: crime-region WLD_Main_A = WLD_Main_A_DEN
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:16] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:16] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:16] vars: backend modvar | previous-session probe marker: probe 115479326
+[CHAOS +00:00:16] vars: OK | backend modvar | gear 436 | leader names 104 | probes 0 | groups 0 entry(ies)
+[CHAOS +00:00:16] gear: swept 0 leaked item(s) from vanished spawns ( 212 still tracked  )
+[CHAOS +00:00:16] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] wild: no persisted groups in this save (ledger empty) - nothing to adopt
+[CHAOS +00:00:17] names: restored 53 leader name(s) ( 53 tracked , 51 forgotten  )
+[CHAOS +00:00:24] difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:01:41] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:02:35] status: difficulty honour | level WLD_Main_A  | misses 0 combats seen 0 armed 0 waves pending 0 | wave chance 60% +stack 15-35 capped at 60% budget x1.5 cap 12 leader 25% extraDice 2 secondWave draw 0-30% per fight chaosType 30% | arrival round 2 | ladder anchor 8 (party-4, floor 3) tier1 windows 8/30/50% tier2+ 25/50% each roll capped 75% ladder waves 3 size cap 60% | toggles: wilds ON reinforce ON
+[CHAOS +00:02:35] difficulty probe: honour - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:02:35] tuning (honour): wave chance 60% | arrival round 2 | escalation waves 3 | ladder odds 1x | wave size 1.5x
+[CHAOS +00:02:35] rounds: 0 open combat(s)
+[CHAOS +00:02:35] wild: diff honour | lvl WLD_Main_A | groups 0/3 | backoff 0min | campers 0 - | region - | crime - | fight - | misses 0 (next 45-45%) | heartbeat 60s | tiers 60/90 | force - | gate blocked: load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:02:41] wild: no spawn - load grace ~53s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:41] wild: region -> WLD_Main_A
+[CHAOS +00:03:41] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:03:41] honour boost applied (CHAOS_HONOUR_BOOST): ce06f917-3fc8-40e4-88ba-f86b562caa27
+[CHAOS +00:03:41] equip: LOOK-SKIPPED Merregon - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:03:41] equip: tier 4 (group 1) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:03:41] equip: armor ARM_RingMail_e3a5099a (heavy)
+[CHAOS +00:03:41] support: melee band 2 3 item rolls on ce06f917-3fc8-40e4-88ba-f86b562caa27
+[CHAOS +00:03:41] equip: potions 3
+[CHAOS +00:03:41] honour boost applied (CHAOS_HONOUR_BOOST): 6fe9324d-81bd-8643-a33c-de5d081721ad
+[CHAOS +00:03:41] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:03:41] equip: tier 4 (group 1) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:03:41] equip: armor ARM_RingMail_e3a5099a (heavy)
+[CHAOS +00:03:41] support: melee band 2 3 item rolls on 6fe9324d-81bd-8643-a33c-de5d081721ad
+[CHAOS +00:03:41] equip: potions 3
+[CHAOS +00:03:41] honour boost applied (CHAOS_HONOUR_BOOST): cd671849-1a32-6d2d-a34b-cb5ca4999905
+[CHAOS +00:03:41] equip: LOOK-SKIPPED Merregon - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:03:41] equip: tier 4 (group 1) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:03:41] equip: armor ARM_Plate_95b4e2c4 (heavy)
+[CHAOS +00:03:41] support: melee band 2 3 item rolls on cd671849-1a32-6d2d-a34b-cb5ca4999905
+[CHAOS +00:03:41] equip: potions 3
+[CHAOS +00:03:41] honour boost applied (CHAOS_HONOUR_BOOST): c2c421d3-261f-6af8-9e11-a6bbc7d79811
+[CHAOS +00:03:41] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:03:41] equip: tier 4 (group 1) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons;Glaives
+[CHAOS +00:03:41] equip: armor ARM_Splint_8ed82f7e (heavy)
+[CHAOS +00:03:41] support: melee band 2 3 item rolls on c2c421d3-261f-6af8-9e11-a6bbc7d79811
+[CHAOS +00:03:41] equip: potions 3
+[CHAOS +00:03:41] honour boost applied (CHAOS_HONOUR_BOOST): a8cb810d-0fa2-8d3f-12bc-75f864f0b6ea
+[CHAOS +00:03:41] wild: spawned group 1 tier 1 (roll 5) 5 mobs, (evil pack) type Fiend at ~ 56m map (74, -53) h 45
+[CHAOS +00:03:41] announce: A hostile warband prowls nearby... (1/3 up)
+[CHAOS +00:03:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:03:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:03:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:03:42] namefix: 6fe9324d-81bd-8643-a33c-de5d081721ad (nil) -> Cambion
+[CHAOS +00:03:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:03:42] namefix: c2c421d3-261f-6af8-9e11-a6bbc7d79811 (Cambion) -> Cambion Planar Ally
+[CHAOS +00:03:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:03:42] round clock opened for 2be2b854-5a13-31b8-5834-e3bc1db95826 - participants 6
+[CHAOS +00:03:42] ================ COMBAT 2be2b854-5a13-31b8-5834-e3bc1db95826 STARTED ================
+[CHAOS +00:03:42] encounter draw: second wave 30% (band 0-30%, difficulty honour)
+[CHAOS +00:03:42] CombatStarted 2be2b854-5a13-31b8-5834-e3bc1db95826 TRIGGERED (chance 60%, difficulty honour) - the wave lands on round 2
+[CHAOS +00:03:42] announce: Something answers the noise of battle, not far off.
+[CHAOS +00:03:42] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 2be2b854-5a13-31b8-5834-e3bc1db95826 )
+[CHAOS +00:03:43] arm check: ffe68d6c-c333-9f2b-eed6-c52ebdddfb3b on cd671849-1a32-6d2d-a34b-cb5ca4999905
+[CHAOS +00:03:43] arm check: 535f2f91-28b0-abdf-dea8-f7b5811d7fa4 on ce06f917-3fc8-40e4-88ba-f86b562caa27
+[CHAOS +00:03:43] arm check: f433b86c-53eb-b87d-ff65-f8318e7b8bd6 on c2c421d3-261f-6af8-9e11-a6bbc7d79811
+[CHAOS +00:03:43] arm check: 29bb0af1-b266-f80a-257a-982e00e0a0e5 on 6fe9324d-81bd-8643-a33c-de5d081721ad
+[CHAOS +00:04:05] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 2 (CombatRoundStarted raw 2) in combat 6
+[CHAOS +00:04:05] wave scheduled: wave for combat 2be2b854-5a13-31b8-5834-e3bc1db95826 at round 2  
+[CHAOS +00:04:05] round policy: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 - party 8 -> escalation anchor round 4 (party-4 8, floor 3) - tier 1 windows in rounds 2/4/6
+[CHAOS +00:04:07] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:04:07] enemy: Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:07] enemy: Merregon_cd671849-1a32-6d2d-a34b-cb5ca4999905 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:07] enemy: Cambion_Male_PlanarAlly_c2c421d3-261f-6af8-9e11-a6bbc7d79811 lvl 10 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:07] enemy: BASE_Cambion_Female_6fe9324d-81bd-8643-a33c-de5d081721ad lvl 1 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:07] enemy: Imp_a8cb810d-0fa2-8d3f-12bc-75f864f0b6ea lvl 1 race Imp type Fiend faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:07] enemy: S_UND_Myconid_005_0339346e-6ccc-4855-b6b2-a021e2e0b4bf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] enemy: S_UND_CheckpointMyconid_000_8b3007b5-33e5-4b62-b390-66d2307267a4 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] enemy: S_UND_Myconid_002_3e2971ba-9990-448e-af2b-846d4c33557a lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_Myconid_002_3e2971ba-9990-448e-af2b-846d4c33557a
+[CHAOS +00:04:07] enemy: S_UND_CheckpointMyconid_004_530a07bf-56f7-467e-80a0-70a1ed800c96 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] enemy: S_UND_Myconid_000_7fa66c80-312d-44bc-8e11-f572ef883755 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_Myconid_000_7fa66c80-312d-44bc-8e11-f572ef883755
+[CHAOS +00:04:07] enemy: S_UND_CheckpointMyconid_001_610d4f48-4cca-46c6-9677-13b6c2309acf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] enemy: S_UND_PlantDuergar_000_96b1fc15-f658-4451-9dea-3692115da9a1 lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] enemy: S_UND_PlantDuergar_001_be7b7b75-03fb-4040-9d8c-14e1e8d9882c lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:07] discovery: skipped 27 non-character participant(s): LOOT_MF_Alchemy_Device_G_000_76de5a4b-d546-4512-b6d2-028b0d3d7820, LOOT_SCROLL_MagicMissile_000_082e4e05-20b4-4d58-a98e-284893015c87, S_UND_SocietyOfBrilliance_Chest_0bb6bb6d-8dd2-4df8-9f11-7adf4a9490c8 ...
+[CHAOS +00:04:07] party: 8 enemies: 13
+[CHAOS +00:04:07] fight vs our own patrol - no reinforcements ( Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 is ours by registry)
+[CHAOS +00:04:20] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 3 (CombatRoundStarted raw 3) in combat 6
+[CHAOS +00:04:20] escalation nudge: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 round 3 - nudge (wave 1 of 3 still possible)
+[CHAOS +00:04:20] announce: More noise joins from somewhere nearby - hard to place.
+[CHAOS +00:04:35] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 4 (CombatRoundStarted raw 4) in combat 6
+[CHAOS +00:04:35] escalation window: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 tier 1 window 2/3 round 4 30% rolled 21  HIT
+[CHAOS +00:04:35] escalation: wave 1 lands in round 4 (strength 20%) - quiet through round 8 (grace 4 rounds), tier 2 windows in rounds 10/13 - nudge in round 5
+[CHAOS +00:04:35] wave scheduled: escalation for combat 2be2b854-5a13-31b8-5834-e3bc1db95826 at round 4 , strength 20% 
+[CHAOS +00:04:36] enemy: Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:36] enemy: Merregon_cd671849-1a32-6d2d-a34b-cb5ca4999905 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:36] enemy: Cambion_Male_PlanarAlly_c2c421d3-261f-6af8-9e11-a6bbc7d79811 lvl 10 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:36] enemy: BASE_Cambion_Female_6fe9324d-81bd-8643-a33c-de5d081721ad lvl 1 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:36] enemy: Imp_a8cb810d-0fa2-8d3f-12bc-75f864f0b6ea lvl 1 race Imp type Fiend faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:36] enemy: S_UND_Myconid_005_0339346e-6ccc-4855-b6b2-a021e2e0b4bf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_CheckpointMyconid_000_8b3007b5-33e5-4b62-b390-66d2307267a4 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_Myconid_002_3e2971ba-9990-448e-af2b-846d4c33557a lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_CheckpointMyconid_004_530a07bf-56f7-467e-80a0-70a1ed800c96 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_Myconid_000_7fa66c80-312d-44bc-8e11-f572ef883755 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_CheckpointMyconid_001_610d4f48-4cca-46c6-9677-13b6c2309acf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_PlantDuergar_000_96b1fc15-f658-4451-9dea-3692115da9a1 lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] enemy: S_UND_PlantDuergar_001_be7b7b75-03fb-4040-9d8c-14e1e8d9882c lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:04:36] discovery: skipped 30 non-character participant(s): LOOT_MF_Alchemy_Device_G_000_76de5a4b-d546-4512-b6d2-028b0d3d7820, LOOT_SCROLL_MagicMissile_000_082e4e05-20b4-4d58-a98e-284893015c87, S_UND_SocietyOfBrilliance_Chest_0bb6bb6d-8dd2-4df8-9f11-7adf4a9490c8 ...
+[CHAOS +00:04:36] party: 8 enemies: 13
+[CHAOS +00:04:36] fight vs our own patrol - no reinforcements ( Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 is ours by registry)
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): 45c20eb1-c517-2490-3449-8c1743e36036
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): b6febb3d-5599-547d-c8e5-854c547365e7
+[CHAOS +00:04:41] rename(SetStoryDisplayName): called
+[CHAOS +00:04:41] DisplayName component dump: {
+    "Name": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF8969F90",
+        "Handle": {
+            "Handle": "h17567192g98d9g4f46gab93ge9445c29dbaa",
+            "Version": 1
+        }
+    },
+    "Title": {
+        "ArgumentString": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        },
+        "Get": "function: 00006FFFF8969F90",
+        "Handle": {
+            "Handle": "ls::TranslatedStringRepository::s_HandleUnknown",
+            "Version": 0
+        }
+    }
+}
+[CHAOS +00:04:41] leader buffs: CHAOS_VIT_2 ok | CHAOS_STAT_3 ok
+[CHAOS +00:04:41] gold: Gold_Pocket_Poor lvl 1 on b6febb3d-5599-547d-c8e5-854c547365e7
+[CHAOS +00:04:41] announce: Morthos of the Rotting Choir joins the battle with reinforcements!
+[CHAOS +00:04:41] wild: leader Morthos of the Rotting Choir
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): dc68742c-47a4-cbc0-c8b4-d1ad12cd12b0
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): ee0f408c-f9bc-f59e-d094-6152c38c487d
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): efb0ad72-a497-5ce6-be62-71a535186374
+[CHAOS +00:04:41] honour boost applied (CHAOS_HONOUR_BOOST): 46efa6f3-0d18-6969-bb39-0d39b3062e6d
+[CHAOS +00:04:41] wild: spawned group 2 tier 2 (roll 67) 6 mobs, (evil pack) type Beast at ~ 65m map (137, -123) h 46
+[CHAOS +00:04:41] announce: A hostile warband prowls nearby... (2/3 up)
+[CHAOS +00:04:42] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat ef030b55-a0ff-6650-15b5-d865abd51106 )
+[CHAOS +00:04:42] ================ COMBAT ef030b55-a0ff-6650-15b5-d865abd51106 ENDED =================
+[CHAOS +00:04:42] namefix: b6febb3d-5599-547d-c8e5-854c547365e7 (Morthos of the Rotting Choir) -> Rat Vampire
+[CHAOS +00:04:42] wild: member placed, drift 2.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] namefix: 46efa6f3-0d18-6969-bb39-0d39b3062e6d (Cranium Rat) -> Rat Cranium
+[CHAOS +00:04:42] wild: member placed, drift 2.3m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] wild: member placed, drift 2.4m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] namefix: efb0ad72-a497-5ce6-be62-71a535186374 (Cranium Rat) -> Rat Cranium
+[CHAOS +00:04:42] wild: member placed, drift 2.2m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] wild: member placed, drift 2.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] wild: member placed, drift 2.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:04:42] namefix: dc68742c-47a4-cbc0-c8b4-d1ad12cd12b0 (Soporific Rat) -> Rat Narcoleptic
+[CHAOS +00:04:42] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 5 (CombatRoundStarted raw 5) in combat 6
+[CHAOS +00:04:42] escalation nudge: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 round 5 - nudge (wave 2 of 3 still possible)
+[CHAOS +00:04:42] announce: This battle is loud enough to be heard beyond this field.
+[CHAOS +00:04:53] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 6 (CombatRoundStarted raw 6) in combat 6
+[CHAOS +00:05:03] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 7 (CombatRoundStarted raw 7) in combat 6
+[CHAOS +00:05:13] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 8 (CombatRoundStarted raw 8) in combat 6
+[CHAOS +00:05:23] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 9 (CombatRoundStarted raw 9) in combat 6
+[CHAOS +00:05:34] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 10 (CombatRoundStarted raw 10) in combat 6
+[CHAOS +00:05:34] escalation window: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 tier 2 window 1/2 round 10 25% rolled 54  miss (1 window(s) left this tier, waves so far 1)
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 8db461fd-9c3c-5cd9-f5f8-81e49118c301
+[CHAOS +00:05:42] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:05:42] equip: tier 4 (group 3 boss) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons;Glaives
+[CHAOS +00:05:42] equip: armor ARM_Splint_8ed82f7e (heavy)
+[CHAOS +00:05:42] support: melee band 3 4 item rolls on 8db461fd-9c3c-5cd9-f5f8-81e49118c301
+[CHAOS +00:05:42] equip: potions 3
+[CHAOS +00:05:42] magic: BOSS lvl 10 45% 2 roll(s) none on 8db461fd
+[CHAOS +00:05:42] rename(SetStoryDisplayName): called
+[CHAOS +00:05:42] leader buffs: CHAOS_VIT_2 ok | CHAOS_STAT_2 ok
+[CHAOS +00:05:42] gold: Gold_Pocket_Modest lvl 10 on 8db461fd-9c3c-5cd9-f5f8-81e49118c301
+[CHAOS +00:05:42] announce: BOSS Morthos of the Screaming Wood looms over the battlefield!
+[CHAOS +00:05:42] wild: boss spawned: BOSS Morthos of the Screaming Wood
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 9901b5e7-f841-c342-25ad-b31464cd017b
+[CHAOS +00:05:42] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:05:42] equip: tier 4 (group 3) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:05:42] equip: armor ARM_Plate_95b4e2c4 (heavy)
+[CHAOS +00:05:42] support: melee band 3 4 item rolls on 9901b5e7-f841-c342-25ad-b31464cd017b
+[CHAOS +00:05:42] equip: potions 3
+[CHAOS +00:05:42] magic: leader lvl 10 30% 2 roll(s) got WPN_HUM_Morningstar_A_1 on 9901b5e7
+[CHAOS +00:05:42] rename(SetStoryDisplayName): called
+[CHAOS +00:05:42] leader buffs: CHAOS_VIT_3 ok | CHAOS_STAT_1 ok
+[CHAOS +00:05:42] gold: Gold_Pocket_Poor lvl 1 on 9901b5e7-f841-c342-25ad-b31464cd017b
+[CHAOS +00:05:42] announce: Uroth Butcher of Blighted Village joins the battle with reinforcements!
+[CHAOS +00:05:42] wild: leader Uroth Butcher of Blighted Village
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 43d7a63f-4b00-dd43-9966-38fb52f79bfe
+[CHAOS +00:05:42] rename(SetStoryDisplayName): called
+[CHAOS +00:05:42] leader buffs: CHAOS_VIT_2 ok | CHAOS_STAT_2 ok
+[CHAOS +00:05:42] gold: Gold_Pocket_Poor lvl 1 on 43d7a63f-4b00-dd43-9966-38fb52f79bfe
+[CHAOS +00:05:42] announce: Bexley the Twice-Dead joins the battle with reinforcements!
+[CHAOS +00:05:42] wild: leader Bexley the Twice-Dead
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 23ac93be-0402-1c23-216b-97f53249e1b7
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 6ea6755f-89f7-061a-1514-257ad9913c8b
+[CHAOS +00:05:42] equip: LOOK-SKIPPED Merregon - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:05:42] equip: tier 4 (group 3) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:05:42] equip: armor ARM_Splint_8ed82f7e (heavy)
+[CHAOS +00:05:42] support: melee band 3 4 item rolls on 6ea6755f-89f7-061a-1514-257ad9913c8b
+[CHAOS +00:05:42] equip: potions 3
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): acc0a90f-e78a-13ac-5723-846ffcf32d4b
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 6a3e12a0-2bbf-0a7a-130d-7fb38e2cf844
+[CHAOS +00:05:42] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:05:42] equip: tier 4 (group 3) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons;Glaives
+[CHAOS +00:05:42] equip: armor ARM_Splint_8ed82f7e (heavy)
+[CHAOS +00:05:42] support: melee band 3 4 item rolls on 6a3e12a0-2bbf-0a7a-130d-7fb38e2cf844
+[CHAOS +00:05:42] equip: potions 3
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): eb78ff59-02d6-04af-150f-3ec8722298ff
+[CHAOS +00:05:42] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:05:42] equip: tier 4 (group 3) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons;Glaives
+[CHAOS +00:05:42] equip: armor ARM_RingMail_e3a5099a (heavy)
+[CHAOS +00:05:42] support: melee band 3 4 item rolls on eb78ff59-02d6-04af-150f-3ec8722298ff
+[CHAOS +00:05:42] equip: potions 3
+[CHAOS +00:05:42] honour boost applied (CHAOS_HONOUR_BOOST): 4ecc3e6f-5428-11c5-9744-c28484f3bc19
+[CHAOS +00:05:42] wild: spawned group 3 tier 3 (roll 96) 9 mobs, (evil pack) type Fiend at ~ 74m map (146, -37) h 46
+[CHAOS +00:05:42] announce: The wilds stir - a dangerous horde gathers nearby... (3/3 up)
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: 23ac93be-0402-1c23-216b-97f53249e1b7 (Imp) -> Imp Weak
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: 43d7a63f-4b00-dd43-9966-38fb52f79bfe (Bexley the Twice-Dead) -> Imp Weak
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: eb78ff59-02d6-04af-150f-3ec8722298ff (Cambion) -> Cambion Planar Ally
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: 8db461fd-9c3c-5cd9-f5f8-81e49118c301 (BOSS Morthos of the Screaming Wood) -> Cambion Planar Ally
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: 6a3e12a0-2bbf-0a7a-130d-7fb38e2cf844 (Cambion) -> Cambion Planar Ally
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] namefix: 9901b5e7-f841-c342-25ad-b31464cd017b (Uroth Butcher of Blighted Village) -> Cambion
+[CHAOS +00:05:42] wild: member placed, drift 0.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:05:42] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 3eda5418-af85-977c-df72-57906e65ccbe )
+[CHAOS +00:05:42] ================ COMBAT 3eda5418-af85-977c-df72-57906e65ccbe ENDED =================
+[CHAOS +00:05:43] arm check: 844c367c-4b85-bedc-2046-2e6527d51dd9 on eb78ff59-02d6-04af-150f-3ec8722298ff
+[CHAOS +00:05:43] arm check: 214b0aa8-609b-5680-ca95-d730877ccebc on 6a3e12a0-2bbf-0a7a-130d-7fb38e2cf844
+[CHAOS +00:05:43] arm check: 30defea7-7049-df64-95d5-3e4be8fed3f4 on 6ea6755f-89f7-061a-1514-257ad9913c8b
+[CHAOS +00:05:43] arm check: e4ea29d1-db5e-cc29-1d49-c8d8ef4daa75 on 8db461fd-9c3c-5cd9-f5f8-81e49118c301
+[CHAOS +00:05:43] arm check: d475083d-2f99-daf7-2564-f30f11193ca6 on 9901b5e7-f841-c342-25ad-b31464cd017b
+[CHAOS +00:05:44] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 11 (CombatRoundStarted raw 11) in combat 6
+[CHAOS +00:05:47] wild: group 1 despawns in ~ 27 min
+[CHAOS +00:05:54] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 12 (CombatRoundStarted raw 12) in combat 6
+[CHAOS +00:06:04] round clock: 2be2b854-5a13-31b8-5834-e3bc1db95826 -> round 13 (CombatRoundStarted raw 13) in combat 6
+[CHAOS +00:06:04] escalation window: combat 2be2b854-5a13-31b8-5834-e3bc1db95826 tier 2 window 2/2 round 13 50% rolled 7  HIT
+[CHAOS +00:06:04] escalation ladder: tier 2 = 2x the tier-1 wave (20%) -> 40%
+[CHAOS +00:06:04] escalation: wave 2 lands in round 13 (strength 40%) - quiet through round 22 (grace 9 rounds), tier 3 windows in rounds 24/27 - nudge in round 14
+[CHAOS +00:06:04] wave scheduled: escalation for combat 2be2b854-5a13-31b8-5834-e3bc1db95826 at round 13 , strength 40% (ladder tier 2)
+[CHAOS +00:06:06] enemy: Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:06] enemy: Merregon_cd671849-1a32-6d2d-a34b-cb5ca4999905 lvl 5 race Merregon type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:06] enemy: Cambion_Male_PlanarAlly_c2c421d3-261f-6af8-9e11-a6bbc7d79811 lvl 10 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:06] enemy: BASE_Cambion_Female_6fe9324d-81bd-8643-a33c-de5d081721ad lvl 1 race Fiend type ? faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:06] enemy: Imp_a8cb810d-0fa2-8d3f-12bc-75f864f0b6ea lvl 1 race Imp type Fiend faction Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:06] enemy: S_UND_Myconid_005_0339346e-6ccc-4855-b6b2-a021e2e0b4bf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_CheckpointMyconid_000_8b3007b5-33e5-4b62-b390-66d2307267a4 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_Myconid_002_3e2971ba-9990-448e-af2b-846d4c33557a lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_CheckpointMyconid_004_530a07bf-56f7-467e-80a0-70a1ed800c96 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_Myconid_000_7fa66c80-312d-44bc-8e11-f572ef883755 lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_CheckpointMyconid_001_610d4f48-4cca-46c6-9677-13b6c2309acf lvl 4 race Myconid type ? faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_PlantDuergar_000_96b1fc15-f658-4451-9dea-3692115da9a1 lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] enemy: S_UND_PlantDuergar_001_be7b7b75-03fb-4040-9d8c-14e1e8d9882c lvl 3 race Duergar type Humanoid faction ACT1_UND_Myconids_5a3114c3-1a49-4cd8-2b4e-92f536913e30
+[CHAOS +00:06:06] discovery: skipped 30 non-character participant(s): LOOT_MF_Alchemy_Device_G_000_76de5a4b-d546-4512-b6d2-028b0d3d7820, LOOT_SCROLL_MagicMissile_000_082e4e05-20b4-4d58-a98e-284893015c87, S_UND_SocietyOfBrilliance_Chest_0bb6bb6d-8dd2-4df8-9f11-7adf4a9490c8 ...
+[CHAOS +00:06:06] party: 8 enemies: 13
+[CHAOS +00:06:06] wave: ladder tier 2 - spawn cap 11 -> 16
+[CHAOS +00:06:06] fight vs our own patrol - no reinforcements ( Merregon_ce06f917-3fc8-40e4-88ba-f86b562caa27 is ours by registry)

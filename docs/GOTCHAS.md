@@ -371,6 +371,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   Lua table (vendor doc "Net Channels" uses `Broadcast({ Settings = ... })`), which is how
   a toast's stay length varies per message (combat toasts 3 s, load-time summaries 10 s).
   Strings still work — keep the client handler accepting both shapes.
+- **The Underdark shares WLD_Main_A with the surface** (v3.107, obs #016): entering the
+  Myconid Colony / Ebonlake Grotto fires NO LevelLoaded — `Osi.GetRegion` keeps reading
+  `WLD_Main_A` and the wild level gate stays OPEN. Area carve-outs there must key on the
+  **crime region**, not the level. ⚠️ A crime-region trigger with an EMPTY `TriggerRegion`
+  attribute makes the engine fall back to naming the region **`<LevelName>_<trigger MapKey>`**
+  (the colony's `S_UND_MyconidCircle_CrimeRegion` reads `WLD_Main_A_d8a5e451-…`) — grep the
+  level's `Triggers/_merged.lsf` for the trigger name to map a GUID region string back to a
+  place. Named regions (DEN/GOB/UND) come from triggers whose `TriggerRegion` is set.
 
 ## 4. Stats / progressions / spells
 
