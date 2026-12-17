@@ -47,6 +47,13 @@ own names, not off these ids, so no stats or behaviour shift. Dressed spawns kee
 face-in-shadow portrait because none of these vanilla donors carries a `Portrait` attribute either -
 there is nothing to copy.
 
+v3.106 - probe-only entry for the CHAOST team templates: the wild team-mode pack of naked
+tieflings (owner report, log group 18) traced to RACE_VISUALS["tiefling_m"] in gen_teams.py
+stamping PLAYER character-creation bodies (no vanilla male tiefling Guard_* carries a CVRID).
+The "TieflingTeam" ladder below probes clothed male tiefling bodies on the exact donor+stats
+shape a promoted CHAOST template will have; promotion happens in gen_teams.py RACE_VISUALS,
+never via a pool label (CHAOST ids are not in CHAOS_DB).
+
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
 ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
 children. The parent is the pool entry's OWN template, so physics, race and display name all stay
@@ -311,6 +318,59 @@ DRESSED = {
                 "cvrid": "4047c801-a7df-3040-9d96-6e2484ee8f94",
                 "visual": "",
                 "note": "civilian body, for contrast",
+            },
+        ],
+    },
+    # v3.106 probe (owner report: a wild team-mode pack of 4 NAKED tieflings with full AC and
+    # equipped weapons - log group 18, CHAOST_*_tiefling_m). Root cause: RACE_VISUALS in
+    # gen_teams.py stamps tiefling_m with PLAYER character-creation bodies (melee/ranged
+    # 351d13d4 = Tieflings_Male_Asmodeus_Player_Strong, caster a178a41d = ..._Player) because NO
+    # vanilla MALE tiefling Guard_* template carries its own CVRID - they inherit the naked
+    # BASE_Tieflings body 576a9e8f. Every other race uses a clothed Guard body, which is why only
+    # tiefling teams render naked. Probe-only entry (no "pool" key): CHAOS_DRESSED never rewrites
+    # a CHAOST id (they are not in CHAOS_DB); the winning CVRID gets promoted into gen_teams.py
+    # RACE_VISUALS["tiefling_m"] for every class, not via a pool label. Variants are parented to
+    # the tiefling_m donor (806815fc) with CHAOST stats - the exact shape a promoted CHAOST
+    # template will have. BARE in the ladder = the live CHAOST template itself (naked today).
+    "CHAOST_fighter_brute_L1_tiefling_m_bcd05133-8fc0-553c-a7de-cc3e672b11ef": {
+        "nm": "TieflingTeam",
+        "variants": [
+            {
+                "label": "CIV-ASM",
+                "short": "TiefTeamCivAsm",
+                "stats": "CHAOST_fighter_brute_L1",
+                "parent": "806815fc-a6ae-4ad0-b928-10c189597abb",
+                "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161",  # Tieflings_Male_Asmodeus_Civilian
+                "visual": "",
+                "note": "male Asmodeus civilian body (street clothes) - same faction as the donor",
+            },
+            {
+                "label": "CIV-MEPH",
+                "short": "TiefTeamCivMeph",
+                "stats": "CHAOST_fighter_brute_L1",
+                "parent": "806815fc-a6ae-4ad0-b928-10c189597abb",
+                "cvrid": "39c15103-3656-ad91-f87c-aced280fa89e",  # Tieflings_Male_Mephistopheles_Civilian
+                "visual": "",
+                "note": "male Mephistopheles civilian body (street clothes)",
+            },
+            {
+                "label": "ROBE",
+                "short": "TiefTeamRobe",
+                "stats": "CHAOST_fighter_brute_L1",
+                "parent": "806815fc-a6ae-4ad0-b928-10c189597abb",
+                "cvrid": "72a212aa-fa8c-f863-0d19-87a4d65a7d34",  # ..._Cultist_Bhaal_NightBlade
+                "visual": "",
+                "note": "male Bhaal cultist robe body (NightBlade) - suited to caster looks",
+            },
+            {
+                "label": "GUARD-F",
+                "short": "TiefTeamGuardF",
+                "stats": "CHAOST_fighter_brute_L1",
+                "parent": "806815fc-a6ae-4ad0-b928-10c189597abb",
+                "cvrid": "d358b064-1cbe-0dad-c25c-41dad491d782",  # Tieflings_Female_Asmodeus_Guard_Ranger
+                "visual": "",
+                "note": "FEMALE armoured guard body - the only tiefling Guard_* with its own "
+                        "CVRID; shape experiment, expect a female silhouette on the male template",
             },
         ],
     },

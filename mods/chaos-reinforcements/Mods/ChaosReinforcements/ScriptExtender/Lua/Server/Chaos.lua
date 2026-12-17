@@ -1124,8 +1124,9 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         if live then
             log("chaos_look:", e.nm, "- the pool spawns", live)
         else
-            log("chaos_look:", e.nm, "- PROBE ONLY: the pool still spawns BARE until a variant is")
-            log("chaos_look:   promoted in tools/gen_look_templates.py (give it a \"pool\" label)")
+            log("chaos_look:", e.nm, "- PROBE ONLY: not live yet - promote the winning variant")
+            log("chaos_look:   (a \"pool\" label in tools/gen_look_templates.py for pool entries;")
+            log("chaos_look:    RACE_VISUALS in tools/gen_teams.py for CHAOST team templates)")
         end
         local lineup = { { label = "BARE", id = e.base, cvrid = "(the pool template's own)",
                           visual = "-", note = "what the engine spawns today" } }
