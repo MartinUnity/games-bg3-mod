@@ -263,3 +263,28 @@ channel matched, non-characters are filtered out of the roster via `Osi.IsCharac
 that actually spawned count against the ladder. Harness: `tools/sim_ownership.py` (18 checks).
 
 logfile: 014-reinforcements-to-a-fight-did-not-spawn.log
+
+# 015. Wild tiefling team spawned completely naked (AC + weapons fine)
+
+A wild group of 4x tiefling (small party) - all with proper AC and equipped weapons, but all
+completely naked. Log shows it was a wild "team mode" pack (group 18): 4x CHAOST_*_tiefling_m
+(fighter brute / ranger / cleric / rogue) that correctly received equipment packs.
+
+Root cause: the CHAOST team templates stamp a per-race baked body (RACE_VISUALS in gen_teams.py),
+and tiefling_m was stamped with PLAYER character-creation bodies (Tieflings_Male_Asmodeus_Player
+/ _Player_Strong = naked base mesh) because NO vanilla male tiefling Guard_* template carries its
+own CVRID (they inherit the naked BASE_Tieflings body). Every other race uses a clothed Guard
+body, which is why only tiefling teams were affected.
+
+Fix path: probed candidate clothed tiefling bodies live with a !chaos_look TieflingTeam ladder
+(BARE / CIV-ASM / CIV-MEPH / ROBE / GUARD-F - all spawned and rendered as labelled). Owner verdict:
+GUARD-F (the female Asmodeus Guard_Ranger armoured body, the only armoured tiefling body that
+exists) is the only one that reads as a fighter - approved, female silhouette on the male
+templates included.
+
+Status: ** FIXED in v3.106** (installed 2026-12-17) - RACE_VISUALS["tiefling_m"] now stamps
+logfile: 015-wild-tiefling-team-spawned-completely-naked-ac-w.log
+`d358b064-…` for melee/ranged/caster; all 178 tiefling_m templates verified in the installed pak
+(178x new CVRID, 0x old player bodies). Side effect: gen_teams.py regen re-rolled the cleric/druid
+spell kits (by design - every regen re-rolls). Owner to confirm on the next wild tiefling team.
+See GOTCHAS §5.

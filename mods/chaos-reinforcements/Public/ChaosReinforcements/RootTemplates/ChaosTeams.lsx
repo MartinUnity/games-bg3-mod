@@ -67,7 +67,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -188,7 +188,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -309,7 +309,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -430,7 +430,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -551,7 +551,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -672,7 +672,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -793,7 +793,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -914,7 +914,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1035,7 +1035,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1156,7 +1156,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1277,7 +1277,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1398,7 +1398,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2927714gbd31g5ee5g918age56796a858bc" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1519,7 +1519,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1640,7 +1640,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1761,7 +1761,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -1882,7 +1882,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2003,7 +2003,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2124,7 +2124,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2245,7 +2245,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2366,7 +2366,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2487,7 +2487,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2608,7 +2608,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2729,7 +2729,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2850,7 +2850,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0e53f24gd457g58b9gb7a7g011d460e20a2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -2971,7 +2971,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3092,7 +3092,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3213,7 +3213,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3334,7 +3334,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3455,7 +3455,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3576,7 +3576,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3697,7 +3697,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3818,7 +3818,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h98d138deg1badg580fgbc3dgea67f85de36a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -3939,7 +3939,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4060,7 +4060,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4181,7 +4181,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4302,7 +4302,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4423,7 +4423,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4544,7 +4544,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4665,7 +4665,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4786,7 +4786,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -4907,7 +4907,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5028,7 +5028,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5149,7 +5149,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5270,7 +5270,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hff049ad0g49c4g5005g8f87g1d81f29899c8" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5391,7 +5391,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5512,7 +5512,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5633,7 +5633,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5754,7 +5754,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5875,7 +5875,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -5996,7 +5996,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6117,7 +6117,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6238,7 +6238,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6359,7 +6359,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6480,7 +6480,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6601,7 +6601,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6722,7 +6722,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h0c26f159g4649g5107ga673g862ea805d57b" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6843,7 +6843,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -6964,7 +6964,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7085,7 +7085,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7206,7 +7206,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7327,7 +7327,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7448,7 +7448,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7569,7 +7569,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7690,7 +7690,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h46a5248bg73feg506cg8a13g3950385001a6" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7811,7 +7811,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -7932,7 +7932,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8053,7 +8053,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8174,7 +8174,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8295,7 +8295,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8416,7 +8416,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8537,7 +8537,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8658,7 +8658,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7bbd79eag2db4g508dga42ag68b960447e79" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8779,7 +8779,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -8900,7 +8900,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9021,7 +9021,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9142,7 +9142,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9263,7 +9263,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9384,7 +9384,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9505,7 +9505,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9626,7 +9626,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc9b0f17agfd0cg5e07ga27dgaf8fe502da08" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9747,7 +9747,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9868,7 +9868,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -9989,7 +9989,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10110,7 +10110,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10231,7 +10231,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10352,7 +10352,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10473,7 +10473,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10594,7 +10594,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10715,7 +10715,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10836,7 +10836,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -10957,7 +10957,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hf574d0b5gc34ag5006g8133g2bd852380560" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11078,7 +11078,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11199,7 +11199,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11320,7 +11320,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11441,7 +11441,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11562,7 +11562,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11683,7 +11683,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11804,7 +11804,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -11925,7 +11925,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12046,7 +12046,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12167,7 +12167,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12288,7 +12288,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12409,7 +12409,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h53eb1226ge54ag51a5g9f70g49a11a426d7c" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12530,7 +12530,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12651,7 +12651,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12772,7 +12772,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -12893,7 +12893,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13014,7 +13014,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13135,7 +13135,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13256,7 +13256,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13377,7 +13377,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13498,7 +13498,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13619,7 +13619,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13740,7 +13740,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13861,7 +13861,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h33dde1f2gf06cg5ba0gac21gd76b55918ae0" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -13982,7 +13982,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14103,7 +14103,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14224,7 +14224,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14345,7 +14345,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14466,7 +14466,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14587,7 +14587,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14708,7 +14708,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14829,7 +14829,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -14950,7 +14950,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15071,7 +15071,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15192,7 +15192,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15313,7 +15313,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15434,7 +15434,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15555,7 +15555,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15676,7 +15676,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15797,7 +15797,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -15918,7 +15918,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16039,7 +16039,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16160,7 +16160,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16281,7 +16281,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16402,7 +16402,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16523,7 +16523,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16644,7 +16644,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16765,7 +16765,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2589e74cgc780g536agb98agf942de75031a" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -16886,7 +16886,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17007,7 +17007,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17128,7 +17128,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17249,7 +17249,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17370,7 +17370,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17491,7 +17491,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17612,7 +17612,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17733,7 +17733,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h2a1e6131g637cg5745g80c3g6f24138704ba" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17854,7 +17854,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -17975,7 +17975,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18096,7 +18096,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18217,7 +18217,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18338,7 +18338,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18459,7 +18459,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18580,7 +18580,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18701,7 +18701,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h6e35e973gdb20g5463g8b64g618e2c4125f3" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18822,7 +18822,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -18943,7 +18943,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19064,7 +19064,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19185,7 +19185,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19306,7 +19306,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19427,7 +19427,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19548,7 +19548,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19669,7 +19669,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19790,7 +19790,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -19911,7 +19911,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20032,7 +20032,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="a178a41d-05c3-3bc8-4879-15d2effe3300" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he0ea3188gf2f7g565dg9a35g77d00a3140ed" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20153,7 +20153,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20274,7 +20274,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20395,7 +20395,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20516,7 +20516,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20637,7 +20637,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20758,7 +20758,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -20879,7 +20879,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -21000,7 +21000,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -21121,7 +21121,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -21242,7 +21242,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -21363,7 +21363,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">
@@ -21484,7 +21484,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="351d13d4-a4de-0dd0-24df-3a194285c7e6" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="d358b064-1cbe-0dad-c25c-41dad491d782" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h04ccc768g1696g5745g859cg8560e3894ad2" version="1" />
 					</node>
 					<node id="GameObjects">

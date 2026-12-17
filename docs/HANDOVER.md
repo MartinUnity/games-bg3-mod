@@ -1,6 +1,19 @@
-# HANDOVER — state of play (2026-12-11)
+# HANDOVER — state of play (2026-12-17)
 
 ## Open right now
+
+- **v3.106 — naked CHAOST tiefling teams FIXED (2026-12-17, branch `fix-tiefling-team-bodies`;
+  PAK INSTALLED)**: owner reported a wild team-mode pack of 4 naked tieflings with full AC +
+  equipped weapons (obs #015, wild log group 18). Root cause: RACE_VISUALS["tiefling_m"] stamped
+  PLAYER character-creation bodies because no vanilla MALE tiefling Guard_* carries its own CVRID
+  (GOTCHAS §5, new bullet). Fix: probed live via a !chaos_look TieflingTeam ladder (probe-only
+  entry, since removed), owner picked GUARD-F — the female Asmodeus Guard_Ranger armoured body
+  `d358b064-…`, the only armoured tiefling body that exists — and it is now stamped for ALL
+  tiefling_m classes (single-body pattern like halforc/gith). Verified in the installed pak:
+  178x new CVRID, 0x old player bodies. **Owner: confirm on the next wild tiefling team.**
+  Side effect: the gen_teams.py regen re-rolled the cleric/druid spell kits (by design — every
+  regen re-rolls; CHAOS_SEED=<int> pins them if ever needed). Untouched from v3.105: **obs #014
+  owner re-test still pending.**
 
 - **v3.105 — "how many wild packs are up?" is visible in play (2026-12-11, branch
   `fix-difficulty-probe`; PAK INSTALLED)**:

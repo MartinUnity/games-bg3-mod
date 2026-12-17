@@ -540,9 +540,17 @@ RACE_VISUALS = {
     "dwarf_f":    {"melee": "ef5208d8-aef6-a411-77ef-fbf4139b1006",
                    "ranged": "d2c289c6-8c97-3f1d-a489-61116f47403a",
                    "caster": "ef5208d8-aef6-a411-77ef-fbf4139b1006"},
-    "tiefling_m": {"melee": "351d13d4-a4de-0dd0-24df-3a194285c7e6",
-                   "ranged": "351d13d4-a4de-0dd0-24df-3a194285c7e6",
-                   "caster": "a178a41d-05c3-3bc8-4879-15d2effe3300"},
+    # v3.106: tiefling_m had NO clothed body to stamp - no vanilla MALE tiefling Guard_*
+    # template carries its own CVRID (they inherit the naked BASE_Tieflings body 576a9e8f),
+    # so the v3.41 harvester fell back to PLAYER character-creation bodies (naked; owner
+    # reported a wild team pack of 4 naked tieflings with full AC + weapons, log group 18).
+    # Probed live via !chaos_look TieflingTeam (gen_look_templates.py probe ladder, owner
+    # verdict): the FEMALE Asmodeus Guard_Ranger body is the only armoured tiefling body
+    # that exists and reads as a fighter - stamped for every class (single-body pattern
+    # like halforc/gith). Female silhouette on the male templates accepted by the owner.
+    "tiefling_m": {"melee": "d358b064-1cbe-0dad-c25c-41dad491d782",
+                   "ranged": "d358b064-1cbe-0dad-c25c-41dad491d782",
+                   "caster": "d358b064-1cbe-0dad-c25c-41dad491d782"},
     "gith_m":     {"melee": "c217f7f3-ea9c-8a64-a658-c840cf351768",
                    "ranged": "b1e09345-43ff-f39e-aa5c-47a8500abca6",
                    "caster": "c217f7f3-ea9c-8a64-a658-c840cf351768"},

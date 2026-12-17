@@ -784,6 +784,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Vampire_Spawn_Male_Cazador`, `Vampire_Spawn_Male_Cazador_Shirt` — each with its own CVRID.
   Different clothes = different CVRID, never a pack give. If pack gives cannot compose on a
   creature body, the template-level route (clothed child template) is how vanilla does it.
+- **v3.106: NO vanilla MALE tiefling Guard_* template carries its own CVRID** (obs #015).
+  The tiefling donor chain `Tieflings_Male_Asmodeus_Guard_Caster` (`806815fc-…`) →
+  `BASE_Tieflings_Male_Asmodeus_Guard` → `BASE_Tieflings_Male_Asmodeus` → `BASE_Tieflings_Male`
+  inherits the naked base body `576a9e8f-…`; the ONLY tiefling Guard_* with its own CVRID is
+  `Tieflings_Female_Asmodeus_Guard_Ranger` (`d358b064-…`). So the v3.41 RACE_VISUALS harvester
+  fell back to PLAYER character-creation bodies for `tiefling_m` (melee/ranged `351d13d4-…` =
+  `…_Player_Strong`, caster `a178a41d-…` = `…_Player`) — naked CHAOST tiefling teams with working
+  AC + weapons (owner report, wild log group 18). Every other race maps to a clothed Guard body,
+  which is why only tieflings were affected. Fix: stamp `d358b064-…` (the female Guard_Ranger
+  body — the only armoured tiefling body that exists) for ALL tiefling_m classes; probed live
+  first via the `!chaos_look TieflingTeam` ladder (probe-only entry in gen_look_templates.py,
+  removed after promotion), owner approved the female silhouette on the male templates.
+  Clothed male tiefling bodies that exist but were NOT needed: `Tieflings_Male_Asmodeus_Civilian`
+  (`be6f2283-…`), `Tieflings_Male_Mephistopheles_Civilian` (`39c15103-…`), Bhaal cultist robes
+  (`72a212aa-…`/`6c83e062-…`/`3c771edf-…`).
 
 ## 6. Environment (Proton)
 

@@ -30,52 +30,45 @@ CHAOS_LOOK = {
     variants = {
       { label = "DRESSED", id = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef", cvrid = "13f69fca-ea86-3bb8-c416-079eda253230", visual = "cleared", note = "proven live obs #011 #4: body resource of a clothed vampire NPC + VisualTemplate cleared" },
     } },
-  { idx = 4, nm = "TieflingTeam", base = "CHAOST_fighter_brute_L1_tiefling_m_bcd05133-8fc0-553c-a7de-cc3e672b11ef", dressed = "",
-    variants = {
-      { label = "CIV-ASM", id = "CHAOSDRESSED_TiefTeamCivAsm_b56a1660-b60f-56f4-999b-64ba012cbe6b", cvrid = "be6f2283-b6e7-8298-4224-0d76b44f9161", visual = "cleared", note = "male Asmodeus civilian body (street clothes) - same faction as the donor" },
-      { label = "CIV-MEPH", id = "CHAOSDRESSED_TiefTeamCivMeph_a40856b9-39d6-5cec-91b3-1b93fe18fe34", cvrid = "39c15103-3656-ad91-f87c-aced280fa89e", visual = "cleared", note = "male Mephistopheles civilian body (street clothes)" },
-      { label = "ROBE", id = "CHAOSDRESSED_TiefTeamRobe_e68fbaf3-eb27-5842-9f53-25f6b098e177", cvrid = "72a212aa-fa8c-f863-0d19-87a4d65a7d34", visual = "cleared", note = "male Bhaal cultist robe body (NightBlade) - suited to caster looks" },
-      { label = "GUARD-F", id = "CHAOSDRESSED_TiefTeamGuardF_d7afe051-ccdf-54a5-aa49-86d490ddbe4c", cvrid = "d358b064-1cbe-0dad-c25c-41dad491d782", visual = "cleared", note = "FEMALE armoured guard body - the only tiefling Guard_* with its own CVRID; shape experiment, expect a female silhouette on the male template" },
-    } },
-  { idx = 5, nm = "FlamingFist Melee", base = "Humans_Male_FlamingFist_Melee_e135793f-301a-47a6-9880-c9d766e17df7", dressed = "CHAOSDRESSED_FlamingFistMeleeGuardA_3b90fa87-b2df-5433-a6ab-cd6ff9977602",
+  { idx = 4, nm = "FlamingFist Melee", base = "Humans_Male_FlamingFist_Melee_e135793f-301a-47a6-9880-c9d766e17df7", dressed = "CHAOSDRESSED_FlamingFistMeleeGuardA_3b90fa87-b2df-5433-a6ab-cd6ff9977602",
     variants = {
       { label = "GUARDA", id = "CHAOSDRESSED_FlamingFistMeleeGuardA_3b90fa87-b2df-5433-a6ab-cd6ff9977602", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", note = "armour suits the zealots. Untried same-stem donors exist (Attacker 9328ba05-.., Defender e4fa651c-..) if the owner wants the real FlamingFist livery instead" },
     } },
-  { idx = 6, nm = "FlamingFist Ranger", base = "Humans_Male_FlamingFist_Ranger_f4d79969-2e36-43b3-a9d4-2b93b47c3a77", dressed = "CHAOSDRESSED_FlamingFistRangerCitizen_aeaf576e-dc43-50d4-a1c2-4a712bdfde25",
+  { idx = 5, nm = "FlamingFist Ranger", base = "Humans_Male_FlamingFist_Ranger_f4d79969-2e36-43b3-a9d4-2b93b47c3a77", dressed = "CHAOSDRESSED_FlamingFistRangerCitizen_aeaf576e-dc43-50d4-a1c2-4a712bdfde25",
     variants = {
       { label = "CITIZEN", id = "CHAOSDRESSED_FlamingFistRangerCitizen_aeaf576e-dc43-50d4-a1c2-4a712bdfde25", cvrid = "b447444a-3bde-fcbb-1395-50e2ff889dd1", visual = "cleared", note = "plain clothes for the bow variant" },
     } },
-  { idx = 7, nm = "Guard", base = "Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37", dressed = "CHAOSDRESSED_GuardCrowdA_b5408483-63b6-5592-87e3-b369d7bb0ddc",
+  { idx = 6, nm = "Guard", base = "Humans_Male_Guard_Melee_d3b7cade-c52e-47dc-816d-067c00d08f37", dressed = "CHAOSDRESSED_GuardCrowdA_b5408483-63b6-5592-87e3-b369d7bb0ddc",
     variants = {
       { label = "GUARDA", id = "CHAOSDRESSED_GuardCrowdA_b5408483-63b6-5592-87e3-b369d7bb0ddc", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", note = "vanilla human male GUARD crowd body - same job, same race/gender" },
       { label = "CITIZEN", id = "CHAOSDRESSED_GuardCitizen_34a706d8-c987-5a20-b870-6c91d00a1154", cvrid = "b447444a-3bde-fcbb-1395-50e2ff889dd1", visual = "cleared", note = "human male citizen body (plain clothes, no armour)" },
     } },
-  { idx = 8, nm = "Guard Ranger", base = "Humans_Male_Guard_Ranger_d69a8013-83f5-43fc-a2d9-6946016b0d4c", dressed = "CHAOSDRESSED_GuardRangerGuardA_8f6c456e-3462-5c82-87b8-b7cb24af26f6",
+  { idx = 7, nm = "Guard Ranger", base = "Humans_Male_Guard_Ranger_d69a8013-83f5-43fc-a2d9-6946016b0d4c", dressed = "CHAOSDRESSED_GuardRangerGuardA_8f6c456e-3462-5c82-87b8-b7cb24af26f6",
     variants = {
       { label = "GUARDA", id = "CHAOSDRESSED_GuardRangerGuardA_8f6c456e-3462-5c82-87b8-b7cb24af26f6", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", note = "same guard crowd body as Guard Melee (proven obs #012)" },
     } },
-  { idx = 9, nm = "Guild", base = "Humans_Male_Guild_Melee_20ad8b35-d285-436b-b0ad-a12cb095270e", dressed = "CHAOSDRESSED_GuildMeleeGuild_2f48b20b-e49b-5fd6-b976-fc1fcfcff71b",
+  { idx = 8, nm = "Guild", base = "Humans_Male_Guild_Melee_20ad8b35-d285-436b-b0ad-a12cb095270e", dressed = "CHAOSDRESSED_GuildMeleeGuild_2f48b20b-e49b-5fd6-b976-fc1fcfcff71b",
     variants = {
       { label = "GUILD", id = "CHAOSDRESSED_GuildMeleeGuild_2f48b20b-e49b-5fd6-b976-fc1fcfcff71b", cvrid = "2f4005b0-42d4-b4a3-741c-137af0f0fc33", visual = "cleared", note = "vanilla's own cutscene Guild body - exact faction match (clothes + armour)" },
     } },
-  { idx = 10, nm = "Harper", base = "Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04", dressed = "CHAOSDRESSED_HarperCitizen_9639b8ad-e019-5745-bfdb-47ae3bd6b470",
+  { idx = 9, nm = "Harper", base = "Humans_Male_Harper_Melee_1954daf0-8259-4894-882f-4262611a3a04", dressed = "CHAOSDRESSED_HarperCitizen_9639b8ad-e019-5745-bfdb-47ae3bd6b470",
     variants = {
       { label = "GUILD", id = "CHAOSDRESSED_HarperGuild_4e897bf0-fb70-5c10-963b-f5a774b4acd0", cvrid = "2f4005b0-42d4-b4a3-741c-137af0f0fc33", visual = "cleared", note = "the only male faction human with its own body resource (a cutscene Guild double of the same stem family)" },
       { label = "PATTERNED", id = "CHAOSDRESSED_HarperCitizen_9639b8ad-e019-5745-bfdb-47ae3bd6b470", cvrid = "7b2a4fad-9af4-928c-288e-76e8d01f31c5", visual = "cleared", note = "human male citizen body, patterned variant" },
     } },
-  { idx = 11, nm = "Harper Ranger", base = "Humans_Male_Harper_Ranger_a196cb6b-eb71-43de-91de-a0181d544ccb", dressed = "CHAOSDRESSED_HarperRangerCitizen_6ab28d2f-a7b4-5da0-93df-c4c6036ef32d",
+  { idx = 10, nm = "Harper Ranger", base = "Humans_Male_Harper_Ranger_a196cb6b-eb71-43de-91de-a0181d544ccb", dressed = "CHAOSDRESSED_HarperRangerCitizen_6ab28d2f-a7b4-5da0-93df-c4c6036ef32d",
     variants = {
       { label = "PATTERNED", id = "CHAOSDRESSED_HarperRangerCitizen_6ab28d2f-a7b4-5da0-93df-c4c6036ef32d", cvrid = "7b2a4fad-9af4-928c-288e-76e8d01f31c5", visual = "cleared", note = "same citizen body as Harper Melee (proven obs #012)" },
     } },
-  { idx = 12, nm = "Zhentarim Melee", base = "Humans_Male_Zhentarim_Melee_58876bb3-f26d-452f-911e-9cc01ebb36df", dressed = "CHAOSDRESSED_ZhentarimMeleeCitizen_2d04168c-b2c5-54d3-b524-e6a9a2519045",
+  { idx = 11, nm = "Zhentarim Melee", base = "Humans_Male_Zhentarim_Melee_58876bb3-f26d-452f-911e-9cc01ebb36df", dressed = "CHAOSDRESSED_ZhentarimMeleeCitizen_2d04168c-b2c5-54d3-b524-e6a9a2519045",
     variants = {
       { label = "CITIZEN", id = "CHAOSDRESSED_ZhentarimMeleeCitizen_2d04168c-b2c5-54d3-b524-e6a9a2519045", cvrid = "b447444a-3bde-fcbb-1395-50e2ff889dd1", visual = "cleared", note = "plain clothes: the Zhentarim pose as merchants" },
     } },
-  { idx = 13, nm = "Zhentarim Ranger", base = "Humans_Male_Zhentarim_Ranger_5c6e3640-6a45-4807-b46e-4f8999c78c8c", dressed = "CHAOSDRESSED_ZhentarimRangerCrowd_3adc350a-3ed0-595c-89fa-ab7bc15f48e4",
+  { idx = 12, nm = "Zhentarim Ranger", base = "Humans_Male_Zhentarim_Ranger_5c6e3640-6a45-4807-b46e-4f8999c78c8c", dressed = "CHAOSDRESSED_ZhentarimRangerCrowd_3adc350a-3ed0-595c-89fa-ab7bc15f48e4",
     variants = {
       { label = "CROWD", id = "CHAOSDRESSED_ZhentarimRangerCrowd_3adc350a-3ed0-595c-89fa-ab7bc15f48e4", cvrid = "4047c801-a7df-3040-9d96-6e2484ee8f94", visual = "cleared", note = "street-clothes crowd body" },
     } },
-  { idx = 14, nm = "StoneCursed", base = "UND_StoneCursed_99e81cea-befa-4e76-865d-31f4e0afc058", dressed = "CHAOSDRESSED_StoneCursedGuardA_ac6fff7d-9494-5290-baa8-9acf95a6e983",
+  { idx = 13, nm = "StoneCursed", base = "UND_StoneCursed_99e81cea-befa-4e76-865d-31f4e0afc058", dressed = "CHAOSDRESSED_StoneCursedGuardA_ac6fff7d-9494-5290-baa8-9acf95a6e983",
     variants = {
       { label = "GUARDA", id = "CHAOSDRESSED_StoneCursedGuardA_ac6fff7d-9494-5290-baa8-9acf95a6e983", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", note = "armoured body - fits the Oathbound flavour" },
       { label = "CROWD", id = "CHAOSDRESSED_StoneCursedCrowd_3d8a487f-b82e-57b0-888c-8c1372df4149", cvrid = "4047c801-a7df-3040-9d96-6e2484ee8f94", visual = "cleared", note = "civilian body, for contrast" },
