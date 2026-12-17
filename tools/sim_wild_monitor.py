@@ -64,6 +64,29 @@ Ext.IO = proxy()
 Ext.IO.SaveFile = function (name, content) rec.files[name] = content return true end
 Ext.IO.LoadFile = function (name) return rec.files[name] end
 
+-- v3.48.2+ (obs #002): Wild.lua's MAIN CHUNK registers and reads the WildAtCamp ModVar at
+-- load. `pcall(Ext.Vars.RegisterModVariable, ...)` indexes Ext.Vars BEFORE pcall runs, and
+-- the proxy answers unknown keys with a no-op FUNCTION - indexing a function throws, which
+-- killed this whole harness once Wild.lua gained the ModVar (pre-existing breakage found
+-- 2026-12-17). Real shape: Ext.Vars is a table of functions; GetModVariables returns the
+-- LIVE vars table (writes like vars.WildAtCamp = v must read back).
+rec.modvars = {}       -- uuid -> live vars table
+rec.modvarRegs = {}
+Ext.Vars = proxy()
+Ext.Vars.RegisterModVariable = function (uuid, name, opts)
+    rec.modvarRegs[#rec.modvarRegs + 1] = { uuid = uuid, name = name, opts = opts }
+end
+Ext.Vars.GetModVariables = function (uuid)
+    rec.modvars[uuid] = rec.modvars[uuid] or {}
+    return rec.modvars[uuid]
+end
+-- the mod subscribes with `:Subscribe(fn)`, so the mock takes self first
+Ext.Events.SessionLoaded = proxy()
+Ext.Events.SessionLoaded.Subscribe = function (self, fn) rec.events.SessionLoaded = fn end
+-- shared constant lives in Common.lua (not loaded here); real value from meta.lsx / the
+-- live log's "ModuleUUID = ..." line
+CHAOS_MODULE_UUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+
 -- v3.59: group ledger + gear reaper (real ones live in Common.lua; here they are recorded so a
 -- test can assert what Wild.lua asked for). Storage shape = one newline-joined string.
 ledgers = {}

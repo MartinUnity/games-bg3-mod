@@ -2,6 +2,17 @@
 
 ## Open right now
 
+- **Harness repair (2026-12-17, branch `fix-sim-wild-monitor-vars-mock`; tools-only, no
+  pak/version change)**: `tools/sim_wild_monitor.py` was broken since Wild.lua gained the
+  WildAtCamp ModVar (v3.48.2) — `pcall(Ext.Vars.RegisterModVariable, …)` indexes Ext.Vars
+  BEFORE pcall runs and the sim's proxy answers unknown keys with a no-op function, so the
+  main chunk died at load. Mock now provides a real `Ext.Vars` table (RegisterModVariable
+  recorded, GetModVariables returns a live per-uuid vars table), the
+  `Ext.Events.SessionLoaded:Subscribe` self-first mock, and CHAOS_MODULE_UUID.
+  **All 13/13 sims green** (wild_monitor 74/74). Remaining coverage gap, not addressed
+  here: the heartbeat gate itself (safe patterns / crime-region carve-outs) still has no
+  harness check — monitor() is covered, heartbeat() is not.
+
 - **v3.107 — wild spawns inside Ebonlake Grotto FIXED (2026-12-17, branch
   `fix-tiefling-team-bodies`; PAK INSTALLED)**: owner reported wild packs spawning inside
   the Myconid Colony hub (obs #016, captured live: Fiend pack at map (74,-53), Beast pack
