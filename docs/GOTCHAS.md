@@ -379,6 +379,10 @@ promote to AGENTS.md if a session could trip over it without looking.
   (the colony's `S_UND_MyconidCircle_CrimeRegion` reads `WLD_Main_A_d8a5e451-…`) — grep the
   level's `Triggers/_merged.lsf` for the trigger name to map a GUID region string back to a
   place. Named regions (DEN/GOB/UND) come from triggers whose `TriggerRegion` is set.
+  Outside ANY crime-region trigger the query returns **nil** (not the level name) — seen at
+  the colony edge (obs #016 owner walk-out: `crime-region -> (nil)`), which is why safe
+  patterns simply stop matching there and wild rolls resume; a "safe everywhere except X"
+  pattern is impossible, carve-outs are always trigger-shaped.
 
 ## 4. Stats / progressions / spells
 
