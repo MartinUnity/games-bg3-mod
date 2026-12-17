@@ -263,3 +263,50 @@ channel matched, non-characters are filtered out of the roster via `Osi.IsCharac
 that actually spawned count against the ladder. Harness: `tools/sim_ownership.py` (18 checks).
 
 logfile: 014-reinforcements-to-a-fight-did-not-spawn.log
+
+# 015. Wild tiefling team spawned completely naked (AC + weapons fine)
+
+A wild group of 4x tiefling (small party) - all with proper AC and equipped weapons, but all
+completely naked. Log shows it was a wild "team mode" pack (group 18): 4x CHAOST_*_tiefling_m
+(fighter brute / ranger / cleric / rogue) that correctly received equipment packs.
+
+Root cause: the CHAOST team templates stamp a per-race baked body (RACE_VISUALS in gen_teams.py),
+and tiefling_m was stamped with PLAYER character-creation bodies (Tieflings_Male_Asmodeus_Player
+/ _Player_Strong = naked base mesh) because NO vanilla male tiefling Guard_* template carries its
+own CVRID (they inherit the naked BASE_Tieflings body). Every other race uses a clothed Guard
+body, which is why only tiefling teams were affected.
+
+Fix path: probed candidate clothed tiefling bodies live with a !chaos_look TieflingTeam ladder
+(BARE / CIV-ASM / CIV-MEPH / ROBE / GUARD-F - all spawned and rendered as labelled). Owner verdict:
+GUARD-F (the female Asmodeus Guard_Ranger armoured body, the only armoured tiefling body that
+exists) is the only one that reads as a fighter - approved, female silhouette on the male
+templates included.
+
+Status: ** FIXED in v3.106** (installed 2026-12-17) - RACE_VISUALS["tiefling_m"] now stamps
+logfile: 015-wild-tiefling-team-spawned-completely-naked-ac-w.log
+`d358b064-…` for melee/ranged/caster; all 178 tiefling_m templates verified in the installed pak
+(178x new CVRID, 0x old player bodies). Side effect: gen_teams.py regen re-rolled the cleric/druid
+spell kits (by design - every regen re-rolls). Owner to confirm on the next wild tiefling team.
+See GOTCHAS §5.
+
+# 016. Wild spawns inside Ebonlake Grotto (Myconid Colony hub)
+
+In the Underdark, at the big hub (Ebonlake Grotto / Myconid Colony), wild spawns keep
+happening - also inside the colony itself. Owner teleported there and got spawns live
+(5x Fiend pack at map (74,-53), then 6x Beast at (137,-123)).
+
+Root cause (found from the level data, not just the log): the Underdark shares WLD_Main_A
+with the surface - entering the colony fires NO LevelLoaded, so the level gate stays OPEN.
+The colony's crime-region trigger S_UND_MyconidCircle_CrimeRegion (MapKey d8a5e451-...,
+~90x76m polygon around (79,-100)) has an EMPTY TriggerRegion attribute, so the engine
+names the region by fallback: WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4 - which
+matched no safe pattern (only _DEN$ and CAMP existed).
+
+Status: ** FIXED in v3.107** (installed 2026-12-17) - "d8a5e451" added to
+logfile: 016-wild-spawns-inside-ebonlake-grotto-myconid-colon.log
+WILD_SAFE_CRIME_PATTERNS in Wild.lua. Rolls now stop while the host is inside the
+colony's crime-region polygon; the outskirts outside the polygon still roll (same
+granularity as the DEN carve-out). Owner to verify the colony edges in play; if the
+outskirts still spawn inside the visual hub, the next step is a position-based gate.
+Note: tools/sim_wild_monitor.py is broken PRE-EXISTING (Ext.Vars mock stale, fails on
+committed code too) - not caused by this change; all other 12 sims green.

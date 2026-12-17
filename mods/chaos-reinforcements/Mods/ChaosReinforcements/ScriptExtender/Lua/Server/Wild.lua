@@ -34,8 +34,15 @@ local WILD_SAFE_PATTERNS = { "DruidGrove", "DruidSubs", "Campfire", "_CIN_", "^W
 -- is the STATE-based camp detector the event latch alone couldn't provide. The exact
 -- value is logged on every transition (heartbeat probe) - if it ever stops matching,
 -- adjust here.
+-- d8a5e451 (v3.107, obs #016) = the Myconid Colony / Ebonlake Grotto hub. The Underdark
+-- shares WLD_Main_A with the surface (no level swap entering it), and the colony's crime
+-- trigger S_UND_MyconidCircle_CrimeRegion has an EMPTY TriggerRegion, so the engine falls
+-- back to naming the region <LevelName>_<trigger MapKey> = WLD_Main_A_d8a5e451-… - which
+-- matched no safe pattern and let wild packs spawn inside the hub. The trigger is a
+-- ~90x76m polygon around (79, -100); the colony outskirts outside it still roll (same
+-- granularity as the DEN carve-out) - owner to verify the edges in play.
 -- More subregions can be added as the discovery log maps them.
-local WILD_SAFE_CRIME_PATTERNS = { "_DEN$", "CAMP" }
+local WILD_SAFE_CRIME_PATTERNS = { "_DEN$", "CAMP", "d8a5e451" }
 
 -- Region themes: when the current level matches a pattern, groups draw from a
 -- themed pool instead of the default type mix (owner: GOB = wandering goblin
