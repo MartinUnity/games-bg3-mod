@@ -1172,19 +1172,20 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     log("chaos_look: a bare !chaos_look spawns every entry's whole lineup on the host tile.")
 end)
 
--- !chaos_pathprobe [distance] -- v3.111: can the SERVER see Ext.Level pathfinding?
--- Owner report 2026-12-18: a wild pack half-spawned inside a sealed mountain pocket
--- behind the Underdark sigil (map ~(-52, -140); 2nd time in 100+ packs). Both placement
--- layers we rely on -- Osi.FindValidPosition (group spot, Wild.lua findGroupSpot) and
--- AppearAtPosition with PreventTeleportOnFailure=0 (per-member fallback) -- only
--- guarantee WALKABLE ground, not REACHABLE ground: an isolated navmesh island (a sealed
--- pocket) passes both, and per-member jitter + each mob's INDEPENDENT fallback solve
--- (body sizes differ) explains half-in/half-out splits. GOTCHAS 3 has the full entry.
--- The vendored API lists Ext.Level.BeginPathfinding(I mmediate) + raycasts/sweeps, but
--- we have never called Ext.Level and the doc does not mark it server/client -- so this
--- probe answers the one question a reachability gate depends on: pathfind the HOST to
--- a point N metres east (default 30 = the wild spawn ring) in every plausible call
--- shape and log what each returns. Read-only; nothing spawns, nothing persists.
+-- !chaos_pathprobe [distance] -- v3.112: FULL reachability witness, source-proven pattern.
+-- v3.111 ran (owner, at the sigil ~(-47, -138)) and proved Ext.Level exists on the server
+-- + the call shape (entity handle via Ext.Entity.Get + vec3 table), but the SE console
+-- warned "no pathfinding was performed". Source dive (Norbyte/bg3se,
+-- BG3Extender/Lua/Libs/Level.inl) explains it: BeginPathfindingImmediate() only ALLOCATES
+-- the AiPath and sets source/target -- it does NOT search. The search is
+-- Ext.Level.FindPath(path), which runs the engine's AiGrid::FindPathImmediate and RETURNS
+-- path->GoalFound (boolean). Immediate paths are auto-released on the next engine tick
+-- (that is what the warning was about), so begin + find + release must happen in ONE Lua
+-- execution -- exactly what a synchronous findGroupSpot gate would do. AiPath also exposes
+-- SearchComplete, DestinationReached, ErrorCause and Nodes (waypoints); Begin* returns nil
+-- when the level has no AiGrid. This probe runs the full pattern with a positive control
+-- (N m east, default 30 = the wild ring) and a negative control (300 m straight up,
+-- unreachable by construction). Read-only; nothing spawns, nothing persists.
 Ext.RegisterConsoleCommand("chaos_pathprobe", function (_, distArg)
     local d = tonumber(distArg) or 30
     local host = Osi.GetHostCharacter()
@@ -1194,37 +1195,41 @@ Ext.RegisterConsoleCommand("chaos_pathprobe", function (_, distArg)
         log("chaos_pathprobe: host position unreadable")
         return
     end
-    log("chaos_pathprobe: host at", string.format("(%.1f, %.1f, %.1f)", px, py, pz),
-        "- target", d, "m east (map x+" .. d .. ")")
+    log("chaos_pathprobe: host at", string.format("(%.1f, %.1f, %.1f)", px, py, pz))
+    log("chaos_pathprobe: type(Ext.Level) =", type(Ext.Level))
     -- type() only - NEVER == nil on an SE object (GOTCHAS 2: the __eq metatable faults)
-    local lvlType = type(Ext.Level)
-    log("chaos_pathprobe: type(Ext.Level) =", lvlType)
-    if lvlType == "nil" then
-        log("chaos_pathprobe: NO Ext.Level on the server VM - a reachability gate is dead on arrival")
+    local okE, handle = pcall(Ext.Entity.Get, host)
+    if not okE or type(handle) == "nil" then
+        log("chaos_pathprobe: Ext.Entity.Get(host) failed:", tostring(handle))
         return
     end
-    local tx = px + d
-    local shapes = {
-        { "guid + vec3-table", function ()
-            return Ext.Level.BeginPathfindingImmediate(host, { tx, py, pz }) end },
-        { "guid + x,y,z", function ()
-            return Ext.Level.BeginPathfindingImmediate(host, tx, py, pz) end },
-        { "entity-handle + vec3-table", function ()
-            local e = Ext.Entity.Get(host)
-            if type(e) == "nil" then error("Ext.Entity.Get(host) returned nil") end
-            return Ext.Level.BeginPathfindingImmediate(e, { tx, py, pz }) end },
-    }
-    for _, s in ipairs(shapes) do
-        local ok, res = pcall(s[2])
-        if not ok then
-            log("chaos_pathprobe:", s[1], "- THREW:", tostring(res))
-        else
-            log("chaos_pathprobe:", s[1], "- returned type", type(res), ":", tostring(res))
-            local okJ, js = pcall(Ext.Json.Stringify, res)
-            if okJ then log("chaos_pathprobe:", s[1], "- json:", tostring(js)) end
-        end
+    -- property read that cannot take the whole probe down with it
+    local function prop(obj, name)
+        local ok, v = pcall(function () return obj[name] end)
+        return ok and tostring(v) or ("<" .. name .. " unreadable>")
     end
-    log("chaos_pathprobe: a working shape + a path object that can say 'no path' is everything")
-    log("chaos_pathprobe: a findGroupSpot reachability gate needs; type(Ext.Level)=nil closes the")
-    log("chaos_pathprobe: pocket issue as do-not-investigate. Paste the lines to the dev session.")
+    local function probe(label, tx, ty, tz)
+        local ok, res = pcall(function ()
+            local path = Ext.Level.BeginPathfindingImmediate(handle, { tx, ty, tz })
+            if type(path) == "nil" then
+                return "Begin returned nil - no AiGrid on this level?"
+            end
+            local found = Ext.Level.FindPath(path)   -- THE search; returns GoalFound
+            local n = -1
+            local okN, cnt = pcall(function () return #path.Nodes end)
+            if okN then n = cnt end
+            local line = string.format(
+                "%s: FindPath=%s GoalFound=%s SearchComplete=%s DestinationReached=%s ErrorCause=%s waypoints=%d",
+                label, tostring(found), prop(path, "GoalFound"), prop(path, "SearchComplete"),
+                prop(path, "DestinationReached"), prop(path, "ErrorCause"), n)
+            local okR = pcall(Ext.Level.ReleasePath, path)
+            if not okR then line = line .. " [ReleasePath threw]" end
+            return line
+        end)
+        log("chaos_pathprobe:", ok and res or ("THREW: " .. tostring(res)))
+    end
+    probe("positive control, " .. d .. "m east", px + d, py, pz)
+    probe("negative control, 300m up", px, py + 300, pz)
+    log("chaos_pathprobe: want positive FindPath=true / negative FindPath=false - that pair is")
+    log("chaos_pathprobe: the reachability witness a findGroupSpot gate would use (backlog.md).")
 end)

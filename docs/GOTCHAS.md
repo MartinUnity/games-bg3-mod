@@ -162,6 +162,20 @@ promote to AGENTS.md if a session could trip over it without looking.
 - **`~/.dotnet` is mounted read-only** (privacy-hardening bind mounts): dotnet ≥ 8.0.428
   crashes at startup writing first-use sentinels (`toolpath.sentinel: Read-only file
   system`). Run every dotnet build/run with `DOTNET_CLI_HOME=/tmp/opencode/dotnet-home`.
+- ⚠️ **`Ext.Level.BeginPathfindingImmediate` does NOT pathfind — `Ext.Level.FindPath` does**
+  (v3.112, source: Norbyte/bg3se `BG3Extender/Lua/Libs/Level.inl`; probed live 2026-12-18
+  via `!chaos_pathprobe`). `Begin*` only allocates the `AiPath` and sets source/target;
+  the search is `FindPath(path)`, which runs the engine's `AiGrid::FindPathImmediate` and
+  **returns `path->GoalFound`** (boolean — a reachability witness). Call shape: param 1
+  must be an **entity handle** (`Ext.Entity.Get(guid)` — a GUID string is refused:
+  "Param 1: expected a C++ value, got string"), param 2 a **vec3 table** `{x, y, z}`
+  (three separate numbers are refused: "Param 2: expected a table, got number").
+  Immediate paths are **auto-released on the next engine tick** (unused ones log
+  "BeginPathfindingImmediate() was called on path … but no pathfinding was performed"),
+  so begin + find + release must happen in ONE Lua execution. `AiPath` exposes
+  `GoalFound`, `SearchComplete`, `DestinationReached`, `ErrorCause`, `Nodes` (waypoints);
+  `Begin*` returns nil when the level has no AiGrid. `Ext.Level` itself IS present on
+  the server VM (`type(Ext.Level) = table`).
 
 ## 3. Osiris / spawn & combat behaviour
 
