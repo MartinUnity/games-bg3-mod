@@ -201,10 +201,10 @@ def main():
     fire_last_timer()
     check("the level-up trigger finds honour", "difficulty: honour (LevelGameplayStarted+3s)"
           in logtext(), logtext())
-    check("the honour ladder is live: wave chance 60", profile("reinforce") == 60,
-          profile("reinforce"))
-    check("the honour ladder is live: second-wave band 0-30", profile("secondWaveMax") == 30,
-          profile("secondWaveMax"))
+    check("the honour ladder is live: ceiling 30", profile("ceiling") == 30,
+          profile("ceiling"))
+    check("the honour ladder is live: cooldownBudget 30", profile("cooldownBudget") == 30,
+          profile("cooldownBudget"))
     check("the honour ladder is live: extra dice 2", profile("extraDice") == 2,
           profile("extraDice"))
     reads_before = g().rec.reads
@@ -221,8 +221,8 @@ def main():
     simList("combat", "mob-goblin", "mob-ogre")
     simList("hard", "mob-ogre")
     check("a hard-status mob reads tactician", tier() == "tactician", tier())
-    check("the tactician ladder is live: wave chance 45", profile("reinforce") == 45,
-          profile("reinforce"))
+    check("the tactician ladder is live: ceiling 20", profile("ceiling") == 20,
+          profile("ceiling"))
     simList("combat")                      # fight over: no subject in reach any more
     check("the hard latch survives a moment with no mobs in reach",
           tier() == "tactician", tier())
@@ -261,7 +261,7 @@ def main():
     simList("hard")
     check("starting clean: baseline", tier() == "baseline", tier())
     cmd("chaos_diff", "honour")
-    check("a forced tier wins", tier() == "honour" and profile("secondWaveMax") == 30,
+    check("a forced tier wins", tier() == "honour" and profile("ceiling") == 30,
           tier())
     check("the override says so in the evidence", "FORCED honour" in evidence(), evidence())
     cmd("chaos_diff", "auto")

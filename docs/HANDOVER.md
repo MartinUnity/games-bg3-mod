@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
+  `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
+  opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.
+  Each combat round (from minRound=2), roll against `min(ceiling, pressure)`. Pressure ramps
+  quadratically: `ramp * (rounds_in)^2 * (party/4) * diffMul`, resets each fight and after
+  each wave. On hit: wave lands this round, `cooldown = cooldownBudget/party` rounds
+  (persists across fights, ticks down only during combat). Ceiling 10/20/30%
+  (baseline/tactician/honour). **Pets excluded from party count** (`partyInCombat` now uses
+  DB_Players only). Simulated in `tools/sim_per_round.py` — party 8 honour: 17.3% of fights,
+  peak arrival R4-R5, round 3 only 10% of arrivals (was: the clock round). Tune.lua knobs
+  remapped (chance→ceiling, round→minRound, ladder→cooldownBudget, odds→ramp); shout spells
+  unchanged. All sims PASS (sim_difficulty_probe.py and sim_tune.py updated for new model).
+  **Next playtest eyeball: reinforcement frequency feels right (~1 in 6 fights for 8-party),
+  arrivals spread across R3-R6 not clustered at R2-R3, cooldown prevents back-to-back brutal
+  fights.** Rounds.lua escalation functions and Flavor.lua incoming/turned/nudge toasts are
+  now dead code (kept for sim_rounds.py compat).
 - **v3.113 — wild-spawn reachability gate ("pocket guard") SHIPPED (2026-12-18, branch
   `feat-spawn-reach-gate`)**: the witness is PROVEN — owner reran `!chaos_pathprobe`
   with open ground east: positive control `FindPath=true, GoalFound=true, waypoints=5`,
