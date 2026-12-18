@@ -500,16 +500,22 @@ need owner references / in-game verdicts before tuning:
   per template, no per-spawn variety); (b) does pack composition also fix the enemy
   PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
 
-## Spawn reachability gate (parked 2026-12-18, pending `!chaos_pathprobe`)
+## Spawn reachability gate (2026-12-18, API question ANSWERED — pending live witness + cost)
 
 - Owner report: a wild pack half-spawned inside a sealed mountain pocket behind the
-  Underdark sigil (map ~(-52, -140), 2nd time in 100+ packs). Root cause found: our
-  placement layers validate WALKABLE, not REACHABLE ground (GOTCHAS §3, v3.111) — an
-  isolated navmesh island passes `FindValidPosition` and the `AppearAtPosition`
-  fallback alike. Optional follow-up once the probe has run: if
-  `Ext.Level.BeginPathfindingImmediate` works server-side AND the path object can
-  report "no path", gate `findGroupSpot` candidates on a host→candidate pathfind
-  (reject unreachable spots, try the next angle). Cost concern: up to WILD_SPOT_TRIES
-  path queries per spawn heartbeat — measure before committing. If the probe says
-  no `Ext.Level` on the server VM, close as do-not-investigate (2/100+ frequency does
-  not justify more).
+  Underdark sigil (map ~(-52, -140), 2nd time in 100+ packs). Root cause: our placement
+  layers validate WALKABLE, not REACHABLE ground (GOTCHAS §3) — an isolated navmesh
+  island passes `FindValidPosition` and the `AppearAtPosition` fallback alike.
+- **Answered (v3.111 probe + v3.112 source dive, GOTCHAS §2)**: `Ext.Level` works on the
+  server; the pattern is `BeginPathfindingImmediate(Ext.Entity.Get(guid), {x,y,z})` +
+  `Ext.Level.FindPath(path)` which **returns `path->GoalFound`** (boolean witness), all
+  in one Lua execution (immediate paths auto-release next tick).
+- **Remaining before building the gate**: (1) live confirmation via `!chaos_pathprobe`
+  v3.112 — positive control (30m east) must return true, negative (300m up) false;
+  (2) cost measurement — `FindPath` runs a synchronous A* per call, and `findGroupSpot`
+  tries up to WILD_SPOT_TRIES candidates per spawn heartbeat, so measure before
+  committing (a gate that stutters the heartbeat is worse than 2/100+ stuck packs);
+  (3) design rulings: fail-open when a level has no AiGrid (`Begin*` returns nil), and
+  whether to gate the group center only or each member's jittered spot (member-level is
+  the thorough option; center-level is the cheap one — the half-in/half-out split came
+  from per-member fallback solves, so center-only may not fully fix it).
