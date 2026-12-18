@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **v3.111 — `!chaos_pathprobe` (2026-12-18, branch `feat-pathprobe`)**: owner report — a
+  wild pack half-spawned inside a sealed mountain pocket behind the Underdark sigil
+  (map ~(-52, -140), 2nd time in 100+ packs). Investigation finding: both placement
+  layers (`FindValidPosition` group spot + `AppearAtPosition` per-member fallback)
+  validate WALKABLE, not REACHABLE ground — an isolated navmesh island passes both;
+  per-member jitter + independent fallback solves (body sizes differ) explain the
+  half-in/half-out split. The vendored API lists `Ext.Level` pathfinding/raycasts but
+  it is unproven on the server VM, so v3.111 ships a read-only console probe:
+  `!chaos_pathprobe [m]` pathfinds the host to a point N metres east (default 30 = the
+  wild ring) in three call shapes (GUID + vec3-table, GUID + x/y/z, entity-handle +
+  vec3-table) and logs `type(Ext.Level)`, each shape's return/throw, and a JSON dump
+  of any path object. **Next session: run `!chaos_pathprobe` once, paste the log
+  lines.** A working shape + a path object that can say "no path" → a `findGroupSpot`
+  reachability gate is a small follow-up (parked in backlog.md); `type(Ext.Level) =
+  nil` → close the pocket issue as do-not-investigate. GOTCHAS §3 + console-commands
+  §3.17 documented. lint_lua clean (16 files, 0 errors).
 - **v3.110 — reinforcement equip gate aligned to the generic `prof` rule (2026-12-18,
   branch `fix-reinforce-prof-gate`)**: owner request — consistency with the wild path.
   New `canEquip(entry)` helper in Chaos.lua (prof present = equipable); the reinforcement

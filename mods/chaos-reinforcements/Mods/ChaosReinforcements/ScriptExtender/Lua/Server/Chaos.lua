@@ -1171,3 +1171,60 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed ...) -")
     log("chaos_look: a bare !chaos_look spawns every entry's whole lineup on the host tile.")
 end)
+
+-- !chaos_pathprobe [distance] -- v3.111: can the SERVER see Ext.Level pathfinding?
+-- Owner report 2026-12-18: a wild pack half-spawned inside a sealed mountain pocket
+-- behind the Underdark sigil (map ~(-52, -140); 2nd time in 100+ packs). Both placement
+-- layers we rely on -- Osi.FindValidPosition (group spot, Wild.lua findGroupSpot) and
+-- AppearAtPosition with PreventTeleportOnFailure=0 (per-member fallback) -- only
+-- guarantee WALKABLE ground, not REACHABLE ground: an isolated navmesh island (a sealed
+-- pocket) passes both, and per-member jitter + each mob's INDEPENDENT fallback solve
+-- (body sizes differ) explains half-in/half-out splits. GOTCHAS 3 has the full entry.
+-- The vendored API lists Ext.Level.BeginPathfinding(I mmediate) + raycasts/sweeps, but
+-- we have never called Ext.Level and the doc does not mark it server/client -- so this
+-- probe answers the one question a reachability gate depends on: pathfind the HOST to
+-- a point N metres east (default 30 = the wild spawn ring) in every plausible call
+-- shape and log what each returns. Read-only; nothing spawns, nothing persists.
+Ext.RegisterConsoleCommand("chaos_pathprobe", function (_, distArg)
+    local d = tonumber(distArg) or 30
+    local host = Osi.GetHostCharacter()
+    if not host or host == "" then log("chaos_pathprobe: no host"); return end
+    local okP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okP or type(px) ~= "number" then
+        log("chaos_pathprobe: host position unreadable")
+        return
+    end
+    log("chaos_pathprobe: host at", string.format("(%.1f, %.1f, %.1f)", px, py, pz),
+        "- target", d, "m east (map x+" .. d .. ")")
+    -- type() only - NEVER == nil on an SE object (GOTCHAS 2: the __eq metatable faults)
+    local lvlType = type(Ext.Level)
+    log("chaos_pathprobe: type(Ext.Level) =", lvlType)
+    if lvlType == "nil" then
+        log("chaos_pathprobe: NO Ext.Level on the server VM - a reachability gate is dead on arrival")
+        return
+    end
+    local tx = px + d
+    local shapes = {
+        { "guid + vec3-table", function ()
+            return Ext.Level.BeginPathfindingImmediate(host, { tx, py, pz }) end },
+        { "guid + x,y,z", function ()
+            return Ext.Level.BeginPathfindingImmediate(host, tx, py, pz) end },
+        { "entity-handle + vec3-table", function ()
+            local e = Ext.Entity.Get(host)
+            if type(e) == "nil" then error("Ext.Entity.Get(host) returned nil") end
+            return Ext.Level.BeginPathfindingImmediate(e, { tx, py, pz }) end },
+    }
+    for _, s in ipairs(shapes) do
+        local ok, res = pcall(s[2])
+        if not ok then
+            log("chaos_pathprobe:", s[1], "- THREW:", tostring(res))
+        else
+            log("chaos_pathprobe:", s[1], "- returned type", type(res), ":", tostring(res))
+            local okJ, js = pcall(Ext.Json.Stringify, res)
+            if okJ then log("chaos_pathprobe:", s[1], "- json:", tostring(js)) end
+        end
+    end
+    log("chaos_pathprobe: a working shape + a path object that can say 'no path' is everything")
+    log("chaos_pathprobe: a findGroupSpot reachability gate needs; type(Ext.Level)=nil closes the")
+    log("chaos_pathprobe: pocket issue as do-not-investigate. Paste the lines to the dev session.")
+end)

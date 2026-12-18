@@ -384,6 +384,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   patterns simply stop matching there and wild rolls resume; a "safe everywhere except X"
   pattern is impossible, carve-outs are always trigger-shaped.
 
+- ⚠️ **v3.111: spawn placement validates WALKABLE, not REACHABLE** (owner report
+  2026-12-18: a wild pack half-spawned inside a sealed mountain pocket behind the
+  Underdark sigil, map ~(-52, -140) — 2nd time in 100+ packs). Both layers we rely on —
+  `Osi.FindValidPosition` (group spot, `findGroupSpot` in Wild.lua) and `AppearAtPosition`
+  with `PreventTeleportOnFailure=0` (per-member fallback) — only guarantee walkable
+  ground; an isolated navmesh island (a sealed pocket) passes both. Per-member jitter
+  plus each mob's INDEPENDENT fallback solve (body sizes differ) explains half-in/
+  half-out splits. A true fix needs a reachability check: the vendored API lists
+  `Ext.Level.BeginPathfinding(I mmediate)` + raycasts/sweeps, but `Ext.Level` has never
+  been called by this mod and the doc does not mark it server/client — probe live with
+  `!chaos_pathprobe` BEFORE building any gate on it.
+
 ## 4. Stats / progressions / spells
 
 - **Stat overrides merge FIELD-WISE: an omitted `data` field is inherited, not cleared**

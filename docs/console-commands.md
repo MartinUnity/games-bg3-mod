@@ -45,6 +45,7 @@ game restart, nothing persisted).
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
 | `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers): list the current values, step a knob, or set one exactly; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
 | `!chaos_tune_next <knob>` | Same single step as casting the knob's shout (wrap included) | as above |
+| `!chaos_pathprobe [m]` | v3.111 reachability probe: does the **server** see `Ext.Level` pathfinding? Pathfinds the host to a point N metres east (default 30 = the wild ring) in three call shapes, logs `type(Ext.Level)` + each return/throw + a JSON dump of any path object — settles whether a spawn reachability gate (walkable ≠ reachable, GOTCHAS §3) is buildable (§3.17) | nothing, read-only |
 
 ## 2. Non-console equivalent
 
@@ -583,6 +584,23 @@ wild packs up: 2/3
 
 The total is also in the pipeline snapshot: `!chaos_status` → `groups 2/3` (§3.2). `!chaos_kit`
 (§3.10) inspects the nearest pack's gear.
+
+### 3.17 `!chaos_pathprobe [m]` — can the server pathfind? (v3.111)
+
+Owner report 2026-12-18: a wild pack half-spawned inside a sealed mountain pocket behind
+the Underdark sigil (2nd in 100+ packs). Both placement layers validate **walkable, not
+reachable** ground (GOTCHAS §3) — an isolated navmesh island passes `FindValidPosition`
+and the `AppearAtPosition` fallback alike. The vendored API lists
+`Ext.Level.BeginPathfinding(I mmediate)` + raycasts, but the mod had never called
+`Ext.Level` and the doc does not mark it server/client. The command pathfinds the
+**host** to a point N metres east (default 30 = the wild spawn ring) in three call
+shapes — GUID + vec3-table, GUID + x/y/z, entity-handle + vec3-table — logging
+`type(Ext.Level)`, each shape's return or throw, and a JSON dump of any path object.
+Read-only; nothing spawns.
+
+**Reading the result:** a working shape plus a path object that can say "no path" means
+a reachability gate for `findGroupSpot` is a small follow-up (backlog.md);
+`type(Ext.Level) = nil` means close the pocket issue as do-not-investigate.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
