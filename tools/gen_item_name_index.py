@@ -30,7 +30,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TMP = Path("/tmp/opencode/rt")
-GAME = ROOT.parent                                   # …/Baldurs Gate 3/Data
+# the repo is a bind mount of the game's Data/Public (layout since 2026-12-18), so the
+# vanilla paks are NOT next to it any more: use the documented install path
+# (tools/README.md recipe 1) instead of ROOT.parent
+GAME = Path("/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data")
 DIVINE = ROOT / "tools" / "divine.sh"
 REFS_IN = ["Stats/Generated/Data/Weapon.txt", "Stats/Generated/Data/Armor.txt"]
 LAYERS = ["Shared", "SharedDev", "Gustav", "GustavDev"]

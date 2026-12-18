@@ -1583,6 +1583,15 @@
   "name": "WPN_HUM_Handaxe_A_0_Rusty_A",
   "stats": "WPN_Handaxe_Rusty"
  },
+ "2c511c6b-5fa9-5dc1-b542-147fd5c733a3": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Oracle",
+  "dn_handle": "h7a5f1044g2f72g55cdg8987g4300512266a7",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_30",
+  "stats": "ARM_Shield_30"
+ },
  "2c6da257-8ca8-4e7c-847d-3e03bb32f260": {
   "desc": "'You drop and give me thirty you sumbitch; you think a bugbear's gonna roll over and let you rub his tummy? One two three four - keep going maggot! Stronger, better, tougher!' - Any Sword Coast Drill Sergeant, Invariably ",
   "desc_handle": "h7a84aba4g09bbg4accgb3c5g97cea142f064",
@@ -5561,6 +5570,15 @@
   "name": "WPN_HUM_Quarterstaff_A_0",
   "stats": "WPN_Quarterstaff"
  },
+ "975c258b-00fc-51a2-882f-1b73a0fac3a3": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Titan",
+  "dn_handle": "h41709594g0600g5abdg846cg54e86be19589",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_31",
+  "stats": "ARM_Shield_31"
+ },
  "97e362b2-e2aa-4703-9840-6824d7068334": {
   "desc": "Ways of beginning a duel have varied over the years. Perhaps the most famous is the Bildumbacher Method, in which the instigator drips paint thinner onto the opponent's socks.  ",
   "desc_handle": "h2e1fb1ffg2a4bg4d07gb5abg51da20a80fef",
@@ -7126,6 +7144,15 @@
   "icon": "Item_ARM_Leather_2",
   "name": "CHAOI_ARM_Leather_Body_13",
   "stats": "ARM_Leather_Body_13"
+ },
+ "c4911c79-ea1f-53f5-a1c7-0ce2dca16952": {
+  "desc": "Though dented in many places, this shield shines like new.",
+  "desc_handle": "hef0a0accg5423g4de2gac6egd4f47a573b4d",
+  "dn": "Shield of the Champion",
+  "dn_handle": "h355a9bcdgbcabg518cg8479g159b71f1f617",
+  "icon": "Item_WPN_HUM_Shield_A_1",
+  "name": "CHAOI_ARM_Shield_32",
+  "stats": "ARM_Shield_32"
  },
  "c4af39d8-628d-4791-9dc4-4446ee31e160": {
   "desc": "The soft hum of a fervent prayer reverberates throughout the armoured plates.",

@@ -413,11 +413,13 @@ need owner references / in-game verdicts before tuning:
   Any new rung: `check_item_rarity.py` gates the band, `gen_item_templates.py` mints the
   honest name when the ladder goes past +2.
 - ITEM NAMES / OWN TEMPLATES (v3.85 gate + v3.86 generator, built 2026-12-07):
-  `check_item_rarity.py --only name-vs-stats` is at 0 error / 0 warn. Two follow-ups if the
-  in-game look (HANDOVER v3.86) says no: (a) Data/Public stats cannot reference a pak-side
-  template → revert the `RootTemplate` repoint and accept the vanilla "+2" art for the top
-  rungs; (b) epic/shield names are first drafts in `tools/item_name_table.json` — the owner
-  may want their own flavour names (re-run the generator, old saves keep the old handle).
+  `check_item_rarity.py --only name-vs-stats` is at 0 error / 0 warn. Follow-up (a)
+  (Data/Public stats CAN reference a pak-side template) was verified in game v3.88.1 —
+  see GOTCHAS §4. Follow-up (b) is half done: all eight perk shields now carry owner-
+  picked names (v3.86 five + v3.108 the _30/_31/_32 ability tier); the epic `_150` names
+  are still first drafts in `tools/item_name_table.json` — the owner may want their own
+  flavour names (note: gen_item_templates.py keeps already-minted nodes verbatim, so a
+  name change needs the node dropped first, not just a table edit).
   Also unexplored: giving the generated items their own `Icon` (all 60 still wear the donor's
   `Item_ARM_ChainMail_2_Magic`-style icon), and `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
   `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now drop.
