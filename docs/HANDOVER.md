@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **v3.109 — spiky-arrow cap (2026-12-18, branch `fix-spiky-arrow-stacks`)**: owner bug report — a mlvl-11 hunter
+  carried a 5-arrow Smokepowder stack and fired 2/round (near party wipe). Root cause:
+  `supportSlot` (Equip.lua) gives every ranged pick a 3-6 stack, and the v3.48 ruling
+  gated only WHO gets Smokepowder (mlvl >= 11), not HOW MANY. Fix per owner ruling: spiky
+  arrows (Smokepowder + Detonation) are qty 1, at most ONE spiky pick per mob (never both,
+  never stacked); extra spiky rolls reroll to a plain arrow of the same pool; plain arrows
+  keep their stacks; the mlvl >= 11 gate is preserved. New gate
+  `tools/sim_support_arrows.py` (lupa venv `/tmp/opencode/luachk`, recreated 2026-12-18):
+  8512/8512 checks on the real Equip.lua; old code proven broken (223/300 trials with
+  stack > 1, 46 mobs with > 1 spiky pick). `tools/lint_lua.py` clean — run it with the
+  venv python, system python3 has no lupa. Backlog updated with the owner's non-humanoid
+  ideas (budget multiplier +10/15/25%, generic `prof` gating — the wild path already gates
+  on `entry.prof`, the reinforcement path still uses the coarse `etype == "Humanoid"`
+  gate, Chaos.lua:505/554 — and the level-label answer: cosmetic, HP is native stat-block
+  Vitality, scaling is budget math). Detonation's missing mlvl gate flagged, unchanged.
+  Pak rebuilt + installed via `tools/pack_mod.sh mods/chaos-reinforcements --install` at
+  merge time. In-game verify next session (log line `support: ranged band N` marks
+  recipients).
 - **v3.108 — perk-shield names + full item name/colour audit (2026-12-18, branch
   `fix-perk-shield-names`; PAK INSTALLED)**: owner asked for a re-audit of name /
   description / colour / actual enchantment across the custom items. Verdict: **weapons
