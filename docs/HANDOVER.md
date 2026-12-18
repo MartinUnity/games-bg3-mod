@@ -2,6 +2,23 @@
 
 ## Open right now
 
+- **v3.110 — reinforcement equip gate aligned to the generic `prof` rule (2026-12-18,
+  branch `fix-reinforce-prof-gate`)**: owner request — consistency with the wild path.
+  New `canEquip(entry)` helper in Chaos.lua (prof present = equipable); the reinforcement
+  spawn sites no longer use the coarse `etype/ltype == "Humanoid"` check: pack members and
+  the team-pool fallback pass `canEquip(e)`, leaders pass `teamLeader or canEquip(leader)`;
+  CHAOST team entries (no prof field) keep their explicit always-equip. Effect: **40
+  non-humanoid DB entries** (minotaur, azer, mind flayer, skeletons, cambions, ogre,
+  drider, red caps, myrmidons, animated armor, vampire …) now carry weapons/armor/potions/
+  support in reinforcement waves — a lever for the non-humanoid power gap; innate
+  attackers (wolf, imp, owlbear, werewolf …) still get nothing. The 2 prof-less humanoid
+  entries (Werewolf, Gnome Deep Ranger) now match wild-path behaviour (nothing) — Gnome
+  Deep Ranger looks like a data gap (vanilla stats carry no Proficiency Group); equipping
+  it would be a DB-generator data change, not a rule change. New gate
+  `tools/check_equip_gate.py` (static call-site assertions + real canEquip × real
+  CreatureDB census via lupa): PASS, and fails on the pre-fix Chaos.lua. lint_lua clean.
+  In-game verify next session: minotaur/ogre/skeleton waves should show `equip:` log
+  lines; wolf packs still none.
 - **v3.109 — spiky-arrow cap (2026-12-18, branch `fix-spiky-arrow-stacks`)**: owner bug report — a mlvl-11 hunter
   carried a 5-arrow Smokepowder stack and fired 2/round (near party wipe). Root cause:
   `supportSlot` (Equip.lua) gives every ranged pick a 3-6 stack, and the v3.48 ruling
