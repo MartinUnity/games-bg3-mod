@@ -499,3 +499,17 @@ need owner references / in-game verdicts before tuning:
   gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
   per template, no per-spawn variety); (b) does pack composition also fix the enemy
   PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
+
+## Spawn reachability gate (parked 2026-12-18, pending `!chaos_pathprobe`)
+
+- Owner report: a wild pack half-spawned inside a sealed mountain pocket behind the
+  Underdark sigil (map ~(-52, -140), 2nd time in 100+ packs). Root cause found: our
+  placement layers validate WALKABLE, not REACHABLE ground (GOTCHAS §3, v3.111) — an
+  isolated navmesh island passes `FindValidPosition` and the `AppearAtPosition`
+  fallback alike. Optional follow-up once the probe has run: if
+  `Ext.Level.BeginPathfindingImmediate` works server-side AND the path object can
+  report "no path", gate `findGroupSpot` candidates on a host→candidate pathfind
+  (reject unreachable spots, try the next angle). Cost concern: up to WILD_SPOT_TRIES
+  path queries per spawn heartbeat — measure before committing. If the probe says
+  no `Ext.Level` on the server VM, close as do-not-investigate (2/100+ frequency does
+  not justify more).
