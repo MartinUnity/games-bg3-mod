@@ -4,6 +4,30 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## Owner ideas under discussion (2026-12-18)
+
+- **Non-humanoid power gap (owner, 2026-12-18, planning stage — nothing implemented)**:
+  tuned humanoids (warbands with sub-leaders, class kits) are very dangerous opponents,
+  while non-humanoids are much easier to deal with — no heals, no control, no massive
+  damage spikes, because they carry no class progressions. Look into (a) how non-humanoid
+  groups are composed today and (b) cheap parity levers before raw stat tuning: support-slot
+  scrolls/potions are proven class-agnostic (scrolls cast WITHOUT the spell being known,
+  obs #005; healing potions used on each other) — a "monster leader" variant carrying
+  heal/control scrolls may close much of the gap; rolled spell kits or leader statuses are
+  the bigger lever. Owner-raised.
+- **Recurring nemesis party (owner, 2026-12-18, planning stage)**: named rival party
+  generated at new-game creation (random race/outfit/gender per member from a pre-minted
+  template matrix; names from a shipped loca pool), persisted per run in a ledger,
+  recurring ~1-2 fights per player level, levelling via a pre-minted template ladder (no
+  runtime leveling — SetLevel crash landmine). Spawn modes: crash into existing non-boss
+  fights (suppress reinforcements for that combat) or spawn 30-40m away out of combat
+  (ambushable; faction handling TBD). Members yield-and-flee at low HP (intercept before
+  death, ledger-tracked return) rather than true revive. Fully separable: own
+  `Server/Nemesis.lua`, `NEM_`-prefixed stats, own templates/loca/ledger keys/console
+  commands. Open questions: boss detector, camp guards, save-mid-fight handling,
+  loot/calling-card, pursuit behaviour. Phasing: roster+persistence MVP → spawn modes →
+  ladder+flee → polish.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
