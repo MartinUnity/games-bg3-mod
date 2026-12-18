@@ -119,35 +119,27 @@ LEVEL_JITTER = 2     -- SetLevel target = hostLevel + rand(-J, +J) above the sof
 --               so the probe reads it off the characters in the live fight (v3.103).
 --   baseline  = neither of the above, positively observed.
 DIFF_PROFILES = {
-    baseline = { label = "baseline", reinforce = 30, stackMin = 10, stackMax = 30, chanceCap = 33,
+    baseline = { label = "baseline",
                  wild = 25, wildStackMin = 2, wildStackMax = 8, heartbeatMs = 90000,
                  budgetMul = 1.0, maxSpawns = 8, leader = 10,
-                 tier1 = 80, tier2 = 98, extraDice = 0, secondWaveMin = 0, secondWaveMax = 10,
+                 tier1 = 80, tier2 = 98, extraDice = 0,
                  chaosType = 0,
-                 waveRound = 3, escalate = 10, escalateFloor = 4, escMaxWaves = 3,
-                 escChanceCap = 75 },
-    tactician = { label = "tactician", reinforce = 45, stackMin = 12, stackMax = 32, chanceCap = 45,
+                 -- v3.114 per-round trigger model (obs #017 redesign):
+                 ceiling = 10, ramp = 0.8, minRound = 2, cooldownBudget = 30, diffMul = 1.0 },
+    tactician = { label = "tactician",
                   wild = 35, wildStackMin = 3, wildStackMax = 9, heartbeatMs = 75000,
                   budgetMul = 1.25, maxSpawns = 10, leader = 15,
-                  tier1 = 70, tier2 = 94, extraDice = 1, secondWaveMin = 0, secondWaveMax = 20,
+                  tier1 = 70, tier2 = 94, extraDice = 1,
                   chaosType = 15,
-                  waveRound = 2, escalate = 9, escalateFloor = 4, escMaxWaves = 3,
-                  escChanceCap = 75 },
-    honour = { label = "honour", reinforce = 60, stackMin = 15, stackMax = 35, chanceCap = 60,
+                  ceiling = 20, ramp = 0.8, minRound = 2, cooldownBudget = 30, diffMul = 1.5 },
+    honour = { label = "honour",
                wild = 45, wildStackMin = 4, wildStackMax = 10, heartbeatMs = 60000,
                budgetMul = 1.5, maxSpawns = 12, leader = 25,
-               tier1 = 60, tier2 = 90, extraDice = 2, secondWaveMin = 0, secondWaveMax = 30,
+               tier1 = 60, tier2 = 90, extraDice = 2,
                chaosType = 30,
-               waveRound = 2, escalate = 8, escalateFloor = 3, escMaxWaves = 3,
-               escChanceCap = 75 },
+               ceiling = 30, ramp = 0.8, minRound = 2, cooldownBudget = 30, diffMul = 2.0 },
 }
 -- knob meanings:
---   reinforce      base % chance a combat triggers a reinforcement wave
---   stackMin/Max   +rand(min,max)% per combat that did NOT trigger (miss stack)
---   chanceCap      v3.85 ceiling on that opening roll, stack included (owner: "when it's at
---                  its highest, the opening roll will have reinforcement joining 1/3 times").
---                  33/45/60 keeps the difficulty ladder visible: the ratchet can only lift a
---                  profile up to its own base rate, never past it.
 --   wild           base % chance per exploration heartbeat
 --   wildStackMin/Max  +rand per heartbeat that produced no group
 --   heartbeatMs    exploration roll interval
@@ -156,32 +148,21 @@ DIFF_PROFILES = {
 --   leader         % of packs (>= 2 mobs) that get a leader (outside the budget)
 --   tier1/tier2    wild tier roll thresholds: roll <= tier1 -> tier 1, <= tier2 -> tier 2,
 --                  else tier 3 (lower = higher tiers more likely)
---   extraDice      extra rolls at `reinforce` % when a wave triggers; each success adds
+--   extraDice      extra rolls at the wave chance when a wave triggers; each success adds
 --                  more budget (extra mobs join the same wave)
---   secondWaveMin/Max
---                  v3.85: drawn PER ENCOUNTER at combat start (uniform inside the band) and
---                  rolled once if a wave triggers, for a second second wave ~12 s later. Most encounters
---                  draw near 0 so the cascade stays rare: baseline 0-10, tactician 0-20,
---                  honour 0-30. It exists on every difficulty now, unlike the flat 35% of
---                  v3.74, which was honour-only.
 --   chaosType      % chance a triggered wave ignores the fight's type and rolls a fully
 --                  random type instead (the honour "true chaos" lever)
---   waveRound      v3.83: the ROUND the triggered wave lands on (a warning toast shows at
---                  combat start; end the fight before this round and it never arrives).
---                  3 = "win inside two rounds and you are clean"; 2 = pressure right away.
---   escalate       v3.85: the escalation ladder's ANCHOR round for a party of
---                  PARTY_BASELINE (0 = off) - the middle of tier 1's three roll windows.
---                  `escalateRoundFor` pulls it one round per character past the baseline,
---                  floored by escalateFloor, so 10/9/8 means anchor 6 for an 8-character
---                  party -> windows in rounds 4 (8%), 6 (30%) and 8 (50%). Windows, not an
---                  every-round accumulator: after them the ladder is spent and a long fight
---                  can stay escalation-free (owner: "there should always be a chance").
---   escalateFloor  floor of that party-aware anchor (v3.83.3) AND the minimum quiet timeslot
---                  between ladder tiers (v3.84 `RoundEscGrace`: as long as the rounds the
---                  last wave took to arrive).
---   escMaxWaves    the ladder's length - how many escalation waves one combat may get.
---   escChanceCap   v3.85 clamp on any single ladder window (75: whatever the window
---                  percentages become, no one roll is ever certain).
+--   --- v3.114 per-round trigger model (obs #017, owner-approved 2026-12-18) ---
+--   ceiling        max % chance any single round's roll can reach (10/20/30). Safety net
+--                  for long fights; rarely hit in normal-length fights (2-4 rounds).
+--   ramp           quadratic pressure gain coefficient. Each round survived without a wave:
+--                  pressure += ramp * (rounds_in)^2 * (party/4) * diffMul
+--                  Resets to 0 at the start of each fight and after each wave.
+--   minRound       grace period: no reinforcement rolls before this round (2 = round 1 clean).
+--   cooldownBudget total cooldown ROUNDS after a wave lands, divided by party size.
+--                  30/party: solo = 30 rounds (~10 fights), 8-party = ~4 rounds (~1 fight).
+--                  Persists across fights; ticks down only during combat.
+--   diffMul        difficulty multiplier on the ramp gain (1.0/1.5/2.0).
 local cachedTier = nil        -- set ONLY by a positive (honour/tactician) read: sticky per save
 local hardSeen = false        -- sticky latch: HEALTHBOOST_HARDCORE seen on a mob
 local forcedTier = nil        -- !chaos_diff override, memory-only (console-commands.md §1)
@@ -1397,12 +1378,11 @@ pcall(function ()
         ProbeDifficulty("console")
         local P = diffProfile()
         log("difficulty now:", difficultyTier(),
-            "| wave chance", P.reinforce .. "% (cap " .. (P.chanceCap or 100) .. "%)",
-            "| second wave draw 0-" .. (P.secondWaveMax or 0) .. "% per fight",
+            "| ceiling", (P.ceiling or 30) .. "%", "| ramp", P.ramp or 0.8,
+            "| minRound", P.minRound or 2, "| cooldownBudget", P.cooldownBudget or 30,
+            "| diffMul", P.diffMul or 1.0,
             "| extra dice", P.extraDice, "| chaos type", P.chaosType .. "%",
-            "| wild chance", P.wild .. "%", "| budget x" .. P.budgetMul,
-            "| arrival round", P.waveRound or 2,
-            "| ladder anchor", P.escalate or "off")
+            "| wild chance", P.wild .. "%", "| budget x" .. P.budgetMul)
     end)
 end)
 

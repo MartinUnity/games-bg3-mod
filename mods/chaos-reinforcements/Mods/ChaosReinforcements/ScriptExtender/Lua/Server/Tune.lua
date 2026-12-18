@@ -1,23 +1,20 @@
 -- Chaos LIVE TUNING (server side). Ext.Require'd after Common.lua + Toggle.lua.
 --
--- Owner request 2026-12-08: the reinforcement waves (opening wave / second wave / escalation
--- ladder) still need balancing, and every attempt used to cost "stop game -> edit stats ->
--- pack -> relaunch -> walk back to the fight" (5+ min, mostly load screens). This file puts the
--- hot numbers behind the settings panel (v3.91): one shout per knob, cast = one step up, wraps
--- back to the lowest value after the highest, plus a Revert-to-defaults shout.
+-- v3.114 (obs #017 redesign): knobs remapped to the per-round trigger model.
+-- Old model had: opening roll chance, arrival round, escalation ladder, ladder odds, wave size.
+-- New model has: ceiling, ramp, minRound (grace), cooldownBudget, wave size.
+-- The shout spells are unchanged (stats wiring intact); only their effects are remapped:
+--   chance (Shout_CHAOS_TuneChance)  -> scales `ceiling`     (was: reinforce/chanceCap)
+--   round  (Shout_CHAOS_TuneRound)   -> sets `minRound`       (was: waveRound)
+--   ladder (Shout_CHAOS_TuneLadder)  -> scales `cooldownBudget` (was: escMaxWaves)
+--   odds   (Shout_CHAOS_TuneOdds)    -> scales `ramp`         (was: escW1/escWN)
+--   size   (Shout_CHAOS_TuneSize)    -> scales `budgetMul`    (unchanged)
 --
--- Why this is cheap to build: EVERY wave decision re-reads diffProfile() (Common.lua:218) at roll
--- time - Chaos.lua/Wild.lua/Rounds.lua never cache it - so wrapping that ONE function changes the
+-- Why this is cheap to build: EVERY wave decision re-reads diffProfile() at roll
+-- time - Chaos.lua/Wild.lua never cache it - so wrapping that ONE function changes the
 -- whole engine mid-fight, next roll onward. No stats repack, no restart.
 --
--- Two tuning rules worth remembering:
---  * raising `reinforce` WITHOUT raising `chanceCap` does nothing - v3.90 clamps the opening roll
---    (and its miss-stack ratchet) at chanceCap, so the chance knob scales both.
---  * the ladder percentages live as locals in Rounds.lua (ESC_PCT1/ESC_PCTN); they are exported
---    there as ESC_PCT1_DEFAULT/ESC_PCTN_DEFAULT and the odds knob re-publishes them as
---    P.escW1/P.escWN, which RoundEscNextSlot already prefers over its own defaults.
---
--- Scope agreed with the owner: knobs are FACTORS on the current difficulty profile, so the whole
+-- Scope: knobs are FACTORS on the current difficulty profile, so the whole
 -- difficulty ladder stays intact and switching difficulty gives untouched vanilla numbers again.
 -- Values persist across restarts (Ext.IO.SaveFile) and every value is printed on the load log and
 -- by !chaos_status, so nothing is silently off.
@@ -25,20 +22,20 @@
 TUNE_KNOBS = {
     -- order = shout order on the action bar
     chance = {
-        label = "wave chance", spell = "Shout_CHAOS_TuneChance",
-        values = { 0.5, 0.75, 1, 1.25, 1.5, 1.75 },      -- factors of the tier's `reinforce`
+        label = "ceiling", spell = "Shout_CHAOS_TuneChance",
+        values = { 0.5, 0.75, 1, 1.25, 1.5, 1.75 },      -- factors of the tier's `ceiling`
     },
     round = {
-        label = "arrival round", spell = "Shout_CHAOS_TuneRound",
-        values = { 1, 2, 3, 4, 5, 6 },                    -- absolute rounds
+        label = "grace round", spell = "Shout_CHAOS_TuneRound",
+        values = { 1, 2, 3, 4, 5, 6 },                    -- absolute minRound
     },
     ladder = {
-        label = "escalation waves", spell = "Shout_CHAOS_TuneLadder",
-        values = { 0, 1, 2, 3, 4, 5 },                    -- ladder length (0 = no escalation)
+        label = "cooldown", spell = "Shout_CHAOS_TuneLadder",
+        values = { 0.5, 0.75, 1, 1.25, 1.5, 2 },          -- factors of `cooldownBudget`
     },
     odds = {
-        label = "ladder odds", spell = "Shout_CHAOS_TuneOdds",
-        values = { 0.5, 0.75, 1, 1.25, 1.5, 2 },          -- factors of the window percentages
+        label = "ramp", spell = "Shout_CHAOS_TuneOdds",
+        values = { 0.5, 0.75, 1, 1.25, 1.5, 2 },          -- factors of `ramp`
     },
     size = {
         label = "wave size", spell = "Shout_CHAOS_TuneSize",
@@ -54,7 +51,7 @@ TUNE = {}
 
 -- absolute knobs: which index a tier's own value sits on (nearest at or above); absent for
 -- factor knobs, whose default is the factor 1.
-local ABS_DEFAULT_KEY = { round = "waveRound", ladder = "escMaxWaves" }
+local ABS_DEFAULT_KEY = { round = "minRound" }
 
 local function baseProfile(tier)
     return DIFF_PROFILES[tier] or DIFF_PROFILES.baseline
@@ -97,17 +94,18 @@ local function valueText(tier, knob)
         return num(factor)
     end
     if knob == "chance" then
-        return num(math.max(5, math.floor((baseProfile(tier).reinforce or 30) * factor + 0.5))) .. "%"
+        return num(math.max(5, math.floor((baseProfile(tier).ceiling or 30) * factor + 0.5))) .. "%"
+    end
+    if knob == "ladder" then
+        return num(math.max(5, math.floor((baseProfile(tier).cooldownBudget or 30) * factor + 0.5)))
     end
     if knob == "odds" then
-        -- a scale on the ladder window percentages, not on a profile number of its own
-        return num(factor) .. "x"
+        return num((baseProfile(tier).ramp or 0.8) * factor)
     end
     return num((baseProfile(tier).budgetMul or 1) * factor) .. "x"
 end
 
--- one line, all knobs: "chance 38% | round 3 | waves 3 | odds 1x | size 1.25x" with `*` on the
--- ones the owner has bent. Used by the panel-open toast, !chaos_tune and the load log.
+-- one line, all knobs, with `*` on the ones the owner has bent.
 function tuneSummaryLine(tier)
     tier = tier or difficultyTier()
     local parts = {}
@@ -130,26 +128,21 @@ local function buildMerged(tier)
 
     if t.chance then
         local f = TUNE_KNOBS.chance.values[t.chance]
-        Q.reinforce = math.max(5, math.floor((P.reinforce or 30) * f + 0.5))
-        -- the opening roll is clamped by chanceCap (v3.90) - scale it too or the knob is dead
-        Q.chanceCap = math.max(5, math.floor((P.chanceCap or 33) * f + 0.5))
+        Q.ceiling = math.max(5, math.floor((P.ceiling or 30) * f + 0.5))
     end
     if t.size then
         Q.budgetMul = (P.budgetMul or 1) * TUNE_KNOBS.size.values[t.size]
     end
     if t.round then
-        Q.waveRound = TUNE_KNOBS.round.values[t.round]
+        Q.minRound = TUNE_KNOBS.round.values[t.round]
     end
     if t.ladder then
-        Q.escMaxWaves = TUNE_KNOBS.ladder.values[t.ladder]
+        local f = TUNE_KNOBS.ladder.values[t.ladder]
+        Q.cooldownBudget = math.max(5, math.floor((P.cooldownBudget or 30) * f + 0.5))
     end
     if t.odds then
         local f = TUNE_KNOBS.odds.values[t.odds]
-        local src1 = P.escW1 or ESC_PCT1_DEFAULT or { 8, 30, 50 }
-        local srcN = P.escWN or ESC_PCTN_DEFAULT or { 25, 50 }
-        Q.escW1, Q.escWN = {}, {}
-        for i, v in ipairs(src1) do Q.escW1[i] = math.floor(v * f + 0.5) end
-        for i, v in ipairs(srcN) do Q.escWN[i] = math.floor(v * f + 0.5) end
+        Q.ramp = (P.ramp or 0.8) * f
     end
     return Q
 end
