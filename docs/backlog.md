@@ -500,22 +500,11 @@ need owner references / in-game verdicts before tuning:
   per template, no per-spawn variety); (b) does pack composition also fix the enemy
   PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
 
-## Spawn reachability gate (2026-12-18, API question ANSWERED — pending live witness + cost)
+## Spawn reachability gate — GRADUATED 2026-12-18 (v3.113 shipped, see HANDOVER)
 
-- Owner report: a wild pack half-spawned inside a sealed mountain pocket behind the
-  Underdark sigil (map ~(-52, -140), 2nd time in 100+ packs). Root cause: our placement
-  layers validate WALKABLE, not REACHABLE ground (GOTCHAS §3) — an isolated navmesh
-  island passes `FindValidPosition` and the `AppearAtPosition` fallback alike.
-- **Answered (v3.111 probe + v3.112 source dive, GOTCHAS §2)**: `Ext.Level` works on the
-  server; the pattern is `BeginPathfindingImmediate(Ext.Entity.Get(guid), {x,y,z})` +
-  `Ext.Level.FindPath(path)` which **returns `path->GoalFound`** (boolean witness), all
-  in one Lua execution (immediate paths auto-release next tick).
-- **Remaining before building the gate**: (1) live confirmation via `!chaos_pathprobe`
-  v3.112 — positive control (30m east) must return true, negative (300m up) false;
-  (2) cost measurement — `FindPath` runs a synchronous A* per call, and `findGroupSpot`
-  tries up to WILD_SPOT_TRIES candidates per spawn heartbeat, so measure before
-  committing (a gate that stutters the heartbeat is worse than 2/100+ stuck packs);
-  (3) design rulings: fail-open when a level has no AiGrid (`Begin*` returns nil), and
-  whether to gate the group center only or each member's jittered spot (member-level is
-  the thorough option; center-level is the cheap one — the half-in/half-out split came
-  from per-member fallback solves, so center-only may not fully fix it).
+- Witness proven live (`!chaos_pathprobe`: positive true/5 waypoints, negative false);
+  center-only gate shipped in `findGroupSpot` with fail-open + one-time warning; gated by
+  `tools/sim_reach_gate.py` (16/16). Conditional follow-up (NOT parked here — see HANDOVER
+  v3.113): a per-member post-spawn reachability check, only if playtests still show packs
+  spawning inside geometry (the half-in/half-out split came from per-member
+  `AppearAtPosition` fallback solves, which center-only gating cannot fully catch).

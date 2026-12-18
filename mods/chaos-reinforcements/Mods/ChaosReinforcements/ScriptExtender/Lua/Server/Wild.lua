@@ -287,11 +287,59 @@ local function wildType(base)
     return opts[rand(1, #opts)]
 end
 
+-- v3.113 reachability gate (owner report 2026-12-18: a wild pack half-spawned inside a
+-- sealed mountain pocket behind the Underdark sigil). FindValidPosition guarantees
+-- WALKABLE, not REACHABLE ground - an isolated navmesh island passes it (GOTCHAS 3).
+-- Witness proven live via !chaos_pathprobe (v3.112, GOTCHAS 2): BeginPathfindingImmediate
+-- only allocates the AiPath; Ext.Level.FindPath(path) runs the search and returns
+-- GoalFound (the ONLY honest field - ErrorCause/DestinationReached are not). Immediate
+-- paths auto-release on the next engine tick, so begin+find+release must be ONE Lua
+-- execution - this helper is synchronous, exactly like findGroupSpot itself.
+-- FAIL-OPEN by design: any API trouble returns nil ("unknown") and the spot is accepted
+-- as before, with a one-time log line so a silent disable cannot fake "working".
+local reachGateWarned = false
+local function reachGateWarn(msg)
+    if not reachGateWarned then
+        log("wild: reachability gate inactive (", msg, ") - failing open")
+        reachGateWarned = true
+    end
+end
+-- returns true (path found) / false (no path -> reject) / nil (unknown -> accept)
+local function spotReachable(handle, x, y, z)
+    local ok, res = pcall(function ()
+        local path = Ext.Level.BeginPathfindingImmediate(handle, { x, y, z })
+        if type(path) == "nil" then
+            reachGateWarn("no AiGrid on this level")
+            return nil
+        end
+        local found = Ext.Level.FindPath(path)   -- the search; returns GoalFound
+        pcall(Ext.Level.ReleasePath, path)
+        return found == true
+    end)
+    if not ok then
+        reachGateWarn(tostring(res))
+        return nil
+    end
+    return res
+end
+
 -- pick a valid, out-of-sight group spot: random angle/radius, then FindValidPosition
 -- corrects the raw point to the nearest walkable ground within WILD_SPOT_SLACK; if the
 -- correction is bigger than that (target was inside a wall / off the map - common in
--- cramped TUT interiors), try another angle.
+-- cramped TUT interiors), try another angle. v3.113: a spot that passes walkability must
+-- also be REACHABLE from the host (pocket guard), else the next angle is tried.
 local function findGroupSpot(px, py, pz, host)
+    -- resolve the host entity handle once per call; unresolvable = gate off (fail-open)
+    local reachHandle = nil
+    local okH, h = pcall(function ()
+        if type(Ext.Level) == "nil" or type(Ext.Entity) == "nil" then return nil end
+        return Ext.Entity.Get(host)
+    end)
+    if okH and type(h) ~= "nil" then
+        reachHandle = h
+    elseif not okH then
+        reachGateWarn("handle: " .. tostring(h))
+    end
     for _ = 1, WILD_SPOT_TRIES do
         local angle = math.random() * 2 * math.pi
         local radius = rand(WILD_SPAWN_MIN, WILD_SPAWN_MAX)
@@ -314,7 +362,21 @@ local function findGroupSpot(px, py, pz, host)
                         end
                     end
                 end
-                if not clash then return vx, vy, vz, radius end
+                if not clash then
+                    -- v3.113 pocket guard: walkable is not reachable - reject spots with
+                    -- no path from the host and try the next angle (nil = unknown, accept)
+                    if reachHandle then
+                        local reach = spotReachable(reachHandle, vx, vy, vz)
+                        if reach == false then
+                            log("wild: spot rejected - no path from host (pocket guard)",
+                                string.format("(%.0f, %.0f, %.0f)", vx, vy, vz))
+                        else
+                            return vx, vy, vz, radius
+                        end
+                    else
+                        return vx, vy, vz, radius
+                    end
+                end
             end
         end
     end

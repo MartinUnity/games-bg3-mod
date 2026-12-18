@@ -176,6 +176,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   `GoalFound`, `SearchComplete`, `DestinationReached`, `ErrorCause`, `Nodes` (waypoints);
   `Begin*` returns nil when the level has no AiGrid. `Ext.Level` itself IS present on
   the server VM (`type(Ext.Level) = table`).
+  **Live-proven 2026-12-18** (owner runs of `!chaos_pathprobe`): positive control 30m east
+  with open ground → `FindPath=true, GoalFound=true, waypoints=5`; negative control 300m up
+  → `FindPath=false`. An earlier positive-control failure at the sigil was the TARGET being
+  inside rock, not a witness bug — pick positive controls on known-open ground. Field
+  honesty: `ErrorCause=3` appears on BOTH success and failure and `DestinationReached=true`
+  on a failed search — **gate on `GoalFound` (the `FindPath` return) only**. Shipped as the
+  v3.113 `findGroupSpot` pocket guard (GOTCHAS 3), gated by `tools/sim_reach_gate.py`.
 
 ## 3. Osiris / spawn & combat behaviour
 
@@ -408,7 +415,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   half-out splits. A true fix needs a reachability check: the vendored API lists
   `Ext.Level.BeginPathfinding(I mmediate)` + raycasts/sweeps, but `Ext.Level` has never
   been called by this mod and the doc does not mark it server/client — probe live with
-  `!chaos_pathprobe` BEFORE building any gate on it.
+  `!chaos_pathprobe` BEFORE building any gate on it. **Gate shipped v3.113**: after a
+  candidate passes `FindValidPosition` + drift + clash checks, one synchronous
+  host→candidate pathfind (`spotReachable` in Wild.lua) must return `GoalFound=true`,
+  else the angle is retried (up to WILD_SPOT_TRIES) with a `wild: spot rejected - no path
+  from host (pocket guard)` log line. FAIL-OPEN on any API trouble (no Ext.Level, no
+  AiGrid, throw, unresolvable host handle) with a one-time `gate inactive` warning, so a
+  silent disable cannot fake "working". Center-only for now: the half-in/half-out split
+  came from per-member `AppearAtPosition` fallback solves, so a per-member post-spawn
+  check remains a conditional follow-up if pockets persist. Gate: `tools/sim_reach_gate.py`.
 
 ## 4. Stats / progressions / spells
 
