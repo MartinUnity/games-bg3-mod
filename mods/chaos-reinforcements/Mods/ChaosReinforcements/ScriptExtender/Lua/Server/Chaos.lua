@@ -209,6 +209,18 @@ end
 
 local function rand(lo, hi) return math.random(lo, hi) end
 
+-- v3.110 (owner request 2026-12-18): equipment gate = the creature's OWN proficiency
+-- group - the same generic rule the wild path uses (Wild.lua:699/710) - replacing the
+-- coarse fight-type check (etype/ltype == "Humanoid") on the reinforcement spawn sites.
+-- Innate attackers (unarmed, no prof: wolves, bulettes, imps) still get nothing;
+-- prof-carrying monsters (minotaur, azer, mind flayer, skeletons, cambions - 40
+-- non-humanoid DB entries) now carry weapons/armor/potions/support in reinforcement
+-- waves too: a lever for the non-humanoid power gap. CHAOST team entries carry no prof
+-- field and keep their explicit always-equip (true / teamLeader).
+local function canEquip(entry)
+    return entry ~= nil and entry.prof ~= nil and entry.prof ~= ""
+end
+
 -- spawn ----------------------------------------------------------------------
 local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
     local ok, created = pcall(function ()
@@ -484,7 +496,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                     pool = poolForRace(pool, teamRaceKey) or pool   -- keep the squad coherent
                     local e = pool[rand(1, #pool)]
                     if e then
-                        created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, true, base)
+                        created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
                         if created then spent = spent + e.cost end
                     end
                 end
@@ -502,7 +514,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
             log("pack: nothing fits budget", budget - spent, "at level", base)
             break
         end
-        local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, etype == "Humanoid", base)
+        local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
         if created then
             spawned, spent = spawned + 1, spent + e.cost
         else
@@ -551,7 +563,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                                               or ("type " .. ltype),
                     "(pack", etype .. ")", leader.id,
                     "hp", leader.hp or "baked", "lvl", lvl, "(outside budget)")
-                local created = spawnCreature(anchors[rand(1, #anchors)], leader, lvl, ltype == "Humanoid", base)
+                local created = spawnCreature(anchors[rand(1, #anchors)], leader, lvl, teamLeader or canEquip(leader), base)
                 if created then
                     spawned = spawned + 1
                     -- v3.83: silent - the rolled villain name is folded into the single wave
