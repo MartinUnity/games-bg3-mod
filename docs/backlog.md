@@ -15,6 +15,47 @@ when they graduate. Date each entry; delete when done or rejected.
   obs #005; healing potions used on each other) — a "monster leader" variant carrying
   heal/control scrolls may close much of the gap; rolled spell kits or leader statuses are
   the bigger lever. Owner-raised.
+- **Non-humanoid budget multiplier (owner idea, 2026-12-18)**: +10/15/25% wave budget on
+  non-humanoid fights depending on difficulty. Hook: `waveBudget` (Chaos.lua:363) already
+  multiplies by `P.budgetMul` from `diffProfile()` — the single read point `Tune.lua` hooks
+  — so a per-difficulty multiplier fits as a live-tunable knob; fight typing exists
+  (`RACE_TO_TYPE` + `AFFINITY`). Caveats: the per-combat spawn cap (`P.maxSpawns - 1`,
+  Chaos.lua:388) clips mob count — a budget bump that hits the cap is dead (the v3.84
+  ladder needed explicit `spawnCap` overrides for exactly this), so extra budget needs cap
+  headroom or must buy BIGGER mobs (cost = hp/10, so +budget can buy a Beholder instead of
+  wolves — that does add danger). Budget buys HP, not capability: pair with the
+  support/leader lever, which treats the actual gap (heals/control/spikes).
+- **Support-item gating — keep the generic `prof` trigger (owner preference 2026-12-18:
+  no per-creature special-rule lists)**: the generic gate ALREADY exists in the wild path —
+  `doEquip = (entry.prof ~= nil and entry.prof ~= "")` (Wild.lua:699) gates the whole
+  `EquipMob` (weapons + armor + support + potions): innate attackers (wolf, bulette, imp —
+  `unarmed`, no prof) get nothing; prof-carrying monsters (minotaur = `SimpleWeapons`)
+  get the full kit. Combat reinforcements still use the older coarse gate
+  `etype == "Humanoid"` (Chaos.lua:505/554), so non-humanoid fights get NO equip at all
+  today — aligning that path to the same `prof` gate is a one-line generic change and
+  itself a lever for the power gap (minotaurs/hags/mind flayers in reinforcement waves
+  would carry weapons, potions, support items). No template minting needed (runtime
+  `TemplateAddTo` gives). Giving imps scrolls would be a DB-entry data change (add `prof`),
+  not a new rule system — owner decision, not requested now. (Correction 2026-12-18: an
+  earlier chat claim that potions/support run ungated for every mob was wrong — the call
+  sites gate on prof/type.)
+- **Level-label disconnect (owner question, answered 2026-12-18)**: the "lvl 1" on spawned
+  monsters is the template's native level — cosmetic (v3.28 finding: `SetLevel` removed in
+  v3.3; HP/ExtraAttack come from the fixed stat block). The 100-200 HP is native Vitality
+  of big stat blocks (Beholder 180, Vampire Squid 142 — `CreatureDB.lua` carries them
+  verbatim); encounter scaling is the budget math (cost = hp/10 vs hostLevel × rand(2-4) ×
+  profile), `MOB_HP_BOOST` is off. Anything vanilla gates on character level would see "1" —
+  probe only if observed in play; do not chase.
+- **Spiky arrow stacks (owner bug report 2026-12-18 — FIXED in v3.109, branch
+  `fix-spiky-arrow-stacks`)**: a mlvl-11 hunter rolled a 5-arrow
+  Smokepowder stack (`supportSlot` gives every ranged pick a 3-6 stack; the v3.48 ruling
+  gated WHO gets Smokepowder, not HOW MANY) and fired 2/round. Owner ruling: spiky arrows
+  (Smokepowder AND Detonation) are qty 1 and at most ONE spiky pick per mob — never both,
+  never 3-5x; extra spiky rolls reroll to a plain arrow of the same pool. The two live in
+  different band pools (2 vs 3) so they cannot co-occur today; the guard makes it
+  structural. Detonation has no mlvl gate (unlike Smokepowder's >= 11) — flagged,
+  unchanged. Verified by `tools/sim_support_arrows.py` (new): 8512/8512 checks on the real
+  `Equip.lua`; the old code failed 223/300 trials with stack > 1.
 - **Recurring nemesis party (owner, 2026-12-18, planning stage)**: named rival party
   generated at new-game creation (random race/outfit/gender per member from a pre-minted
   template matrix; names from a shipped loca pool), persisted per run in a ledger,
