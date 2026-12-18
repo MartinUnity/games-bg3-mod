@@ -1,6 +1,28 @@
-# HANDOVER — state of play (2026-12-17)
+# HANDOVER — state of play (2026-12-18)
 
 ## Open right now
+
+- **v3.108 — perk-shield names + full item name/colour audit (2026-12-18, branch
+  `fix-perk-shield-names`; PAK INSTALLED)**: owner asked for a re-audit of name /
+  description / colour / actual enchantment across the custom items. Verdict: **weapons
+  fully aligned** — every printed "+N" equals `WeaponEnchantment(N)` and the colour band
+  is correct; the v3.85/v3.86 lying-name bug stays fixed (the owner had misremembered it
+  as recent — it was armor all along, and armor colours are BY DESIGN ladder-position,
+  GOTCHAS §4: "the AC rung is NOT the law"). Armor names are honest (printed claim == AC
+  delta over the mundane base); descriptions can never lie (0 of 1046 indexed templates
+  carry "+N" in the description text). Shipped change: the three ability shields
+  `ARM_Shield_30/31/32` (Wis/Str/Cha +2, the stronger tier of the _2x perk shields) got
+  their own names — **Shield of the Oracle / Shield of the Titan / Shield of the
+  Champion** — via `item_name_table.json` + `gen_item_templates.py` (now 75 CHAOI
+  templates) and are ACKed in `check_item_rarity.py` (flavour name on a +1 AC rung is
+  deliberate). Gate: 0 error / 7 warn (the known epic `_150` rungs). **Tool fixes along
+  the way**: `gen_item_templates.py` now treats an explicit `item_name_table.json` entry
+  as a rename request even when the borrowed name is honest (previously such entries
+  could never be targeted); `gen_item_name_index.py` GAME now points at the documented
+  Steam install path — the repo has been a bind mount of the game's Data/Public since
+  2026-12-18, so ROOT.parent no longer holds the vanilla paks. **Owner: look at the three
+  shields in a shop next session** — old saves keep the old "Shield +1" name until the
+  item is re-acquired.
 
 - **Harness repair (2026-12-17, branch `fix-sim-wild-monitor-vars-mock`; tools-only, no
   pak/version change)**: `tools/sim_wild_monitor.py` was broken since Wild.lua gained the

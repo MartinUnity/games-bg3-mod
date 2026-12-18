@@ -152,8 +152,13 @@ def vanilla_ancestor_guid(e, registry, name_index):
     return None
 
 
-def targets(entries, registry, name_index, vanilla_of):
-    """Custom entries whose printed name lies and that no vanilla template can fix."""
+def targets(entries, registry, name_index, vanilla_of, table):
+    """Custom entries whose printed name lies and that no vanilla template can fix.
+
+    An entry named explicitly in `table` is always a target: the table is a rename
+    request, so an honest borrowed name does not excuse it (ARM_Shield_30..32 wear the
+    vanilla "Shield +1" template today and are being given their own names).
+    """
     tpl_for = cir.honest_vanilla_templates(name_index, set().union(*vanilla_of.values() or [set()]))
     out = []
     for e in entries:
@@ -177,7 +182,8 @@ def targets(entries, registry, name_index, vanilla_of):
             printed = cir.printed_claim(t["dn"])
         bonus = cir.real_bonus(e, registry)
         if bonus is None or bonus == (printed or 0):
-            continue
+            if bonus is None or e["name"] not in table:
+                continue            # no bonus to name, or an honest name nobody requested
         # printed None = it borrowed a mundane template: an enchanted item of ours
         # that never says so also needs its own name.
         family, _ = cir.family_of(e["name"])
@@ -240,7 +246,7 @@ def main(argv):
     name_index = json.loads((ROOT / "tools" / "item_name_index.json").read_text(encoding="utf-8"))
 
     keep = existing_nodes()
-    todo = [t for t in targets(entries, registry, name_index, base)
+    todo = [t for t in targets(entries, registry, name_index, base, table)
             if (not only or t[0]["name"] in only) and t[0]["name"] not in keep]
     if not todo and not keep:
         print("nothing to do: no item prints a name it cannot honestly earn")

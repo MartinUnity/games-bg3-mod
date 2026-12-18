@@ -88,6 +88,15 @@ ACK = {
                       "4/5-rung shape rule is AC-blind"),
     "ARM_RingMail_Body_20": ("legacy gear kept for old saves (file comment: 'will cause a "
                              "crash if not in the game') - shipped rarity left untouched"),
+    # perk-shield ability tier (v3.108): own flavour names on a +1 AC rung - the AC rung
+    # is ladder design and the name deliberately claims no bonus; VeryRare is the
+    # premium ability-tier band (same route as the _1x/_2x/_4x perk shields)
+    "ARM_Shield_30": ("own name 'Shield of the Oracle' (Wis+2/Con+2) on a +1 AC rung - "
+                      "deliberate, name claims no bonus"),
+    "ARM_Shield_31": ("own name 'Shield of the Titan' (Str+2/Con+2) on a +1 AC rung - "
+                      "deliberate, name claims no bonus"),
+    "ARM_Shield_32": ("own name 'Shield of the Champion' (Cha+2/Con+2) on a +1 AC rung - "
+                      "deliberate, name claims no bonus"),
 }
 
 # tier suffix of an entry name: NAME_<digits> -> (variant, tier).  Trailing
