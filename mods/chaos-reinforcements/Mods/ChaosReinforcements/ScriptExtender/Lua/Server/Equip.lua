@@ -643,8 +643,15 @@ end
 -- ignore arrows/scrolls - the log lines mark who got what for that follow-up.
 -- ids = Name_<guid> from the live root-template dump.
 -- v3.48: Smokepowder arrows are the one arrow with a LEVEL GATE (see supportSlot).
+-- v3.109 (owner ruling 2026-12-18): SPIKY arrows (Smokepowder + Detonation) are qty 1 and
+-- at most ONE spiky pick per mob - never both, never a 3-5 stack; extra spiky rolls reroll
+-- to a plain arrow of the same pool. Detonation has no level gate today (flagged; its
+-- band-3 pool is already top-tier only). The two live in different band pools, so they
+-- cannot co-occur on one mob today - the guard makes that structural.
 local SMOKEPOWDER = "ARR_Arrow_Of_Smokepowder_0788a2bb-c732-4ebb-abf9-2ef150f509be"
 local SMOKEPOWDER_MIN_MLVL = 11
+local DETONATION = "ARR_Arrow_Of_Detonation_a0985797-4ec7-475c-8e11-0361e387f39a"
+local SPIKY_ARROWS = { [SMOKEPOWDER] = true, [DETONATION] = true }
 local SUPPORT_POOLS = {
     caster = {
         { "LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e",
@@ -715,7 +722,7 @@ local function supportSlot(entry, groupTier, tier, mlvl)
     local role = supportRoleFor(entry)
     local pool = SUPPORT_POOLS[role][band]
     local picked = {}
-    local qty = 1
+    local spikyPicked = false
     for _ = 1, n do
         local t = pool[rand(1, #pool)]
         if t == SMOKEPOWDER and (mlvl or 0) < SMOKEPOWDER_MIN_MLVL then
@@ -728,8 +735,22 @@ local function supportSlot(entry, groupTier, tier, mlvl)
             end
             if #alt > 0 then t = alt[rand(1, #alt)] end
         end
-        if role == "ranged" then
-            qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- arrows come in stacks
+        if SPIKY_ARROWS[t] then
+            if spikyPicked then
+                -- v3.109 owner ruling (2026-12-18): one spiky arrow per mob at most -
+                -- a lvl-11 hunter rolled a 5-arrow Smokepowder stack and fired 2/round.
+                local alt = {}
+                for _, cand in ipairs(pool) do
+                    if not SPIKY_ARROWS[cand] then alt[#alt + 1] = cand end
+                end
+                if #alt > 0 then t = alt[rand(1, #alt)] end
+            else
+                spikyPicked = true
+            end
+        end
+        local qty = 1
+        if role == "ranged" and not SPIKY_ARROWS[t] then
+            qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- plain arrows come in stacks
         end
         picked[#picked + 1] = { t, qty }
     end
