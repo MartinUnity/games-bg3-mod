@@ -30,15 +30,18 @@ when they graduate. Date each entry; delete when done or rejected.
   `doEquip = (entry.prof ~= nil and entry.prof ~= "")` (Wild.lua:699) gates the whole
   `EquipMob` (weapons + armor + support + potions): innate attackers (wolf, bulette, imp —
   `unarmed`, no prof) get nothing; prof-carrying monsters (minotaur = `SimpleWeapons`)
-  get the full kit. Combat reinforcements still use the older coarse gate
-  `etype == "Humanoid"` (Chaos.lua:505/554), so non-humanoid fights get NO equip at all
-  today — aligning that path to the same `prof` gate is a one-line generic change and
-  itself a lever for the power gap (minotaurs/hags/mind flayers in reinforcement waves
-  would carry weapons, potions, support items). No template minting needed (runtime
-  `TemplateAddTo` gives). Giving imps scrolls would be a DB-entry data change (add `prof`),
-  not a new rule system — owner decision, not requested now. (Correction 2026-12-18: an
-  earlier chat claim that potions/support run ungated for every mob was wrong — the call
-  sites gate on prof/type.)
+  get the full kit. **DONE v3.110 (branch `fix-reinforce-prof-gate`)**: combat
+  reinforcements used the older coarse gate `etype == "Humanoid"` (Chaos.lua pack/leader
+  spawn sites), so non-humanoid fights got NO equip at all — the spawn sites now use the
+  same `canEquip` prof gate (pack + team-fallback `canEquip(e)`, leaders `teamLeader or
+  canEquip(leader)`; CHAOST team entries keep always-equip). 40 non-humanoid entries
+  newly equipped; gate tool `tools/check_equip_gate.py`. No template minting needed
+  (runtime `TemplateAddTo` gives). Giving imps scrolls would be a DB-entry data change
+  (add `prof`), not a new rule system — owner decision, not requested now. Open data gap:
+  Gnome Deep Ranger has no prof in vanilla stats, so it now gets nothing everywhere
+  (consistent with the wild path) — equipping it is a DB-generator change if wanted.
+  (Correction 2026-12-18: an earlier chat claim that potions/support run ungated for
+  every mob was wrong — the call sites gate on prof/type.)
 - **Level-label disconnect (owner question, answered 2026-12-18)**: the "lvl 1" on spawned
   monsters is the template's native level — cosmetic (v3.28 finding: `SetLevel` removed in
   v3.3; HP/ExtraAttack come from the fixed stat block). The 100-200 HP is native Vitality
