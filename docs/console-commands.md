@@ -45,7 +45,7 @@ game restart, nothing persisted).
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
 | `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers): list the current values, step a knob, or set one exactly; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
 | `!chaos_tune_next <knob>` | Same single step as casting the knob's shout (wrap included) | as above |
-| `!chaos_pathprobe [m]` | v3.112 reachability witness (source-proven pattern, GOTCHAS §2): pathfinds the host to a point N metres east (default 30 = the wild ring, positive control) and 300m straight up (negative control) via `BeginPathfindingImmediate` + `FindPath` (which returns `GoalFound`), logging FindPath/GoalFound/SearchComplete/DestinationReached/ErrorCause/waypoint count — proves the boolean pair a spawn reachability gate would use (§3.17) | nothing, read-only |
+| `!chaos_pathprobe [m]` | v3.112 reachability witness (source-proven pattern, GOTCHAS §2; PROVEN live + shipped as the v3.113 pocket guard): pathfinds the host to a point N metres east (default 30 = the wild ring, positive control) and 300m straight up (negative control) via `BeginPathfindingImmediate` + `FindPath` (which returns `GoalFound`), logging FindPath/GoalFound/SearchComplete/DestinationReached/ErrorCause/waypoint count (§3.17) | nothing, read-only |
 
 ## 2. Non-console equivalent
 
@@ -585,7 +585,7 @@ wild packs up: 2/3
 The total is also in the pipeline snapshot: `!chaos_status` → `groups 2/3` (§3.2). `!chaos_kit`
 (§3.10) inspects the nearest pack's gear.
 
-### 3.17 `!chaos_pathprobe [m]` — the reachability witness, live (v3.111 shape probe; v3.112 full pattern)
+### 3.17 `!chaos_pathprobe [m]` — the reachability witness, live (v3.111 shape probe; v3.112 full pattern; PROVEN + gate shipped v3.113)
 
 Owner report 2026-12-18: a wild pack half-spawned inside a sealed mountain pocket behind
 the Underdark sigil (2nd in 100+ packs). Both placement layers validate **walkable, not
@@ -605,11 +605,13 @@ the wild spawn ring) and negative (300m straight up, unreachable by construction
 `FindPath` / `GoalFound` / `SearchComplete` / `DestinationReached` / `ErrorCause` /
 waypoint count per control. Read-only; nothing spawns.
 
-**Reading the result:** positive `FindPath=true` + negative `FindPath=false` proves the
-witness pair — then a reachability gate for `findGroupSpot` is a small follow-up
-(backlog.md; per-candidate cost still to be measured). If the negative control also
-returns true, `GoalFound` is not an honest witness and the pocket issue closes as
-do-not-investigate.
+**Reading the result (PROVEN 2026-12-18):** positive `FindPath=true` (5 waypoints on open
+ground) + negative `FindPath=false` (300m up) — the witness pair is honest, and the
+v3.113 `findGroupSpot` pocket guard now gates on `GoalFound` (GOTCHAS §2/§3). Caveat
+learned live: pick the positive control on known-open ground — an early run at the
+sigil failed its positive control because 30m east was inside rock, not because the
+witness lied. `ErrorCause`/`DestinationReached` are NOT honest fields (ErrorCause=3 on
+both success and failure); gate on `GoalFound` only.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

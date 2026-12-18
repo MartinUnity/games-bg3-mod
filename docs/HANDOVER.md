@@ -2,25 +2,26 @@
 
 ## Open right now
 
-- **v3.112 — `!chaos_pathprobe` v2 + the source answer (2026-12-18, branch
-  `feat-pathprobe2`)**: the v3.111 probe RAN (owner, at the sigil ~(-47, -138)):
-  `Ext.Level` EXISTS on the server VM and the working call shape is entity-handle
-  (`Ext.Entity.Get(guid)`) + vec3 table — but the console warned "no pathfinding was
-  performed". Source dive (Norbyte/bg3se `BG3Extender/Lua/Libs/Level.inl`) resolved it:
-  `BeginPathfindingImmediate` only ALLOCATES the AiPath; **`Ext.Level.FindPath(path)`
-  runs the search and returns `path->GoalFound`** — a boolean reachability witness.
-  Immediate paths auto-release on the next engine tick, so begin + find + release must
-  be ONE Lua execution (fine for a synchronous gate). v3.112 rewrites the probe to that
-  full pattern with a positive control (30m east = the wild ring) and a negative control
-  (300m straight up), logging FindPath/GoalFound/SearchComplete/DestinationReached/
-  ErrorCause/waypoint count. **Next session: run `!chaos_pathprobe` once, paste the
-  lines.** positive=true + negative=false proves the witness pair → the `findGroupSpot`
-  reachability gate (backlog.md) becomes a small, well-defined follow-up (per-candidate
-  cost still to be measured; fail-open design when a level has no AiGrid). If the
-  negative control also returns true, `GoalFound` is not an honest witness and the
-  pocket issue closes as do-not-investigate. Root-cause finding (walkable ≠ reachable,
-  half-in/half-out explained by per-member jitter + independent fallback solves) is in
-  GOTCHAS §3 (v3.111 entry); the durable API finding is in GOTCHAS §2. lint_lua clean.
+- **v3.113 — wild-spawn reachability gate ("pocket guard") SHIPPED (2026-12-18, branch
+  `feat-spawn-reach-gate`)**: the witness is PROVEN — owner reran `!chaos_pathprobe`
+  with open ground east: positive control `FindPath=true, GoalFound=true, waypoints=5`,
+  negative (300m up) `FindPath=false`. (The first run's positive failure was the target
+  being inside rock at the sigil — the witness was honest, the control was badly placed.)
+  Field honesty noted in GOTCHAS §2: gate on `GoalFound` only (`ErrorCause`/`DestinationReached`
+  are not honest). The gate itself: `findGroupSpot` (Wild.lua) now runs one synchronous
+  host→candidate pathfind (`spotReachable`) after a candidate passes walkability + drift +
+  clash; `GoalFound=false` → reject + try the next angle (≤6) with a `wild: spot rejected -
+  no path from host (pocket guard)` log line. **Fail-open** on any API trouble (no
+  Ext.Level / no AiGrid / throw / unresolvable host handle) with a one-time `gate inactive`
+  warning. Center-only per owner ruling; the per-member post-spawn check stays a
+  CONDITIONAL follow-up (the half-in/half-out split came from per-member fallback solves) —
+  add it only if playtests still show pocket spawns. New gate `tools/sim_reach_gate.py`:
+  16/16 checks (accept / reject-all-6-tries / fail-open-on-throw with one-time warning /
+  fail-open-on-no-AiGrid / silent-off-on-no-handle / pre-fix discrimination — pre-gate
+  Wild.lua accepts the unreachable spot, post-gate rejects it). lint + all sims PASS.
+  **Next playtest eyeball: watch for `spot rejected` log lines (proves the gate fires) and
+  that no pack spawns inside geometry.** v3.111/v3.112 probe story lives in GOTCHAS §2/§3
+  and console-commands §3.17.
 - **v3.110 — reinforcement equip gate aligned to the generic `prof` rule (2026-12-18,
   branch `fix-reinforce-prof-gate`)**: owner request — consistency with the wild path.
   New `canEquip(entry)` helper in Chaos.lua (prof present = equipable); the reinforcement
