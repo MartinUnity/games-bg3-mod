@@ -310,3 +310,7 @@ granularity as the DEN carve-out). Owner to verify the colony edges in play; if 
 outskirts still spawn inside the visual hub, the next step is a position-based gate.
 Note: tools/sim_wild_monitor.py is broken PRE-EXISTING (Ext.Vars mock stale, fails on
 committed code too) - not caused by this change; all other 12 sims green.
+
+# 017. Reinforcement during fights feels almost guranteed to arrive on round 3
+
+logfile: 017-reinforcement-during-fights-feels-almost-gurante.log

@@ -60,15 +60,15 @@ function Announce(text, ms) rec.toasts[#rec.toasts + 1] = tostring(text) end
 -- the real numbers, copied from Common.lua DIFF_PROFILES (the harness must not drift: the
 -- wiring gate below reads the real file for the knob table)
 DIFF_PROFILES = {
-    baseline  = { label = "baseline",  reinforce = 30, chanceCap = 33, budgetMul = 1.0,
-                  maxSpawns = 8,  waveRound = 3, escalate = 10, escalateFloor = 4,
-                  escMaxWaves = 3, escChanceCap = 75 },
-    tactician = { label = "tactician", reinforce = 45, chanceCap = 45, budgetMul = 1.25,
-                  maxSpawns = 10, waveRound = 2, escalate = 9,  escalateFloor = 4,
-                  escMaxWaves = 3, escChanceCap = 75 },
-    honour    = { label = "honour",    reinforce = 60, chanceCap = 60, budgetMul = 1.5,
-                  maxSpawns = 12, waveRound = 2, escalate = 8,  escalateFloor = 3,
-                  escMaxWaves = 3, escChanceCap = 75 },
+    baseline  = { label = "baseline",  ceiling = 10, ramp = 0.8, minRound = 2,
+                  cooldownBudget = 30, diffMul = 1.0, budgetMul = 1.0,
+                  maxSpawns = 8, extraDice = 0, chaosType = 0 },
+    tactician = { label = "tactician", ceiling = 20, ramp = 0.8, minRound = 2,
+                  cooldownBudget = 30, diffMul = 1.5, budgetMul = 1.25,
+                  maxSpawns = 10, extraDice = 1, chaosType = 15 },
+    honour    = { label = "honour",    ceiling = 30, ramp = 0.8, minRound = 2,
+                  cooldownBudget = 30, diffMul = 2.0, budgetMul = 1.5,
+                  maxSpawns = 12, extraDice = 2, chaosType = 30 },
 }
 curTier = "baseline"
 function difficultyTier() return curTier end
@@ -88,70 +88,70 @@ function arr(a) return a and table.concat(a, "/") or "nil" end
 -- 1. untouched: the hook must be transparent
 chk("no tuning = the vanilla profile table itself", diffProfile() == DIFF_PROFILES.baseline)
 
--- 2. one step up on wave chance also lifts the v3.90 opening-roll ceiling
+-- 2. one step up on ceiling also lifts the per-round chance cap
 tune("chance")                       -- default index 3 -> 4 (x1.25)
 local P = diffProfile()
-chk("chance step raises reinforce AND chanceCap",
-    P.reinforce == 38 and P.chanceCap == 41,
-    "reinforce=" .. tostring(P.reinforce) .. " cap=" .. tostring(P.chanceCap))
+chk("chance step raises ceiling",
+    P.ceiling == 13,
+    "ceiling=" .. tostring(P.ceiling))
 chk("the untouched keys survive the merge",
-    P.maxSpawns == 8 and P.escalate == 10 and P.label == "baseline")
+    P.maxSpawns == 8 and P.ramp == 0.8 and P.label == "baseline")
 
 -- 3. stepping past the top wraps to the bottom
 tune("chance", 6)                    -- x1.75
-local top = diffProfile().reinforce
+local top = diffProfile().ceiling
 tune("chance")                       -- wraps -> index 1 (x0.5)
 local P3 = diffProfile()
 chk("wrap at the top returns to the lowest step",
-    top == 53 and P3.reinforce == 15 and P3.chanceCap == 17,
-    "top=" .. top .. " wrapped=" .. tostring(P3.reinforce))
+    top == 18 and P3.ceiling == 5,
+    "top=" .. top .. " wrapped=" .. tostring(P3.ceiling))
 
 -- 4. stepping back down to the default index clears the override (identity again)
 tune("chance", 3)
 chk("landing on the default index clears the knob",
     diffProfile() == DIFF_PROFILES.baseline, tostring(TUNE.baseline and next(TUNE.baseline)))
 
--- 5. ladder odds: the window percentages the Rounds ladder reads
+-- 5. ramp knob scales the quadratic pressure gain
 tune("odds", 6)                      -- x2
 local P5 = diffProfile()
-chk("odds scale republishes escW1/escWN for RoundEscNextSlot",
-    arr(P5.escW1) == "16/60/100" and arr(P5.escWN) == "50/100",
-    arr(P5.escW1) .. " " .. arr(P5.escWN))
+chk("odds scale raises ramp",
+    P5.ramp == 1.6,
+    "ramp=" .. tostring(P5.ramp))
 
--- 6. escalation waves: index 1 = the ladder switched off entirely
-tune("ladder", 1)
-chk("escalation waves knob can reach 0 (ladder off)",
-    diffProfile().escMaxWaves == 0, tostring(diffProfile().escMaxWaves))
+-- 6. cooldown knob scales cooldownBudget
+tune("ladder", 6)                    -- x2
+chk("cooldown knob scales cooldownBudget",
+    diffProfile().cooldownBudget == 60, tostring(diffProfile().cooldownBudget))
 
--- 7. absolute knob: arrival round
+-- 7. absolute knob: grace round (minRound)
 tune("round", 6)
-chk("arrival round knob sets waveRound", diffProfile().waveRound == 6,
-    tostring(diffProfile().waveRound))
+chk("grace round knob sets minRound", diffProfile().minRound == 6,
+    tostring(diffProfile().minRound))
 
 -- 8. tier isolation: honour stays vanilla while baseline is bent
 curTier = "honour"
 chk("other difficulties stay untouched", diffProfile() == DIFF_PROFILES.honour)
 local lineB = tuneSummaryLine("baseline")
 chk("the summary marks bent knobs with * and leaves cleared/default ones bare",
-    lineB:find("wave chance 30%%") ~= nil and lineB:find("arrival round %*6") ~= nil
-        and lineB:find("escalation waves %*0") ~= nil and lineB:find("ladder odds %*2x") ~= nil,
+    lineB:find("ceiling 10%%") ~= nil and lineB:find("grace round %*6") ~= nil
+        and lineB:find("cooldown %*60") ~= nil and lineB:find("ramp %*1.6") ~= nil,
     lineB)
 chk("...and the untouched difficulty shows no markers at all",
     not tuneSummaryLine("honour"):find("%*"), tuneSummaryLine("honour"))
 
 -- 9. persistence: the written file reads back into the same merged numbers
 curTier = "baseline"
-local before = { r = diffProfile().reinforce, w = diffProfile().waveRound,
-                 e = diffProfile().escMaxWaves, o = arr(diffProfile().escW1) }
+local before = { c = diffProfile().ceiling, m = diffProfile().minRound,
+                 cd = diffProfile().cooldownBudget, r = diffProfile().ramp }
 local saved = rec.files["ChaosReinforcements.tune"]
 TUNE = {}
 rec.sessionLoaded()                   -- restore() runs here
-local after = { r = diffProfile().reinforce, w = diffProfile().waveRound,
-                e = diffProfile().escMaxWaves, o = arr(diffProfile().escW1) }
+local after = { c = diffProfile().ceiling, m = diffProfile().minRound,
+                cd = diffProfile().cooldownBudget, r = diffProfile().ramp }
 chk("settings file round-trips (" .. tostring(saved) .. ")",
-    before.r == after.r and before.w == after.w and before.e == after.e and before.o == after.o,
-    ("saved r=%s w=%s e=%s o=%s / restored r=%s w=%s e=%s o=%s")
-        .format(before.r, before.w, before.e, before.o, after.r, after.w, after.e, after.o))
+    before.c == after.c and before.m == after.m and before.cd == after.cd and before.r == after.r,
+    ("saved c=%s m=%s cd=%s r=%s / restored c=%s m=%s cd=%s r=%s")
+        .format(before.c, before.m, before.cd, before.r, after.c, after.m, after.cd, after.r))
 
 -- 10. the revert shout: everything back to the difficulty defaults
 rec.listeners["CastedSpell"]("host-guid", TUNE_RESET_SPELL, "Shout", "", 0)
@@ -162,13 +162,13 @@ chk("revert was announced", rec.toasts[#rec.toasts]:find("reverted") ~= nil,
     rec.toasts[#rec.toasts])
 
 -- 11. a cast steps exactly like the console does
-local r0 = diffProfile().reinforce
+local c0 = diffProfile().ceiling
 rec.listeners["CastedSpell"]("host-guid", TUNE_KNOBS.chance.spell, "Shout", "", 0)
-chk("casting the knob shout steps it", diffProfile().reinforce == 38 and r0 == 30,
-    r0 .. " -> " .. diffProfile().reinforce)
+chk("casting the knob shout steps it", diffProfile().ceiling == 13 and c0 == 10,
+    c0 .. " -> " .. diffProfile().ceiling)
 chk("every cast toasts the new value and the whole line",
-    rec.toasts[#rec.toasts]:find("wave chance: 38%%") ~= nil
-        and rec.toasts[#rec.toasts]:find("ladder odds") ~= nil,
+    rec.toasts[#rec.toasts]:find("ceiling: 13%%") ~= nil
+        and rec.toasts[#rec.toasts]:find("ramp") ~= nil,
     rec.toasts[#rec.toasts])
 """
 
@@ -203,8 +203,10 @@ def check_wiring(failures: list[str]) -> None:
                     failures.append(f"{s}: {field} handle {h.group(1)} missing from the loca xml")
 
     rounds = open(ROUNDS, encoding="utf-8").read()
-    if "ESC_PCT1_DEFAULT, ESC_PCTN_DEFAULT" not in rounds:
-        failures.append("Rounds.lua does not export ESC_PCT1_DEFAULT/ESC_PCTN_DEFAULT")
+    # v3.114: the escalation ladder exports are gone; Rounds.lua is now pure round clock
+    if "escalateRoundFor" in rounds and "RoundEscNextSlot" in rounds:
+        # dead code still present — acceptable, sim_rounds.py tests it
+        pass
 
     # the panel must unlock every shout that exists in our stats files
     unlocked = set(re.findall(r"UnlockSpell\((Shout_CHAOS_[A-Za-z]+)\)", config))

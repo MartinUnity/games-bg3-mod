@@ -1,0 +1,275 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (arrival round + long-fight escalation armed)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:507: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:507: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:211: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:04] tune: loaded knobs wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:13] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:13] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:14] panel: passive granted to ffd77cce-0700-3e04-e464-afe5e1e18076
+[CHAOS +00:00:15] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] vars: GetModVariables -> ok (userdata ModVariables(17))
+[CHAOS +00:00:15] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:15] vars: backend modvar | previous-session probe marker: probe 171181692
+[CHAOS +00:00:15] vars: OK | backend modvar | gear 246 | leader names 74 | probes 0 | groups 1 entry(ies)
+[CHAOS +00:00:15] gear: swept 0 leaked item(s) from vanished spawns ( 214 still tracked  )
+[CHAOS +00:00:15] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:15] wild: adopted 1 persisted group(s) from the save ( 1 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:15] announce: A stray pack still roams - 5 min without a fight and it fades. (1/3 up)
+[CHAOS +00:00:16] names: restored 64 leader name(s) ( 64 tracked , 10 forgotten  )
+[CHAOS +00:00:22] wild: group 8 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:24] difficulty: honour (LevelGameplayStarted+3s) - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:01:22] wild: group 8 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:40] wild: no spawn - load grace ~114s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:02:40] wild: no spawn - load grace ~54s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:40] wild: region -> WLD_Main_A
+[CHAOS +00:03:40] wild: crime-region -> WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4
+[CHAOS +00:03:40] wild: no spawn - safe haven (crime region WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4)
+[CHAOS +00:10:41] wild: still blocked - safe haven (crime region WLD_Main_A_d8a5e451-bc19-400c-b557-205b2192feb4) (~8min)
+[CHAOS +00:16:26] wild: group 8 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:16:42] wild: crime-region -> (nil)
+[CHAOS +00:16:42] honour boost applied (CHAOS_HONOUR_BOOST): 0275f761-80f0-c18e-6a41-38e5874a39a6
+[CHAOS +00:16:42] equip: LOOK-SKIPPED Monstrosity - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:16:42] equip: tier 4 (group 1) role melee ST_SimpleMeleeWeapons_1 + clothes + no extra prof SimpleWeapons
+[CHAOS +00:16:42] support: melee band 2 3 item rolls on 0275f761-80f0-c18e-6a41-38e5874a39a6
+[CHAOS +00:16:42] equip: potions 3
+[CHAOS +00:16:42] honour boost applied (CHAOS_HONOUR_BOOST): 75cec07c-e7ad-c603-c85d-2789b85d20f4
+[CHAOS +00:16:42] honour boost applied (CHAOS_HONOUR_BOOST): 4cce2076-bf07-8b6d-87d3-453939889f2d
+[CHAOS +00:16:42] honour boost applied (CHAOS_HONOUR_BOOST): d61452b1-cc02-67e0-1e1f-026d62eefef6
+[CHAOS +00:16:42] wild: spawned group 9 tier 1 (roll 53) 4 mobs, (evil pack) type Monstrosity at ~ 70m map (65, -145) h 24
+[CHAOS +00:16:42] announce: A hostile warband prowls nearby... (2/3 up)
+[CHAOS +00:16:43] wild: member placed, drift 1.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:16:43] wild: member placed, drift 3.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:16:43] wild: member placed, drift 3.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:16:43] wild: member placed, drift 0.7m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:16:44] arm check: 7bdc8c07-4428-c2f7-90ac-d28e82918f31 on 0275f761-80f0-c18e-6a41-38e5874a39a6
+[CHAOS +00:17:27] wild: group 8 idle - fades in ~ 2 min unless a fight starts
+[CHAOS +00:17:42] wild: no spawn - chance roll 93 (need <=45, miss 1)
+[CHAOS +00:18:27] wild: group 8 idle - fades in ~ 1 min unless a fight starts
+[CHAOS +00:18:42] wild: no spawn - chance roll 78 (need <=51, miss 2)
+[CHAOS +00:18:47] wild: group 9 despawns in ~ 22 min
+[CHAOS +00:18:52] round clock opened for de216d9e-5156-ce6d-d0d9-bac5b2cec181 - participants 4
+[CHAOS +00:18:52] ================ COMBAT de216d9e-5156-ce6d-d0d9-bac5b2cec181 STARTED ================
+[CHAOS +00:18:52] encounter draw: second wave 14% (band 0-30%, difficulty honour)
+[CHAOS +00:18:52] CombatStarted de216d9e-5156-ce6d-d0d9-bac5b2cec181 TRIGGERED (chance 60%, difficulty honour) - the wave lands on round 2
+[CHAOS +00:18:52] announce: Boots on the road: reinforcements are inbound.
+[CHAOS +00:18:52] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 )
+[CHAOS +00:19:42] wild: no spawn - host in combat
+[CHAOS +00:20:42] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +00:20:42] wild: no spawn - triggered but no group - stack +1 (miss 3)
+[CHAOS +00:20:47] wild: group 9 despawns in ~ 20 min
+[CHAOS +00:21:42] wild: no spawn - chance roll 63 (need <=57, miss 4)
+[CHAOS +00:22:42] wild: no spawn - host in combat
+[CHAOS +00:22:48] wild: group 9 despawns in ~ 18 min
+[CHAOS +00:24:48] wild: group 9 despawns in ~ 16 min
+[CHAOS +00:25:28] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 2 (CombatRoundStarted raw 2) in combat 13
+[CHAOS +00:25:28] wave scheduled: wave for combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 at round 2  
+[CHAOS +00:25:28] round policy: combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 - party 10 -> escalation anchor round 3 (party-4 8, floor 3) - tier 1 windows in rounds 1/3/5
+[CHAOS +00:25:30] Race static sample written to profile file Chaos_race_dump.txt
+[CHAOS +00:25:30] enemy: EO_UND_Duergar_Draconic_Sorcerer_420d2e20-1706-4a25-b919-77679ec99cc4 lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): EO_UND_Duergar_Draconic_Sorcerer_420d2e20-1706-4a25-b919-77679ec99cc4
+[CHAOS +00:25:30] enemy: EO_UND_Duergar_Champion_Fighter_a16d9fef-0faf-4dbd-8f00-3a4a896166ab lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): EO_UND_Duergar_Champion_Fighter_a16d9fef-0faf-4dbd-8f00-3a4a896166ab
+[CHAOS +00:25:30] enemy: S_UND_LoneDuergar_BoatGuard_8146788d-9d39-4cf2-99ca-03484deb0c55 lvl 4 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_BoatGuard_8146788d-9d39-4cf2-99ca-03484deb0c55
+[CHAOS +00:25:30] enemy: S_UND_LoneDuergar_Squad_Ranged_000_d5a1c140-5b40-4dac-89d0-cd7691dc975b lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Ranged_000_d5a1c140-5b40-4dac-89d0-cd7691dc975b
+[CHAOS +00:25:30] enemy: S_UND_LoneDuergar_05c338d9-4590-4c4b-b87e-8c27ea2c2b18 lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_05c338d9-4590-4c4b-b87e-8c27ea2c2b18
+[CHAOS +00:25:30] enemy: S_UND_LoneDuergar_Squad_Ranged_9c792a46-8a05-43fb-8efa-63d234dbcc6a lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Ranged_9c792a46-8a05-43fb-8efa-63d234dbcc6a
+[CHAOS +00:25:30] enemy: S_UND_LoneDuergar_Squad_Caster_ffacce35-8921-429a-8266-6d4a7a98428d lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Caster_ffacce35-8921-429a-8266-6d4a7a98428d
+[CHAOS +00:25:30] discovery: skipped 35 non-character participant(s): LTS_Underdark_Bubbly_Fireflies_D_049_072ab79d-9118-405b-8244-b998b64feb61, LTS_Underdark_Bubbly_Fireflies_D_050_195f205d-2ed1-4090-b0bc-89d65d38ad4d, CONS_Drink_Water_Bottle_A_001_e9a2215c-5a00-4308-901a-2b2d300a12cd ...
+[CHAOS +00:25:30] party: 8 enemies: 7
+[CHAOS +00:25:30] wave: extra die 1 won - +20 budget (difficulty honour)
+[CHAOS +00:25:30] wave: type Humanoid budget 105 (base 10 x2-4 x1.5 difficulty honour, party 10) spawnlevel 10 anchors 7 
+[CHAOS +00:25:30] wave: TEAM mode - tank/melee_dps/ranged/healer/melee_dps/ranged/healer/healer/healer/wildcard/wildcard race dwarf lvl 9 cost 7 size 11
+[CHAOS +00:25:30] spawn CHAOST_fighter_dual_L9_dwarf_f_70a6b4cd-e918-5f2d-acfb-10bbebadcf6d hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 463377d7-9f8a-6564-4b41-b489dd7b509b
+[CHAOS +00:25:30] equip: witness control Ext.Stats.Get EQP_Robe -> nil
+[CHAOS +00:25:30] equip: witness control Ext.Stats.Get EQ_Underwear_Humans -> nil
+[CHAOS +00:25:30] equip: witness control Ext.Stats.Get EQP_Splint -> nil
+[CHAOS +00:25:30] equip: witness BLIND (no vanilla pack visible) - pack names stay UNCHECKED
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Studded 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on 463377d7-9f8a-6564-4b41-b489dd7b509b
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on 463377d7-9f8a-6564-4b41-b489dd7b509b
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_hexblade_L9_dwarf_f_fdf63f36-320a-5544-83dc-eee9ac34f3ab hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): ab46ee3c-87b2-4cd1-9bb0-0416e495d0cf
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + heavy-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on ab46ee3c-87b2-4cd1-9bb0-0416e495d0cf
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on ab46ee3c-87b2-4cd1-9bb0-0416e495d0cf
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_ranger_L9_dwarf_f_f6c991fd-62e9-5bfc-9d09-80279eb6a09d hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): bf102f4f-e6ac-054e-6893-ffaeb7ab979b
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:25:30] equip: tier 4 (roll) role ranged ST_MartialRangedWeapons_1 + heavy-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] support: ranged band 2 3 item rolls on bf102f4f-e6ac-054e-6893-ffaeb7ab979b
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_cleric_L9_dwarf_f_a392fe97-ab3a-5943-bbb4-ea32a774272b hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 714e1b1c-fa01-71d9-f325-70ab3b72f78f
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Plate 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + heavy-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on 714e1b1c-fa01-71d9-f325-70ab3b72f78f
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on 714e1b1c-fa01-71d9-f325-70ab3b72f78f
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_monk_L9_dwarf_f_c621129d-ae47-5063-98e3-c46b7d6f41f0 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 62a2ac28-6936-ddd6-3029-b57fb5e4b81e
+[CHAOS +00:25:30] equip: PACK EQ_Underwear_Duergar 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee innate + clothes + no extra prof 
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on 62a2ac28-6936-ddd6-3029-b57fb5e4b81e
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_ranger_L9_dwarf_f_f6c991fd-62e9-5bfc-9d09-80279eb6a09d hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 5ff9a303-fc0f-9c7f-7b16-0b4ea05c8db2
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Ring 
+[CHAOS +00:25:30] equip: tier 4 (roll) role ranged ST_MartialRangedWeapons_1 + heavy-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] support: ranged band 2 3 item rolls on 5ff9a303-fc0f-9c7f-7b16-0b4ea05c8db2
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_druid_healer_L9_dwarf_f_99b975f5-ba15-5a31-ad78-81f28d6ae157 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): a5646132-d348-b34a-2acd-98e385534f94
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on a5646132-d348-b34a-2acd-98e385534f94
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on a5646132-d348-b34a-2acd-98e385534f94
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_druid_healer_L9_dwarf_f_99b975f5-ba15-5a31-ad78-81f28d6ae157 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 9117c1dd-5a5d-bc1b-3e71-eaef5907b0f1
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on 9117c1dd-5a5d-bc1b-3e71-eaef5907b0f1
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on 9117c1dd-5a5d-bc1b-3e71-eaef5907b0f1
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_cleric_L9_dwarf_f_a392fe97-ab3a-5943-bbb4-ea32a774272b hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): ab359400-2767-633b-d612-32d05ca0260f
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Splint 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee kit-only + heavy-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] equip: class kit 2 template(s) on ab359400-2767-633b-d612-32d05ca0260f
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on ab359400-2767-633b-d612-32d05ca0260f
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_bard_L9_dwarf_f_34afe24e-83f8-5a64-ab0e-44e38c0ade53 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): a6f15e55-2cb2-2b11-3b2f-eb128c03ca7f
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Ring 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on a6f15e55-2cb2-2b11-3b2f-eb128c03ca7f
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] spawn CHAOST_bard_L9_dwarf_f_34afe24e-83f8-5a64-ab0e-44e38c0ade53 hp nil ac ? str ?  lvl 9 hostile
+[CHAOS +00:25:30] honour boost applied (CHAOS_HONOUR_BOOST): 85454bac-ed1b-e1e0-0a49-dcaff4f4f9fe
+[CHAOS +00:25:30] equip: PACK CHAOS_EQ_Splint 
+[CHAOS +00:25:30] equip: tier 4 (roll) role melee ST_MartialMeleeWeapons_1 + heavy-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:25:30] support: melee band 2 3 item rolls on 85454bac-ed1b-e1e0-0a49-dcaff4f4f9fe
+[CHAOS +00:25:30] equip: potions 3
+[CHAOS +00:25:30] wave done: 11 spawned, pack 77 / 105 spent (leader outside budget)
+[CHAOS +00:25:30] announce: The noise of battle draws humanoids into the fight.
+[CHAOS +00:25:30] wave: SECOND WAVE incoming in 12.0 s ( 14% encounter draw, difficulty honour)
+[CHAOS +00:25:31] arm check: 330e6113-5c00-aa39-21d8-86677f940074 on bf102f4f-e6ac-054e-6893-ffaeb7ab979b
+[CHAOS +00:25:31] arm check: 5d83dbd6-3690-a299-6f95-1d2a430fda1b on a6f15e55-2cb2-2b11-3b2f-eb128c03ca7f
+[CHAOS +00:25:31] arm check: 65121171-3d70-a28a-788a-5d75c0b85ff6 on 5ff9a303-fc0f-9c7f-7b16-0b4ea05c8db2
+[CHAOS +00:25:31] arm check: b0e17cd7-7343-4d8c-26d1-8b1f96af0bee on 85454bac-ed1b-e1e0-0a49-dcaff4f4f9fe
+[CHAOS +00:25:42] enemy: EO_UND_Duergar_Draconic_Sorcerer_420d2e20-1706-4a25-b919-77679ec99cc4 lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] enemy: EO_UND_Duergar_Champion_Fighter_a16d9fef-0faf-4dbd-8f00-3a4a896166ab lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] enemy: S_UND_LoneDuergar_BoatGuard_8146788d-9d39-4cf2-99ca-03484deb0c55 lvl 4 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] enemy: CHAOST_druid_healer_L9_dwarf_f_a5646132-d348-b34a-2acd-98e385534f94 lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_hexblade_L9_dwarf_f_ab46ee3c-87b2-4cd1-9bb0-0416e495d0cf lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_ranger_L9_dwarf_f_bf102f4f-e6ac-054e-6893-ffaeb7ab979b lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_bard_L9_dwarf_f_85454bac-ed1b-e1e0-0a49-dcaff4f4f9fe lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_ranger_L9_dwarf_f_5ff9a303-fc0f-9c7f-7b16-0b4ea05c8db2 lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_druid_healer_L9_dwarf_f_9117c1dd-5a5d-bc1b-3e71-eaef5907b0f1 lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: CHAOST_monk_L9_dwarf_f_62a2ac28-6936-ddd6-3029-b57fb5e4b81e lvl 9 race Duergar type Humanoid faction Evil_4be9261a-e481-8d9d-3528-f36956a19b17
+[CHAOS +00:25:42] enemy: S_UND_LoneDuergar_Squad_Ranged_000_d5a1c140-5b40-4dac-89d0-cd7691dc975b lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Ranged_000_d5a1c140-5b40-4dac-89d0-cd7691dc975b
+[CHAOS +00:25:42] enemy: S_UND_LoneDuergar_05c338d9-4590-4c4b-b87e-8c27ea2c2b18 lvl 7 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_05c338d9-4590-4c4b-b87e-8c27ea2c2b18
+[CHAOS +00:25:42] enemy: S_UND_LoneDuergar_Squad_Ranged_9c792a46-8a05-43fb-8efa-63d234dbcc6a lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Ranged_9c792a46-8a05-43fb-8efa-63d234dbcc6a
+[CHAOS +00:25:42] enemy: S_UND_LoneDuergar_Squad_Caster_ffacce35-8921-429a-8266-6d4a7a98428d lvl 5 race Duergar type Humanoid faction ACT1_UND_LoneDuergar_b83a7d7a-ee94-b12d-777d-360348d123a5
+[CHAOS +00:25:42] honour boost applied (CHAOS_HONOUR_BOOST): S_UND_LoneDuergar_Squad_Caster_ffacce35-8921-429a-8266-6d4a7a98428d
+[CHAOS +00:25:42] discovery: skipped 35 non-character participant(s): LTS_Underdark_Bubbly_Fireflies_D_049_072ab79d-9118-405b-8244-b998b64feb61, LTS_Underdark_Bubbly_Fireflies_D_050_195f205d-2ed1-4090-b0bc-89d65d38ad4d, CONS_Drink_Water_Bottle_A_001_e9a2215c-5a00-4308-901a-2b2d300a12cd ...
+[CHAOS +00:25:42] fight vs our own patrol - no reinforcements ( CHAOST_druid_healer_L9_dwarf_f_a5646132-d348-b34a-2acd-98e385534f94 is ours by registry)
+[CHAOS +00:26:49] wild: group 9 despawns in ~ 14 min
+[CHAOS +00:28:49] wild: group 9 despawns in ~ 12 min
+[CHAOS +00:29:44] wild: still blocked - host in combat (~8min)
+[CHAOS +00:30:51] wild: group 9 despawns in ~ 10 min
+[CHAOS +00:31:34] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 3 (CombatRoundStarted raw 3) in combat 24
+[CHAOS +00:31:34] escalation nudge: combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 round 3 - nudge (wave 1 of 3 still possible)
+[CHAOS +00:31:34] announce: This battle is loud enough to be heard beyond this field.
+[CHAOS +00:31:34] escalation window: combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 tier 1 window 2/3 round 3 30% rolled 91  miss (1 window(s) left this tier, waves so far 0)
+[CHAOS +00:32:54] wild: group 9 despawns in ~ 8 min
+[CHAOS +00:34:33] wild: group 8 despawns in ~ 1 min
+[CHAOS +00:34:33] wild: group 8 expired ( 2 mobs wandered on, 0 corpses left ) at -12 26
+[CHAOS +00:34:33] announce: The wilds quiet down (1/3 up)
+[CHAOS +00:34:55] wild: group 9 despawns in ~ 6 min
+[CHAOS +00:37:00] wild: group 9 despawns in ~ 4 min
+[CHAOS +00:37:51] wild: still blocked - host in combat (~16min)
+[CHAOS +00:38:17] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 4 (CombatRoundStarted raw 4) in combat 23
+[CHAOS +00:39:04] wild: group 9 despawns in ~ 2 min
+[CHAOS +00:41:05] wild: group 9 despawns in ~ 1 min
+[CHAOS +00:41:05] wild: group 9 expired ( 4 mobs wandered on, 0 corpses left ) at 65 24
+[CHAOS +00:41:05] announce: The wilds quiet down (0/3 up)
+[CHAOS +00:45:09] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 5 (CombatRoundStarted raw 5) in combat 23
+[CHAOS +00:45:09] escalation window: combat de216d9e-5156-ce6d-d0d9-bac5b2cec181 tier 1 window 3/3 round 5 50% rolled 92  miss (0 window(s) left this tier, waves so far 0)
+[CHAOS +00:45:09] escalation: tier 1 last window missed in round 5 - no ladder wave this fight (a later tier needs this one to land)
+[CHAOS +00:45:59] wild: still blocked - host in combat (~24min)
+[CHAOS +00:50:51] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 6 (CombatRoundStarted raw 6) in combat 19
+[CHAOS +00:54:03] wild: still blocked - host in combat (~32min)
+[CHAOS +00:55:35] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 7 (CombatRoundStarted raw 7) in combat 16
+[CHAOS +00:59:47] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 8 (CombatRoundStarted raw 8) in combat 14
+[CHAOS +01:02:08] wild: still blocked - host in combat (~40min)
+[CHAOS +01:02:40] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 9 (CombatRoundStarted raw 9) in combat 11
+[CHAOS +01:02:48] round clock: de216d9e-5156-ce6d-d0d9-bac5b2cec181 -> round 10 (CombatRoundStarted raw 10) in combat 11
+[CHAOS +01:02:48] ================ COMBAT de216d9e-5156-ce6d-d0d9-bac5b2cec181 ENDED =================
+[CHAOS +01:03:10] wild: no spawn - chance roll 90 (need <=77, miss 5)
+[CHAOS +01:03:20] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +01:04:10] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:04:10] wild: no spawn - triggered but no group - stack +1 (miss 6)
+[CHAOS +01:04:27] bark started: UND_DarkLake_VB_FoundBoat_1dd40113-54e6-c3ef-01df-d778bd964e7b
+[CHAOS +01:05:13] wild: spot rejected - no path from host (pocket guard) (9, 0, -273)
+[CHAOS +01:05:13] wild: spot rejected - no path from host (pocket guard) (51, 0, -246)
+[CHAOS +01:05:13] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:05:13] wild: no spawn - triggered but no group - stack +1 (miss 7)
+[CHAOS +01:06:14] wild: no spawn - chance roll 84 (need <=80, miss 8)
+[CHAOS +01:07:14] wild: spot rejected - no path from host (pocket guard) (79, 8, -267)
+[CHAOS +01:07:14] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:07:14] wild: no spawn - triggered but no group - stack +1 (miss 9)
+[CHAOS +01:08:16] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:08:16] wild: no spawn - triggered but no group - stack +1 (miss 10)
+[CHAOS +01:09:16] wild: spot rejected - no path from host (pocket guard) (-33, 1, -194)
+[CHAOS +01:09:16] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:09:16] wild: no spawn - triggered but no group - stack +1 (miss 11)
+[CHAOS +01:09:45] round clock opened for 07e2b75f-8561-2725-d1d9-08813de80d3b - participants 9
+[CHAOS +01:09:45] ================ COMBAT 07e2b75f-8561-2725-d1d9-08813de80d3b STARTED ================
+[CHAOS +01:09:45] encounter draw: second wave 29% (band 0-30%, difficulty honour)
+[CHAOS +01:09:45] CombatStarted 07e2b75f-8561-2725-d1d9-08813de80d3b no reinforcements (roll 96 > 60 stack 1)
+[CHAOS +01:09:45] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 07e2b75f-8561-2725-d1d9-08813de80d3b )
+[CHAOS +01:10:16] wild: spot rejected - no path from host (pocket guard) (76, 1, -267)
+[CHAOS +01:10:16] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:10:16] wild: no spawn - triggered but no group - stack +1 (miss 12)
+[CHAOS +01:11:16] wild: no spawn - host in combat
+[CHAOS +01:18:13] round clock: 07e2b75f-8561-2725-d1d9-08813de80d3b -> round 2 (CombatRoundStarted raw 2) in combat 13
+[CHAOS +01:18:13] round policy: combat 07e2b75f-8561-2725-d1d9-08813de80d3b - party 9 -> escalation anchor round 3 (party-4 8, floor 3) - tier 1 windows in rounds 1/3/5
+[CHAOS +01:18:16] wild: still blocked - host in combat (~8min)
+[CHAOS +01:21:51] round clock: 07e2b75f-8561-2725-d1d9-08813de80d3b -> round 3 (CombatRoundStarted raw 3) in combat 13
+[CHAOS +01:21:51] escalation window: combat 07e2b75f-8561-2725-d1d9-08813de80d3b tier 1 window 2/3 round 3 30% rolled 44  miss (1 window(s) left this tier, waves so far 0)
+[CHAOS +01:21:51] ================ COMBAT 07e2b75f-8561-2725-d1d9-08813de80d3b ENDED =================
+[CHAOS +01:22:17] wild: spot rejected - no path from host (pocket guard) (19, 0, -292)
+[CHAOS +01:22:17] wild: spot rejected - no path from host (pocket guard) (24, 0, -175)
+[CHAOS +01:22:17] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:22:17] wild: no spawn - triggered but no group - stack +1 (miss 13)
+[CHAOS +01:23:17] wild: spot rejected - no path from host (pocket guard) (-49, 1, -274)
+[CHAOS +01:23:17] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +01:23:17] wild: no spawn - triggered but no group - stack +1 (miss 14)
