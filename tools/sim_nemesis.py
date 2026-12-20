@@ -248,6 +248,12 @@ check("every spawn marked in the registry", #MARKED == 2)
 check("every spawn equipped", #EQUIPPED == 2)
 check("every spawn named via FlavorNameFix", #NAMEFIXED == 2)
 
+-- force = the deliberate console bypass of the tutorial gate (fresh-save testing)
+LISTENERS.LevelLoaded("TUT_Nautiloid")
+res = mod.spawnParty("host-guid", 5, 2, true)
+check("force bypasses the tutorial gate", #res == 2 and #SPAWNED == 4,
+      tostring(#SPAWNED))
+
 -- 8. party-size-driven roll + first-N spawn order (identity continuity in play)
 mod = fresh()
 PLAYERS = { 1, 2, 3 }   -- party of 3 -> size range 2-4

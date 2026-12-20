@@ -20,6 +20,9 @@
 --    member's race_gender, at the level closest to teamLevelFor(hostLevel) — the
 --    pre-minted ladder replaces runtime leveling (SetLevel crash landmine).
 --  * Tutorial gate: no spawns on ^TUT_ levels (v3.76 pattern, same as Chaos/Wild).
+--    The !chaos_nemesis force console command deliberately BYPASSES it (test route
+--    for trying the roster/spawn in a fresh tutorial save); automatic channels
+--    (phase 2+) must never bypass it.
 --  * Every spawn is markSpawned + tagAsOurs (CHAOS_Spawn): the reinforcement patrol
 --    guard then suppresses ordinary waves in nemesis fights (owner 2026-12-18:
 --    nemesis fights are already at party parity and run long — no extra wave, not
@@ -202,9 +205,14 @@ end
 -- spawn `count` nemesis members (default: rolled from the owner size table for the
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
 -- (the proven route in cramped interiors) + AppearAtPosition with a small jitter.
+-- `force` = the console test route: it deliberately bypasses the tutorial gate.
 -- Returns the spawned guids.
-local function spawnParty(host, base, count)
-    if tutorialBlocked() then return {} end
+local function spawnParty(host, base, count, force)
+    if not force and tutorialBlocked() then return {} end
+    if force and currentLevel:find("^TUT_") then
+        log("nemesis: FORCE spawn on tutorial level", currentLevel,
+            "- gate bypassed by console command")
+    end
     if not host or host == "" then
         log("nemesis: no host - spawn skipped")
         return {}
@@ -307,7 +315,7 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     if sub == "probe" then nemesisProbe() return end
     if sub == "force" then
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
-        spawnParty(host, hostLevel(host), tonumber(arg))
+        spawnParty(host, hostLevel(host), tonumber(arg), true)
         return
     end
     nemesisStatus()
