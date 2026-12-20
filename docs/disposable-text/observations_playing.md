@@ -317,4 +317,13 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-7-adding-nemesis-party.log
+logfile: 018-8-adding-nemesis-party.log
+
+Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
+triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
+completed the resurrect->flee->despawn chain; Grimjaw the Twice-Dead
+survived outside the walkable area ("No path") and kept the one-party gate
+blocked even after COMBAT ENDED. Owner rule: despawn living members when
+the player leaves combat (fleeing is a valid strategy, no budget refund)
+-> shipped v3.116 (1 s combat-state poll, true->false edge only). Owner
+retest pending: restart + load, ambush, aggro, flee -> survivors vanish.

@@ -305,6 +305,25 @@ when they graduate. Date each entry; delete when done or rejected.
   COMMANDS so each fresh() module load starts clean (old instances'
   heartbeats no longer cross-talk).
 
+  **obs #018-8 + disengage cleanup (2026-12-20, shipped v3.116)**: playtest
+  of the forced ambush (party 6 / level 7, 5 members): automatic triggers
+  correctly gated at 13% XP (3611/27337); four members died and ran the
+  full flee chain; Grimjaw the Twice-Dead survived outside the walkable
+  area and kept NEM_ACTIVE non-empty, so every future trigger stayed
+  gated even after COMBAT ENDED. **Owner rule**: player leaves combat ->
+  despawn LIVING members (dead ones finish their chain; a waiting ambush
+  party is skipped; no budget refund). Implementation: dedicated 1 s poll
+  on any-DB_Players-in-combat, true->false edge only, started from the
+  CURRENT state; SessionLoaded invalidates + restarts via a 1 s
+  WaitForRealtime (DB reads outside the SessionLoaded restricted context,
+  GOTCHAS §3). sim_nemesis 773/773 (scenarios 27-33: basic despawn, dead
+  member skipped, waiting ambush skipped, no-transition force route
+  preserved, false->true edge, SessionLoaded restart, gate reopens);
+  mutation test pre-fix: 10 checks fail. Owner retest: restart + load,
+  `trigger ambush`, aggro, flee -> survivors vanish ~1 s, gate reopens.
+  Follow-up candidate: walkability-validated ambush spawn positions (the
+  Grimjaw case) - needs a position probe; cleanup covers it meanwhile.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

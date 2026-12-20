@@ -51,6 +51,27 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
+- **v3.116 — nemesis disengage cleanup SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`)**: obs #018-8 playtest (v3.115, party 6 / level 7,
+  forced ambush of 5): the XP gate correctly blocked automatic triggers at
+  13% (3611/27337); 4 members died and completed the resurrect->flee->despawn
+  chain; **Grimjaw the Twice-Dead survived outside the walkable area**
+  ("No path" forever) and — because any NEM_ACTIVE member blocks the
+  one-party gate — the ambush gate stayed blocked even after COMBAT ENDED.
+  **Owner decision**: when the player party leaves combat (fleeing etc.),
+  despawn any LIVING nemesis members; no budget refund (they return 1-2 per
+  level anyway; fleeing is a valid strategy). Implemented as a dedicated
+  1 s poll on the `DB_Players` combat state (true->false transition only) —
+  NOT an Osiris CombatEnded listener (obs #018 Died-listener lesson); dead
+  members keep their flee chain; a waiting (not yet aggroed) ambush party is
+  skipped; SessionLoaded restarts the poll via WaitForRealtime so the first
+  DB read happens outside the restricted context (GOTCHAS §3). sim_nemesis
+  773/773 (scenarios 27-33); mutation test: pre-fix code fails 10 checks.
+  **Owner test**: full restart + load, `trigger ambush`, aggro, then flee
+  out of combat -> survivors should vanish within ~1 s and the gate reopen.
+  Open calibration: the ambush spawn centre can land outside walkable space
+  (the Grimjaw case) — cleanup covers it now; a walkability-validated spawn
+  probe is a possible follow-up. Budget persistence still in-memory only.
 - **v3.115 — phase-2 nemesis ambush/crash triggers SHIPPED (2026-12-20,
   branch `feat-nemesis-party`)**: per-level budget `rand(1,2)` + XP gates
   (34%/67% of `CurrentLevelExperience/NextLevelExperience`), 15 s ambush

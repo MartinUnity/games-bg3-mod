@@ -832,6 +832,79 @@ local function nemAmbushHeartbeat()
 end
 
 -- ---------------------------------------------------------------------------
+-- Player-disengage cleanup (owner 2026-12-20, obs #018-8 playtest):
+-- when the player party gets OUT of combat (fleeing etc.), any LIVING nemesis
+-- members vanish on the spot. Playtest rationale: the last survivor can end up
+-- somewhere the player can never reach (obs #018-8: Grimjaw spawned outside
+-- the walkable area during an ambush - "No path" forever), and while any
+-- member is in NEM_ACTIVE the one-party-at-a-time gate blocks EVERY future
+-- trigger (the log shows the ambush gate still blocked after COMBAT ENDED).
+-- The per-level budget already accounts for future appearances, so fleeing is
+-- a valid strategy (owner decision: despawn is fine, no budget refund).
+-- Dead members are SKIPPED: their resurrect->flee->despawn chain owns them
+-- (FLEE_ARMED still holds them until the chain starts). A waiting ambush
+-- party (nemAmbush set, not yet aggroed) is also skipped: the player was
+-- never engaged by it, and an unrelated fight ending must not cancel it.
+-- Detection is a dedicated 1 s poll on the player party's combat state (any
+-- DB_Players in combat), not an Osiris CombatEnded listener - obs #018
+-- proved load-time Died listeners never fire for our spawns, and crash's
+-- CombatStarted delivery is not yet verified in-game either. The poll starts
+-- from the CURRENT state, so a load mid-fight cannot fake a transition.
+-- SessionLoaded only invalidates the chain and schedules the restart through
+-- WaitForRealtime: the first DB_Players read must happen OUTSIDE the
+-- SessionLoaded restricted context (GOTCHAS §3).
+
+local NEM_DISENGAGE_POLL_MS = 1000
+local nemWasInCombat = false
+local nemDisPolling, nemDisPollGen = false, 0
+
+local function playerAnyInCombat()
+    for _, player in ipairs(factGuids("DB_Players", 1)) do
+        local okI, inC = pcall(Osi.IsInCombat, player)
+        if okI and (inC == 1 or inC == true) then return true end
+    end
+    return false
+end
+
+local function nemDisengageTick(gen)
+    if gen ~= nemDisPollGen then return end   -- stale timer
+    local nowIn = playerAnyInCombat()
+    if nemWasInCombat and not nowIn then
+        if not nemAmbush then   -- a waiting ambush party was never engaged
+            local n = 0
+            for guid in pairs(NEM_ACTIVE) do
+                local okD, dead = pcall(Osi.IsDead, guid)
+                if not (okD and (dead == 1 or dead == true)) then
+                    -- alive (or gone): vanish + drop from both registries;
+                    -- dead ones are left to their own flee chain
+                    FLEE_ARMED[guid] = nil
+                    NEM_ACTIVE[guid] = nil
+                    pcall(Osi.SetOnStage, guid, 0)
+                    n = n + 1
+                end
+            end
+            if n > 0 then
+                log("nemesis: player left combat -", n,
+                    "living member(s) despawned (dead ones finish their flee chain)")
+            end
+        end
+    end
+    nemWasInCombat = nowIn
+    pcall(Ext.Timer.WaitForRealtime, NEM_DISENGAGE_POLL_MS,
+          function () nemDisengageTick(gen) end)
+end
+
+local function nemDisengageEnsure()
+    if nemDisPolling then return end
+    nemDisPolling = true
+    nemDisPollGen = nemDisPollGen + 1
+    nemWasInCombat = playerAnyInCombat()   -- start from CURRENT state
+    local gen = nemDisPollGen
+    pcall(Ext.Timer.WaitForRealtime, NEM_DISENGAGE_POLL_MS,
+          function () nemDisengageTick(gen) end)
+end
+
+-- ---------------------------------------------------------------------------
 -- Reputation probe (owner 2026-12-18): a dead CHAOST body cost -20 faction
 -- reputation, while dozens of wild/reinforcement humanoid kills showed none.
 -- Sources: the CHAOST race_gender DONORS include Guard templates (Duergar
@@ -1028,8 +1101,14 @@ pcall(function ()
         fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
         nemAmbush = nil     -- previous session's ambush guids are invalid
         nemSessionMs = MonotonicMs()
+        -- disengage poll: invalidate the old chain; restart through a short
+        -- realtime timer so the first DB_Players read happens OUTSIDE the
+        -- SessionLoaded restricted context (GOTCHAS §3)
+        nemDisPolling = false
+        nemDisPollGen = nemDisPollGen + 1
+        pcall(Ext.Timer.WaitForRealtime, 1000, nemDisengageEnsure)
         pcall(Ext.Timer.WaitForRealtime, NEM_HEARTBEAT_MS, nemAmbushHeartbeat)
     end)
 end)
 
-log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers)")
+log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)")

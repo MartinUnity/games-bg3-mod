@@ -25,6 +25,14 @@ Covers the pure/logic surface the MVP adds:
     ALWAYS resolving an exact template (the fixture mirrors the matrix's
     fixed-sex donor combos), pre-fix ledger members spawning via template
     substitution, and !chaos_nemesis reset clearing roster+ledger.
+  - phase-2 triggers (budget / XP gates / ambush aggro / crash / camp and
+    tutorial gates / forced console routes), and the obs #018-8 disengage
+    cleanup: a player combat true->false transition despawns LIVING members
+    (SetOnStage 0 + both registries drained), skips dead members (their flee
+    chain owns them), skips a waiting ambush party, never fires on a
+    false->true edge or with no transition (the `force` route survives), and
+    SessionLoaded restarts the poll from the CURRENT combat state without a
+    fake transition. After the despawn the trigger gate opens again.
 
 Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
@@ -53,6 +61,7 @@ function log(...) return nil end
 LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
 TIMER_Q = {}        -- queued realtime timers (the tests fire them manually)
 IS_DEAD = false     -- stubbed Osi.IsDead state: false | true | "throw"
+DEAD_GUIDS = {}     -- per-guid death override (obs #018-8 disengage tests)
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
@@ -99,8 +108,9 @@ Osi = {
         return "mob-" .. #SPAWNED
     end,
     AppearAtPosition = function () return true end,
-    IsDead = function ()
+    IsDead = function (guid)
         if IS_DEAD == "throw" then error("actor gone") end
+        if DEAD_GUIDS[guid] then return 1 end
         return IS_DEAD and 1 or 0
     end,
     SetStoryDisplayName = function () return true end,
@@ -211,6 +221,9 @@ return {
     end,
     _nemTrig = function () return NEM_TRIG end,
     _nemAmbush = function () return nemAmbush end,
+    _nemDisState = function ()
+        return { was = nemWasInCombat, polling = nemDisPolling }
+    end,
 }
 """
 
@@ -222,6 +235,7 @@ local function resetGlobals()
     SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
+    DEAD_GUIDS = {}
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
     IN_COMBAT, LEVEL_NOW = false, 5
@@ -675,6 +689,125 @@ mod = fresh()
 COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "crash")
 check("forced crash bypasses gates", #SPAWNED == 1, tostring(#SPAWNED))
 check("forced crash does not spend budget", mod._nemTrig().spent == 0)
+
+-- 27. obs #018-8 disengage cleanup: the player leaves combat -> every LIVING
+-- member despawns (SetOnStage 0) and both registries are drained
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = true
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()   -- the disengage poll starts from the CURRENT state (was = true)
+check("disengage poll started", mod._nemDisState().polling == true)
+res = mod.spawnParty("host-guid", 5, 2, true)
+check("party active before disengage", mod._nemActive() == 2,
+      tostring(mod._nemActive()))
+IN_COMBAT = false
+fireTimers()
+local stage = callsNamed("SetOnStage")
+check("player left combat -> both living members despawned",
+      #stage == 2 and stage[1].args[2] == 0 and stage[2].args[2] == 0,
+      tostring(#stage))
+check("NEM_ACTIVE drained by the disengage", mod._nemActive() == 0,
+      tostring(mod._nemActive()))
+check("FLEE_ARMED drained by the disengage", mod._fleeArmed() == 0,
+      tostring(mod._fleeArmed()))
+
+-- 28. a DEAD member is NOT instant-despawned: the resurrect+flee chain owns it
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = true
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+res = mod.spawnParty("host-guid", 5, 2, true)   -- mob-1, mob-2
+DEAD_GUIDS["mob-1"] = true                       -- mob-1 died in the fight
+IN_COMBAT = false
+fireTimers()
+local rres = callsNamed("Resurrect")
+check("dead member still runs the resurrect+flee chain",
+      #rres == 1 and rres[1].args[1] == "mob-1", tostring(#rres))
+stage = callsNamed("SetOnStage")
+check("living member despawned by the disengage, dead one by its chain",
+      #stage == 2 and stage[1].args[2] == 0 and stage[2].args[2] == 0,
+      tostring(#stage))
+check("NEM_ACTIVE fully drained at the end", mod._nemActive() == 0)
+check("FLEE_ARMED fully drained at the end", mod._fleeArmed() == 0)
+
+-- 29. a WAITING ambush party (never aggroed) is not cancelled by an
+-- unrelated fight ending: the player was never engaged by it
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+check("forced ambush is waiting", mod._nemAmbush() ~= nil and mod._nemActive() == 1)
+IN_COMBAT = true
+fireTimers()   -- player fights something else; the host stays far -> no aggro
+check("no aggro while the host stays away",
+      #callsNamed("SetHostileAndEnterCombat") == 0)
+IN_COMBAT = false
+fireTimers()   -- true->false transition, but the ambush is still waiting
+check("waiting ambush survives the combat end (no despawn)",
+      #callsNamed("SetOnStage") == 0 and mod._nemActive() == 1
+      and mod._nemAmbush() ~= nil)
+
+-- 30. no combat transition at all -> a force-spawned party is untouched
+-- (the console test route must keep working)
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+res = mod.spawnParty("host-guid", 5, 2, true)
+fireTimers()
+check("player always out of combat -> no despawn",
+      #callsNamed("SetOnStage") == 0 and mod._nemActive() == 2,
+      tostring(mod._nemActive()))
+
+-- 31. the false->true edge (combat START) never despawns
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+res = mod.spawnParty("host-guid", 5, 2, true)
+IN_COMBAT = true
+fireTimers()
+check("combat start -> no despawn",
+      #callsNamed("SetOnStage") == 0 and mod._nemActive() == 2)
+
+-- 32. SessionLoaded mid-disengage: registries cleared, the poll restarts from
+-- the CURRENT state - no fake true->false transition, no despawn
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = true
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()   -- was = true
+res = mod.spawnParty("host-guid", 5, 2, true)
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end   -- reload
+fireTimers()   -- ensure re-reads: was = false now
+check("reload mid-disengage -> no despawn, registries cleared",
+      #callsNamed("SetOnStage") == 0 and mod._nemActive() == 0
+      and mod._nemDisState().polling == true)
+
+-- 33. after the disengage despawn the one-party gate is open again: a new
+-- ambush can spawn once the XP gate and the load grace allow
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = true
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+res = mod.spawnParty("host-guid", 5, 2, true)   -- 2 active
+IN_COMBAT = false
+fireTimers()   -- disengage despawn
+check("party cleared by the disengage", mod._nemActive() == 0)
+MONOTONIC_MS = 1061000   -- past the 60 s load grace
+XP_CUR = 50              -- 50% -> first XP gate open
+local before = #SPAWNED
+fireTimers()
+check("trigger gate open again -> new ambush spawned",
+      #SPAWNED == before + 1, tostring(#SPAWNED) .. " vs " .. tostring(before))
 """
 
 
