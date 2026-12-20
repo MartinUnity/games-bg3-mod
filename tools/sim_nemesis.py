@@ -96,6 +96,7 @@ Osi = {
     AddBoosts = function (...) return rec("AddBoosts", ...) end,
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
     SetOnStage = function (...) return rec("SetOnStage", ...) end,
+    ApplyStatus = function (...) return rec("ApplyStatus", ...) end,
     ApplyDamage = function (...) return rec("ApplyDamage", ...) end,
     GetHitPoints = function () return HP_VALUE end,
 }
@@ -188,6 +189,11 @@ return {
         return n
     end,
     _reptestGuids = function () return REPTEST_GUIDS end,
+    _nemActive = function ()
+        local n = 0
+        for _ in pairs(NEM_ACTIVE) do n = n + 1 end
+        return n
+    end,
 }
 """
 
@@ -413,9 +419,14 @@ local boosts = callsNamed("AddBoosts")
 check("Invulnerable boost attempted",
       #boosts == 1 and boosts[1].args[2] == "Invulnerable")
 local moves = callsNamed("CharacterMoveToPosition")
-check("flee sprint ordered +25m on X (100 -> 125)",
-      #moves == 1 and moves[1].args[2] == 125 and moves[1].args[5] == "Sprint",
+check("flee sprint ordered TWICE +25m on X (100 -> 125)",
+      #moves == 2 and moves[1].args[2] == 125 and moves[2].args[2] == 125
+      and moves[1].args[5] == "Sprint" and moves[2].args[5] == "Sprint",
       tostring(#moves) .. " moves")
+local speaks = callsNamed("ApplyStatus")
+check("overhead corny line sent (CHAOS_FLEELINE_*)",
+      #speaks == 1 and speaks[1].args[2]:find("^CHAOS_FLEELINE_") ~= nil,
+      tostring(#speaks) .. " speaks")
 local stage = callsNamed("SetOnStage")
 check("despawn SetOnStage(0)", #stage == 1 and stage[1].args[2] == 0)
 check("disarmed after the chain", mod._fleeArmed() == 0)
@@ -428,8 +439,8 @@ mod.fleetest(nil)
 LISTENERS.Died("mob-1")
 check("Died event path -> Resurrect", #callsNamed("Resurrect") == 1)
 fireTimers()
-check("Died path chain completes (move + despawn)",
-      #callsNamed("CharacterMoveToPosition") == 1 and #callsNamed("SetOnStage") == 1)
+check("Died path chain completes (move x2 + despawn)",
+      #callsNamed("CharacterMoveToPosition") == 2 and #callsNamed("SetOnStage") == 1)
 check("no double chain from the poll", #callsNamed("Resurrect") == 1)
 
 -- hands-free variant through the console command: fleetest kill
@@ -443,7 +454,7 @@ check("fleetest kill: 1HP chip + auto-kill 9999",
 IS_DEAD = true
 fireTimers()
 check("auto-kill run still resurrects + flees + despawns",
-      #callsNamed("Resurrect") == 1 and #callsNamed("CharacterMoveToPosition") == 1
+      #callsNamed("Resurrect") == 1 and #callsNamed("CharacterMoveToPosition") == 2
       and #callsNamed("SetOnStage") == 1)
 
 -- obs #018: SessionLoaded clears the armed registry and stops the poll
@@ -535,14 +546,21 @@ local res = mod.spawnParty("host-guid", 5, 2, true)
 check("force spawned 2 roster members", #res == 2, tostring(#res))
 check("every spawned member armed in FLEE_ARMED", mod._fleeArmed() == 2,
       tostring(mod._fleeArmed()))
+check("NEM_ACTIVE tracks 2 spawned members", mod._nemActive() == 2,
+      tostring(mod._nemActive()))
 IS_DEAD = true
 fireTimers()
 check("member deaths -> Resurrect x2", #callsNamed("Resurrect") == 2,
       tostring(#callsNamed("Resurrect")))
-check("member deaths -> flee sprint x2",
-      #callsNamed("CharacterMoveToPosition") == 2)
+check("member deaths -> flee sprint x2 (double order each)",
+      #callsNamed("CharacterMoveToPosition") == 4,
+      tostring(#callsNamed("CharacterMoveToPosition")))
+check("member deaths -> overhead line x2", #callsNamed("ApplyStatus") == 2,
+      tostring(#callsNamed("ApplyStatus")))
 check("member deaths -> despawn x2", #callsNamed("SetOnStage") == 2)
 check("registry drained after the chain", mod._fleeArmed() == 0)
+check("NEM_ACTIVE drained after despawn (no ghost alive)", mod._nemActive() == 0,
+      tostring(mod._nemActive()))
 """
 
 

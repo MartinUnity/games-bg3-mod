@@ -62,3 +62,58 @@ data "StackId" "CHAOS_HONOUR_BOOST"
 data "StatusType" "BOOST"
 data "Boosts" "IncreaseMaxHP(15%);IncreaseMaxHP(2d20)"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+// ==================================== Overhead speech (flee lines) =========
+// Pattern lifted from MMM (MMM Utility.txt): overhead text needs an Icon,
+// and ForceOverhead in StatusPropertyFlags; the visible text is the
+// DisplayName loca handle (hand-written entries in ChaosReinforcements.xml,
+// namespace chaos-reinforcements/FLEELINES). Applied from Nemesis.lua
+// fleeSpeak() at the first flee sprint.
+new entry "CHAOS_SPEAK_TEMPLATE"
+type "StatusData"
+data "StatusType" "BOOST"
+data "Icon" "statIcons_CrawlingGnawInfection"
+data "FormatColor" "White"
+data "StatusPropertyFlags" "ExcludeFromPortraitRendering;DisableCombatlog;DisablePortraitIndicator;ForceOverhead"
+
+new entry "CHAOS_FLEELINE_1"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "I'll be back!"
+data "DisplayName" "hfa4d9ce7gf780g56edg8167gdb34e277a704;1"
+
+new entry "CHAOS_FLEELINE_2"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "I'll get you!"
+data "DisplayName" "h18a9fcfbg0ee9g523cga34cg140cc6535dec;1"
+
+new entry "CHAOS_FLEELINE_3"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "I won't forget this!"
+data "DisplayName" "h23e07cdbg2062g56d4g863bg3969c79b5091;1"
+
+new entry "CHAOS_FLEELINE_4"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "This is NOT over!"
+data "DisplayName" "hc6a385c3g2d04g5d97g8df3g5b0c1cccad80;1"
+
+new entry "CHAOS_FLEELINE_5"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "You ain't seen nothing yet!"
+data "DisplayName" "h205b0c15g132bg5a53ga3efgd1760755ae16;1"
+
+new entry "CHAOS_FLEELINE_6"
+type "StatusData"
+data "StatusType" "BOOST"
+using "CHAOS_SPEAK_TEMPLATE"
+// "Next time, I bring friends!"
+data "DisplayName" "h758c879ag6983g516fg967bg6b18b8fd1b41;1"

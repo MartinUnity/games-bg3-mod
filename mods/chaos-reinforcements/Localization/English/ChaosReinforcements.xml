@@ -236,4 +236,11 @@
 	<content contentuid="hff6228d0gea68g5affgaa42g81784537f06f" version="1">Splint Armour +3</content>
 	<content contentuid="hffb975dfg5ce5g53bdgb956g0f7c31056258" version="1">Shortbow +3</content>
 	<!-- END GENERATED item names -->
+	<!-- hand-written flee lines (Nemesis.lua FLEELINES; namespace chaos-reinforcements/FLEELINES) -->
+	<content contentuid="hfa4d9ce7gf780g56edg8167gdb34e277a704" version="1">I'll be back!</content>
+	<content contentuid="h18a9fcfbg0ee9g523cga34cg140cc6535dec" version="1">I'll get you!</content>
+	<content contentuid="h23e07cdbg2062g56d4g863bg3969c79b5091" version="1">I won't forget this!</content>
+	<content contentuid="hc6a385c3g2d04g5d97g8df3g5b0c1cccad80" version="1">This is NOT over!</content>
+	<content contentuid="h205b0c15g132bg5a53ga3efgd1760755ae16" version="1">You ain't seen nothing yet!</content>
+	<content contentuid="h758c879ag6983g516fg967bg6b18b8fd1b41" version="1">Next time, I bring friends!</content>
 </contentList>

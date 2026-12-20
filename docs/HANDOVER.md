@@ -42,11 +42,15 @@
   not death. **Phase-3 integration SHIPPED (owner chose accept & proceed
   2026-12-20)**: every `spawnParty` member is now armed with the verified
   death→resurrect→Invulnerable→flee→despawn chain at spawn (forward-
-  declared armFleeOnDeath/FLEE_DIST). sim_nemesis 727/727, full suite
-  green. Reputation cost accepted for now. Owner test: full BG3 restart +
-  load, `!chaos_nemesis force 2`, kill one member, watch the chain in the
-  log; `!chaos_nemesis status` shows alive/dead. Next: ambush/crash trigger
-  channels, XP-paced timing (entity.Experience reads solved).****
+  declared armFleeOnDeath/FLEE_DIST). sim_nemesis 731/731, full suite
+  green. Reputation cost accepted for now. **Flee polish shipped
+  (obs #018-6)**: double sprint (MMM timeline, ~8.5 s to despawn) + random
+  corny overhead line per flee (CHAOS_FLEELINE_1..6 statuses + XML loca
+  texts) + pcall/position diagnostics in the log + NEM_ACTIVE cleanup at
+  despawn. Owner test: full BG3 restart + load, `!chaos_nemesis force 2`,
+  kill both, watch them sprint + say a line, then despawn; capture the log
+  (link-log.py 018 → 018-7) to confirm movement in the position readings.
+  Next: ambush/crash trigger channels, XP-paced timing.****
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

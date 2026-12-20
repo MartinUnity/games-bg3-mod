@@ -254,6 +254,22 @@ when they graduate. Date each entry; delete when done or rejected.
   channels (phase 2 XP-paced timing uses the solved entity.Experience
   reads).
 
+  **obs #018-6 + flee polish (2026-12-20)**: owner force-2 test VERIFIED the
+  phase-3 chain end-to-end on real members (hostile but wait for first
+  attack; skills used; died → revived full HP → despawned; XP yes, loot
+  no). TWO gaps: members despawned ON THE SPOT (no visible run) and said
+  nothing. Fixes shipped: (1) MMM timeline — sprint order issued TWICE
+  (+2 s, +4.5 s) with ~6.5 s of running before the despawn (~8.5 s total),
+  every Osiris call now logs its pcall result and each sprint logs the
+  actor's position before the order (diagnostics); (2) corny overhead
+  lines — six bombastic lines via the MMM ForceOverhead status pattern
+  (CHAOS_SPEAK_TEMPLATE + CHAOS_FLEELINE_1..6 in CHAOS_Boosts.txt, texts
+  hand-written in ChaosReinforcements.xml), random pick per flee; (3)
+  NEM_ACTIVE entry cleared at despawn (despawned members no longer count
+  as ghost "alive" in `status`). sim_nemesis 731/731. Owner retest:
+  restart + load, `!chaos_nemesis force 2`, kill both, watch the sprint +
+  overhead line, then capture log 018-7.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

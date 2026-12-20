@@ -427,8 +427,14 @@ end
 --   back), tries to leave it at 1 HP when a live HP getter exists (damage via
 --   the !chaos_leak-proven Osi.ApplyDamage), and arms the MMM chain:
 --     Died -> SetCanFight(0) -> Resurrect -> AddBoosts(Invulnerable)
---          -> WaitForRealtime(2s) -> CharacterMoveToPosition(Sprint, flee point)
---          -> WaitForRealtime(3s) -> SetOnStage(0) despawn
+--          -> WaitForRealtime(2s) -> overhead corny line + sprint #1
+--          -> WaitForRealtime(2.5s) -> sprint #2 (MMM re-issues the order)
+--          -> WaitForRealtime(4s) -> SetOnStage(0) despawn (~8.5s total)
+--   obs #018-6: a single sprint order + 3 s window despawned the members ON
+--   THE SPOT (no visible run) - MMM's Team Trajectory issues the sprint
+--   TWICE and gives ~6.5 s of running before the despawn; we now mirror it.
+--   Every Osiris call logs its pcall result, and sprint #1/#2 log the
+--   actor's position before the order, so the log shows whether they move.
 --   Every step is logged; post-resurrect HP is re-read to answer "does
 --   Resurrect restore full HP?". 'kill' auto-kills after 3 s (hands-free run).
 --   Notes: the body is a probe, not a roster member — no markSpawned/tagAsOurs/
@@ -437,9 +443,38 @@ end
 --   with MMM; without it the boost call is pcall-guarded and the flee window
 --   simply is not invulnerable.
 
-local FLEE_WAIT_MS = 2000       -- MMM: pause before the flee sprint
-local FLEE_AFTER_MS = 3000      -- MMM: despawn after the flee
+local FLEE_WAIT_MS = 2000       -- MMM: pause before the first flee sprint
+local FLEE_RESPRINT_MS = 2500   -- MMM: re-issue the sprint order
+local FLEE_DESPAWN_MS = 4000    -- MMM: despawn after the second sprint
 FLEE_DIST = 25                  -- metres from the host (forward-declared above)
+
+-- corny flee lines: one overhead-text STATUS per line (CHAOS_FLEELINE_N).
+-- Pattern lifted from MMM (MMM Utility.txt): a BOOST StatusData with an Icon
+-- (overhead text will NOT display without one), FormatColor, and
+-- StatusPropertyFlags ...;ForceOverhead; the visible text is the status'
+-- DisplayName loca handle (hand-written entries in ChaosReinforcements.xml).
+local FLEELINES = { "CHAOS_FLEELINE_1", "CHAOS_FLEELINE_2", "CHAOS_FLEELINE_3",
+                    "CHAOS_FLEELINE_4", "CHAOS_FLEELINE_5", "CHAOS_FLEELINE_6" }
+
+local function fleeSpeak(guid)
+    local st = FLEELINES[rand(1, #FLEELINES)]
+    local okS, errS = pcall(Osi.ApplyStatus, guid, st, -1, 1, "")
+    log("fleetest: overhead speak", st, "-", okS and "sent" or tostring(errS))
+end
+
+local function fleeSprint(guid, fx, fy, fz, tag)
+    -- position diagnostic: sprint #2's "before" reading shows whether #1 moved
+    local okP, px0, py0, pz0 = pcall(Osi.GetPosition, guid)
+    if okP and type(px0) == "number" then
+        log("fleetest:", tag, "position before order ->", px0, py0, pz0)
+    else
+        log("fleetest:", tag, "position before order -> unreadable")
+    end
+    local okM, errM = pcall(Osi.CharacterMoveToPosition, guid, fx, fy, fz,
+                            "Sprint", "", 0)
+    log("fleetest:", tag, "sprint ordered ->", fx, fy, fz, "-",
+        okM and "sent" or ("THREW: " .. tostring(errM)))
+end
 
 -- candidate live-HP getters. obs #018-2 PROVES GetHitPoints resolves inside
 -- the mod and returns real HP ~1 s after CreateAtObject (32 -> 1 damage
@@ -490,11 +525,16 @@ local function fleeSequence(guid, spec)
         hpNow and tostring(hpNow) or "unreadable",
         hpSrc and ("(" .. hpSrc .. ")") or "")
     pcall(Ext.Timer.WaitForRealtime, FLEE_WAIT_MS, function ()
-        pcall(Osi.CharacterMoveToPosition, guid, fx, fy, fz, "Sprint", "", 0)
-        log("fleetest: flee sprint ordered ->", fx, fy, fz)
-        pcall(Ext.Timer.WaitForRealtime, FLEE_AFTER_MS, function ()
-            pcall(Osi.SetOnStage, guid, 0)
-            log("fleetest: SetOnStage(0) - despawned", nm)
+        fleeSpeak(guid)
+        fleeSprint(guid, fx, fy, fz, "sprint#1")
+        pcall(Ext.Timer.WaitForRealtime, FLEE_RESPRINT_MS, function ()
+            fleeSprint(guid, fx, fy, fz, "sprint#2")
+            pcall(Ext.Timer.WaitForRealtime, FLEE_DESPAWN_MS, function ()
+                local okX, errX = pcall(Osi.SetOnStage, guid, 0)
+                log("fleetest: SetOnStage(0) - despawned", nm, "-",
+                    okX and "ok" or tostring(errX))
+                NEM_ACTIVE[guid] = nil   -- no more ghost "alive" in status
+            end)
         end)
     end)
 end

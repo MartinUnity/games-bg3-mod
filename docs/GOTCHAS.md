@@ -346,6 +346,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   outcome in the wild (the 018-3 -20 was context-linked); dead bodies stay
   readable via GetFaction/entity.Faction and field_0's [DEAD] tag is NOT
   actor death (corpses persist; IsDead is the authority).
+- **Overhead speech is a STATUS, not a bark (obs #018-6, lifted from MMM).**
+  MMM's `ApplyStatus_SpeakOverhead` just does `Osi.ApplyStatus(char, status,
+  -1, 1, "")`; the status is a BOOST StatusData with `data "Icon"` (overhead
+  text will NOT display without an icon — MMM: "icon needed for overhead
+  text to display, I don't make the rules"), `FormatColor`, and
+  StatusPropertyFlags including `ForceOverhead`; the visible text is the
+  status's `DisplayName` loca handle. Our equivalent: `CHAOS_SPEAK_TEMPLATE`
+  + `CHAOS_FLEELINE_1..6` in CHAOS_Boosts.txt, texts hand-written in
+  ChaosReinforcements.xml (namespace `chaos-reinforcements/FLEELINES`;
+  pack_mod.sh converts XML→loca via divine `convert-loca` at build time).
+  MMM also re-issues `CharacterMoveToPosition(...,"Sprint",...)` TWICE
+  (+2 s, +4.5 s) and despawns ~9 s after death — a single order + short
+  window despawned our members ON THE SPOT (obs #018-6); we now mirror the
+  double-sprint timeline.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory
