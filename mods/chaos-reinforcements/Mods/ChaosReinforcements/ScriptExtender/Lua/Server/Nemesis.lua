@@ -35,19 +35,24 @@
 --    2026-12-18: post-death resurrect is ONE-SHOT-PROOF, unlike an HP
 --    intercept — a killing crit never gives a HP poll a chance, but Died
 --    always fires. The sequence is reused for real members once verified.
---  * obs #018 (in-game, tutorial save) fixed three MVP bugs:
---    (a) a Died listener registered at RUNTIME never fired -> the chain now
---        arms through ONE load-time listener + the FLEE_ARMED registry
---        (MMM's load-time pattern; IsDead poll is the fallback if needed);
+--  * obs #018/#018-2 (in-game, tutorial save) fixed the MVP bugs:
+--    (a) a Died listener — runtime OR load-time — never fired for our
+--        spawns (deaths and +XP WERE registered by the game, but no
+--        chain) -> the chain is now driven by a shared IsDead POLL
+--        (500 ms realtime) over the FLEE_ARMED registry; the load-time
+--        Died listener is kept as belt-and-suspenders;
 --    (b) fresh actors read HP = -1 until settled -> fleetest's 1-HP setup
---        waits 1 s and rejects non-positive readings;
+--        waits 1 s and rejects non-positive readings (PROVEN: 32 -> 1);
 --    (c) race+gender rolled independently produced combos no CHAOST ladder
 --        has -> newMember rolls a combo parsed from the build's OWN
 --        templates, and entryForMember substitutes any same-build template
 --        for pre-fix ledger entries (subst flag, logged at spawn).
 --  * !chaos_nemesis reset clears the roster ledger (obs #018 test saves).
---  * probe: all Osiris XP getters are absent on this build, but
---    entity.Experience exists (userdata) — the probe now dumps its fields.
+--  * obs #018-2 XP probe SOLVED: all Osiris XP getters are absent, but
+--    Ext.Entity.Get(host).Experience is readable — fields
+--    TotalExperience / CurrentLevelExperience / NextLevelExperience (a
+--    mob kill granted +20 XP and TotalExperience showed it at once).
+--    Phase-2 pacing reads these directly; no XPData parsing needed.
 
 local NEM_LEDGER = "ChaosNemesis"
 local NEM_MAX_ROSTER = 12        -- hard cap; the size table's highest roll is 12
@@ -374,10 +379,13 @@ local function nemesisProbe()
             log("nemesis probe: entity." .. comp,
                 okC and type(v) or ("threw: " .. tostring(v)))
             if okC and type(v) ~= "nil" then
-                -- obs #018: entity.Experience EXISTS (userdata) while every
-                -- Osiris XP getter is absent — dump its fields for phase 2
-                for _, fld in ipairs({ "ExperiencePoints", "Experience", "XP",
-                        "Points", "TotalExperience", "CurrentExperience" }) do
+                -- obs #018-2: entity.Experience EXISTS (userdata) while every
+                -- Osiris XP getter is absent — fields TotalExperience /
+                -- CurrentLevelExperience / NextLevelExperience are the
+                -- phase-2 XP reads (a kill's +20 XP showed up at once)
+                for _, fld in ipairs({ "TotalExperience", "CurrentLevelExperience",
+                        "NextLevelExperience", "ExperiencePoints", "Experience", "XP",
+                        "Points", "CurrentExperience" }) do
                     local okF, fv = pcall(function () return v[fld] end)
                     if okF and type(fv) ~= "nil" then
                         log("nemesis probe: entity." .. comp .. "." .. fld,
@@ -421,9 +429,12 @@ local FLEE_WAIT_MS = 2000       -- MMM: pause before the flee sprint
 local FLEE_AFTER_MS = 3000      -- MMM: despawn after the flee
 local FLEE_DIST = 25            -- metres from the host
 
--- candidate live-HP getters (the repo has no proven one: !chaos_kit only
--- prints BAKED template hp). First candidate returning a number wins.
-local HP_PROBES = { "GetHitPoints", "GetHp", "GetHealth" }
+-- candidate live-HP getters. obs #018-2 PROVES GetHitPoints resolves inside
+-- the mod and returns real HP ~1 s after CreateAtObject (32 -> 1 damage
+-- logged); before the settle it returns -1. (The SE lua console's symbol
+-- check is case-sensitive — 'GetHitpoints' — but that does not affect
+-- in-mod lookups; both casings are listed anyway.)
+local HP_PROBES = { "GetHitpoints", "GetHitPoints", "GetHp", "GetHealth" }
 
 local function readHp(guid)
     for _, nm in ipairs(HP_PROBES) do
@@ -476,9 +487,54 @@ local function fleeSequence(guid, spec)
     end)
 end
 
+-- disarm first, then run the chain — whichever path (Died event or poll) gets
+-- there first wins; the other finds an empty registry and does nothing.
+local function disarmAndFlee(guid)
+    local spec = FLEE_ARMED[guid]
+    if not spec then return end
+    FLEE_ARMED[guid] = nil
+    fleeSequence(guid, spec)
+end
+
+-- obs #018-2: even the LOAD-TIME Died listener did not fire for our spawns
+-- (the bodies died and +20 XP was awarded, but no chain). The game clearly
+-- registers the death — so poll IsDead on a realtime timer instead. One
+-- shared poll chain runs while the registry is non-empty; the generation
+-- counter invalidates stale timers on stop/session change.
+local FLEE_POLL_MS = 500
+local fleePolling, fleePollGen = false, 0
+
+local function fleePollTick(gen)
+    if gen ~= fleePollGen then return end   -- stale timer
+    for guid in pairs(FLEE_ARMED) do
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not okD then
+            FLEE_ARMED[guid] = nil           -- actor gone entirely
+            log("fleetest: poll - actor gone, disarmed", guid)
+        elseif dead == 1 or dead == true then
+            disarmAndFlee(guid)
+        end
+    end
+    if next(FLEE_ARMED) == nil then
+        fleePolling = false
+        fleePollGen = fleePollGen + 1        -- stop the chain
+        return
+    end
+    pcall(Ext.Timer.WaitForRealtime, FLEE_POLL_MS, function () fleePollTick(gen) end)
+end
+
+local function fleePollEnsure()
+    if fleePolling then return end
+    fleePolling = true
+    fleePollGen = fleePollGen + 1
+    local gen = fleePollGen
+    pcall(Ext.Timer.WaitForRealtime, FLEE_POLL_MS, function () fleePollTick(gen) end)
+end
+
 -- arms the chain for one guid (fleetest now; phase-3 real members later)
 local function armFleeOnDeath(guid, nm, fx, fy, fz)
     FLEE_ARMED[guid] = { nm = nm, fx = fx, fy = fy, fz = fz }
+    fleePollEnsure()
 end
 
 local function fleetest(arg)
@@ -551,17 +607,15 @@ pcall(function ()
             log("nemesis: tutorial level", currentLevel, "- spawns DISABLED")
         end
     end)
-    -- load-time Died listener (obs #018: runtime registration never fired)
-    Ext.Osiris.RegisterListener("Died", 1, "after", function (dead)
-        local spec = FLEE_ARMED[dead]
-        if not spec then return end
-        FLEE_ARMED[dead] = nil
-        fleeSequence(dead, spec)
-    end)
+    -- load-time Died listener kept as belt-and-suspenders (obs #018-2: it did
+    -- not fire for our spawns either — the IsDead poll is the working path)
+    Ext.Osiris.RegisterListener("Died", 1, "after", disarmAndFlee)
     Ext.Events.SessionLoaded:Subscribe(function ()
         roster = nil        -- a load can be a different save: drop the cached roster
         NEM_ACTIVE = {}
         FLEE_ARMED = {}     -- guids of the previous session are invalid
+        fleePolling = false
+        fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
     end)
 end)
 

@@ -15,12 +15,16 @@
   non-positive readings; (c) independent race/gender rolls vs the matrix's
   FIXED-sex donor combos made 2 of 3 recruits unspawnable → combo-based
   generation + same-build substitution fallback for pre-fix entries.
-  **Next: owner retests `!chaos_nemesis fleetest kill` — does the load-time
-  Died listener fire? If not, IsDead-poll fallback. Use
-  `!chaos_nemesis reset` to clear obs #018's polluted roster. Phase-2 probe
-  lead: all Osiris XP getters absent, but `entity.Experience` exists
-  (userdata) — the extended probe now dumps its fields. sim_nemesis 701/701,
-  full suite green; GOTCHAS §7 has the matrix finding.**
+  **obs #018-2 retest: the 1-HP setup WORKS (32 -> 1 via GetHitPoints after
+  the settle), but the load-time Died listener ALSO did not fire — deaths
+  and +20 XP were registered by the game. The chain is now driven by a
+  shared IsDead poll (500 ms realtime); the Died listener is backup only.
+  RETEST: `!chaos_nemesis fleetest kill` — expect `fleetest: Died ->` from
+  the poll. **Phase-2 XP probe SOLVED**: `entity.Experience` fields
+  TotalExperience / CurrentLevelExperience / NextLevelExperience readable
+  (GOTCHAS §8) — XP-paced triggers unblocked, no XPData parsing needed.
+  Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
+  710/710, full suite green; GOTCHAS §7/§8 have the findings.**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

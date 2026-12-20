@@ -153,6 +153,18 @@ when they graduate. Date each entry; delete when done or rejected.
   its fields. RETEST PENDING: fleetest kill with the load-time listener;
   then Resurrect HP restore + loot/XP on the death tick.
 
+  **obs #018-2 (2026-12-18 retest)**: the 1-HP setup is PROVEN (32 -> 1 via
+  GetHitPoints after the 1 s settle; the SE console's 'GetHitpoints' case
+  warning is console-only, in-mod lookups work at any casing). The load-time
+  Died listener ALSO did not fire for our spawns — deaths and +20 XP were
+  registered by the game — so the chain now runs off a shared IsDead poll
+  (500 ms realtime); the Died listener is kept as backup. XP probe SOLVED:
+  `entity.Experience` fields TotalExperience / CurrentLevelExperience /
+  NextLevelExperience are readable (GOTCHAS §8) — phase-2 XP pacing
+  unblocked, no XPData parsing needed. RETEST PENDING: fleetest kill via
+  the poll; then Resurrect HP restore + loot on the death tick (+20 XP on
+  kill is already confirmed).
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

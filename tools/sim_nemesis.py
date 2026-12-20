@@ -18,11 +18,13 @@ Covers the pure/logic surface the MVP adds:
     route) and the full MMM Died->Resurrect->Invulnerable->flee-sprint->
     despawn chain, manual-kill and hands-free 'kill' variants (realtime timers
     stubbed to run immediately),
-  - obs #018 regressions: the load-time Died listener + armed registry (and
-    its SessionLoaded clear), HP = -1 while unsettled meaning "no damage",
-    generated members ALWAYS resolving an exact template (the fixture mirrors
-    the matrix's fixed-sex donor combos), pre-fix ledger members spawning via
-    template substitution, and !chaos_nemesis reset clearing roster+ledger.
+  - obs #018/#018-2 regressions: the IsDead-POLL-driven flee chain (realtime
+    timers queued and fired manually; the Died event path kept as backup and
+    tested for no double-run), armed-registry SessionLoaded clear, actor-gone
+    disarm, HP = -1 while unsettled meaning "no damage", generated members
+    ALWAYS resolving an exact template (the fixture mirrors the matrix's
+    fixed-sex donor combos), pre-fix ledger members spawning via template
+    substitution, and !chaos_nemesis reset clearing roster+ledger.
 
 Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
@@ -49,10 +51,15 @@ end
 function log(...) return nil end
 
 LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
+TIMER_Q = {}        -- queued realtime timers (the tests fire them manually)
+IS_DEAD = false     -- stubbed Osi.IsDead state: false | true | "throw"
 Ext = {
     Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
     Timer = { WaitFor = function (ms, fn) return true end,
-              WaitForRealtime = function (ms, fn) fn() return true end },
+              WaitForRealtime = function (ms, fn)
+                  TIMER_Q[#TIMER_Q + 1] = { ms = ms, fn = fn }
+                  return true
+              end },
     Events = { SessionLoaded = { Subscribe = function (self, fn)
         SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
     Entity = { Get = function (guid) return nil end },
@@ -78,7 +85,10 @@ Osi = {
         return "mob-" .. #SPAWNED
     end,
     AppearAtPosition = function () return true end,
-    IsDead = function () return 0 end,
+    IsDead = function ()
+        if IS_DEAD == "throw" then error("actor gone") end
+        return IS_DEAD and 1 or 0
+    end,
     SetStoryDisplayName = function () return true end,
     SetCanFight = function (...) return rec("SetCanFight", ...) end,
     Resurrect = function (...) return rec("Resurrect", ...) end,
@@ -171,6 +181,11 @@ return {
     _getRoster = function () return roster end,
     _resetRoster = function () roster = nil end,
     _setRoster = function (t) roster = t end,
+    _fleeArmed = function ()
+        local n = 0
+        for _ in pairs(FLEE_ARMED) do n = n + 1 end
+        return n
+    end,
 }
 """
 
@@ -181,6 +196,7 @@ local function resetGlobals()
     LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
     SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
     CALLS, HP_VALUE = {}, 22
+    TIMER_Q, IS_DEAD = {}, false
     PLAYERS, NAME_COUNTER = {}, 0
 end
 -- a fresh chunk per scenario: the module's roster cache starts nil again
@@ -351,16 +367,29 @@ check("status subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "
 check("probe subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "probe"))
 check("force subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "force", "2"))
 
--- 15. fleetest: neutral 1-HP body + the MMM Died->resurrect->flee->despawn chain
+-- 15. fleetest: neutral 1-HP body + the MMM chain via the IsDead POLL
+-- (the Died event never fires for our spawns — obs #018-2)
 local function callsNamed(nm)
     local out = {}
     for _, c in ipairs(CALLS) do if c.name == nm then out[#out + 1] = c end end
     return out
 end
+local function fireTimers(cap)
+    cap = cap or 100
+    local n = 0
+    while #TIMER_Q > 0 and n < cap do
+        n = n + 1
+        local t = table.remove(TIMER_Q, 1)
+        t.fn()
+    end
+    return n
+end
 mod = fresh()
 check("load-time Died listener registered", LISTENERS.Died ~= nil)
 mod.fleetest(nil)
 check("fleetest spawned one body", #SPAWNED == 1, tostring(#SPAWNED))
+check("flee armed + poll running", mod._fleeArmed() == 1)
+fireTimers()   -- 1 s HP setup + poll ticks (alive -> reschedules)
 check("readHp reads the GetHitPoints candidate", mod.readHp("mob-1") == 22)
 local dmg1 = callsNamed("ApplyDamage")
 check("damaged to 1 HP (22 -> 21 damage)", #dmg1 == 1 and dmg1[1].args[2] == 21,
@@ -368,15 +397,18 @@ check("damaged to 1 HP (22 -> 21 damage)", #dmg1 == 1 and dmg1[1].args[2] == 21,
 local can0 = callsNamed("SetCanFight")
 check("body neutral at spawn (SetCanFight 0)",
       #can0 == 1 and can0[1].args[2] == 0)
+check("still armed while alive", mod._fleeArmed() == 1)
 local unarmedBefore = #callsNamed("Resurrect")
 LISTENERS.Died("unrelated-guid")
 check("unarmed Died does nothing", #callsNamed("Resurrect") == unarmedBefore)
-LISTENERS.Died("mob-1")   -- simulate the player's killing blow
+-- the kill: IsDead flips -> the poll catches it -> full MMM chain
+IS_DEAD = true
+fireTimers()
 local rres = callsNamed("Resurrect")
-check("Died -> Resurrect (\"\",0)",
+check("poll caught the death -> Resurrect (\"\",0)",
       #rres == 1 and rres[1].args[2] == "" and rres[1].args[3] == 0)
 local boosts = callsNamed("AddBoosts")
-check("Died -> Invulnerable boost attempted",
+check("Invulnerable boost attempted",
       #boosts == 1 and boosts[1].args[2] == "Invulnerable")
 local moves = callsNamed("CharacterMoveToPosition")
 check("flee sprint ordered +25m on X (100 -> 125)",
@@ -384,32 +416,58 @@ check("flee sprint ordered +25m on X (100 -> 125)",
       tostring(#moves) .. " moves")
 local stage = callsNamed("SetOnStage")
 check("despawn SetOnStage(0)", #stage == 1 and stage[1].args[2] == 0)
+check("disarmed after the chain", mod._fleeArmed() == 0)
+fireTimers()   -- poll chain stopped; the Died listener must not double-run
+check("no double chain", #callsNamed("Resurrect") == 1)
+
+-- the Died event path also works when it does fire (belt-and-suspenders)
+mod = fresh()
+mod.fleetest(nil)
+LISTENERS.Died("mob-1")
+check("Died event path -> Resurrect", #callsNamed("Resurrect") == 1)
+fireTimers()
+check("Died path chain completes (move + despawn)",
+      #callsNamed("CharacterMoveToPosition") == 1 and #callsNamed("SetOnStage") == 1)
+check("no double chain from the poll", #callsNamed("Resurrect") == 1)
 
 -- hands-free variant through the console command: fleetest kill
 mod = fresh()
 COMMANDS.chaos_nemesis("chaos_nemesis", "fleetest", "kill")
+fireTimers()   -- 1 s setup + 3 s auto-kill + poll ticks (alive)
 local dmg2 = callsNamed("ApplyDamage")
 check("fleetest kill: 1HP chip + auto-kill 9999",
       #dmg2 == 2 and dmg2[1].args[2] == 21 and dmg2[2].args[2] == 9999,
       tostring(#dmg2) .. " calls")
-LISTENERS.Died("mob-1")
+IS_DEAD = true
+fireTimers()
 check("auto-kill run still resurrects + flees + despawns",
       #callsNamed("Resurrect") == 1 and #callsNamed("CharacterMoveToPosition") == 1
       and #callsNamed("SetOnStage") == 1)
 
--- obs #018: SessionLoaded clears the armed registry (old guids are invalid)
+-- obs #018: SessionLoaded clears the armed registry and stops the poll
 mod = fresh()
 mod.fleetest(nil)
 for _, fn in ipairs(SUBSCRIBERS) do fn() end
+check("SessionLoaded clears FLEE_ARMED", mod._fleeArmed() == 0)
 LISTENERS.Died("mob-1")
-check("SessionLoaded clears FLEE_ARMED -> no chain", #callsNamed("Resurrect") == 0)
+fireTimers()
+check("no chain after SessionLoaded", #callsNamed("Resurrect") == 0)
 
 -- obs #018: a fresh actor reads HP = -1 until settled -> no damage sent
 mod = fresh()
 HP_VALUE = -1
 mod.fleetest(nil)
+fireTimers()
 check("HP -1 (unsettled) -> no damage sent", #callsNamed("ApplyDamage") == 0)
 check("readHp returns raw -1 (caller judges validity)", mod.readHp("mob-1") == -1)
+
+-- poll: actor gone entirely (IsDead throws) -> disarm, no chain
+mod = fresh()
+mod.fleetest(nil)
+IS_DEAD = "throw"
+fireTimers()
+check("actor gone -> disarmed without chain",
+      mod._fleeArmed() == 0 and #callsNamed("Resurrect") == 0)
 
 -- 16. obs #018 regression: every generated member resolves an EXACT template
 mod = fresh()

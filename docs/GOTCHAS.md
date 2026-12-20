@@ -889,11 +889,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   parsed from the build's own template ids (Nemesis.lua `buildCombos`); for
   pre-existing bad ledger entries, `entryForMember` substitutes any same-build
   template (`subst` flag, logged at spawn).
-- ⚠️ obs #018: a freshly created actor (`CreateAtObject`) reads **HP = -1 until
-  it settles** — treat non-positive HP readings as "not ready", never as a real
-  value; wait ~1 s realtime before acting on HP. Also: a `Died` Osiris listener
-  registered at **runtime** (from a console command) never fired in testing;
-  MMM registers its Died listeners at FILE LOAD time — nemesis now uses one
-  load-time listener + an armed registry (if _Temporary spawns still don't
-  fire it, the fallback is an IsDead poll). Load-time fix NOT yet verified
-  in-game at time of writing.
+- ⚠️ obs #018/#018-2: a freshly created actor (`CreateAtObject`) reads **HP = -1
+  until it settles** (~1 s) — treat non-positive HP readings as "not ready",
+  never as a real value. `Osi.GetHitPoints` resolves inside the mod at any
+  casing (the SE lua console's symbol check is case-sensitive — 'GetHitpoints'
+  — but in-mod lookups work; PROVEN 32 -> 1 damage). A `Died` Osiris listener
+  — registered at runtime OR at file load — **never fired for our _Temporary
+  spawns** (obs #018-2: bodies died and +20 XP was awarded, but no listener
+  ran; MMM's pre-placed NPCs do respond to Died). Nemesis therefore drives
+  the death chain with a shared **IsDead poll** (500 ms realtime) over an
+  armed registry; the load-time Died listener is kept only as backup.
+
+## 8. Runtime reads (XP/HP on this SE build)
+
+- ⚠️ obs #018-2 (phase-2 XP probe SOLVED): ALL Osiris XP getters are absent
+  (`GetExperience`, `GetXP`, `GetExplorationExperience`, `GetCurrentExperience`,
+  `GetExperiencePoints`, `GetTotalExperience`), but
+  `Ext.Entity.Get(host).Experience` is a readable component with fields
+  **`TotalExperience`, `CurrentLevelExperience`, `NextLevelExperience`**
+  (+ `field_28`). A mob kill granted +20 XP and `TotalExperience` reflected it
+  immediately (20/26 to level 2 on the owner's modded curve). Phase-2
+  XP-paced triggers read these directly — no XPData curve parsing needed at
+  runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
+  component names — use `Experience`.)
