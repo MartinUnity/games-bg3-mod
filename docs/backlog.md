@@ -59,27 +59,43 @@ when they graduate. Date each entry; delete when done or rejected.
   structural. Detonation has no mlvl gate (unlike Smokepowder's >= 11) — flagged,
   unchanged. Verified by `tools/sim_support_arrows.py` (new): 8512/8512 checks on the real
   `Equip.lua`; the old code failed 223/300 trials with stack > 1.
-- **Recurring nemesis party (owner, 2026-12-18, planning stage — decisions locked
-  2026-12-18)**: named rival party, persisted per run in a ledger, recurring ~1-2 fights
-  per player level, levelling via the pre-minted CHAOST template ladder (no runtime
-  leveling — SetLevel crash landmine). **Decisions locked in the planning session**:
-  (a) REUSE the CHAOST matrix (`CHAOS_TEAMS[build][level]` × race/gender) — no NEM_
-  template minting; (b) BOTH spawn modes eventually — ambush 30-40m out out-of-combat
-  AND crash into existing fights, and crash does NOT skip boss fights (owner: no
-  'safe' zones/fights, aligns with the mod — so no boss detector, ever); (c) roster
-  generated when the ledger is EMPTY (also backfills old saves), not on a detected
-  new-game; (d) trigger = per-level budget rand(1,2) spent by two channels
-  (exploration-heartbeat ambush / CombatStarted crash), timing paced by XP progress
-  toward next level — owner wants a probe FIRST to find a readable current-XP query
-  (vendor doc proves Osiris XP calls exist, `AddExplorationExperience`; exact getter
-  TBD in-game; ⚠️ the repo's XPData.txt curve is already owner-modded, so read
-  requirements at runtime, never hardcode). One active nemesis party at a time.
-  Members yield-and-flee at low HP (intercept before death, ledger-tracked return)
-  rather than true revive — open technical question (HP poll vs death-event hook).
-  Fully separable: own `Server/Nemesis.lua`, `NEM_`-prefixed stats/loca/ledger
-  keys/console commands (no new templates). Open questions: camp guards,
-  save-mid-fight handling, loot/calling-card, pursuit behaviour. Phasing:
-  roster+persistence MVP (+ XP probe console command) → ambush channel → crash
+- **Recurring nemesis party (owner, 2026-12-18, planning stage — design refined
+  same session)**: named rival party, persisted per run in a ledger, recurring
+  ~1-2 fights per player level, levelling via the pre-minted CHAOST template
+  ladder (no runtime leveling — SetLevel crash landmine). **Decisions**:
+  (a) REUSE the CHAOST matrix (`CHAOS_TEAMS[build][level]` × race/gender) — no
+  NEM_ template minting; (b) BOTH spawn modes eventually — ambush 30-40m out
+  out-of-combat AND crash into existing fights, crash does NOT skip boss
+  fights (owner: no 'safe' zones/fights); (c) roster generated when the ledger
+  is EMPTY (backfills old saves) — no new-game detection needed; (d) DYNAMIC
+  SIZING: party size read at spawn time = #DB_Players (players only, pets
+  excluded — v3.114 partyInCombat already uses this; probe to confirm it
+  reflects the full party outside combat); owner's enemy_size_range table
+  (party 1→(1,1), 2→(2,2), 3→(2,4), 4→(3,5), 5→(4,7), 6→(5,8), 7→(6,9),
+  8→(6,10), 9→(7,11), 10→(8,12); >10 clamps to row 10) rolls N; the roster is
+  an ORDERED GROWING list — spawn the FIRST N members; while #roster < N
+  append new members (new name/build/race/gender) and persist, so a 3-man
+  party met earlier keeps its names/classes when the team later grows to 5
+  (core members first, recruits appended); roster only grows, max 12; (e)
+  trigger = per-level budget rand(1,2) spent by two channels
+  (exploration-heartbeat ambush / CombatStarted crash), timing paced by XP
+  progress toward next level — probe FIRST for a readable current-XP query
+  (vendor doc proves Osiris XP calls exist, `AddExplorationExperience`; ⚠️
+  repo XPData.txt curve is owner-modded, read requirements at runtime);
+  (f) tutorial gate = reuse the ^TUT_ level check (Chaos.lua/Wild.lua v3.76
+  pattern) to disable BOTH channels on TUT_ levels; (g) names = plain strings
+  persisted in the roster ledger + SetStoryDisplayName re-apply (leader-name
+  pattern), name pool reuse Flavor.lua FIRST×EPITHET — no new loca needed.
+  One active nemesis party at a time. Members yield-and-flee at low HP
+  (intercept before death, ledger-tracked return) — open technical question
+  (HP poll vs death-event hook). OPEN: whether nemesis spawns are tagged
+  CHAOS_Spawn (→ patrol guard suppresses ordinary reinforcement waves in
+  nemesis fights); ambush channel default = no spawn while camped
+  (WildAtCamp pattern). Fully separable: own `Server/Nemesis.lua`,
+  `NEM_`-prefixed stats/loca/ledger keys/console commands. Open questions:
+  save-mid-fight handling, loot/calling-card, pursuit behaviour, true-death
+  roster removal. Phasing: MVP (roster + growing-roster logic + persistence +
+  console commands incl. XP and party-size probes) → ambush channel → crash
   channel → ladder+flee → polish.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
