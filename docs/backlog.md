@@ -283,6 +283,28 @@ when they graduate. Date each entry; delete when done or rejected.
   Phase-3 flee chain + corny lines: DONE. Next: ambush/crash trigger
   channels with XP-paced timing.
 
+  **phase-2 trigger channels (2026-12-20, shipped)**: per-level budget
+  rand(1,2) spent by two channels, XP-paced (trigger 1 >= 34%, trigger 2
+  >= 67% of CurrentLevelExperience/NextLevelExperience — semantics to
+  verify in-game via the `trigger` state dump). **crash** = CombatStarted
+  with host in combat -> party spawns in round 1 (boss fights included,
+  no safe zones); members keep the CHAOS_Spawn tag so Chaos.lua's
+  reinforce() guard no-ops further waves ("fight vs our own patrol").
+  **ambush** = 15 s heartbeat, out of combat, 60 s load grace, 30 s camp
+  quiet window (any camp event refreshes it); spawns 30-40 m out on a
+  random bearing; aggro at 12 m via the Wild.lua pattern (SetFaction(EVIL)
+  + SetHostileAndEnterCombat(EVIL, HERO, mob, host)). Gates: ^TUT_,
+  one active party (NEM_ACTIVE), channel-used flags, budget. Console:
+  `trigger` (state dump), `trigger ambush|crash` (forced, no budget
+  spent). MVP calibration items for in-game verification: XP field
+  semantics, load-grace length (wild uses 210 s), budget persistence
+  across game restarts (in-memory only for now). sim_nemesis 756/756
+  (scenarios 22-26: budget roll, XP gates, ambush spawn + proximity
+  aggro, crash gates + load grace, tutorial/camp gates, forced routes).
+  Sim isolation fix: resetGlobals now clears LISTENERS/SUBSCRIBERS/
+  COMMANDS so each fresh() module load starts clean (old instances'
+  heartbeats no longer cross-talk).
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

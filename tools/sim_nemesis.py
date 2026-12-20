@@ -53,6 +53,12 @@ function log(...) return nil end
 LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
 TIMER_Q = {}        -- queued realtime timers (the tests fire them manually)
 IS_DEAD = false     -- stubbed Osi.IsDead state: false | true | "throw"
+MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
+IN_COMBAT = false        -- stubbed Osi.IsInCombat state
+LEVEL_NOW = 5            -- stubbed host level
+HOST_X, HOST_Y, HOST_Z = 100, 5, 200
+XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0   -- stubbed entity.Experience fields
+function MonotonicMs() return MONOTONIC_MS end
 Ext = {
     Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
     Timer = { WaitFor = function (ms, fn) return true end,
@@ -62,7 +68,14 @@ Ext = {
               end },
     Events = { SessionLoaded = { Subscribe = function (self, fn)
         SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
-    Entity = { Get = function (guid) return nil end },
+    Entity = { Get = function (guid)
+        if guid == "host-guid" then
+            return { Experience = { CurrentLevelExperience = XP_CUR,
+                                    NextLevelExperience = XP_NEXT,
+                                    TotalExperience = XP_TOTAL } }
+        end
+        return nil
+    end },
     IO = { SaveFile = function () return true end },
 }
 function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
@@ -78,8 +91,9 @@ local function rec(name, ...)
 end
 Osi = {
     GetHostCharacter = function () return "host-guid" end,
-    GetPosition = function () return 100, 5, 200 end,
-    GetLevel = function () return 5 end,
+    GetPosition = function () return HOST_X, HOST_Y, HOST_Z end,
+    GetLevel = function () return LEVEL_NOW end,
+    IsInCombat = function () return IN_COMBAT and 1 or 0 end,
     CreateAtObject = function (tpl, anchor)
         SPAWNED[#SPAWNED + 1] = tpl
         return "mob-" .. #SPAWNED
@@ -92,6 +106,7 @@ Osi = {
     SetStoryDisplayName = function () return true end,
     SetCanFight = function (...) return rec("SetCanFight", ...) end,
     SetFaction = function (...) return rec("SetFaction", ...) end,
+    SetHostileAndEnterCombat = function (...) return rec("SetHostileAndEnterCombat", ...) end,
     Resurrect = function (...) return rec("Resurrect", ...) end,
     AddBoosts = function (...) return rec("AddBoosts", ...) end,
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
@@ -194,6 +209,8 @@ return {
         for _ in pairs(NEM_ACTIVE) do n = n + 1 end
         return n
     end,
+    _nemTrig = function () return NEM_TRIG end,
+    _nemAmbush = function () return nemAmbush end,
 }
 """
 
@@ -206,6 +223,11 @@ local function resetGlobals()
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
     PLAYERS, NAME_COUNTER = {}, 0
+    XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
+    IN_COMBAT, LEVEL_NOW = false, 5
+    HOST_X, HOST_Y, HOST_Z = 100, 5, 200
+    MONOTONIC_MS = 1000000
+    LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}   -- fresh() reload re-registers
 end
 -- a fresh chunk per scenario: the module's roster cache starts nil again
 local function fresh()
@@ -561,6 +583,98 @@ check("member deaths -> despawn x2", #callsNamed("SetOnStage") == 2)
 check("registry drained after the chain", mod._fleeArmed() == 0)
 check("NEM_ACTIVE drained after despawn (no ghost alive)", mod._nemActive() == 0,
       tostring(mod._nemActive()))
+
+-- 22. trigger core: per-level budget + XP gates + ambush heartbeat
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end   -- SessionLoaded: heartbeat armed
+MONOTONIC_MS = 1061000                          -- past the 60 s load grace
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger")   -- state dump: upkeep rolls budget
+local st = mod._nemTrig()
+check("budget rolled within 1-2", st.budget >= 1 and st.budget <= 2, tostring(st.budget))
+check("level tracked from host", st.level == 5, tostring(st.level))
+fireTimers()   -- heartbeat at 0% XP -> gated, no spawn
+check("no ambush at 0% XP", #SPAWNED == 0, tostring(#SPAWNED))
+XP_CUR = 50   -- 50% -> first trigger gate (34%) open
+fireTimers()
+check("ambush spawned at 50% XP", #SPAWNED == 1, tostring(#SPAWNED))
+check("ambushUsed flag set", mod._nemTrig().ambushUsed == true)
+check("budget spent once", mod._nemTrig().spent == 1, tostring(mod._nemTrig().spent))
+fireTimers()   -- further heartbeats: party active -> no second spawn
+check("one active party blocks further ambushes", #SPAWNED == 1, tostring(#SPAWNED))
+
+-- 23. ambush aggro: host within 12 m -> EVIL + hostile (Wild.lua pattern)
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()
+check("ambush spawned and tracked", #SPAWNED == 1 and mod._nemAmbush() ~= nil)
+check("no aggro while far", #callsNamed("SetHostileAndEnterCombat") == 0)
+local amb = mod._nemAmbush()
+HOST_X, HOST_Z = amb.cx, amb.cz   -- walk the host onto the ambush centre
+fireTimers()
+check("aggro on proximity",
+      #callsNamed("SetHostileAndEnterCombat") >= 1,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("aggro sets EVIL faction", #callsNamed("SetFaction") >= 1)
+check("ambush group cleared after aggro", mod._nemAmbush() == nil)
+
+-- 24. crash channel: CombatStarted + host in combat -> round-1 spawn
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-1")
+check("crash spawned on CombatStarted", #SPAWNED == 1, tostring(#SPAWNED))
+check("crashUsed flag set", mod._nemTrig().crashUsed == true)
+check("budget spent once", mod._nemTrig().spent == 1)
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+IN_COMBAT = false
+LISTENERS.CombatStarted("combat-2")
+check("no crash when host not in combat", #SPAWNED == 0)
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1000500   -- within 60 s of SessionLoaded (nemSessionMs = 1000000)
+XP_CUR = 50
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-3")
+check("load grace blocks crash", #SPAWNED == 0)
+MONOTONIC_MS = 1061000
+LISTENERS.CombatStarted("combat-4")
+check("crash after grace", #SPAWNED == 1, tostring(#SPAWNED))
+
+-- 25. tutorial and camp gates
+mod = fresh()
+LISTENERS.LevelLoaded("TUT_Test")
+XP_CUR = 100
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-tut")
+check("tutorial blocks crash", #SPAWNED == 0)
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 100
+LISTENERS.TeleportedToCamp("someone")   -- quiet window 30 s from now
+fireTimers()
+check("camp quiet blocks ambush", #SPAWNED == 0, tostring(#SPAWNED))
+MONOTONIC_MS = 1091001   -- quiet window expired (1061000 + 30000)
+fireTimers()
+check("ambush after camp quiet expires", #SPAWNED == 1, tostring(#SPAWNED))
+
+-- 26. console forced triggers bypass gates (like `force`), no budget spent
+mod = fresh()
+LISTENERS.LevelLoaded("TUT_Test")
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+check("forced ambush bypasses tutorial gate", #SPAWNED == 1, tostring(#SPAWNED))
+check("forced ambush does not spend budget", mod._nemTrig().spent == 0)
+mod = fresh()
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "crash")
+check("forced crash bypasses gates", #SPAWNED == 1, tostring(#SPAWNED))
+check("forced crash does not spend budget", mod._nemTrig().spent == 0)
 """
 
 

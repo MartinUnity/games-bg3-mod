@@ -51,6 +51,23 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
+- **v3.115 — phase-2 nemesis ambush/crash triggers SHIPPED (2026-12-20,
+  branch `feat-nemesis-party`)**: per-level budget `rand(1,2)` + XP gates
+  (34%/67% of `CurrentLevelExperience/NextLevelExperience`), 15 s ambush
+  heartbeat (30–40 m spawn, 12 m proximity aggro via EVIL faction +
+  `SetHostileAndEnterCombat`), `CombatStarted` crash channel, tutorial /
+  load-grace (60 s) / camp-quiet (30 s) / active-party gates. Crash fights
+  reuse the `CHAOS_Spawn` tag so `reinforce()` suppresses further waves
+  (fight vs our own patrol). New console: `!chaos_nemesis trigger`
+  (budget/XP/level state dump) + forced `trigger ambush|crash`.
+  `spawnParty` accepts an optional centre `(cx,cy,cz)`. sim_nemesis
+  756/756, full suite green, lint clean. **Owner test instructions**: full
+  restart + load, then `!chaos_nemesis trigger` to verify budget/XP
+  semantics; `trigger ambush` / `trigger crash` for quick forced tests.
+  Calibration items: XP semantics (owner read 20/26 at lvl1→2), budget
+  persistence (in-memory only for now), ambush spawn distance tuning.
+  Real-gate test: reach 34% XP → ambush/crash roll; walk within 12 m to
+  aggro an ambush; confirm crash fights get no extra reinforcement waves.
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

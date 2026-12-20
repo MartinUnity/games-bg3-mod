@@ -282,8 +282,9 @@ local FLEE_DIST
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
 -- (the proven route in cramped interiors) + AppearAtPosition with a small jitter.
 -- `force` = the console test route: it deliberately bypasses the tutorial gate.
--- Returns the spawned guids.
-local function spawnParty(host, base, count, force)
+-- Optional centre (cx, cy, cz): the ambush channel spawns 30-40 m out instead
+-- of on top of the host. Returns the spawned guids.
+local function spawnParty(host, base, count, force, cx, cy, cz)
     if not force and tutorialBlocked() then return {} end
     if force and currentLevel:find("^TUT_") then
         log("nemesis: FORCE spawn on tutorial level", currentLevel,
@@ -305,6 +306,7 @@ local function spawnParty(host, base, count, force)
         log("nemesis: GetPosition failed - spawn skipped")
         return {}
     end
+    if cx then px, py, pz = cx, cy, cz end   -- ambush channel: fixed centre
     local spawned = {}
     for i = 1, math.min(count, #roster) do
         local m = roster[i]
@@ -630,6 +632,206 @@ local function fleetest(arg)
 end
 
 -- ---------------------------------------------------------------------------
+-- Phase-2 trigger channels (owner 2026-12-20: core mechanics verified, continue)
+-- Per player level a budget of rand(1,2) nemesis encounters, spent by two
+-- channels and paced by XP progress toward the next level:
+--   crash  - CombatStarted: the party crashes into the ongoing fight in
+--            round 1 (boss fights included - no safe zones). Members are
+--            tagged CHAOS_Spawn, so Chaos.lua's reinforce() guard no-ops
+--            any further wave for that fight ("fight vs our own patrol").
+--   ambush - exploration heartbeat, OUT of combat, not at camp: the party
+--            spawns 30-40 m out and aggros when the host comes within 12 m
+--            (Wild.lua aggroGroup pattern: SetFaction(EVIL) +
+--            SetHostileAndEnterCombat(EVIL, HERO, mob, host)).
+-- Gates: ^TUT_ tutorial block, one active party at a time (NEM_ACTIVE),
+-- load grace, camp quiet window (any camp event refreshes it - v3.35
+-- pattern), channel-used flags, budget, XP progress (trigger 1 at >= 34%,
+-- trigger 2 at >= 67% of CurrentLevelExperience/NextLevelExperience).
+-- Console test routes bypass the gates like `force` does:
+--   !chaos_nemesis trigger          - state dump (budget, flags, XP %)
+--   !chaos_nemesis trigger ambush   - force an ambush spawn now
+--   !chaos_nemesis trigger crash    - force a crash spawn now
+-- MVP calibration items for in-game verification: the XP field semantics
+-- (CurrentLevelExperience = progress in level, NextLevelExperience = the
+-- requirement - obs #018-2 read 20/26 at level 1->2), the load-grace length
+-- (wild uses 210 s; here 60 s), and budget persistence across game restarts
+-- (MVP keeps it in memory only).
+
+local NEM_BUDGET_MIN, NEM_BUDGET_MAX = 1, 2
+local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
+local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
+local NEM_AGGRO_RANGE = 12
+local NEM_HEARTBEAT_MS = 15000
+local NEM_CAMP_QUIET_MS = 30000
+local NEM_LOAD_QUIET_MS = 60000
+
+local NEM_TRIG = { level = 0, budget = 0, spent = 0,
+                   ambushUsed = false, crashUsed = false }
+local nemAmbush = nil          -- { members = {...}, cx, cy, cz } awaiting aggro
+local nemCampQuietUntil = 0
+local nemSessionMs = 0
+
+-- obs #018-2: entity.Experience fields are readable live. CurrentLevelExperience
+-- = progress inside the current level, NextLevelExperience = the requirement
+-- (owner read 20 out of 26 at level 1 -> 2). Raw values are logged by the
+-- `trigger` state dump so the semantics get verified in-game.
+local function xpProgress(host)
+    local okE, ent = pcall(Ext.Entity.Get, host)
+    if not okE or not ent then return nil end
+    local okC, exp = pcall(function () return ent.Experience end)
+    if not okC or type(exp) == "nil" then return nil end
+    local function num(name)
+        local okF, v = pcall(function () return exp[name] end)
+        if okF and tonumber(v) then return tonumber(v) end
+        return nil
+    end
+    local cur, nxt = num("CurrentLevelExperience"), num("NextLevelExperience")
+    if cur and nxt and nxt > 0 then
+        return cur / nxt, cur, nxt, num("TotalExperience")
+    end
+    return nil
+end
+
+local function nemTrigUpkeep(host)
+    local lvl = hostLevel(host)
+    if lvl ~= NEM_TRIG.level then
+        NEM_TRIG.level = lvl
+        NEM_TRIG.budget = rand(NEM_BUDGET_MIN, NEM_BUDGET_MAX)
+        NEM_TRIG.spent = 0
+        NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed = false, false
+        log("nemesis: level", lvl, "-> encounter budget", NEM_TRIG.budget,
+            "(rand 1-2 per level)")
+    end
+end
+
+-- gate for one channel; returns true, host on success. Logs the reason.
+local function nemTriggerGate(channel)
+    if currentLevel:find("^TUT_") then
+        log("nemesis:", channel, "gate: tutorial level", currentLevel) return false
+    end
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if not host or host == "" then return false end
+    if next(NEM_ACTIVE) ~= nil then
+        log("nemesis:", channel, "gate: a nemesis party is already active")
+        return false
+    end
+    nemTrigUpkeep(host)
+    if NEM_TRIG.spent >= NEM_TRIG.budget then
+        log("nemesis:", channel, "gate: level budget spent (", NEM_TRIG.spent,
+            "/", NEM_TRIG.budget, ")") return false
+    end
+    if channel == "ambush" and NEM_TRIG.ambushUsed then return false end
+    if channel == "crash" and NEM_TRIG.crashUsed then return false end
+    local prog = xpProgress(host)
+    if not prog then
+        log("nemesis:", channel, "gate: XP progress unreadable") return false
+    end
+    local need = NEM_TRIG.spent == 0 and NEM_XP_GATE_1 or NEM_XP_GATE_2
+    if prog < need then
+        log("nemesis:", channel, "gate: XP progress below", need)
+        return false
+    end
+    return true, host
+end
+
+local function nemTriggerSpend(channel)
+    NEM_TRIG.spent = NEM_TRIG.spent + 1
+    if channel == "ambush" then NEM_TRIG.ambushUsed = true
+    else NEM_TRIG.crashUsed = true end
+    log("nemesis:", channel, "trigger spent (", NEM_TRIG.spent, "/",
+        NEM_TRIG.budget, " this level )")
+end
+
+local function nemCrash(combatId, forced)
+    if forced then
+        local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+        if not host or host == "" then log("nemesis: crash: no host") return end
+        log("nemesis: CRASH (console force) into", combatId)
+        spawnParty(host, hostLevel(host), nil, true)
+        return
+    end
+    local ok, host = nemTriggerGate("crash")
+    if not ok then return end
+    if MonotonicMs() < nemSessionMs + NEM_LOAD_QUIET_MS then
+        log("nemesis: crash gate: load grace (restored fight?)") return
+    end
+    local okI, inC = pcall(Osi.IsInCombat, host)
+    if not okI or inC ~= 1 then
+        log("nemesis: crash gate: host not in combat") return
+    end
+    nemTriggerSpend("crash")
+    log("nemesis: CRASH into combat", combatId,
+        "- party joins in round 1; CHAOS_Spawn tag suppresses further waves")
+    spawnParty(host, hostLevel(host), nil, false)
+end
+
+-- spawn the party 30-40 m out on a random bearing; they stay put until the
+-- host comes within NEM_AGGRO_RANGE (aggro handled by the heartbeat).
+local function nemAmbushSpawnAt(host, forced)
+    local okP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okP or type(px) ~= "number" then
+        log("nemesis: ambush: host position unreadable") return
+    end
+    local ang = math.random() * 2 * math.pi
+    local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
+    local cx, cz = px + math.cos(ang) * dist, pz + math.sin(ang) * dist
+    if not forced then nemTriggerSpend("ambush") end
+    local spawned = spawnParty(host, hostLevel(host), nil, forced, cx, py, cz)
+    if #spawned > 0 then
+        nemAmbush = { members = spawned, cx = cx, cy = py, cz = cz }
+        log("nemesis: AMBUSH spawned", #spawned, "at ~", dist, "m - aggro at",
+            NEM_AGGRO_RANGE, "m")
+    end
+end
+
+local function nemAmbushSpawn(forced)
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if not host or host == "" then log("nemesis: ambush: no host") return end
+    if not forced then
+        local ok, h = nemTriggerGate("ambush")
+        if not ok then return end
+        host = h
+        if MonotonicMs() < nemSessionMs + NEM_LOAD_QUIET_MS then
+            log("nemesis: ambush gate: load grace") return
+        end
+        if MonotonicMs() < nemCampQuietUntil then
+            log("nemesis: ambush gate: camp quiet window") return
+        end
+        local okI, inC = pcall(Osi.IsInCombat, host)
+        if okI and inC == 1 then
+            log("nemesis: ambush gate: host in combat") return
+        end
+    end
+    nemAmbushSpawnAt(host, forced)
+end
+
+local function nemAmbushHeartbeat()
+    -- aggro check for a waiting ambush group (Wild.lua aggroGroup pattern)
+    if nemAmbush then
+        local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+        if host and host ~= "" then
+            local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
+            if okP and type(hx) == "number" then
+                local dx, dz = hx - nemAmbush.cx, hz - nemAmbush.cz
+                if dx * dx + dz * dz <= NEM_AGGRO_RANGE * NEM_AGGRO_RANGE then
+                    for _, guid in ipairs(nemAmbush.members) do
+                        local okD, dead = pcall(Osi.IsDead, guid)
+                        if not (okD and (dead == 1 or dead == true)) then
+                            pcall(Osi.SetFaction, guid, EVIL)
+                            pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
+                        end
+                    end
+                    log("nemesis: ambush AGGRO - host within", NEM_AGGRO_RANGE, "m")
+                    nemAmbush = nil
+                end
+            end
+        end
+    end
+    nemAmbushSpawn(false)
+    pcall(Ext.Timer.WaitForRealtime, NEM_HEARTBEAT_MS, nemAmbushHeartbeat)
+end
+
+-- ---------------------------------------------------------------------------
 -- Reputation probe (owner 2026-12-18): a dead CHAOST body cost -20 faction
 -- reputation, while dozens of wild/reinforcement humanoid kills showed none.
 -- Sources: the CHAOST race_gender DONORS include Guard templates (Duergar
@@ -775,6 +977,19 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     if sub == "probe" then nemesisProbe() return end
     if sub == "fleetest" then fleetest(arg) return end
     if sub == "reptest" then reptest(arg) return end
+    if sub == "trigger" then
+        if arg == "ambush" then nemAmbushSpawn(true) return end
+        if arg == "crash" then nemCrash("console", true) return end
+        local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+        if host and host ~= "" then nemTrigUpkeep(host) end
+        local prog, cur, nxt = xpProgress(host)
+        log("nemesis trigger state: level", NEM_TRIG.level, "budget", NEM_TRIG.budget,
+            "spent", NEM_TRIG.spent, "ambushUsed", tostring(NEM_TRIG.ambushUsed),
+            "crashUsed", tostring(NEM_TRIG.crashUsed),
+            "xp", tostring(cur), "/", tostring(nxt),
+            "progress", prog and string.format("%.0f%%", prog * 100) or "unreadable")
+        return
+    end
     if sub == "reset" then nemesisReset() return end
     if sub == "force" then
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
@@ -794,13 +1009,27 @@ pcall(function ()
     -- load-time Died listener kept as belt-and-suspenders (obs #018-2: it did
     -- not fire for our spawns either — the IsDead poll is the working path)
     Ext.Osiris.RegisterListener("Died", 1, "after", disarmAndFlee)
+    -- phase-2 trigger channels: crash on CombatStarted; any camp event
+    -- refreshes the ambush quiet window (v3.35 pattern, any character)
+    Ext.Osiris.RegisterListener("CombatStarted", 1, "after", function (combatId)
+        nemCrash(combatId, false)
+    end)
+    Ext.Osiris.RegisterListener("TeleportedToCamp", 1, "after", function ()
+        nemCampQuietUntil = MonotonicMs() + NEM_CAMP_QUIET_MS
+    end)
+    Ext.Osiris.RegisterListener("TeleportedFromCamp", 1, "after", function ()
+        nemCampQuietUntil = MonotonicMs() + NEM_CAMP_QUIET_MS
+    end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         roster = nil        -- a load can be a different save: drop the cached roster
         NEM_ACTIVE = {}
         FLEE_ARMED = {}     -- guids of the previous session are invalid
         fleePolling = false
         fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
+        nemAmbush = nil     -- previous session's ambush guids are invalid
+        nemSessionMs = MonotonicMs()
+        pcall(Ext.Timer.WaitForRealtime, NEM_HEARTBEAT_MS, nemAmbushHeartbeat)
     end)
 end)
 
-log("Nemesis.lua loaded (roster + growing roster + forced spawn; no auto-trigger yet)")
+log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers)")
