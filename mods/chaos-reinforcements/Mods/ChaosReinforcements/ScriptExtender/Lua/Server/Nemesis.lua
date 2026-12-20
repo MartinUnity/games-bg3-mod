@@ -273,6 +273,11 @@ local function hostLevel(host)
     return (ok and tonumber(lvl)) or 1
 end
 
+-- phase-3 forward declarations: the flee chain + its distance constant are
+-- defined in the fleetest section below; spawnParty arms every real member.
+local armFleeOnDeath
+local FLEE_DIST
+
 -- spawn `count` nemesis members (default: rolled from the owner size table for the
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
 -- (the proven route in cramped interiors) + AppearAtPosition with a small jitter.
@@ -325,6 +330,13 @@ local function spawnParty(host, base, count, force)
                 applyHonourBoost(mob)
                 if EquipMob then pcall(EquipMob, mob, base, entry) end
                 NEM_ACTIVE[mob] = m.name
+                -- phase 3: every real member carries the MMM death chain
+                -- (IsDead poll -> Resurrect -> Invulnerable -> flee sprint
+                -- -> despawn). Flee point fixed at arm time from the host
+                -- position (never GetPosition on a dead/reaped actor).
+                if armFleeOnDeath then
+                    armFleeOnDeath(mob, m.name, px + FLEE_DIST, py, pz)
+                end
                 spawned[#spawned + 1] = mob
                 log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
                     m.race, "_", m.gender, ") ->", entry.id, "@", mob)
@@ -427,7 +439,7 @@ end
 
 local FLEE_WAIT_MS = 2000       -- MMM: pause before the flee sprint
 local FLEE_AFTER_MS = 3000      -- MMM: despawn after the flee
-local FLEE_DIST = 25            -- metres from the host
+FLEE_DIST = 25                  -- metres from the host (forward-declared above)
 
 -- candidate live-HP getters. obs #018-2 PROVES GetHitPoints resolves inside
 -- the mod and returns real HP ~1 s after CreateAtObject (32 -> 1 damage
@@ -531,8 +543,8 @@ local function fleePollEnsure()
     pcall(Ext.Timer.WaitForRealtime, FLEE_POLL_MS, function () fleePollTick(gen) end)
 end
 
--- arms the chain for one guid (fleetest now; phase-3 real members later)
-local function armFleeOnDeath(guid, nm, fx, fy, fz)
+-- arms the chain for one guid (fleetest probes + every phase-3 roster member)
+armFleeOnDeath = function (guid, nm, fx, fy, fz)
     FLEE_ARMED[guid] = { nm = nm, fx = fx, fy = fy, fz = fz }
     fleePollEnsure()
 end

@@ -238,6 +238,22 @@ when they graduate. Date each entry; delete when done or rejected.
   unsettled fresh actor, NOT actor death — Osi.IsDead (now logged every
   round) is the death authority.
 
+  **phase-3 integration (2026-12-20, owner chose "accept & proceed" after the
+  reputation A/B came back negative)**: every real roster member spawned via
+  `spawnParty` (the `force` console route for now; ambush/crash channels
+  later) is armed with the verified MMM chain — `armFleeOnDeath(mob, name,
+  hostX + FLEE_DIST, hostY, hostZ)` at spawn, forward-declared because the
+  chain section sits below spawnParty in the file. Death → 500 ms IsDead
+  poll → SetCanFight(0) → Resurrect → Invulnerable boost → flee sprint →
+  SetOnStage(0) despawn; NEM_ACTIVE keeps the alive/dead bookkeeping for
+  `status`. sim_nemesis 727/727 (scenario 21: 2 members armed, both chains
+  run, registry drained). Reputation cost accepted for now (owner
+  tolerant; wild kills show no visible rep change on any faction). NEXT:
+  owner in-game test — restart + load, `!chaos_nemesis force 2`, kill one
+  member, watch the chain in the log; then the ambush/crash trigger
+  channels (phase 2 XP-paced timing uses the solved entity.Experience
+  reads).
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

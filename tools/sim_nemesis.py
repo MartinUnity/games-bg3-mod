@@ -528,6 +528,21 @@ check("reptest evil used the EVIL faction id",
       #sf == 2 and sf[1].args[2] == "Evil_4be9261a-e481-8d9d-3528-f36956a19b17"
       and sf[2].args[2] == "Evil_4be9261a-e481-8d9d-3528-f36956a19b17")
 check("reptest evil delayed 2s re-probe runs clean", pcall(fireTimers))
+
+-- 21. phase 3: real roster members carry the death->resurrect->flee chain
+mod = fresh()
+local res = mod.spawnParty("host-guid", 5, 2, true)
+check("force spawned 2 roster members", #res == 2, tostring(#res))
+check("every spawned member armed in FLEE_ARMED", mod._fleeArmed() == 2,
+      tostring(mod._fleeArmed()))
+IS_DEAD = true
+fireTimers()
+check("member deaths -> Resurrect x2", #callsNamed("Resurrect") == 2,
+      tostring(#callsNamed("Resurrect")))
+check("member deaths -> flee sprint x2",
+      #callsNamed("CharacterMoveToPosition") == 2)
+check("member deaths -> despawn x2", #callsNamed("SetOnStage") == 2)
+check("registry drained after the chain", mod._fleeArmed() == 0)
 """
 
 

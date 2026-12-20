@@ -39,8 +39,14 @@
   rep text on ANY kill (EVIL or neutral) — faction does NOT drive visible
   rep in the wild; the 018-3 -20 is context-linked (tutorial/witnesses/
   dialogue). Dead bodies stay readable; field_0 [DEAD] = unsettled marker,
-  not death. Reputation question: accept for now (owner tolerant), phase-3
-  integration is the next step.****
+  not death. **Phase-3 integration SHIPPED (owner chose accept & proceed
+  2026-12-20)**: every `spawnParty` member is now armed with the verified
+  death→resurrect→Invulnerable→flee→despawn chain at spawn (forward-
+  declared armFleeOnDeath/FLEE_DIST). sim_nemesis 727/727, full suite
+  green. Reputation cost accepted for now. Owner test: full BG3 restart +
+  load, `!chaos_nemesis force 2`, kill one member, watch the chain in the
+  log; `!chaos_nemesis status` shows alive/dead. Next: ambush/crash trigger
+  channels, XP-paced timing (entity.Experience reads solved).****
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.
