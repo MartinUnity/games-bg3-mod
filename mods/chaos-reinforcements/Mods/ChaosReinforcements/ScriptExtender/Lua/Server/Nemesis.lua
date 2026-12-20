@@ -27,9 +27,9 @@
 --    guard then suppresses ordinary waves in nemesis fights (owner 2026-12-18:
 --    nemesis fights are already at party parity and run long — no extra wave, not
 --    even the big escalation one, may stack on top).
---  * MVP has NO auto-trigger: !chaos_nemesis force spawns on demand. The per-level
---    budget + XP-paced channels (ambush heartbeat / round-1 crash) come in phase 2,
---    once the probe below has found a readable current-XP query.
+--  * Auto-triggers (phase 2, shipped v3.115): per-level budget + XP-paced
+--    channels (ambush heartbeat / round-1 crash); !chaos_nemesis force remains
+--    the console test route and never spends budget.
 --  * Phase-3 probe (below): !chaos_nemesis fleetest [kill] lifts the MMM
 --    death->resurrect->flee->despawn chain onto one neutral body. Owner
 --    2026-12-18: post-death resurrect is ONE-SHOT-PROOF, unlike an HP
@@ -277,6 +277,10 @@ end
 -- defined in the fleetest section below; spawnParty arms every real member.
 local armFleeOnDeath
 local FLEE_DIST
+-- phase-2 TTL sweeper anchor: MonotonicMs of the current party's first spawn
+-- (0 = no party). Forward-declared because spawnParty (above) sets it and the
+-- sweeper (below) reads it.
+local nemPartySince = 0
 
 -- spawn `count` nemesis members (default: rolled from the owner size table for the
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
@@ -344,6 +348,9 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                     m.race, "_", m.gender, ") ->", entry.id, "@", mob)
             end
         end
+    end
+    if #spawned > 0 and nemPartySince == 0 then
+        nemPartySince = MonotonicMs()   -- TTL sweeper anchor: first member
     end
     log("nemesis: party spawned -", #spawned, "of", count, "requested")
     return spawned
@@ -651,25 +658,63 @@ end
 --   !chaos_nemesis trigger          - state dump (budget, flags, XP %)
 --   !chaos_nemesis trigger ambush   - force an ambush spawn now
 --   !chaos_nemesis trigger crash    - force a crash spawn now
--- MVP calibration items for in-game verification: the XP field semantics
--- (CurrentLevelExperience = progress in level, NextLevelExperience = the
--- requirement - obs #018-2 read 20/26 at level 1->2), the load-grace length
--- (wild uses 210 s; here 60 s), and budget persistence across game restarts
--- (MVP keeps it in memory only).
+-- Spending + persistence (owner 2026-12-20): crash spends at spawn (= engagement,
+-- the host is already in combat), ambush spends ON AGGRO; forced console routes
+-- never spend. Per-level state persists in the ChaosNemesisTrigger ledger so
+-- save+load cannot re-roll or refund it. A party left out of combat is swept
+-- after NEM_PARTY_TTL_MS (last-resort gate cleanup). Calibration items for
+-- in-game verification: the XP field semantics (CurrentLevelExperience =
+-- progress in level, NextLevelExperience = the requirement - obs #018-2 read
+-- 20/26 at level 1->2) and the load-grace length (wild uses 210 s; here 60 s).
 
 local NEM_BUDGET_MIN, NEM_BUDGET_MAX = 1, 2
 local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
 local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
+local NEM_AMBUSH_SPOT_TRIES = 8   -- WildFindSpot angle attempts for the centre
 local NEM_AGGRO_RANGE = 12
 local NEM_HEARTBEAT_MS = 15000
 local NEM_CAMP_QUIET_MS = 30000
 local NEM_LOAD_QUIET_MS = 60000
+-- owner 2026-12-20: last-resort party sweeper (10-20/30 min discussed; 20 min
+-- chosen - one constant to tune). Only while the PLAYER is out of combat.
+local NEM_PARTY_TTL_MS = 20 * 60 * 1000
 
 local NEM_TRIG = { level = 0, budget = 0, spent = 0,
                    ambushUsed = false, crashUsed = false }
-local nemAmbush = nil          -- { members = {...}, cx, cy, cz } awaiting aggro
+local nemAmbush = nil          -- { members, cx, cy, cz, forced } awaiting aggro
 local nemCampQuietUntil = 0
 local nemSessionMs = 0
+local nemRawBearingWarned = false
+
+-- owner 2026-12-20: the per-level trigger state MUST survive save+load (the
+-- player reloads often) - one ledger line for the current level:
+--   level|budget|spent|ambushUsed|crashUsed   (flags 1/0)
+-- Mod vars are per-save, so a different save starts with its own state.
+local NEM_TRIG_LEDGER = "ChaosNemesisTrigger"
+
+local function trigLedgerRead(lvl)
+    if not LedgerRead then return nil end
+    local ok, okRead, lines = pcall(LedgerRead, NEM_TRIG_LEDGER)
+    if not ok or not okRead or type(lines) ~= "table" then return nil end
+    for _, line in ipairs(lines) do
+        local l, budget, spent, au, cu =
+            tostring(line):match("^([%d]+)|([%d]+)|([%d]+)|([01])|([01])$")
+        if l and tonumber(l) == lvl then
+            return { level = lvl, budget = tonumber(budget), spent = tonumber(spent),
+                     ambushUsed = au == "1", crashUsed = cu == "1" }
+        end
+    end
+    return nil
+end
+
+local function trigLedgerWrite()
+    if not LedgerWrite then return end
+    local st = NEM_TRIG
+    local line = table.concat({ st.level, st.budget, st.spent,
+                                st.ambushUsed and "1" or "0",
+                                st.crashUsed and "1" or "0" }, "|")
+    LedgerWrite(NEM_TRIG_LEDGER, { line }, 4, 256)
+end
 
 -- obs #018-2: entity.Experience fields are readable live. CurrentLevelExperience
 -- = progress inside the current level, NextLevelExperience = the requirement
@@ -695,12 +740,24 @@ end
 local function nemTrigUpkeep(host)
     local lvl = hostLevel(host)
     if lvl ~= NEM_TRIG.level then
-        NEM_TRIG.level = lvl
-        NEM_TRIG.budget = rand(NEM_BUDGET_MIN, NEM_BUDGET_MAX)
-        NEM_TRIG.spent = 0
-        NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed = false, false
-        log("nemesis: level", lvl, "-> encounter budget", NEM_TRIG.budget,
-            "(rand 1-2 per level)")
+        local saved = trigLedgerRead(lvl)
+        if saved then
+            -- save+load (or a level re-entry): restore, never re-roll
+            NEM_TRIG.level, NEM_TRIG.budget, NEM_TRIG.spent =
+                saved.level, saved.budget, saved.spent
+            NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed =
+                saved.ambushUsed, saved.crashUsed
+            log("nemesis: level", lvl, "- trigger state restored from ledger (budget",
+                NEM_TRIG.budget, "spent", NEM_TRIG.spent, ")")
+        else
+            NEM_TRIG.level = lvl
+            NEM_TRIG.budget = rand(NEM_BUDGET_MIN, NEM_BUDGET_MAX)
+            NEM_TRIG.spent = 0
+            NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed = false, false
+            log("nemesis: level", lvl, "-> encounter budget", NEM_TRIG.budget,
+                "(rand 1-2 per level)")
+            trigLedgerWrite()
+        end
     end
 end
 
@@ -738,6 +795,7 @@ local function nemTriggerSpend(channel)
     NEM_TRIG.spent = NEM_TRIG.spent + 1
     if channel == "ambush" then NEM_TRIG.ambushUsed = true
     else NEM_TRIG.crashUsed = true end
+    trigLedgerWrite()   -- persist at once: save+load must not refund the spend
     log("nemesis:", channel, "trigger spent (", NEM_TRIG.spent, "/",
         NEM_TRIG.budget, " this level )")
 end
@@ -765,22 +823,51 @@ local function nemCrash(combatId, forced)
     spawnParty(host, hostLevel(host), nil, false)
 end
 
--- spawn the party 30-40 m out on a random bearing; they stay put until the
--- host comes within NEM_AGGRO_RANGE (aggro handled by the heartbeat).
+-- spawn the party 30-40 m out; they stay put until the host comes within
+-- NEM_AGGRO_RANGE (aggro handled by the heartbeat). The centre comes from
+-- Wild.lua's exported WildFindSpot: WALKABLE *and* REACHABLE from the host
+-- (the v3.113 pocket guard) - the obs #018-8 Grimjaw fix at the source (a
+-- member spawned outside the walkable area). Automatic channel: no pathable
+-- spot -> skip this heartbeat (the budget is NOT spent before aggro). Forced
+-- console route: fails open to a raw bearing like the old behaviour. Budget
+-- spends ON AGGRO (engagement), not at spawn (owner 2026-12-20).
 local function nemAmbushSpawnAt(host, forced)
     local okP, px, py, pz = pcall(Osi.GetPosition, host)
     if not okP or type(px) ~= "number" then
         log("nemesis: ambush: host position unreadable") return
     end
-    local ang = math.random() * 2 * math.pi
-    local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
-    local cx, cz = px + math.cos(ang) * dist, pz + math.sin(ang) * dist
-    if not forced then nemTriggerSpend("ambush") end
-    local spawned = spawnParty(host, hostLevel(host), nil, forced, cx, py, cz)
+    local cx, cy, cz
+    if type(WildFindSpot) == "function" then
+        local vx, vy, vz = WildFindSpot(px, py, pz, host,
+                                        NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M,
+                                        NEM_AMBUSH_SPOT_TRIES)
+        if vx then
+            cx, cy, cz = vx, vy, vz
+        elseif forced then
+            log("nemesis: ambush: no pathable spot - FORCED spawn fails open")
+            local ang = math.random() * 2 * math.pi
+            local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
+            cx, cy, cz = px + math.cos(ang) * dist, py, pz + math.sin(ang) * dist
+        else
+            log("nemesis: ambush: no pathable spot - skip heartbeat, retry later")
+            return
+        end
+    else
+        -- Wild.lua gate unavailable: raw bearing (fail open, one-time log)
+        if not nemRawBearingWarned then
+            nemRawBearingWarned = true
+            log("nemesis: ambush: WildFindSpot unavailable - raw bearing fallback")
+        end
+        local ang = math.random() * 2 * math.pi
+        local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
+        cx, cy, cz = px + math.cos(ang) * dist, py, pz + math.sin(ang) * dist
+    end
+    local spawned = spawnParty(host, hostLevel(host), nil, forced, cx, cy, cz)
     if #spawned > 0 then
-        nemAmbush = { members = spawned, cx = cx, cy = py, cz = cz }
-        log("nemesis: AMBUSH spawned", #spawned, "at ~", dist, "m - aggro at",
-            NEM_AGGRO_RANGE, "m")
+        nemAmbush = { members = spawned, cx = cx, cy = cy, cz = cz, forced = forced }
+        log("nemesis: AMBUSH spawned", #spawned, "at (",
+            string.format("%.0f", cx), ",", string.format("%.0f", cz),
+            ") - aggro at", NEM_AGGRO_RANGE, "m; budget spends on aggro")
     end
 end
 
@@ -814,6 +901,10 @@ local function nemAmbushHeartbeat()
             if okP and type(hx) == "number" then
                 local dx, dz = hx - nemAmbush.cx, hz - nemAmbush.cz
                 if dx * dx + dz * dz <= NEM_AGGRO_RANGE * NEM_AGGRO_RANGE then
+                    -- owner spending rule: the ambush counts when ENGAGED
+                    -- (aggro = our combat-start detection), not at spawn; a
+                    -- party that times out unengaged leaves the budget intact
+                    if not nemAmbush.forced then nemTriggerSpend("ambush") end
                     for _, guid in ipairs(nemAmbush.members) do
                         local okD, dead = pcall(Osi.IsDead, guid)
                         if not (okD and (dead == 1 or dead == true)) then
@@ -888,6 +979,29 @@ local function nemDisengageTick(gen)
                     "living member(s) despawned (dead ones finish their flee chain)")
             end
         end
+    end
+    if next(NEM_ACTIVE) == nil then nemPartySince = 0 end
+    -- last-resort sweeper (owner 2026-12-20): a party stuck in ANY blocked
+    -- state while the PLAYER is out of combat is cleared after the TTL, so
+    -- the one-party gate reopens. A long ACTIVE fight is never swept. Dead
+    -- members keep their bodies to the flee chain / engine reap; the
+    -- registries are cleared for ALL so the gate cannot stay blocked.
+    if nemPartySince > 0 and not nowIn
+       and MonotonicMs() - nemPartySince > NEM_PARTY_TTL_MS then
+        nemAmbush = nil   -- a waiting ambush also times out (unengaged: no spend)
+        local n = 0
+        for guid in pairs(NEM_ACTIVE) do
+            local okD, dead = pcall(Osi.IsDead, guid)
+            FLEE_ARMED[guid] = nil
+            NEM_ACTIVE[guid] = nil
+            if not (okD and (dead == 1 or dead == true)) then
+                pcall(Osi.SetOnStage, guid, 0)
+            end
+            n = n + 1
+        end
+        nemPartySince = 0
+        log("nemesis: party TTL (", NEM_PARTY_TTL_MS / 60000,
+            "min) expired out of combat - cleared ", n, " member(s); gate reopened")
     end
     nemWasInCombat = nowIn
     pcall(Ext.Timer.WaitForRealtime, NEM_DISENGAGE_POLL_MS,
@@ -1042,7 +1156,12 @@ local function nemesisReset()
     saveRoster()
     NEM_ACTIVE = {}
     FLEE_ARMED = {}
-    log("nemesis: roster RESET - ledger cleared (fresh core on next spawn)")
+    nemPartySince = 0
+    -- also clear the per-level trigger state so test saves get a fresh budget
+    if LedgerWrite then LedgerWrite(NEM_TRIG_LEDGER, {}, 4, 256) end
+    NEM_TRIG.level, NEM_TRIG.budget, NEM_TRIG.spent = 0, 0, 0
+    NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed = false, false
+    log("nemesis: roster + trigger state RESET - ledgers cleared (fresh core + budget)")
 end
 
 Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
@@ -1097,6 +1216,8 @@ pcall(function ()
         roster = nil        -- a load can be a different save: drop the cached roster
         NEM_ACTIVE = {}
         FLEE_ARMED = {}     -- guids of the previous session are invalid
+        nemPartySince = 0   -- TTL anchor of the previous session
+        NEM_TRIG.level = 0  -- force the next upkeep to restore from the ledger
         fleePolling = false
         fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
         nemAmbush = nil     -- previous session's ambush guids are invalid

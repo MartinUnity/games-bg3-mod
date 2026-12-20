@@ -324,6 +324,25 @@ when they graduate. Date each entry; delete when done or rejected.
   Follow-up candidate: walkability-validated ambush spawn positions (the
   Grimjaw case) - needs a position probe; cleanup covers it meanwhile.
 
+  **v3.117 edge cases (2026-12-20, owner pre-test review, shipped)**: four
+  additions on top of v3.116 - (1) ambush centres now use Wild.lua's
+  exported `WildFindSpot` (parameterized `pickSpot`; `findGroupSpot` kept its
+  signature for sim_reach_gate's instrumentation anchor): walkable + reachable
+  centre, automatic channel skips when no spot exists (no spend), forced
+  route fails open; this also resolves the follow-up candidate above at the
+  source. (2) Per-level trigger state persisted in the `ChaosNemesisTrigger`
+  ledger (`level|budget|spent|ambushUsed|crashUsed`) - restored on load,
+  written on roll + every spend; level-up re-rolls; `reset` clears it
+  (supersedes the earlier "in-memory only" calibration item above). (3)
+  Automatic ambush spends ON AGGRO instead of at spawn (owner's preferred
+  semantics; the "any spawn = spend" alternative is unnecessary - forced
+  console routes still never spend). (4) 20 min TTL sweeper for parties
+  stuck out of combat (active player fights exempt; owner range 10-30 min,
+  one constant). sim_nemesis 801/801 (scenarios 34-38: save+load restore,
+  level-up, TTL sweep + no-sweep-in-combat, unengaged-sweep retry, forced
+  no-spend, WildFindSpot ok/none/absent, reset clears trigger ledger);
+  mutation test pre-fix fails; full sim suite green.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

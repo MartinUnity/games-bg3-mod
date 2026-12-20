@@ -51,6 +51,29 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
+- **v3.117 — nemesis edge cases SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`, owner pre-test review)**: (1) **pathable-only ambush
+  centres** — Wild.lua's v3.113 spot picker is parameterized (`pickSpot`) and
+  exported as `WildFindSpot`; the ambush centre is walkable AND reachable
+  from the host (the obs #018-8 Grimjaw fix at the source). Automatic channel
+  skips the heartbeat when no pathable spot exists (no spend); the forced
+  console route and a missing gate fail open to a raw bearing (one-time log).
+  (2) **trigger state persists**: per-level budget/spent/channel-flags live in
+  the `ChaosNemesisTrigger` ledger (one line `level|budget|spent|au|cu`),
+  restored on upkeep after load, written on roll and on every spend —
+  save+load can no longer re-roll or refund; level-up rolls fresh;
+  `!chaos_nemesis reset` clears it too. (3) **spending on engagement**:
+  automatic ambush spends ON AGGRO (our combat-start detection), crash at
+  spawn (= engagement); a party swept while unengaged leaves the budget
+  intact so a retry can happen. (4) **TTL sweeper**: a party stuck in any
+  blocked state while the PLAYER is out of combat is cleared after 20 min
+  (owner range 10-30 min; one constant `NEM_PARTY_TTL_MS`); active fights are
+  never swept. sim_nemesis 801/801 (scenarios 34-38), mutation test pre-fix
+  fails; sim_reach_gate + full suite green (`findGroupSpot` signature anchor
+  preserved). Owner retest after restart + load: `trigger ambush` -> aggro ->
+  flee (despawn + gate reopen); reload mid-level -> `trigger` shows the spent
+  budget restored; leave a waiting ambush unengaged > 20 min -> swept, budget
+  intact, retry possible.
 - **v3.116 — nemesis disengage cleanup SHIPPED (2026-12-20, branch
   `feat-nemesis-party`)**: obs #018-8 playtest (v3.115, party 6 / level 7,
   forced ambush of 5): the XP gate correctly blocked automatic triggers at

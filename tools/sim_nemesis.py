@@ -132,6 +132,16 @@ function factGuids(db, n)
     return {}
 end
 
+-- Wild.lua's exported pathable-spot picker (nemesis ambush centres). The sim
+-- controls it: "ok" returns a deterministic corrected centre, "none" finds no
+-- spot (automatic channel must skip; forced must fail open). Tests can also
+-- set WildFindSpot = nil to simulate the gate being unavailable entirely.
+WILD_SPOT_MODE = "ok"
+WildFindSpot = function (px, py, pz, host, minR, maxR, tries)
+    if WILD_SPOT_MODE == "none" then return nil end
+    return px + 33, py, pz + 12, 35   -- deterministic corrected centre
+end
+
 LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
 function LedgerRead(name)
     LEDGER_READS = LEDGER_READS + 1
@@ -236,6 +246,7 @@ local function resetGlobals()
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
     DEAD_GUIDS = {}
+    WILD_SPOT_MODE = "ok"
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
     IN_COMBAT, LEVEL_NOW = false, 5
@@ -611,8 +622,8 @@ check("no ambush at 0% XP", #SPAWNED == 0, tostring(#SPAWNED))
 XP_CUR = 50   -- 50% -> first trigger gate (34%) open
 fireTimers()
 check("ambush spawned at 50% XP", #SPAWNED == 1, tostring(#SPAWNED))
-check("ambushUsed flag set", mod._nemTrig().ambushUsed == true)
-check("budget spent once", mod._nemTrig().spent == 1, tostring(mod._nemTrig().spent))
+check("ambush does NOT spend at spawn (owner: spend on aggro)",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
 fireTimers()   -- further heartbeats: party active -> no second spawn
 check("one active party blocks further ambushes", #SPAWNED == 1, tostring(#SPAWNED))
 
@@ -632,6 +643,9 @@ check("aggro on proximity",
       tostring(#callsNamed("SetHostileAndEnterCombat")))
 check("aggro sets EVIL faction", #callsNamed("SetFaction") >= 1)
 check("ambush group cleared after aggro", mod._nemAmbush() == nil)
+check("aggro spends the ambush budget (engagement)",
+      mod._nemTrig().spent == 1 and mod._nemTrig().ambushUsed == true,
+      tostring(mod._nemTrig().spent))
 
 -- 24. crash channel: CombatStarted + host in combat -> round-1 spawn
 mod = fresh()
@@ -808,6 +822,188 @@ local before = #SPAWNED
 fireTimers()
 check("trigger gate open again -> new ambush spawned",
       #SPAWNED == before + 1, tostring(#SPAWNED) .. " vs " .. tostring(before))
+
+-- 34. per-level trigger state persists in the ledger: save+load restores
+-- (never re-rolls or refunds); a level-up rolls a fresh budget
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic ambush spawns (WildFindSpot "ok")
+check("ambush spawned for persistence setup", #SPAWNED == 1, tostring(#SPAWNED))
+local amb = mod._nemAmbush()
+check("ambush waiting", amb ~= nil)
+HOST_X, HOST_Z = amb.cx, amb.cz
+fireTimers()   -- aggro -> spend + persist
+local st = mod._nemTrig()
+check("aggro spent the budget", st.spent == 1 and st.ambushUsed == true)
+check("trigger ledger written",
+      #LEDGER_STORE.ChaosNemesisTrigger == 1
+      and LEDGER_STORE.ChaosNemesisTrigger[1]:find("5|", 1, true) == 1,
+      LEDGER_STORE.ChaosNemesisTrigger[1])
+local keptBudget = st.budget
+-- simulate save+load: a fresh module, but the ledger store survives
+local kept = LEDGER_STORE
+mod = fresh()
+LEDGER_STORE = kept
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()
+st = mod._nemTrig()
+check("reload restores spent/flags (no re-roll, no refund)",
+      st.spent == 1 and st.ambushUsed == true and st.budget == keptBudget,
+      tostring(st.spent) .. "/" .. tostring(st.budget))
+check("reload: ambush channel stays used (gate closed)",
+      #SPAWNED == 0, tostring(#SPAWNED))
+-- level up -> fresh budget for the new level
+LEVEL_NOW = 6
+fireTimers()
+st = mod._nemTrig()
+check("level-up rolls a fresh budget", st.level == 6 and st.spent == 0
+      and st.ambushUsed == false and st.budget >= 1 and st.budget <= 2)
+check("level-up ledger line rewritten",
+      LEDGER_STORE.ChaosNemesisTrigger[1]:find("6|", 1, true) == 1,
+      LEDGER_STORE.ChaosNemesisTrigger[1])
+
+-- 35. TTL sweeper: a party left out of combat is cleared after the TTL;
+-- an active player fight is never swept
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()   -- poll starts
+res = mod.spawnParty("host-guid", 5, 2, true)   -- force party, anchor = now
+check("party active", mod._nemActive() == 2)
+MONOTONIC_MS = MONOTONIC_MS + 21 * 60 * 1000   -- 21 min > 20 min TTL
+fireTimers()
+check("TTL swept the out-of-combat party",
+      #callsNamed("SetOnStage") == 2 and mod._nemActive() == 0,
+      tostring(#callsNamed("SetOnStage")) .. "/" .. tostring(mod._nemActive()))
+-- active fight: TTL must not sweep
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = true
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+res = mod.spawnParty("host-guid", 5, 2, true)
+MONOTONIC_MS = MONOTONIC_MS + 21 * 60 * 1000
+fireTimers()
+check("player in combat -> TTL does not sweep",
+      #callsNamed("SetOnStage") == 0 and mod._nemActive() == 2)
+
+-- 36. spending semantics: automatic ambush spends ON AGGRO; forced never;
+-- an unengaged party swept by the TTL leaves the budget intact -> retry
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic ambush spawns
+check("automatic ambush waiting", mod._nemAmbush() ~= nil)
+check("no spend at spawn", mod._nemTrig().spent == 0)
+local amb = mod._nemAmbush()
+HOST_X, HOST_Z = amb.cx, amb.cz
+fireTimers()   -- aggro
+check("aggro spends once", mod._nemTrig().spent == 1
+      and mod._nemTrig().ambushUsed == true)
+-- forced ambush: aggro must not spend
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+check("forced ambush waiting", mod._nemAmbush() ~= nil
+      and mod._nemAmbush().forced == true)
+local amb2 = mod._nemAmbush()
+HOST_X, HOST_Z = amb2.cx, amb2.cz
+fireTimers()
+check("forced aggro does not spend", mod._nemTrig().spent == 0
+      and mod._nemTrig().ambushUsed == false)
+-- unengaged automatic ambush swept by TTL -> budget intact -> retry possible
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic ambush spawns, unengaged
+check("unengaged ambush waiting", mod._nemAmbush() ~= nil
+      and mod._nemTrig().spent == 0)
+XP_CUR = 0     -- close the XP gate so no instant retry during the sweep
+MONOTONIC_MS = MONOTONIC_MS + 21 * 60 * 1000
+fireTimers()   -- TTL sweep; heartbeat stays XP-blocked
+check("TTL cleared the waiting ambush", mod._nemAmbush() == nil
+      and mod._nemActive() == 0)
+check("unengaged sweep did NOT spend", mod._nemTrig().spent == 0)
+XP_CUR = 50    -- reopen the XP gate
+fireTimers()
+check("retry ambush spawned after the sweep (budget intact)", #SPAWNED == 2,
+      tostring(#SPAWNED))
+
+-- 37. ambush centre comes from WildFindSpot (pathable gate); failure modes
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- WildFindSpot "ok" -> corrected centre host+(33,12)
+local amb = mod._nemAmbush()
+check("ambush centre from WildFindSpot",
+      amb ~= nil and amb.cx == 133 and amb.cz == 212,
+      amb and (amb.cx .. "," .. amb.cz) or "nil")
+-- no spot found, automatic -> skip the heartbeat entirely
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+WILD_SPOT_MODE = "none"
+fireTimers()
+check("no pathable spot -> automatic ambush skipped", #SPAWNED == 0
+      and mod._nemAmbush() == nil, tostring(#SPAWNED))
+check("skipped ambush did not spend", mod._nemTrig().spent == 0)
+-- no spot found, forced -> fails open to a raw bearing and spawns
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+check("forced ambush fails open and spawns", #SPAWNED == 1
+      and mod._nemAmbush() ~= nil, tostring(#SPAWNED))
+-- gate unavailable entirely -> raw bearing fallback also spawns
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+WILD_SPOT_MODE = "ok"
+local savedSpot = WildFindSpot
+WildFindSpot = nil
+fireTimers()
+check("WildFindSpot absent -> raw-bearing fallback spawns", #SPAWNED == 1,
+      tostring(#SPAWNED))
+WildFindSpot = savedSpot
+
+-- 38. reset clears the trigger ledger too (fresh budget for test saves)
+mod = fresh()
+PLAYERS = { "host-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- budget rolled + ledger written
+check("ledger written before reset", #LEDGER_STORE.ChaosNemesisTrigger == 1)
+COMMANDS.chaos_nemesis("chaos_nemesis", "reset")
+check("reset cleared the trigger ledger",
+      #LEDGER_STORE.ChaosNemesisTrigger == 0,
+      tostring(#LEDGER_STORE.ChaosNemesisTrigger))
+check("reset reset the trig state", mod._nemTrig().level == 0
+      and mod._nemTrig().spent == 0)
 """
 
 

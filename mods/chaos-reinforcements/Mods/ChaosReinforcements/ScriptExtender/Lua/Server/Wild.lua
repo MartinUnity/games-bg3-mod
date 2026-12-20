@@ -328,7 +328,10 @@ end
 -- correction is bigger than that (target was inside a wall / off the map - common in
 -- cramped TUT interiors), try another angle. v3.113: a spot that passes walkability must
 -- also be REACHABLE from the host (pocket guard), else the next angle is tried.
-local function findGroupSpot(px, py, pz, host)
+-- parameterized spot picker: random angle/radius, FindValidPosition correction
+-- within WILD_SPOT_SLACK (3D drift checked), optional wild-group clash check,
+-- v3.113 reachability gate (nil = unknown, accept). Returns x, y, z, radius.
+local function pickSpot(px, py, pz, host, minR, maxR, tries, avoidGroups)
     -- resolve the host entity handle once per call; unresolvable = gate off (fail-open)
     local reachHandle = nil
     local okH, h = pcall(function ()
@@ -340,9 +343,9 @@ local function findGroupSpot(px, py, pz, host)
     elseif not okH then
         reachGateWarn("handle: " .. tostring(h))
     end
-    for _ = 1, WILD_SPOT_TRIES do
+    for _ = 1, tries do
         local angle = math.random() * 2 * math.pi
-        local radius = rand(WILD_SPAWN_MIN, WILD_SPAWN_MAX)
+        local radius = rand(minR, maxR)
         local tx, tz = px + math.cos(angle) * radius, pz + math.sin(angle) * radius
         local ok, vx, vy, vz = pcall(Osi.FindValidPosition, tx, py, tz, WILD_SPOT_SLACK, host, 1)
         if ok and type(vx) == "number" then
@@ -353,12 +356,14 @@ local function findGroupSpot(px, py, pz, host)
             if drift <= WILD_SPOT_SLACK then
                 -- keep new groups away from existing ones (no pack-on-pack chain aggro)
                 local clash = false
-                for _, g in ipairs(groups) do
-                    if g.cx then
-                        local dy = (g.cy or py) - vy
-                        local d3 = math.sqrt((vx - g.cx) ^ 2 + dy * dy + (vz - g.cz) ^ 2)
-                        if d3 < WILD_GROUP_GAP then
-                            clash = true break
+                if avoidGroups then
+                    for _, g in ipairs(groups) do
+                        if g.cx then
+                            local dy = (g.cy or py) - vy
+                            local d3 = math.sqrt((vx - g.cx) ^ 2 + dy * dy + (vz - g.cz) ^ 2)
+                            if d3 < WILD_GROUP_GAP then
+                                clash = true break
+                            end
                         end
                     end
                 end
@@ -381,6 +386,20 @@ local function findGroupSpot(px, py, pz, host)
         end
     end
     return nil
+end
+
+local function findGroupSpot(px, py, pz, host)
+    return pickSpot(px, py, pz, host, WILD_SPAWN_MIN, WILD_SPAWN_MAX,
+                    WILD_SPOT_TRIES, true)
+end
+
+-- Exported for Nemesis.lua (required after Wild.lua): the same walkable +
+-- reachable spot picker with a caller-chosen radius range and NO wild-group
+-- clash check (owner 2026-12-20: a nemesis ambush landing near a wild pack is
+-- acceptable - the two fights can merge). Returns x, y, z, radius or nil;
+-- the reachability gate fails open on API trouble exactly like findGroupSpot.
+function WildFindSpot(px, py, pz, host, minR, maxR, tries)
+    return pickSpot(px, py, pz, host, minR, maxR, tries or WILD_SPOT_TRIES, false)
 end
 
 -- spawn one mob at a position; returns the created guid (or nil).
