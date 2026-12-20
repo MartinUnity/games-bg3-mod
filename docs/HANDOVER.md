@@ -35,8 +35,12 @@
   entity.Faction field_18/field_8 (= faction GUID; field_0 = entity handle,
   [DEAD] tag only while unsettled; wolf control stayed Neutral). Post-kill
   probe inconclusive on death/rep — IsDead now logged every probe round.
-  OPEN (owner input needed): did the 018-5 kills register, and did any
-  floating rep text appear (EVIL bodies vs neutral wolf)?**
+  **OWNER CONFIRMED (2026-12-20): all three 018-5 bodies died; NO floating
+  rep text on ANY kill (EVIL or neutral) — faction does NOT drive visible
+  rep in the wild; the 018-3 -20 is context-linked (tutorial/witnesses/
+  dialogue). Dead bodies stay readable; field_0 [DEAD] = unsettled marker,
+  not death. Reputation question: accept for now (owner tolerant), phase-3
+  integration is the next step.****
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

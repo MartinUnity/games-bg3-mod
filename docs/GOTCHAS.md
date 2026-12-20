@@ -341,6 +341,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   stale) and BOTH read paths agree then — GetFaction and entity.Faction
   field_18/field_8 (both hold the faction GUID; field_0 = entity handle,
   [DEAD] tag only while unsettled). reptest logs Osi.IsDead every round.
+  Owner confirmed obs #018-5: all three bodies died with NO floating rep
+  text on EVIL or neutral kills — faction does not drive the visible rep
+  outcome in the wild (the 018-3 -20 was context-linked); dead bodies stay
+  readable via GetFaction/entity.Faction and field_0's [DEAD] tag is NOT
+  actor death (corpses persist; IsDead is the authority).
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory

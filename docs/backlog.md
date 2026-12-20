@@ -228,6 +228,15 @@ when they graduate. Date each entry; delete when done or rejected.
   needed): did the kills actually happen, and did any floating reputation
   text appear over the head on EVIL kills vs the neutral wolf? That A/B
   decides whether SetFaction is a reputation-control route for phase 3.
+  **OWNER CONFIRMATION (2026-12-20): all three bodies DID die; NO floating
+  reputation text on ANY kill — EVIL-faction chaost + poolguard AND the
+  neutral wolf alike.** => faction assignment does NOT drive the visible
+  reputation outcome in the wild; the obs #018-3 -20 is context-linked
+  (tutorial level / witnesses / resurrect-dialogue), not faction. Also
+  confirmed: dead bodies stay readable via GetFaction/entity.Faction
+  (corpses not reaped immediately), and field_0's [DEAD] tag marks only the
+  unsettled fresh actor, NOT actor death — Osi.IsDead (now logged every
+  round) is the death authority.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
