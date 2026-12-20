@@ -577,6 +577,102 @@ local function fleetest(arg)
     end
 end
 
+-- ---------------------------------------------------------------------------
+-- Reputation probe (owner 2026-12-18): a dead CHAOST body cost -20 faction
+-- reputation, while dozens of wild/reinforcement humanoid kills showed none.
+-- Sources: the CHAOST race_gender DONORS include Guard templates (Duergar
+-- Guard, Asmodeus Guard, Githyanki Guard, HalfOrc Guard — faction-bearing),
+-- and the CHAOS_DB Humanoid pool (365 entries) shares the very same templates,
+-- so the cost is a template/faction + context effect, NOT a spawn-path effect.
+-- !chaos_nemesis reptest [probe]
+--   spawns THREE bodies around the host and probes faction/reputation reads:
+--     chaost    - a CHAOST class-build body (the nemesis/fleetest route)
+--     poolguard - the vanilla Duergar Guard Melee template straight from the
+--                 pool (the same template CHAOST uses as its dwarf_f donor)
+--     wolf      - negative control: a beast, expected to cost NO reputation
+--   All Osiris faction/reputation calls are pcall-guarded CANDIDATES — their
+--   existence and signatures are unknown on this build, which is what the
+--   probe maps. Owner kills the bodies, watches for floating reputation
+--   text, then runs 'reptest probe' to re-read host + all guids.
+
+local REPTEST_POOL_GUARD = "Dwarves_Female_Duergar_Guard_Melee_94f7da13-e289-494b-9889-166614e3fc6f"
+local REPTEST_WOLF = "BASE_Quadruped_Beast_Wolf_c0397a46-1a13-4672-950a-f41956866e27"
+local REPTEST_GUIDS = {}   -- label -> guid, for 'reptest probe' re-reads
+
+local FACTION_FNS = { "GetFaction", "GetCharacterFaction", "GetFactionFromCharacter",
+                      "GetFactionReputation", "GetReputation" }
+local FACTION_COMPS = { "Faction", "FactionComponent", "Reputation",
+                        "ReputationComponent" }
+
+local function repProbe(tag, guid)
+    if not guid or guid == "" then log("reptest probe:", tag, "no guid") return end
+    log("reptest probe:", tag, guid)
+    for _, nm in ipairs(FACTION_FNS) do
+        local fn = Osi[nm]
+        if type(fn) ~= "nil" then
+            local ok, res = pcall(fn, guid)
+            log("reptest probe:", tag, "Osi." .. nm,
+                ok and ("-> " .. tostring(res)) or ("threw: " .. tostring(res)))
+        else
+            log("reptest probe:", tag, "Osi." .. nm, "absent")
+        end
+    end
+    local okE, ent = pcall(Ext.Entity.Get, guid)
+    if okE and ent then
+        for _, comp in ipairs(FACTION_COMPS) do
+            local okC, v = pcall(function () return ent[comp] end)
+            log("reptest probe:", tag, "entity." .. comp,
+                okC and type(v) or ("threw: " .. tostring(v)))
+            if okC and type(v) ~= "nil" then
+                local okK, keys = pcall(function ()
+                    local out = {}
+                    for k in pairs(v) do out[#out + 1] = tostring(k) end
+                    return table.concat(out, ",")
+                end)
+                if okK and type(keys) == "string" and keys ~= "" then
+                    log("reptest probe:", tag, "entity." .. comp .. " keys: ", keys)
+                end
+            end
+        end
+    end
+end
+
+local function reptestSpawn(host, tpl, ox, oy, label)
+    local okP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okP or type(px) ~= "number" then return nil end
+    local okC, mob = pcall(Osi.CreateAtObject, tpl, host, 1, 0, "", 1)
+    if not okC or not mob or mob == "" then
+        log("reptest: CreateAtObject FAILED for", label, "-", tostring(mob))
+        return nil
+    end
+    pcall(Osi.AppearAtPosition, mob, px + ox, py + oy, pz, 0, "", "", 0)
+    pcall(Osi.SetCanFight, mob, 0)   -- passive: the owner does the killing
+    REPTEST_GUIDS[label] = mob
+    log("reptest: spawned", label, tpl, "->", mob)
+    return mob
+end
+
+local function reptest(arg)
+    if arg == "probe" then
+        local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+        if host and host ~= "" then repProbe("host", host) end
+        for tag, guid in pairs(REPTEST_GUIDS) do repProbe(tag, guid) end
+        return
+    end
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if not host or host == "" then log("reptest: no host character") return end
+    local base = hostLevel(host)
+    local entry = teamEntry and teamEntry("melee_dps", base, nil) or nil
+    if not entry then log("reptest: no melee_dps template at level", base) return end
+    reptestSpawn(host, entry.id, 2, 0, "chaost")
+    reptestSpawn(host, REPTEST_POOL_GUARD, -2, 0, "poolguard")
+    reptestSpawn(host, REPTEST_WOLF, 0, 2, "wolf")
+    repProbe("host", host)
+    for tag, guid in pairs(REPTEST_GUIDS) do repProbe(tag, guid) end
+    log("reptest: kill all three and watch for floating reputation text,",
+        "then '!chaos_nemesis reptest probe' to re-read host + guids")
+end
+
 -- obs #018 test saves can hold pre-fix members; reset gives a clean roster.
 local function nemesisReset()
     loadRoster()
@@ -591,6 +687,7 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     sub = tostring(sub or "status"):lower()
     if sub == "probe" then nemesisProbe() return end
     if sub == "fleetest" then fleetest(arg) return end
+    if sub == "reptest" then reptest(arg) return end
     if sub == "reset" then nemesisReset() return end
     if sub == "force" then
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil

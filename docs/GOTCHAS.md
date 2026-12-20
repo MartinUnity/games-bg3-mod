@@ -311,6 +311,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   as the sole safe-area signal.
 - Faction pair (verbatim, proven): Evil `4be9261a-e481-8d9d-3528-f36956a19b17` /
   Hero `a1542c81-6895-929e-4522-10ce218bb360`; hostility = `SetHostileAndEnterCombat`.
+- **CHAOST donors carry factions → a death can cost reputation (obs #018-3,
+  2026-12-18).** The race_gender DONORS include faction-bearing Guard
+  templates (Duergar Guard, Asmodeus Guard, Githyanki Guard, HalfOrc Guard),
+  and the CHAOS_DB Humanoid pool (365 entries) shares those exact templates —
+  so a dead CHAOST body costing -20 faction reputation is a
+  template/faction + context effect, NOT a nemesis spawn-path effect (dozens
+  of earlier wild/reinforcement humanoid kills showed no floating text;
+  silent accumulation across fights is possible). Runtime Osiris
+  faction/reputation read/restore API still unmapped —
+  `!chaos_nemesis reptest [probe]` probes the candidates (all pcall-guarded);
+  the template route (mint a faction-less root) is the fallback, but faction
+  also drives AI hostility (SetFaction/hostility above).
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory

@@ -186,6 +186,7 @@ return {
         for _ in pairs(FLEE_ARMED) do n = n + 1 end
         return n
     end,
+    _reptestGuids = function () return REPTEST_GUIDS end,
 }
 """
 
@@ -494,6 +495,24 @@ check("roster filled before reset", #mod._getRoster() == 4)
 COMMANDS.chaos_nemesis("chaos_nemesis", "reset")
 check("reset clears roster + ledger",
       #mod._getRoster() == 0 and #LEDGER_STORE.ChaosNemesis == 0)
+
+-- 19. reptest: CHAOST body + pool Guard + wolf negative control, API probe
+mod = fresh()
+COMMANDS.chaos_nemesis("chaos_nemesis", "reptest")
+check("reptest spawned 3 bodies", #SPAWNED == 3, tostring(#SPAWNED))
+check("reptest first spawn is the CHAOST template",
+      SPAWNED[1] == "CHAOST_fighter_dual_L1_human_m_x", tostring(SPAWNED[1]))
+check("reptest second spawn is the pool Duergar Guard",
+      SPAWNED[2] == "Dwarves_Female_Duergar_Guard_Melee_94f7da13-e289-494b-9889-166614e3fc6f",
+      tostring(SPAWNED[2]))
+check("reptest third spawn is the wolf control",
+      SPAWNED[3] == "BASE_Quadruped_Beast_Wolf_c0397a46-1a13-4672-950a-f41956866e27",
+      tostring(SPAWNED[3]))
+local rg = mod._reptestGuids()
+check("reptest tracked all three guids",
+      rg.chaost ~= nil and rg.poolguard ~= nil and rg.wolf ~= nil)
+check("reptest probe subcommand runs",
+      pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "reptest", "probe"))
 """
 
 

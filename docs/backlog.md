@@ -177,6 +177,24 @@ when they graduate. Date each entry; delete when done or rejected.
   (probe a restore route via Osiris faction functions / accept the cost /
   other), loot on the death tick, XP-farm acceptance.
 
+  **reptest probe implemented (2026-12-18, same branch, packed+installed)**: the
+  owner asked whether reputation can be stripped WITHOUT new templates/roots
+  and accepts silent accumulation "if or when". `!chaos_nemesis reptest [probe]`
+  spawns THREE passive bodies around the host — chaost (CHAOST class-build,
+  the nemesis/fleetest route), poolguard (the vanilla Duergar Guard Melee
+  template `Dwarves_Female_Duergar_Guard_Melee_94f7da13-…` straight from the
+  pool — the SAME template CHAOST uses as its dwarf_f donor, so the A/B
+  isolates derivation vs direct spawn), wolf (negative control, expected NO
+  reputation cost). All candidate Osiris faction/reputation getters
+  (GetFaction/GetCharacterFaction/GetFactionFromCharacter/GetFactionReputation/
+  GetReputation) and entity components (Faction/FactionComponent/Reputation/
+  ReputationComponent) are pcall-guarded — existence AND signatures unknown,
+  the probe maps both. Owner kills the three bodies, watches for floating
+  reputation text, then `reptest probe` re-reads host + all guids. Template
+  route (mint a faction-less root) remains the fallback, but faction also
+  drives AI hostility — needs its own probe. NEXT: full BG3 restart (a save
+  reload does not reload mods), then run `reptest`.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

@@ -5,7 +5,7 @@
 - **Nemesis party MVP + obs #018 fixes (2026-12-18, branch `feat-nemesis-party`)**:
   recurring named rival party. MVP packed+installed: `ChaosNemesis` ledger
   (ordered growing roster, core of 4, owner party-size table), commands
-  `!chaos_nemesis [status|probe|force [N]|fleetest [kill]|reset]`. **force
+  `!chaos_nemesis [status|probe|force [N]|fleetest [kill]|reptest [probe]|reset]`. **force
   WORKS in game** (tutorial save: 1 hostile spawned, named "Zarvok the
   Horned Shadow", equipped, fought rounds 1-7, died; gate bypass logged).
   obs #018 (log in `docs/disposable-text/`) found three bugs, all fixed:
@@ -26,7 +26,16 @@
   kill (repeatable farm), resurrected mob can initiate dialogue — reputation
   handling is the open design question (backlog entry has the options).
   Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
-  710/710, full suite green; GOTCHAS §7/§8 have the findings.**
+  716/716, full suite green; GOTCHAS §7/§8 have the findings. **reptest
+  probe packed+installed (needs a FULL BG3 restart — a save reload does not
+  reload mods)**: spawns chaost (CHAOST class-build) + poolguard (vanilla
+  pool Duergar Guard Melee = CHAOST's own dwarf_f donor) + wolf (negative
+  control), and maps candidate Osiris faction/reputation getters + entity
+  components (all pcall-guarded). Owner: kill all three, watch for floating
+  reputation text, then `!chaos_nemesis reptest probe` to re-read host +
+  guids. Answers the owner's "strip reputation without new templates?"
+  question: runtime API first, template route (faction-less minted root) as
+  fallback — faction also drives AI hostility, probe before touching it.**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.
