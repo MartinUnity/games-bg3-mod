@@ -121,9 +121,23 @@ when they graduate. Date each entry; delete when done or rejected.
   `WaitFor(2000)` → `Osi.CharacterMoveToPosition(g,x,y,z,"Sprint","",0)` flee
   + overhead speak + `MMM_IGNOREAOO` status + `Osi.PlayEffect` +
   `Osi.SetOnStage(g,0)` despawn. Candidate for phase 3 (owner open to
-  lifting it, replaces the pre-death HP-intercept idea). Phase-3 open
-  probes: does Resurrect restore full HP; do loot/XP/combat-end fire on the
-  death tick before the revive.
+  lifting it, replaces the pre-death HP-intercept idea — owner 2026-12-18:
+  post-death resurrect is one-shot-proof, a killing crit never gives an HP
+  poll a chance; Died always fires). Phase-3 open probes: does Resurrect
+  restore full HP; do loot/XP/combat-end fire on the death tick before the
+  revive.
+
+  **fleetest probe implemented (2026-12-18, same branch, packed+installed)**:
+  `!chaos_nemesis fleetest [kill]` in Nemesis.lua lifts the chain verbatim
+  (Died arity 1 → SetCanFight 0 → Resurrect → AddBoosts Invulnerable →
+  WaitForRealtime 2 s → CharacterMoveToPosition Sprint +25 m on X →
+  WaitForRealtime 3 s → SetOnStage 0) with per-step logging + a
+  post-resurrect HP re-read (candidate getters GetHitPoints/GetHp/GetHealth
+  + entity StatsComponent.HitPoints; the 1-HP setup damages via the
+  !chaos_leak-proven ApplyDamage). The Invulnerable boost is MMM's own
+  (MMM Utility.txt) — pcall-guarded, present on MMM installs. sim_nemesis
+  +10 checks (680/680). In-game verification pending: Resurrect HP restore,
+  loot/XP/combat-end on the death tick.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 

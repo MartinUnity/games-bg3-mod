@@ -12,7 +12,12 @@ Covers the pure/logic surface the MVP adds:
   - party-size-driven rolls (#DB_Players) and first-N spawn order,
   - SessionLoaded dropping the roster cache so a load re-reads the ledger,
   - malformed ledger lines skipped without crashing the load,
-  - the !chaos_nemesis console command (status / probe / force) running clean.
+  - the !chaos_nemesis console command (status / probe / force / fleetest)
+    running clean,
+  - fleetest: the neutral 1-HP body (damage to hp-1 via the proven ApplyDamage
+    route) and the full MMM Died->Resurrect->Invulnerable->flee-sprint->
+    despawn chain, manual-kill and hands-free 'kill' variants (realtime timers
+    stubbed to run immediately).
 
 Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
@@ -41,7 +46,8 @@ function log(...) return nil end
 LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
 Ext = {
     Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
-    Timer = { WaitFor = function (ms, fn) return true end },
+    Timer = { WaitFor = function (ms, fn) return true end,
+              WaitForRealtime = function (ms, fn) fn() return true end },
     Events = { SessionLoaded = { Subscribe = function (self, fn)
         SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
     Entity = { Get = function (guid) return nil end },
@@ -50,6 +56,14 @@ Ext = {
 function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
 
 SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+CALLS = {}          -- generic Osi call recorder for the fleetest chain
+HP_VALUE = 22       -- stubbed live HP returned by Osi.GetHitPoints
+local function rec(name, ...)
+    local a = { ... }
+    a.n = select("#", ...)
+    CALLS[#CALLS + 1] = { name = name, args = a }
+    return true
+end
 Osi = {
     GetHostCharacter = function () return "host-guid" end,
     GetPosition = function () return 100, 5, 200 end,
@@ -61,6 +75,13 @@ Osi = {
     AppearAtPosition = function () return true end,
     IsDead = function () return 0 end,
     SetStoryDisplayName = function () return true end,
+    SetCanFight = function (...) return rec("SetCanFight", ...) end,
+    Resurrect = function (...) return rec("Resurrect", ...) end,
+    AddBoosts = function (...) return rec("AddBoosts", ...) end,
+    CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
+    SetOnStage = function (...) return rec("SetOnStage", ...) end,
+    ApplyDamage = function (...) return rec("ApplyDamage", ...) end,
+    GetHitPoints = function () return HP_VALUE end,
 }
 
 PLAYERS = {}
@@ -118,6 +139,9 @@ fillTeam("paladin", { 5, 7 })   -- L5+-only ladder: must resolve, never vanish
 BUILD_WP = { fighter_brute = "twohand" }
 BUILD_PROFS = { fighter_brute = "SimpleWeapons" }
 
+function teamEntry(slot, lvl, raceKey)
+    return { id = "CHAOST_fighter_dual_L1_human_m_x", nm = "TestBody" }
+end
 function markSpawned(g) MARKED[#MARKED + 1] = g end
 function tagAsOurs(g) TAGGED[#TAGGED + 1] = g end
 function applyHonourBoost(g) end
@@ -134,6 +158,7 @@ return {
     sizeRangeFor = sizeRangeFor, parseEntry = parseEntry, entryLine = entryLine,
     ensureRoster = ensureRoster, entryForMember = entryForMember,
     spawnParty = spawnParty, partySizeNow = partySizeNow,
+    fleetest = fleetest, armFleeOnDeath = armFleeOnDeath, readHp = readHp,
     _getRoster = function () return roster end,
     _resetRoster = function () roster = nil end,
 }
@@ -145,6 +170,7 @@ math.randomseed(20261218)
 local function resetGlobals()
     LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
     SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+    CALLS, HP_VALUE = {}, 22
     PLAYERS, NAME_COUNTER = {}, 0
 end
 -- a fresh chunk per scenario: the module's roster cache starts nil again
@@ -309,6 +335,48 @@ check("console command registered", COMMANDS.chaos_nemesis ~= nil)
 check("status subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "status"))
 check("probe subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "probe"))
 check("force subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "force", "2"))
+
+-- 15. fleetest: neutral 1-HP body + the MMM Died->resurrect->flee->despawn chain
+local function callsNamed(nm)
+    local out = {}
+    for _, c in ipairs(CALLS) do if c.name == nm then out[#out + 1] = c end end
+    return out
+end
+mod = fresh()
+mod.fleetest(nil)
+check("fleetest spawned one body", #SPAWNED == 1, tostring(#SPAWNED))
+check("readHp reads the GetHitPoints candidate", mod.readHp("mob-1") == 22)
+local dmg1 = callsNamed("ApplyDamage")
+check("damaged to 1 HP (22 -> 21 damage)", #dmg1 == 1 and dmg1[1].args[2] == 21,
+      tostring(#dmg1) .. " calls")
+local can0 = callsNamed("SetCanFight")
+check("body neutral at spawn (SetCanFight 0)",
+      #can0 == 1 and can0[1].args[2] == 0)
+LISTENERS.Died("mob-1")   -- simulate the player's killing blow
+local rres = callsNamed("Resurrect")
+check("Died -> Resurrect (\"\",0)",
+      #rres == 1 and rres[1].args[2] == "" and rres[1].args[3] == 0)
+local boosts = callsNamed("AddBoosts")
+check("Died -> Invulnerable boost attempted",
+      #boosts == 1 and boosts[1].args[2] == "Invulnerable")
+local moves = callsNamed("CharacterMoveToPosition")
+check("flee sprint ordered +25m on X (100 -> 125)",
+      #moves == 1 and moves[1].args[2] == 125 and moves[1].args[5] == "Sprint",
+      tostring(#moves) .. " moves")
+local stage = callsNamed("SetOnStage")
+check("despawn SetOnStage(0)", #stage == 1 and stage[1].args[2] == 0)
+
+-- hands-free variant through the console command: fleetest kill
+mod = fresh()
+COMMANDS.chaos_nemesis("chaos_nemesis", "fleetest", "kill")
+local dmg2 = callsNamed("ApplyDamage")
+check("fleetest kill: 1HP chip + auto-kill 9999",
+      #dmg2 == 2 and dmg2[1].args[2] == 21 and dmg2[2].args[2] == 9999,
+      tostring(#dmg2) .. " calls")
+LISTENERS.Died("mob-1")
+check("auto-kill run still resurrects + flees + despawns",
+      #callsNamed("Resurrect") == 1 and #callsNamed("CharacterMoveToPosition") == 1
+      and #callsNamed("SetOnStage") == 1)
 """
 
 

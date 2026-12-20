@@ -30,6 +30,11 @@
 --  * MVP has NO auto-trigger: !chaos_nemesis force spawns on demand. The per-level
 --    budget + XP-paced channels (ambush heartbeat / round-1 crash) come in phase 2,
 --    once the probe below has found a readable current-XP query.
+--  * Phase-3 probe (below): !chaos_nemesis fleetest [kill] lifts the MMM
+--    death->resurrect->flee->despawn chain onto one neutral body. Owner
+--    2026-12-18: post-death resurrect is ONE-SHOT-PROOF, unlike an HP
+--    intercept — a killing crit never gives a HP poll a chance, but Died
+--    always fires. The sequence is reused for real members once verified.
 
 local NEM_LEDGER = "ChaosNemesis"
 local NEM_MAX_ROSTER = 12        -- hard cap; the size table's highest roll is 12
@@ -310,9 +315,116 @@ local function nemesisProbe()
     end
 end
 
+-- ---------------------------------------------------------------------------
+-- Phase-3 probe: death -> resurrect -> flee -> despawn (ManyMoreMonsters lift,
+-- MonsterJam/Wildlands.lua ~1291 Team Trajectory). !chaos_nemesis fleetest [kill]
+--   spawns ONE neutral body on top of the host (SetCanFight 0 = never fights
+--   back), tries to leave it at 1 HP when a live HP getter exists (damage via
+--   the !chaos_leak-proven Osi.ApplyDamage), and arms the MMM chain:
+--     Died -> SetCanFight(0) -> Resurrect -> AddBoosts(Invulnerable)
+--          -> WaitForRealtime(2s) -> CharacterMoveToPosition(Sprint, flee point)
+--          -> WaitForRealtime(3s) -> SetOnStage(0) despawn
+--   Every step is logged; post-resurrect HP is re-read to answer "does
+--   Resurrect restore full HP?". 'kill' auto-kills after 3 s (hands-free run).
+--   Notes: the body is a probe, not a roster member — no markSpawned/tagAsOurs/
+--   EquipMob, and no tutorial gate (console test, same as force). The
+--   Invulnerable boost is MMM's own (MMM Utility.txt): present on installs
+--   with MMM; without it the boost call is pcall-guarded and the flee window
+--   simply is not invulnerable.
+
+local FLEE_WAIT_MS = 2000       -- MMM: pause before the flee sprint
+local FLEE_AFTER_MS = 3000      -- MMM: despawn after the flee
+local FLEE_DIST = 25            -- metres from the host
+
+-- candidate live-HP getters (the repo has no proven one: !chaos_kit only
+-- prints BAKED template hp). First candidate returning a number wins.
+local HP_PROBES = { "GetHitPoints", "GetHp", "GetHealth" }
+
+local function readHp(guid)
+    for _, nm in ipairs(HP_PROBES) do
+        local fn = Osi[nm]
+        if type(fn) ~= "nil" then
+            local ok, res = pcall(fn, guid)
+            if ok and tonumber(res) then return tonumber(res), nm end
+        end
+    end
+    local okE, ent = pcall(Ext.Entity.Get, guid)
+    if okE and ent then
+        local okC, v = pcall(function () return ent.StatsComponent.HitPoints end)
+        if okC and tonumber(v) then
+            return tonumber(v), "entity.StatsComponent.HitPoints"
+        end
+    end
+    return nil, nil
+end
+
+-- MMM Team-Trajectory lift, per guid. The flee point is fixed at arm time
+-- (host position + FLEE_DIST on X) so the sequence never needs GetPosition on
+-- a dead/reaped actor (the true,nil landmine).
+local function armFleeOnDeath(guid, nm, fx, fy, fz)
+    Ext.Osiris.RegisterListener("Died", 1, "after", function (dead)
+        if dead ~= guid then return end
+        log("fleetest: Died ->", nm, "- resurrect+flee sequence start")
+        pcall(Osi.SetCanFight, guid, 0)
+        local okR, errR = pcall(Osi.Resurrect, guid, "", 0)
+        log("fleetest: Resurrect sent -", okR and "ok" or tostring(errR))
+        local okB, errB = pcall(Osi.AddBoosts, guid, "Invulnerable", "", guid)
+        log("fleetest: Invulnerable boost -", okB and "sent" or tostring(errB))
+        local hpNow, hpSrc = readHp(guid)
+        log("fleetest: post-resurrect HP",
+            hpNow and tostring(hpNow) or "unreadable",
+            hpSrc and ("(" .. hpSrc .. ")") or "")
+        pcall(Ext.Timer.WaitForRealtime, FLEE_WAIT_MS, function ()
+            pcall(Osi.CharacterMoveToPosition, guid, fx, fy, fz, "Sprint", "", 0)
+            log("fleetest: flee sprint ordered ->", fx, fy, fz)
+            pcall(Ext.Timer.WaitForRealtime, FLEE_AFTER_MS, function ()
+                pcall(Osi.SetOnStage, guid, 0)
+                log("fleetest: SetOnStage(0) - despawned", nm)
+            end)
+        end)
+    end)
+end
+
+local function fleetest(arg)
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if not host or host == "" then log("fleetest: no host character") return end
+    local okP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okP or type(px) ~= "number" then
+        log("fleetest: host position unreadable") return
+    end
+    local base = hostLevel(host)
+    local entry = teamEntry and teamEntry("melee_dps", base, nil) or nil
+    if not entry then log("fleetest: no melee_dps template at level", base) return end
+    local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+    if not okC or not mob or mob == "" then
+        log("fleetest: CreateAtObject FAILED -", tostring(mob)) return
+    end
+    pcall(Osi.AppearAtPosition, mob, px, py, pz, 0, "", "", 0)   -- on top of the host
+    pcall(Osi.SetCanFight, mob, 0)   -- neutral: never fights back
+    local hp, hpSrc = readHp(mob)
+    if hp and hp > 1 then
+        pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
+        log("fleetest: damaged to 1 HP (", hp, "->1 via ", hpSrc, ")")
+    elseif hp then
+        log("fleetest: already at", hp, "HP - no damage needed")
+    else
+        log("fleetest: no live HP getter found - leaving full HP")
+    end
+    armFleeOnDeath(mob, entry.nm or "fleetest-body", px + FLEE_DIST, py, pz)
+    log("fleetest: armed ->", mob,
+        "| kill it yourself, or '!chaos_nemesis fleetest kill' for a hands-free run")
+    if arg == "kill" then
+        pcall(Ext.Timer.WaitForRealtime, 3000, function ()
+            pcall(Osi.ApplyDamage, mob, 9999, "Bludgeoning", host)
+            log("fleetest: auto-kill sent (9999 bludgeoning)")
+        end)
+    end
+end
+
 Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     sub = tostring(sub or "status"):lower()
     if sub == "probe" then nemesisProbe() return end
+    if sub == "fleetest" then fleetest(arg) return end
     if sub == "force" then
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
         spawnParty(host, hostLevel(host), tonumber(arg), true)
