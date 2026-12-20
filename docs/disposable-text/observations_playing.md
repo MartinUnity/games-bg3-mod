@@ -349,3 +349,12 @@ become ENGINE-engaged (dragged into others' fights) while nemAmbush stays
 set - only the TTL cleans that up; possible refinement: heartbeat checks
 member IsInCombat and treats it as engaged. Save+load ledger-restore test
 pending (owner starting log 018-10).
+
+Owner addendum (same log): to provoke the party the owner SHOT and
+damaged ONE member before fleeing (still yellow at that point; no kill,
+no Died lines). On return in stealth the party was red - the engine's
+retaliation to the player's attack, not mod aggro (owner hypothesis: without
+the shot they would have stayed yellow). So PLAYER-PROVOKED engagement also
+leaves nemAmbush set: fleeing after provoking does not despawn the party,
+TTL only. The proposed member-IsInCombat heartbeat check covers both
+engine- and player-provoked engagement with one rule - owner to decide.

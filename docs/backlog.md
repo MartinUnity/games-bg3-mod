@@ -344,16 +344,21 @@ when they graduate. Date each entry; delete when done or rejected.
   mutation test pre-fix fails; full sim suite green.
 
   **Edge case from obs #018-9 (2026-12-20, owner to decide)**: a waiting
-  ambush party can become ENGINE-engaged without our aggro code firing -
-  dragged into another group's fight / turned hostile by the engine (018-9:
-  party was yellow/neutral during the wisps fight, red when the owner
-  circled back in stealth; no AGGRO log line). nemAmbush then stays set, so
-  the disengage cleanup's waiting-party skip applies and only the 20 min TTL
-  cleans the party up (budget never spent either). Possible refinement: in
-  the 15 s heartbeat, if any waiting member reads IsInCombat == 1, treat the
-  party as engaged - spend the budget (automatic channel) and clear the
-  waiting state so the disengage despawn can act. Not implemented; owner's
-  call whether engine-engaged parties should count as engagements.
+  ambush party can become engaged WITHOUT our aggro code firing, in two
+  ways - (a) ENGINE-engaged: dragged into another group's fight / turned
+  hostile by the engine (018-9: yellow during the wisps fight, red when the
+  owner circled back in stealth); (b) PLAYER-PROVOKED: the owner shot and
+  damaged one member before fleeing (still yellow at that point; the
+  engine's retaliation turned the party red on the player). In both cases
+  nemAmbush stays set, so the disengage cleanup's waiting-party skip
+  applies and only the 20 min TTL cleans the party up (budget never spent
+  either). Possible refinement: in the 15 s heartbeat, if any waiting
+  member reads IsInCombat == 1, treat the party as engaged - spend the
+  budget (automatic channel only; forced never spends) and clear the
+  waiting state so the disengage despawn can act when the player next
+  leaves combat. One check covers both engagement sources. Not
+  implemented; owner's call whether engaged-by-anyone parties should count
+  as engagements (immediate despawn on flee) or TTL-only is fine.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
