@@ -59,8 +59,8 @@ when they graduate. Date each entry; delete when done or rejected.
   structural. Detonation has no mlvl gate (unlike Smokepowder's >= 11) — flagged,
   unchanged. Verified by `tools/sim_support_arrows.py` (new): 8512/8512 checks on the real
   `Equip.lua`; the old code failed 223/300 trials with stack > 1.
-- **Recurring nemesis party (owner, 2026-12-18, planning stage — design refined
-  same session)**: named rival party, persisted per run in a ledger, recurring
+- **Recurring nemesis party (owner, 2026-12-18; MVP SHIPPED in workspace,
+  not packed — see status at entry end)**: named rival party, persisted per run in a ledger, recurring
   ~1-2 fights per player level, levelling via the pre-minted CHAOST template
   ladder (no runtime leveling — SetLevel crash landmine). **Decisions**:
   (a) REUSE the CHAOST matrix (`CHAOS_TEAMS[build][level]` × race/gender) — no
@@ -97,6 +97,33 @@ when they graduate. Date each entry; delete when done or rejected.
   roster removal. Phasing: MVP (roster + growing-roster logic + persistence +
   console commands incl. XP and party-size probes) → ambush channel → crash
   channel → ladder+flee → polish.
+
+  **MVP status (2026-12-18, branch `feat-nemesis-party`, uncommitted→committed
+  as checkpoint)**: `Server/Nemesis.lua` + `tools/sim_nemesis.py` (669 checks,
+  all green; full sim suite + `lint_lua.py` green). Ledger `ChaosNemesis`
+  (mod var + `ChaosUL_Nemesis` user var), entry format
+  `name|build|race|gender|role`; `ensureRoster()` fills core of 4 via
+  `pickBuild` then appends to the party-size row; `spawnNemesisTeam()` picks
+  `CHAOS_TEAMS[build][*]` at the host-level rung (race/gender-filtered, ties
+  lower); tutorial gate `^TUT_`; spawns `markSpawned` + `tagAsOurs`
+  (CHAOS_Spawn) so the patrol guard suppresses ALL reinforcement channels in
+  nemesis fights. No auto-trigger yet. Console: `!chaos_nemesis` (status),
+  `!chaos_nemesis probe` (XP getters + DB_Players + TUT flag — the phase-2
+  probe), `!chaos_nemesis force [N]`. Flavor.lua: `villainName` → global
+  `VillainName()`. NEXT: owner packs+installs, runs `probe` in-game.
+
+  **ManyMoreMonsters lift (2026-12-18, offline pak extract `/tmp/opencode/mmm`)**:
+  their "Team Trajectile" (Adam1/Liam1/Mike1 = pre-placed level NPCs,
+  `MMM_THIEFTRIO_*` root templates, NOT Lua-spawned) uses a **post-death
+  resurrect+flee** in `MonsterJam/Wildlands.lua` ~1291: `Died` listener
+  (arity 1, after) per member → `Osi.SetCanFight(g,0)` +
+  `Osi.Resurrect(g,"",0)` + `Osi.AddBoosts(g,"Invulnerable","",g)` →
+  `WaitFor(2000)` → `Osi.CharacterMoveToPosition(g,x,y,z,"Sprint","",0)` flee
+  + overhead speak + `MMM_IGNOREAOO` status + `Osi.PlayEffect` +
+  `Osi.SetOnStage(g,0)` despawn. Candidate for phase 3 (owner open to
+  lifting it, replaces the pre-death HP-intercept idea). Phase-3 open
+  probes: does Resurrect restore full HP; do loot/XP/combat-end fire on the
+  death tick before the revive.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 

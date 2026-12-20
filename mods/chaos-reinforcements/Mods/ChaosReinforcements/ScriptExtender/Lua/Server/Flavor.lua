@@ -53,7 +53,7 @@ local dnDumped = false
 local function rand(lo, hi) return math.random(lo, hi) end
 local function pick(t) return t[rand(1, #t)] end
 
-local function villainName()
+function VillainName()
     return pick(FIRST) .. " " .. pick(EPITHET)
 end
 
@@ -258,7 +258,7 @@ end
 -- engine now composes ONE toast for the whole wave (join wording + this name), and two
 -- toasts in a row would just replace each other on screen.
 function FlavorLeaderCommon(created, isBoss, silent)
-    local name = villainName()
+    local name = VillainName()
     if isBoss then name = "BOSS " .. name end
     if LEADER_RENAME and created then
         renameViaStory(created, name)

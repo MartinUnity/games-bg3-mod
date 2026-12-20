@@ -35,6 +35,7 @@ registerVar("ChaosLeakedGear", OPTS)
 registerVar("ChaosLeaderNames", OPTS)
 registerVar("ChaosProbeSpawns", OPTS)
 registerVar("ChaosGroups", OPTS)
+registerVar("ChaosNemesis", OPTS)   -- v3.115: the nemesis-party roster ledger (Nemesis.lua)
 registerVar("ChaosStoreProbe", OPTS)
 -- v3.61 fallback backend: a USER variable on the host character holding all four ledgers as a
 -- table (persistent, restored with the savegame - vendor doc "Persistence"). Registered here
@@ -53,7 +54,7 @@ local function registerUserVar(name, opts)
 end
 -- one variable per ledger (strings; a table read back is a proxy, not a table - v3.65)
 for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "ChaosUL_Groups",
-                        "ChaosUL_Probe" }) do
+                        "ChaosUL_Nemesis", "ChaosUL_Probe" }) do
     registerUserVar(name, { Server = true, Client = true, Persistent = true })
 end
 
@@ -69,6 +70,7 @@ Ext.Require("Server/Toggle.lua")
 Ext.Require("Server/Tune.lua")     -- wraps diffProfile(): live number tuning, must load before the engines
 Ext.Require("Server/Chaos.lua")
 Ext.Require("Server/Wild.lua")
+Ext.Require("Server/Nemesis.lua")   -- recurring named rival party (roster + forced spawn)
 for _, note in ipairs(notes) do log(note) end
 -- Ext.Print is nil on the SERVER runtime (this version) -> it threw "attempt to call
 -- a nil value (field 'Print')" every load. Use log() (Common.lua is already required).

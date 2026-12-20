@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Offline harness for the nemesis-party MVP in Server/Nemesis.lua (2026-12-18).
+
+Covers the pure/logic surface the MVP adds:
+  - the owner size table (party 1..10 -> (low,high), clamping outside 1..10),
+  - ledger entry parse/roundtrip (name|build|race|gender|role),
+  - first generation fills the core team; growth APPENDS and never re-orders or
+    re-rolls existing members (identity continuity); the 12-member cap,
+  - template picking from CHAOS_TEAMS: race_gender filter, closest-level pick with
+    ties going lower, L5+-only builds resolving to their lowest rung (not vanishing),
+  - the ^TUT_ tutorial gate refusing spawns,
+  - party-size-driven rolls (#DB_Players) and first-N spawn order,
+  - SessionLoaded dropping the roster cache so a load re-reads the ledger,
+  - malformed ledger lines skipped without crashing the load,
+  - the !chaos_nemesis console command (status / probe / force) running clean.
+
+Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
+Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
+Run:
+    /tmp/opencode/luachk/bin/python tools/sim_nemesis.py
+"""
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NEMESIS = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                       "ScriptExtender", "Lua", "Server", "Nemesis.lua")
+
+STUBS = r"""
+PASSED, FAILED, FAILS = 0, 0, {}
+function check(name, cond, detail)
+    if cond then
+        PASSED = PASSED + 1
+    else
+        FAILED = FAILED + 1
+        FAILS[#FAILS + 1] = name .. (detail and (" [got " .. tostring(detail) .. "]") or "")
+    end
+end
+function log(...) return nil end
+
+LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
+Ext = {
+    Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
+    Timer = { WaitFor = function (ms, fn) return true end },
+    Events = { SessionLoaded = { Subscribe = function (self, fn)
+        SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
+    Entity = { Get = function (guid) return nil end },
+    IO = { SaveFile = function () return true end },
+}
+function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
+
+SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+Osi = {
+    GetHostCharacter = function () return "host-guid" end,
+    GetPosition = function () return 100, 5, 200 end,
+    GetLevel = function () return 5 end,
+    CreateAtObject = function (tpl, anchor)
+        SPAWNED[#SPAWNED + 1] = tpl
+        return "mob-" .. #SPAWNED
+    end,
+    AppearAtPosition = function () return true end,
+    IsDead = function () return 0 end,
+    SetStoryDisplayName = function () return true end,
+}
+
+PLAYERS = {}
+function factGuids(db, n)
+    if db == "DB_Players" then return PLAYERS end
+    return {}
+end
+
+LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
+function LedgerRead(name)
+    LEDGER_READS = LEDGER_READS + 1
+    local v = LEDGER_STORE[name]
+    if v then return true, v end
+    return true, {}
+end
+function LedgerWrite(name, entries, maxCount, maxBytes)
+    LEDGER_STORE[name] = entries
+    LEDGER_WRITES[#LEDGER_WRITES + 1] = { name = name, n = #entries }
+    return 0
+end
+function LedgerBackend() return "modvar" end
+
+-- team/composer fixtures (Common.lua + TeamTemplates.lua supply these in game)
+TEAM_FILL = { "melee_dps", "ranged", "caster", "healer", "wildcard" }
+function donorRaces() return { "human", "dwarf", "elf" } end
+function teamLevelFor(base) return base end
+function pickBuild(slot, lvl)
+    local m = { tank = "fighter_brute", melee_dps = "fighter_dual",
+                ranged = "hunter", healer = "cleric" }
+    return m[slot] or "fighter_brute"
+end
+NAME_COUNTER = 0
+function VillainName()
+    NAME_COUNTER = NAME_COUNTER + 1
+    return "TestName " .. NAME_COUNTER
+end
+-- full race_gender coverage per build/level, like the real CHAOS_TEAMS matrix
+-- (178 builds x 11 donors); ids are generated so every member can resolve a template
+CHAOS_TEAMS = {}
+local function fillTeam(build, levels)
+    CHAOS_TEAMS[build] = {}
+    for _, lvl in ipairs(levels) do
+        local list = {}
+        for _, rg in ipairs({ "human_m", "human_f", "dwarf_m", "dwarf_f", "elf_m", "elf_f" }) do
+            list[#list + 1] = "CHAOST_" .. build .. "_L" .. lvl .. "_" .. rg .. "_x"
+        end
+        CHAOS_TEAMS[build][lvl] = list
+    end
+end
+fillTeam("fighter_brute", { 1, 3, 5 })
+fillTeam("fighter_dual", { 1 })
+fillTeam("hunter", { 1 })
+fillTeam("cleric", { 1 })
+fillTeam("paladin", { 5, 7 })   -- L5+-only ladder: must resolve, never vanish
+BUILD_WP = { fighter_brute = "twohand" }
+BUILD_PROFS = { fighter_brute = "SimpleWeapons" }
+
+function markSpawned(g) MARKED[#MARKED + 1] = g end
+function tagAsOurs(g) TAGGED[#TAGGED + 1] = g end
+function applyHonourBoost(g) end
+function EquipMob(mob, base, entry)
+    EQUIPPED[#EQUIPPED + 1] = { mob = mob, id = entry.id, nm = entry.nm }
+end
+function FlavorNameFix(mob, nm) NAMEFIXED[#NAMEFIXED + 1] = { mob = mob, nm = nm } end
+"""
+
+# Nemesis.lua's helpers are file-locals; the appended return hands them to the tests,
+# plus two hooks for the roster cache (a plain Lua upvalue, safe to poke).
+EXPORT = r"""
+return {
+    sizeRangeFor = sizeRangeFor, parseEntry = parseEntry, entryLine = entryLine,
+    ensureRoster = ensureRoster, entryForMember = entryForMember,
+    spawnParty = spawnParty, partySizeNow = partySizeNow,
+    _getRoster = function () return roster end,
+    _resetRoster = function () roster = nil end,
+}
+"""
+
+TESTS = r"""
+math.randomseed(20261218)
+
+local function resetGlobals()
+    LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
+    SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+    PLAYERS, NAME_COUNTER = {}, 0
+end
+-- a fresh chunk per scenario: the module's roster cache starts nil again
+local function fresh()
+    resetGlobals()
+    return assert(load(__SRC .. "\n" .. __EXPORT))()
+end
+
+-- 1. the owner size table, including clamping outside 1..10
+local mod = fresh()
+local EXPECT = { [1] = { 1, 1 }, [2] = { 2, 2 }, [3] = { 2, 4 }, [4] = { 3, 5 },
+                 [5] = { 4, 7 }, [6] = { 5, 8 }, [7] = { 6, 9 }, [8] = { 6, 10 },
+                 [9] = { 7, 11 }, [10] = { 8, 12 } }
+for n = 1, 10 do
+    local lo, hi = mod.sizeRangeFor(n)
+    check("size row " .. n .. " low", lo == EXPECT[n][1], tostring(lo))
+    check("size row " .. n .. " high", hi == EXPECT[n][2], tostring(hi))
+end
+local lo, hi = mod.sizeRangeFor(0)
+check("clamp 0 -> row 1", lo == 1 and hi == 1, tostring(lo) .. "-" .. tostring(hi))
+lo, hi = mod.sizeRangeFor(99)
+check("clamp 99 -> row 10", lo == 8 and hi == 12, tostring(lo) .. "-" .. tostring(hi))
+lo, hi = mod.sizeRangeFor(nil)
+check("nil -> row 1", lo == 1 and hi == 1)
+lo, hi = mod.sizeRangeFor("4")
+check("string '4' -> row 4", lo == 3 and hi == 5, tostring(lo) .. "-" .. tostring(hi))
+for n = 1, 12 do
+    for _ = 1, 50 do
+        local l2, h2 = mod.sizeRangeFor(n)
+        local roll = math.random(l2, h2)
+        check("roll in range party " .. n, roll >= l2 and roll <= h2, tostring(roll))
+    end
+end
+
+-- 2. ledger entry parse + roundtrip
+local m = mod.parseEntry("Vex the Cruel|fighter_brute|dwarf|f|tank")
+check("parse valid entry", m and m.name == "Vex the Cruel" and m.build == "fighter_brute"
+      and m.race == "dwarf" and m.gender == "f" and m.role == "tank")
+check("malformed entry -> nil", mod.parseEntry("bad|line") == nil)
+check("empty entry -> nil", mod.parseEntry("") == nil)
+check("entry roundtrip", mod.entryLine(m) == "Vex the Cruel|fighter_brute|dwarf|f|tank")
+
+-- 3. first generation on an empty ledger fills the core team (desired 3 -> 4 core)
+mod = fresh()
+local r = mod.ensureRoster(3, 5)
+check("core team size 4", #r == 4, tostring(#r))
+local names = {}
+for i, mem in ipairs(r) do
+    check("member " .. i .. " wellformed",
+          mem.name and mem.build and mem.race and mem.gender and mem.role)
+    check("member " .. i .. " unique name", not names[mem.name])
+    names[mem.name] = true
+end
+check("core builds by slot", r[1].build == "fighter_brute" and r[2].build == "fighter_dual"
+      and r[3].build == "hunter" and r[4].build == "cleric")
+check("core persisted once", #LEDGER_WRITES == 1 and LEDGER_WRITES[1].n == 4)
+check("ledger holds 4 lines", #LEDGER_STORE.ChaosNemesis == 4)
+
+-- 4. growth APPENDS: the first 4 identities are unchanged, recruits join at the end
+local before = {}
+for i, mem in ipairs(r) do before[i] = mod.entryLine(mem) end
+r = mod.ensureRoster(7, 5)
+check("grown to 7", #r == 7, tostring(#r))
+local same = true
+for i = 1, 4 do
+    if mod.entryLine(r[i]) ~= before[i] then same = false end
+end
+check("first 4 identities unchanged", same)
+check("growth persisted again", #LEDGER_WRITES == 2 and LEDGER_WRITES[2].n == 7)
+
+-- 5. the roster never exceeds the cap
+r = mod.ensureRoster(20, 5)
+check("roster capped at 12", #r == 12, tostring(#r))
+
+-- 6. template picking from CHAOS_TEAMS
+mod = fresh()
+local dwarf = { name = "X", build = "fighter_brute", race = "dwarf", gender = "f", role = "tank" }
+local e = mod.entryForMember(dwarf, 5)
+check("exact level pick", e and e.id == "CHAOST_fighter_brute_L5_dwarf_f_x", e and e.id)
+e = mod.entryForMember(dwarf, 4)
+check("level tie goes lower (L3 over L5)", e and e.id == "CHAOST_fighter_brute_L3_dwarf_f_x",
+      e and e.id)
+local pal = { name = "P", build = "paladin", race = "dwarf", gender = "f", role = "tank" }
+e = mod.entryForMember(pal, 2)
+check("L5+-only build resolves to its lowest rung, not nil",
+      e and e.id == "CHAOST_paladin_L5_dwarf_f_x", e and e.id)
+local gob = { name = "G", build = "fighter_brute", race = "goblin", gender = "m", role = "tank" }
+check("no race_gender match -> nil", mod.entryForMember(gob, 5) == nil)
+check("unknown build -> nil", mod.entryForMember({ build = "nope" }, 5) == nil)
+
+-- 7. the ^TUT_ tutorial gate refuses spawns; the next level allows them
+mod = fresh()
+LISTENERS.LevelLoaded("TUT_Nautiloid")
+local res = mod.spawnParty("host-guid", 5, 2)
+check("tutorial spawn refused", #res == 0 and #SPAWNED == 0, tostring(#SPAWNED))
+LISTENERS.LevelLoaded("WLD_Test")
+res = mod.spawnParty("host-guid", 5, 2)
+check("post-tutorial spawn works", #res == 2 and #SPAWNED == 2, tostring(#SPAWNED))
+check("every spawn tagged CHAOS_Spawn (patrol-guard suppression)", #TAGGED == 2)
+check("every spawn marked in the registry", #MARKED == 2)
+check("every spawn equipped", #EQUIPPED == 2)
+check("every spawn named via FlavorNameFix", #NAMEFIXED == 2)
+
+-- 8. party-size-driven roll + first-N spawn order (identity continuity in play)
+mod = fresh()
+PLAYERS = { 1, 2, 3 }   -- party of 3 -> size range 2-4
+res = mod.spawnParty("host-guid", 5, nil)
+check("rolled count within 2-4", #res >= 2 and #res <= 4, tostring(#res))
+check("partySizeNow reads DB_Players", mod.partySizeNow() == 3)
+local r = mod._getRoster()
+local namedInOrder = true
+for i, nf in ipairs(NAMEFIXED) do
+    if nf.nm ~= r[i].name then namedInOrder = false end
+end
+check("spawns are the FIRST N roster members in order", namedInOrder)
+
+-- 9. explicit count spawns exactly that many; the core roster still fills to 4
+mod = fresh()
+res = mod.spawnParty("host-guid", 5, 2)
+check("explicit 2 spawns 2", #res == 2, tostring(#res))
+check("core roster 4 after ensure", #mod._getRoster() == 4)
+
+-- 10. a later bigger spawn grows the roster WITHOUT renaming the core
+local beforeNames = {}
+for i, mem in ipairs(mod._getRoster()) do beforeNames[i] = mem.name end
+res = mod.spawnParty("host-guid", 5, 7)
+check("big spawn lands 7", #res == 7, tostring(#res))
+local r2 = mod._getRoster()
+local kept = true
+for i = 1, 4 do
+    if r2[i].name ~= beforeNames[i] then kept = false end
+end
+check("earlier core names kept after growth", kept)
+
+-- 11. an oversized request caps at the roster maximum
+res = mod.spawnParty("host-guid", 5, 20)
+check("spawn capped at roster 12", #res == 12 and #mod._getRoster() == 12, tostring(#res))
+
+-- 12. SessionLoaded drops the roster cache so a load re-reads the ledger
+mod = fresh()
+mod.ensureRoster(3, 5)
+local readsBefore = LEDGER_READS
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+mod.ensureRoster(3, 5)
+check("SessionLoaded reset -> ledger re-read", LEDGER_READS > readsBefore,
+      tostring(LEDGER_READS) .. " vs " .. tostring(readsBefore))
+
+-- 13. malformed ledger lines are skipped; valid ones still load
+mod = fresh()
+LEDGER_STORE.ChaosNemesis = { "bad|line", "Vex|fighter_brute|dwarf|f|tank" }
+local r = mod.ensureRoster(1, 5)
+check("malformed skipped, valid loaded", #r == 1 and r[1].name == "Vex", tostring(#r))
+
+-- 14. the console command is registered and all three subcommands run clean
+check("console command registered", COMMANDS.chaos_nemesis ~= nil)
+check("status subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "status"))
+check("probe subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "probe"))
+check("force subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "force", "2"))
+"""
+
+
+def run_lua(src):
+    from lupa import LuaRuntime
+    rt = LuaRuntime(unpack_returned_tuples=True)
+    rt.execute(STUBS)
+    g = rt.globals()
+    g["__SRC"] = src
+    g["__EXPORT"] = EXPORT
+    rt.execute(TESTS)
+    msgs_raw = str(rt.eval("table.concat(FAILS, '|')") or "")
+    return int(g["PASSED"]), int(g["FAILED"]), [m for m in msgs_raw.split("|") if m]
+
+
+def main():
+    with open(NEMESIS, encoding="utf-8") as f:
+        src = f.read()
+    passed, failed, fails = run_lua(src)
+    for m in fails:
+        print("   FAIL:", m)
+    print(f"nemesis logic: {passed - failed}/{passed} checks passed")
+    ok = failed == 0
+    print("PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

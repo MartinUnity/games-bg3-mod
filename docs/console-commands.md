@@ -46,6 +46,7 @@ game restart, nothing persisted).
 | `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers): list the current values, step a knob, or set one exactly; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
 | `!chaos_tune_next <knob>` | Same single step as casting the knob's shout (wrap included) | as above |
 | `!chaos_pathprobe [m]` | v3.112 reachability witness (source-proven pattern, GOTCHAS §2; PROVEN live + shipped as the v3.113 pocket guard): pathfinds the host to a point N metres east (default 30 = the wild ring, positive control) and 300m straight up (negative control) via `BeginPathfindingImmediate` + `FindPath` (which returns `GoalFound`), logging FindPath/GoalFound/SearchComplete/DestinationReached/ErrorCause/waypoint count (§3.17) | nothing, read-only |
+| `!chaos_nemesis [status\|probe\|force [N]]` | recurring-nemesis-party MVP (workspace only, not packed): status prints the `ChaosNemesis` ledger roster + current party size; `probe` dumps the XP getters + `DB_Players` counts + tutorial-level flag (the phase-2 XP/party-size probe); `force [N]` spawns N roster members at the host now (default = party-size row of the owner's size table) | `force` spawns a real fight; nothing auto-triggers yet |
 
 ## 2. Non-console equivalent
 
