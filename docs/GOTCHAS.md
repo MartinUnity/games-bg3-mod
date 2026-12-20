@@ -337,6 +337,10 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Hero_a1542c81-6895-929e-4522-10ce218bb360` (Common.lua) — faction
   control needs NO new templates; GetFaction right after SetFaction returns
   the stale template default (Wild.lua note) — re-read after a delay.
+  obs #018-5 VERIFIED: SetFaction(EVIL) applies after ~2 s (immediate reads
+  stale) and BOTH read paths agree then — GetFaction and entity.Faction
+  field_18/field_8 (both hold the faction GUID; field_0 = entity handle,
+  [DEAD] tag only while unsettled). reptest logs Osi.IsDead every round.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory

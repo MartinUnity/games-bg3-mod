@@ -195,9 +195,9 @@ when they graduate. Date each entry; delete when done or rejected.
   drives AI hostility — needs its own probe. NEXT: full BG3 restart (a save
   reload does not reload mods), then run `reptest`.
 
-  **obs #018-4 (2026-12-18, log in `disposable-text/`)**: reptest RAN —
-  loading a different game was enough to pick up the newly installed pak
-  (no full restart needed in this workflow). Probe results: **Osi.GetFaction
+  **obs #018-4 (2026-12-18, log in `disposable-text/`)**: reptest RAN after
+  the owner's full BG3 restart + load (mods reload ONLY on restart — owner
+  confirmed 2026-12-20). Probe results: **Osi.GetFaction
   WORKS** (returns "Name guid": host = `Hero Player1_…`; wolf, pool Guard
   AND CHAOST monk all = `Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e`);
   GetCharacterFaction/GetFactionFromCharacter/GetFactionReputation/
@@ -213,6 +213,21 @@ when they graduate. Date each entry; delete when done or rejected.
   delayed re-probe for the stale-after-SetFaction note (Wild.lua). Owner
   retest pending: `!chaos_nemesis reptest evil`, kill all three, watch for
   floating rep text.
+
+  **obs #018-5 (2026-12-20, log in `disposable-text/`, single session — the
+  ~2x file size is just the extra probe rounds + long field-value lines)**:
+  `reptest evil` VERIFIED SetFaction(EVIL): immediate post-SetFaction reads
+  are STALE (Neutral NPC), +2 s reads show `Evil_4be9261a-e481-8d9d-3528-
+  f36956a19b17` via BOTH Osi.GetFaction and entity.Faction field_18/field_8
+  (both = faction GUID; field_0 = entity handle carrying a [DEAD] tag only
+  while the actor is unsettled; SummonOwner=nil). Wolf control stayed
+  Neutral NPC_cfb709b3-… Host faction GUID = 6545a015-1b3d-66a4-6a0e-
+  6ec62065cdb7 (Hero Player1). Post-kill `reptest probe` (+00:02:13) still
+  read all three fine with no [DEAD] — inconclusive whether the kills
+  registered; **IsDead is now logged every probe round**. OPEN (owner input
+  needed): did the kills actually happen, and did any floating reputation
+  text appear over the head on EVIL kills vs the neutral wolf? That A/B
+  decides whether SetFaction is a reputation-control route for phase 3.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 

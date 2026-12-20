@@ -26,16 +26,17 @@
   kill (repeatable farm), resurrected mob can initiate dialogue — reputation
   handling is the open design question (backlog entry has the options).
   Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
-  721/721, full suite green; GOTCHAS §7/§8 have the findings. **reptest
-  probe (obs #018-4)**: loading a different game was enough to pick up the
-  new pak (reptest ran — no full restart needed). GetFaction WORKS; all
-  no-SetFaction spawns read Neutral NPC_cfb709b3-…; no reputation API among
-  candidates; entity.Faction component exists (fields SummonOwner/field_0/
-  field_18/field_8). Owner killed all three: no floating rep text. **reptest
-  v2 packed+installed**: field VALUE dumps + `reptest evil` mode
-  (SetFaction(EVIL) on chaost+poolguard, wolf neutral control) + 2 s delayed
-  re-probe (stale-after-SetFaction note). Owner: run
-  `!chaos_nemesis reptest evil`, kill all three, watch floating rep text.**
+  721/721, full suite green; GOTCHAS §7/§8 have the findings. **Mods reload
+  ONLY on a full BG3 restart + load** (owner confirmed 2026-12-20: "load a
+  game" always means restart). **obs #018-4**: all no-SetFaction spawns read
+  Neutral NPC_cfb709b3-… via GetFaction; no reputation API among candidates.
+  **obs #018-5 (reptest evil)**: SetFaction(EVIL) VERIFIED — immediate reads
+  stale (Neutral), +2 s reads Evil_4be9261a-… via BOTH GetFaction and
+  entity.Faction field_18/field_8 (= faction GUID; field_0 = entity handle,
+  [DEAD] tag only while unsettled; wolf control stayed Neutral). Post-kill
+  probe inconclusive on death/rep — IsDead now logged every probe round.
+  OPEN (owner input needed): did the 018-5 kills register, and did any
+  floating rep text appear (EVIL bodies vs neutral wolf)?**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

@@ -613,6 +613,12 @@ local FACTION_COMPS = { "Faction", "FactionComponent", "Reputation",
 local function repProbe(tag, guid)
     if not guid or guid == "" then log("reptest probe:", tag, "no guid") return end
     log("reptest probe:", tag, guid)
+    -- obs #018-5: the post-kill probe still read every body fine (no [DEAD]
+    -- tag in entity.Faction.field_0) - death was UNCONFIRMED. IsDead is now
+    -- logged every round so the log itself settles "did the kill register".
+    local okD, dead = pcall(Osi.IsDead, guid)
+    log("reptest probe:", tag, "Osi.IsDead ->",
+        okD and tostring(dead) or ("threw: " .. tostring(dead)))
     for _, nm in ipairs(FACTION_FNS) do
         local fn = Osi[nm]
         if type(fn) ~= "nil" then
