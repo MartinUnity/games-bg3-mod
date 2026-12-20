@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-8-adding-nemesis-party.log
+logfile: 018-9-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -325,5 +325,27 @@ completed the resurrect->flee->despawn chain; Grimjaw the Twice-Dead
 survived outside the walkable area ("No path") and kept the one-party gate
 blocked even after COMBAT ENDED. Owner rule: despawn living members when
 the player leaves combat (fleeing is a valid strategy, no budget refund)
--> shipped v3.116 (1 s combat-state poll, true->false edge only). Owner
-retest pending: restart + load, ambush, aggro, flee -> survivors vanish.
+-> shipped v3.116 (1 s combat-state poll, true->false edge only).
+
+Playtest 018-9 (v3.117, **VERIFIED**): the forced ambush logged "no
+pathable spot - FORCED spawn fails open" (WildFindSpot found nothing in
+that area; the automatic channel would have skipped the heartbeat there
+instead). The party spawned on top of a wild encounter (wisps); only the
+wisps were hostile to the player (nemesis party yellow/neutral). The player
+fled mid-fight; the 11-participant combat ran rounds 2-9 WITHOUT the player
+and ended by itself at +13:51 (round clock kept logging after the flee -
+the engine finishes fights outside the player's sphere of influence,
+owner's guess CONFIRMED). No nemesis member died (0 Died lines) - the
+party was left victorious. When the owner circled back in stealth the
+nemesis party was RED/hostile - engine-driven hostility (pulled into the
+fight / retaliation), NOT our aggro code (no AGGRO log line, no
+SetFaction(EVIL) from Nemesis.lua). Because our aggro never fired, nemAmbush
+stayed in the waiting state -> the disengage cleanup correctly skipped them
+(waiting parties are skipped by design) -> the 20 min TTL swept all 6
+members at +21:09 ("gate reopened"), exactly as designed. To see the v3.116
+disengage despawn fire, the party must aggro via OUR code (walk within 12 m
+of the centre), then flee. Edge case parked in backlog: a waiting party can
+become ENGINE-engaged (dragged into others' fights) while nemAmbush stays
+set - only the TTL cleans that up; possible refinement: heartbeat checks
+member IsInCombat and treats it as engaged. Save+load ledger-restore test
+pending (owner starting log 018-10).

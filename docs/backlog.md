@@ -343,6 +343,18 @@ when they graduate. Date each entry; delete when done or rejected.
   no-spend, WildFindSpot ok/none/absent, reset clears trigger ledger);
   mutation test pre-fix fails; full sim suite green.
 
+  **Edge case from obs #018-9 (2026-12-20, owner to decide)**: a waiting
+  ambush party can become ENGINE-engaged without our aggro code firing -
+  dragged into another group's fight / turned hostile by the engine (018-9:
+  party was yellow/neutral during the wisps fight, red when the owner
+  circled back in stealth; no AGGRO log line). nemAmbush then stays set, so
+  the disengage cleanup's waiting-party skip applies and only the 20 min TTL
+  cleans the party up (budget never spent either). Possible refinement: in
+  the 15 s heartbeat, if any waiting member reads IsInCombat == 1, treat the
+  party as engaged - spend the budget (automatic channel) and clear the
+  waiting state so the disengage despawn can act. Not implemented; owner's
+  call whether engine-engaged parties should count as engagements.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
