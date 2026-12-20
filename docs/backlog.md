@@ -165,6 +165,18 @@ when they graduate. Date each entry; delete when done or rejected.
   the poll; then Resurrect HP restore + loot on the death tick (+20 XP on
   kill is already confirmed).
 
+  **obs #018-3 (2026-12-18, CHAIN VERIFIED end-to-end in game)**: IsDead
+  poll caught the kill same-tick -> Resurrect ok -> Invulnerable boost sent
+  -> flee sprint ordered -> SetOnStage(0) despawn. Resurrect read HP=0 at
+  the resurrect tick, but the mob AUTO-HEALED +32 (full) just after
+  respawn — phase-3 members return at full HP, no healing code needed.
+  Death-tick side effects (owner observations): **-20 faction reputation**
+  on the kill (the spawned CHAOST body carries a faction), **+20 XP to the
+  player per kill** (repeatable farm if nemeses return), and the resurrected
+  mob can initiate conversation. Phase-3 open: reputation handling
+  (probe a restore route via Osiris faction functions / accept the cost /
+  other), loot on the death tick, XP-farm acceptance.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

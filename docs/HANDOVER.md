@@ -15,14 +15,16 @@
   non-positive readings; (c) independent race/gender rolls vs the matrix's
   FIXED-sex donor combos made 2 of 3 recruits unspawnable → combo-based
   generation + same-build substitution fallback for pre-fix entries.
-  **obs #018-2 retest: the 1-HP setup WORKS (32 -> 1 via GetHitPoints after
-  the settle), but the load-time Died listener ALSO did not fire — deaths
-  and +20 XP were registered by the game. The chain is now driven by a
-  shared IsDead poll (500 ms realtime); the Died listener is backup only.
-  RETEST: `!chaos_nemesis fleetest kill` — expect `fleetest: Died ->` from
-  the poll. **Phase-2 XP probe SOLVED**: `entity.Experience` fields
-  TotalExperience / CurrentLevelExperience / NextLevelExperience readable
-  (GOTCHAS §8) — XP-paced triggers unblocked, no XPData parsing needed.
+  **obs #018-3: CHAIN VERIFIED in game** — `!chaos_nemesis fleetest kill`:
+  poll caught the death same-tick, Resurrect ok, Invulnerable boost, flee
+  sprint, despawn. Resurrect reads HP=0 at the tick but the mob AUTO-HEALS
+  +32 (full) just after respawn. **Phase-2 XP probe SOLVED**:
+  `entity.Experience` fields TotalExperience / CurrentLevelExperience /
+  NextLevelExperience readable live (GOTCHAS §8) — XP-paced triggers
+  unblocked. **Phase-3 design input from owner**: death tick costs -20
+  faction reputation (CHAOST body carries a faction), grants +20 XP per
+  kill (repeatable farm), resurrected mob can initiate dialogue — reputation
+  handling is the open design question (backlog entry has the options).
   Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
   710/710, full suite green; GOTCHAS §7/§8 have the findings.**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
