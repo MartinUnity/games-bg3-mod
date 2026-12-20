@@ -35,6 +35,19 @@
 --    2026-12-18: post-death resurrect is ONE-SHOT-PROOF, unlike an HP
 --    intercept — a killing crit never gives a HP poll a chance, but Died
 --    always fires. The sequence is reused for real members once verified.
+--  * obs #018 (in-game, tutorial save) fixed three MVP bugs:
+--    (a) a Died listener registered at RUNTIME never fired -> the chain now
+--        arms through ONE load-time listener + the FLEE_ARMED registry
+--        (MMM's load-time pattern; IsDead poll is the fallback if needed);
+--    (b) fresh actors read HP = -1 until settled -> fleetest's 1-HP setup
+--        waits 1 s and rejects non-positive readings;
+--    (c) race+gender rolled independently produced combos no CHAOST ladder
+--        has -> newMember rolls a combo parsed from the build's OWN
+--        templates, and entryForMember substitutes any same-build template
+--        for pre-fix ledger entries (subst flag, logged at spawn).
+--  * !chaos_nemesis reset clears the roster ledger (obs #018 test saves).
+--  * probe: all Osiris XP getters are absent on this build, but
+--    entity.Experience exists (userdata) — the probe now dumps its fields.
 
 local NEM_LEDGER = "ChaosNemesis"
 local NEM_MAX_ROSTER = 12        -- hard cap; the size table's highest roll is 12
@@ -119,20 +132,52 @@ local function freshName()
     return "Nameless " .. tostring(#roster + 1)   -- pool collision fallback
 end
 
+-- donor race_gender combos actually present in ONE build's ladder (parsed from
+-- template ids). obs #018: the matrix assigns each donor a FIXED sex (elf is
+-- always _f, tiefling always _m in these lists) — rolling race and gender
+-- INDEPENDENTLY produced combinations no ladder contains (barb_brute elf_m,
+-- ranger tiefling_f), and those members could never spawn. Roll the combo as
+-- a pair, straight from the build's own templates.
+local function buildCombos(build)
+    local byLevel = CHAOS_TEAMS and CHAOS_TEAMS[build]
+    if not byLevel then return {} end
+    local seen, out = {}, {}
+    for _, ids in pairs(byLevel) do
+        for _, id in ipairs(ids) do
+            local race, gender = id:match("^CHAOST_[%w_]+_L%d+_(%a+)_([mf])_")
+            if race then
+                local key = race .. "_" .. gender
+                if not seen[key] then
+                    seen[key] = true
+                    out[#out + 1] = { race = race, gender = gender }
+                end
+            end
+        end
+    end
+    return out
+end
+
 -- one new member: build by roster slot (core slots first, then random fill), gated
--- by BUILD_MIN at the CURRENT host level via pickBuild; race/gender rolled from the
--- donor races so the CHAOST ladder always has a template for the member.
+-- by BUILD_MIN at the CURRENT host level via pickBuild; race_gender rolled as a
+-- combo that EXISTS in that build's ladder (see buildCombos).
 local function newMember(base)
     local idx = #roster + 1
     local slot = idx <= #CORE_SLOTS and CORE_SLOTS[idx]
                  or TEAM_FILL[rand(1, #TEAM_FILL)]
     local build = pickBuild and pickBuild(slot, base) or nil
     if not build then build = "fighter_brute" end   -- always present from L1
-    local races = donorRaces and donorRaces() or {}
-    local race = #races > 0 and races[rand(1, #races)] or "human"
-    local gender = rand(1, 2) == 1 and "m" or "f"
-    local m = { name = freshName(), build = build, race = race,
-                gender = gender, role = slot }
+    local combos = buildCombos(build)
+    if #combos == 0 then
+        -- the rolled build has no ladder at all: fall back to any build that does
+        for b in pairs(CHAOS_TEAMS or {}) do
+            local c2 = buildCombos(b)
+            if #c2 > 0 then build, combos = b, c2; break end
+        end
+    end
+    local combo = #combos > 0 and combos[rand(1, #combos)] or nil
+    local m = { name = freshName(), build = build,
+                race = combo and combo.race or "human",
+                gender = combo and combo.gender or "m", role = slot }
     roster[#roster + 1] = m
     return m
 end
@@ -163,26 +208,42 @@ local function entryForMember(m, base)
     local byLevel = CHAOS_TEAMS and CHAOS_TEAMS[m.build]
     if not byLevel then return nil end
     local desired = teamLevelFor and teamLevelFor(base) or base
-    local bestLvl, bestId = nil, nil
+    local bestLvl, bestId, subst = nil, nil, false
+    local function consider(lvl, id)
+        local dNew = math.abs(lvl - desired)
+        local dBest = bestLvl and math.abs(bestLvl - desired) or 999
+        if not bestLvl or dNew < dBest or (dNew == dBest and lvl < bestLvl) then
+            bestLvl, bestId = lvl, id
+        end
+    end
     for lvl = 1, 12 do
         local list = byLevel[lvl]
         if list then
             for _, id in ipairs(list) do
                 if id:find("_" .. m.race .. "_" .. m.gender .. "_", 1, true) then
-                    local dNew = math.abs(lvl - desired)
-                    local dBest = bestLvl and math.abs(bestLvl - desired) or 999
-                    if not bestLvl or dNew < dBest or (dNew == dBest and lvl < bestLvl) then
-                        bestLvl, bestId = lvl, id
-                    end
+                    consider(lvl, id)
                 end
             end
         end
+    end
+    if not bestId then
+        -- obs #018 fallback: the ledger may hold members generated BEFORE the
+        -- combo fix (a race_gender combination no ladder has). Substitute ANY
+        -- template of the same build — identity (name/build/role) survives,
+        -- only the body changes — instead of silently skipping the member.
+        for lvl = 1, 12 do
+            local list = byLevel[lvl]
+            if list then
+                for _, id in ipairs(list) do consider(lvl, id) end
+            end
+        end
+        subst = bestId ~= nil
     end
     if not bestId then return nil end
     return { id = bestId, fixedLevel = bestLvl, build = m.build,
              wp = (BUILD_WP and BUILD_WP[m.build]) or "table",
              prof = (BUILD_PROFS and BUILD_PROFS[m.build]) or "",
-             role = m.role, nm = m.name }
+             role = m.role, nm = m.name, subst = subst }
 end
 
 local currentLevel = ""   -- v3.76 tutorial gate pattern (LevelLoaded, as in Chaos.lua)
@@ -242,6 +303,10 @@ local function spawnParty(host, base, count, force)
             log("nemesis: no template for", m.name, "(", m.build, m.race, m.gender,
                 ") - member skipped")
         else
+            if entry.subst then
+                log("nemesis: SUBSTITUTED template for", m.name, "(",
+                    m.race .. "_" .. m.gender, "not in ladder) ->", entry.id)
+            end
             local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
             if not okC or not mob or mob == "" then
                 log("nemesis: CreateAtObject failed for", entry.id, "-",
@@ -308,6 +373,26 @@ local function nemesisProbe()
             local okC, v = pcall(function () return ent[comp] end)
             log("nemesis probe: entity." .. comp,
                 okC and type(v) or ("threw: " .. tostring(v)))
+            if okC and type(v) ~= "nil" then
+                -- obs #018: entity.Experience EXISTS (userdata) while every
+                -- Osiris XP getter is absent — dump its fields for phase 2
+                for _, fld in ipairs({ "ExperiencePoints", "Experience", "XP",
+                        "Points", "TotalExperience", "CurrentExperience" }) do
+                    local okF, fv = pcall(function () return v[fld] end)
+                    if okF and type(fv) ~= "nil" then
+                        log("nemesis probe: entity." .. comp .. "." .. fld,
+                            "->", tostring(fv))
+                    end
+                end
+                local okK, keys = pcall(function ()
+                    local out = {}
+                    for k in pairs(v) do out[#out + 1] = tostring(k) end
+                    return table.concat(out, ",")
+                end)
+                if okK and type(keys) == "string" and keys ~= "" then
+                    log("nemesis probe: entity." .. comp .. " keys: ", keys)
+                end
+            end
         end
     else
         log("nemesis probe: Ext.Entity.Get(host) ->",
@@ -358,31 +443,42 @@ local function readHp(guid)
     return nil, nil
 end
 
+-- obs #018: a Died listener registered at RUNTIME (from the console command)
+-- never fired — the bodies died at 0 HP with no chain at all. MMM registers
+-- its Died listeners at FILE LOAD time (Wildlands.lua ~1291 et al.), and that
+-- is the pattern that works there. One load-time listener + an armed registry
+-- below. If this still does not fire for our _Temporary spawns, the fallback
+-- is an IsDead poll (catches one-shots too, while the corpse is not reaped).
+local FLEE_ARMED = {}   -- guid -> { nm=..., fx=..., fy=..., fz=... }
+
 -- MMM Team-Trajectory lift, per guid. The flee point is fixed at arm time
 -- (host position + FLEE_DIST on X) so the sequence never needs GetPosition on
 -- a dead/reaped actor (the true,nil landmine).
-local function armFleeOnDeath(guid, nm, fx, fy, fz)
-    Ext.Osiris.RegisterListener("Died", 1, "after", function (dead)
-        if dead ~= guid then return end
-        log("fleetest: Died ->", nm, "- resurrect+flee sequence start")
-        pcall(Osi.SetCanFight, guid, 0)
-        local okR, errR = pcall(Osi.Resurrect, guid, "", 0)
-        log("fleetest: Resurrect sent -", okR and "ok" or tostring(errR))
-        local okB, errB = pcall(Osi.AddBoosts, guid, "Invulnerable", "", guid)
-        log("fleetest: Invulnerable boost -", okB and "sent" or tostring(errB))
-        local hpNow, hpSrc = readHp(guid)
-        log("fleetest: post-resurrect HP",
-            hpNow and tostring(hpNow) or "unreadable",
-            hpSrc and ("(" .. hpSrc .. ")") or "")
-        pcall(Ext.Timer.WaitForRealtime, FLEE_WAIT_MS, function ()
-            pcall(Osi.CharacterMoveToPosition, guid, fx, fy, fz, "Sprint", "", 0)
-            log("fleetest: flee sprint ordered ->", fx, fy, fz)
-            pcall(Ext.Timer.WaitForRealtime, FLEE_AFTER_MS, function ()
-                pcall(Osi.SetOnStage, guid, 0)
-                log("fleetest: SetOnStage(0) - despawned", nm)
-            end)
+local function fleeSequence(guid, spec)
+    local nm, fx, fy, fz = spec.nm, spec.fx, spec.fy, spec.fz
+    log("fleetest: Died ->", nm, "- resurrect+flee sequence start")
+    pcall(Osi.SetCanFight, guid, 0)
+    local okR, errR = pcall(Osi.Resurrect, guid, "", 0)
+    log("fleetest: Resurrect sent -", okR and "ok" or tostring(errR))
+    local okB, errB = pcall(Osi.AddBoosts, guid, "Invulnerable", "", guid)
+    log("fleetest: Invulnerable boost -", okB and "sent" or tostring(errB))
+    local hpNow, hpSrc = readHp(guid)
+    log("fleetest: post-resurrect HP",
+        hpNow and tostring(hpNow) or "unreadable",
+        hpSrc and ("(" .. hpSrc .. ")") or "")
+    pcall(Ext.Timer.WaitForRealtime, FLEE_WAIT_MS, function ()
+        pcall(Osi.CharacterMoveToPosition, guid, fx, fy, fz, "Sprint", "", 0)
+        log("fleetest: flee sprint ordered ->", fx, fy, fz)
+        pcall(Ext.Timer.WaitForRealtime, FLEE_AFTER_MS, function ()
+            pcall(Osi.SetOnStage, guid, 0)
+            log("fleetest: SetOnStage(0) - despawned", nm)
         end)
     end)
+end
+
+-- arms the chain for one guid (fleetest now; phase-3 real members later)
+local function armFleeOnDeath(guid, nm, fx, fy, fz)
+    FLEE_ARMED[guid] = { nm = nm, fx = fx, fy = fy, fz = fz }
 end
 
 local function fleetest(arg)
@@ -401,15 +497,19 @@ local function fleetest(arg)
     end
     pcall(Osi.AppearAtPosition, mob, px, py, pz, 0, "", "", 0)   -- on top of the host
     pcall(Osi.SetCanFight, mob, 0)   -- neutral: never fights back
-    local hp, hpSrc = readHp(mob)
-    if hp and hp > 1 then
-        pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
-        log("fleetest: damaged to 1 HP (", hp, "->1 via ", hpSrc, ")")
-    elseif hp then
-        log("fleetest: already at", hp, "HP - no damage needed")
-    else
-        log("fleetest: no live HP getter found - leaving full HP")
-    end
+    -- obs #018: a freshly created actor reads HP = -1 until it settles, so the
+    -- 1-HP setup waits 1 s and only damages on a real reading (> 1). Anything
+    -- <= 0 is "not ready", never "already at that HP".
+    pcall(Ext.Timer.WaitForRealtime, 1000, function ()
+        local hp, hpSrc = readHp(mob)
+        if hp and hp > 1 then
+            pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
+            log("fleetest: damaged to 1 HP (", hp, "->1 via ", hpSrc, ")")
+        else
+            log("fleetest: HP not ready (", tostring(hp), " via ", tostring(hpSrc),
+                ") - leaving full HP; kill at leisure or 'fleetest kill'")
+        end
+    end)
     armFleeOnDeath(mob, entry.nm or "fleetest-body", px + FLEE_DIST, py, pz)
     log("fleetest: armed ->", mob,
         "| kill it yourself, or '!chaos_nemesis fleetest kill' for a hands-free run")
@@ -421,10 +521,21 @@ local function fleetest(arg)
     end
 end
 
+-- obs #018 test saves can hold pre-fix members; reset gives a clean roster.
+local function nemesisReset()
+    loadRoster()
+    roster = {}
+    saveRoster()
+    NEM_ACTIVE = {}
+    FLEE_ARMED = {}
+    log("nemesis: roster RESET - ledger cleared (fresh core on next spawn)")
+end
+
 Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     sub = tostring(sub or "status"):lower()
     if sub == "probe" then nemesisProbe() return end
     if sub == "fleetest" then fleetest(arg) return end
+    if sub == "reset" then nemesisReset() return end
     if sub == "force" then
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
         spawnParty(host, hostLevel(host), tonumber(arg), true)
@@ -440,9 +551,17 @@ pcall(function ()
             log("nemesis: tutorial level", currentLevel, "- spawns DISABLED")
         end
     end)
+    -- load-time Died listener (obs #018: runtime registration never fired)
+    Ext.Osiris.RegisterListener("Died", 1, "after", function (dead)
+        local spec = FLEE_ARMED[dead]
+        if not spec then return end
+        FLEE_ARMED[dead] = nil
+        fleeSequence(dead, spec)
+    end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         roster = nil        -- a load can be a different save: drop the cached roster
         NEM_ACTIVE = {}
+        FLEE_ARMED = {}     -- guids of the previous session are invalid
     end)
 end)
 

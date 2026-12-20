@@ -17,7 +17,12 @@ Covers the pure/logic surface the MVP adds:
   - fleetest: the neutral 1-HP body (damage to hp-1 via the proven ApplyDamage
     route) and the full MMM Died->Resurrect->Invulnerable->flee-sprint->
     despawn chain, manual-kill and hands-free 'kill' variants (realtime timers
-    stubbed to run immediately).
+    stubbed to run immediately),
+  - obs #018 regressions: the load-time Died listener + armed registry (and
+    its SessionLoaded clear), HP = -1 while unsettled meaning "no damage",
+    generated members ALWAYS resolving an exact template (the fixture mirrors
+    the matrix's fixed-sex donor combos), pre-fix ledger members spawning via
+    template substitution, and !chaos_nemesis reset clearing roster+ledger.
 
 Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
@@ -118,14 +123,18 @@ function VillainName()
     NAME_COUNTER = NAME_COUNTER + 1
     return "TestName " .. NAME_COUNTER
 end
--- full race_gender coverage per build/level, like the real CHAOS_TEAMS matrix
--- (178 builds x 11 donors); ids are generated so every member can resolve a template
+-- the real CHAOS_TEAMS matrix assigns each donor a FIXED sex per list (obs
+-- #018: elf is always _f, tiefling always _m) — NOT a race x gender cross
+-- product. The fixture mirrors that, so independent race/gender rolls would
+-- produce combos no ladder has (the obs #018 bug class).
 CHAOS_TEAMS = {}
 local function fillTeam(build, levels)
     CHAOS_TEAMS[build] = {}
     for _, lvl in ipairs(levels) do
         local list = {}
-        for _, rg in ipairs({ "human_m", "human_f", "dwarf_m", "dwarf_f", "elf_m", "elf_f" }) do
+        for _, rg in ipairs({ "human_m", "elf_f", "halfelf_m", "halfling_m",
+                "dwarf_f", "tiefling_m", "gith_m", "goblin_m", "goblin_f",
+                "halforc_m", "halforc_f" }) do
             list[#list + 1] = "CHAOST_" .. build .. "_L" .. lvl .. "_" .. rg .. "_x"
         end
         CHAOS_TEAMS[build][lvl] = list
@@ -161,6 +170,7 @@ return {
     fleetest = fleetest, armFleeOnDeath = armFleeOnDeath, readHp = readHp,
     _getRoster = function () return roster end,
     _resetRoster = function () roster = nil end,
+    _setRoster = function (t) roster = t end,
 }
 """
 
@@ -249,16 +259,21 @@ check("roster capped at 12", #r == 12, tostring(#r))
 mod = fresh()
 local dwarf = { name = "X", build = "fighter_brute", race = "dwarf", gender = "f", role = "tank" }
 local e = mod.entryForMember(dwarf, 5)
-check("exact level pick", e and e.id == "CHAOST_fighter_brute_L5_dwarf_f_x", e and e.id)
+check("exact level pick", e and e.id == "CHAOST_fighter_brute_L5_dwarf_f_x"
+      and not e.subst, e and e.id)
 e = mod.entryForMember(dwarf, 4)
-check("level tie goes lower (L3 over L5)", e and e.id == "CHAOST_fighter_brute_L3_dwarf_f_x",
-      e and e.id)
+check("level tie goes lower (L3 over L5)", e and e.id == "CHAOST_fighter_brute_L3_dwarf_f_x"
+      and not e.subst, e and e.id)
 local pal = { name = "P", build = "paladin", race = "dwarf", gender = "f", role = "tank" }
 e = mod.entryForMember(pal, 2)
 check("L5+-only build resolves to its lowest rung, not nil",
-      e and e.id == "CHAOST_paladin_L5_dwarf_f_x", e and e.id)
-local gob = { name = "G", build = "fighter_brute", race = "goblin", gender = "m", role = "tank" }
-check("no race_gender match -> nil", mod.entryForMember(gob, 5) == nil)
+      e and e.id == "CHAOST_paladin_L5_dwarf_f_x" and not e.subst, e and e.id)
+-- obs #018: a race_gender combo no ladder has now SUBSTITUTES any same-build
+-- template (pre-fix ledger entries must not vanish from spawns)
+local gob = { name = "G", build = "fighter_brute", race = "human", gender = "f", role = "tank" }
+e = mod.entryForMember(gob, 5)
+check("race_gender mismatch -> substituted entry, not nil",
+      e and e.subst == true and e.id ~= nil, e and e.id)
 check("unknown build -> nil", mod.entryForMember({ build = "nope" }, 5) == nil)
 
 -- 7. the ^TUT_ tutorial gate refuses spawns; the next level allows them
@@ -343,6 +358,7 @@ local function callsNamed(nm)
     return out
 end
 mod = fresh()
+check("load-time Died listener registered", LISTENERS.Died ~= nil)
 mod.fleetest(nil)
 check("fleetest spawned one body", #SPAWNED == 1, tostring(#SPAWNED))
 check("readHp reads the GetHitPoints candidate", mod.readHp("mob-1") == 22)
@@ -352,6 +368,9 @@ check("damaged to 1 HP (22 -> 21 damage)", #dmg1 == 1 and dmg1[1].args[2] == 21,
 local can0 = callsNamed("SetCanFight")
 check("body neutral at spawn (SetCanFight 0)",
       #can0 == 1 and can0[1].args[2] == 0)
+local unarmedBefore = #callsNamed("Resurrect")
+LISTENERS.Died("unrelated-guid")
+check("unarmed Died does nothing", #callsNamed("Resurrect") == unarmedBefore)
 LISTENERS.Died("mob-1")   -- simulate the player's killing blow
 local rres = callsNamed("Resurrect")
 check("Died -> Resurrect (\"\",0)",
@@ -377,6 +396,46 @@ LISTENERS.Died("mob-1")
 check("auto-kill run still resurrects + flees + despawns",
       #callsNamed("Resurrect") == 1 and #callsNamed("CharacterMoveToPosition") == 1
       and #callsNamed("SetOnStage") == 1)
+
+-- obs #018: SessionLoaded clears the armed registry (old guids are invalid)
+mod = fresh()
+mod.fleetest(nil)
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+LISTENERS.Died("mob-1")
+check("SessionLoaded clears FLEE_ARMED -> no chain", #callsNamed("Resurrect") == 0)
+
+-- obs #018: a fresh actor reads HP = -1 until settled -> no damage sent
+mod = fresh()
+HP_VALUE = -1
+mod.fleetest(nil)
+check("HP -1 (unsettled) -> no damage sent", #callsNamed("ApplyDamage") == 0)
+check("readHp returns raw -1 (caller judges validity)", mod.readHp("mob-1") == -1)
+
+-- 16. obs #018 regression: every generated member resolves an EXACT template
+mod = fresh()
+local r = mod.ensureRoster(12, 5)
+check("roster at cap", #r == 12, tostring(#r))
+for i, mem in ipairs(r) do
+    local e = mod.entryForMember(mem, 5)
+    check("member " .. i .. " exact template exists (no substitution)",
+          e ~= nil and not e.subst, e and (e.subst and "subst" or "nil") or "nil")
+end
+
+-- 17. a pre-fix ledger member (bad race_gender combo) still spawns, substituted
+mod = fresh()
+mod._setRoster({ { name = "Bad", build = "fighter_brute", race = "human",
+                   gender = "f", role = "tank" } })
+res = mod.spawnParty("host-guid", 5, 1)
+check("pre-fix member spawns (substituted template)", #res == 1 and #SPAWNED == 1,
+      tostring(#res))
+
+-- 18. reset clears the roster + ledger (obs #018 test saves)
+mod = fresh()
+mod.ensureRoster(3, 5)
+check("roster filled before reset", #mod._getRoster() == 4)
+COMMANDS.chaos_nemesis("chaos_nemesis", "reset")
+check("reset clears roster + ledger",
+      #mod._getRoster() == 0 and #LEDGER_STORE.ChaosNemesis == 0)
 """
 
 

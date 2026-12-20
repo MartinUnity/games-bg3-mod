@@ -139,6 +139,20 @@ when they graduate. Date each entry; delete when done or rejected.
   +10 checks (680/680). In-game verification pending: Resurrect HP restore,
   loot/XP/combat-end on the death tick.
 
+  **obs #018 (2026-12-18, tutorial save; log in `disposable-text/`)**: force
+  VERIFIED in game (1 hostile spawned, named, equipped, fought rounds 1-7,
+  died; tutorial gate bypass logged). fleetest chain did NOT fire (runtime
+  Died listener registered from the console command never fired); fresh
+  actors read HP=-1 until settled; 2 of 3 forced recruits were unspawnable
+  (independent race/gender rolls vs the matrix's FIXED-sex donor combos —
+  GOTCHAS §7). All three fixed: load-time Died listener + FLEE_ARMED
+  registry, 1 s HP settle guard, combo-based generation + substitution
+  fallback + `!chaos_nemesis reset`. Probe results: DB_Players works (party
+  size 1 read in tutorial, outside combat); ALL Osiris XP getters absent;
+  `entity.Experience` exists (userdata) — phase-2 XP lead, probe now dumps
+  its fields. RETEST PENDING: fleetest kill with the load-time listener;
+  then Resurrect HP restore + loot/XP on the death tick.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

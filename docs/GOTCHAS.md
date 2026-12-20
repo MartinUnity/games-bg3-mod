@@ -877,3 +877,23 @@ promote to AGENTS.md if a session could trip over it without looking.
   and remember spawn names in a savegame ModVar so a SessionLoaded sweep can re-fix mobs
   that persisted through a save (their `CHAOS_Spawn` tag survives, the namefix does not
   re-run).
+
+## 7. Team templates (CHAOS_TEAMS / CHAOST ids)
+
+- ⚠️ obs #018 (nemesis MVP): the CHAOS_TEAMS matrix assigns each donor a **FIXED
+  sex per list** — it is NOT a race × gender cross product (`fighter_brute` L1
+  carries `human_m`, `elf_f`, `halfelf_m`, `halfling_m`, `dwarf_f`,
+  `tiefling_m`, `gith_m`, `goblin_m/f`, `halforc_m/f`). Rolling race and gender
+  **independently** produces combinations no ladder contains (`barb_brute elf_m`,
+  `ranger tiefling_f`) and such members can never spawn. Always roll a combo
+  parsed from the build's own template ids (Nemesis.lua `buildCombos`); for
+  pre-existing bad ledger entries, `entryForMember` substitutes any same-build
+  template (`subst` flag, logged at spawn).
+- ⚠️ obs #018: a freshly created actor (`CreateAtObject`) reads **HP = -1 until
+  it settles** — treat non-positive HP readings as "not ready", never as a real
+  value; wait ~1 s realtime before acting on HP. Also: a `Died` Osiris listener
+  registered at **runtime** (from a console command) never fired in testing;
+  MMM registers its Died listeners at FILE LOAD time — nemesis now uses one
+  load-time listener + an armed registry (if _Temporary spawns still don't
+  fire it, the fallback is an IsDead poll). Load-time fix NOT yet verified
+  in-game at time of writing.

@@ -2,6 +2,25 @@
 
 ## Open right now
 
+- **Nemesis party MVP + obs #018 fixes (2026-12-18, branch `feat-nemesis-party`)**:
+  recurring named rival party. MVP packed+installed: `ChaosNemesis` ledger
+  (ordered growing roster, core of 4, owner party-size table), commands
+  `!chaos_nemesis [status|probe|force [N]|fleetest [kill]|reset]`. **force
+  WORKS in game** (tutorial save: 1 hostile spawned, named "Zarvok the
+  Horned Shadow", equipped, fought rounds 1-7, died; gate bypass logged).
+  obs #018 (log in `docs/disposable-text/`) found three bugs, all fixed:
+  (a) runtime-registered Died listener never fired → now ONE load-time
+  listener + `FLEE_ARMED` registry (MMM load-time pattern); (b) fresh actors
+  read HP=-1 until settled → fleetest's 1-HP setup waits 1 s and rejects
+  non-positive readings; (c) independent race/gender rolls vs the matrix's
+  FIXED-sex donor combos made 2 of 3 recruits unspawnable → combo-based
+  generation + same-build substitution fallback for pre-fix entries.
+  **Next: owner retests `!chaos_nemesis fleetest kill` — does the load-time
+  Died listener fire? If not, IsDead-poll fallback. Use
+  `!chaos_nemesis reset` to clear obs #018's polluted roster. Phase-2 probe
+  lead: all Osiris XP getters absent, but `entity.Experience` exists
+  (userdata) — the extended probe now dumps its fields. sim_nemesis 701/701,
+  full suite green; GOTCHAS §7 has the matrix finding.**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.
