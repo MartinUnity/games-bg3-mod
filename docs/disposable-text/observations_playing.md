@@ -314,3 +314,7 @@ committed code too) - not caused by this change; all other 12 sims green.
 # 017. Reinforcement during fights feels almost guranteed to arrive on round 3
 
 logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
+
+# 018. Adding nemesis party
+
+logfile: 018-3-adding-nemesis-party.log
