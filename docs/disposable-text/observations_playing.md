@@ -317,4 +317,4 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-3-adding-nemesis-party.log
+logfile: 018-4-adding-nemesis-party.log

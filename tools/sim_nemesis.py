@@ -91,6 +91,7 @@ Osi = {
     end,
     SetStoryDisplayName = function () return true end,
     SetCanFight = function (...) return rec("SetCanFight", ...) end,
+    SetFaction = function (...) return rec("SetFaction", ...) end,
     Resurrect = function (...) return rec("Resurrect", ...) end,
     AddBoosts = function (...) return rec("AddBoosts", ...) end,
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
@@ -511,8 +512,22 @@ check("reptest third spawn is the wolf control",
 local rg = mod._reptestGuids()
 check("reptest tracked all three guids",
       rg.chaost ~= nil and rg.poolguard ~= nil and rg.wolf ~= nil)
+check("reptest (neutral mode) sent no SetFaction",
+      #callsNamed("SetFaction") == 0)
 check("reptest probe subcommand runs",
       pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "reptest", "probe"))
+
+-- 20. reptest evil: SetFaction(EVIL) on chaost + poolguard, wolf = control
+mod = fresh()
+COMMANDS.chaos_nemesis("chaos_nemesis", "reptest", "evil")
+check("reptest evil spawned 3 bodies", #SPAWNED == 3, tostring(#SPAWNED))
+local sf = callsNamed("SetFaction")
+check("reptest evil sent SetFaction twice (chaost + poolguard)",
+      #sf == 2, tostring(#sf))
+check("reptest evil used the EVIL faction id",
+      #sf == 2 and sf[1].args[2] == "Evil_4be9261a-e481-8d9d-3528-f36956a19b17"
+      and sf[2].args[2] == "Evil_4be9261a-e481-8d9d-3528-f36956a19b17")
+check("reptest evil delayed 2s re-probe runs clean", pcall(fireTimers))
 """
 
 

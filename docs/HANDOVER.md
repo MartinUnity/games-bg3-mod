@@ -26,16 +26,16 @@
   kill (repeatable farm), resurrected mob can initiate dialogue — reputation
   handling is the open design question (backlog entry has the options).
   Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
-  716/716, full suite green; GOTCHAS §7/§8 have the findings. **reptest
-  probe packed+installed (needs a FULL BG3 restart — a save reload does not
-  reload mods)**: spawns chaost (CHAOST class-build) + poolguard (vanilla
-  pool Duergar Guard Melee = CHAOST's own dwarf_f donor) + wolf (negative
-  control), and maps candidate Osiris faction/reputation getters + entity
-  components (all pcall-guarded). Owner: kill all three, watch for floating
-  reputation text, then `!chaos_nemesis reptest probe` to re-read host +
-  guids. Answers the owner's "strip reputation without new templates?"
-  question: runtime API first, template route (faction-less minted root) as
-  fallback — faction also drives AI hostility, probe before touching it.**
+  721/721, full suite green; GOTCHAS §7/§8 have the findings. **reptest
+  probe (obs #018-4)**: loading a different game was enough to pick up the
+  new pak (reptest ran — no full restart needed). GetFaction WORKS; all
+  no-SetFaction spawns read Neutral NPC_cfb709b3-…; no reputation API among
+  candidates; entity.Faction component exists (fields SummonOwner/field_0/
+  field_18/field_8). Owner killed all three: no floating rep text. **reptest
+  v2 packed+installed**: field VALUE dumps + `reptest evil` mode
+  (SetFaction(EVIL) on chaost+poolguard, wolf neutral control) + 2 s delayed
+  re-probe (stale-after-SetFaction note). Owner: run
+  `!chaos_nemesis reptest evil`, kill all three, watch floating rep text.**
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

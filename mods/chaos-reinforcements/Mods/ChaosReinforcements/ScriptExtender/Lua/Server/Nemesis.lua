@@ -584,12 +584,18 @@ end
 -- Guard, Asmodeus Guard, Githyanki Guard, HalfOrc Guard — faction-bearing),
 -- and the CHAOS_DB Humanoid pool (365 entries) shares the very same templates,
 -- so the cost is a template/faction + context effect, NOT a spawn-path effect.
--- !chaos_nemesis reptest [probe]
+-- !chaos_nemesis reptest [probe|evil]
 --   spawns THREE bodies around the host and probes faction/reputation reads:
 --     chaost    - a CHAOST class-build body (the nemesis/fleetest route)
 --     poolguard - the vanilla Duergar Guard Melee template straight from the
 --                 pool (the same template CHAOST uses as its dwarf_f donor)
 --     wolf      - negative control: a beast, expected to cost NO reputation
+--   obs #018-4 RESULT: Osi.GetFaction WORKS (returns "Name guid"); every
+--   CreateAtObject spawn WITHOUT SetFaction reads Neutral NPC_cfb709b3-...,
+--   whatever the template; entity.Faction exists (SummonOwner, field_0,
+--   field_18, field_8); no reputation getter/component among candidates.
+--   'evil' mode A/B tests whether SetFaction(EVIL) changes the kill's
+--   reputation outcome (the mod's own runtime route - no new templates).
 --   All Osiris faction/reputation calls are pcall-guarded CANDIDATES — their
 --   existence and signatures are unknown on this build, which is what the
 --   probe maps. Owner kills the bodies, watches for floating reputation
@@ -624,13 +630,19 @@ local function repProbe(tag, guid)
             log("reptest probe:", tag, "entity." .. comp,
                 okC and type(v) or ("threw: " .. tostring(v)))
             if okC and type(v) ~= "nil" then
-                local okK, keys = pcall(function ()
+                -- obs #018-4: the keys-only dump told us the SHAPE
+                -- (SummonOwner, field_0, field_18, field_8) - the VALUES are
+                -- the authoritative runtime read (GetFaction can be stale
+                -- after SetFaction, Wild.lua note), so dump key=value pairs.
+                local okK, dump = pcall(function ()
                     local out = {}
-                    for k in pairs(v) do out[#out + 1] = tostring(k) end
-                    return table.concat(out, ",")
+                    for k, val in pairs(v) do
+                        out[#out + 1] = tostring(k) .. "=" .. tostring(val)
+                    end
+                    return table.concat(out, " ")
                 end)
-                if okK and type(keys) == "string" and keys ~= "" then
-                    log("reptest probe:", tag, "entity." .. comp .. " keys: ", keys)
+                if okK and type(dump) == "string" and dump ~= "" then
+                    log("reptest probe:", tag, "entity." .. comp .. " fields: ", dump)
                 end
             end
         end
@@ -667,8 +679,25 @@ local function reptest(arg)
     reptestSpawn(host, entry.id, 2, 0, "chaost")
     reptestSpawn(host, REPTEST_POOL_GUARD, -2, 0, "poolguard")
     reptestSpawn(host, REPTEST_WOLF, 0, 2, "wolf")
+    -- 'reptest evil': assign the proven EVIL faction to chaost + poolguard
+    -- (wolf stays the neutral control). SetFaction is the mod's own runtime
+    -- route (Wild.lua/Chaos.lua) - this tests whether faction assignment
+    -- changes the kill's reputation outcome, with NO new templates.
+    if arg == "evil" then
+        local evilFac = (type(EVIL) == "string" and EVIL)
+            or "Evil_4be9261a-e481-8d9d-3528-f36956a19b17"
+        pcall(Osi.SetFaction, REPTEST_GUIDS.chaost, evilFac)
+        pcall(Osi.SetFaction, REPTEST_GUIDS.poolguard, evilFac)
+        log("reptest: SetFaction(EVIL) sent for chaost + poolguard; wolf = neutral control")
+    end
     repProbe("host", host)
     for tag, guid in pairs(REPTEST_GUIDS) do repProbe(tag, guid) end
+    -- obs #018-4 / Wild.lua note: GetFaction can be STALE right after
+    -- SetFaction - re-probe after 2 s so the log shows both readings plus
+    -- the entity.Faction field VALUES.
+    pcall(Ext.Timer.WaitForRealtime, 2000, function ()
+        for tag, guid in pairs(REPTEST_GUIDS) do repProbe(tag .. "-2s", guid) end
+    end)
     log("reptest: kill all three and watch for floating reputation text,",
         "then '!chaos_nemesis reptest probe' to re-read host + guids")
 end

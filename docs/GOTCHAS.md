@@ -323,6 +323,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   `!chaos_nemesis reptest [probe]` probes the candidates (all pcall-guarded);
   the template route (mint a faction-less root) is the fallback, but faction
   also drives AI hostility (SetFaction/hostility above).
+- **GetFaction works but can be STALE; SetFaction is the runtime route
+  (obs #018-4, 2026-12-18).** `Osi.GetFaction(guid)` returns "Name guid"
+  (host = `Hero Player1_…`); every CreateAtObject spawn WITHOUT SetFaction
+  reads `Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e` — regardless of
+  template (Duergar Guard, CHAOST monk, wolf alike). No reputation
+  getter/component exists among the usual candidates
+  (GetFactionReputation/GetReputation absent; no Reputation entity
+  component); `entity.Faction` exists with fields SummonOwner, field_0,
+  field_18, field_8 (values dumped by `!chaos_nemesis reptest`). The mod
+  already assigns factions at runtime: `Osi.SetFaction(mob, EVIL)` with
+  EVIL = `Evil_4be9261a-e481-8d9d-3528-f36956a19b17`, HERO =
+  `Hero_a1542c81-6895-929e-4522-10ce218bb360` (Common.lua) — faction
+  control needs NO new templates; GetFaction right after SetFaction returns
+  the stale template default (Wild.lua note) — re-read after a delay.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory

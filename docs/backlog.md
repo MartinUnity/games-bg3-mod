@@ -195,6 +195,25 @@ when they graduate. Date each entry; delete when done or rejected.
   drives AI hostility — needs its own probe. NEXT: full BG3 restart (a save
   reload does not reload mods), then run `reptest`.
 
+  **obs #018-4 (2026-12-18, log in `disposable-text/`)**: reptest RAN —
+  loading a different game was enough to pick up the newly installed pak
+  (no full restart needed in this workflow). Probe results: **Osi.GetFaction
+  WORKS** (returns "Name guid": host = `Hero Player1_…`; wolf, pool Guard
+  AND CHAOST monk all = `Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e`);
+  GetCharacterFaction/GetFactionFromCharacter/GetFactionReputation/
+  GetReputation all ABSENT; `entity.Faction` component EXISTS (userdata;
+  keys SummonOwner, field_0, field_18, field_8 — values not yet dumped);
+  no Reputation component. Owner killed all three: NO floating reputation
+  text on any. The obs #018-3 -20 is therefore NOT explained by GetFaction
+  (the 018-3 fleetest body was also a no-SetFaction CreateAtObject spawn) —
+  context (witnesses/region/dialogue) or a stale read is the leading
+  theory. **reptest v2 (same commit)**: dumps entity.Faction field VALUES,
+  new `reptest evil` mode (SetFaction(EVIL) on chaost + poolguard, wolf
+  neutral control — the mod's own runtime route, no new templates) + a 2 s
+  delayed re-probe for the stale-after-SetFaction note (Wild.lua). Owner
+  retest pending: `!chaos_nemesis reptest evil`, kill all three, watch for
+  floating rep text.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking
