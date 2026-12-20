@@ -270,6 +270,19 @@ when they graduate. Date each entry; delete when done or rejected.
   restart + load, `!chaos_nemesis force 2`, kill both, watch the sprint +
   overhead line, then capture log 018-7.
 
+  **obs #018-7 (2026-12-20, VERIFIED in game)**: both members showed a
+  corny overhead line (CHAOS_FLEELINE_1 + _5 in the log) and mob #2
+  visibly sprinted away before despawning; mob #1 despawned on the spot —
+  owner: he was semi-surrounded, likely no path to the fixed flee point
+  (host + 25 m on X). Accepted as a pathing limitation for now. Log
+  nuance: the sprint#1/#2 position readings are identical for both mobs
+  because they are taken AT order time, before the engine processes the
+  move — the log cannot prove movement as timed; a position read at the
+  despawn step (right before SetOnStage) would show start-vs-end coords
+  if we ever want log-level proof (one-line addition, owner's call).
+  Phase-3 flee chain + corny lines: DONE. Next: ambush/crash trigger
+  channels with XP-paced timing.
+
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 
 - **The rest of the pool, censused (2026-12-10, offline: 526 `CHAOS_DB` entries, walking

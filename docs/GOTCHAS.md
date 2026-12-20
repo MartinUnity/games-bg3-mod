@@ -359,7 +359,10 @@ promote to AGENTS.md if a session could trip over it without looking.
   MMM also re-issues `CharacterMoveToPosition(...,"Sprint",...)` TWICE
   (+2 s, +4.5 s) and despawns ~9 s after death — a single order + short
   window despawned our members ON THE SPOT (obs #018-6); we now mirror the
-  double-sprint timeline.
+  double-sprint timeline. Position reads taken AT move-order time do NOT
+  reflect the movement yet (obs #018-7: identical coords at sprint#1 and
+  #2 while the mob visibly ran) — read position later (e.g. at despawn)
+  to prove movement in the log.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory

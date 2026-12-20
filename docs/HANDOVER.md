@@ -47,10 +47,10 @@
   (obs #018-6)**: double sprint (MMM timeline, ~8.5 s to despawn) + random
   corny overhead line per flee (CHAOS_FLEELINE_1..6 statuses + XML loca
   texts) + pcall/position diagnostics in the log + NEM_ACTIVE cleanup at
-  despawn. Owner test: full BG3 restart + load, `!chaos_nemesis force 2`,
-  kill both, watch them sprint + say a line, then despawn; capture the log
-  (link-log.py 018 → 018-7) to confirm movement in the position readings.
-  Next: ambush/crash trigger channels, XP-paced timing.****
+  despawn. **obs #018-7 VERIFIED in game**: corny lines on both members,
+  mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
+  point) despawned on the spot — accepted pathing limitation. Next:
+  ambush/crash trigger channels, XP-paced timing.****
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.
