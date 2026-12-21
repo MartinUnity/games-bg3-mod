@@ -636,9 +636,12 @@ check("budget rolled within 1-2", st.budget >= 1 and st.budget <= 2, tostring(st
 check("level tracked from host", st.level == 5, tostring(st.level))
 fireTimers()   -- heartbeat at 0% XP -> gated, no spawn
 check("no ambush at 0% XP", #SPAWNED == 0, tostring(#SPAWNED))
-XP_CUR = 50   -- 50% -> first trigger gate (34%) open
+XP_CUR = 1   -- below the 2% first gate
 fireTimers()
-check("ambush spawned at 50% XP", #SPAWNED == 1, tostring(#SPAWNED))
+check("no ambush below 2% XP", #SPAWNED == 0, tostring(#SPAWNED))
+XP_CUR = 2   -- 2% -> first trigger gate open
+fireTimers()
+check("ambush spawned at 2% XP", #SPAWNED == 1, tostring(#SPAWNED))
 check("ambush does NOT spend at spawn (owner: spend on aggro)",
       mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
 fireTimers()   -- further heartbeats: party active -> no second spawn
