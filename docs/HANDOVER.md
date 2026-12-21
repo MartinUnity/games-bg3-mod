@@ -51,16 +51,20 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
-- **018-12..14 — trigger-ledger persistence FAILED (current pak, branch
-  `feat-nemesis-party`)**: 018-12 initialized level-7 budget 2 and saved;
-  018-13 loaded it and rolled budget 2 again, then forced an ambush (no spend)
-  and saved; 018-14 loaded that save and rolled budget 1 again during restored
-  combat. The same-save chain therefore shows no restore. Likely cause: the
-  `ChaosNemesisTrigger` mod variable (and fallback user variable) is not
-  registered in either bootstrap, despite SE requiring registration before
-  save deserialization. Next: minimal registration fix + regression test and
-  repeat the chain. 018-11 also confirmed restored active parties are not
-  adopted into `NEM_ACTIVE`; that remains a separate open code gap.
+- **v3.119 — trigger-ledger registration fix IMPLEMENTED LOCALLY, NOT
+  INSTALLED (2026-12-21, branch `feat-nemesis-party`)**: obs #018-12..14
+  proved the same-save chain re-rolled the level-7 budget instead of restoring
+  it. Root cause: `ChaosNemesisTrigger` was absent from both bootstrap mod-variable
+  registration lists, and its fallback user variable was not registered either;
+  SE requires registration before save deserialization. v3.119 registers the mod
+  variable on server + client and maps/registers `ChaosUL_NemesisTrigger` for
+  the fallback backend. New `tools/sim_bootstrap_vars.py`: pre-fix **4/12**
+  (the four trigger registrations missing), post-fix **12/12**; lint 17 files,
+  sim_nemesis **810/810**, sim_storage_backend **33/33**. **Not packed or
+  installed; the current pak remains v3.118.** Owner retest after install:
+  repeat 018-12..14 from a fresh no-active-party save and expect
+  `trigger state restored from ledger`, not a fresh roll. The 018-11 restored-
+  party adoption gap remains a separate open code issue.
 - **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
   ambush party that ends up in combat WITHOUT our aggro code firing —

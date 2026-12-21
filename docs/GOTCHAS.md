@@ -952,6 +952,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   the death chain with a shared **IsDead poll** (500 ms realtime) over an
   armed registry; the load-time Died listener is kept only as backup.
 
+- ⚠️ **Every persistent ledger name must be registered in BOTH bootstraps before
+  save deserialization.** v3.117 used `ChaosNemesisTrigger` without registering
+  it (or its fallback `ChaosUL_NemesisTrigger`); in-session writes looked normal,
+  but obs #018-12..14 showed fresh budget rolls after each load. Register the mod
+  variable in `BootstrapServer.lua` + `BootstrapClient.lua`, and register/map the
+  fallback user variable on both sides; `tools/sim_bootstrap_vars.py` is the
+  regression gate (pre-fix 4/12, post-fix 12/12).
+
 ## 8. Runtime reads (XP/HP on this SE build)
 
 - ⚠️ obs #018-2 (phase-2 XP probe SOLVED): ALL Osiris XP getters are absent

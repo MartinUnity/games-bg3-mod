@@ -20,9 +20,10 @@ registerVar("ChaosLeakedGear", OPTS)
 registerVar("ChaosLeaderNames", OPTS)
 registerVar("ChaosProbeSpawns", OPTS)
 registerVar("ChaosGroups", OPTS)
+registerVar("ChaosNemesisTrigger", OPTS)   -- v3.119: mirror the server trigger ledger
 registerVar("ChaosStoreProbe", OPTS)
 for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "ChaosUL_Groups",
-                        "ChaosUL_Probe" }) do
+                        "ChaosUL_NemesisTrigger", "ChaosUL_Probe" }) do
     local ok = pcall(function ()
         Ext.Vars.RegisterUserVariable(name, { Server = true, Client = true, Persistent = true })
     end)

@@ -403,6 +403,9 @@ same save chain, this is a real trigger-ledger persistence failure, not an
 inconclusive forced-spawn test. Code inspection finds the likely cause:
 `ChaosNemesisTrigger` is absent from both bootstrap mod-variable registration
 lists (and its fallback user variable is not registered either), while SE
-requires registration before save deserialization. No code/pak change made
-yet; next is the minimal registration fix + regression test, then repeat this
-chain. The separate restored-party adoption gap from 018-11 remains open.
+requires registration before save deserialization. v3.119 now registers the
+mod variable on both bootstraps and maps/registers `ChaosUL_NemesisTrigger` for
+the fallback backend; `tools/sim_bootstrap_vars.py` failed **4/12** before the
+fix and passes **12/12** after it. The fix is committed locally but **not
+packed/installed**; repeat this chain after installing it. The separate
+restored-party adoption gap from 018-11 remains open.
