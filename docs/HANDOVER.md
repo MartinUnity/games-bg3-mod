@@ -66,8 +66,11 @@
   mutation test pre-fix fails the 4 new checks; full suite green.
   Owner retest: provoke a waiting party by shooting a member, watch for
   "engaged by others/player" in the log within ~15 s, then flee -> living
-  members despawn when combat ends. Save+load ledger test still pending
-  (owner starting log 018-10).
+  members despawn when combat ends. **018-11 CONFIRMS active-party adoption
+  gap**: after loading a save with an active nemesis party, status loaded a
+  7-member roster but reported `active this session: 0 alive / 0 dead`;
+  restored actors are not re-registered. Save+load trigger-ledger test is
+  deferred to the planned older-save probe (018-10 was inconclusive).
 - **v3.117 — nemesis edge cases SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner pre-test review)**: (1) **pathable-only ambush
   centres** — Wild.lua's v3.113 spot picker is parameterized (`pickSpot`) and

@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-10-adding-nemesis-party.log
+logfile: 018-11-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -382,3 +382,13 @@ pre-save log, initialize/spend through an automatic gate, save with no active
 party, then verify `trigger state restored from ledger`; (b) after load, run
 `!chaos_nemesis status` and compare `active this session` with the visible
 party before designing active-party adoption.
+
+Playtest 018-11 (v3.118, restored active-party save; owner ran status then
+quit): status loaded a 7-member roster and reported
+`active this session: 0 alive / 0 dead`. Since the owner loaded a save where
+the nemesis party was active, this confirms the restored actors are not
+adopted into `NEM_ACTIVE`; the empty registry is the direct status witness.
+The heartbeat also rolled a fresh level-7 budget 1 at +00:00:25. That remains
+a separate, inconclusive ledger test: there is no pre-save log, and forced
+routes may never have written one. Next: the planned older-save ledger test;
+active-party adoption is now a confirmed code gap, not just a hypothesis.
