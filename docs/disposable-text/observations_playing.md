@@ -429,5 +429,5 @@ However, this appears to be another forced `trigger ambush`: the preceding
 automatic gates were below 0.34 XP, aggro logged at +00:01:55, but no
 `nemesis: ambush trigger spent` line appeared. Thus this verifies the
 combat/death chain, not automatic budget spending or spend persistence. Next
-valid ledger test: let the automatic gate fire at >=34% XP, aggro, confirm
-`trigger spent`, then save/reload.
+valid ledger test after v3.120: let the automatic gate fire at >=2% XP, aggro,
+confirm `trigger spent`, then save/reload.

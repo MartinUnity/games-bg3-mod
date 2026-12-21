@@ -2,6 +2,18 @@
 
 ## Open right now
 
+- **v3.120 — first nemesis XP gate lowered to 2% (2026-12-21, branch
+  `feat-nemesis-party`)**: owner requested a much earlier automatic trigger
+  after the 34% gate blocked the current save. `NEM_XP_GATE_1` is now `0.02`;
+  the second gate remains `0.67`. This applies to the first automatic
+  ambush/crash gate; forced console routes still bypass gates and never spend.
+  `sim_nemesis` **811/811** (new 1%-blocked / 2%-spawn boundary), Lua lint
+  **17 files / 0 errors**. Packed and installed (**737245 bytes**); live
+  automatic-spend retest pending. After a full restart/load, wait for the
+  automatic ambush at the current low XP, aggro it, confirm
+  `nemesis: ambush trigger spent`, then save/reload and verify the restored
+  spent count. The restored-party adoption gap remains a separate open issue.
+
 - **Nemesis party MVP + obs #018 fixes (2026-12-18, branch `feat-nemesis-party`)**:
   recurring named rival party. MVP packed+installed: `ChaosNemesis` ledger
   (ordered growing roster, core of 4, owner party-size table), commands
