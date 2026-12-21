@@ -66,8 +66,10 @@
   a full restart/load, 018-16 restored `budget 2 spent 0`, proving registration/read
   of the initial row. Spend persistence still needs an automatic ambush/crash
   engagement (or another path that actually calls `nemTriggerSpend`) before
-  save/load. The 018-11 restored-party adoption gap remains a separate open
-  code issue.
+  save/load. 018-17 verified the full seven-member death/flee/despawn chain,
+  but was another forced-route ambush (no `trigger spent`), so spend
+  persistence remains pending. The 018-11 restored-party adoption gap remains
+  a separate open code issue.
 - **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
   ambush party that ends up in combat WITHOUT our aggro code firing —
