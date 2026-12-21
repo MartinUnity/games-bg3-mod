@@ -356,9 +356,9 @@ when they graduate. Date each entry; delete when done or rejected.
   member reads IsInCombat == 1, treat the party as engaged - spend the
   budget (automatic channel only; forced never spends) and clear the
   waiting state so the disengage despawn can act when the player next
-  leaves combat. One check covers both engagement sources. Not
-  implemented; owner's call whether engaged-by-anyone parties should count
-  as engagements (immediate despawn on flee) or TTL-only is fine.
+  leaves combat. One check covers both engagement sources. **RESOLVED in
+  v3.118 (owner chose "implement the check")** - proximity aggro keeps
+  precedence when the host is within 12 m; sim_nemesis scenario 39.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 

@@ -51,6 +51,23 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
+- **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
+  ambush party that ends up in combat WITHOUT our aggro code firing —
+  dragged into another group's fight OR provoked by the player attacking a
+  member (the engine's retaliation turns them hostile on the player) — now
+  counts as ENGAGED: in the 15 s heartbeat, any waiting member reading
+  `IsInCombat == 1` spends the budget (automatic channel only; forced
+  console routes never spend) and clears the waiting state, so the v3.116
+  disengage despawn applies when the player next leaves combat (living
+  members vanish ~1 s after combat ends) instead of waiting for the TTL.
+  Our proximity aggro keeps precedence when the host is within 12 m
+  (player-facing behavior unchanged). sim_nemesis 810/810 (scenario 39);
+  mutation test pre-fix fails the 4 new checks; full suite green.
+  Owner retest: provoke a waiting party by shooting a member, watch for
+  "engaged by others/player" in the log within ~15 s, then flee -> living
+  members despawn when combat ends. Save+load ledger test still pending
+  (owner starting log 018-10).
 - **v3.117 — nemesis edge cases SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner pre-test review)**: (1) **pathable-only ambush
   centres** — Wild.lua's v3.113 spot picker is parameterized (`pickSpot`) and

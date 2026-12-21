@@ -357,4 +357,7 @@ retaliation to the player's attack, not mod aggro (owner hypothesis: without
 the shot they would have stayed yellow). So PLAYER-PROVOKED engagement also
 leaves nemAmbush set: fleeing after provoking does not despawn the party,
 TTL only. The proposed member-IsInCombat heartbeat check covers both
-engine- and player-provoked engagement with one rule - owner to decide.
+engine- and player-provoked engagement with one rule - **owner chose
+"implement the check" -> shipped v3.118** (scenario 39; retest: provoke a
+waiting party, watch for "engaged by others/player" in the log, then flee
+-> living members despawn when combat ends).

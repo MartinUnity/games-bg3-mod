@@ -895,6 +895,7 @@ end
 local function nemAmbushHeartbeat()
     -- aggro check for a waiting ambush group (Wild.lua aggroGroup pattern)
     if nemAmbush then
+        local aggroed = false
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
         if host and host ~= "" then
             local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
@@ -914,6 +915,29 @@ local function nemAmbushHeartbeat()
                     end
                     log("nemesis: ambush AGGRO - host within", NEM_AGGRO_RANGE, "m")
                     nemAmbush = nil
+                    aggroed = true
+                end
+            end
+        end
+        if not aggroed then
+            -- owner 2026-12-20 (obs #018-9, owner chose "implement the
+            -- check"): a waiting party can become ENGAGED without our aggro
+            -- code firing - dragged into another group's fight, or provoked
+            -- by the player attacking a member (the engine's retaliation
+            -- turns them hostile on the player). Such a party must not stay
+            -- "waiting": spend the budget (automatic channel only; forced
+            -- console routes never spend) and clear the waiting state so the
+            -- disengage cleanup can despawn the living members when the
+            -- player next leaves combat. One IsInCombat check covers both
+            -- engagement sources; our proximity aggro above keeps precedence
+            -- when the host is close (player-facing behavior unchanged).
+            for _, guid in ipairs(nemAmbush.members) do
+                local okI, inC = pcall(Osi.IsInCombat, guid)
+                if okI and (inC == 1 or inC == true) then
+                    if not nemAmbush.forced then nemTriggerSpend("ambush") end
+                    log("nemesis: ambush party engaged by others/player (member in combat) - treating as engaged")
+                    nemAmbush = nil
+                    break
                 end
             end
         end

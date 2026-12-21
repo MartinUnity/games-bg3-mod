@@ -33,6 +33,11 @@ Covers the pure/logic surface the MVP adds:
     false->true edge or with no transition (the `force` route survives), and
     SessionLoaded restarts the poll from the CURRENT combat state without a
     fake transition. After the despawn the trigger gate opens again.
+  - obs #018-9 engaged-by-others: a waiting ambush party with any member
+    IsInCombat (engine- or player-provoked) counts as ENGAGED - spends the
+    budget (automatic channel only), clears the waiting state, and the
+    disengage despawn then applies when the player next leaves combat;
+    proximity aggro keeps precedence when the host is close.
 
 Loads the REAL Nemesis.lua with stubbed Ext/Osi/ledger/team globals.
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
@@ -62,6 +67,7 @@ LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}
 TIMER_Q = {}        -- queued realtime timers (the tests fire them manually)
 IS_DEAD = false     -- stubbed Osi.IsDead state: false | true | "throw"
 DEAD_GUIDS = {}     -- per-guid death override (obs #018-8 disengage tests)
+COMBAT_GUIDS = {}   -- per-guid combat override (obs #018-9 engaged-by-others)
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
@@ -102,7 +108,17 @@ Osi = {
     GetHostCharacter = function () return "host-guid" end,
     GetPosition = function () return HOST_X, HOST_Y, HOST_Z end,
     GetLevel = function () return LEVEL_NOW end,
-    IsInCombat = function () return IN_COMBAT and 1 or 0 end,
+    -- IN_COMBAT models the PLAYER party's combat state (host-guid and
+    -- PLAYERS entries); COMBAT_GUIDS models per-member combat (obs #018-9
+    -- engaged-by-others tests) so the two never get conflated.
+    IsInCombat = function (guid)
+        if COMBAT_GUIDS[guid] then return 1 end
+        if guid == "host-guid" then return IN_COMBAT and 1 or 0 end
+        for _, p in ipairs(PLAYERS) do
+            if p == guid then return IN_COMBAT and 1 or 0 end
+        end
+        return 0
+    end,
     CreateAtObject = function (tpl, anchor)
         SPAWNED[#SPAWNED + 1] = tpl
         return "mob-" .. #SPAWNED
@@ -246,6 +262,7 @@ local function resetGlobals()
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
     DEAD_GUIDS = {}
+    COMBAT_GUIDS = {}
     WILD_SPOT_MODE = "ok"
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
@@ -1004,6 +1021,50 @@ check("reset cleared the trigger ledger",
       tostring(#LEDGER_STORE.ChaosNemesisTrigger))
 check("reset reset the trig state", mod._nemTrig().level == 0
       and mod._nemTrig().spent == 0)
+
+-- 39. obs #018-9 engaged-by-others: a waiting party with any member in
+-- combat (engine- or player-provoked) counts as ENGAGED - spends (automatic
+-- only), clears the waiting state, and the disengage despawn applies on flee
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic ambush spawns, waiting
+check("ambush waiting", mod._nemAmbush() ~= nil)
+check("no spend while waiting", mod._nemTrig().spent == 0)
+local amb = mod._nemAmbush()
+local member = amb.members[1]
+COMBAT_GUIDS[member] = true   -- engine/player provoked the member into combat
+fireTimers()   -- heartbeat: member in combat -> engaged-by-others
+check("engaged-by-others clears the waiting state", mod._nemAmbush() == nil)
+check("engaged-by-others spends the budget (automatic)",
+      mod._nemTrig().spent == 1 and mod._nemTrig().ambushUsed == true,
+      tostring(mod._nemTrig().spent))
+check("party still active (no player transition yet)", mod._nemActive() == 1)
+-- the player fights and flees: the true->false transition now despawns
+IN_COMBAT = true
+fireTimers()
+IN_COMBAT = false
+fireTimers()
+check("flee after engagement -> living members despawn",
+      #callsNamed("SetOnStage") == 1 and mod._nemActive() == 0,
+      tostring(#callsNamed("SetOnStage")))
+-- forced ambush: engagement clears the waiting state but never spends
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+fireTimers()
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+local amb2 = mod._nemAmbush()
+check("forced ambush waiting", amb2 ~= nil and amb2.forced == true)
+COMBAT_GUIDS[amb2.members[1]] = true
+fireTimers()
+check("forced: waiting state cleared by engagement", mod._nemAmbush() == nil)
+check("forced: engaged-by-others does NOT spend", mod._nemTrig().spent == 0
+      and mod._nemTrig().ambushUsed == false)
 """
 
 
