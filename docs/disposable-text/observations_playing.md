@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-11-adding-nemesis-party.log
+logfile: 018-14-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -392,3 +392,17 @@ The heartbeat also rolled a fresh level-7 budget 1 at +00:00:25. That remains
 a separate, inconclusive ledger test: there is no pre-save log, and forced
 routes may never have written one. Next: the planned older-save ledger test;
 active-party adoption is now a confirmed code gap, not just a hypothesis.
+
+Playtest 018-12..14 (current pak, three-save chain): 018-12 loaded an older
+save with no active nemesis party, let the heartbeat roll level-7 budget 2,
+then saved. 018-13 loaded that save and rolled budget 2 again at +00:00:26;
+it then used forced `trigger ambush` (5 members, no budget spend) and saved.
+018-14 loaded that save and, during restored combat, rolled level-7 budget 1
+again at +00:00:15 instead of restoring a row. With the owner confirming the
+same save chain, this is a real trigger-ledger persistence failure, not an
+inconclusive forced-spawn test. Code inspection finds the likely cause:
+`ChaosNemesisTrigger` is absent from both bootstrap mod-variable registration
+lists (and its fallback user variable is not registered either), while SE
+requires registration before save deserialization. No code/pak change made
+yet; next is the minimal registration fix + regression test, then repeat this
+chain. The separate restored-party adoption gap from 018-11 remains open.

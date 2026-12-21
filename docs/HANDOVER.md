@@ -51,6 +51,16 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
+- **018-12..14 — trigger-ledger persistence FAILED (current pak, branch
+  `feat-nemesis-party`)**: 018-12 initialized level-7 budget 2 and saved;
+  018-13 loaded it and rolled budget 2 again, then forced an ambush (no spend)
+  and saved; 018-14 loaded that save and rolled budget 1 again during restored
+  combat. The same-save chain therefore shows no restore. Likely cause: the
+  `ChaosNemesisTrigger` mod variable (and fallback user variable) is not
+  registered in either bootstrap, despite SE requiring registration before
+  save deserialization. Next: minimal registration fix + regression test and
+  repeat the chain. 018-11 also confirmed restored active parties are not
+  adopted into `NEM_ACTIVE`; that remains a separate open code gap.
 - **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
   ambush party that ends up in combat WITHOUT our aggro code firing —
