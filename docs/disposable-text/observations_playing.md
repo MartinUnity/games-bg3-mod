@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-14-adding-nemesis-party.log
+logfile: 018-16-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -409,3 +409,14 @@ the fallback backend; `tools/sim_bootstrap_vars.py` failed **4/12** before the
 fix and passes **12/12** after it. v3.119 is committed, packed and installed;
 repeat this chain after a full BG3 restart/load (live retest pending). The
 separate restored-party adoption gap from 018-11 remains open.
+
+Playtest 018-15..16 (v3.119, owner same-save chain): 018-15 loaded an older
+save with no active nemesis party; the heartbeat rolled level-7 budget 2 at
++00:00:25. Forced `trigger ambush` spawned 8 at +00:01:53 and explicitly said
+`budget spends on aggro`; no `trigger spent` line occurred. 018-16, after a
+full BG3 restart/load, restored `budget 2 spent 0` at +00:00:26. This is a pass
+for v3.119 registration and initial-row read/write persistence, not for spend
+persistence: forced routes never spend. A valid spend retest must use an
+automatic ambush/crash and log `nemesis: ... trigger spent` before saving. No
+adoption/status evidence was captured in 018-16; the 018-11 active-party
+adoption gap remains open.

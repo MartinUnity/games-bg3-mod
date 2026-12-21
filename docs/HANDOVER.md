@@ -61,10 +61,13 @@
   the fallback backend. New `tools/sim_bootstrap_vars.py`: pre-fix **4/12**
   (the four trigger registrations missing), post-fix **12/12**; lint 17 files,
   sim_nemesis **810/810**, sim_storage_backend **33/33**. **Packed and installed;
-  the next full BG3 restart/load picks it up (live retest pending).** Owner
-  retest: repeat 018-12..14 from a fresh no-active-party save and expect
-  `trigger state restored from ledger`, not a fresh roll. The 018-11 restored-
-  party adoption gap remains a separate open code issue.
+  018-15..16 partially verified live (2026-12-21).** 018-15 rolled/wrote level-7
+  budget 2, then used forced `trigger ambush`; forced routes do not spend. After
+  a full restart/load, 018-16 restored `budget 2 spent 0`, proving registration/read
+  of the initial row. Spend persistence still needs an automatic ambush/crash
+  engagement (or another path that actually calls `nemTriggerSpend`) before
+  save/load. The 018-11 restored-party adoption gap remains a separate open
+  code issue.
 - **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
   `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
   ambush party that ends up in combat WITHOUT our aggro code firing —
