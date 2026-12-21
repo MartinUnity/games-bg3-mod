@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-9-adding-nemesis-party.log
+logfile: 018-10-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -361,3 +361,24 @@ engine- and player-provoked engagement with one rule - **owner chose
 "implement the check" -> shipped v3.118** (scenario 39; retest: provoke a
 waiting party, watch for "engaged by others/player" in the log, then flee
 -> living members despawn when combat ends).
+
+Playtest 018-10 (v3.117 save -> v3.118 load; owner clarification): the
+owner did not capture the pre-save session. After load they ran no console
+spawn and engaged the nemesis party that BG3 restored from the save. This
+confirms the actor-persistence half of the test: temporary actors can survive
+save/load (GOTCHAS), and the log also shows a CHAOST corpse in the load pass.
+It does NOT verify the trigger ledger. The post-load heartbeat logged a fresh
+`level 7 -> encounter budget 2` at +00:00:26, with no restore line. A forced
+`trigger ambush` bypasses the gate and never spends; if no automatic gate ran
+before the save, there was no trigger row to restore. Without the pre-save
+log we cannot distinguish that from a failed ledger write/read.
+
+Separate load gap found by code inspection: `SessionLoaded` clears
+`NEM_ACTIVE`, `FLEE_ARMED`, and `nemAmbush`, but there is no nemesis adoption
+pass for restored actors. Thus a saved party can be visible and engageable
+while the mod considers it inactive: no one-party gate, TTL/disengage cleanup,
+or death->resurrect->flee chain for those members. Next probes: (a) capture
+pre-save log, initialize/spend through an automatic gate, save with no active
+party, then verify `trigger state restored from ledger`; (b) after load, run
+`!chaos_nemesis status` and compare `active this session` with the visible
+party before designing active-party adoption.
