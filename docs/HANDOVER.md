@@ -51,8 +51,8 @@
   mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
   point) despawned on the spot — accepted pathing limitation. Next:
   ambush/crash trigger channels, XP-paced timing.****
-- **v3.119 — trigger-ledger registration fix IMPLEMENTED LOCALLY, NOT
-  INSTALLED (2026-12-21, branch `feat-nemesis-party`)**: obs #018-12..14
+- **v3.119 — trigger-ledger registration fix SHIPPED + INSTALLED
+  (2026-12-21, branch `feat-nemesis-party`)**: obs #018-12..14
   proved the same-save chain re-rolled the level-7 budget instead of restoring
   it. Root cause: `ChaosNemesisTrigger` was absent from both bootstrap mod-variable
   registration lists, and its fallback user variable was not registered either;
@@ -60,9 +60,9 @@
   variable on server + client and maps/registers `ChaosUL_NemesisTrigger` for
   the fallback backend. New `tools/sim_bootstrap_vars.py`: pre-fix **4/12**
   (the four trigger registrations missing), post-fix **12/12**; lint 17 files,
-  sim_nemesis **810/810**, sim_storage_backend **33/33**. **Not packed or
-  installed; the current pak remains v3.118.** Owner retest after install:
-  repeat 018-12..14 from a fresh no-active-party save and expect
+  sim_nemesis **810/810**, sim_storage_backend **33/33**. **Packed and installed;
+  the next full BG3 restart/load picks it up (live retest pending).** Owner
+  retest: repeat 018-12..14 from a fresh no-active-party save and expect
   `trigger state restored from ledger`, not a fresh roll. The 018-11 restored-
   party adoption gap remains a separate open code issue.
 - **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch

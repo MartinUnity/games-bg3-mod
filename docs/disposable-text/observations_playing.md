@@ -406,6 +406,6 @@ lists (and its fallback user variable is not registered either), while SE
 requires registration before save deserialization. v3.119 now registers the
 mod variable on both bootstraps and maps/registers `ChaosUL_NemesisTrigger` for
 the fallback backend; `tools/sim_bootstrap_vars.py` failed **4/12** before the
-fix and passes **12/12** after it. The fix is committed locally but **not
-packed/installed**; repeat this chain after installing it. The separate
-restored-party adoption gap from 018-11 remains open.
+fix and passes **12/12** after it. v3.119 is committed, packed and installed;
+repeat this chain after a full BG3 restart/load (live retest pending). The
+separate restored-party adoption gap from 018-11 remains open.
