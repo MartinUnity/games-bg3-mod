@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-17-adding-nemesis-party.log
+logfile: 018-18-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -431,3 +431,15 @@ automatic gates were below 0.34 XP, aggro logged at +00:01:55, but no
 combat/death chain, not automatic budget spending or spend persistence. Next
 valid ledger test after v3.120: let the automatic gate fire at >=2% XP, aggro,
 confirm `trigger spent`, then save/reload.
+
+Playtest 018-18 (v3.120): the automatic ambush fired and logged
+`nemesis: ambush trigger spent ( 1 / 2  this level )`. After the owner shot and
+engaged Vorhax the Cruel, the combat log showed only 3 participants; the other
+living nemesis members did not all enter combat. The owner also noted that
+Moloth the Mad Prophet had the shadowed fallback portrait while the other
+members had proper portraits. Fleeing ended combat and all 7 living members
+despawned. v3.121 implements whole-party aggro for the player-provoked path
+(with an unrelated nemesis/wild brawl left alone) and explicit halfling icons;
+live whole-party and portrait verification is pending after a full BG3 restart.
+The post-load spent-ledger check and the separate restored-party adoption gap
+remain open.

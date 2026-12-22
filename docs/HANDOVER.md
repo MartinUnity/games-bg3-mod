@@ -2,6 +2,23 @@
 
 ## Open right now
 
+- **v3.121 — whole-party aggro + halfling portraits SHIPPED (2026-12-22, branch
+  `feat-nemesis-party`)**: obs #018-18 (v3.120) had an automatic ambush fire and
+  log `ambush trigger spent (1 / 2)`, but after the owner shot one member the
+  combat log showed only 3 participants; the other living members did not join.
+  `nemAggroMembers()` now applies EVIL + `SetHostileAndEnterCombat` to every
+  living member on both proximity and player-provoked engagement. The latter
+  requires the host to be in combat, so a nemesis/wild brawl is not redirected
+  onto the player. `tools/sim_nemesis.py` scenarios 40/41: **816/816**; the
+  pre-fix mutation fails the new whole-party assertion; Lua lint **17 files /
+  0 errors**. `PORTRAIT_ICONS` + explicit `Icon` attributes fix the crowd-donor
+  `Portrait_Unknown` inheritance: **178** halfling templates, including Moloth.
+  An isolated generator run produced **1958 templates / 178 icons**, and the
+  installed pak was extracted and checked (**738913 bytes**). Live eye/combat
+  retest pending: full BG3 restart + load, shoot one member and verify the whole
+  party engages, flee and verify despawn, eye-check Moloth, then save/reload and
+  verify the spent ledger. Restored-party adoption remains a separate open issue.
+
 - **v3.120 — first nemesis XP gate lowered to 2% (2026-12-21, branch
   `feat-nemesis-party`)**: owner requested a much earlier automatic trigger
   after the 34% gate blocked the current save. `NEM_XP_GATE_1` is now `0.02`;
