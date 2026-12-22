@@ -1068,6 +1068,49 @@ fireTimers()
 check("forced: waiting state cleared by engagement", mod._nemAmbush() == nil)
 check("forced: engaged-by-others does NOT spend", mod._nemTrig().spent == 0
       and mod._nemTrig().ambushUsed == false)
+
+-- 40. obs #018-18: player-provoked engagement must aggro the whole party,
+-- not only the member the engine retaliated against.
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic two-member ambush spawns, waiting
+local amb = mod._nemAmbush()
+check("two-player ambush has two members", amb ~= nil and #amb.members == 2,
+      amb and tostring(#amb.members) or "nil")
+COMBAT_GUIDS[amb.members[1]] = true   -- only this member is engine-provoked
+IN_COMBAT = true                       -- the player is in that combat
+fireTimers()
+local hostile = callsNamed("SetHostileAndEnterCombat")
+local aggroed = {}
+for _, c in ipairs(hostile) do aggroed[c.args[3]] = true end
+check("player-provoked engagement aggros every living member",
+      #hostile == 2 and aggroed[amb.members[1]] and aggroed[amb.members[2]],
+      tostring(#hostile))
+check("player-provoked engagement still spends once",
+      mod._nemTrig().spent == 1 and mod._nemTrig().ambushUsed == true)
+
+-- 41. an unrelated nemesis/wild brawl must not turn the waiting party onto
+-- the player: the host is out of combat, so only the engagement bookkeeping
+-- runs and the existing other-group fight is left alone.
+mod = fresh()
+PLAYERS = { "host-guid" }
+IN_COMBAT = false
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic two-member ambush spawns, waiting
+local amb3 = mod._nemAmbush()
+COMBAT_GUIDS[amb3.members[1]] = true   -- member fighting another NPC group
+fireTimers()
+check("unrelated group fight does not force player aggro",
+      #callsNamed("SetHostileAndEnterCombat") == 0,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("unrelated group fight still spends the automatic ambush once",
+      mod._nemTrig().spent == 1 and mod._nemTrig().ambushUsed == true)
 """
 
 

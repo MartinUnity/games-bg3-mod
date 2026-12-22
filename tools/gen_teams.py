@@ -568,6 +568,16 @@ RACE_VISUALS = {
                    "caster": "2572d868-df2e-47ae-12d3-f7c159bf0339"},
 }
 
+# v3.121: the halfling crowd donor inherits Portrait_Unknown. These are the
+# exact Icon attributes from the vanilla guard templates whose CVRIDs are already
+# used by RACE_VISUALS (melee/ranged/caster); stamp them explicitly so the child
+# nodes do not inherit the crowd donor's shadowed fallback portrait.
+PORTRAIT_ICONS = {
+    ("halfling_m", "melee"): "e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)",
+    ("halfling_m", "ranged"): "9e36debd-d0de-08bc-dac8-884d75c8f078-_(Icon_Halfling_Male)",
+    ("halfling_m", "caster"): "91d0c768-02d0-054d-ed11-231ddb33292e-_(Icon_Halfling_Male)",
+}
+
 
 DUMP = pathlib.Path("/home/martin/.local/share/Steam/steamapps/compatdata/1086940/"
                     "pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/"
@@ -732,6 +742,10 @@ def main():
                 if vis:
                     tpl_lines.append(
                         f'\t\t\t\t\t\t<attribute id="CharacterVisualResourceID" type="FixedString" value="{vis}" />')
+                icon = PORTRAIT_ICONS.get((tag, cfg["vis"]))
+                if icon:
+                    tpl_lines.append(
+                        f'\t\t\t\t\t\t<attribute id="Icon" type="FixedString" value="{icon}" />')
                 # v3.56 static display name (see RACE_DISPLAY above): one loca entry per
                 # distinct race+build text, shared by all 11 donors of that template.
                 tpl_name = f"{RACE_DISPLAY.get(tag, 'Chaos')} {cfg['label']}"

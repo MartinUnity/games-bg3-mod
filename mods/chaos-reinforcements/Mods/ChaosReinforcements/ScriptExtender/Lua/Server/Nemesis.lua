@@ -892,6 +892,19 @@ local function nemAmbushSpawn(forced)
     nemAmbushSpawnAt(host, forced)
 end
 
+-- 018-18: engine retaliation can leave only the attacked member (or a nearby
+-- subset) in combat. Use one helper for both engagement paths so the whole
+-- living nemesis party enters the fight, not just the provoked member.
+local function nemAggroMembers(host, members)
+    for _, guid in ipairs(members) do
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not (okD and (dead == 1 or dead == true)) then
+            pcall(Osi.SetFaction, guid, EVIL)
+            pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
+        end
+    end
+end
+
 local function nemAmbushHeartbeat()
     -- aggro check for a waiting ambush group (Wild.lua aggroGroup pattern)
     if nemAmbush then
@@ -906,13 +919,7 @@ local function nemAmbushHeartbeat()
                     -- (aggro = our combat-start detection), not at spawn; a
                     -- party that times out unengaged leaves the budget intact
                     if not nemAmbush.forced then nemTriggerSpend("ambush") end
-                    for _, guid in ipairs(nemAmbush.members) do
-                        local okD, dead = pcall(Osi.IsDead, guid)
-                        if not (okD and (dead == 1 or dead == true)) then
-                            pcall(Osi.SetFaction, guid, EVIL)
-                            pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
-                        end
-                    end
+                    nemAggroMembers(host, nemAmbush.members)
                     log("nemesis: ambush AGGRO - host within", NEM_AGGRO_RANGE, "m")
                     nemAmbush = nil
                     aggroed = true
@@ -930,11 +937,23 @@ local function nemAmbushHeartbeat()
             -- disengage cleanup can despawn the living members when the
             -- player next leaves combat. One IsInCombat check covers both
             -- engagement sources; our proximity aggro above keeps precedence
-            -- when the host is close (player-facing behavior unchanged).
+            -- when the host is close. 018-18 adds explicit whole-party aggro
+            -- on this player-provoked path as well, but only while the host is
+            -- itself in combat: a nemesis/wild brawl must stay a brawl.
             for _, guid in ipairs(nemAmbush.members) do
                 local okI, inC = pcall(Osi.IsInCombat, guid)
                 if okI and (inC == 1 or inC == true) then
                     if not nemAmbush.forced then nemTriggerSpend("ambush") end
+                    if host and host ~= "" then
+                        local okH, hostInC = pcall(Osi.IsInCombat, host)
+                        if okH and (hostInC == 1 or hostInC == true) then
+                            nemAggroMembers(host, nemAmbush.members)
+                        else
+                            log("nemesis: ambush engagement host not in combat - leaving other-group fight alone")
+                        end
+                    else
+                        log("nemesis: ambush engagement host unavailable - group aggro skipped")
+                    end
                     log("nemesis: ambush party engaged by others/player (member in combat) - treating as engaged")
                     nemAmbush = nil
                     break
