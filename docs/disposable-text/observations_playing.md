@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-18-adding-nemesis-party.log
+logfile: 018-19-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -443,3 +443,13 @@ despawned. v3.121 implements whole-party aggro for the player-provoked path
 live whole-party and portrait verification is pending after a full BG3 restart.
 The post-load spent-ledger check and the separate restored-party adoption gap
 remain open.
+
+Playtest 018-19 (v3.121, six-player party): the automatic ambush rolled five
+members and spent its budget, but the combat log shows combat starting with only
+2 participants at +00:18:57. The owner shot one member; one additional member
+joined initially, while the remaining members joined only after the owner moved
+closer. The log has no per-member aggro diagnostics or proximity `AGGRO` line,
+so the later join mechanism is not established. Moloth's halfling portrait now
+works. v3.122 is a probe-only build for the next live test: read combat join
+state, try the explicit `EnterCombat` route with `probe join`, and capture a new
+018-20 log; do not overwrite this raw log.
