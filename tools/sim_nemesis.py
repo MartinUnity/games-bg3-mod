@@ -133,6 +133,13 @@ Osi = {
     SetCanFight = function (...) return rec("SetCanFight", ...) end,
     SetFaction = function (...) return rec("SetFaction", ...) end,
     SetHostileAndEnterCombat = function (...) return rec("SetHostileAndEnterCombat", ...) end,
+    SetCanJoinCombat = function (...) return rec("SetCanJoinCombat", ...) end,
+    EnterCombat = function (...) return rec("EnterCombat", ...) end,
+    CanJoinCombat = function (guid) return 1 end,
+    CombatGetGuidFor = function (guid) return "combat-1" end,
+    GetCombatGroupID = function (guid) return "group-1" end,
+    GetEnterCombatRange = function () return 20 end,
+    GetPerformGroupJoinRadius = function () return 30 end,
     Resurrect = function (...) return rec("Resurrect", ...) end,
     AddBoosts = function (...) return rec("AddBoosts", ...) end,
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
@@ -1111,6 +1118,33 @@ check("unrelated group fight does not force player aggro",
       tostring(#callsNamed("SetHostileAndEnterCombat")))
 check("unrelated group fight still spends the automatic ambush once",
       mod._nemTrig().spent == 1 and mod._nemTrig().ambushUsed == true)
+
+-- 42. probe join is an explicit console-only alternative; the read-only probe
+-- must not change combat, and the join route must address every active member.
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic two-member ambush spawns, waiting
+local amb4 = mod._nemAmbush()
+check("join probe has two active members", amb4 ~= nil and #amb4.members == 2)
+local beforeJoin = #callsNamed("EnterCombat")
+COMMANDS.chaos_nemesis("chaos_nemesis", "probe")
+check("read-only probe does not force joins", #callsNamed("EnterCombat") == beforeJoin)
+COMMANDS.chaos_nemesis("chaos_nemesis", "probe", "join")
+local joins = callsNamed("EnterCombat")
+local canJoins = callsNamed("SetCanJoinCombat")
+check("join probe addresses every active member",
+      #joins == 2 and #canJoins == 2, tostring(#joins) .. "/" .. tostring(#canJoins))
+local joined, targetsHost = {}, true
+for _, c in ipairs(joins) do
+    joined[c.args[1]] = true
+    if c.args[2] ~= "host-guid" then targetsHost = false end
+end
+check("join probe targets the host for every member",
+      joined[amb4.members[1]] and joined[amb4.members[2]] and targetsHost)
+check("join probe leaves the automatic waiting state intact", mod._nemAmbush() ~= nil)
 """
 
 

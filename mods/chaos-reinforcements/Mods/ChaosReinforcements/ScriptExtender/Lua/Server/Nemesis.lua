@@ -273,6 +273,97 @@ local function hostLevel(host)
     return (ok and tonumber(lvl)) or 1
 end
 
+-- 018-19 combat-join probe. SetHostileAndEnterCombat can leave a distant
+-- member out of an existing fight (the old spawn-placement edge in backlog);
+-- read the engine's own join state before trying a different primitive.
+local COMBAT_READ_PROBES = { "IsInCombat", "CanJoinCombat", "CombatGetGuidFor", "GetCombatGroupID" }
+
+-- GetHostCharacter can be non-callable at module load (Common.lua's hostGuid
+-- landmine). The console probes must not take down the command dispatcher.
+local function nemHostGuid()
+    local get = Osi.GetHostCharacter
+    if type(get) ~= "nil" then
+        local ok, host = pcall(get)
+        if ok and type(host) == "string" and host ~= "" then return host end
+    end
+    if type(factGuids) == "function" then
+        local players = factGuids("DB_Players", 1)
+        return players[1]
+    end
+    return nil
+end
+
+local function combatProbeOne(tag, guid)
+    if not guid or guid == "" then
+        log("nemesis combat probe:", tag, "no guid")
+        return
+    end
+    log("nemesis combat probe:", tag, guid)
+    for _, nm in ipairs(COMBAT_READ_PROBES) do
+        local fn = Osi[nm]
+        if type(fn) == "nil" then
+            log("nemesis combat probe:", tag, "Osi." .. nm, "absent")
+        else
+            local ok, a, b = pcall(fn, guid)
+            local value = ok and (tostring(a) .. (b ~= nil and (" / " .. tostring(b)) or ""))
+                or ("threw: " .. tostring(a))
+            log("nemesis combat probe:", tag, "Osi." .. nm, "->", value)
+        end
+    end
+end
+
+local function nemCombatProbe()
+    for _, nm in ipairs({ "GetEnterCombatRange", "GetPerformGroupJoinRadius" }) do
+        local fn = Osi[nm]
+        if type(fn) == "nil" then
+            log("nemesis combat probe: Osi." .. nm, "absent")
+        else
+            local ok, res = pcall(fn)
+            log("nemesis combat probe: Osi." .. nm, "->",
+                ok and tostring(res) or ("threw: " .. tostring(res)))
+        end
+    end
+    local host = nemHostGuid()
+    combatProbeOne("host", host)
+    for guid, name in pairs(NEM_ACTIVE) do
+        combatProbeOne(tostring(name), guid)
+    end
+    log("nemesis combat probe: EnterCombat",
+        type(Osi.EnterCombat) ~= "nil" and "present" or "absent",
+        "| SetCanJoinCombat", type(Osi.SetCanJoinCombat) ~= "nil" and "present" or "absent")
+end
+
+-- Console-only alternative to the faction one-liner: try to join every living
+-- active member to the host's existing combat. This is deliberately not used
+-- by the automatic heartbeat until the live readback proves it works.
+local function nemJoinProbe()
+    local host = nemHostGuid()
+    if not host or host == "" then log("nemesis join probe: no host") return end
+    log("nemesis join probe: explicit EnterCombat test for host", host)
+    for guid, name in pairs(NEM_ACTIVE) do
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not (okD and (dead == 1 or dead == true)) then
+            pcall(Osi.SetFaction, guid, EVIL)
+            if type(Osi.SetCanJoinCombat) == "nil" then
+                log("nemesis join probe:", name, "SetCanJoinCombat absent")
+            else
+                local okJ, errJ = pcall(Osi.SetCanJoinCombat, guid, 1)
+                log("nemesis join probe:", name, "SetCanJoinCombat",
+                    okJ and "sent" or ("threw: " .. tostring(errJ)))
+            end
+            if type(Osi.EnterCombat) == "nil" then
+                log("nemesis join probe:", name, "EnterCombat absent")
+            else
+                local okE, errE = pcall(Osi.EnterCombat, guid, host)
+                log("nemesis join probe:", name, "EnterCombat",
+                    okE and "sent" or ("threw: " .. tostring(errE)))
+            end
+            combatProbeOne(tostring(name) .. "-after-join", guid)
+        end
+    end
+    log("nemesis join probe: re-run !chaos_nemesis probe after ~2s for settled readback")
+end
+
 -- phase-3 forward declarations: the flee chain + its distance constant are
 -- defined in the fleetest section below; spawnParty arms every real member.
 local armFleeOnDeath
@@ -378,7 +469,7 @@ local XP_PROBES = { "GetExperience", "GetXP", "GetExplorationExperience",
                     "GetCurrentExperience", "GetExperiencePoints", "GetTotalExperience" }
 
 local function nemesisProbe()
-    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    local host = nemHostGuid()
     log("nemesis probe: party size (DB_Players)", partySizeNow(),
         "| host level", hostLevel(host),
         "| level", currentLevel ~= "" and currentLevel or "unknown",
@@ -427,6 +518,7 @@ local function nemesisProbe()
         log("nemesis probe: Ext.Entity.Get(host) ->",
             okE and "no entity" or tostring(ent))
     end
+    nemCombatProbe()
 end
 
 -- ---------------------------------------------------------------------------
@@ -899,8 +991,11 @@ local function nemAggroMembers(host, members)
     for _, guid in ipairs(members) do
         local okD, dead = pcall(Osi.IsDead, guid)
         if not (okD and (dead == 1 or dead == true)) then
-            pcall(Osi.SetFaction, guid, EVIL)
-            pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
+            local okF, errF = pcall(Osi.SetFaction, guid, EVIL)
+            local okH, errH = pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
+            log("nemesis: aggro order", guid,
+                "faction", okF and "sent" or ("threw: " .. tostring(errF)),
+                "combat", okH and "sent" or ("threw: " .. tostring(errH)))
         end
     end
 end
@@ -1209,7 +1304,10 @@ end
 
 Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     sub = tostring(sub or "status"):lower()
-    if sub == "probe" then nemesisProbe() return end
+    if sub == "probe" then
+        if arg == "join" then nemJoinProbe() else nemesisProbe() end
+        return
+    end
     if sub == "fleetest" then fleetest(arg) return end
     if sub == "reptest" then reptest(arg) return end
     if sub == "trigger" then
@@ -1274,5 +1372,14 @@ pcall(function ()
         pcall(Ext.Timer.WaitForRealtime, NEM_HEARTBEAT_MS, nemAmbushHeartbeat)
     end)
 end)
+
+-- 018-19: Osiris reports failed combat joins as a separate event. Keep this
+-- registration isolated so an unsupported event cannot disable the other listeners.
+local okEnterFailed, errEnterFailed = pcall(Ext.Osiris.RegisterListener,
+    "EnterCombatFailed", 2, "after", function (left, right)
+        log("nemesis: EnterCombatFailed", left, right)
+    end)
+log("nemesis: EnterCombatFailed listener",
+    okEnterFailed and "registered" or ("threw: " .. tostring(errEnterFailed)))
 
 log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)")
