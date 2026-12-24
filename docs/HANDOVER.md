@@ -2,6 +2,29 @@
 
 ## Open right now
 
+- **v3.126 — explicit nemesis combat join INSTALLED (2026-12-24, branch
+  `feat-nemesis-party`)**: 018-24 gave a clean baseline (zero combat rows before
+  engagement) and then proved the missing primitive. After `probe join`, the
+  immediate reads were still mostly zero, but the settled probe at +00:03:37 had
+  all five nemesis members in combat `d5b8b7c5-b45c-b0fb-fb72-1147f4e922a1`;
+  raw `DB_Is_InCombat` had six rows (host + five), with no `EnterCombatFailed`
+  events. The later `probe group` only assigned group IDs after those joins, so
+  it is not needed for the fix. `nemAggroMembers()` now sends
+  `SetCanJoinCombat(1)` and `EnterCombat(member,host)` for members outside
+  combat, in addition to the existing hostile order; it does not issue a new
+  explicit join for an already-engaged member, preserving unrelated brawls.
+  Offline: Lua lint **17 files / 0 errors**, `sim_nemesis` **838/838** (the two
+  new assertions failed pre-fix, **834/836**), `sim_reach_gate` **22/22**,
+  `sim_wild_monitor` **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**.
+  Packed+installed **743006 bytes**; installed-pak extraction matches workspace
+  `Nemesis.lua` (**76206 bytes**) and `Wild.lua` (**95697 bytes**). **Live next
+  step:** full BG3 restart + load, fresh `trigger ambush`, engage one member,
+  wait ~8–10 s, then run only `!chaos_nemesis probe` (no join/group probe) and
+  capture **018-25**. Check the automatic `aggro order` lines for `canJoin` /
+  `enter` and the settled raw DB row count. Malreth's 16.2 m vertical placement
+  witness in 018-24 remains a separate observation, not a proven join blocker.
+  Restored-party adoption remains a separate open issue.
+
 - **v3.125 — nemesis placement guard INSTALLED (2026-12-24, branch
   `feat-nemesis-party`)**: 018-22 (forced ambush) showed the remaining
   placement failure directly: `WildFindSpot` rejected four candidates, the
@@ -30,12 +53,10 @@
   the evident failure; combat joining/radius/pathing remains open. The Osiris
   header confirms the existing probe call shapes: `EnterCombat(source,target)`
   takes two GUIDs and `SetCombatGroupAndEnterCombat(target,groupID,enemy)` takes
-  a STRING group ID, not a combat GUID. **Live next step:** on the active v3.125
-  party run `!chaos_nemesis probe join`, wait ~2 s and run `!chaos_nemesis probe`;
-  then `!chaos_nemesis probe group`, wait ~2 s and run `!chaos_nemesis probe` again.
-  Capture **018-24** with `python3 docs/disposable-text/link-log.py 018`; do not
-  pack a fix until that readback distinguishes API-signature failure from
-  distance/pathing failure. Restored-party adoption remains a separate open issue.
+  a STRING group ID, not a combat GUID. **018-24 completed this probe:** the
+  explicit join settled successfully; see the v3.126 entry above for the shipped
+  automatic-aggro fix and the next live retest. Restored-party adoption remains
+  a separate open issue.
 
 - **v3.123 — shared-group/pathing probe INSTALLED (2026-12-24, branch
   `feat-nemesis-party`, code `96e4399`)**: 018-20 (v3.122, six-player party,

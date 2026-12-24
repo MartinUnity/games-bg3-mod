@@ -1256,6 +1256,32 @@ check("forced ambush tracks the actual host fallback centre",
       fallbackAmbush ~= nil and fallbackAmbush.cx == HOST_X
       and fallbackAmbush.cz == HOST_Z,
       fallbackAmbush and (tostring(fallbackAmbush.cx) .. "," .. tostring(fallbackAmbush.cz)) or "nil")
+
+-- 46. 018-24: automatic aggro must explicitly enable and request a join for
+-- a member outside combat. An already-engaged member keeps its existing fight;
+-- the pre-existing hostile-order calls still cover the whole party.
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic two-member ambush spawns, waiting
+local amb6 = mod._nemAmbush()
+COMBAT_GUIDS[amb6.members[1]] = true   -- only this member is already engaged
+IN_COMBAT = true                       -- the player is in that combat
+fireTimers()
+local automaticCanJoins = callsNamed("SetCanJoinCombat")
+local automaticJoins = callsNamed("EnterCombat")
+check("automatic aggro enables joining for the outside member",
+      #automaticCanJoins == 1 and automaticCanJoins[1].args[1] == amb6.members[2],
+      tostring(#automaticCanJoins))
+check("automatic aggro explicitly enters the host combat for the outside member",
+      #automaticJoins == 1 and automaticJoins[1].args[1] == amb6.members[2]
+      and automaticJoins[1].args[2] == "host-guid",
+      tostring(#automaticJoins))
+check("automatic aggro preserves the existing hostile orders",
+      #callsNamed("SetHostileAndEnterCombat") == 2,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
 """
 
 

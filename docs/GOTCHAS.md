@@ -501,6 +501,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   **STRING group ID**, not a combat GUID. The nemesis probes already use these
   shapes; a silent no-join still needs live `EnterCombatFailed`/settled-readback
   evidence, not a signature rewrite.
+- ⚠️ **Combat joins settle asynchronously** (018-24): after explicit
+  `SetCanJoinCombat(1)` + `EnterCombat(member,host)`, immediate reads can still
+  be `IsInCombat=0` / `CombatGetGuidFor=nil`; several seconds later all five
+  distant nemesis members had the same combat GUID and the raw DB had six rows
+  (host + five). No `EnterCombatFailed` events fired. Re-read after several
+  seconds and use the raw DB, not the immediate flags; v3.126's automatic aggro
+  issues the explicit join only for members outside combat.
 
 ## 4. Stats / progressions / spells
 

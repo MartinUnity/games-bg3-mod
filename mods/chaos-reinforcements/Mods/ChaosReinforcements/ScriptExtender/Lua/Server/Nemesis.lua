@@ -1177,15 +1177,39 @@ end
 -- 018-18: engine retaliation can leave only the attacked member (or a nearby
 -- subset) in combat. Use one helper for both engagement paths so the whole
 -- living nemesis party enters the fight, not just the provoked member.
+-- 018-24: SetHostileAndEnterCombat alone can leave distant members out. For a
+-- member outside combat, explicitly enable joining and issue the proven
+-- EnterCombat request too. Do not add a new join request for a member already
+-- fighting: an unrelated nemesis/wild brawl must not be pulled onto the player.
 local function nemAggroMembers(host, members)
     for _, guid in ipairs(members) do
         local okD, dead = pcall(Osi.IsDead, guid)
         if not (okD and (dead == 1 or dead == true)) then
+            local okI, inC = pcall(Osi.IsInCombat, guid)
+            local alreadyInCombat = okI and (inC == 1 or inC == true)
             local okF, errF = pcall(Osi.SetFaction, guid, EVIL)
+            local okJ, errJ = false, "skipped (already in combat)"
+            if not alreadyInCombat then
+                if type(Osi.SetCanJoinCombat) ~= "nil" then
+                    okJ, errJ = pcall(Osi.SetCanJoinCombat, guid, 1)
+                else
+                    errJ = "absent"
+                end
+            end
             local okH, errH = pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, guid, host)
+            local okE, errE = false, "skipped (already in combat)"
+            if not alreadyInCombat then
+                if type(Osi.EnterCombat) ~= "nil" then
+                    okE, errE = pcall(Osi.EnterCombat, guid, host)
+                else
+                    errE = "absent"
+                end
+            end
             log("nemesis: aggro order", guid,
                 "faction", okF and "sent" or ("threw: " .. tostring(errF)),
-                "combat", okH and "sent" or ("threw: " .. tostring(errH)))
+                "combat", okH and "sent" or ("threw: " .. tostring(errH)),
+                "canJoin", okJ and "sent" or tostring(errJ),
+                "enter", okE and "sent" or tostring(errE))
         end
     end
 end
