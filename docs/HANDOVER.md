@@ -1,23 +1,31 @@
-# HANDOVER — state of play (2026-12-18)
+# HANDOVER — state of play (2026-12-24)
 
 ## Open right now
 
-- **v3.124 — raw combat DB probe INSTALLED (2026-12-24, branch
-  `feat-nemesis-party`)**: 018-21 showed that `probe group` eventually gave all
-  seven members the same combat GUID and `IsInCombat=1`, while their positions
-  remained distant; `CombatGetInvolvedPartyMember` listed only the host and may
-  enumerate the player party rather than enemies, so it is not authoritative
-  participant evidence. `!chaos_nemesis probe` now additionally dumps the raw
-  arity-2 `DB_Is_InCombat:Get(nil, nil)` rows (both columns), read-only;
-  automatic aggro is unchanged. Offline: Lua lint **17 files / 0 errors**,
-  `sim_nemesis` **830/830**. Packed+installed **741409 bytes**; installed pak
-  extraction verified `Nemesis.lua` (**71381 bytes**). **Live next step:** full
-  BG3 restart + load, reproduce the player combat, run `probe` after engagement
-  and again after `probe group` (~2 s), and capture a NEW **018-22** log with
-  `link-log.py 018`. Compare the raw rows for the player combat GUID and the
-  seven member GUIDs before choosing pathing corrections, explicit host-group
-  assignment, or another join primitive. Restored-party adoption remains a
-  separate open issue.
+- **v3.125 — nemesis placement guard INSTALLED (2026-12-24, branch
+  `feat-nemesis-party`)**: 018-22 (forced ambush) showed the remaining
+  placement failure directly: `WildFindSpot` rejected four candidates, the
+  forced raw-bearing fallback was used, and five members were absent from the
+  player combat DB; four sat around `(-437,-376)`, about 950 m from the host.
+  The raw arity-2 rows contained only the host, Malreth and Zarvok. The first
+  DB column can be `TemplateName_GUID` (not only a bare runtime GUID); existing
+  discovery logs show the Osiris queries still accept that form, so the shared
+  `rowGuid` path was deliberately left unchanged. **Fix:** `WildValidateSpot`
+  validates an exact point (FindValidPosition drift + host reachability when
+  available); `Nemesis.lua` validates the ambush centre and each member jitter,
+  skips invalid automatic centres, uses the host as the forced-test fallback,
+  tracks the actual centre, and logs a 2 s placement-drift witness. The witness
+  is diagnostic only: it does not repair or despawn an actor, and API trouble
+  remains fail-open. Offline: Lua lint **17 files / 0 errors**,
+  `sim_nemesis` **835/835**, `sim_reach_gate` **22/22**, `sim_wild_monitor`
+  **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**. The pre-fix
+  nemesis mutation fails the three new placement assertions (**829/832**).
+  Packed+installed **742430 bytes**; installed-pak extraction matches the
+  workspace `Nemesis.lua` (**74996 bytes**) and `Wild.lua` (**95697 bytes**).
+  **Live next step:** full BG3 restart + load, fresh `trigger ambush`, inspect
+  `placement check` drift and the raw DB after engagement; capture **018-23**
+  with `python3 docs/disposable-text/link-log.py 018`. Whole-party combat
+  participation and restored-party adoption remain separate open issues.
 
 - **v3.123 — shared-group/pathing probe INSTALLED (2026-12-24, branch
   `feat-nemesis-party`, code `96e4399`)**: 018-20 (v3.122, six-player party,

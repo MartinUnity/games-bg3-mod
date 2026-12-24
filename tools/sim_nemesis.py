@@ -125,7 +125,7 @@ Osi = {
         SPAWNED[#SPAWNED + 1] = tpl
         return "mob-" .. #SPAWNED
     end,
-    AppearAtPosition = function () return true end,
+    AppearAtPosition = function (...) return rec("AppearAtPosition", ...) end,
     IsDead = function (guid)
         if IS_DEAD == "throw" then error("actor gone") end
         if DEAD_GUIDS[guid] then return 1 end
@@ -177,6 +177,18 @@ WILD_SPOT_MODE = "ok"
 WildFindSpot = function (px, py, pz, host, minR, maxR, tries)
     if WILD_SPOT_MODE == "none" then return nil end
     return px + 33, py, pz + 12, 35   -- deterministic corrected centre
+end
+
+-- Exact-point validator used by the placement regression tests. The default
+-- is a transparent accept; tests can reject the first target or a raw centre.
+VALIDATE_MODE = "ok"
+VALIDATE_CALLS = 0
+WildValidateSpot = function (x, y, z, host)
+    VALIDATE_CALLS = VALIDATE_CALLS + 1
+    if VALIDATE_MODE == "reject-first" and VALIDATE_CALLS == 1 then return nil end
+    if VALIDATE_MODE == "reject-1000" and x == 1000 then return nil end
+    if VALIDATE_MODE == "reject-all" then return nil end
+    return x, y, z
 end
 
 LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
@@ -287,6 +299,7 @@ local function resetGlobals()
     COMBAT_GUIDS = {}
     COMBAT_DB_ROWS, COMBAT_DB_CALLS = {}, 0
     WILD_SPOT_MODE = "ok"
+    VALIDATE_MODE, VALIDATE_CALLS = "ok", 0
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
     IN_COMBAT, LEVEL_NOW = false, 5
@@ -1014,9 +1027,9 @@ fireTimers()
 check("no pathable spot -> automatic ambush skipped", #SPAWNED == 0
       and mod._nemAmbush() == nil, tostring(#SPAWNED))
 check("skipped ambush did not spend", mod._nemTrig().spent == 0)
--- no spot found, forced -> fails open to a raw bearing and spawns
+-- no spot found, forced -> raw-bearing candidate; the default validator accepts it
 COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
-check("forced ambush fails open and spawns", #SPAWNED == 1
+check("forced ambush raw-bearing fallback spawns", #SPAWNED == 1
       and mod._nemAmbush() ~= nil, tostring(#SPAWNED))
 -- gate unavailable entirely -> raw bearing fallback also spawns
 mod = fresh()
@@ -1208,6 +1221,41 @@ check("raw combat DB probe does not force joins",
 COMMANDS.chaos_nemesis("chaos_nemesis", "probe")
 check("regular probe includes the raw combat DB read", COMBAT_DB_CALLS == 2,
       tostring(COMBAT_DB_CALLS))
+
+-- 45. per-member placement: a rejected jitter uses the safe base, an invalid
+-- automatic centre skips, and a forced invalid centre falls back to the host.
+mod = fresh()
+PLAYERS = { "host-guid" }
+VALIDATE_MODE = "reject-first"
+local placed, placeX, placeY, placeZ = mod.spawnParty("host-guid", 5, 1, true)
+local placeCalls = callsNamed("AppearAtPosition")
+check("rejected jitter still spawns one member", #placed == 1, tostring(#placed))
+check("rejected jitter uses the host/centre fallback",
+      #placeCalls == 1 and placeCalls[1].args[2] == HOST_X
+      and placeCalls[1].args[3] == HOST_Y and placeCalls[1].args[4] == HOST_Z,
+      #placeCalls > 0 and tostring(placeCalls[1].args[2]) or "no call")
+
+mod = fresh()
+PLAYERS = { "host-guid" }
+VALIDATE_MODE = "reject-all"
+local beforeRejected = #SPAWNED
+local skipped = mod.spawnParty("host-guid", 5, 1, false, 1000, 5, 1000)
+check("automatic invalid centre skips without spawning",
+      #skipped == 0 and #SPAWNED == beforeRejected,
+      tostring(#skipped) .. "/" .. tostring(#SPAWNED))
+
+mod = fresh()
+PLAYERS = { "host-guid" }
+WILD_SPOT_MODE = "none"
+VALIDATE_MODE = "reject-all"
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "ambush")
+local fallbackAmbush = mod._nemAmbush()
+check("forced invalid centre still spawns for testing",
+      fallbackAmbush ~= nil and #fallbackAmbush.members == 1)
+check("forced ambush tracks the actual host fallback centre",
+      fallbackAmbush ~= nil and fallbackAmbush.cx == HOST_X
+      and fallbackAmbush.cz == HOST_Z,
+      fallbackAmbush and (tostring(fallbackAmbush.cx) .. "," .. tostring(fallbackAmbush.cz)) or "nil")
 """
 
 

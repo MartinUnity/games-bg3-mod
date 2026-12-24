@@ -474,8 +474,27 @@ promote to AGENTS.md if a session could trip over it without looking.
   from host (pocket guard)` log line. FAIL-OPEN on any API trouble (no Ext.Level, no
   AiGrid, throw, unresolvable host handle) with a one-time `gate inactive` warning, so a
   silent disable cannot fake "working". Center-only for now: the half-in/half-out split
-  came from per-member `AppearAtPosition` fallback solves, so a per-member post-spawn
-  check remains a conditional follow-up if pockets persist. Gate: `tools/sim_reach_gate.py`.
+  came from per-member `AppearAtPosition` fallback solves; v3.125 adds exact-point and
+  per-member validation plus a diagnostic post-spawn witness (below). Gate: `tools/sim_reach_gate.py`.
+
+- ⚠️ **v3.125: a reachable ambush centre does not make each `AppearAtPosition`
+  fallback safe** (obs #018-22). A forced raw-bearing fallback left four members
+  about 950 m from the host and only three rows in the player combat DB. The
+  nemesis spawn path now calls `WildValidateSpot` for the exact centre and every
+  member jitter: FindValidPosition correction must stay within the 5 m drift
+  allowance, and a definitive no-path result rejects the point. Automatic invalid
+  centres skip; forced console tests use the host as a safe fallback. A delayed
+  `placement check` logs actual drift after 2 s as a witness, but does **not**
+  repair or delete an actor. API trouble remains fail-open, with the existing
+  one-time reachability warning. Harnesses: `tools/sim_reach_gate.py` and
+  `tools/sim_nemesis.py` scenario 45.
+- ⚠️ **Raw `DB_Is_InCombat` column 1 can be `TemplateName_GUID`**, not just a
+  bare runtime GUID (018-22: `S_Player_Astarion_<guid>`,
+  `CHAOST_ranger_..._<guid>`). This is not by itself proof of a bad actor id:
+  existing discovery logs show `GetLevel`/`GetRace`/`GetFaction` returning valid
+  data for those identifiers. Normalize to the trailing GUID only for key
+  comparisons against bare `GetHostCharacter` ids (the `Wild.lua` `charKey`
+  pattern); do not blindly change the shared `rowGuid` semantics.
 
 ## 4. Stats / progressions / spells
 

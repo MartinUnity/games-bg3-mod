@@ -402,6 +402,34 @@ function WildFindSpot(px, py, pz, host, minR, maxR, tries)
     return pickSpot(px, py, pz, host, minR, maxR, tries or WILD_SPOT_TRIES, false)
 end
 
+-- Validate one exact point for a caller that already has a target (unlike
+-- WildFindSpot, which picks a random point). Returns the corrected x, y, z, or
+-- nil when walkability/drift or a definitive no-path result rejects it. API
+-- trouble remains fail-open, matching the centre gate: return the requested
+-- point and let the caller decide whether it is safe to use.
+function WildValidateSpot(x, y, z, host)
+    local reachHandle = nil
+    local okH, h = pcall(function ()
+        if type(Ext.Level) == "nil" or type(Ext.Entity) == "nil" then return nil end
+        return Ext.Entity.Get(host)
+    end)
+    if okH and type(h) ~= "nil" then reachHandle = h end
+
+    local ok, vx, vy, vz = pcall(Osi.FindValidPosition, x, y, z,
+                                 WILD_SPOT_SLACK, host, 1)
+    if not ok or type(vx) ~= "number" or type(vy) ~= "number" or type(vz) ~= "number" then
+        reachGateWarn("FindValidPosition: " .. tostring(vx))
+        return x, y, z
+    end
+    local drift = math.sqrt((vx - x) ^ 2 + (vy - y) ^ 2 + (vz - z) ^ 2)
+    if drift > WILD_SPOT_SLACK then return nil end
+    if reachHandle then
+        local reach = spotReachable(reachHandle, vx, vy, vz)
+        if reach == false then return nil end
+    end
+    return vx, vy, vz
+end
+
 -- spawn one mob at a position; returns the created guid (or nil).
 -- Raw CreateAt refuses even FindValidPosition-validated spots in cramped interiors
 -- (in-game v3.15: every member spawn failed on walkable ground), so instead we use

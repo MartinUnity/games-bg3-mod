@@ -494,12 +494,29 @@ local FLEE_DIST
 -- sweeper (below) reads it.
 local nemPartySince = 0
 
+-- AppearAtPosition is asynchronous and GetPosition can briefly read the old
+-- create spot. Keep a separate verification witness; the pre-spawn validation
+-- above is the guard, this read is to catch an engine fallback in the live log.
+local function nemVerifyPlacement(mob, name, x, y, z)
+    pcall(Ext.Timer.WaitForRealtime, 2000, function ()
+        local okD, dead = pcall(Osi.IsDead, mob)
+        if okD and (dead == 1 or dead == true) then return end
+        local okP, mx, my, mz = pcall(Osi.GetPosition, mob)
+        if okP and type(mx) == "number" and type(my) == "number" and type(mz) == "number" then
+            local drift = math.sqrt((mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2)
+            log("nemesis: placement check", name, mob,
+                "drift", string.format("%.1f", drift),
+                drift > 25 and "WARNING" or "ok")
+        end
+    end)
+end
+
 -- spawn `count` nemesis members (default: rolled from the owner size table for the
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
 -- (the proven route in cramped interiors) + AppearAtPosition with a small jitter.
 -- `force` = the console test route: it deliberately bypasses the tutorial gate.
 -- Optional centre (cx, cy, cz): the ambush channel spawns 30-40 m out instead
--- of on top of the host. Returns the spawned guids.
+-- of on top of the host. Returns the spawned guids plus the actual centre used.
 local function spawnParty(host, base, count, force, cx, cy, cz)
     if not force and tutorialBlocked() then return {} end
     if force and currentLevel:find("^TUT_") then
@@ -522,7 +539,30 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
         log("nemesis: GetPosition failed - spawn skipped")
         return {}
     end
+    local hasCentre = cx ~= nil
     if cx then px, py, pz = cx, cy, cz end   -- ambush channel: fixed centre
+    -- A raw forced-bearing fallback can be off the navmesh even when the host
+    -- itself is valid. Validate an explicit centre once; automatic ambushes
+    -- still skip, while a forced test spawn falls back to the host and returns
+    -- that centre. A host-anchored crash/force spawn needs no host-to-host path.
+    if hasCentre and type(WildValidateSpot) == "function" then
+        local vx, vy, vz = WildValidateSpot(px, py, pz, host)
+        if vx then
+            px, py, pz = vx, vy, vz
+        elseif not force then
+            log("nemesis: spawn centre rejected - spawn skipped")
+            return {}
+        else
+            local okH, hx, hy, hz = pcall(Osi.GetPosition, host)
+            if okH and type(hx) == "number" then
+                log("nemesis: spawn centre rejected - forced spawn uses host position")
+                px, py, pz = hx, hy, hz
+            else
+                log("nemesis: no valid spawn centre - spawn skipped")
+                return {}
+            end
+        end
+    end
     local spawned = {}
     for i = 1, math.min(count, #roster) do
         local m = roster[i]
@@ -535,29 +575,53 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                 log("nemesis: SUBSTITUTED template for", m.name, "(",
                     m.race .. "_" .. m.gender, "not in ladder) ->", entry.id)
             end
-            local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
-            if not okC or not mob or mob == "" then
-                log("nemesis: CreateAtObject failed for", entry.id, "-",
-                    okC and "empty guid" or tostring(mob))
-            else
-                local jx, jz = rand(-40, 40) / 10, rand(-40, 40) / 10   -- +-4m
-                pcall(Osi.AppearAtPosition, mob, px + jx, py, pz + jz, 0, "", "", 0)
-                FlavorNameFix(mob, m.name)   -- retry-ladder name + both name ledgers
-                markSpawned(mob)
-                tagAsOurs(mob)               -- CHAOS_Spawn: patrol guard suppresses waves
-                applyHonourBoost(mob)
-                if EquipMob then pcall(EquipMob, mob, base, entry) end
-                NEM_ACTIVE[mob] = m.name
-                -- phase 3: every real member carries the MMM death chain
-                -- (IsDead poll -> Resurrect -> Invulnerable -> flee sprint
-                -- -> despawn). Flee point fixed at arm time from the host
-                -- position (never GetPosition on a dead/reaped actor).
-                if armFleeOnDeath then
-                    armFleeOnDeath(mob, m.name, px + FLEE_DIST, py, pz)
+            local jx, jz = rand(-40, 40) / 10, rand(-40, 40) / 10   -- +-4m
+            local tx, ty, tz = px + jx, py, pz + jz
+            local ax, ay, az = tx, ty, tz
+            if type(WildValidateSpot) == "function" then
+                local vx, vy, vz = WildValidateSpot(tx, ty, tz, host)
+                if vx then
+                    ax, ay, az = vx, vy, vz
+                else
+                    -- Jitter can cross a navmesh edge even when the centre is
+                    -- valid. Use the already validated centre rather than let
+                    -- AppearAtPosition choose an independent fallback island.
+                    -- The base is either the validated ambush centre or the
+                    -- host position, so it is a safe zero-jitter fallback.
+                    ax, ay, az = px, py, pz
+                    log("nemesis: member jitter rejected - using centre", m.name)
                 end
-                spawned[#spawned + 1] = mob
-                log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
-                    m.race, "_", m.gender, ") ->", entry.id, "@", mob)
+            end
+            if not ax then
+                log("nemesis: no valid position for", m.name, "- member skipped")
+            else
+                local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
+                if not okC or not mob or mob == "" then
+                    log("nemesis: CreateAtObject failed for", entry.id, "-",
+                        okC and "empty guid" or tostring(mob))
+                else
+                    local okA, errA = pcall(Osi.AppearAtPosition, mob, ax, ay, az, 0, "", "", 0)
+                    log("nemesis: placement", m.name, mob,
+                        "target", string.format("(%.1f, %.1f, %.1f)", ax, ay, az),
+                        "appear", okA and "sent" or ("threw: " .. tostring(errA)))
+                    FlavorNameFix(mob, m.name)   -- retry-ladder name + both name ledgers
+                    markSpawned(mob)
+                    tagAsOurs(mob)           -- CHAOS_Spawn: patrol guard suppresses waves
+                    applyHonourBoost(mob)
+                    if EquipMob then pcall(EquipMob, mob, base, entry) end
+                    NEM_ACTIVE[mob] = m.name
+                    -- phase 3: every real member carries the MMM death chain
+                    -- (IsDead poll -> Resurrect -> Invulnerable -> flee sprint
+                    -- -> despawn). Flee point fixed at arm time from the host
+                    -- position (never GetPosition on a dead/reaped actor).
+                    if armFleeOnDeath then
+                        armFleeOnDeath(mob, m.name, px + FLEE_DIST, py, pz)
+                    end
+                    spawned[#spawned + 1] = mob
+                    log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
+                        m.race, "_", m.gender, ") ->", entry.id, "@", mob)
+                    nemVerifyPlacement(mob, m.name, ax, ay, az)
+                end
             end
         end
     end
@@ -565,7 +629,7 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
         nemPartySince = MonotonicMs()   -- TTL sweeper anchor: first member
     end
     log("nemesis: party spawned -", #spawned, "of", count, "requested")
-    return spawned
+    return spawned, px, py, pz
 end
 
 local function nemesisStatus()
@@ -1043,7 +1107,8 @@ end
 -- (the v3.113 pocket guard) - the obs #018-8 Grimjaw fix at the source (a
 -- member spawned outside the walkable area). Automatic channel: no pathable
 -- spot -> skip this heartbeat (the budget is NOT spent before aggro). Forced
--- console route: fails open to a raw bearing like the old behaviour. Budget
+-- console route: the raw bearing is still an exact-validation candidate; if it
+-- is rejected, spawnParty uses the host as a safe test-spawn fallback. Budget
 -- spends ON AGGRO (engagement), not at spawn (owner 2026-12-20).
 local function nemAmbushSpawnAt(host, forced)
     local okP, px, py, pz = pcall(Osi.GetPosition, host)
@@ -1058,7 +1123,7 @@ local function nemAmbushSpawnAt(host, forced)
         if vx then
             cx, cy, cz = vx, vy, vz
         elseif forced then
-            log("nemesis: ambush: no pathable spot - FORCED spawn fails open")
+            log("nemesis: ambush: no pathable spot - FORCED raw-bearing candidate")
             local ang = math.random() * 2 * math.pi
             local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
             cx, cy, cz = px + math.cos(ang) * dist, py, pz + math.sin(ang) * dist
@@ -1067,20 +1132,23 @@ local function nemAmbushSpawnAt(host, forced)
             return
         end
     else
-        -- Wild.lua gate unavailable: raw bearing (fail open, one-time log)
+        -- WildFindSpot unavailable: raw bearing candidate (exact validation,
+        -- when present, still applies; one-time log)
         if not nemRawBearingWarned then
             nemRawBearingWarned = true
-            log("nemesis: ambush: WildFindSpot unavailable - raw bearing fallback")
+            log("nemesis: ambush: WildFindSpot unavailable - raw bearing candidate")
         end
         local ang = math.random() * 2 * math.pi
         local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
         cx, cy, cz = px + math.cos(ang) * dist, py, pz + math.sin(ang) * dist
     end
-    local spawned = spawnParty(host, hostLevel(host), nil, forced, cx, cy, cz)
+    local spawned, actualX, actualY, actualZ =
+        spawnParty(host, hostLevel(host), nil, forced, cx, cy, cz)
     if #spawned > 0 then
-        nemAmbush = { members = spawned, cx = cx, cy = cy, cz = cz, forced = forced }
+        nemAmbush = { members = spawned, cx = actualX or cx,
+                      cy = actualY or cy, cz = actualZ or cz, forced = forced }
         log("nemesis: AMBUSH spawned", #spawned, "at (",
-            string.format("%.0f", cx), ",", string.format("%.0f", cz),
+            string.format("%.0f", actualX or cx), ",", string.format("%.0f", actualZ or cz),
             ") - aggro at", NEM_AGGRO_RANGE, "m; budget spends on aggro")
     end
 end
