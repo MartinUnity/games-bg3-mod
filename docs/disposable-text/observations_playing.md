@@ -317,7 +317,7 @@ logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
 
 # 018. Adding nemesis party
 
-logfile: 018-19-adding-nemesis-party.log
+logfile: 018-20-adding-nemesis-party.log
 
 Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
 triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
@@ -453,3 +453,16 @@ so the later join mechanism is not established. Moloth's halfling portrait now
 works. v3.122 is a probe-only build for the next live test: read combat join
 state, try the explicit `EnterCombat` route with `probe join`, and capture a new
 018-20 log; do not overwrite this raw log.
+
+Playtest 018-20 (v3.122, six-player party, seven-member ambush): at +00:03:02
+four members (Grimjaw, Malreth, Vhalder, Thulsa) were in the combat. Uzzak and
+Thanvur read `IsInCombat=0`, `CanJoinCombat=0`; Skarn read `0/1`; all group IDs
+were empty. The engine reported 7 m enter range and 8 m group-join radius. At
++00:03:47 `probe join` sent `SetCanJoinCombat` and `EnterCombat` to all three,
+but their immediate readbacks were still `IsInCombat=0` and no combat GUID. At
++00:04:06 all seven read `IsInCombat=1` with the same combat GUID. No
+`EnterCombatFailed` event lines were recorded. The owner visually saw Skarn
+join and Uzzak/Thanvur run in the opposite direction near a narrow bridge; the
+final flags do not establish that they physically joined. v3.123 adds position,
+distance, actual combat-party enumeration, and a separate shared-group probe;
+capture the next result as 018-21.

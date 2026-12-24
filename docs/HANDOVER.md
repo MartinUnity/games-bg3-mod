@@ -2,26 +2,28 @@
 
 ## Open right now
 
-- **v3.122 — nemesis combat-join probe INSTALLED (2026-12-22, branch
-  `feat-nemesis-party`, code `31cffe4`)**: 018-19 (v3.121, six-player party)
-  still showed only two combat participants after the first member was shot;
-  the owner saw one additional member join initially and the rest only after
-  moving closer. Moloth/halfling portraits are now confirmed working. The
-  probe-only build adds read-only `IsInCombat` / `CanJoinCombat` /
-  `CombatGetGuidFor` / `GetCombatGroupID` readbacks, enter/join radii, per-member
-  aggro-order logging, an isolated `EnterCombatFailed` listener, and
-  `!chaos_nemesis probe join` (explicit `SetFaction(EVIL)` +
-  `SetCanJoinCombat(1)` + `EnterCombat` for every living active member; automatic
-  aggro behavior is unchanged). Offline: Lua lint **17 files / 0 errors**,
-  `sim_nemesis` **821/821**. Packed+installed **740128 bytes**; installed pak was
-  extracted and its `Nemesis.lua` (66243 bytes) checked for the probe. **Live
-  next step:** full BG3 restart + load, trigger an ambush, shoot one member, wait
-  about two seconds, run `!chaos_nemesis probe`, then `!chaos_nemesis probe join`,
-  then `probe` again after ~2 s; capture a NEW 018-20 log (do not overwrite
-  018-19). Use combat IDs, join eligibility, distances/ranges, and
-  `EnterCombatFailed` to choose the automatic fix; test piecemeal
-  withdraw/disengage separately. Restored-party adoption remains a separate open
-  issue.
+- **v3.123 — shared-group/pathing probe INSTALLED (2026-12-24, branch
+  `feat-nemesis-party`, code `96e4399`)**: 018-20 (v3.122, six-player party,
+  seven-member ambush) found four members in the initial combat. Uzzak and
+  Thanvur read `IsInCombat=0`, `CanJoinCombat=0`; Skarn read `0/1`; every
+  member's `GetCombatGroupID` was empty. The engine radii are **7 m enter /
+  8 m group join**. `probe join` sent the calls, but all three still read
+  `IsInCombat=0` / `CombatGetGuidFor=nil` immediately; the final probe showed
+  all seven with the same combat GUID. No `EnterCombatFailed` event lines were
+  recorded. The owner visually saw Skarn join and the other two run in the
+  opposite direction near a narrow bridge; the final flags do NOT prove their
+  physical participation. The new probe-only build adds positions, host
+  distances, and actual `CombatGetInvolvedPartyMember` enumeration, plus
+  `!chaos_nemesis probe group` (`SetCombatGroupID` + `SetCombatGroupAndEnterCombat`
+  with `CHAOS_NEMESIS_PROBE`; host group left unchanged). Automatic aggro is
+  unchanged. Offline: Lua lint **17 files / 0 errors**, `sim_nemesis`
+  **826/826**. Packed+installed **740830 bytes**; installed pak extraction
+  verified `Nemesis.lua` (**70052 bytes**). **Live next step:** full BG3 restart
+  + load, fresh ambush, engage, run `probe`, then `probe group`, wait ~2 s and
+  run `probe` again; capture a NEW 018-21 log. Compare positions/distances and
+  actual party enumeration. If the host group remains empty, explicitly
+  assigning a shared host group is the next candidate, not something this probe
+  changes. Restored-party adoption remains a separate open issue.
 
 - **v3.121 — whole-party aggro + halfling portraits SHIPPED (2026-12-22, branch
   `feat-nemesis-party`)**: obs #018-18 (v3.120) had an automatic ambush fire and
@@ -37,7 +39,7 @@
   An isolated generator run produced **1958 templates / 178 icons**, and the
   installed pak was extracted and checked (**738913 bytes**). The Moloth/halfling
   portrait eye-check is confirmed in 018-19; whole-party aggro remains open and is
-  being probed by v3.122. Flee/despawn and save/reload spent-ledger checks remain
+  being probed by v3.123. Flee/despawn and save/reload spent-ledger checks remain
   pending. Restored-party adoption remains a separate open issue.
 
 - **v3.120 — first nemesis XP gate lowered to 2% (2026-12-21, branch
