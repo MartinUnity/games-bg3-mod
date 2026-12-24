@@ -68,6 +68,8 @@ TIMER_Q = {}        -- queued realtime timers (the tests fire them manually)
 IS_DEAD = false     -- stubbed Osi.IsDead state: false | true | "throw"
 DEAD_GUIDS = {}     -- per-guid death override (obs #018-8 disengage tests)
 COMBAT_GUIDS = {}   -- per-guid combat override (obs #018-9 engaged-by-others)
+COMBAT_DB_ROWS = {}  -- raw arity-2 DB_Is_InCombat rows for the read-only probe
+COMBAT_DB_CALLS = 0
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
@@ -155,6 +157,10 @@ Osi = {
     ApplyStatus = function (...) return rec("ApplyStatus", ...) end,
     ApplyDamage = function (...) return rec("ApplyDamage", ...) end,
     GetHitPoints = function () return HP_VALUE end,
+    DB_Is_InCombat = { Get = function (...)
+        COMBAT_DB_CALLS = COMBAT_DB_CALLS + 1
+        return COMBAT_DB_ROWS
+    end },
 }
 
 PLAYERS = {}
@@ -245,6 +251,7 @@ return {
     sizeRangeFor = sizeRangeFor, parseEntry = parseEntry, entryLine = entryLine,
     ensureRoster = ensureRoster, entryForMember = entryForMember,
     spawnParty = spawnParty, partySizeNow = partySizeNow,
+    _nemCombatDbProbe = nemCombatDbProbe,
     fleetest = fleetest, armFleeOnDeath = armFleeOnDeath, readHp = readHp,
     _getRoster = function () return roster end,
     _resetRoster = function () roster = nil end,
@@ -278,6 +285,7 @@ local function resetGlobals()
     TIMER_Q, IS_DEAD = {}, false
     DEAD_GUIDS = {}
     COMBAT_GUIDS = {}
+    COMBAT_DB_ROWS, COMBAT_DB_CALLS = {}, 0
     WILD_SPOT_MODE = "ok"
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
@@ -1182,6 +1190,24 @@ end
 check("group probe uses the shared group and host target",
       grouped[amb5.members[1]] and grouped[amb5.members[2]] and groupTargetsHost)
 check("group probe leaves the automatic waiting state intact", mod._nemAmbush() ~= nil)
+
+-- 44. the regular probe also dumps the authoritative raw arity-2 combat rows;
+-- this is read-only and must not be confused with the player-party enumeration.
+mod = fresh()
+PLAYERS = { "host-guid" }
+COMBAT_DB_ROWS = {
+    { Character = "host-guid", CombatGuid = "combat-1" },
+    { Character = "mob-1", CombatGuid = "combat-1" },
+}
+local beforeDbJoins = #callsNamed("EnterCombat")
+local dbRows = mod._nemCombatDbProbe()
+check("raw combat DB probe reads every row", dbRows == 2, tostring(dbRows))
+check("raw combat DB probe issues one read", COMBAT_DB_CALLS == 1, tostring(COMBAT_DB_CALLS))
+check("raw combat DB probe does not force joins",
+      #callsNamed("EnterCombat") == beforeDbJoins)
+COMMANDS.chaos_nemesis("chaos_nemesis", "probe")
+check("regular probe includes the raw combat DB read", COMBAT_DB_CALLS == 2,
+      tostring(COMBAT_DB_CALLS))
 """
 
 

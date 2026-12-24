@@ -378,6 +378,43 @@ local function nemCombatProbe()
         "| SetCanJoinCombat", type(Osi.SetCanJoinCombat) ~= "nil" and "present" or "absent")
 end
 
+-- The per-character IsInCombat flag and CombatGetGuidFor can settle after the
+-- engine has actually changed its mind. Dump the raw arity-2 database rows too:
+-- CombatGetInvolvedPartyMember may enumerate only the player party on this build,
+-- so it cannot answer whether the distant nemesis members are real participants.
+local function nemCombatDbProbe()
+    local db = Osi.DB_Is_InCombat
+    if not db then
+        log("nemesis combat DB: absent")
+        return 0
+    end
+    local ok, rows = pcall(function () return db:Get(nil, nil) end)
+    if not ok then
+        log("nemesis combat DB: Get threw:", rows)
+        return 0
+    end
+    if type(rows) ~= "table" then
+        log("nemesis combat DB: unexpected Get result", type(rows))
+        return 0
+    end
+    local n = 0
+    for key, row in pairs(rows) do
+        n = n + 1
+        if type(row) == "table" then
+            local fields = {}
+            for k, v in pairs(row) do
+                fields[#fields + 1] = tostring(k) .. "=" .. tostring(v)
+            end
+            table.sort(fields)
+            log("nemesis combat DB row", tostring(key), table.concat(fields, " | "))
+        else
+            log("nemesis combat DB row", tostring(key), tostring(row))
+        end
+    end
+    log("nemesis combat DB rows:", n)
+    return n
+end
+
 -- Console-only alternative to the faction one-liner: try to join every living
 -- active member to the host's existing combat. This is deliberately not used
 -- by the automatic heartbeat until the live readback proves it works.
@@ -603,6 +640,7 @@ local function nemesisProbe()
             okE and "no entity" or tostring(ent))
     end
     nemCombatProbe()
+    nemCombatDbProbe()
 end
 
 -- ---------------------------------------------------------------------------
