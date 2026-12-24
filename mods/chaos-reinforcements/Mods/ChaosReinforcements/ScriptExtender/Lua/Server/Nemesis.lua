@@ -293,22 +293,66 @@ local function nemHostGuid()
     return nil
 end
 
-local function combatProbeOne(tag, guid)
+local function combatRead(tag, nm, ...)
+    local fn = Osi[nm]
+    if type(fn) == "nil" then
+        log("nemesis combat probe:", tag, "Osi." .. nm, "absent")
+        return nil
+    end
+    local ok, a, b = pcall(fn, ...)
+    local value = ok and (tostring(a) .. (b ~= nil and (" / " .. tostring(b)) or ""))
+        or ("threw: " .. tostring(a))
+    log("nemesis combat probe:", tag, "Osi." .. nm, "->", value)
+    if ok then return a end
+    return nil
+end
+
+-- IsInCombat is only a flag. Enumerate the engine's actual combat party once
+-- per combat GUID so a distant actor cannot be mistaken for a participant.
+local function combatSummary(combat)
+    local tag = "combat " .. combat
+    for _, nm in ipairs({ "CombatIsActive", "CombatGetInvolvedPlayersCount",
+                          "CombatGetActiveEntity" }) do
+        combatRead(tag, nm, combat)
+    end
+    local count = combatRead(tag, "CombatGetInvolvedPartyMembersCount", combat)
+    if type(count) == "number" then
+        for i = 1, math.min(count, 32) do
+            combatRead(tag, "CombatGetInvolvedPartyMember", combat, i)
+        end
+    end
+end
+
+local function combatProbeOne(tag, guid, host, seenCombat)
     if not guid or guid == "" then
         log("nemesis combat probe:", tag, "no guid")
         return
     end
     log("nemesis combat probe:", tag, guid)
+    local combat
     for _, nm in ipairs(COMBAT_READ_PROBES) do
-        local fn = Osi[nm]
-        if type(fn) == "nil" then
-            log("nemesis combat probe:", tag, "Osi." .. nm, "absent")
-        else
-            local ok, a, b = pcall(fn, guid)
-            local value = ok and (tostring(a) .. (b ~= nil and (" / " .. tostring(b)) or ""))
-                or ("threw: " .. tostring(a))
-            log("nemesis combat probe:", tag, "Osi." .. nm, "->", value)
+        local value = combatRead(tag, nm, guid)
+        if nm == "CombatGetGuidFor" and type(value) == "string" and value ~= "" then
+            combat = value
         end
+    end
+    local getPos = Osi.GetPosition
+    if type(getPos) == "nil" then
+        log("nemesis combat probe:", tag, "Osi.GetPosition absent")
+    else
+        local okP, px, py, pz = pcall(getPos, guid)
+        if okP and type(px) == "number" and type(py) == "number" and type(pz) == "number" then
+            log("nemesis combat probe:", tag, "Osi.GetPosition ->",
+                string.format("(%.1f, %.1f, %.1f)", px, py, pz))
+        else
+            log("nemesis combat probe:", tag, "Osi.GetPosition unavailable",
+                okP and "nil position" or tostring(px))
+        end
+    end
+    if host and host ~= "" then combatRead(tag, "GetDistanceTo", guid, host) end
+    if combat and seenCombat and not seenCombat[combat] then
+        seenCombat[combat] = true
+        combatSummary(combat)
     end
 end
 
@@ -324,9 +368,10 @@ local function nemCombatProbe()
         end
     end
     local host = nemHostGuid()
-    combatProbeOne("host", host)
+    local seenCombat = {}
+    combatProbeOne("host", host, host, seenCombat)
     for guid, name in pairs(NEM_ACTIVE) do
-        combatProbeOne(tostring(name), guid)
+        combatProbeOne(tostring(name), guid, host, seenCombat)
     end
     log("nemesis combat probe: EnterCombat",
         type(Osi.EnterCombat) ~= "nil" and "present" or "absent",
@@ -340,6 +385,7 @@ local function nemJoinProbe()
     local host = nemHostGuid()
     if not host or host == "" then log("nemesis join probe: no host") return end
     log("nemesis join probe: explicit EnterCombat test for host", host)
+    local seenCombat = {}
     for guid, name in pairs(NEM_ACTIVE) do
         local okD, dead = pcall(Osi.IsDead, guid)
         if not (okD and (dead == 1 or dead == true)) then
@@ -358,10 +404,48 @@ local function nemJoinProbe()
                 log("nemesis join probe:", name, "EnterCombat",
                     okE and "sent" or ("threw: " .. tostring(errE)))
             end
-            combatProbeOne(tostring(name) .. "-after-join", guid)
+            combatProbeOne(tostring(name) .. "-after-join", guid, host, seenCombat)
         end
     end
     log("nemesis join probe: re-run !chaos_nemesis probe after ~2s for settled readback")
+end
+
+-- 018-20: plain EnterCombat eventually changed the combat GUID, but did not
+-- explain the physical pathing. Vanilla late joins use a shared combat group;
+-- test that route separately. The host is deliberately NOT assigned a group.
+local NEM_PROBE_GROUP = "CHAOS_NEMESIS_PROBE"
+local function nemGroupProbe()
+    local host = nemHostGuid()
+    if not host or host == "" then log("nemesis group probe: no host") return end
+    log("nemesis group probe: shared group", NEM_PROBE_GROUP,
+        "| host group left unchanged")
+    local seenCombat = {}
+    for guid, name in pairs(NEM_ACTIVE) do
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not (okD and (dead == 1 or dead == true)) then
+            pcall(Osi.SetFaction, guid, EVIL)
+            if type(Osi.SetCanJoinCombat) ~= "nil" then
+                pcall(Osi.SetCanJoinCombat, guid, 1)
+            end
+            if type(Osi.SetCombatGroupID) == "nil" then
+                log("nemesis group probe:", name, "SetCombatGroupID absent")
+            else
+                local okG, errG = pcall(Osi.SetCombatGroupID, guid, NEM_PROBE_GROUP)
+                log("nemesis group probe:", name, "SetCombatGroupID",
+                    okG and "sent" or ("threw: " .. tostring(errG)))
+            end
+            if type(Osi.SetCombatGroupAndEnterCombat) == "nil" then
+                log("nemesis group probe:", name, "SetCombatGroupAndEnterCombat absent")
+            else
+                local okE, errE = pcall(Osi.SetCombatGroupAndEnterCombat,
+                    guid, NEM_PROBE_GROUP, host)
+                log("nemesis group probe:", name, "SetCombatGroupAndEnterCombat",
+                    okE and "sent" or ("threw: " .. tostring(errE)))
+            end
+            combatProbeOne(tostring(name) .. "-after-group", guid, host, seenCombat)
+        end
+    end
+    log("nemesis group probe: re-run !chaos_nemesis probe after ~2s for settled readback")
 end
 
 -- phase-3 forward declarations: the flee chain + its distance constant are
@@ -1305,7 +1389,9 @@ end
 Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     sub = tostring(sub or "status"):lower()
     if sub == "probe" then
-        if arg == "join" then nemJoinProbe() else nemesisProbe() end
+        if arg == "join" then nemJoinProbe()
+        elseif arg == "group" then nemGroupProbe()
+        else nemesisProbe() end
         return
     end
     if sub == "fleetest" then fleetest(arg) return end

@@ -135,11 +135,19 @@ Osi = {
     SetHostileAndEnterCombat = function (...) return rec("SetHostileAndEnterCombat", ...) end,
     SetCanJoinCombat = function (...) return rec("SetCanJoinCombat", ...) end,
     EnterCombat = function (...) return rec("EnterCombat", ...) end,
+    SetCombatGroupID = function (...) return rec("SetCombatGroupID", ...) end,
+    SetCombatGroupAndEnterCombat = function (...) return rec("SetCombatGroupAndEnterCombat", ...) end,
     CanJoinCombat = function (guid) return 1 end,
     CombatGetGuidFor = function (guid) return "combat-1" end,
     GetCombatGroupID = function (guid) return "group-1" end,
     GetEnterCombatRange = function () return 20 end,
     GetPerformGroupJoinRadius = function () return 30 end,
+    GetDistanceTo = function () return 10 end,
+    CombatIsActive = function () return 1 end,
+    CombatGetInvolvedPlayersCount = function () return 1 end,
+    CombatGetInvolvedPartyMembersCount = function () return 0 end,
+    CombatGetActiveEntity = function () return "active-1" end,
+    CombatGetInvolvedPartyMember = function (...) return rec("CombatGetInvolvedPartyMember", ...) end,
     Resurrect = function (...) return rec("Resurrect", ...) end,
     AddBoosts = function (...) return rec("AddBoosts", ...) end,
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
@@ -1145,6 +1153,35 @@ end
 check("join probe targets the host for every member",
       joined[amb4.members[1]] and joined[amb4.members[2]] and targetsHost)
 check("join probe leaves the automatic waiting state intact", mod._nemAmbush() ~= nil)
+
+-- 43. the vanilla shared-group route is a separate console-only probe. It must
+-- address every active member and leave the automatic waiting state untouched.
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()
+local amb5 = mod._nemAmbush()
+check("group probe has two active members", amb5 ~= nil and #amb5.members == 2)
+local beforeGroup = #callsNamed("SetCombatGroupAndEnterCombat")
+COMMANDS.chaos_nemesis("chaos_nemesis", "probe")
+check("read-only probe does not force group joins",
+      #callsNamed("SetCombatGroupAndEnterCombat") == beforeGroup)
+COMMANDS.chaos_nemesis("chaos_nemesis", "probe", "group")
+local groupJoins = callsNamed("SetCombatGroupAndEnterCombat")
+check("group probe addresses every active member",
+      #groupJoins == 2, tostring(#groupJoins))
+local grouped, groupTargetsHost = {}, true
+for _, c in ipairs(groupJoins) do
+    grouped[c.args[1]] = true
+    if c.args[2] ~= "CHAOS_NEMESIS_PROBE" or c.args[3] ~= "host-guid" then
+        groupTargetsHost = false
+    end
+end
+check("group probe uses the shared group and host target",
+      grouped[amb5.members[1]] and grouped[amb5.members[2]] and groupTargetsHost)
+check("group probe leaves the automatic waiting state intact", mod._nemAmbush() ~= nil)
 """
 
 
