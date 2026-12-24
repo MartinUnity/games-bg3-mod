@@ -22,10 +22,20 @@
   nemesis mutation fails the three new placement assertions (**829/832**).
   Packed+installed **742430 bytes**; installed-pak extraction matches the
   workspace `Nemesis.lua` (**74996 bytes**) and `Wild.lua` (**95697 bytes**).
-  **Live next step:** full BG3 restart + load, fresh `trigger ambush`, inspect
-  `placement check` drift and the raw DB after engagement; capture **018-23**
-  with `python3 docs/disposable-text/link-log.py 018`. Whole-party combat
-  participation and restored-party adoption remain separate open issues.
+  **018-23 result:** the fresh ambush placed all seven members; every delayed
+  `placement check` reported 0.0–0.3 m drift / ok. Combat `c530c44f-1564-b82b-1130-ff0f2a1ce4d7`
+  had only three raw `DB_Is_InCombat` rows: host, Vhalder and Moloth. The other
+  five read `IsInCombat=0`, `CombatGetGuidFor=nil` (Thanvur also `CanJoinCombat=0`);
+  engine radii were 7 m enter / 8 m group join. Placement is therefore no longer
+  the evident failure; combat joining/radius/pathing remains open. The Osiris
+  header confirms the existing probe call shapes: `EnterCombat(source,target)`
+  takes two GUIDs and `SetCombatGroupAndEnterCombat(target,groupID,enemy)` takes
+  a STRING group ID, not a combat GUID. **Live next step:** on the active v3.125
+  party run `!chaos_nemesis probe join`, wait ~2 s and run `!chaos_nemesis probe`;
+  then `!chaos_nemesis probe group`, wait ~2 s and run `!chaos_nemesis probe` again.
+  Capture **018-24** with `python3 docs/disposable-text/link-log.py 018`; do not
+  pack a fix until that readback distinguishes API-signature failure from
+  distance/pathing failure. Restored-party adoption remains a separate open issue.
 
 - **v3.123 — shared-group/pathing probe INSTALLED (2026-12-24, branch
   `feat-nemesis-party`, code `96e4399`)**: 018-20 (v3.122, six-player party,

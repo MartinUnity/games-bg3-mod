@@ -495,6 +495,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   data for those identifiers. Normalize to the trailing GUID only for key
   comparisons against bare `GetHostCharacter` ids (the `Wild.lua` `charKey`
   pattern); do not blindly change the shared `rowGuid` semantics.
+- ⚠️ **Osiris combat-call argument shapes** (`story_header.div:961/971`, vanilla
+  examples in `docs/spawn-chains.md` §6): `EnterCombat(_Source,_Target)` takes
+  two GUIDs; `SetCombatGroupAndEnterCombat(_Target,_GroupID,_Enemy)` takes a
+  **STRING group ID**, not a combat GUID. The nemesis probes already use these
+  shapes; a silent no-join still needs live `EnterCombatFailed`/settled-readback
+  evidence, not a signature rewrite.
 
 ## 4. Stats / progressions / spells
 
