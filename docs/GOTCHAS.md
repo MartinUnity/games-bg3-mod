@@ -508,6 +508,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   (host + five). No `EnterCombatFailed` events fired. Re-read after several
   seconds and use the raw DB, not the immediate flags; v3.126's automatic aggro
   issues the explicit join only for members outside combat.
+- ⚠️ **Automatic nemesis join is live-verified** (018-25): without `probe
+  join`/`probe group`, five members outside combat received `canJoin`/`enter`
+  calls and two already-fighting members skipped them. The settled probe had
+  host + all seven members in one combat GUID and **8 raw DB rows**, with no
+  `EnterCombatFailed` events. This proves combat DB membership, not physical
+  engagement; distant positions still need a full-fight/pathing observation.
 
 ## 4. Stats / progressions / spells
 

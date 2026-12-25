@@ -2,28 +2,24 @@
 
 ## Open right now
 
-- **v3.126 — explicit nemesis combat join INSTALLED (2026-12-24, branch
-  `feat-nemesis-party`)**: 018-24 gave a clean baseline (zero combat rows before
-  engagement) and then proved the missing primitive. After `probe join`, the
-  immediate reads were still mostly zero, but the settled probe at +00:03:37 had
-  all five nemesis members in combat `d5b8b7c5-b45c-b0fb-fb72-1147f4e922a1`;
-  raw `DB_Is_InCombat` had six rows (host + five), with no `EnterCombatFailed`
-  events. The later `probe group` only assigned group IDs after those joins, so
-  it is not needed for the fix. `nemAggroMembers()` now sends
-  `SetCanJoinCombat(1)` and `EnterCombat(member,host)` for members outside
-  combat, in addition to the existing hostile order; it does not issue a new
-  explicit join for an already-engaged member, preserving unrelated brawls.
-  Offline: Lua lint **17 files / 0 errors**, `sim_nemesis` **838/838** (the two
-  new assertions failed pre-fix, **834/836**), `sim_reach_gate` **22/22**,
-  `sim_wild_monitor` **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**.
-  Packed+installed **743006 bytes**; installed-pak extraction matches workspace
-  `Nemesis.lua` (**76206 bytes**) and `Wild.lua` (**95697 bytes**). **Live next
-  step:** full BG3 restart + load, fresh `trigger ambush`, engage one member,
-  wait ~8–10 s, then run only `!chaos_nemesis probe` (no join/group probe) and
-  capture **018-25**. Check the automatic `aggro order` lines for `canJoin` /
-  `enter` and the settled raw DB row count. Malreth's 16.2 m vertical placement
-  witness in 018-24 remains a separate observation, not a proven join blocker.
-  Restored-party adoption remains a separate open issue.
+- **v3.126 — explicit nemesis combat join LIVE VERIFIED (2026-12-24, branch
+  `feat-nemesis-party`)**: 018-25 (six-player party, seven-member forced
+  ambush) exercised automatic aggro without `probe join` or `probe group`. At
+  +00:01:40, five members outside combat logged `canJoin sent enter sent`;
+  Gnash and Slizzik were already in combat and skipped those calls. At
+  +00:02:01 all seven read `IsInCombat=1` with combat
+  `90279a4b-4c30-5043-421f-204e91c7c9c9`; raw `DB_Is_InCombat` had **8 rows
+  (host + 7)**, all with that one GUID, and there were no `EnterCombatFailed`
+  events. This verifies the automatic join path and DB membership; it does
+  **not** prove physical participation. Vhalder was 31.1 m away at y=13.5
+  (host y=27.0), and Thanvur 40.5 m away. **Next live check:** watch the full
+  fight/pathing and capture a new log if needed; then probe restored-party
+  adoption (018-11) and automatic trigger-spend persistence. Offline checks
+  remain green (Lua lint 17/0; `sim_nemesis` 838/838; `sim_reach_gate` 22/22;
+  `sim_wild_monitor` 74/74; `sim_rounds` 65/65; `sim_ownership` 18/18).
+  Packed+installed **743006 bytes**; installed-pak extraction matches the
+  workspace Lua files. Malreth's 16.2 m vertical placement witness in 018-24
+  remains a separate observation, not a proven join blocker.
 
 - **v3.125 — nemesis placement guard INSTALLED (2026-12-24, branch
   `feat-nemesis-party`)**: 018-22 (forced ambush) showed the remaining
