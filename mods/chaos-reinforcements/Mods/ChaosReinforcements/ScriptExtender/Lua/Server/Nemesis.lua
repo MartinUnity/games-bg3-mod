@@ -930,7 +930,7 @@ end
 --            SetHostileAndEnterCombat(EVIL, HERO, mob, host)).
 -- Gates: ^TUT_ tutorial block, one active party at a time (NEM_ACTIVE),
 -- load grace, camp quiet window (any camp event refreshes it - v3.35
--- pattern), channel-used flags, budget, XP progress (trigger 1 at >= 2%,
+-- pattern), channel-used flags, budget, XP progress (trigger 1 at >= 34%,
 -- trigger 2 at >= 67% of CurrentLevelExperience/NextLevelExperience).
 -- Console test routes bypass the gates like `force` does:
 --   !chaos_nemesis trigger          - state dump (budget, flags, XP %)
@@ -946,7 +946,7 @@ end
 -- 20/26 at level 1->2) and the load-grace length (wild uses 210 s; here 60 s).
 
 local NEM_BUDGET_MIN, NEM_BUDGET_MAX = 1, 2
-local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.02, 0.67
+local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
 local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
 local NEM_AMBUSH_SPOT_TRIES = 8   -- WildFindSpot angle attempts for the centre
 local NEM_AGGRO_RANGE = 12

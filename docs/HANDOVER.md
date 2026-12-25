@@ -1,6 +1,19 @@
-# HANDOVER — state of play (2026-12-24)
+# HANDOVER — state of play (2026-12-25)
 
 ## Open right now
+
+- **v3.127 — first nemesis XP gate restored to 34% (2026-12-25, branch
+  `feat-nemesis-party`)**: owner asked to restore normal pacing after the
+  test-save calibration. `NEM_XP_GATE_1` is back to **0.34**; the second gate
+  remains **0.67**. Forced console routes still bypass gates and spend no
+  budget. `tools/sim_nemesis.py` now checks 33% blocked / 34% open; the pre-fix
+  2% mutation fails `no ambush below 34% XP` (**836/837**, exit 1). Offline:
+  Lua lint **17/0**, `sim_nemesis` **838/838**, `sim_reach_gate` **22/22**,
+  `sim_wild_monitor` **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**.
+  Packed+installed **742942 bytes**; installed-pak extraction confirms
+  `NEM_XP_GATE_1 = 0.34` in `Nemesis.lua` (**76207 bytes**). Normal-save play:
+  no forced trigger is needed; watch automatic timing and the existing open
+  physical-participation, restored-party adoption, and spend-persistence checks.
 
 - **v3.126 — explicit nemesis combat join LIVE VERIFIED (2026-12-24, branch
   `feat-nemesis-party`)**: 018-25 (six-player party, seven-member forced
@@ -104,7 +117,8 @@
   automatic-spend retest pending. After a full restart/load, wait for the
   automatic ambush at the current low XP, aggro it, confirm
   `nemesis: ambush trigger spent`, then save/reload and verify the restored
-  spent count. The restored-party adoption gap remains a separate open issue.
+  spent count. **Superseded by v3.127: the first gate is again 34%.** The
+  restored-party adoption gap remains a separate open issue.
 
 - **Nemesis party MVP + obs #018 fixes (2026-12-18, branch `feat-nemesis-party`)**:
   recurring named rival party. MVP packed+installed: `ChaosNemesis` ledger
