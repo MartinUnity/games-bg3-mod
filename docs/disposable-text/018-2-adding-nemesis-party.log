@@ -1,0 +1,53 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (v3.114 per-round trigger model)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Nemesis.lua loaded (roster + growing roster + forced spawn; no auto-trigger yet)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:09] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:09] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:09] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:09] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:488: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:09] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:488: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:09] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:192: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:09] tune: loaded knobs ceiling 10% | grace round 2 | cooldown 30 | ramp 0.8 | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:09] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:09] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:10] wild: gate CLOSED SYS_CC_I (no pattern matched)
+[CHAOS +00:00:10] wild: region SYS_CC_I = SYS_CC_I
+[CHAOS +00:00:11] panel: passive granted to aa772968-b5e0-4441-8d86-2d0506b4aab5
+[CHAOS +00:00:13] load: running the load-time ledger pass (triggered by LevelGameplayStarted+3s)
+[CHAOS +00:00:13] vars: GetModVariables -> ok (userdata ModVariables(15))
+[CHAOS +00:00:13] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:13] vars: backend modvar | previous-session probe marker: nil
+[CHAOS +00:00:13] vars: OK | backend modvar | gear 0 | leader names 0 | probes 0 | groups 0 entry(ies)
+[CHAOS +00:00:13] wild: adopt pass (triggered by LevelGameplayStarted+3s)
+[CHAOS +00:00:13] wild: no persisted groups in this save (ledger empty) - nothing to adopt
+[CHAOS +00:00:25] tutorial level TUT_Avernus_C - reinforcement rolls DISABLED
+[CHAOS +00:00:25] wild: gate CLOSED TUT_Avernus_C (no pattern matched)
+[CHAOS +00:00:25] wild: region TUT_Avernus_C = TUT_Avernus_C
+[CHAOS +00:00:25] nemesis: tutorial level TUT_Avernus_C - spawns DISABLED
+[CHAOS +00:00:59] nemesis: roster loaded - 0 member(s)
+[CHAOS +00:00:59] nemesis: roster RESET - ledger cleared (fresh core on next spawn)
+[CHAOS +00:01:23] fleetest: armed -> 213eddad-472a-8526-66aa-c23adcd4a297 | kill it yourself, or '!chaos_nemesis fleetest kill' for a hands-free run
+[CHAOS +00:01:24] fleetest: damaged to 1 HP ( 32 ->1 via  GetHitPoints )
+[CHAOS +00:01:26] fleetest: auto-kill sent (9999 bludgeoning)
+[CHAOS +00:02:05] fleetest: armed -> 5922f856-0882-37e8-d7c9-1625b3649093 | kill it yourself, or '!chaos_nemesis fleetest kill' for a hands-free run
+[CHAOS +00:02:06] fleetest: damaged to 1 HP ( 32 ->1 via  GetHitPoints )
+[CHAOS +00:03:54] nemesis probe: party size (DB_Players) 1 | host level 1 | level TUT_Avernus_C (TUTORIAL - spawns disabled)
+[CHAOS +00:03:54] nemesis probe: Osi.GetExperience absent
+[CHAOS +00:03:54] nemesis probe: Osi.GetXP absent
+[CHAOS +00:03:54] nemesis probe: Osi.GetExplorationExperience absent
+[CHAOS +00:03:54] nemesis probe: Osi.GetCurrentExperience absent
+[CHAOS +00:03:54] nemesis probe: Osi.GetExperiencePoints absent
+[CHAOS +00:03:54] nemesis probe: Osi.GetTotalExperience absent
+[CHAOS +00:03:54] nemesis probe: entity.ExperienceComponent threw: [string "ChaosReinforcements/Server/Nemesis.lua"]:373: Not a valid EntityProxy method or component type: ExperienceComponent
+[CHAOS +00:03:54] nemesis probe: entity.Experience userdata
+[CHAOS +00:03:54] nemesis probe: entity.Experience.TotalExperience -> 20
+[CHAOS +00:03:54] nemesis probe: entity.Experience keys:  CurrentLevelExperience,NextLevelExperience,TotalExperience,field_28
+[CHAOS +00:03:54] nemesis probe: entity.StatsComponent threw: [string "ChaosReinforcements/Server/Nemesis.lua"]:373: Not a valid EntityProxy method or component type: StatsComponent

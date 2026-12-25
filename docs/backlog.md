@@ -59,18 +59,306 @@ when they graduate. Date each entry; delete when done or rejected.
   structural. Detonation has no mlvl gate (unlike Smokepowder's >= 11) — flagged,
   unchanged. Verified by `tools/sim_support_arrows.py` (new): 8512/8512 checks on the real
   `Equip.lua`; the old code failed 223/300 trials with stack > 1.
-- **Recurring nemesis party (owner, 2026-12-18, planning stage)**: named rival party
-  generated at new-game creation (random race/outfit/gender per member from a pre-minted
-  template matrix; names from a shipped loca pool), persisted per run in a ledger,
-  recurring ~1-2 fights per player level, levelling via a pre-minted template ladder (no
-  runtime leveling — SetLevel crash landmine). Spawn modes: crash into existing non-boss
-  fights (suppress reinforcements for that combat) or spawn 30-40m away out of combat
-  (ambushable; faction handling TBD). Members yield-and-flee at low HP (intercept before
-  death, ledger-tracked return) rather than true revive. Fully separable: own
-  `Server/Nemesis.lua`, `NEM_`-prefixed stats, own templates/loca/ledger keys/console
-  commands. Open questions: boss detector, camp guards, save-mid-fight handling,
-  loot/calling-card, pursuit behaviour. Phasing: roster+persistence MVP → spawn modes →
-  ladder+flee → polish.
+- **Recurring nemesis party (owner, 2026-12-18; MVP SHIPPED in workspace,
+  not packed — see status at entry end)**: named rival party, persisted per run in a ledger, recurring
+  ~1-2 fights per player level, levelling via the pre-minted CHAOST template
+  ladder (no runtime leveling — SetLevel crash landmine). **Decisions**:
+  (a) REUSE the CHAOST matrix (`CHAOS_TEAMS[build][level]` × race/gender) — no
+  NEM_ template minting; (b) BOTH spawn modes eventually — ambush 30-40m out
+  out-of-combat AND crash into existing fights, crash does NOT skip boss
+  fights (owner: no 'safe' zones/fights); (c) roster generated when the ledger
+  is EMPTY (backfills old saves) — no new-game detection needed; (d) DYNAMIC
+  SIZING: party size read at spawn time = #DB_Players (players only, pets
+  excluded — v3.114 partyInCombat already uses this; probe to confirm it
+  reflects the full party outside combat); owner's enemy_size_range table
+  (party 1→(1,1), 2→(2,2), 3→(2,4), 4→(3,5), 5→(4,7), 6→(5,8), 7→(6,9),
+  8→(6,10), 9→(7,11), 10→(8,12); >10 clamps to row 10) rolls N; the roster is
+  an ORDERED GROWING list — spawn the FIRST N members; while #roster < N
+  append new members (new name/build/race/gender) and persist, so a 3-man
+  party met earlier keeps its names/classes when the team later grows to 5
+  (core members first, recruits appended); roster only grows, max 12; (e)
+  trigger = per-level budget rand(1,2) spent by two channels
+  (exploration-heartbeat ambush / CombatStarted crash), timing paced by XP
+  progress toward next level — probe FIRST for a readable current-XP query
+  (vendor doc proves Osiris XP calls exist, `AddExplorationExperience`; ⚠️
+  repo XPData.txt curve is owner-modded, read requirements at runtime);
+  (f) tutorial gate = reuse the ^TUT_ level check (Chaos.lua/Wild.lua v3.76
+  pattern) to disable BOTH channels on TUT_ levels; (g) names = plain strings
+  persisted in the roster ledger + SetStoryDisplayName re-apply (leader-name
+  pattern), name pool reuse Flavor.lua FIRST×EPITHET — no new loca needed.
+  One active nemesis party at a time. Members yield-and-flee at low HP
+  (intercept before death, ledger-tracked return) — open technical question
+  (HP poll vs death-event hook). OPEN: whether nemesis spawns are tagged
+  CHAOS_Spawn (→ patrol guard suppresses ordinary reinforcement waves in
+  nemesis fights); ambush channel default = no spawn while camped
+  (WildAtCamp pattern). Fully separable: own `Server/Nemesis.lua`,
+  `NEM_`-prefixed stats/loca/ledger keys/console commands. Open questions:
+  save-mid-fight handling, loot/calling-card, pursuit behaviour, true-death
+  roster removal. Phasing: MVP (roster + growing-roster logic + persistence +
+  console commands incl. XP and party-size probes) → ambush channel → crash
+  channel → ladder+flee → polish.
+
+  **MVP status (2026-12-18, branch `feat-nemesis-party`, uncommitted→committed
+  as checkpoint)**: `Server/Nemesis.lua` + `tools/sim_nemesis.py` (669 checks,
+  all green; full sim suite + `lint_lua.py` green). Ledger `ChaosNemesis`
+  (mod var + `ChaosUL_Nemesis` user var), entry format
+  `name|build|race|gender|role`; `ensureRoster()` fills core of 4 via
+  `pickBuild` then appends to the party-size row; `spawnNemesisTeam()` picks
+  `CHAOS_TEAMS[build][*]` at the host-level rung (race/gender-filtered, ties
+  lower); tutorial gate `^TUT_`; spawns `markSpawned` + `tagAsOurs`
+  (CHAOS_Spawn) so the patrol guard suppresses ALL reinforcement channels in
+  nemesis fights. No auto-trigger yet. Console: `!chaos_nemesis` (status),
+  `!chaos_nemesis probe` (XP getters + DB_Players + TUT flag — the phase-2
+  probe), `!chaos_nemesis force [N]`. Flavor.lua: `villainName` → global
+  `VillainName()`. NEXT: owner packs+installs, runs `probe` in-game.
+
+  **ManyMoreMonsters lift (2026-12-18, offline pak extract `/tmp/opencode/mmm`)**:
+  their "Team Trajectile" (Adam1/Liam1/Mike1 = pre-placed level NPCs,
+  `MMM_THIEFTRIO_*` root templates, NOT Lua-spawned) uses a **post-death
+  resurrect+flee** in `MonsterJam/Wildlands.lua` ~1291: `Died` listener
+  (arity 1, after) per member → `Osi.SetCanFight(g,0)` +
+  `Osi.Resurrect(g,"",0)` + `Osi.AddBoosts(g,"Invulnerable","",g)` →
+  `WaitFor(2000)` → `Osi.CharacterMoveToPosition(g,x,y,z,"Sprint","",0)` flee
+  + overhead speak + `MMM_IGNOREAOO` status + `Osi.PlayEffect` +
+  `Osi.SetOnStage(g,0)` despawn. Candidate for phase 3 (owner open to
+  lifting it, replaces the pre-death HP-intercept idea — owner 2026-12-18:
+  post-death resurrect is one-shot-proof, a killing crit never gives an HP
+  poll a chance; Died always fires). Phase-3 open probes: does Resurrect
+  restore full HP; do loot/XP/combat-end fire on the death tick before the
+  revive.
+
+  **fleetest probe implemented (2026-12-18, same branch, packed+installed)**:
+  `!chaos_nemesis fleetest [kill]` in Nemesis.lua lifts the chain verbatim
+  (Died arity 1 → SetCanFight 0 → Resurrect → AddBoosts Invulnerable →
+  WaitForRealtime 2 s → CharacterMoveToPosition Sprint +25 m on X →
+  WaitForRealtime 3 s → SetOnStage 0) with per-step logging + a
+  post-resurrect HP re-read (candidate getters GetHitPoints/GetHp/GetHealth
+  + entity StatsComponent.HitPoints; the 1-HP setup damages via the
+  !chaos_leak-proven ApplyDamage). The Invulnerable boost is MMM's own
+  (MMM Utility.txt) — pcall-guarded, present on MMM installs. sim_nemesis
+  +10 checks (680/680). In-game verification pending: Resurrect HP restore,
+  loot/XP/combat-end on the death tick.
+
+  **obs #018 (2026-12-18, tutorial save; log in `disposable-text/`)**: force
+  VERIFIED in game (1 hostile spawned, named, equipped, fought rounds 1-7,
+  died; tutorial gate bypass logged). fleetest chain did NOT fire (runtime
+  Died listener registered from the console command never fired); fresh
+  actors read HP=-1 until settled; 2 of 3 forced recruits were unspawnable
+  (independent race/gender rolls vs the matrix's FIXED-sex donor combos —
+  GOTCHAS §7). All three fixed: load-time Died listener + FLEE_ARMED
+  registry, 1 s HP settle guard, combo-based generation + substitution
+  fallback + `!chaos_nemesis reset`. Probe results: DB_Players works (party
+  size 1 read in tutorial, outside combat); ALL Osiris XP getters absent;
+  `entity.Experience` exists (userdata) — phase-2 XP lead, probe now dumps
+  its fields. RETEST PENDING: fleetest kill with the load-time listener;
+  then Resurrect HP restore + loot/XP on the death tick.
+
+  **obs #018-2 (2026-12-18 retest)**: the 1-HP setup is PROVEN (32 -> 1 via
+  GetHitPoints after the 1 s settle; the SE console's 'GetHitpoints' case
+  warning is console-only, in-mod lookups work at any casing). The load-time
+  Died listener ALSO did not fire for our spawns — deaths and +20 XP were
+  registered by the game — so the chain now runs off a shared IsDead poll
+  (500 ms realtime); the Died listener is kept as backup. XP probe SOLVED:
+  `entity.Experience` fields TotalExperience / CurrentLevelExperience /
+  NextLevelExperience are readable (GOTCHAS §8) — phase-2 XP pacing
+  unblocked, no XPData parsing needed. RETEST PENDING: fleetest kill via
+  the poll; then Resurrect HP restore + loot on the death tick (+20 XP on
+  kill is already confirmed).
+
+  **obs #018-3 (2026-12-18, CHAIN VERIFIED end-to-end in game)**: IsDead
+  poll caught the kill same-tick -> Resurrect ok -> Invulnerable boost sent
+  -> flee sprint ordered -> SetOnStage(0) despawn. Resurrect read HP=0 at
+  the resurrect tick, but the mob AUTO-HEALED +32 (full) just after
+  respawn — phase-3 members return at full HP, no healing code needed.
+  Death-tick side effects (owner observations): **-20 faction reputation**
+  on the kill (the spawned CHAOST body carries a faction), **+20 XP to the
+  player per kill** (repeatable farm if nemeses return), and the resurrected
+  mob can initiate conversation. Phase-3 open: reputation handling
+  (probe a restore route via Osiris faction functions / accept the cost /
+  other), loot on the death tick, XP-farm acceptance.
+
+  **reptest probe implemented (2026-12-18, same branch, packed+installed)**: the
+  owner asked whether reputation can be stripped WITHOUT new templates/roots
+  and accepts silent accumulation "if or when". `!chaos_nemesis reptest [probe]`
+  spawns THREE passive bodies around the host — chaost (CHAOST class-build,
+  the nemesis/fleetest route), poolguard (the vanilla Duergar Guard Melee
+  template `Dwarves_Female_Duergar_Guard_Melee_94f7da13-…` straight from the
+  pool — the SAME template CHAOST uses as its dwarf_f donor, so the A/B
+  isolates derivation vs direct spawn), wolf (negative control, expected NO
+  reputation cost). All candidate Osiris faction/reputation getters
+  (GetFaction/GetCharacterFaction/GetFactionFromCharacter/GetFactionReputation/
+  GetReputation) and entity components (Faction/FactionComponent/Reputation/
+  ReputationComponent) are pcall-guarded — existence AND signatures unknown,
+  the probe maps both. Owner kills the three bodies, watches for floating
+  reputation text, then `reptest probe` re-reads host + all guids. Template
+  route (mint a faction-less root) remains the fallback, but faction also
+  drives AI hostility — needs its own probe. NEXT: full BG3 restart (a save
+  reload does not reload mods), then run `reptest`.
+
+  **obs #018-4 (2026-12-18, log in `disposable-text/`)**: reptest RAN after
+  the owner's full BG3 restart + load (mods reload ONLY on restart — owner
+  confirmed 2026-12-20). Probe results: **Osi.GetFaction
+  WORKS** (returns "Name guid": host = `Hero Player1_…`; wolf, pool Guard
+  AND CHAOST monk all = `Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e`);
+  GetCharacterFaction/GetFactionFromCharacter/GetFactionReputation/
+  GetReputation all ABSENT; `entity.Faction` component EXISTS (userdata;
+  keys SummonOwner, field_0, field_18, field_8 — values not yet dumped);
+  no Reputation component. Owner killed all three: NO floating reputation
+  text on any. The obs #018-3 -20 is therefore NOT explained by GetFaction
+  (the 018-3 fleetest body was also a no-SetFaction CreateAtObject spawn) —
+  context (witnesses/region/dialogue) or a stale read is the leading
+  theory. **reptest v2 (same commit)**: dumps entity.Faction field VALUES,
+  new `reptest evil` mode (SetFaction(EVIL) on chaost + poolguard, wolf
+  neutral control — the mod's own runtime route, no new templates) + a 2 s
+  delayed re-probe for the stale-after-SetFaction note (Wild.lua). Owner
+  retest pending: `!chaos_nemesis reptest evil`, kill all three, watch for
+  floating rep text.
+
+  **obs #018-5 (2026-12-20, log in `disposable-text/`, single session — the
+  ~2x file size is just the extra probe rounds + long field-value lines)**:
+  `reptest evil` VERIFIED SetFaction(EVIL): immediate post-SetFaction reads
+  are STALE (Neutral NPC), +2 s reads show `Evil_4be9261a-e481-8d9d-3528-
+  f36956a19b17` via BOTH Osi.GetFaction and entity.Faction field_18/field_8
+  (both = faction GUID; field_0 = entity handle carrying a [DEAD] tag only
+  while the actor is unsettled; SummonOwner=nil). Wolf control stayed
+  Neutral NPC_cfb709b3-… Host faction GUID = 6545a015-1b3d-66a4-6a0e-
+  6ec62065cdb7 (Hero Player1). Post-kill `reptest probe` (+00:02:13) still
+  read all three fine with no [DEAD] — inconclusive whether the kills
+  registered; **IsDead is now logged every probe round**. OPEN (owner input
+  needed): did the kills actually happen, and did any floating reputation
+  text appear over the head on EVIL kills vs the neutral wolf? That A/B
+  decides whether SetFaction is a reputation-control route for phase 3.
+  **OWNER CONFIRMATION (2026-12-20): all three bodies DID die; NO floating
+  reputation text on ANY kill — EVIL-faction chaost + poolguard AND the
+  neutral wolf alike.** => faction assignment does NOT drive the visible
+  reputation outcome in the wild; the obs #018-3 -20 is context-linked
+  (tutorial level / witnesses / resurrect-dialogue), not faction. Also
+  confirmed: dead bodies stay readable via GetFaction/entity.Faction
+  (corpses not reaped immediately), and field_0's [DEAD] tag marks only the
+  unsettled fresh actor, NOT actor death — Osi.IsDead (now logged every
+  round) is the death authority.
+
+  **phase-3 integration (2026-12-20, owner chose "accept & proceed" after the
+  reputation A/B came back negative)**: every real roster member spawned via
+  `spawnParty` (the `force` console route for now; ambush/crash channels
+  later) is armed with the verified MMM chain — `armFleeOnDeath(mob, name,
+  hostX + FLEE_DIST, hostY, hostZ)` at spawn, forward-declared because the
+  chain section sits below spawnParty in the file. Death → 500 ms IsDead
+  poll → SetCanFight(0) → Resurrect → Invulnerable boost → flee sprint →
+  SetOnStage(0) despawn; NEM_ACTIVE keeps the alive/dead bookkeeping for
+  `status`. sim_nemesis 727/727 (scenario 21: 2 members armed, both chains
+  run, registry drained). Reputation cost accepted for now (owner
+  tolerant; wild kills show no visible rep change on any faction). NEXT:
+  owner in-game test — restart + load, `!chaos_nemesis force 2`, kill one
+  member, watch the chain in the log; then the ambush/crash trigger
+  channels (phase 2 XP-paced timing uses the solved entity.Experience
+  reads).
+
+  **obs #018-6 + flee polish (2026-12-20)**: owner force-2 test VERIFIED the
+  phase-3 chain end-to-end on real members (hostile but wait for first
+  attack; skills used; died → revived full HP → despawned; XP yes, loot
+  no). TWO gaps: members despawned ON THE SPOT (no visible run) and said
+  nothing. Fixes shipped: (1) MMM timeline — sprint order issued TWICE
+  (+2 s, +4.5 s) with ~6.5 s of running before the despawn (~8.5 s total),
+  every Osiris call now logs its pcall result and each sprint logs the
+  actor's position before the order (diagnostics); (2) corny overhead
+  lines — six bombastic lines via the MMM ForceOverhead status pattern
+  (CHAOS_SPEAK_TEMPLATE + CHAOS_FLEELINE_1..6 in CHAOS_Boosts.txt, texts
+  hand-written in ChaosReinforcements.xml), random pick per flee; (3)
+  NEM_ACTIVE entry cleared at despawn (despawned members no longer count
+  as ghost "alive" in `status`). sim_nemesis 731/731. Owner retest:
+  restart + load, `!chaos_nemesis force 2`, kill both, watch the sprint +
+  overhead line, then capture log 018-7.
+
+  **obs #018-7 (2026-12-20, VERIFIED in game)**: both members showed a
+  corny overhead line (CHAOS_FLEELINE_1 + _5 in the log) and mob #2
+  visibly sprinted away before despawning; mob #1 despawned on the spot —
+  owner: he was semi-surrounded, likely no path to the fixed flee point
+  (host + 25 m on X). Accepted as a pathing limitation for now. Log
+  nuance: the sprint#1/#2 position readings are identical for both mobs
+  because they are taken AT order time, before the engine processes the
+  move — the log cannot prove movement as timed; a position read at the
+  despawn step (right before SetOnStage) would show start-vs-end coords
+  if we ever want log-level proof (one-line addition, owner's call).
+  Phase-3 flee chain + corny lines: DONE. Next: ambush/crash trigger
+  channels with XP-paced timing.
+
+  **phase-2 trigger channels (2026-12-20, shipped)**: per-level budget
+  rand(1,2) spent by two channels, XP-paced (trigger 1 >= 34%, trigger 2
+  >= 67% of CurrentLevelExperience/NextLevelExperience — semantics to
+  verify in-game via the `trigger` state dump). **crash** = CombatStarted
+  with host in combat -> party spawns in round 1 (boss fights included,
+  no safe zones); members keep the CHAOS_Spawn tag so Chaos.lua's
+  reinforce() guard no-ops further waves ("fight vs our own patrol").
+  **ambush** = 15 s heartbeat, out of combat, 60 s load grace, 30 s camp
+  quiet window (any camp event refreshes it); spawns 30-40 m out on a
+  random bearing; aggro at 12 m via the Wild.lua pattern (SetFaction(EVIL)
+  + SetHostileAndEnterCombat(EVIL, HERO, mob, host)). Gates: ^TUT_,
+  one active party (NEM_ACTIVE), channel-used flags, budget. Console:
+  `trigger` (state dump), `trigger ambush|crash` (forced, no budget
+  spent). MVP calibration items for in-game verification: XP field
+  semantics, load-grace length (wild uses 210 s), budget persistence
+  across game restarts (in-memory only for now). sim_nemesis 756/756
+  (scenarios 22-26: budget roll, XP gates, ambush spawn + proximity
+  aggro, crash gates + load grace, tutorial/camp gates, forced routes).
+  Sim isolation fix: resetGlobals now clears LISTENERS/SUBSCRIBERS/
+  COMMANDS so each fresh() module load starts clean (old instances'
+  heartbeats no longer cross-talk).
+
+  **obs #018-8 + disengage cleanup (2026-12-20, shipped v3.116)**: playtest
+  of the forced ambush (party 6 / level 7, 5 members): automatic triggers
+  correctly gated at 13% XP (3611/27337); four members died and ran the
+  full flee chain; Grimjaw the Twice-Dead survived outside the walkable
+  area and kept NEM_ACTIVE non-empty, so every future trigger stayed
+  gated even after COMBAT ENDED. **Owner rule**: player leaves combat ->
+  despawn LIVING members (dead ones finish their chain; a waiting ambush
+  party is skipped; no budget refund). Implementation: dedicated 1 s poll
+  on any-DB_Players-in-combat, true->false edge only, started from the
+  CURRENT state; SessionLoaded invalidates + restarts via a 1 s
+  WaitForRealtime (DB reads outside the SessionLoaded restricted context,
+  GOTCHAS §3). sim_nemesis 773/773 (scenarios 27-33: basic despawn, dead
+  member skipped, waiting ambush skipped, no-transition force route
+  preserved, false->true edge, SessionLoaded restart, gate reopens);
+  mutation test pre-fix: 10 checks fail. Owner retest: restart + load,
+  `trigger ambush`, aggro, flee -> survivors vanish ~1 s, gate reopens.
+  Follow-up candidate: walkability-validated ambush spawn positions (the
+  Grimjaw case) - needs a position probe; cleanup covers it meanwhile.
+
+  **v3.117 edge cases (2026-12-20, owner pre-test review, shipped)**: four
+  additions on top of v3.116 - (1) ambush centres now use Wild.lua's
+  exported `WildFindSpot` (parameterized `pickSpot`; `findGroupSpot` kept its
+  signature for sim_reach_gate's instrumentation anchor): walkable + reachable
+  centre, automatic channel skips when no spot exists (no spend), forced
+  route fails open; this also resolves the follow-up candidate above at the
+  source. (2) Per-level trigger state persisted in the `ChaosNemesisTrigger`
+  ledger (`level|budget|spent|ambushUsed|crashUsed`) - restored on load,
+  written on roll + every spend; level-up re-rolls; `reset` clears it
+  (supersedes the earlier "in-memory only" calibration item above). (3)
+  Automatic ambush spends ON AGGRO instead of at spawn (owner's preferred
+  semantics; the "any spawn = spend" alternative is unnecessary - forced
+  console routes still never spend). (4) 20 min TTL sweeper for parties
+  stuck out of combat (active player fights exempt; owner range 10-30 min,
+  one constant). sim_nemesis 801/801 (scenarios 34-38: save+load restore,
+  level-up, TTL sweep + no-sweep-in-combat, unengaged-sweep retry, forced
+  no-spend, WildFindSpot ok/none/absent, reset clears trigger ledger);
+  mutation test pre-fix fails; full sim suite green.
+
+  **Edge case from obs #018-9 (2026-12-20, owner to decide)**: a waiting
+  ambush party can become engaged WITHOUT our aggro code firing, in two
+  ways - (a) ENGINE-engaged: dragged into another group's fight / turned
+  hostile by the engine (018-9: yellow during the wisps fight, red when the
+  owner circled back in stealth); (b) PLAYER-PROVOKED: the owner shot and
+  damaged one member before fleeing (still yellow at that point; the
+  engine's retaliation turned the party red on the player). In both cases
+  nemAmbush stays set, so the disengage cleanup's waiting-party skip
+  applies and only the 20 min TTL cleans the party up (budget never spent
+  either). Possible refinement: in the 15 s heartbeat, if any waiting
+  member reads IsInCombat == 1, treat the party as engaged - spend the
+  budget (automatic channel only; forced never spends) and clear the
+  waiting state so the disengage despawn can act when the player next
+  leaves combat. One check covers both engagement sources. **RESOLVED in
+  v3.118 (owner chose "implement the check")** - proximity aggro keeps
+  precedence when the host is within 12 m; sim_nemesis scenario 39.
 
 ## v3.98 follow-ups (2026-12-10, dress layer settled for the vampire)
 

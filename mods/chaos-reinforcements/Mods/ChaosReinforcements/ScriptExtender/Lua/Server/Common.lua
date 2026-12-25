@@ -777,6 +777,8 @@ local USER_VAR = {
     ChaosLeaderNames = "ChaosUL_Names",
     ChaosProbeSpawns = "ChaosUL_Probes",
     ChaosGroups = "ChaosUL_Groups",
+    ChaosNemesis = "ChaosUL_Nemesis",
+    ChaosNemesisTrigger = "ChaosUL_NemesisTrigger",
     _probe = "ChaosUL_Probe",   -- the round-trip marker / persistence proof
 }
 local function userVarName(name)

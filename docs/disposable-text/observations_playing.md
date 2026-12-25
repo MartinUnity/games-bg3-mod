@@ -314,3 +314,155 @@ committed code too) - not caused by this change; all other 12 sims green.
 # 017. Reinforcement during fights feels almost guranteed to arrive on round 3
 
 logfile: 017-reinforcement-during-fights-feels-almost-gurante.log
+
+# 018. Adding nemesis party
+
+logfile: 018-22-adding-nemesis-party.log
+
+Playtest 018-8 (v3.115, party 6 / level 7, `trigger ambush`): automatic
+triggers correctly gated at 13% XP (3611/27337); 4 of 5 members died and
+completed the resurrect->flee->despawn chain; Grimjaw the Twice-Dead
+survived outside the walkable area ("No path") and kept the one-party gate
+blocked even after COMBAT ENDED. Owner rule: despawn living members when
+the player leaves combat (fleeing is a valid strategy, no budget refund)
+-> shipped v3.116 (1 s combat-state poll, true->false edge only).
+
+Playtest 018-9 (v3.117, **VERIFIED**): the forced ambush logged "no
+pathable spot - FORCED spawn fails open" (WildFindSpot found nothing in
+that area; the automatic channel would have skipped the heartbeat there
+instead). The party spawned on top of a wild encounter (wisps); only the
+wisps were hostile to the player (nemesis party yellow/neutral). The player
+fled mid-fight; the 11-participant combat ran rounds 2-9 WITHOUT the player
+and ended by itself at +13:51 (round clock kept logging after the flee -
+the engine finishes fights outside the player's sphere of influence,
+owner's guess CONFIRMED). No nemesis member died (0 Died lines) - the
+party was left victorious. When the owner circled back in stealth the
+nemesis party was RED/hostile - engine-driven hostility (pulled into the
+fight / retaliation), NOT our aggro code (no AGGRO log line, no
+SetFaction(EVIL) from Nemesis.lua). Because our aggro never fired, nemAmbush
+stayed in the waiting state -> the disengage cleanup correctly skipped them
+(waiting parties are skipped by design) -> the 20 min TTL swept all 6
+members at +21:09 ("gate reopened"), exactly as designed. To see the v3.116
+disengage despawn fire, the party must aggro via OUR code (walk within 12 m
+of the centre), then flee. Edge case parked in backlog: a waiting party can
+become ENGINE-engaged (dragged into others' fights) while nemAmbush stays
+set - only the TTL cleans that up; possible refinement: heartbeat checks
+member IsInCombat and treats it as engaged. Save+load ledger-restore test
+pending (owner starting log 018-10).
+
+Owner addendum (same log): to provoke the party the owner SHOT and
+damaged ONE member before fleeing (still yellow at that point; no kill,
+no Died lines). On return in stealth the party was red - the engine's
+retaliation to the player's attack, not mod aggro (owner hypothesis: without
+the shot they would have stayed yellow). So PLAYER-PROVOKED engagement also
+leaves nemAmbush set: fleeing after provoking does not despawn the party,
+TTL only. The proposed member-IsInCombat heartbeat check covers both
+engine- and player-provoked engagement with one rule - **owner chose
+"implement the check" -> shipped v3.118** (scenario 39; retest: provoke a
+waiting party, watch for "engaged by others/player" in the log, then flee
+-> living members despawn when combat ends).
+
+Playtest 018-10 (v3.117 save -> v3.118 load; owner clarification): the
+owner did not capture the pre-save session. After load they ran no console
+spawn and engaged the nemesis party that BG3 restored from the save. This
+confirms the actor-persistence half of the test: temporary actors can survive
+save/load (GOTCHAS), and the log also shows a CHAOST corpse in the load pass.
+It does NOT verify the trigger ledger. The post-load heartbeat logged a fresh
+`level 7 -> encounter budget 2` at +00:00:26, with no restore line. A forced
+`trigger ambush` bypasses the gate and never spends; if no automatic gate ran
+before the save, there was no trigger row to restore. Without the pre-save
+log we cannot distinguish that from a failed ledger write/read.
+
+Separate load gap found by code inspection: `SessionLoaded` clears
+`NEM_ACTIVE`, `FLEE_ARMED`, and `nemAmbush`, but there is no nemesis adoption
+pass for restored actors. Thus a saved party can be visible and engageable
+while the mod considers it inactive: no one-party gate, TTL/disengage cleanup,
+or death->resurrect->flee chain for those members. Next probes: (a) capture
+pre-save log, initialize/spend through an automatic gate, save with no active
+party, then verify `trigger state restored from ledger`; (b) after load, run
+`!chaos_nemesis status` and compare `active this session` with the visible
+party before designing active-party adoption.
+
+Playtest 018-11 (v3.118, restored active-party save; owner ran status then
+quit): status loaded a 7-member roster and reported
+`active this session: 0 alive / 0 dead`. Since the owner loaded a save where
+the nemesis party was active, this confirms the restored actors are not
+adopted into `NEM_ACTIVE`; the empty registry is the direct status witness.
+The heartbeat also rolled a fresh level-7 budget 1 at +00:00:25. That remains
+a separate, inconclusive ledger test: there is no pre-save log, and forced
+routes may never have written one. Next: the planned older-save ledger test;
+active-party adoption is now a confirmed code gap, not just a hypothesis.
+
+Playtest 018-12..14 (current pak, three-save chain): 018-12 loaded an older
+save with no active nemesis party, let the heartbeat roll level-7 budget 2,
+then saved. 018-13 loaded that save and rolled budget 2 again at +00:00:26;
+it then used forced `trigger ambush` (5 members, no budget spend) and saved.
+018-14 loaded that save and, during restored combat, rolled level-7 budget 1
+again at +00:00:15 instead of restoring a row. With the owner confirming the
+same save chain, this is a real trigger-ledger persistence failure, not an
+inconclusive forced-spawn test. Code inspection finds the likely cause:
+`ChaosNemesisTrigger` is absent from both bootstrap mod-variable registration
+lists (and its fallback user variable is not registered either), while SE
+requires registration before save deserialization. v3.119 now registers the
+mod variable on both bootstraps and maps/registers `ChaosUL_NemesisTrigger` for
+the fallback backend; `tools/sim_bootstrap_vars.py` failed **4/12** before the
+fix and passes **12/12** after it. v3.119 is committed, packed and installed;
+repeat this chain after a full BG3 restart/load (live retest pending). The
+separate restored-party adoption gap from 018-11 remains open.
+
+Playtest 018-15..16 (v3.119, owner same-save chain): 018-15 loaded an older
+save with no active nemesis party; the heartbeat rolled level-7 budget 2 at
++00:00:25. Forced `trigger ambush` spawned 8 at +00:01:53 and explicitly said
+`budget spends on aggro`; no `trigger spent` line occurred. 018-16, after a
+full BG3 restart/load, restored `budget 2 spent 0` at +00:00:26. This is a pass
+for v3.119 registration and initial-row read/write persistence, not for spend
+persistence: forced routes never spend. A valid spend retest must use an
+automatic ambush/crash and log `nemesis: ... trigger spent` before saving. No
+adoption/status evidence was captured in 018-16; the 018-11 active-party
+adoption gap remains open.
+
+Playtest 018-17 (v3.119): a seven-member ambush was fought to completion
+(rounds 1-6). All seven members completed `Died -> Resurrect -> Invulnerable ->
+flee -> SetOnStage(0)`; combat ended and subsequent gates no longer reported an
+active party. The roster retained the prior names and the size-6 party rolled 7.
+However, this appears to be another forced `trigger ambush`: the preceding
+automatic gates were below 0.34 XP, aggro logged at +00:01:55, but no
+`nemesis: ambush trigger spent` line appeared. Thus this verifies the
+combat/death chain, not automatic budget spending or spend persistence. Next
+valid ledger test after v3.120: let the automatic gate fire at >=2% XP, aggro,
+confirm `trigger spent`, then save/reload.
+
+Playtest 018-18 (v3.120): the automatic ambush fired and logged
+`nemesis: ambush trigger spent ( 1 / 2  this level )`. After the owner shot and
+engaged Vorhax the Cruel, the combat log showed only 3 participants; the other
+living nemesis members did not all enter combat. The owner also noted that
+Moloth the Mad Prophet had the shadowed fallback portrait while the other
+members had proper portraits. Fleeing ended combat and all 7 living members
+despawned. v3.121 implements whole-party aggro for the player-provoked path
+(with an unrelated nemesis/wild brawl left alone) and explicit halfling icons;
+live whole-party and portrait verification is pending after a full BG3 restart.
+The post-load spent-ledger check and the separate restored-party adoption gap
+remain open.
+
+Playtest 018-19 (v3.121, six-player party): the automatic ambush rolled five
+members and spent its budget, but the combat log shows combat starting with only
+2 participants at +00:18:57. The owner shot one member; one additional member
+joined initially, while the remaining members joined only after the owner moved
+closer. The log has no per-member aggro diagnostics or proximity `AGGRO` line,
+so the later join mechanism is not established. Moloth's halfling portrait now
+works. v3.122 is a probe-only build for the next live test: read combat join
+state, try the explicit `EnterCombat` route with `probe join`, and capture a new
+018-20 log; do not overwrite this raw log.
+
+Playtest 018-20 (v3.122, six-player party, seven-member ambush): at +00:03:02
+four members (Grimjaw, Malreth, Vhalder, Thulsa) were in the combat. Uzzak and
+Thanvur read `IsInCombat=0`, `CanJoinCombat=0`; Skarn read `0/1`; all group IDs
+were empty. The engine reported 7 m enter range and 8 m group-join radius. At
++00:03:47 `probe join` sent `SetCanJoinCombat` and `EnterCombat` to all three,
+but their immediate readbacks were still `IsInCombat=0` and no combat GUID. At
++00:04:06 all seven read `IsInCombat=1` with the same combat GUID. No
+`EnterCombatFailed` event lines were recorded. The owner visually saw Skarn
+join and Uzzak/Thanvur run in the opposite direction near a narrow bridge; the
+final flags do not establish that they physically joined. v3.123 adds position,
+distance, actual combat-party enumeration, and a separate shared-group probe;
+capture the next result as 018-21.

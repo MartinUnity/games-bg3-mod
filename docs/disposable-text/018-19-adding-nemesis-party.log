@@ -1,0 +1,271 @@
+[CHAOS +00:00:00] vars: GetModVariables -> nil (ModuleUUID = d5afd252-101b-449b-ae74-c792a73d64ff)
+[CHAOS +00:00:00] vars: host-entity store not reachable - Osi.GetHostCharacter is nil
+[CHAOS +00:00:00] hooks: load-time ledger pass armed (SessionLoaded+5s override, LevelGameplayStarted+3s, difficulty probe on the level-up trigger)
+[CHAOS +00:00:00] Rounds.lua loaded (combat round clock; source pending first CombatRoundStarted)
+[CHAOS +00:00:00] Equip.lua loaded
+[CHAOS +00:00:00] Flavor.lua loaded (leader flavor: rename + buffs; no tell channel)
+[CHAOS +00:00:00] Chaos.lua loaded; DB types: ok
+[CHAOS +00:00:00] round clock subscribed (v3.114 per-round trigger model)
+[CHAOS +00:00:00] chaos: pool dressed - 13 entr ies swapped to a CHAOSDRESSED template
+[CHAOS +00:00:00] Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)
+[CHAOS +00:00:00] Chaos Reinforcements bootstrap loaded
+[CHAOS +00:00:04] difficulty: reset (SessionLoaded) - probe deferred to the level-up hook / the first roll (DB reads at SessionLoaded are refused)
+[CHAOS +00:00:04] toggle: restored state wilds = ON reinforce = ON | panel was closed
+[CHAOS +00:00:04] Toggle.lua loaded (panel passive: Passive_CHAOS_Config -> status CHAOS_CONFIG_MENU)
+[CHAOS +00:00:04] DB_Players:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:488: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] DB_Is_InCombat:Get threw: [string "ChaosReinforcements/Server/Common.lua"]:488: Attempted to read Osiris database in restricted context
+[CHAOS +00:00:04] difficulty: baseline (lazy) - honour: DB_HonorMode_Enabled:Get refused - [string "ChaosReinforcements/Server/Common.lua"]:192: Attempted to read Osiris database in restricted context | hard: HEALTHBOOST_HARDCORE: no mob in reach to test
+[CHAOS +00:00:04] tune: loaded knobs ceiling 10% | grace round 2 | cooldown 30 | ramp 0.8 | wave size 1.0x (difficulties tuned: 0)
+[CHAOS +00:00:04] SessionLoaded: reinforcement rolls quiet for 20.0 s (save-load restore guard)
+[CHAOS +00:00:04] Wild.lua loaded (level gate: ^WLD_ )
+[CHAOS +00:00:15] wild: gate OPEN WLD_Main_A (matched ^WLD_, theme: default mix )
+[CHAOS +00:00:15] wild: region WLD_Main_A = WLD_Main_A
+[CHAOS +00:00:15] panel: passive granted to 4cae379d-89a3-8bf8-b410-bd0a7e081c80
+[CHAOS +00:00:16] load: running the load-time ledger pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] vars: GetModVariables -> ok (userdata ModVariables(15))
+[CHAOS +00:00:16] vars: backend = modvar (mod variable table round trip works)
+[CHAOS +00:00:16] vars: backend modvar | previous-session probe marker: probe 357911342
+[CHAOS +00:00:16] vars: OK | backend modvar | gear 40 | leader names 11 | probes 1 | groups 3 entry(ies)
+[CHAOS +00:00:16] gear: swept 0 leaked item(s) from vanished spawns ( 40 still tracked  )
+[CHAOS +00:00:16] probe: DEAD (corpse) CHAOST_hexblade_L5_halforc_f_235839af-1179-567c-a0b0-37e95116f1d6 fbd698aa-1811-c105-ef61-47dbbed7af8f at 26.2 31.7 397.2 name: Half-Orc Hexblade
+[CHAOS +00:00:16] wild: adopt pass (triggered by SessionLoaded+5s)
+[CHAOS +00:00:16] wild: adopted 3 persisted group(s) from the save ( 3 / 3 slots now used, 0 corpse(s) left as loot, 0 stale line(s) dropped )
+[CHAOS +00:00:16] announce: 3 stray packs still roam - 5 min without a fight and they fade. (3/3 up)
+[CHAOS +00:00:17] names: restored 11 leader name(s) ( 11 tracked   )
+[CHAOS +00:00:24] wild: group 1 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:24] wild: group 2 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:24] wild: group 3 idle - fades in ~ 5 min unless a fight starts
+[CHAOS +00:00:27] nemesis: level 7 - trigger state restored from ledger (budget 2 spent 0 )
+[CHAOS +00:00:27] nemesis: ambush gate: load grace
+[CHAOS +00:00:33] bark started: CAMP_RestReminder_VB_94b130ed-dfc5-3fab-7346-a15ab10ff898
+[CHAOS +00:00:42] nemesis: ambush gate: load grace
+[CHAOS +00:00:57] nemesis: ambush gate: load grace
+[CHAOS +00:01:12] nemesis: party size 6 -> size range 5-8 -> rolled 5
+[CHAOS +00:01:12] nemesis: roster loaded - 8 member(s)
+[CHAOS +00:01:12] equip: witness control Ext.Stats.Get EQP_Robe -> nil
+[CHAOS +00:01:12] equip: witness control Ext.Stats.Get EQ_Underwear_Humans -> nil
+[CHAOS +00:01:12] equip: witness control Ext.Stats.Get EQP_Splint -> nil
+[CHAOS +00:01:12] equip: witness BLIND (no vanilla pack visible) - pack names stay UNCHECKED
+[CHAOS +00:01:12] equip: PACK CHAOS_EQ_Leather 
+[CHAOS +00:01:12] equip: tier 3 (roll) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:01:12] equip: class kit 2 template(s) on 35cad165-5732-dba9-4a4a-4060381a3340
+[CHAOS +00:01:12] support: melee band 2 2 item rolls on 35cad165-5732-dba9-4a4a-4060381a3340
+[CHAOS +00:01:12] equip: potions 1
+[CHAOS +00:01:12] nemesis: spawned 1/5 Vex the Iron-Fanged ( fighter_dual   human _ m ) -> CHAOST_fighter_dual_L8_human_m_613a708b-e767-5d91-862b-8c922b9d007f @ 35cad165-5732-dba9-4a4a-4060381a3340
+[CHAOS +00:01:12] equip: PACK CHAOS_EQ_Chain 
+[CHAOS +00:01:12] equip: tier 3 (roll) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:01:12] equip: class kit 1 template(s) on 961ecd8f-9710-49e7-08a5-a315e2519070
+[CHAOS +00:01:12] support: melee band 2 2 item rolls on 961ecd8f-9710-49e7-08a5-a315e2519070
+[CHAOS +00:01:12] equip: potions 1
+[CHAOS +00:01:12] nemesis: spawned 2/5 Krevv the Worm-King ( druid_shifter   goblin _ f ) -> CHAOST_druid_shifter_L6_goblin_f_ab351751-f2a8-5a10-b9ad-c05c9658c550 @ 961ecd8f-9710-49e7-08a5-a315e2519070
+[CHAOS +00:01:12] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:01:12] equip: tier 3 (roll) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:01:12] support: ranged band 2 1 item rolls on 227aeb07-5414-f586-46ac-48d01a011d10
+[CHAOS +00:01:12] equip: potions 2
+[CHAOS +00:01:12] nemesis: spawned 3/5 Skaldis the Gut-Stripper ( ranger   elf _ f ) -> CHAOST_ranger_L6_elf_f_e363e145-1b47-50f4-babb-89f5f89e7447 @ 227aeb07-5414-f586-46ac-48d01a011d10
+[CHAOS +00:01:12] equip: PACK CHAOS_EQ_Chain 
+[CHAOS +00:01:12] equip: tier 3 (roll) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:01:12] equip: class kit 2 template(s) on c8423b9a-acf1-0769-04af-0d9008de7e02
+[CHAOS +00:01:12] support: melee band 2 1 item rolls on c8423b9a-acf1-0769-04af-0d9008de7e02
+[CHAOS +00:01:12] equip: potions 1
+[CHAOS +00:01:12] nemesis: spawned 4/5 Moloth of the Screaming Wood ( cleric   tiefling _ m ) -> CHAOST_cleric_L6_tiefling_m_d9dcbaa0-d8a8-5e0a-a58f-74d4747d547e @ c8423b9a-acf1-0769-04af-0d9008de7e02
+[CHAOS +00:01:12] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:01:12] equip: tier 3 (roll) role melee ST_MartialMeleeWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:01:12] support: melee band 2 2 item rolls on 0916a2f1-9a93-1b3c-5a6f-5136832c540a
+[CHAOS +00:01:12] equip: potions 2
+[CHAOS +00:01:12] nemesis: spawned 5/5 Bexley the Unforgiving ( bard   halforc _ f ) -> CHAOST_bard_L9_halforc_f_90f7d5e5-e4be-5841-9eba-904b990ccc3c @ 0916a2f1-9a93-1b3c-5a6f-5136832c540a
+[CHAOS +00:01:12] nemesis: party spawned - 5 of 5 requested
+[CHAOS +00:01:12] nemesis: AMBUSH spawned 5 at ( 58 , 448 ) - aggro at 12 m; budget spends on aggro
+[CHAOS +00:01:12] namefix: 227aeb07-5414-f586-46ac-48d01a011d10 (Elf Hunter) -> Skaldis the Gut-Stripper
+[CHAOS +00:01:12] namefix: 35cad165-5732-dba9-4a4a-4060381a3340 (Human Duelist) -> Vex the Iron-Fanged
+[CHAOS +00:01:12] namefix: 961ecd8f-9710-49e7-08a5-a315e2519070 (Goblin Shapechanger) -> Krevv the Worm-King
+[CHAOS +00:01:12] namefix: c8423b9a-acf1-0769-04af-0d9008de7e02 (Tiefling Cleric) -> Moloth of the Screaming Wood
+[CHAOS +00:01:12] namefix: 0916a2f1-9a93-1b3c-5a6f-5136832c540a (Half-Orc Bard) -> Bexley the Unforgiving
+[CHAOS +00:01:13] arm check: 4570ffda-236b-7f04-1514-759bad45e4b6 on 227aeb07-5414-f586-46ac-48d01a011d10
+[CHAOS +00:01:13] arm check: 342b61ba-f80a-37db-e19f-3e7b33ba4169 on 961ecd8f-9710-49e7-08a5-a315e2519070
+[CHAOS +00:01:13] arm check: ce1685e9-62e7-43e6-d2d4-cdde99a16339 on 0916a2f1-9a93-1b3c-5a6f-5136832c540a
+[CHAOS +00:01:24] wild: group 1 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:24] wild: group 2 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:24] wild: group 3 idle - fades in ~ 4 min unless a fight starts
+[CHAOS +00:01:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:01:42] wild: no spawn - load grace ~113s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:01:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:01:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:02:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:02:24] wild: group 1 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:02:24] wild: group 2 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:02:24] wild: group 3 idle - fades in ~ 3 min unless a fight starts
+[CHAOS +00:02:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:02:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:02:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:03:12] wild: no spawn - load grace ~23s left (camp events may still arrive - save could be at camp)
+[CHAOS +00:03:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:03:24] wild: group 1 idle - fades in ~ 2 min unless a fight starts
+[CHAOS +00:03:24] wild: group 2 idle - fades in ~ 2 min unless a fight starts
+[CHAOS +00:03:24] wild: group 3 idle - fades in ~ 2 min unless a fight starts
+[CHAOS +00:03:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:03:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:03:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:04:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:04:24] wild: group 1 idle - fades in ~ 1 min unless a fight starts
+[CHAOS +00:04:24] wild: group 2 idle - fades in ~ 1 min unless a fight starts
+[CHAOS +00:04:24] wild: group 3 idle - fades in ~ 1 min unless a fight starts
+[CHAOS +00:04:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:04:42] wild: region -> WLD_Main_A
+[CHAOS +00:04:42] wild: no spawn - max groups (3)
+[CHAOS +00:04:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:04:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:05:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:05:22] wild: group 1 reaped ( idle timeout ) at 130 26 - 5 mob(s) gone, 0 loose item(s) deleted, 0 corpse(s) left
+[CHAOS +00:05:22] wild: group 2 reaped ( idle timeout ) at 64 27 - 3 mob(s) gone, 0 loose item(s) deleted, 0 corpse(s) left
+[CHAOS +00:05:22] wild: group 3 reaped ( idle timeout ) at 36 27 - 6 mob(s) gone, 0 loose item(s) deleted, 0 corpse(s) left
+[CHAOS +00:05:22] announce: The wilds quiet down (0/3 up)
+[CHAOS +00:05:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:05:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:05:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:06:12] equip: LOOK-SKIPPED Merregon - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:06:12] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + light-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:06:12] equip: armor ARM_Padded_63cc7723 (light)
+[CHAOS +00:06:12] support: melee band 2 2 item rolls on 1b20222e-cc0d-c669-771c-eec00e5da361
+[CHAOS +00:06:12] equip: potions 1
+[CHAOS +00:06:12] equip: LOOK-SKIPPED Fiend - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:06:12] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + medium-armor + no extra prof HeavyArmor;MartialWeapons;MediumArmor;LightArmor;SimpleWeapons
+[CHAOS +00:06:12] equip: armor ARM_ScaleMail_ca0aafad (medium)
+[CHAOS +00:06:12] support: melee band 2 1 item rolls on 081148f7-5344-6618-1253-0e8a13940253
+[CHAOS +00:06:12] equip: potions 1
+[CHAOS +00:06:12] equip: LOOK-SKIPPED Merregon - race not in CLOTHED_RACES (add it if the mob looks naked)
+[CHAOS +00:06:12] equip: tier 3 (group 1) role melee ST_MartialMeleeWeapons + light-armor + no extra prof MartialWeapons;SimpleWeapons;HeavyArmor
+[CHAOS +00:06:12] equip: armor ARM_Leather_02ae5d88 (light)
+[CHAOS +00:06:12] support: melee band 2 2 item rolls on 33103752-bde1-29d2-661b-894d140bebcc
+[CHAOS +00:06:12] equip: potions 1
+[CHAOS +00:06:12] wild: spawned group 4 tier 1 (roll 6) 4 mobs, (evil pack) type Fiend at ~ 51m map (104, 456) h 24
+[CHAOS +00:06:12] announce: A hostile warband prowls nearby... (1/3 up)
+[CHAOS +00:06:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:06:12] namefix: 081148f7-5344-6618-1253-0e8a13940253 (nil) -> Cambion
+[CHAOS +00:06:12] wild: member placed, drift 1.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:12] wild: member placed, drift 0.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:12] namefix: 61a62b30-d73a-dbc2-9b32-cfec0b72cc61 (Imp) -> Imp Weak No XP
+[CHAOS +00:06:12] wild: member placed, drift 1.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:12] wild: member placed, drift 2.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:06:13] arm check: fd893f78-034b-cdf5-d833-4b102ef4ec66 on 081148f7-5344-6618-1253-0e8a13940253
+[CHAOS +00:06:13] arm check: ce733d12-47b6-9705-3a8e-6643cb5bb77c on 1b20222e-cc0d-c669-771c-eec00e5da361
+[CHAOS +00:06:13] arm check: e0ad0b38-d57b-3f83-96d9-c83468f79c16 on 33103752-bde1-29d2-661b-894d140bebcc
+[CHAOS +00:06:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:06:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:06:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:07:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:07:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:07:42] wild: no spawn - chance roll 34 (need <=25, miss 1)
+[CHAOS +00:07:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:07:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:08:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:08:17] wild: group 4 despawns in ~ 22 min
+[CHAOS +00:08:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:08:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:08:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:09:12] wild: no spawn - chance roll 73 (need <=30, miss 2)
+[CHAOS +00:09:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:09:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:09:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:09:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:10:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:10:17] wild: group 4 despawns in ~ 20 min
+[CHAOS +00:10:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:10:42] wild: team mode - tank/melee_dps/ranged/healer/melee_dps race halfelf
+[CHAOS +00:10:42] equip: PACK CHAOS_EQ_Studded 
+[CHAOS +00:10:42] equip: tier 3 (group 1) role melee kit-only + light-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:10:42] equip: class kit 2 template(s) on 6abd352c-72c5-1b8a-f17d-e731fe59ce0e
+[CHAOS +00:10:42] support: melee band 2 1 item rolls on 6abd352c-72c5-1b8a-f17d-e731fe59ce0e
+[CHAOS +00:10:42] equip: potions 1
+[CHAOS +00:10:42] equip: PACK CHAOS_EQ_HalfPlate 
+[CHAOS +00:10:42] equip: tier 3 (group 1) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:10:42] equip: class kit 2 template(s) on dbb0a8ee-d150-8c34-4fe9-d6d865f223e9
+[CHAOS +00:10:42] support: melee band 2 2 item rolls on dbb0a8ee-d150-8c34-4fe9-d6d865f223e9
+[CHAOS +00:10:42] equip: potions 1
+[CHAOS +00:10:42] equip: PACK CHAOS_EQ_Studded 
+[CHAOS +00:10:42] equip: tier 3 (group 1) role ranged ST_MartialRangedWeapons + medium-armor + no extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:10:42] support: ranged band 2 2 item rolls on 8491ff89-d87c-6445-8f15-0d1324d17ab5
+[CHAOS +00:10:42] equip: potions 1
+[CHAOS +00:10:42] equip: PACK CHAOS_EQ_Breastplate 
+[CHAOS +00:10:42] equip: tier 3 (group 1) role melee kit-only + medium-armor + 2 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;Shields
+[CHAOS +00:10:42] equip: class kit 2 template(s) on bbe903ac-a985-ead9-66c4-9518e47418ad
+[CHAOS +00:10:42] support: melee band 2 2 item rolls on bbe903ac-a985-ead9-66c4-9518e47418ad
+[CHAOS +00:10:42] equip: potions 1
+[CHAOS +00:10:42] equip: PACK CHAOS_EQ_Scale 
+[CHAOS +00:10:42] equip: tier 3 (group 1) role melee kit-only + medium-armor + 1 extra prof SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;Shields
+[CHAOS +00:10:42] equip: class kit 1 template(s) on 346a3475-1cc5-f872-cfd6-9c1d9528541c
+[CHAOS +00:10:42] support: melee band 2 1 item rolls on 346a3475-1cc5-f872-cfd6-9c1d9528541c
+[CHAOS +00:10:42] equip: potions 1
+[CHAOS +00:10:42] wild: spawned group 5 tier 1 (roll 24) 5 mobs, (evil pack) type Humanoid at ~ 63m map (132, 401) h 27
+[CHAOS +00:10:42] announce: A hostile warband prowls nearby... (2/3 up)
+[CHAOS +00:10:42] wild: stack reset (spawned after 2 misses)
+[CHAOS +00:10:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:10:42] wild: member placed, drift 1.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:10:42] wild: member placed, drift 1.6m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:10:42] wild: member placed, drift 0.5m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:10:42] wild: member placed, drift 1.0m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:10:42] wild: member placed, drift 0.1m Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6
+[CHAOS +00:10:43] arm check: 0e45470c-2b37-7c9b-d04c-884e39a7501b on 8491ff89-d87c-6445-8f15-0d1324d17ab5
+[CHAOS +00:10:43] arm check: fa84d39c-8148-8033-db19-3e9399653954 on 346a3475-1cc5-f872-cfd6-9c1d9528541c
+[CHAOS +00:10:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:11:12] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:11:27] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:11:42] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:11:57] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:12:12] wild: spot rejected - no path from host (pocket guard) (34, 26, 472)
+[CHAOS +00:12:12] wild: spot rejected - no path from host (pocket guard) (12, 26, 462)
+[CHAOS +00:12:12] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +00:12:12] wild: no spawn - triggered but no group - stack +1 (miss 1)
+[CHAOS +00:12:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:12:17] wild: group 4 despawns in ~ 18 min
+[CHAOS +00:12:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:12:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:12:47] wild: group 5 despawns in ~ 20 min
+[CHAOS +00:12:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:13:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:13:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:13:42] wild: no spawn - chance roll 43 (need <=33, miss 2)
+[CHAOS +00:13:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:13:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:14:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:14:17] wild: group 4 despawns in ~ 16 min
+[CHAOS +00:14:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:14:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:14:47] wild: group 5 despawns in ~ 18 min
+[CHAOS +00:14:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:15:12] wild: no spawn - chance roll 75 (need <=41, miss 3)
+[CHAOS +00:15:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:15:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:15:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:15:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:16:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:16:18] wild: group 4 despawns in ~ 14 min
+[CHAOS +00:16:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:16:42] wild: spot rejected - no path from host (pocket guard) (37, 26, 380)
+[CHAOS +00:16:42] wild: spot rejected - no path from host (pocket guard) (50, 26, 473)
+[CHAOS +00:16:42] wild: no valid spot found within 50-75m (cramped interiors?), skipping this heartbeat
+[CHAOS +00:16:42] wild: no spawn - triggered but no group - stack +1 (miss 4)
+[CHAOS +00:16:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:16:48] wild: group 5 despawns in ~ 16 min
+[CHAOS +00:16:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:17:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:17:28] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:17:43] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:17:58] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:18:12] wild: no spawn - chance roll 74 (need <=37, miss 5)
+[CHAOS +00:18:13] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:18:18] wild: group 4 despawns in ~ 12 min
+[CHAOS +00:18:29] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:18:44] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:18:49] wild: group 5 despawns in ~ 14 min
+[CHAOS +00:18:57] round clock opened for 25d8389c-7033-e51e-e712-5c055f0ef62d - participants 2
+[CHAOS +00:18:57] ================ COMBAT 25d8389c-7033-e51e-e712-5c055f0ef62d STARTED ================
+[CHAOS +00:18:57] nemesis: crash gate: a nemesis party is already active
+[CHAOS +00:18:57] CombatRoundStarted IS FIRING - raw round 1 treated as round 1 (combat 25d8389c-7033-e51e-e712-5c055f0ef62d )
+[CHAOS +00:18:59] nemesis: ambush trigger spent ( 1 / 2  this level )
+[CHAOS +00:18:59] nemesis: ambush party engaged by others/player (member in combat) - treating as engaged
+[CHAOS +00:18:59] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:19:14] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:19:29] nemesis: ambush gate: a nemesis party is already active
+[CHAOS +00:19:43] wild: no spawn - host in combat
+[CHAOS +00:19:44] nemesis: ambush gate: a nemesis party is already active

@@ -1,7 +1,274 @@
-# HANDOVER — state of play (2026-12-18)
+# HANDOVER — state of play (2026-12-25)
 
 ## Open right now
 
+- **v3.127 — first nemesis XP gate restored to 34% (2026-12-25, branch
+  `feat-nemesis-party`)**: owner asked to restore normal pacing after the
+  test-save calibration. `NEM_XP_GATE_1` is back to **0.34**; the second gate
+  remains **0.67**. Forced console routes still bypass gates and spend no
+  budget. `tools/sim_nemesis.py` now checks 33% blocked / 34% open; the pre-fix
+  2% mutation fails `no ambush below 34% XP` (**836/837**, exit 1). Offline:
+  Lua lint **17/0**, `sim_nemesis` **838/838**, `sim_reach_gate` **22/22**,
+  `sim_wild_monitor` **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**.
+  Packed+installed **742942 bytes**; installed-pak extraction confirms
+  `NEM_XP_GATE_1 = 0.34` in `Nemesis.lua` (**76207 bytes**). Normal-save play:
+  no forced trigger is needed; watch automatic timing and the existing open
+  physical-participation, restored-party adoption, and spend-persistence checks.
+
+- **v3.126 — explicit nemesis combat join LIVE VERIFIED (2026-12-24, branch
+  `feat-nemesis-party`)**: 018-25 (six-player party, seven-member forced
+  ambush) exercised automatic aggro without `probe join` or `probe group`. At
+  +00:01:40, five members outside combat logged `canJoin sent enter sent`;
+  Gnash and Slizzik were already in combat and skipped those calls. At
+  +00:02:01 all seven read `IsInCombat=1` with combat
+  `90279a4b-4c30-5043-421f-204e91c7c9c9`; raw `DB_Is_InCombat` had **8 rows
+  (host + 7)**, all with that one GUID, and there were no `EnterCombatFailed`
+  events. This verifies the automatic join path and DB membership; it does
+  **not** prove physical participation. Vhalder was 31.1 m away at y=13.5
+  (host y=27.0), and Thanvur 40.5 m away. **Next live check:** watch the full
+  fight/pathing and capture a new log if needed; then probe restored-party
+  adoption (018-11) and automatic trigger-spend persistence. Offline checks
+  remain green (Lua lint 17/0; `sim_nemesis` 838/838; `sim_reach_gate` 22/22;
+  `sim_wild_monitor` 74/74; `sim_rounds` 65/65; `sim_ownership` 18/18).
+  Packed+installed **743006 bytes**; installed-pak extraction matches the
+  workspace Lua files. Malreth's 16.2 m vertical placement witness in 018-24
+  remains a separate observation, not a proven join blocker.
+
+- **v3.125 — nemesis placement guard INSTALLED (2026-12-24, branch
+  `feat-nemesis-party`)**: 018-22 (forced ambush) showed the remaining
+  placement failure directly: `WildFindSpot` rejected four candidates, the
+  forced raw-bearing fallback was used, and five members were absent from the
+  player combat DB; four sat around `(-437,-376)`, about 950 m from the host.
+  The raw arity-2 rows contained only the host, Malreth and Zarvok. The first
+  DB column can be `TemplateName_GUID` (not only a bare runtime GUID); existing
+  discovery logs show the Osiris queries still accept that form, so the shared
+  `rowGuid` path was deliberately left unchanged. **Fix:** `WildValidateSpot`
+  validates an exact point (FindValidPosition drift + host reachability when
+  available); `Nemesis.lua` validates the ambush centre and each member jitter,
+  skips invalid automatic centres, uses the host as the forced-test fallback,
+  tracks the actual centre, and logs a 2 s placement-drift witness. The witness
+  is diagnostic only: it does not repair or despawn an actor, and API trouble
+  remains fail-open. Offline: Lua lint **17 files / 0 errors**,
+  `sim_nemesis` **835/835**, `sim_reach_gate` **22/22**, `sim_wild_monitor`
+  **74/74**, `sim_rounds` **65/65**, `sim_ownership` **18/18**. The pre-fix
+  nemesis mutation fails the three new placement assertions (**829/832**).
+  Packed+installed **742430 bytes**; installed-pak extraction matches the
+  workspace `Nemesis.lua` (**74996 bytes**) and `Wild.lua` (**95697 bytes**).
+  **018-23 result:** the fresh ambush placed all seven members; every delayed
+  `placement check` reported 0.0–0.3 m drift / ok. Combat `c530c44f-1564-b82b-1130-ff0f2a1ce4d7`
+  had only three raw `DB_Is_InCombat` rows: host, Vhalder and Moloth. The other
+  five read `IsInCombat=0`, `CombatGetGuidFor=nil` (Thanvur also `CanJoinCombat=0`);
+  engine radii were 7 m enter / 8 m group join. Placement is therefore no longer
+  the evident failure; combat joining/radius/pathing remains open. The Osiris
+  header confirms the existing probe call shapes: `EnterCombat(source,target)`
+  takes two GUIDs and `SetCombatGroupAndEnterCombat(target,groupID,enemy)` takes
+  a STRING group ID, not a combat GUID. **018-24 completed this probe:** the
+  explicit join settled successfully; see the v3.126 entry above for the shipped
+  automatic-aggro fix and the next live retest. Restored-party adoption remains
+  a separate open issue.
+
+- **v3.123 — shared-group/pathing probe INSTALLED (2026-12-24, branch
+  `feat-nemesis-party`, code `96e4399`)**: 018-20 (v3.122, six-player party,
+  seven-member ambush) found four members in the initial combat. Uzzak and
+  Thanvur read `IsInCombat=0`, `CanJoinCombat=0`; Skarn read `0/1`; every
+  member's `GetCombatGroupID` was empty. The engine radii are **7 m enter /
+  8 m group join**. `probe join` sent the calls, but all three still read
+  `IsInCombat=0` / `CombatGetGuidFor=nil` immediately; the final probe showed
+  all seven with the same combat GUID. No `EnterCombatFailed` event lines were
+  recorded. The owner visually saw Skarn join and the other two run in the
+  opposite direction near a narrow bridge; the final flags do NOT prove their
+  physical participation. The new probe-only build adds positions, host
+  distances, and actual `CombatGetInvolvedPartyMember` enumeration, plus
+  `!chaos_nemesis probe group` (`SetCombatGroupID` + `SetCombatGroupAndEnterCombat`
+  with `CHAOS_NEMESIS_PROBE`; host group left unchanged). Automatic aggro is
+  unchanged. Offline: Lua lint **17 files / 0 errors**, `sim_nemesis`
+  **826/826**. Packed+installed **740830 bytes**; installed pak extraction
+  verified `Nemesis.lua` (**70052 bytes**). **Live next step:** full BG3 restart
+  + load, fresh ambush, engage, run `probe`, then `probe group`, wait ~2 s and
+  run `probe` again; capture a NEW 018-21 log. Compare positions/distances and
+  actual party enumeration. If the host group remains empty, explicitly
+  assigning a shared host group is the next candidate, not something this probe
+  changes. Restored-party adoption remains a separate open issue.
+
+- **v3.121 — whole-party aggro + halfling portraits SHIPPED (2026-12-22, branch
+  `feat-nemesis-party`)**: obs #018-18 (v3.120) had an automatic ambush fire and
+  log `ambush trigger spent (1 / 2)`, but after the owner shot one member the
+  combat log showed only 3 participants; the other living members did not join.
+  `nemAggroMembers()` now applies EVIL + `SetHostileAndEnterCombat` to every
+  living member on both proximity and player-provoked engagement. The latter
+  requires the host to be in combat, so a nemesis/wild brawl is not redirected
+  onto the player. `tools/sim_nemesis.py` scenarios 40/41: **816/816**; the
+  pre-fix mutation fails the new whole-party assertion; Lua lint **17 files /
+  0 errors**. `PORTRAIT_ICONS` + explicit `Icon` attributes fix the crowd-donor
+  `Portrait_Unknown` inheritance: **178** halfling templates, including Moloth.
+  An isolated generator run produced **1958 templates / 178 icons**, and the
+  installed pak was extracted and checked (**738913 bytes**). The Moloth/halfling
+  portrait eye-check is confirmed in 018-19; whole-party aggro remains open and is
+  being probed by v3.123. Flee/despawn and save/reload spent-ledger checks remain
+  pending. Restored-party adoption remains a separate open issue.
+
+- **v3.120 — first nemesis XP gate lowered to 2% (2026-12-21, branch
+  `feat-nemesis-party`)**: owner requested a much earlier automatic trigger
+  after the 34% gate blocked the current save. `NEM_XP_GATE_1` is now `0.02`;
+  the second gate remains `0.67`. This applies to the first automatic
+  ambush/crash gate; forced console routes still bypass gates and never spend.
+  `sim_nemesis` **811/811** (new 1%-blocked / 2%-spawn boundary), Lua lint
+  **17 files / 0 errors**. Packed and installed (**737245 bytes**); live
+  automatic-spend retest pending. After a full restart/load, wait for the
+  automatic ambush at the current low XP, aggro it, confirm
+  `nemesis: ambush trigger spent`, then save/reload and verify the restored
+  spent count. **Superseded by v3.127: the first gate is again 34%.** The
+  restored-party adoption gap remains a separate open issue.
+
+- **Nemesis party MVP + obs #018 fixes (2026-12-18, branch `feat-nemesis-party`)**:
+  recurring named rival party. MVP packed+installed: `ChaosNemesis` ledger
+  (ordered growing roster, core of 4, owner party-size table), commands
+  `!chaos_nemesis [status|probe|force [N]|fleetest [kill]|reptest [probe]|reset]`. **force
+  WORKS in game** (tutorial save: 1 hostile spawned, named "Zarvok the
+  Horned Shadow", equipped, fought rounds 1-7, died; gate bypass logged).
+  obs #018 (log in `docs/disposable-text/`) found three bugs, all fixed:
+  (a) runtime-registered Died listener never fired → now ONE load-time
+  listener + `FLEE_ARMED` registry (MMM load-time pattern); (b) fresh actors
+  read HP=-1 until settled → fleetest's 1-HP setup waits 1 s and rejects
+  non-positive readings; (c) independent race/gender rolls vs the matrix's
+  FIXED-sex donor combos made 2 of 3 recruits unspawnable → combo-based
+  generation + same-build substitution fallback for pre-fix entries.
+  **obs #018-3: CHAIN VERIFIED in game** — `!chaos_nemesis fleetest kill`:
+  poll caught the death same-tick, Resurrect ok, Invulnerable boost, flee
+  sprint, despawn. Resurrect reads HP=0 at the tick but the mob AUTO-HEALS
+  +32 (full) just after respawn. **Phase-2 XP probe SOLVED**:
+  `entity.Experience` fields TotalExperience / CurrentLevelExperience /
+  NextLevelExperience readable live (GOTCHAS §8) — XP-paced triggers
+  unblocked. **Phase-3 design input from owner**: death tick costs -20
+  faction reputation (CHAOST body carries a faction), grants +20 XP per
+  kill (repeatable farm), resurrected mob can initiate dialogue — reputation
+  handling is the open design question (backlog entry has the options).
+  Use `!chaos_nemesis reset` to clear old test rosters. sim_nemesis
+  721/721, full suite green; GOTCHAS §7/§8 have the findings. **Mods reload
+  ONLY on a full BG3 restart + load** (owner confirmed 2026-12-20: "load a
+  game" always means restart). **obs #018-4**: all no-SetFaction spawns read
+  Neutral NPC_cfb709b3-… via GetFaction; no reputation API among candidates.
+  **obs #018-5 (reptest evil)**: SetFaction(EVIL) VERIFIED — immediate reads
+  stale (Neutral), +2 s reads Evil_4be9261a-… via BOTH GetFaction and
+  entity.Faction field_18/field_8 (= faction GUID; field_0 = entity handle,
+  [DEAD] tag only while unsettled; wolf control stayed Neutral). Post-kill
+  probe inconclusive on death/rep — IsDead now logged every probe round.
+  **OWNER CONFIRMED (2026-12-20): all three 018-5 bodies died; NO floating
+  rep text on ANY kill (EVIL or neutral) — faction does NOT drive visible
+  rep in the wild; the 018-3 -20 is context-linked (tutorial/witnesses/
+  dialogue). Dead bodies stay readable; field_0 [DEAD] = unsettled marker,
+  not death. **Phase-3 integration SHIPPED (owner chose accept & proceed
+  2026-12-20)**: every `spawnParty` member is now armed with the verified
+  death→resurrect→Invulnerable→flee→despawn chain at spawn (forward-
+  declared armFleeOnDeath/FLEE_DIST). sim_nemesis 731/731, full suite
+  green. Reputation cost accepted for now. **Flee polish shipped
+  (obs #018-6)**: double sprint (MMM timeline, ~8.5 s to despawn) + random
+  corny overhead line per flee (CHAOS_FLEELINE_1..6 statuses + XML loca
+  texts) + pcall/position diagnostics in the log + NEM_ACTIVE cleanup at
+  despawn. **obs #018-7 VERIFIED in game**: corny lines on both members,
+  mob #2 sprinted off visibly; mob #1 boxed in (no path to the fixed flee
+  point) despawned on the spot — accepted pathing limitation. Next:
+  ambush/crash trigger channels, XP-paced timing.****
+- **v3.119 — trigger-ledger registration fix SHIPPED + INSTALLED
+  (2026-12-21, branch `feat-nemesis-party`)**: obs #018-12..14
+  proved the same-save chain re-rolled the level-7 budget instead of restoring
+  it. Root cause: `ChaosNemesisTrigger` was absent from both bootstrap mod-variable
+  registration lists, and its fallback user variable was not registered either;
+  SE requires registration before save deserialization. v3.119 registers the mod
+  variable on server + client and maps/registers `ChaosUL_NemesisTrigger` for
+  the fallback backend. New `tools/sim_bootstrap_vars.py`: pre-fix **4/12**
+  (the four trigger registrations missing), post-fix **12/12**; lint 17 files,
+  sim_nemesis **810/810**, sim_storage_backend **33/33**. **Packed and installed;
+  018-15..16 partially verified live (2026-12-21).** 018-15 rolled/wrote level-7
+  budget 2, then used forced `trigger ambush`; forced routes do not spend. After
+  a full restart/load, 018-16 restored `budget 2 spent 0`, proving registration/read
+  of the initial row. Spend persistence still needs an automatic ambush/crash
+  engagement (or another path that actually calls `nemTriggerSpend`) before
+  save/load. 018-17 verified the full seven-member death/flee/despawn chain,
+  but was another forced-route ambush (no `trigger spent`), so spend
+  persistence remains pending. The 018-11 restored-party adoption gap remains
+  a separate open code issue.
+- **v3.118 — engaged-by-others check SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`, owner decision after obs #018-9)**: a waiting
+  ambush party that ends up in combat WITHOUT our aggro code firing —
+  dragged into another group's fight OR provoked by the player attacking a
+  member (the engine's retaliation turns them hostile on the player) — now
+  counts as ENGAGED: in the 15 s heartbeat, any waiting member reading
+  `IsInCombat == 1` spends the budget (automatic channel only; forced
+  console routes never spend) and clears the waiting state, so the v3.116
+  disengage despawn applies when the player next leaves combat (living
+  members vanish ~1 s after combat ends) instead of waiting for the TTL.
+  Our proximity aggro keeps precedence when the host is within 12 m
+  (player-facing behavior unchanged). sim_nemesis 810/810 (scenario 39);
+  mutation test pre-fix fails the 4 new checks; full suite green.
+  Owner retest: provoke a waiting party by shooting a member, watch for
+  "engaged by others/player" in the log within ~15 s, then flee -> living
+  members despawn when combat ends. **018-11 CONFIRMS active-party adoption
+  gap**: after loading a save with an active nemesis party, status loaded a
+  7-member roster but reported `active this session: 0 alive / 0 dead`;
+  restored actors are not re-registered. Save+load trigger-ledger test is
+  deferred to the planned older-save probe (018-10 was inconclusive).
+- **v3.117 — nemesis edge cases SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`, owner pre-test review)**: (1) **pathable-only ambush
+  centres** — Wild.lua's v3.113 spot picker is parameterized (`pickSpot`) and
+  exported as `WildFindSpot`; the ambush centre is walkable AND reachable
+  from the host (the obs #018-8 Grimjaw fix at the source). Automatic channel
+  skips the heartbeat when no pathable spot exists (no spend); the forced
+  console route and a missing gate fail open to a raw bearing (one-time log).
+  (2) **trigger state persists**: per-level budget/spent/channel-flags live in
+  the `ChaosNemesisTrigger` ledger (one line `level|budget|spent|au|cu`),
+  restored on upkeep after load, written on roll and on every spend —
+  save+load can no longer re-roll or refund; level-up rolls fresh;
+  `!chaos_nemesis reset` clears it too. (3) **spending on engagement**:
+  automatic ambush spends ON AGGRO (our combat-start detection), crash at
+  spawn (= engagement); a party swept while unengaged leaves the budget
+  intact so a retry can happen. (4) **TTL sweeper**: a party stuck in any
+  blocked state while the PLAYER is out of combat is cleared after 20 min
+  (owner range 10-30 min; one constant `NEM_PARTY_TTL_MS`); active fights are
+  never swept. sim_nemesis 801/801 (scenarios 34-38), mutation test pre-fix
+  fails; sim_reach_gate + full suite green (`findGroupSpot` signature anchor
+  preserved). Owner retest after restart + load: `trigger ambush` -> aggro ->
+  flee (despawn + gate reopen); reload mid-level -> `trigger` shows the spent
+  budget restored; leave a waiting ambush unengaged > 20 min -> swept, budget
+  intact, retry possible.
+- **v3.116 — nemesis disengage cleanup SHIPPED (2026-12-20, branch
+  `feat-nemesis-party`)**: obs #018-8 playtest (v3.115, party 6 / level 7,
+  forced ambush of 5): the XP gate correctly blocked automatic triggers at
+  13% (3611/27337); 4 members died and completed the resurrect->flee->despawn
+  chain; **Grimjaw the Twice-Dead survived outside the walkable area**
+  ("No path" forever) and — because any NEM_ACTIVE member blocks the
+  one-party gate — the ambush gate stayed blocked even after COMBAT ENDED.
+  **Owner decision**: when the player party leaves combat (fleeing etc.),
+  despawn any LIVING nemesis members; no budget refund (they return 1-2 per
+  level anyway; fleeing is a valid strategy). Implemented as a dedicated
+  1 s poll on the `DB_Players` combat state (true->false transition only) —
+  NOT an Osiris CombatEnded listener (obs #018 Died-listener lesson); dead
+  members keep their flee chain; a waiting (not yet aggroed) ambush party is
+  skipped; SessionLoaded restarts the poll via WaitForRealtime so the first
+  DB read happens outside the restricted context (GOTCHAS §3). sim_nemesis
+  773/773 (scenarios 27-33); mutation test: pre-fix code fails 10 checks.
+  **Owner test**: full restart + load, `trigger ambush`, aggro, then flee
+  out of combat -> survivors should vanish within ~1 s and the gate reopen.
+  Open calibration: the ambush spawn centre can land outside walkable space
+  (the Grimjaw case) — cleanup covers it now; a walkability-validated spawn
+  probe is a possible follow-up. Budget persistence still in-memory only.
+- **v3.115 — phase-2 nemesis ambush/crash triggers SHIPPED (2026-12-20,
+  branch `feat-nemesis-party`)**: per-level budget `rand(1,2)` + XP gates
+  (34%/67% of `CurrentLevelExperience/NextLevelExperience`), 15 s ambush
+  heartbeat (30–40 m spawn, 12 m proximity aggro via EVIL faction +
+  `SetHostileAndEnterCombat`), `CombatStarted` crash channel, tutorial /
+  load-grace (60 s) / camp-quiet (30 s) / active-party gates. Crash fights
+  reuse the `CHAOS_Spawn` tag so `reinforce()` suppresses further waves
+  (fight vs our own patrol). New console: `!chaos_nemesis trigger`
+  (budget/XP/level state dump) + forced `trigger ambush|crash`.
+  `spawnParty` accepts an optional centre `(cx,cy,cz)`. sim_nemesis
+  756/756, full suite green, lint clean. **Owner test instructions**: full
+  restart + load, then `!chaos_nemesis trigger` to verify budget/XP
+  semantics; `trigger ambush` / `trigger crash` for quick forced tests.
+  Calibration items: XP semantics (owner read 20/26 at lvl1→2), budget
+  persistence (in-memory only for now), ambush spawn distance tuning.
+  Real-gate test: reach 34% XP → ambush/crash roll; walk within 12 m to
+  aggro an ambush; confirm crash fights get no extra reinforcement waves.
 - **v3.114 — per-round reinforcement trigger model SHIPPED (2026-12-18, branch
   `feat-per-round-reinforcement`)**: owner-approved redesign from obs #017. Replaces the
   opening-roll + miss-stack + escalation-ladder + second-wave system with per-round rolls.

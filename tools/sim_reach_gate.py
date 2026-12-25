@@ -19,7 +19,9 @@ all chunk locals reset):
      the AiGrid cause.
   5. Host entity handle unresolvable: gate silently off (pre-gate behaviour), accepted,
      no warning, no rejection lines.
-  6. Pre-fix discrimination (optional second path arg, see Usage): the pre-gate Wild.lua
+  6. Exact-point validator: accept, definitive no-path rejection, excessive drift
+     rejection, and fail-open on path API trouble.
+  7. Pre-fix discrimination (optional second path arg, see Usage): the pre-gate Wild.lua
      never asks Ext.Level, so with GoalFound=false it still returns a spot - proving
      check 2's nil return comes from the gate, not the harness.
 
@@ -118,6 +120,14 @@ def call_find_spot():
     return res
 
 
+def call_validate_spot():
+    """Validate the fixed point (10, 0, 10), returning Lua's values or None."""
+    try:
+        return LUA.globals().WildValidateSpot(10, 0, 10, "player-1")
+    except Exception as e:
+        return ("THREW", str(e))
+
+
 def begin_calls():
     return int(LUA.globals().BeginCalls)
 
@@ -184,8 +194,31 @@ def main():
     check("no warning, no rejection lines",
           count_logs("gate inactive") == 0 and count_logs("spot rejected") == 0, logs())
 
+    print("\n== 6. exact-point validator: accept, reject, drift and fail-open ==")
+    load_module(target)
+    mock_world("ok", goal=True)
+    res = call_validate_spot()
+    check("reachable exact point accepted", isinstance(res, tuple) and len(res) == 3, res)
+    check("exact validator performs one path search", begin_calls() == 1, begin_calls())
+
+    mock_world("ok", goal=False)
+    res = call_validate_spot()
+    check("unreachable exact point rejected", res is None, res)
+    check("unreachable exact point performs one path search", begin_calls() == 1, begin_calls())
+
+    mock_world("ok", goal=True)
+    LUA.execute("Osi.FindValidPosition = function (...) return 99, 0, 99 end")
+    res = call_validate_spot()
+    check("excess correction drift rejected", res is None, res)
+    check("drift rejection skips path search", begin_calls() == 0, begin_calls())
+
+    mock_world("throw")
+    res = call_validate_spot()
+    check("path API trouble fails open", isinstance(res, tuple) and len(res) == 3, res)
+    check("exact validator emits fail-open warning", count_logs("gate inactive") == 1, logs())
+
     if prefix:
-        print("\n== 6. pre-fix discrimination: pre-gate Wild.lua ignores reachability ==")
+        print("\n== 7. pre-fix discrimination: pre-gate Wild.lua ignores reachability ==")
         load_module(prefix)
         mock_world("ok", goal=False)
         res = call_find_spot()

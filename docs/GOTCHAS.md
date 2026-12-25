@@ -311,6 +311,58 @@ promote to AGENTS.md if a session could trip over it without looking.
   as the sole safe-area signal.
 - Faction pair (verbatim, proven): Evil `4be9261a-e481-8d9d-3528-f36956a19b17` /
   Hero `a1542c81-6895-929e-4522-10ce218bb360`; hostility = `SetHostileAndEnterCombat`.
+- **CHAOST donors carry factions → a death can cost reputation (obs #018-3,
+  2026-12-18).** The race_gender DONORS include faction-bearing Guard
+  templates (Duergar Guard, Asmodeus Guard, Githyanki Guard, HalfOrc Guard),
+  and the CHAOS_DB Humanoid pool (365 entries) shares those exact templates —
+  so a dead CHAOST body costing -20 faction reputation is a
+  template/faction + context effect, NOT a nemesis spawn-path effect (dozens
+  of earlier wild/reinforcement humanoid kills showed no floating text;
+  silent accumulation across fights is possible). Runtime Osiris
+  faction/reputation read/restore API still unmapped —
+  `!chaos_nemesis reptest [probe]` probes the candidates (all pcall-guarded);
+  the template route (mint a faction-less root) is the fallback, but faction
+  also drives AI hostility (SetFaction/hostility above).
+- **GetFaction works but can be STALE; SetFaction is the runtime route
+  (obs #018-4, 2026-12-18).** `Osi.GetFaction(guid)` returns "Name guid"
+  (host = `Hero Player1_…`); every CreateAtObject spawn WITHOUT SetFaction
+  reads `Neutral NPC_cfb709b3-220f-9682-bcfb-6f0d8837462e` — regardless of
+  template (Duergar Guard, CHAOST monk, wolf alike). No reputation
+  getter/component exists among the usual candidates
+  (GetFactionReputation/GetReputation absent; no Reputation entity
+  component); `entity.Faction` exists with fields SummonOwner, field_0,
+  field_18, field_8 (values dumped by `!chaos_nemesis reptest`). The mod
+  already assigns factions at runtime: `Osi.SetFaction(mob, EVIL)` with
+  EVIL = `Evil_4be9261a-e481-8d9d-3528-f36956a19b17`, HERO =
+  `Hero_a1542c81-6895-929e-4522-10ce218bb360` (Common.lua) — faction
+  control needs NO new templates; GetFaction right after SetFaction returns
+  the stale template default (Wild.lua note) — re-read after a delay.
+  obs #018-5 VERIFIED: SetFaction(EVIL) applies after ~2 s (immediate reads
+  stale) and BOTH read paths agree then — GetFaction and entity.Faction
+  field_18/field_8 (both hold the faction GUID; field_0 = entity handle,
+  [DEAD] tag only while unsettled). reptest logs Osi.IsDead every round.
+  Owner confirmed obs #018-5: all three bodies died with NO floating rep
+  text on EVIL or neutral kills — faction does not drive the visible rep
+  outcome in the wild (the 018-3 -20 was context-linked); dead bodies stay
+  readable via GetFaction/entity.Faction and field_0's [DEAD] tag is NOT
+  actor death (corpses persist; IsDead is the authority).
+- **Overhead speech is a STATUS, not a bark (obs #018-6, lifted from MMM).**
+  MMM's `ApplyStatus_SpeakOverhead` just does `Osi.ApplyStatus(char, status,
+  -1, 1, "")`; the status is a BOOST StatusData with `data "Icon"` (overhead
+  text will NOT display without an icon — MMM: "icon needed for overhead
+  text to display, I don't make the rules"), `FormatColor`, and
+  StatusPropertyFlags including `ForceOverhead`; the visible text is the
+  status's `DisplayName` loca handle. Our equivalent: `CHAOS_SPEAK_TEMPLATE`
+  + `CHAOS_FLEELINE_1..6` in CHAOS_Boosts.txt, texts hand-written in
+  ChaosReinforcements.xml (namespace `chaos-reinforcements/FLEELINES`;
+  pack_mod.sh converts XML→loca via divine `convert-loca` at build time).
+  MMM also re-issues `CharacterMoveToPosition(...,"Sprint",...)` TWICE
+  (+2 s, +4.5 s) and despawns ~9 s after death — a single order + short
+  window despawned our members ON THE SPOT (obs #018-6); we now mirror the
+  double-sprint timeline. Position reads taken AT move-order time do NOT
+  reflect the movement yet (obs #018-7: identical coords at sprint#1 and
+  #2 while the mob visibly ran) — read position later (e.g. at despawn)
+  to prove movement in the log.
 - NPC AI item use (progressive verdicts): healing potions ✅ (2026-11-01); elemental
   arrows + self-buff/offensive potions + thrown damage/debuff flasks ✅ (2026-11-11);
   **scrolls ✅ (2026-12-03, obs #005)** — NPC AI casts `LOOT_SCROLL_*` from inventory
@@ -422,8 +474,46 @@ promote to AGENTS.md if a session could trip over it without looking.
   from host (pocket guard)` log line. FAIL-OPEN on any API trouble (no Ext.Level, no
   AiGrid, throw, unresolvable host handle) with a one-time `gate inactive` warning, so a
   silent disable cannot fake "working". Center-only for now: the half-in/half-out split
-  came from per-member `AppearAtPosition` fallback solves, so a per-member post-spawn
-  check remains a conditional follow-up if pockets persist. Gate: `tools/sim_reach_gate.py`.
+  came from per-member `AppearAtPosition` fallback solves; v3.125 adds exact-point and
+  per-member validation plus a diagnostic post-spawn witness (below). Gate: `tools/sim_reach_gate.py`.
+
+- ⚠️ **v3.125: a reachable ambush centre does not make each `AppearAtPosition`
+  fallback safe** (obs #018-22). A forced raw-bearing fallback left four members
+  about 950 m from the host and only three rows in the player combat DB. The
+  nemesis spawn path now calls `WildValidateSpot` for the exact centre and every
+  member jitter: FindValidPosition correction must stay within the 5 m drift
+  allowance, and a definitive no-path result rejects the point. Automatic invalid
+  centres skip; forced console tests use the host as a safe fallback. A delayed
+  `placement check` logs actual drift after 2 s as a witness, but does **not**
+  repair or delete an actor. API trouble remains fail-open, with the existing
+  one-time reachability warning. Harnesses: `tools/sim_reach_gate.py` and
+  `tools/sim_nemesis.py` scenario 45.
+- ⚠️ **Raw `DB_Is_InCombat` column 1 can be `TemplateName_GUID`**, not just a
+  bare runtime GUID (018-22: `S_Player_Astarion_<guid>`,
+  `CHAOST_ranger_..._<guid>`). This is not by itself proof of a bad actor id:
+  existing discovery logs show `GetLevel`/`GetRace`/`GetFaction` returning valid
+  data for those identifiers. Normalize to the trailing GUID only for key
+  comparisons against bare `GetHostCharacter` ids (the `Wild.lua` `charKey`
+  pattern); do not blindly change the shared `rowGuid` semantics.
+- ⚠️ **Osiris combat-call argument shapes** (`story_header.div:961/971`, vanilla
+  examples in `docs/spawn-chains.md` §6): `EnterCombat(_Source,_Target)` takes
+  two GUIDs; `SetCombatGroupAndEnterCombat(_Target,_GroupID,_Enemy)` takes a
+  **STRING group ID**, not a combat GUID. The nemesis probes already use these
+  shapes; a silent no-join still needs live `EnterCombatFailed`/settled-readback
+  evidence, not a signature rewrite.
+- ⚠️ **Combat joins settle asynchronously** (018-24): after explicit
+  `SetCanJoinCombat(1)` + `EnterCombat(member,host)`, immediate reads can still
+  be `IsInCombat=0` / `CombatGetGuidFor=nil`; several seconds later all five
+  distant nemesis members had the same combat GUID and the raw DB had six rows
+  (host + five). No `EnterCombatFailed` events fired. Re-read after several
+  seconds and use the raw DB, not the immediate flags; v3.126's automatic aggro
+  issues the explicit join only for members outside combat.
+- ⚠️ **Automatic nemesis join is live-verified** (018-25): without `probe
+  join`/`probe group`, five members outside combat received `canJoin`/`enter`
+  calls and two already-fighting members skipped them. The settled probe had
+  host + all seven members in one combat GUID and **8 raw DB rows**, with no
+  `EnterCombatFailed` events. This proves combat DB membership, not physical
+  engagement; distant positions still need a full-fight/pathing observation.
 
 ## 4. Stats / progressions / spells
 
@@ -877,3 +967,46 @@ promote to AGENTS.md if a session could trip over it without looking.
   and remember spawn names in a savegame ModVar so a SessionLoaded sweep can re-fix mobs
   that persisted through a save (their `CHAOS_Spawn` tag survives, the namefix does not
   re-run).
+
+## 7. Team templates (CHAOS_TEAMS / CHAOST ids)
+
+- ⚠️ obs #018 (nemesis MVP): the CHAOS_TEAMS matrix assigns each donor a **FIXED
+  sex per list** — it is NOT a race × gender cross product (`fighter_brute` L1
+  carries `human_m`, `elf_f`, `halfelf_m`, `halfling_m`, `dwarf_f`,
+  `tiefling_m`, `gith_m`, `goblin_m/f`, `halforc_m/f`). Rolling race and gender
+  **independently** produces combinations no ladder contains (`barb_brute elf_m`,
+  `ranger tiefling_f`) and such members can never spawn. Always roll a combo
+  parsed from the build's own template ids (Nemesis.lua `buildCombos`); for
+  pre-existing bad ledger entries, `entryForMember` substitutes any same-build
+  template (`subst` flag, logged at spawn).
+- ⚠️ obs #018/#018-2: a freshly created actor (`CreateAtObject`) reads **HP = -1
+  until it settles** (~1 s) — treat non-positive HP readings as "not ready",
+  never as a real value. `Osi.GetHitPoints` resolves inside the mod at any
+  casing (the SE lua console's symbol check is case-sensitive — 'GetHitpoints'
+  — but in-mod lookups work; PROVEN 32 -> 1 damage). A `Died` Osiris listener
+  — registered at runtime OR at file load — **never fired for our _Temporary
+  spawns** (obs #018-2: bodies died and +20 XP was awarded, but no listener
+  ran; MMM's pre-placed NPCs do respond to Died). Nemesis therefore drives
+  the death chain with a shared **IsDead poll** (500 ms realtime) over an
+  armed registry; the load-time Died listener is kept only as backup.
+
+- ⚠️ **Every persistent ledger name must be registered in BOTH bootstraps before
+  save deserialization.** v3.117 used `ChaosNemesisTrigger` without registering
+  it (or its fallback `ChaosUL_NemesisTrigger`); in-session writes looked normal,
+  but obs #018-12..14 showed fresh budget rolls after each load. Register the mod
+  variable in `BootstrapServer.lua` + `BootstrapClient.lua`, and register/map the
+  fallback user variable on both sides; `tools/sim_bootstrap_vars.py` is the
+  regression gate (pre-fix 4/12, post-fix 12/12).
+
+## 8. Runtime reads (XP/HP on this SE build)
+
+- ⚠️ obs #018-2 (phase-2 XP probe SOLVED): ALL Osiris XP getters are absent
+  (`GetExperience`, `GetXP`, `GetExplorationExperience`, `GetCurrentExperience`,
+  `GetExperiencePoints`, `GetTotalExperience`), but
+  `Ext.Entity.Get(host).Experience` is a readable component with fields
+  **`TotalExperience`, `CurrentLevelExperience`, `NextLevelExperience`**
+  (+ `field_28`). A mob kill granted +20 XP and `TotalExperience` reflected it
+  immediately (20/26 to level 2 on the owner's modded curve). Phase-2
+  XP-paced triggers read these directly — no XPData curve parsing needed at
+  runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
+  component names — use `Experience`.)
