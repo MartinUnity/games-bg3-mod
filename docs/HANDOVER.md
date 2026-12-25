@@ -14,9 +14,6 @@
   `NEM_XP_GATE_1 = 0.34` in `Nemesis.lua` (**76207 bytes**). Normal-save play:
   no forced trigger is needed; watch automatic timing and the existing open
   physical-participation, restored-party adoption, and spend-persistence checks.
-  QA bundle prepared at `/home/martin/Games/bg3/QA/ChaosReinforcements-QA-v3.127.zip`
-  (SE mod only; direct `Data/Public` overrides excluded). Zip integrity and pak
-  checksum verified; `install.bat` was not executed on Windows.
 
 - **v3.126 — explicit nemesis combat join LIVE VERIFIED (2026-12-24, branch
   `feat-nemesis-party`)**: 018-25 (six-player party, seven-member forced
