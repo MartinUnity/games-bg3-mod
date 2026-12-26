@@ -3,23 +3,35 @@
 Script Extender Lua mod only. Direct `Data/Public` overrides in `Gustav*`,
 `Shared*`, and related layers are **not** included.
 
+## Requirements
+
+- Baldur's Gate 3 (Windows, or Linux via Steam Proton).
+- Official Norbyte **BG3 Script Extender v33**. Installation guide covering
+  both Windows and Linux:
+  <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>
+
 ## Get the files
 
 1. Download `ChaosReinforcements-QA-v3.127.zip` from the
    [GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v3.127-qa).
-2. Extract the zip. Keep `install.bat` and `ChaosReinforcements.pak` in the same folder.
+2. Extract the zip. Keep the install scripts and `ChaosReinforcements.pak` in
+   the same folder.
 
-`install.bat` only copies files from that folder; it does not download them.
+The install scripts only copy files from that folder; they do not download anything.
 
-## Requirements
+## Install — Windows
 
-- Baldur's Gate 3.
-- Official Norbyte **BG3 Script Extender v33**.
-
-## Install
-
-1. After extracting the zip, run `install.bat`, or copy `ChaosReinforcements.pak` to:
+1. Run `install.bat`, or copy `ChaosReinforcements.pak` to:
    `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Mods\`.
+2. Start BG3 → **Mods** → enable **Chaos Reinforcements**.
+3. Fully restart BG3 after installing or updating.
+
+## Install — Linux (Steam Proton)
+
+1. Run `bash install.sh`, or copy `ChaosReinforcements.pak` to:
+   `~/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Mods/`.
+   `install.sh` finds the Steam folder automatically; if yours is in a
+   non-standard location, set `STEAM_ROOT` to it first.
 2. Start BG3 → **Mods** → enable **Chaos Reinforcements**.
 3. Fully restart BG3 after installing or updating.
 
@@ -30,4 +42,7 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
 Use a disposable save: SE mods mark saves as modded and disable achievements.
-The mod log is normally at `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Script Extender\ChaosReinforcements.log`.
+The mod log is normally at:
+
+- Windows: `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Script Extender\ChaosReinforcements.log`
+- Linux: `~/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/ChaosReinforcements.log`

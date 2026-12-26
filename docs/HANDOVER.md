@@ -2,6 +2,16 @@
 
 ## Open right now
 
+- **install/ docs now cover Windows + Linux (2026-12-26, branch
+  `docs-install-linux-windows`, unpushed)**: single `install/README.md`
+  (shared prereqs + SE wiki link, verified HTTP 200 + per-OS sections) and new
+  `install/install.sh` (Linux counterpart of `install.bat`; auto-detects the
+  Proton `compatdata/1086940` prefix, `STEAM_ROOT` override). Verified
+  sandboxed: copy + sha256 match against `SHA256SUMS.txt`, failure paths exit 1
+  without writes; detection finds the real Steam root on this box. **Next
+  step:** push/PR, and include `install.sh` when building the next QA zip
+  (the v3.127 zip predates it).
+
 - **v3.127 — first nemesis XP gate restored to 34% (2026-12-25, branch
   `feat-nemesis-party`)**: owner asked to restore normal pacing after the
   test-save calibration. `NEM_XP_GATE_1` is back to **0.34**; the second gate
