@@ -3,25 +3,25 @@
 
 generate: per repo stats file, write a unified diff (current vanilla -> repo)
           to the review dir, plus a central flags template with one line per
-          changed block (additions, owner edits, drift) pre-filled with the
-          category default.
+          changed block. Every line starts UNCURATED as `flag=both,1`
+          (owner default 2026-12-26: everything starts in both paks).
+          Refuses to overwrite a flags file that already has curated lines.
 collect:  read the edited flags file and write the build manifest
-          (mods/chaos-reinforcements/variant-manifest.txt), resolving '?' to
-          the category default.
+          (mods/chaos-reinforcements/variant-manifest.txt). Uncurated blocks
+          are marked `:: uncurated` in the manifest and counted on stdout.
+          --strict exits 1 while any block is still uncurated (pre-release gate).
 
-Flag values (edit the last field of each flags line):
-  both      ship this block in Core AND Extended   (default for additions)
-  core      Core only
-  extended  Extended only                          (default for edits/drift)
-  skip      ship in neither (current vanilla wins)
-  ?         undecided -> category default applies
-
-Category defaults: owner-addition/owner-edit-own -> both;
-owner-edit-vanilla/vanilla-drift -> extended.
+Flag values (last field of each flags line):
+  both,1    UNCURATED, tentatively both   <- delete ",1" when you curate
+  both      curated: ship in Core AND Extended
+  core      curated: Core only
+  extended  curated: Extended only
+  skip      curated: ship in neither (current vanilla wins)
+  ?         legacy: category default (additions->both, edits/drift->extended), uncurated
 
 Usage:
   python3 tools/variant_review.py generate
-  python3 tools/variant_review.py collect
+  python3 tools/variant_review.py collect [--strict]
 """
 import difflib
 import pathlib
@@ -35,6 +35,7 @@ REVIEW_DIR = pathlib.Path("/home/martin/Documents/mods/bg3-new/v3-review")
 FLAGS = pathlib.Path("/home/martin/Documents/mods/bg3-new/v3-flags.txt")
 MANIFEST = C.REPO / "mods/chaos-reinforcements/variant-manifest.txt"
 
+# legacy '?' resolution + header info only; new lines all start flag=both,1
 DEFAULTS = {
     "owner-addition": "both",
     "owner-edit-own": "both",
@@ -42,9 +43,10 @@ DEFAULTS = {
     "vanilla-drift": "extended",
 }
 LISTED = set(DEFAULTS)  # categories that get a flags line
-FLAG_RE = re.compile(r"^(?P<file>.+?) :: (?P<kind>\w+) (?P<name>.+?) :: "
-                     r"(?P<cat>[\w-]+) :: default=(?P<def>\w+) :: flag=(?P<flag>\S+)\s*$")
 VALID = {"both", "core", "extended", "skip", "?"}
+FLAG_RE = re.compile(r"^(?P<file>.+?) :: (?P<kind>\w+) (?P<name>.+?) :: "
+                     r"(?P<cat>[\w-]+) :: (?:default=(?P<def>\w+) :: )?"
+                     r"flag=(?P<flag>\S+)\s*$")
 
 
 def repo_files():
@@ -60,12 +62,38 @@ def vanilla_path(rel):
     return C.VAN / pak / "Public" / van_layer / rest
 
 
+def parse_flag(raw, cat):
+    """-> (variant, uncurated) or None if invalid."""
+    parts = raw.split(",")
+    val = parts[0]
+    uncurated = len(parts) > 1
+    if val == "?":
+        return DEFAULTS.get(cat, "both"), True
+    if val in VALID - {"?"}:
+        return val, uncurated
+    return None
+
+
 def generate():
+    if FLAGS.exists():
+        curated = 0
+        for line in FLAGS.read_text().splitlines():
+            m = FLAG_RE.match(line)
+            if m and "," not in m.group("flag") and m.group("flag") != "?":
+                curated += 1
+        if curated:
+            sys.exit(f"refusing to overwrite {FLAGS}: {curated} curated lines present.\n"
+                     "Move it aside manually if you really want to regenerate.")
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
-    flag_lines = ["# Variant flags - edit the last field: both | core | extended | skip | ?",
-                  "# ? = category default (additions->both, edits/drift->extended).",
-                  "# After editing run: python3 tools/variant_review.py collect",
-                  "#"]
+    flag_lines = [
+        "# Variant flags - every line starts UNCURATED: flag=both,1",
+        "# Curate a line by removing ',1' and/or setting the value:",
+        "#   both | core | extended | skip   (plain value = curated)",
+        "# '?' = legacy: category default (additions->both, edits/drift->extended), uncurated.",
+        "# Progress: python3 tools/variant_review.py collect [--strict]",
+        "# generate refuses to overwrite a flags file that has curated lines.",
+        "#",
+    ]
     n_files = n_blocks = 0
     for path in repo_files():
         rel = path.relative_to(C.REPO)
@@ -85,9 +113,7 @@ def generate():
             cats[cat] += 1
             if cat in LISTED:
                 n_blocks += 1
-                flag_lines.append(f"{rel} :: {kind} {name} :: {cat} :: "
-                                  f"default={DEFAULTS[cat]} :: flag=?")
-        # whole-file unified diff: current vanilla -> repo (player-visible delta)
+                flag_lines.append(f"{rel} :: {kind} {name} :: {cat} :: flag=both,1")
         safe = str(rel).replace("/", "__")
         diff = difflib.unified_diff(
             van_txt.splitlines(), repo_txt.splitlines(),
@@ -102,17 +128,17 @@ def generate():
     flag_lines.append("")
     FLAGS.write_text("\n".join(flag_lines))
     print(f"generated {n_files} per-file diffs in {REVIEW_DIR}")
-    print(f"flags template: {FLAGS} ({n_blocks} blocks to review)")
+    print(f"flags template: {FLAGS} ({n_blocks} blocks, all flag=both,1 uncurated)")
 
 
-def collect():
+def collect(strict=False):
     if not FLAGS.exists():
         sys.exit(f"no flags file yet - run generate first: {FLAGS}")
-    resolved = Counter()
-    undecided = Counter()
+    curated = Counter()
+    uncurated = Counter()
     out_lines = ["# Variant manifest - generated by tools/variant_review.py collect",
                  f"# edit decisions in {FLAGS}, then re-run collect",
-                 "# format: <repo-file> :: <kind> <name> :: <variant>"]
+                 "# format: <repo-file> :: <kind> <name> :: <variant>[ :: uncurated]"]
     n = 0
     for line in FLAGS.read_text().splitlines():
         if not line.strip() or line.startswith("#"):
@@ -121,25 +147,34 @@ def collect():
         if not m:
             print(f"WARNING unparsable flags line: {line!r}")
             continue
-        flag = m.group("flag")
-        if flag not in VALID:
-            print(f"WARNING invalid flag {flag!r} (valid: {sorted(VALID)}): {line!r}")
+        parsed = parse_flag(m.group("flag"), m.group("cat"))
+        if parsed is None:
+            print(f"WARNING invalid flag {m.group('flag')!r} (valid: {sorted(VALID)}): {line!r}")
             continue
-        variant = m.group("def") if flag == "?" else flag
-        if flag == "?":
-            undecided[m.group("cat")] += 1
+        variant, is_uncurated = parsed
+        if is_uncurated:
+            uncurated[m.group("cat")] += 1
         else:
-            resolved[variant] += 1
-        out_lines.append(f"{m.group('file')} :: {m.group('kind')} {m.group('name')} :: {variant}")
+            curated[variant] += 1
+        suffix = " :: uncurated" if is_uncurated else ""
+        out_lines.append(f"{m.group('file')} :: {m.group('kind')} {m.group('name')} "
+                         f":: {variant}{suffix}")
         n += 1
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text("\n".join(out_lines) + "\n")
+    total_uncurated = sum(uncurated.values())
     print(f"manifest: {MANIFEST} ({n} blocks)")
-    print(f"explicit flags: {dict(resolved)}")
-    print(f"still on category default (?): {dict(undecided)}")
+    print(f"curated: {dict(curated)} (total {sum(curated.values())})")
+    print(f"UNCURATED: {dict(uncurated)} (total {total_uncurated})")
+    if strict and total_uncurated:
+        print(f"STRICT: {total_uncurated} blocks still uncurated - not release-ready")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("generate", "collect"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("generate", "collect"):
         sys.exit(__doc__)
-    {"generate": generate, "collect": collect}[sys.argv[1]]()
+    if sys.argv[1] == "generate":
+        generate()
+    else:
+        collect(strict="--strict" in sys.argv[2:])
