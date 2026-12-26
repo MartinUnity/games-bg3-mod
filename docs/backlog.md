@@ -20,6 +20,18 @@ when they graduate. Date each entry; delete when done or rejected.
   `both`/`core` candidates can be marked instead of everything-extended. Related:
   the balance-mod split item below.
 
+- **Review-workflow fix: table-level treasure flags (found in the Phase 3 audit,
+  2026-12-26)**: the classifier's flat name-keyed parser makes subtable flag
+  lines ambiguous (subtable names repeat up to 699x per file) and hid 151
+  changed tables + 11 legacy entries from the flags file entirely; it also
+  mislabels repo-blocks-absent-from-current-vanilla as "unchanged". Before the
+  attribution cleanup pass re-curation, rework `tools/classify_game_changes.py`
+  + `tools/variant_review.py` to emit treasure flags at TABLE level
+  (hierarchy-aware: header + all subtable/object lines as one unit) and to
+  surface legacy entries as their own category. `build_variant_stats.py`
+  already computes the table-level changed-set itself, so v1 builds are
+  correct; this fix is for trustworthy future curation.
+
 ## Owner ideas under discussion (2026-12-26)
 
 - **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some

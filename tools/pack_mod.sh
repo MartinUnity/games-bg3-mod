@@ -5,7 +5,14 @@
 #
 #   tools/pack_mod.sh                 pack into /tmp and list contents (default)
 #   tools/pack_mod.sh --install       pack + copy into .../Baldur's Gate 3/Mods/
-#   tools/pack_mod.sh --remove        delete the installed .pak
+#   tools/pack_mod.sh --remove        delete the installed .pak(s)
+#   tools/pack_mod.sh --variant core|extended
+#                                     merge the generated per-variant stats override
+#                                     tree (tools/build_variant_stats.py) into the
+#                                     pak; extended packs as <folder>-Extended.pak
+#                                     (same mod UUID - players swap one file for the
+#                                     other, plan D3). Without --variant the build is
+#                                     unchanged (workspace only, no Data/Public stats).
 #
 # Notes (verified 2026-10-31 with the native Divine build, tools/divine.sh):
 # - The workspace root (containing Mods/<Folder>/...) is the package root; do NOT add
@@ -17,15 +24,25 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # Data/Public
 DIVINE="$REPO/tools/divine.sh"
-WORKSPACE="${1:-mods/chaos-reinforcements}"
-case "$WORKSPACE" in /*) ;; *) WORKSPACE="$REPO/$WORKSPACE" ;; esac
-
 mode=pack
-case "${2:-}" in
-  "")         mode=pack ;;
-  --install)  mode=install ;;
-  --remove)   mode=remove ;;
-  *) echo "usage: $0 [workspace] [--install|--remove]" >&2; exit 2 ;; esac
+variant=""
+workspace_arg=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --install)    mode=install ;;
+    --remove)     mode=remove ;;
+    --variant)    shift; variant="${1:-}" ;;
+    --variant=*)  variant="${1#--variant=}" ;;
+    -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2 ;;
+    *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2; fi ;;
+  esac
+  shift
+done
+case "$variant" in ""|core|extended) ;; *) echo "error: --variant must be core|extended" >&2; exit 2 ;; esac
+[ -n "$variant" ] && [ "$mode" = remove ] && { echo "error: --variant is not valid with --remove" >&2; exit 2; }
+
+WORKSPACE="${workspace_arg:-mods/chaos-reinforcements}"
+case "$WORKSPACE" in /*) ;; *) WORKSPACE="$REPO/$WORKSPACE" ;; esac
 
 [ -x "$DIVINE" ] || { echo "error: $DIVINE missing/executable" >&2; exit 1; }
 [ -d "$WORKSPACE/Mods" ] || { echo "error: no Mods/ dir in $WORKSPACE" >&2; exit 1; }
@@ -34,10 +51,16 @@ folder="$(find "$WORKSPACE/Mods" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 
 [ -f "$WORKSPACE/Mods/$folder/meta.lsx" ] || { echo "error: $WORKSPACE/Mods/$folder/meta.lsx missing" >&2; exit 1; }
 
 GAME_MODS="/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Mods"
-PAK="$GAME_MODS/$folder.pak"
+pakname="$folder.pak"
+[ "$variant" = "extended" ] && pakname="$folder-Extended.pak"
+PAK="$GAME_MODS/$pakname"
 
 if [ "$mode" = remove ]; then
-  if [ -f "$PAK" ]; then rm "$PAK" && echo "removed: $PAK"; else echo "not installed: $PAK"; fi
+  found=0
+  for p in "$GAME_MODS/$folder.pak" "$GAME_MODS/$folder-Extended.pak"; do
+    if [ -f "$p" ]; then rm "$p" && echo "removed: $p"; found=1; fi
+  done
+  [ "$found" = 0 ] && echo "not installed: $GAME_MODS/$folder.pak (nor -Extended)"
   exit 0
 fi
 
@@ -52,6 +75,18 @@ if [ -d "$WORKSPACE/Public" ]; then
 fi
 if [ -d "$WORKSPACE/Localization" ]; then
     cp -r "$WORKSPACE/Localization" "$stage/"
+fi
+# variant stats override tree (plan Phase 3 / V4): generated from the curation
+# manifest by tools/build_variant_stats.py; mirrors Data/Public paths under
+# Public/<Layer>/... so it merges cleanly with the workspace's own Public/.
+if [ -n "$variant" ]; then
+    gen="$(mktemp -d /tmp/opencode/pakgen.XXXX)"
+    python3 "$REPO/tools/build_variant_stats.py" "$variant" --out "$gen"
+    if [ -d "$gen/Public" ]; then
+        mkdir -p "$stage/Public"
+        cp -r "$gen/Public/." "$stage/Public/"
+    fi
+    rm -rf "$gen"
 fi
 # ⚠️ RootTemplates register from BINARY .lsf only (vanilla ships _merged.lsf;
 # ManyMoreMonsters/EncountersOverhaul/extra_enemies_honour all ship .lsf - our
@@ -89,16 +124,16 @@ if [ -d "$stage/Public" ]; then
     fi
 fi
 expected="$(find "$stage" -type f | wc -l)"
-"$DIVINE" -g bg3 -a create-package -s "$stage" -d "$stage/$folder.pak" >/dev/null
+"$DIVINE" -g bg3 -a create-package -s "$stage" -d "$stage/$pakname" >/dev/null
 # guard: Divine can silently emit a header-only pak
-if [ "$expected" != "$("$DIVINE" -g bg3 -a list-package -s "$stage/$folder.pak" | wc -l)" ]; then
+if [ "$expected" != "$("$DIVINE" -g bg3 -a list-package -s "$stage/$pakname" | wc -l)" ]; then
   echo "error: pak entry count does not match source file count" >&2
-  "$DIVINE" -g bg3 -a list-package -s "$stage/$folder.pak" >&2 || true
+  "$DIVINE" -g bg3 -a list-package -s "$stage/$pakname" >&2 || true
   rm -rf "$stage"; exit 1
 fi
 
-echo "packed: $folder.pak ($(stat -c%s "$stage/$folder.pak") bytes)"
-"$DIVINE" -g bg3 -a list-package -s "$stage/$folder.pak"
+echo "packed: $pakname ($(stat -c%s "$stage/$pakname") bytes)"
+"$DIVINE" -g bg3 -a list-package -s "$stage/$pakname"
 
 if [ "$mode" = install ]; then
   cp "$stage/$folder.pak" "$PAK"

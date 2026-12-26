@@ -2,6 +2,23 @@
 
 ## Open right now
 
+- **Phase 3 build pipeline DONE + V4 prototype green (2026-12-26)**: new
+  `tools/build_variant_stats.py` materializes per-variant stats override trees
+  from the manifest; `pack_mod.sh --variant core|extended` merges them
+  (extended packs as ChaosReinforcements-Extended.pak, same mod UUID; --remove
+  clears both names; no --variant = unchanged legacy build). Verified: extended
+  emits 2102 blocks (1900 entry/key per manifest + 202 whole treasure tables),
+  honors all 19 skips, excludes the 11 legacy entries from both variants with
+  warnings; core emits zero files. V4 list-package diff: core == legacy default
+  build (identical 32 entries); extended == core + exactly the 29 generated
+  Public/<Layer>/Stats files, 0 removals. **Paks NOT installed** — V5 in-game
+  validation is next (owner-driven; local Core testing is confounded by the
+  loose Data/Public files still applying — methodology to work out). Classifier
+  gap found in the audit (backlog): subtable flag lines ambiguous, 151 changed
+  tables + 11 legacy entries never had flag lines — owner ruling: unlisted
+  changed tables ship in Extended, legacy entries stay out of both; workflow
+  fix (table-level flags) needed before cleanup-pass re-curation.
+
 - **Curation v1 COMPLETE — Phase 3 starting (2026-12-26)**: all 1994 flag blocks
   curated — **1975 `extended` + 19 `skip`** (18 underwear test items +
   `UND_StrengthChair_Leg_Passive`), 0 uncurated; `collect --strict` exits 0

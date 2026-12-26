@@ -192,10 +192,15 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   owner decision 2026-12-26 = **KEEP permanently** (may be referenced from
   elsewhere); tools + AGENTS.md/item-chains.md repointed to the fresh
   reference in the Phase 0 batch PR.
-- [ ] **V4 — prototype dual build**: manifest + filter in `pack_mod.sh`; build both
-  paks; `list-package` diff shows only intended differences.
+- [x] **V4 — prototype dual build** DONE 2026-12-26: core listing identical to the
+  legacy default build (32 entries); extended = core + exactly the 29 generated
+  Public/<Layer>/Stats override files, 0 removals. Built to /tmp only, not installed.
 - [ ] **V5 — in-game test both variants** on disposable saves (pure: vanilla
   progression intact, chaos content present; extended: current behavior).
+  ⚠️ Local Core testing is confounded by the loose Data/Public files still
+  applying — methodology to work out with owner. Also validates the untested
+  engine route of pak-carried Public/<Layer>/ override files, and Core mobs
+  whose Equip.lua gear refs resolve to Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
@@ -221,10 +226,11 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   workflow live; **owner curation v1 complete**: 1975 `extended` + 19 `skip`
   (local test items), 0 uncurated, `collect --strict` exits 0. Manifest
   (`mods/chaos-reinforcements/variant-manifest.txt`) feeds the Phase 3 build.
-- [~] **Phase 3** — IN PROGRESS 2026-12-26: pipeline = generation tool extracting
-  per-variant stats override files from the manifest + variant support in
-  `pack_mod.sh`; build both paks (V4). Core v1 = zero Data/Public overrides
-  (all blocks extended/skip); Extended = all except the 19 skips.
+- [x] **Phase 3** — DONE 2026-12-26: `tools/build_variant_stats.py` + `pack_mod.sh
+  --variant core|extended` (extended packs as ChaosReinforcements-Extended.pak,
+  same mod UUID; `--remove` clears both names; no --variant = legacy build).
+  Core v1 = zero Data/Public overrides; Extended = all except the 19 skips,
+  plus the 151 unlisted changed tables (owner ruling 2026-12-26).
 - [ ] **Phase 4** — in-game validation (V2, V5) + release docs (install/README
   dual-variant instructions) + release process churning 2 paks per version.
 
