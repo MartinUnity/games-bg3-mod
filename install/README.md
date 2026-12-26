@@ -9,6 +9,11 @@ Script Extender Lua mod only. Direct `Data/Public` overrides in `Gustav*`,
 - Official Norbyte **BG3 Script Extender v33**. Installation guide covering
   both Windows and Linux:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>
+- **UtutsCoreLibrary** (required — the mod's class progressions reference its
+  tables; without it spawned mobs lose their class features):
+  <https://www.nexusmods.com/baldursgate3/mods/11061>. Install it and let the
+  mod manager order it before Chaos Reinforcements (the dependency is declared
+  in the mod's meta).
 
 ## Get the files
 
