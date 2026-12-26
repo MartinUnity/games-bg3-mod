@@ -2,7 +2,7 @@
 
 **Installing the mod? See [`install/README.md`](install/README.md)** — the QA bundle
 (zip + install script) for Windows and Linux. It contains the Script Extender pak only,
-not the `Data/Public` stats overrides described below.
+not the `Data/Public` stats overrides.
 
 ## Highlights
 
@@ -14,7 +14,6 @@ not the `Data/Public` stats overrides described below.
 - **Bosses & pack leaders** — ~10% of packs roll a leader with capped +1 magic gear; low-level parties are protected by level ceilings.
 - **Race-coherent spawns** — a goblin ambush reinforces with goblins, a drow patrol with drow.
 - **Smart placement** — never at campsites, quiet windows after save-loads, no false-aggro fizzles.
-- **Old-school tweaks** — 10x carry weight, 3 short rests, level cap 50, custom gear, buffed pets and companions.
 
 Dev setup, tooling, console commands and design notes: see
 [`DEVELOPMENT.md`](DEVELOPMENT.md).
