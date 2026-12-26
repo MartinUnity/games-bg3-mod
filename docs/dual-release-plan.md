@@ -120,15 +120,26 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 
 ## 4. Validation items (before/while implementing)
 
-- [ ] **V1 — UCL closure map**: for the 34 used tables, enumerate referenced
-  passives/statuses/spell lists; classify UCL-custom vs vanilla. (Table list done;
-  closure pending.)
+- [x] **V1 — UCL closure map** (DONE 2026-12-26): 34 tables = 161 progression
+  nodes in UCL's Progressions.lsx. References: **76 UCL-custom names + 15 UCL
+  spell lists** (the D1-B lift payload, plus loca handles) vs ~70 vanilla
+  (40 confirmed at baseline `ffdc1a0` + ~30 vanilla passives absent from that
+  baseline — proof the baseline is incomplete, reinforces V3) + 1 dangling name
+  (`UCL_FullCasterPts_6`, referenced only inside UCL's own Progressions.lsx).
+  Full map: `~/Documents/mods/bg3-new/ucl-closure-map.txt`. Lift payload is
+  bounded and mostly mechanical.
 - [ ] **V2 — in-game: pak without UCL**: what actually breaks (mobs without class
   features? spawn failures? errors?). Needs a test profile / load-order experiment.
 - [ ] **V3 — true vanilla reference + full classification diff**: re-extract stats
   from the vanilla paks (old unpack path `~/Documents/mods/bg3-new/bg3-vanilla-data`
   is gone; `ffdc1a0` spot-checks inconclusive), then diff every layer file and
   produce the classified inventory behind D2 (owner list + treasure-table ruling).
+  Scoping 2026-12-26: vanilla paks are **4–13 GB each** (full extraction heavy;
+  divine `extract-package` has no known file filter) — decide strategy first:
+  reuse/extend the vanilla-pak census machinery embedded in
+  `tools/spell_registry.py` (2026-11-03 census + documented re-dump procedure)
+  vs a one-time full extraction. V1 proved `ffdc1a0` **incomplete** (~30 vanilla
+  passives missing from it) → do not classify against it.
 - [ ] **V4 — prototype dual build**: manifest + filter in `pack_mod.sh`; build both
   paks; `list-package` diff shows only intended differences.
 - [ ] **V5 — in-game test both variants** on disposable saves (pure: vanilla
@@ -145,7 +156,10 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 
 ## 5. Proposed phases
 
-- [ ] **Phase 0** — V1–V3 (no build changes; produces the facts D1/D2 need).
+- [~] **Phase 0** — IN PROGRESS 2026-12-26: V1 done (above); V3 scoping done,
+  extraction strategy pending; V2 needs the owner in-game (temporary
+  UCL-removal test; note the live pak does not yet carry the PR #33 meta
+  declaration until the next `pack_mod.sh --install`).
 - [~] **Phase 1** — D1 = A (decided): declare UCL in `install/README.md` +
   `meta.lsx` Dependencies. **IN PROGRESS** — PR #33 (README + meta.lsx, format
   verified against real mod metas; build verified in /tmp). Live pak deliberately
