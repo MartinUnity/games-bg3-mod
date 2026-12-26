@@ -7,12 +7,12 @@ Gustav/Stats/Generated/Data/Armor.txt :: entry DEN_RaidingParty_GoblinCaptain_Gl
 Gustav/Stats/Generated/Data/Armor.txt :: entry DEN_Arabella_Locket :: both :: uncurated
 Gustav/Stats/Generated/Data/Armor.txt :: entry MAG_Violence_LowHP_Violence_Clothes :: both :: uncurated
 Gustav/Stats/Generated/Data/Armor.txt :: entry MAG_Violence_ViolenceOnDamaged_Helmet :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Astarion :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Gale :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Karlach :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Laezel :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Shadowheart :: both :: uncurated
-Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Wyll :: both :: uncurated
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Astarion :: skip
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Gale :: skip
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Karlach :: skip
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Laezel :: skip
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Shadowheart :: skip
+Gustav/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Wyll :: skip
 Gustav/Stats/Generated/Data/Passive.txt :: entry CAMP_Volo_ErsatzEye :: both :: uncurated
 Gustav/Stats/Generated/Data/Passive.txt :: entry DEN_TunnelStaff_Passive :: both :: uncurated
 Gustav/Stats/Generated/Data/Passive.txt :: entry DEN_HellridersPride_Passive :: both :: uncurated
@@ -412,18 +412,18 @@ GustavDev/Stats/Generated/TreasureTable.txt :: subtable 9,1 :: both :: uncurated
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_ChainShirt_Body_0 :: both :: uncurated
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_HeadbandOfIntellect :: both :: uncurated
 Shared/Stats/Generated/Data/Armor.txt :: entry _Vanity_Body_Generic_Common :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dragonborn :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dragonborn_Bronze :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dwarves :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dwarves_Green :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves_Blue :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves_Purple :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Gnomes :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Halflings :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_HalfOrcs :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Humans :: both :: uncurated
-Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Tieflings :: both :: uncurated
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dragonborn :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dragonborn_Bronze :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dwarves :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Dwarves_Green :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves_Blue :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Elves_Purple :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Gnomes :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Halflings :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_HalfOrcs :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Humans :: skip
+Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Underwear_Tieflings :: skip
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Shield_10 :: both :: uncurated
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Shield_11 :: both :: uncurated
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_Shield_12 :: both :: uncurated
