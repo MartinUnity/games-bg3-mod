@@ -517,7 +517,7 @@ new entry "UND_StrengthChair_Leg_Passive"
 type "PassiveData"
 data "DisplayName" "h870a9abeg2143g4507gbee6g4ae1cb89af0f;1"
 data "Description" "hc29527b5gf34eg4759g8deag0c9e1d252a47;1"
-data "Boosts" "AbilityOverrideMinimum(Strength,15)"
+data "Boosts" "AbilityOverrideMinimum(Strength,19)"
 
 new entry "UND_Nere_ShieldOfScreams"
 type "PassiveData"
