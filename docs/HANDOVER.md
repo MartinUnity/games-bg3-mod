@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **HOTFIX in progress (2026-12-26 evening): v4.0 paks invisible in the Mods
+  menu.** Beta tester (clean Linux install) reports the old v3.127 pak shows
+  up fine, v4.0 does not. Root cause: PR #33's Dependencies ModuleShortDesc
+  used the profile modsettings.lsx serialization (`UUID type="guid"` + extra
+  `PublishHandle`) which the game's pak-meta parser rejects — pak absent from
+  the menu, Lua never runs. `git diff v3.127-qa..HEAD -- mods/` proves
+  meta.lsx is the only pak-content change; filename-vs-Folder exonerated
+  (Goon's Library). Fixed by reserializing like proven-working pak metas
+  (ManyMoreMonsters/EncountersOverhaul: LSWString strings, FixedString UUID,
+  no PublishHandle) — GOTCHAS §10. Hotfix paks are built from a `git archive`
+  of HEAD because the owner's layer dirs are renamed (Gustav2/ etc.) for
+  pak-only testing — builds must not depend on the live working tree. Release
+  shape (v4.0.1 hotfix vs in-place v4.0 asset replace) pending owner decision.
+  Owner's local modsettings was reset by BG3 (normal) — "Enable all" in
+  Installed mods restores the other mods.
+
 - **v4.0 RELEASED (2026-12-26): dual release Core + Extended** — tag `v4.0` +
   GitHub release with two zips (ChaosReinforcements-Core-v4.0.zip /
   ChaosReinforcements-Extended-v4.0.zip; each = pak + install.bat/sh + README +
