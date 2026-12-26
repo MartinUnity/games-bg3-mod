@@ -43,6 +43,11 @@ Check items off as we validate/implement; edit freely, git history keeps the old
 
 ### D1 — UCL: declare, lift, or replace? (decides the path)
 
+**DECIDED 2026-12-26: Option A for now** — declare + document UCL
+(Nexus: <https://www.nexusmods.com/baldursgate3/mods/11061>). B/C stay on the
+table and get revisited after the V1 closure map + V6 permission check.
+Implementation: PR #33 (install/README + meta.lsx Dependencies).
+
 Owner question: "can we include the UCL changes directly into our own mod?"
 We use 34 UCL progression tables (class/subclass/style/ASI — no feats except
 ActionSurge; unused: Archfey, Champion, EldritchBlaster1/2, dualwielder,
@@ -62,10 +67,23 @@ sharpshooter, defence style). Options:
 
 ### D2 — What counts as a "direct game change" (the pure/extended boundary)
 
+**DECIDED 2026-12-26**: value-edits to vanilla entries (spells/XP/rests/carry
+weight/level cap/pet buffs) = **Extended-only**. **Treasure-table reworks stay in
+Core for now** (custom items are an opt-in player choice — you don't have to loot
+or use them); owner ultimately wants them in Extended too, but suspects dual
+maintenance is a big investment — revisit when V7 prototypes pack-time
+generation. Preliminary measurement (vs `ffdc1a0`, indicative pending V3):
+Shared rework = +642/−71 lines, 269 added item-drop categories of which **265
+reference custom items** (name-filterable at build time); only ~71 removed
+vanilla lines need one-time manual classification. Gustav/GustavDev/SharedDev
+tables are whole post-baseline files → need the true-vanilla reference (V3)
+before their shape can be classified.
+
 Owner line: items/templates/additions may ship in both variants; changes to
 existing game behavior ship only in **extended**. Owner examples: Prayer of
 Healing level, changed XP approach, extra short rest, max level 50, carry weight,
-pet/companion buffs. Candidate boundary (owner to confirm):
+pet/companion buffs. Candidate boundary (owner to confirm) — now confirmed
+except the treasure-table timing above:
 
 - **Extended-only**: value-edits to vanilla entries (spell levels, `XPData*` curves,
   `Data.txt` keys like rest points/carry weight, level cap, pet/companion buffs)
@@ -90,8 +108,8 @@ updates (saves stay valid); distinct pak file names (e.g. `ChaosReinforcements.p
 vs `ChaosReinforcements-Extended.pak`) — requires an output-name override in the
 build script. Release process churns 2 paks per version.
 
-Naming (owner picks; "pure" needs a better name): pure = *Core / Vanilla-friendly /
-Balance-free*; extended = *Extended / Full / Plus*.
+**DECIDED 2026-12-26: variant names = "Core" and "Extended"** (pak files
+`ChaosReinforcements.pak` / `ChaosReinforcements-Extended.pak`, same mod UUID).
 
 ### D4 — Role of the Data/Public clone going forward
 
@@ -117,12 +135,21 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   progression intact, chaos content present; extended: current behavior).
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
+- [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
+  measure the rework shape per layer against the true vanilla reference (V3),
+  then prototype **build-time generation** of a Core `TreasureTable.txt` from the
+  Extended one (custom-item drop lines are identifiable by name — preliminary
+  Shared numbers in D2 look promising). Report effort before committing to
+  dual manual maintenance; if generation works, revisit moving treasure reworks
+  to Extended.
 
 ## 5. Proposed phases
 
 - [ ] **Phase 0** — V1–V3 (no build changes; produces the facts D1/D2 need).
-- [ ] **Phase 1** — D1 decision + quick win regardless: declare UCL in
-  `install/README.md` + `meta.lsx` (removes the undocumented-dependency risk now).
+- [~] **Phase 1** — D1 = A (decided): declare UCL in `install/README.md` +
+  `meta.lsx` Dependencies. **IN PROGRESS** — PR #33 (README + meta.lsx, format
+  verified against real mod metas; build verified in /tmp). Live pak deliberately
+  not rebuilt/installed.
 - [ ] **Phase 2** — D2/D3: classified inventory (from V3) + variant manifest design.
 - [ ] **Phase 3** — pipeline: variant support in `pack_mod.sh` + extraction tooling
   for extended-only entries; build both paks (V4).
@@ -131,11 +158,11 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 
 ## 6. Open questions
 
-- Variant names (D3).
-- Treasure-table reworks: pure or extended? (D2)
 - Does the extended variant also carry the old-school custom gear additions, or do
   those stay Data/Public-only until D4 migration? (Owner #2 suggests items may go
   in the pak — confirm scope.)
 - Keep both paks on the same mod UUID (swap-like-updates) vs separate UUIDs
   (side-by-side installable)? Same UUID recommended; confirm save-compat behavior
   in V5.
+- Treasure-table move to Extended: revisit trigger = V7 prototype result
+  (decided 2026-12-26 to defer).
