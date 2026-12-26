@@ -2,7 +2,7 @@
 
 ## Open right now
 
-- **HOTFIX in progress (2026-12-26 evening): v4.0 paks invisible in the Mods
+- **HOTFIX v4.0.1 RELEASED (2026-12-26 evening), awaiting in-game confirmation: v4.0 paks were invisible in the Mods
   menu.** Beta tester (clean Linux install) reports the old v3.127 pak shows
   up fine, v4.0 does not. Root cause: PR #33's Dependencies ModuleShortDesc
   used the profile modsettings.lsx serialization (`UUID type="guid"` + extra
@@ -13,8 +13,8 @@
   (ManyMoreMonsters/EncountersOverhaul: LSWString strings, FixedString UUID,
   no PublishHandle) — GOTCHAS §10. Hotfix paks are built from a `git archive`
   of HEAD because the owner's layer dirs are renamed (Gustav2/ etc.) for
-  pak-only testing — builds must not depend on the live working tree (git-archive of HEAD). `tools/local-datamode.sh enable|disable|status` now toggles the layer renames for manual pak-only testing (tested on a fake tree via DATAMODE_ROOT). Release
-  shape (v4.0.1 hotfix vs in-place v4.0 asset replace) pending owner decision.
+  pak-only testing — builds use a git-archive of HEAD, not the live working tree. `tools/local-datamode.sh enable|disable|status` now toggles the layer renames for manual pak-only testing (tested on a fake tree via DATAMODE_ROOT). Release
+  shape: released as v4.0.1 (tag + GitHub release with fixed Core/Extended zips; v4.0 notes marked superseded, broken assets kept but warned). Beta tester had tried the Extended zip; owner retesting locally too.
   Owner's local modsettings was reset by BG3 (normal) — "Enable all" in
   Installed mods restores the other mods.
 

@@ -1,4 +1,4 @@
-# Chaos Reinforcements — installer (v4.0, Core & Extended)
+# Chaos Reinforcements — installer (v4.0.1, Core & Extended)
 
 Two variants of the same mod — **pick one** (they share one mod UUID, so never
 install both at the same time):
@@ -26,10 +26,10 @@ install both at the same time):
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0):
+[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0.1):
 
-- `ChaosReinforcements-Core-v4.0.zip`
-- `ChaosReinforcements-Extended-v4.0.zip`
+- `ChaosReinforcements-Core-v4.0.1.zip`
+- `ChaosReinforcements-Extended-v4.0.1.zip`
 
 Extract the zip. Keep the install scripts and the pak in the same folder.
 The install scripts only copy files from that folder; they do not download
@@ -64,7 +64,11 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## Beta notes (v4.0)
+## Beta notes (v4.0.1)
+
+- v4.0.1 hotfix: fixed a meta.lsx serialization bug that made the v4.0 paks
+  invisible in the Mods menu. If you downloaded v4.0, delete it and use these
+  zips instead.
 
 - Extended ships its stats overrides **inside the pak** — a new route, first
   public test. If progression/loot look vanilla, that route failed: please
