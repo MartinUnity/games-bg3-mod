@@ -42,8 +42,9 @@ Where things live:
   `Status_BOOST.txt`, `Character.txt`; global balance in `Shared/.../Data.txt`,
   XP curves in `XPData*.txt`)
 - Loot: `<Layer>/Stats/Generated/TreasureTable.txt`
-- Story/goal text: masters in `docs/goals/MARTIN_*.txt` (CRLF, in git) deployed via
-  `tools/deploy_story.sh --copy` into the LIVE story mount
+- Story/goal channel: **DORMANT** — no `MARTIN_*.txt` goal files in the repo since
+  2026-12-26 (the E1–E8b probe masters are in git history; story + engine facts in
+  `docs/spawn-chains.md`). If ever revived, the live mount is
   `Data/Mods/<Module>/Story/RawFiles/Goals/` (own file names work there — E8)
 - Lua / Script Extender (the product route: randomised spawn pools need Lua logic):
   mod workspace `mods/chaos-reinforcements/`, packed with `tools/pack_mod.sh`;
@@ -63,8 +64,9 @@ Where things live:
   channel is the `Data/Mods/.../Story/RawFiles/Goals/` mount.
 - ⚠️ Pak RootTemplates load as binary **`.lsf` ONLY** (lsx-only = silently ZERO
   templates); `pack_mod.sh` auto-converts staged `.lsx`.
-- ⚠️ Goal files: a whole-file grammar error **refuses new-game creation**; a wrong name
-  in ONE rule can drop just that rule silently. Always run `tools/check_goal.py`.
+- ⚠️ Goal files (only if the dormant story channel is revived): a whole-file grammar error
+  **refuses new-game creation**; a wrong name in ONE rule can drop just that rule
+  silently. Validate with `tools/check_goal.py` + `tools/compile_goals.py`.
 - ⚠️ Server Lua: **`os` is nil**; `Ext.Print` nil on server; RNG = `math.random` only.
 - ⚠️ Osiris **DB reads inside the `SessionLoaded` handler are refused** ("restricted context"), and
   engine-adjacent facts like `DB_HonorMode_Enabled` only exist after vanilla reacts to
@@ -169,13 +171,12 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 - Treasure tables: `python3 tools/validate_treasure.py` (exit 1 on duplicate entry
   names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
-- Story goals: `python3 tools/check_goal.py` (validates `MARTIN_*.txt` against
-  `story_header.div`: unknown calls/queries/events, misplaced `;`, non-CRLF, QUERY-in-THEN
-  etc.). Per-rule compile gate (the authoritative one): `python3 tools/compile_goals.py`
-  (lslib StoryCompiler --check-only; catches single-rule drops check_goal.py can't).
-  `tools/deploy_story.sh` (--dry-run default, `--copy`, `--remove`) mirrors masters
-  into the story mount; `tools/e8b_inject.py` (--dry-run/--inject/--status/--restore) is
-  the E8b story-mount probe tool (restores from gitignored `tools/e8b_backup/`).
+- Story goals: channel **dormant** — no goal files to validate (removed 2026-12-26).
+  Tooling remains for a revival: `tools/check_goal.py` / `tools/compile_goals.py`
+  (grammar + per-rule compile gates; both report "no goal files" today),
+  `tools/deploy_story.sh` (--dry-run/--copy/--remove; globs layer `Story/` dirs, finds
+  nothing), `tools/e8b_inject.py` (E8b probe; expects `docs/goals/MARTIN_SpawnProbe.txt`,
+  recoverable from git history). Details: `docs/spawn-chains.md`.
 - Team templates / spells: `tools/gen_teams.py` hard-validates against
   `tools/spell_registry.py`; run `tools/parse_wiki_spells.py --check` after registry edits;
   boost-overlap gate: `tools/audit_boost_overlap.py` (kit vs UCL progression stacking; refresh

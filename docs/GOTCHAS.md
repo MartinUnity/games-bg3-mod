@@ -15,9 +15,9 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Story live channel = the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount
   (E8b ✅ 2026-10-31: vanilla-named file with appended rules spawned a wolf). The
   `Data/Public/<Module>/Story/` mount **never fires** (E1/E7 nulls). Invented
-  `MARTIN_*.txt` names DO compile+fire in the Data/Mods mount (E8) — our features
-  ship as own files there, mirrored from repo masters in `docs/goals/` via
-  `tools/deploy_story.sh --copy`. `Data/Mods` is writable (ro bind fixed).
+  `MARTIN_*.txt` names DO compile+fire in the Data/Mods mount (E8). Our probe masters
+  lived in `docs/goals/` until 2026-12-26 (channel dormant; files in git history).
+  `Data/Mods` is writable (ro bind fixed).
 - Goal-file errors are not silent uniformly: a **whole-file grammar error refuses
   new-game creation** ("likely due to mods"); a **wrong name in one rule can drop
   just that rule silently** (our imp rule died, wolf rule fired — instance-vs-root
