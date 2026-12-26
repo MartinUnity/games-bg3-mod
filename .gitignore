@@ -16,3 +16,6 @@ docs/disposable-text/*
 # The flags file is TRACKED (curation syncs via git); the rest is regenerable output.
 variant-review/*
 !variant-review/v3-flags.txt
+
+# Generated variant stats trees (tools/build_variant_stats.py output)
+build/
