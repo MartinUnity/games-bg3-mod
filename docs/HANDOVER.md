@@ -2,34 +2,23 @@
 
 ## Open right now
 
-- **v2 stats generator written + locally verified; v4.0.2 test paks built, NOT published — owner in-game test next (XP!).**
-  Root cause of "v4.0.1 Extended loads but applies no stats" (XP stayed vanilla
-  300): layer-pathed stats trees (`Public/<Layer>/Stats/...`) inside a mod pak
-  are **ignored by the game** — every working mod ships stats only under its own
-  module Folder (GOTCHAS §11). `tools/build_variant_stats.py` rewritten to v2:
-  emits `Public/ChaosReinforcements/Stats/Generated/...` (vanilla file names),
-  merges the four layers with precedence (SharedDev>Shared confirmed in-game;
-  GustavDev>Gustav via the GustavX→GustavDev→Gustav dependency chain; cross-family
-  unexercised — zero changed collisions), winner's manifest decision applies,
-  unlisted-changed → Extended only, 11 legacy entries excluded from both
-  (owner ruling), XPData test variants skipped. Verified: 10 files, 1943 blocks
-  (1795 listed + 147 unlisted-changed tables + 1 unlisted table), XPData.txt =
-  51 keys (Level1=26 … Level50=7650, MaxXPLevel=50), SavageAttacker once with
-  the SharedDev payload, 19 skips honored, round-trip re-parse clean (a
-  newline-gluing bug that ate Level1 was found and fixed — GOTCHAS §11). Core
-  build emits zero stats files (all curated content is extended/skip) → Core =
-  workspace only, vanilla progression intact. Test paks at
-  `build/release/v4.0.2/` (Core 743197 B / Extended 1019500 B; packed XPData
-  verified byte-identical). **Owner test:** install Extended locally
-  (dirs stay parked), check level 2 costs 26 XP and cap is 50, then spot-check
-  loot tables (TreasureTable-from-pak is the one unproven route). Only after
-  that: cut public v4.0.2 (same release pattern as v4.0.1, mark v4.0.1
-  superseded). Also fixed: `pack_mod.sh --variant extended --install` copied the
-  wrong pak name. Notes for owner review: ST_ArmorShield (legacy-pattern TABLE,
-  not covered by the 11-entry ruling) ships in Extended because emitted tables
-  reference it via T_ST_ArmorShield — veto if unwanted; 4 masked blocks reported
-  (Shared's SavageAttacker + 3 Gustav tables overridden by GustavDev locally —
-  those edits are not live in the local game either).
+- **v4.0.2 RELEASED (2026-12-26) — Extended stats fix confirmed in-game by owner, beta tester next.**
+  Owner verified the v2 paks in-game: XP curve applies (level 2 = 26 XP, cap 50)
+  and carry weight increased — the own-module stats route works. Released as
+  tag `v4.0.2` + GitHub release with `ChaosReinforcements-Core-v4.0.2.zip` /
+  `ChaosReinforcements-Extended-v4.0.2.zip` (pak + install.bat/sh + README +
+  per-zip SHA256SUMS); `install/` holds both paks + regenerated SHA256SUMS +
+  README bumped to v4.0.2; root README release link bumped; v4.0.1 (and v4.0)
+  notes marked superseded. Zips verified (testzip + `sha256sum -c` after
+  extract; published zips downloaded back and hash-matched). Release commit
+  message carries the full changelog. **Open:** beta tester pulls v4.0.2;
+  watch for loot-table reports (TreasureTable-from-pak is the least-proven
+  route — no shipped mod does it). Owner's layer dirs stay parked
+  (`tools/local-datamode.sh enable` restores them; don't commit while parked).
+  Carried-over notes: ST_ArmorShield ships in Extended (referenced via
+  T_ST_ArmorShield by emitted tables — veto if unwanted); 4 masked blocks
+  (Shared's SavageAttacker + 3 Gustav tables) are not live locally either —
+  input for the attribution cleanup backlog item.
 
 - **HOTFIX v4.0.1 RELEASED (2026-12-26 evening), awaiting in-game confirmation: v4.0 paks were invisible in the Mods
   menu.** Beta tester (clean Linux install) reports the old v3.127 pak shows
