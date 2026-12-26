@@ -4,12 +4,6 @@
 (zip + install script) for Windows and Linux. It contains the Script Extender pak only,
 not the `Data/Public` stats overrides described below.
 
-This repo *is* the game's `Data/Public` folder cloned in place (Steam -> right-click game
--> Manage -> Browse Local Files -> `Data`) — that is the dev setup, not the player install
-path. Editing game files directly instead of using .pak mods keeps achievements alive for
-the stats-side changes; the Script Extender feature (below) ships as one pak via
-`tools/pack_mod.sh` and does flag saves as modded.
-
 ## The 10 biggest things implemented
 
 - **Chaos reinforcements engine** (Script Extender Lua mod, the centrepiece): ongoing fights get surprise reinforcement waves - level-budgeted, stacking spawn chance, faction-correct, in any encounter.
@@ -23,5 +17,5 @@ the stats-side changes; the Script Extender feature (below) ships as one pak via
 - **Placement smarts**: never spawns at a campsite, quiet windows after save-loads, no false-aggro fizzles, orphaned/over-level spawns are cleaned up on a retry ladder.
 - **Old-school balance tweaks still live**: 10x carry weight, 3 short rests, level cap 50 with tuned XP curves, custom armors/weapons/passives, buffed pets and companions.
 
-Testing in-game: console commands `!chaos`, `!chaos_status`, `!chaos_wolf`, `!chaos_root`,
-`!chaos_force` (see `docs/console-commands.md`); details and design notes in `docs/`.
+Dev setup, tooling, console commands and design notes: see
+[`DEVELOPMENT.md`](DEVELOPMENT.md).
