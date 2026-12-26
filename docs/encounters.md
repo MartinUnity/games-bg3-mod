@@ -62,7 +62,8 @@ THEN
     CreateAtObject("Wolf_41da0eff-...", (SFXGUID)_Anchor, ...);
 ```
 
-- Our files live in repo `docs/goals/`, mirrored by `tools/deploy_story.sh --copy`.
+- Our probe files lived in repo `docs/goals/` until 2026-12-26 (channel now dormant;
+  files in git history, see `docs/spawn-chains.md`).
 - Join an existing combat properly: vanilla pattern `PROC_Appear` +
   `PROC_GLO_NarrativeCombat_JoinCombat` (see `Data/Mods/Gustav/.../TUT_Helm.txt:896-1010`).
 - ⚠️ A whole-file grammar error **refuses new-game creation**; a bad name in one rule

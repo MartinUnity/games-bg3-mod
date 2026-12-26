@@ -15,7 +15,8 @@ from the grammar/precedent but needs an in-game test before we rely on it.
   goal file compiled + spawned a wolf (E8b ✅), and **invented `MARTIN_*.txt` names compile and
   fire there too** (E8 ✅). The `Data/Public/<Module>/Story/` mount NEVER fires (E1/E7 nulls):
   the repo file `SharedDev/Story/RawFiles/Goals/MARTIN_Reinforcements.txt` is a dead-channel
-  artifact. Masters live in `docs/goals/`, deployed via `tools/deploy_story.sh --copy`.
+  artifact. Masters lived in `docs/goals/` until 2026-12-26 (removed from HEAD; git
+  history keeps them).
 - `Data/Mods` is **writable** (the ro bind was fixed 2026-10-31) — no `sudo mount -o remount,rw`
   needed anywhere below.
 - Failure modes refined: a **whole-file grammar error refuses new-game creation** ("likely due
@@ -94,11 +95,12 @@ for loot.
 
 | Location | Writable? | What it holds |
 |---|---|---|
-| `Data/Public/<Module>/Story/RawFiles/Goals/` | **NO — dead channel** (E1/E7 nulls, 2026-10-31; this repo, a `rw` bind mount, but never compiled) | keep masters in `docs/goals/`, never here |
+| `Data/Public/<Module>/Story/RawFiles/Goals/` | **NO — dead channel** (E1/E7 nulls, 2026-10-31; this repo, a `rw` bind mount, but never compiled) | masters were kept in `docs/goals/` (now git history), never here |
 | `Data/Mods/<Module>/Story/RawFiles/Goals/` | **yes — THE live channel, writable** (the old `ro` bind was fixed 2026-10-31; no sudo needed) | where vanilla loose goals sit AND where our files deploy |
 
-`tools/deploy_story.sh --copy` mirrors our `MARTIN_*.txt` goals into `Data/Mods/…` — settled
-shape after E8/E8b (invented names compile+fire in that mount).
+`tools/deploy_story.sh --copy` mirrored our `MARTIN_*.txt` goals into `Data/Mods/…` — settled
+shape after E8/E8b (invented names compile+fire in that mount). Channel dormant since
+2026-12-26.
 
 ### 3.1.1 E1 in-game result: **nothing spawned** (2026-10-30, fresh Honour game, imp room)
 
@@ -131,8 +133,8 @@ prologue) produced no extra bodies and no print. Evidence gathered afterwards, a
   Saves are `HonourMode.lsv` (LSOF container, first zstd frame decodes but carries no `DB_`
   fact strings) — **not** a usable channel for reading story facts.
 
-**E7** was `SharedDev/Story/RawFiles/Goals/MARTIN_SpawnProbe.txt` (the E1 file is parked at
-`docs/goals/MARTIN_Reinforcements.txt` so exactly one goal file is in the compile path): two
+**E7** was `SharedDev/Story/RawFiles/Goals/MARTIN_SpawnProbe.txt` (the E1 file was parked at
+`docs/goals/MARTIN_Reinforcements.txt` until 2026-12-26; both now in git history): two
 ungated `CombatStarted` rules, each its own once-guard, one spawning the level-native imp
 `S_FirstFight_Imp_Melee_01_07f1512b-…` (cited from `TUT_LowerDeck.txt`, so it exists in
 `TUT_Avernus_C`) and one the cross-level `Wolf_41da0eff-…`. Any extra body proves the mount;
@@ -511,7 +513,7 @@ Plus the spawn-pool-with-cap pattern (guards): `Shared/.../_CRIME_CrimeGuards.tx
 
 | # | Recipe | Layer | Confidence | Notes |
 |---|---|---|---|---|
-| E1 | **Global Honour-only reinforcements**: `CombatStarted(_CombatGuid) AND DB_HonorMode_Enabled(1) AND NOT DB_MARTIN_CombatDone(_CombatGuid)` + level blacklist → `PROC_MARTIN_SpawnAtHost` = `GetHostCharacter` → `CreateAtObject(template,_Host,1,1,"",1,_N)` → `SetFaction(_N,(FACTION)Evil_…)` + `SetHostileAndEnterCombat((FACTION)Evil_…,(FACTION)Hero_…,_N,_Host)` | story | **NULL (2026-10-31)** — file sat in the dead `Data/Public` mount; the recipe itself is sound and now shipped far better via SE Lua (chaos engine v3.33) | repo file is a dead-channel artifact; masters in `docs/goals/` + `deploy_story.sh --copy` if the story route is ever revived, §12 |
+| E1 | **Global Honour-only reinforcements**: `CombatStarted(_CombatGuid) AND DB_HonorMode_Enabled(1) AND NOT DB_MARTIN_CombatDone(_CombatGuid)` + level blacklist → `PROC_MARTIN_SpawnAtHost` = `GetHostCharacter` → `CreateAtObject(template,_Host,1,1,"",1,_N)` → `SetFaction(_N,(FACTION)Evil_…)` + `SetHostileAndEnterCombat((FACTION)Evil_…,(FACTION)Hero_…,_N,_Host)` | story | **NULL (2026-10-31)** — file sat in the dead `Data/Public` mount; the recipe itself is sound and now shipped far better via SE Lua (chaos engine v3.33) | repo file is a dead-channel artifact; masters were in `docs/goals/` (now git history) + `deploy_story.sh --copy` if the story route is ever revived, §12 |
 | E2 | **Per-encounter reinforcements** = E1 + `DB_CurrentLevel("<lvl>")` and `EnteredTrigger((CHARACTER)_C,(TRIGGER)S_…)` scoped rules, reusing the level's own spawn markers where a vanilla goal already names them | story | ⚠️ | Precise, avoids story fights. Level names: §12. Marker `S_…` GUIDs must be copied out of existing goals (§6) — they are not enumerable from text |
 | E3 | **Elite-ify what the level already placed**: `ApplyStatus(_M,"OUR_STATUS",-1.0)` on `CombatStarted`, `SetLevel(_M,_L+2)` (`GetLevel` first), `SetAmbushing(_M,1)` before the fight, `DB_CMB_LevelUpNpcInRegion` for named NPCs (`SharedDev/.../GLO_CombatNPCs_PostEA.txt:43-58`), honour-gated `ApplyStatus` on a named NPC (`Gustav/.../Act1_GOB_SpiderNest.txt:1360-1365`) | story + stats | ✅ primitives confirmed — ⚠️ **but `SetLevel` only sets the level NUMBER, never rescales fixed stat blocks (v3.3 lesson)**; real elite-ification = ApplyStatus with stat boosts | Cheapest, no new bodies → no loot/XP/perf surprises. Needs named NPCs or a way to enumerate enemies (§8 `IterateActiveObjectsInSameCombatGroup`) |
 | E4 | **Stats-layer summons**: give encounter leaders innate/castable summon spells (`SpellProperties "…Summon(<uuid>,…)"`, 183 occurrences in `SharedDev/…/Spell_Target.txt`), or a status whose passive `TriggerRandomCast(chance,,Spell)` (`Shared/…/Passive.txt:1623` `WildMagic`) fires it. A passive on `_Base` + `DifficultyStatuses "STATUS_HARD: …"` would make it Honour-only | stats | ⚠️ the AI has to actually cast it; `OnCombatStarted`/`OnRound` functor contexts exist in `Enumerations.xml` but are used 0× by vanilla passives | Slower to iterate than E1/E2, and summon-AI is the weak link |

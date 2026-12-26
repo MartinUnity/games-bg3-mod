@@ -15,9 +15,9 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Story live channel = the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount
   (E8b ✅ 2026-10-31: vanilla-named file with appended rules spawned a wolf). The
   `Data/Public/<Module>/Story/` mount **never fires** (E1/E7 nulls). Invented
-  `MARTIN_*.txt` names DO compile+fire in the Data/Mods mount (E8) — our features
-  ship as own files there, mirrored from repo masters in `docs/goals/` via
-  `tools/deploy_story.sh --copy`. `Data/Mods` is writable (ro bind fixed).
+  `MARTIN_*.txt` names DO compile+fire in the Data/Mods mount (E8). Our probe masters
+  lived in `docs/goals/` until 2026-12-26 (channel dormant; files in git history).
+  `Data/Mods` is writable (ro bind fixed).
 - Goal-file errors are not silent uniformly: a **whole-file grammar error refuses
   new-game creation** ("likely due to mods"); a **wrong name in one rule can drop
   just that rule silently** (our imp rule died, wolf rule fired — instance-vs-root
@@ -948,8 +948,8 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,
   profile `…/AppData/Local/Larian Studios/Baldur's Gate 3/`.
 - Black-screen hangs during fights = Proton/Vulkan swapchain thrash from rapid
-  alt-tabbing (13x "0x0 extent → offscreen" in gold log, zero mod errors — logs kept in
-  `game-logs/`), NOT the mod. Owner PERM fix: **Borderless window** instead of Full
+  alt-tabbing (13x "0x0 extent → offscreen" in gold log, zero mod errors — logs were kept in
+  `game-logs/`, removed from HEAD 2026-12-26; git history has them), NOT the mod. Owner PERM fix: **Borderless window** instead of Full
   screen.
 - ⚠️ v3.48.2: loading a save made AT CAMP fires NO `TeleportedToCamp` — the camp event
   pair only fires on real enter/leave transitions. To know "at camp" right after load,

@@ -182,9 +182,9 @@ SharedDev 15, GustavX 6) plus a `story_header.div` and an empty `story_definitio
 module, every file carrying the install mtime 2025-09-06. The "level cap, 3 short rests,
 companion & pet changes" are implemented in **stats**, not in story goals.
 
-Our own story-goal masters live in the repo at `docs/goals/MARTIN_*.txt` (CRLF, git-tracked) and
-deploy to the LIVE story mount `Data/Mods/<Module>/Story/RawFiles/Goals/` via
-`tools/deploy_story.sh --copy`; validate with `tools/check_goal.py` first. Loose goal text IS
+Our own story-goal masters (the E1–E8b probes) lived at `docs/goals/MARTIN_*.txt` until
+2026-12-26; the channel is dormant and the files were removed from HEAD (git history keeps
+them — see `docs/spawn-chains.md`). Loose goal text IS
 loaded at runtime — but ONLY from that `Data/Mods` mount (E8/E8b positive 2026-10-31); the
 `Data/Public/<Module>/Story/` mount never fires (E1/E7 nulls — the old repo location
 `SharedDev/Story/RawFiles/Goals/` is a dead-channel artifact). See `docs/spawn-chains.md`

@@ -2,6 +2,20 @@
 
 ## Open right now
 
+- **Repo house-cleaning (2026-12-26, branch `chore-repo-cleanup`)**: three removals,
+  all reversible via git history. (1) `game-logs/` deleted (3 Nov-2 crash logs) and
+  gitignored; GOTCHAS §6 pointer updated. (2) `docs/disposable-text/` is now **local-only**:
+  51 captures + `observations_playing.md` untracked (`git rm --cached`, disk copies and
+  checksums verified intact), gitignored with a `!link-log.py` exception — the helper stays
+  tracked and `link-log.py --check` still passes (18 observations, 0 problems). Note: doc
+  citations of those logs (HANDOVER/GOTCHAS/backlog) now resolve only via git history for
+  anyone but the owner. (3) `docs/goals/` deleted — both files were concluded E1–E8b Osiris
+  probe code, not docs; verified no `MARTIN_*` deployed in the live `Data/Mods` story mount
+  (channel dormant). Pointers updated in AGENTS.md/overview/encounters/GOTCHAS/spawn-chains;
+  `compile_goals.py` exits 1 "no goal files to check", `deploy_story.sh --dry-run` finds 0,
+  `e8b_inject.py` errors only if invoked (expects the SpawnProbe master from git history).
+  Revival recipe: restore masters from git history into `docs/goals/`.
+
 - **install/ docs cover Windows + Linux (2026-12-26, merged via PR #27)**:
   single `install/README.md` (shared prereqs + SE wiki link + per-OS sections)
   and new `install/install.sh` (Linux counterpart of `install.bat`; auto-detects
