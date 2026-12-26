@@ -1026,3 +1026,28 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Rule: durable artifacts live INSIDE the repo (tracked, or gitignored local dirs:
   `bg3-vanilla-data/`, `variant-review/`, `docs/disposable-text/`). Git state is
   shared both ways — agent commits move the host's `main` directly.
+
+## 10. Pak meta.lsx serialization (2026-12-26 — cost us the v4.0 release)
+
+- ⚠️ A mod pak whose meta.lsx the game can't parse is **invisible in the Mods
+  menu** (not "shown with an error" — just absent), its Lua never runs (no mod
+  log), and BG3 drops its modsettings entry on the next rewrite. Symptom
+  checklist: pak present in Mods/ + no fresh `ChaosReinforcements.log` + SE
+  runtime log listing no mods.
+- The `Dependencies` → `ModuleShortDesc` block in a **pak** meta.lsx must NOT
+  use the profile modsettings.lsx serialization. `UUID type="guid"` plus an
+  extra `PublishHandle type="uint64"` attribute (copied from modsettings.lsx
+  style) made our v4.0 paks invisible; the working v3.127 pak differed ONLY in
+  this block (`git diff v3.127-qa..HEAD -- mods/` proved nothing else changed).
+  Proven-working pak metas (ManyMoreMonsters, EncountersOverhaul — both in SE
+  runtime logs) use: Folder/MD5/Name as `LSWString` (or `FixedString`),
+  `UUID type="FixedString"`, `Version64 type="int64"`, and **no PublishHandle**.
+- Pak filename ≠ mod Folder is FINE (`Goon's Library.pak` vs Folder
+  `Goon's_Library`, proven loaded) — don't chase pak renames for visibility
+  bugs. Our other meta quirks (LSString Name, int32 Type, no BOM, LF endings)
+  are tolerated — the v3.127 pak had them and worked.
+- Verify meta changes against real pak metas extracted with
+  `divine -a extract-package -x "Mods/*/meta.lsx"` from known-working mods
+  before shipping. lslib parses leniently (a successful divine round-trip
+  proves nothing about the game's stricter parser) — the only real test is
+  in-game.
