@@ -231,8 +231,10 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   same mod UUID; `--remove` clears both names; no --variant = legacy build).
   Core v1 = zero Data/Public overrides; Extended = all except the 19 skips,
   plus the 151 unlisted changed tables (owner ruling 2026-12-26).
-- [ ] **Phase 4** — in-game validation (V2, V5) + release docs (install/README
-  dual-variant instructions) + release process churning 2 paks per version.
+- [~] **Phase 4** — IN PROGRESS 2026-12-26: release docs + dual-pak release
+  process DONE (v4.0 published: tag + GitHub release with Core / Extended
+  zips; install/ dual layout + variant-aware installers). In-game validation
+  (V2, V5) still open — beta testers + owner local test (layer-rename method).
 
 ## 6. Open questions
 

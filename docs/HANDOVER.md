@@ -2,6 +2,21 @@
 
 ## Open right now
 
+- **v4.0 RELEASED (2026-12-26): dual release Core + Extended** — tag `v4.0` +
+  GitHub release with two zips (ChaosReinforcements-Core-v4.0.zip /
+  ChaosReinforcements-Extended-v4.0.zip; each = pak + install.bat/sh + README +
+  SHA256SUMS). `install/` now holds both paks + dual-variant README; installers
+  detect the pak next to them (or take `core|extended`), install under the
+  pak's own name and remove the other variant from Mods (same UUID). Verified
+  sandboxed: swap / both-present / missing-pak paths + hash match; zips
+  verified (testzip + `sha256sum -c` after extract). `pack_mod.sh` gained
+  `--out` for persisting release builds. Beta testers next (no local
+  Data/Public on their side); owner local test via layer-dir rename
+  (verbatim-path loading — reversible mv, don't commit while renamed, one pak
+  in Mods at a time). Still open: **V5 in-game validation of both variants**
+  (esp. the pak-carried Public/<Layer>/ stats override route in Extended) and
+  **V2** (UCL-removal test).
+
 - **Phase 3 build pipeline DONE + V4 prototype green (2026-12-26)**: new
   `tools/build_variant_stats.py` materializes per-variant stats override trees
   from the manifest; `pack_mod.sh --variant core|extended` merges them

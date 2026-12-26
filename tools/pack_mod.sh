@@ -26,6 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # Data/Public
 DIVINE="$REPO/tools/divine.sh"
 mode=pack
 variant=""
+out_dir=""
 workspace_arg=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -33,6 +34,8 @@ while [ $# -gt 0 ]; do
     --remove)     mode=remove ;;
     --variant)    shift; variant="${1:-}" ;;
     --variant=*)  variant="${1#--variant=}" ;;
+    --out)        shift; out_dir="${1:-}" ;;
+    --out=*)      out_dir="${1#--out=}" ;;
     -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2 ;;
     *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2; fi ;;
   esac
@@ -134,6 +137,12 @@ fi
 
 echo "packed: $pakname ($(stat -c%s "$stage/$pakname") bytes)"
 "$DIVINE" -g bg3 -a list-package -s "$stage/$pakname"
+
+if [ -n "$out_dir" ]; then
+  mkdir -p "$out_dir"
+  cp "$stage/$pakname" "$out_dir/"
+  echo "copied: $out_dir/$pakname"
+fi
 
 if [ "$mode" = install ]; then
   cp "$stage/$folder.pak" "$PAK"
