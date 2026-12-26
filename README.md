@@ -1,8 +1,12 @@
 # BG3 'mod'
 
-**Installing the mod? See [`install/README.md`](install/README.md)** — the QA bundle
-(zip + install script) for Windows and Linux. It contains the Script Extender pak only,
-not the `Data/Public` stats overrides.
+**Installing the mod? See [`install/README.md`](install/README.md)** — or grab a zip
+from the [v4.0 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0)
+(Windows and Linux install scripts included).
+
+**Two variants — pick one** (same mod, never install both at once):
+- **Core** (`ChaosReinforcements.pak`) — the chaos engine only; vanilla progression, spells, loot and balance untouched.
+- **Extended** (`ChaosReinforcements-Extended.pak`) — Core plus the direct game changes: new custom items and spells, reworked loot/treasure tables, and balance edits (level cap 50, XP curves, 3 short rests, carry weight, …).
 
 ## Highlights
 
