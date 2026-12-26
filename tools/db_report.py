@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DB = ROOT / "mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/CreatureDB.lua"
 OUT = ROOT / "docs/creature-db-report.md"
 RT = pathlib.Path("/tmp/opencode/rt")
-VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-data")
+VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-current")
 
 ENTRY_RE = re.compile(
     r'\{ id = "([A-Za-z0-9_]+)_([0-9a-f-]{36})", hp = (\d+), cost = (\d+)'

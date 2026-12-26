@@ -130,8 +130,9 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   bounded and mostly mechanical. Regenerated same day against the fresh vanilla
   reference (V3 below) after a session wipe lost the first copy: clean
   classification = **70 vanilla / 76 UCL-custom / 1 dangling / 0 Data/Public**
-  (the earlier "30 Data/Public" bucket was baseline-coverage noise). Lesson:
-  vendor the mapper script into `tools/` for reproducibility (open).
+  (the earlier "30 Data/Public" bucket was baseline-coverage noise). Mapper
+  vendored as `tools/map_ucl_closure.py` (verified run 2026-12-26) after a
+  session wipe lost the first copy — reproducibility lesson learned.
 - [ ] **V2 — in-game: pak without UCL**: what actually breaks (mobs without class
   features? spawn failures? errors?). Needs a test profile / load-order experiment.
 - [ ] **V3 — true vanilla reference + full classification diff**: re-extract stats
@@ -147,10 +148,23 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   confirmed; the old baseline had been inconclusive). Remaining V3 work: the
   full entry-level classification diff — must merge repo layers per layer-name
   first (e.g. SharedDev holds entries absent from Shared's own file), then diff
-  against the fresh reference. Open: fate of the old 16 GB full unpack
-  (`bg3-vanilla-data`, still referenced by `tools/build_creature_db.py`,
-  `tools/db_report.py`, AGENTS.md, item-chains.md) — keep until tools are
-  repointed/verified, then delete; doc "do NOT re-unpack" notes need updating.
+  against the fresh reference.
+  **Classifier built + first inventory (2026-12-26)**: `tools/classify_game_changes.py`
+  triangulates repo HEAD vs baseline `ffdc1a0` vs fresh vanilla (line-set payload
+  comparison, entry + treasure + key blocks). Inventory:
+  `~/Documents/mods/bg3-new/v3-classification.txt` (totals, per-file counts,
+  line-level diffs, per-file git history for attribution). Confirmed captures
+  matching the owner's list: Prayer of Healing L2→L1 (+2d8→1d8 upcast), 
+  MaxShortRestPoints 2→3, carry weight = EncumberedMultiplier 7→125 /
+  HeavilyEncumbered 9→140 / CarryLimit 10→150. **Known confound, documented**:
+  the baseline already contains some owner edits (pre-import), so those hide in
+  the vanilla-drift bucket (573, now listed with diffs); and post-baseline
+  entries mix owner edits with Larian drift in owner-edit-vanilla (839
+  candidates) — per-file git history is included for attribution. Next: owner
+  reviews the candidate lists (or a pickaxe `-S` attribution pass per entry). Old 16 GB full unpack (`bg3-vanilla-data`):
+  owner decision 2026-12-26 = **KEEP permanently** (may be referenced from
+  elsewhere); tools + AGENTS.md/item-chains.md repointed to the fresh
+  reference in the Phase 0 batch PR.
 - [ ] **V4 — prototype dual build**: manifest + filter in `pack_mod.sh`; build both
   paks; `list-package` diff shows only intended differences.
 - [ ] **V5 — in-game test both variants** on disposable saves (pure: vanilla
@@ -167,9 +181,9 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 
 ## 5. Proposed phases
 
-- [~] **Phase 0** — IN PROGRESS 2026-12-26: V1 done (regenerated vs fresh
-  reference); V3 reference extracted + diff mechanism proven (Prayer of Healing
-  confirmed), full classification diff pending; V2 needs the owner in-game
+- [~] **Phase 0** — IN PROGRESS 2026-12-26: V1 done (mapper vendored in tools/);
+  V3 reference extracted + classifier built + first inventory produced (owner
+  review of candidates pending); V2 needs the owner in-game
   (temporary UCL-removal test; note the live pak does not yet carry the PR #33
   meta declaration until the next `pack_mod.sh --install`).
 - [~] **Phase 1** — D1 = A (decided): declare UCL in `install/README.md` +
