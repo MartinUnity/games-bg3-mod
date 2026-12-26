@@ -1051,3 +1051,48 @@ promote to AGENTS.md if a session could trip over it without looking.
   before shipping. lslib parses leniently (a successful divine round-trip
   proves nothing about the game's stricter parser) — the only real test is
   in-game.
+
+## 11. Stats inside a mod pak must live under the mod's OWN module folder (2026-12-26 — cost us the v4.0.x Extended stats)
+
+- ⚠️ **Layer-pathed stats trees inside a mod pak are IGNORED by the game.**
+  v4.0/v4.0.1 Extended emitted `Public/Gustav/Stats/...`, `Public/Shared/Stats/...`
+  etc. — the pak loaded (meta fixed, Lua ran, mobs spawned) but applied **zero**
+  stats overrides (XP stayed vanilla 300/level). Pak sweep of the profile: every
+  working mod ships stats ONLY under its own module Folder; ours was the only
+  pak with layer-pathed stats. Loose `Data/Public/<Layer>/...` files are a
+  different channel (they override per layer) — do not confuse the two.
+- **Proven routes from the own module folder** (`Public/<Folder>/Stats/Generated/...`):
+  entry redefinition with vanilla file names (UtutsCoreLibrary, EncountersOverhaul,
+  enemies_full_rework all ship Armor.txt/Passive.txt/Spell_*.txt; enemies_full_rework
+  redefines 268 vanilla entries), key override (d20initiative ships
+  `key "InitiativeDie","20"` in its own Data.txt over vanilla's 4), and invented
+  file names also load inside a pak (ManyMoreMonsters' "MMM Character.txt").
+  **Not yet proven from a pak: TreasureTable.txt overrides** (no shipped mod does
+  it) — V5 in-game validation pending.
+- **Layer precedence when merging the four Data/Public layers into one module
+  file** (generator v2, `tools/build_variant_stats.py`): later layer wins a
+  (kind, name) conflict. `SharedDev > Shared` confirmed in-game (MaxXPLevel
+  50 vs 5; SavageAttacker's complete SharedDev version is the live one).
+  `GustavDev > Gustav` follows the module dependency chain (patch-8 base module
+  is **GustavX**, which depends on GustavDev, which depends on Gustav; Shared and
+  SharedDev have no deps but both load). Cross-family order is unexercised —
+  zero changed collisions exist between the Shared and Gustav families, and
+  unchanged collisions are safe to omit (both sides equal their own vanilla, so
+  vanilla's own layered resolution reproduces local behavior).
+- Generator v2 semantics: winner's manifest decision applies; unlisted winners
+  compare against their own layer's vanilla (identical → omit; differs →
+  Extended only; absent → entries in baseline ffdc1a0 are LEGACY, excluded from
+  both per owner ruling; absent tables ship Extended per the unlisted-table
+  ruling, which keeps `T_ST_ArmorShield` references intact). Treasure tables are
+  atomic (whole-table verbatim); subtable manifest lines are ignored (names
+  repeat up to 699×/file). XPData-67/-80/-FAST.txt are local test curves
+  (setXPMode.sh hardlinks) and are skipped — the game reads only XPData.txt.
+- ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected
+  from throughout a source file and re-emitted at the top, so a source line
+  without a trailing newline (only possible for a file's final line) fused with
+  the next emitted line — this silently dropped XPData's `Level1` key into a
+  comment (`// END - ORIGkey "Level1","26"`). `emit_text()` now guarantees every
+  emitted line is newline-terminated; always round-trip re-parse generated files.
+- The generator needs the live repo's `.git` (baseline legacy check via
+  `git show ffdc1a0:<rel>`) and tolerates parked `<Layer>2` dirs — run it from
+  the repo, not a git-archive copy.
