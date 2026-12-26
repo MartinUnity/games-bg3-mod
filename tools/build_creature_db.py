@@ -6,7 +6,7 @@ Sources (all local, offline):
 1. Root-template tables: _merged.lsf from Shared/SharedDev/Gustav/GustavDev/Honour/GustavX paks,
    converted to lsx XML via tools/divine.sh (extract-single-file + convert-resource -i lsf -o lsx)
    into /tmp/opencode/rt/*.lsx. Node attrs used: Name, MapKey (own guid), Stats, Type=="character".
-2. Vanilla stats (bg3-vanilla-data unpack): stats entry -> `using` chain -> `_Type` parent + Vitality.
+2. Vanilla stats (bg3-vanilla-current unpack, fresh 2026-12-26): stats entry -> `using` chain -> `_Type` parent + Vitality.
 3. In-game root-template dump (profile Script Extender/Chaos_root_templates.txt): the ground truth
    for what GetAllRootTemplates actually contains (guid -> name). A DB entry must appear there,
    otherwise CreateAtObject cannot instantiate it.
@@ -23,7 +23,7 @@ import sys
 
 RT = pathlib.Path("/tmp/opencode/rt")
 LSX_FILES = ["merged.lsx", "shareddev.lsx", "gustav.lsx", "gustavdev.lsx", "honour.lsx", "gustavx.lsx"]
-VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-data")
+VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-current")
 DUMP = pathlib.Path("/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/"
                     "users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/"
                     "Chaos_root_templates.txt")

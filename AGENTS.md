@@ -138,10 +138,13 @@ Where things live:
   = alt-tab swapchain thrash → use **Borderless window**; live load order is
   `PlayerProfiles/Public/modsettings.lsx` (base module **GustavX**), not the stale 2024 file.
 - A loaded mod flags the save as modded (achievements off — user doesn't care).
-- ⚠️ Do NOT re-unpack the 16G vanilla data locally (`bg3-vanilla-data/` is gitignored and
-  empty): the working unpack is `/home/martin/Documents/mods/bg3-new/bg3-vanilla-data`
-  (STATS ONLY — race strings from stats `_Type` chains or discovery logs). Vanilla .paks
-  are in `Data/` (NOT `Data/Paks`); `tools/divine.sh` needs absolute paths.
+- ⚠️ Vanilla stats reference: fresh stats-only unpack at
+  `/home/martin/Documents/mods/bg3-new/bg3-vanilla-current/` (2026-12-26, via divine
+  `-x "Public/*/Stats/*"`; hotfix paks carry no stats → base paks are current). The old
+  16G full unpack `bg3-vanilla-data/` (Oct 3, pre-patch) is KEPT as historical
+  reference; git baseline `ffdc1a0` is incomplete — never classify against it.
+  Repo-local `bg3-vanilla-data/` stays gitignored/empty. Vanilla .paks in `Data/`
+  (NOT `Data/Paks`); `tools/divine.sh` needs absolute paths.
 
 ## Chaos engine — current state
 
