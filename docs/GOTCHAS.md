@@ -948,8 +948,8 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,
   profile `…/AppData/Local/Larian Studios/Baldur's Gate 3/`.
 - Black-screen hangs during fights = Proton/Vulkan swapchain thrash from rapid
-  alt-tabbing (13x "0x0 extent → offscreen" in gold log, zero mod errors — logs kept in
-  `game-logs/`), NOT the mod. Owner PERM fix: **Borderless window** instead of Full
+  alt-tabbing (13x "0x0 extent → offscreen" in gold log, zero mod errors — logs were kept in
+  `game-logs/`, removed from HEAD 2026-12-26; git history has them), NOT the mod. Owner PERM fix: **Borderless window** instead of Full
   screen.
 - ⚠️ v3.48.2: loading a save made AT CAMP fires NO `TeleportedToCamp` — the camp event
   pair only fires on real enter/leave transitions. To know "at camp" right after load,
