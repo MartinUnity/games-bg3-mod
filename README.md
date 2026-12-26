@@ -1,9 +1,14 @@
 # BG3 'mod'
 
-Clone this repo as `Data/Public` inside the BG3 install (Steam -> right-click game ->
-Manage -> Browse Local Files -> `Data`). Editing game files directly instead of using
-.pak mods keeps achievements alive for the stats-side changes; the Script Extender
-feature (below) ships as one pak via `tools/pack_mod.sh` and does flag saves as modded.
+**Installing the mod? See [`install/README.md`](install/README.md)** — the QA bundle
+(zip + install script) for Windows and Linux. It contains the Script Extender pak only,
+not the `Data/Public` stats overrides described below.
+
+This repo *is* the game's `Data/Public` folder cloned in place (Steam -> right-click game
+-> Manage -> Browse Local Files -> `Data`) — that is the dev setup, not the player install
+path. Editing game files directly instead of using .pak mods keeps achievements alive for
+the stats-side changes; the Script Extender feature (below) ships as one pak via
+`tools/pack_mod.sh` and does flag saves as modded.
 
 ## The 10 biggest things implemented
 
