@@ -4,6 +4,22 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## Data/Public cleanup (2026-12-26)
+
+- **Proper attribution + cleanup pass over Data/Public (owner, 2026-12-26)**: owner
+  suspects a pre-mods-era "mod" (back when players updated core files directly,
+  before pak mods existed) was installed long ago and accounts for many of the
+  Data/Public diffs vs fresh vanilla — owner is certain they did not make all these
+  changes themselves. Curation v1 therefore marked everything except the local test
+  items `extended` — a coarse safe default, not an attribution result. TODO: proper
+  pass over `variant-review/v3-classification.txt` + the per-file diffs in
+  `variant-review/v3-review/`: identify which changes are the owner's own vs
+  inherited from that old core-file mod, remove (or explicitly re-decide) anything
+  the owner did not add, then re-curate the affected flags. Side effect: sharpens
+  the Core/Extended boundary (plan D2) — once attribution is known, real
+  `both`/`core` candidates can be marked instead of everything-extended. Related:
+  the balance-mod split item below.
+
 ## Owner ideas under discussion (2026-12-26)
 
 - **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some

@@ -96,6 +96,13 @@ except the treasure-table timing above:
 `Data.txt` (carry/rest values identical at baseline) and Prayer of Healing —
 the true vanilla reference must be re-established (V3) before classifying.
 
+**SUPERSEDED by curation v1 (2026-12-26)**: owner curated all 1994 blocks —
+1975 `extended` + 19 `skip` (local test items), 0 uncurated. Everything except
+the test items ships in Extended for v1 (coarse default pending the attribution /
+cleanup pass — backlog 2026-12-26); the fine-grained boundary above (additions →
+both, treasure reworks → Core) becomes re-derivable once attribution is known.
+Manifest: `mods/chaos-reinforcements/variant-manifest.txt`.
+
 ### D3 — Dual-pak build mechanism (is it doable? Yes — assessment)
 
 `pack_mod.sh` already stages into a temp dir before packing, so a **variant filter
@@ -210,19 +217,22 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   `meta.lsx` Dependencies. **IN PROGRESS** — PR #33 (README + meta.lsx, format
   verified against real mod metas; build verified in /tmp). Live pak deliberately
   not rebuilt/installed.
-- [~] **Phase 2** — IN PROGRESS 2026-12-26: classified inventory done (V3);
-  review/flag workflow live (D3 mechanism above) — owner flagging pass pending;
-  manifest then feeds the Phase 3 build.
-- [ ] **Phase 3** — pipeline: variant support in `pack_mod.sh` + extraction tooling
-  for extended-only entries; build both paks (V4).
+- [x] **Phase 2** — DONE 2026-12-26: classified inventory (V3) + review/flag
+  workflow live; **owner curation v1 complete**: 1975 `extended` + 19 `skip`
+  (local test items), 0 uncurated, `collect --strict` exits 0. Manifest
+  (`mods/chaos-reinforcements/variant-manifest.txt`) feeds the Phase 3 build.
+- [~] **Phase 3** — IN PROGRESS 2026-12-26: pipeline = generation tool extracting
+  per-variant stats override files from the manifest + variant support in
+  `pack_mod.sh`; build both paks (V4). Core v1 = zero Data/Public overrides
+  (all blocks extended/skip); Extended = all except the 19 skips.
 - [ ] **Phase 4** — in-game validation (V2, V5) + release docs (install/README
   dual-variant instructions) + release process churning 2 paks per version.
 
 ## 6. Open questions
 
-- Does the extended variant also carry the old-school custom gear additions, or do
-  those stay Data/Public-only until D4 migration? (Owner #2 suggests items may go
-  in the pak — confirm scope.)
+- **Resolved 2026-12-26 (curation v1)**: custom gear additions are flagged
+  `extended` — Extended carries them via the Phase 3 generated override files;
+  Core v1 does not. Scope revisit after the attribution cleanup pass (backlog).
 - Keep both paks on the same mod UUID (swap-like-updates) vs separate UUIDs
   (side-by-side installable)? Same UUID recommended; confirm save-compat behavior
   in V5.

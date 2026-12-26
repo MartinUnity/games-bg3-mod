@@ -2,6 +2,20 @@
 
 ## Open right now
 
+- **Curation v1 COMPLETE — Phase 3 starting (2026-12-26)**: all 1994 flag blocks
+  curated — **1975 `extended` + 19 `skip`** (18 underwear test items +
+  `UND_StrengthChair_Leg_Passive`), 0 uncurated; `collect --strict` exits 0
+  (pre-release gate passes). Owner ruling: everything except the local test items
+  ships in **Extended** for v1 — coarse default because many Data/Public diffs
+  likely come from a pre-mods-era core-file "mod" installed long ago, not from the
+  owner's own edits (backlog: attribution + cleanup pass). **Build implication**:
+  Core v1 carries NO Data/Public stats overrides (≈ today's pak-only experience);
+  Extended = workspace + all stats overrides except the 19 skips — custom
+  gear/loot/balance are Extended-only in v1, so V4/V5 in-game validation must
+  check Core mobs whose Equip.lua gear refs resolve to Extended-only entries.
+  Manifest regenerated. Next: Phase 3 variant build (generation tool +
+  `pack_mod.sh --variant`), then V4/V5 in-game.
+
 - **Variant-review workspace moved repo-local (2026-12-26, branch
   `feat/repo-local-workspace`)**: the agent sandbox bind-mounts only selected host
   paths (repo rw; `~/Documents` + `/tmp` are sandbox tmpfs — writes there never
