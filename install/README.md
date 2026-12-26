@@ -1,4 +1,4 @@
-# Chaos Reinforcements — installer (v4.0.1, Core & Extended)
+# Chaos Reinforcements — installer (v4.0.2, Core & Extended)
 
 Two variants of the same mod — **pick one** (they share one mod UUID, so never
 install both at the same time):
@@ -26,10 +26,10 @@ install both at the same time):
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0.1):
+[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0.2):
 
-- `ChaosReinforcements-Core-v4.0.1.zip`
-- `ChaosReinforcements-Extended-v4.0.1.zip`
+- `ChaosReinforcements-Core-v4.0.2.zip`
+- `ChaosReinforcements-Extended-v4.0.2.zip`
 
 Extract the zip. Keep the install scripts and the pak in the same folder.
 The install scripts only copy files from that folder; they do not download
@@ -64,15 +64,15 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## Beta notes (v4.0.1)
+## Beta notes (v4.0.2)
 
-- v4.0.1 hotfix: fixed a meta.lsx serialization bug that made the v4.0 paks
-  invisible in the Mods menu. If you downloaded v4.0, delete it and use these
-  zips instead.
-
-- Extended ships its stats overrides **inside the pak** — a new route, first
-  public test. If progression/loot look vanilla, that route failed: please
-  report it.
+- **v4.0.2 fixes Extended applying no stats.** v4.0/v4.0.1 Extended emitted its
+  stats overrides at layer paths inside the pak, which the game ignores — so
+  progression, carry weight and loot looked vanilla. If you downloaded v4.0 or
+  v4.0.1 (either variant), replace it with these zips. Core was not affected.
+- Extended's stats now ship under the mod's own module folder — confirmed
+  in-game before this release (XP curve, carry weight). Loot-table overrides
+  from a pak are the least-proven part: please report odd or missing loot.
 - Core mobs may lack the custom gear (those entries are Extended-only).
 - Local test items are excluded from both variants.
 
