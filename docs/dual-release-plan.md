@@ -115,15 +115,19 @@ build script. Release process churns 2 paks per version.
 - `generate` writes per-file unified diffs (current vanilla → repo) to
   `~/Documents/mods/bg3-new/v3-review/` (29 files, category summary in each
   header) + a flags template `~/Documents/mods/bg3-new/v3-flags.txt` with one
-  line per changed block (1994 blocks; category defaults pre-applied, so the
-  owner only overrides exceptions).
-- Flag values: `both | core | extended | skip | ?` (`?` = category default:
-  additions/own-edits → both, edits/drift → extended).
+  line per changed block (1994 blocks, all starting `flag=both,1` uncurated).
+- Flag values: `both | core | extended | skip`; every line starts UNCURATED as
+  `flag=both,1` (owner default 2026-12-26: everything starts in both paks;
+  curating = remove `,1` and/or set the value). Legacy `?` = category default,
+  uncurated.
 - `collect` resolves flags into the build manifest
   `mods/chaos-reinforcements/variant-manifest.txt` (workspace-root file, not
-  packed) and reports explicit vs default-resolved counts. Round-trip tested
-  incl. override; parser bugs found in testing fixed (`?` flag, subtable names
-  with spaces).
+  packed), marks uncurated blocks `:: uncurated`, reports curated/uncurated
+  counts, and `--strict` exits 1 while any block is uncurated (pre-release
+  gate). `generate` refuses to overwrite a flags file containing curated lines
+  (multi-session curation safety). Round-trip tested incl. override, strict
+  mode and the overwrite guard; parser bugs found in testing fixed (`?` flag,
+  subtable names with spaces).
 
 ### D4 — Role of the Data/Public clone going forward
 
