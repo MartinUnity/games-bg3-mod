@@ -1,49 +1,93 @@
 #!/usr/bin/env python3
-"""Build per-variant stats override trees from the curation manifest (plan Phase 3 / V4).
+"""Build per-variant stats override trees from the curation manifest (plan Phase 3).
+
+v2 (2026-12-26): stats in a mod pak must live under the mod's OWN module
+folder — layer-pathed trees (Public/Gustav/..., Public/Shared/...) inside a mod
+pak are ignored by the game (v4.0/v4.0.1 Extended loaded fine but applied no
+stats overrides: XP curve stayed vanilla). Every working mod in the profile
+ships stats only under its own Folder; redefining vanilla entries from the own
+module folder is the proven route (UtutsCoreLibrary, EncountersOverhaul and
+enemies_full_rework all ship vanilla-named Armor.txt/Passive.txt/Spell_*.txt
+under their own module; d20initiative overrides the vanilla key InitiativeDie
+from its own Data.txt). See GOTCHAS §11.
 
 Reads mods/chaos-reinforcements/variant-manifest.txt (produced by
 tools/variant_review.py collect) and materializes, per variant, a pak-ready
-tree containing only the stats content that variant ships:
+tree under <out>/Public/<Module>/Stats/Generated/... (Module = Folder from
+meta.lsx ModuleInfo), which pack_mod.sh merges into its staging area.
 
   python3 tools/build_variant_stats.py extended [--out DIR]
   python3 tools/build_variant_stats.py core     [--out DIR]
 
-Default out: build/variant-stats/<variant>/ (gitignored). Files mirror the
-repo's Data/Public relative paths under <out>/Public/<rel>, so pack_mod.sh can
-merge the tree into its staging area (cp -r <out>/. <stage>/).
+Default out: build/variant-stats/<variant>/ (gitignored).
 
-Emission rules (owner ruling 2026-12-26, curation v1):
-- entry/key blocks: emitted iff the manifest decision allows the variant
-  (core: core|both; extended: extended|both). Blocks with no manifest line are
-  never emitted; ones that differ from current vanilla are reported and
-  EXCLUDED from both variants (legacy entries the repo still carries but
-  current vanilla dropped - owner ruling: they stay out of both paks).
-- TreasureTable files: tables are ATOMIC (redefining a table replaces it
-  whole). A table is emitted verbatim (header + all subtable/object lines)
-  iff its header decision allows the variant, OR it differs from current
-  vanilla (changed or added) and has no explicit skip - unlisted changed
-  tables ship in Extended only (owner ruling 2026-12-26). Subtable-level
-  manifest lines are IGNORED for emission: subtable names repeat up to 699x
-  per file, so those lines are ambiguous (reported, not honored).
+Emission rules (owner rulings 2026-12-26):
+- Source files are the on-disk layer stats files (<Layer>/Stats/**/*.txt),
+  grouped by their path minus the layer component, so e.g. Shared/.../Armor.txt
+  and Gustav/.../Armor.txt merge into ONE target Stats/Generated/Data/Armor.txt.
+- Within a target file, blocks are deduplicated by (kind, name) across layers:
+  the highest-precedence layer wins (LAYER_ORDER below). SharedDev > Shared is
+  confirmed in-game (MaxXPLevel 50 vs 5; SavageAttacker's complete SharedDev
+  version is the live one); GustavDev > Gustav follows the module dependency
+  chain (GustavX depends on GustavDev, GustavDev on Gustav). Cross-family order
+  is unexercised — zero changed collisions exist between the families.
+- A block's variant decision is the WINNING layer's manifest line. Winners
+  with no manifest line are compared against their own layer's vanilla:
+    identical            -> omitted silently (vanilla applies, same as local)
+    differs              -> Extended only (owner ruling: unlisted changed
+                            content ships in Extended, never Core) + reported
+    absent from vanilla  -> entries: present in baseline ffdc1a0 => LEGACY,
+                            excluded from BOTH (owner ruling, 11 entries);
+                            absent from baseline => true addition, Extended only.
+                            treasure tables: treated as unlisted changed tables
+                            -> Extended only (owner ruling for unlisted tables;
+                            covers ST_ArmorShield, which emitted tables
+                            reference via T_ST_ArmorShield).
+- Non-winner providers whose payload differs from the winner and that are
+  changed vs their own vanilla (or carry an allowed decision) are reported as
+  MASKED: they are not live locally either, so the pak correctly omits them.
+- TreasureTable files: tables are ATOMIC (a redefinition replaces the whole
+  table). Winners are whole tables, verbatim, deduplicated by table name across
+  layers with the same precedence. Subtable-level manifest lines are IGNORED
+  (subtable names repeat up to 699x per file — ambiguous; the hierarchy-aware
+  workflow fix is backlogged).
+- XPData variant files (XPData-67/-80/-FAST.txt) are SKIPPED: local test curves
+  swapped via setXPMode.sh hardlinks; the game reads only XPData.txt (owner
+  ruling 2026-12-26). The active curve is XPData.txt's current content, merged
+  across layers with the same precedence (Shared provides Level1-5, SharedDev
+  Level6+ and the winning MaxXPLevel).
 - skip decisions are honored everywhere (excluded from both variants).
 
-Known limitations (2026-12-26): entry deletions (repo-removed) cannot be
-expressed as pak overrides; subtable-granular curation is not honored (needs
-the table-level workflow fix - backlog). Engine behavior of pak-carried
-Public/<Layer>/ override files is validated in-game (V5), not here.
+The generator tolerates parked layer dirs (<Layer>2, tools/local-datamode.sh):
+source reads fall back to the parked directory when the canonical one is
+absent. It needs the live repo's .git (baseline legacy check via
+`git show ffdc1a0:<rel>`) — do not run it from a git archive copy.
+
+Known limitations: entry deletions cannot be expressed as pak overrides;
+subtable-granular curation is not honored; treasure-table overrides from a pak
+are not yet proven in-game (no shipped mod does it) — V5 validates. Engine
+behavior is confirmed in-game, not here.
 """
 import argparse
 import pathlib
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import classify_game_changes as C
 
 REPO = C.REPO
 MANIFEST = REPO / "mods/chaos-reinforcements/variant-manifest.txt"
+META = REPO / "mods/chaos-reinforcements/Mods/ChaosReinforcements/meta.lsx"
 ALLOWED = {"core": {"core", "both"}, "extended": {"extended", "both"}}
+# Ascending precedence; later layers win (kind, name) conflicts.
+# SharedDev > Shared: confirmed in-game. GustavDev > Gustav: module dependency
+# chain. Cross-family order is unexercised (no changed collisions exist).
+LAYER_ORDER = ["Shared", "SharedDev", "Gustav", "GustavDev"]
+# Local test curves swapped via setXPMode.sh hardlinks; the game reads only
+# XPData.txt. Owner ruling 2026-12-26: exclude the variants from paks.
+SKIP_BASENAMES = {"XPData-67.txt", "XPData-80.txt", "XPData-FAST.txt"}
 TRE_RE = re.compile(r'^new treasuretable "([^"]+)"')
 
 
@@ -56,6 +100,39 @@ def write_verbatim(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:
         f.write(text)
+
+
+def emit_text(lines):
+    """Join verbatim lines, guaranteeing line termination.
+
+    Preamble lines are collected from throughout the source file (comments and
+    blanks in key-only files) and re-emitted at the top, so a source line that
+    lacks a trailing newline (only possible for a file's final line) would
+    otherwise glue onto the next emitted line — this dropped XPData's Level1
+    key into a comment during v2 testing."""
+    ending = "\r\n" if any(l.endswith("\r\n") for l in lines) else "\n"
+    return "".join(l if l.endswith(("\n", "\r")) else l + ending for l in lines)
+
+
+def module_folder():
+    t = META.read_text()
+    mi = t.split('<node id="ModuleInfo">', 1)[1]
+    return re.search(r'attribute id="Folder" type="\w+" value="([^"]+)"', mi).group(1)
+
+
+def src_path(rel):
+    """Canonical repo rel -> on-disk path, tolerating parked (<Layer>2) dirs."""
+    parts = pathlib.Path(rel).parts
+    base = REPO / parts[0]
+    if not base.is_dir() and (REPO / (parts[0] + "2")).is_dir():
+        base = REPO / (parts[0] + "2")
+    return base / pathlib.Path(*parts[1:])
+
+
+def vanilla_path(rel):
+    parts = pathlib.Path(rel).parts
+    pak, van_layer = C.VAN_MAP[parts[0]]
+    return C.VAN / pak / "Public" / van_layer / pathlib.Path(*parts[1:])
 
 
 def load_decisions():
@@ -71,14 +148,15 @@ def load_decisions():
     return decisions
 
 
-def vanilla_path(rel):
-    parts = pathlib.Path(rel).parts
-    pak, van_layer = C.VAN_MAP[parts[0]]
-    return C.VAN / pak / "Public" / van_layer / pathlib.Path(*parts[1:])
-
-
 def split_blocks(text):
-    """Verbatim flat splitter with the same boundaries as C.parse_blocks."""
+    """Verbatim flat splitter, same boundaries as C.parse_blocks.
+
+    Returns (preamble_lines, blocks); each block is
+    {kind, name, lines (verbatim), payload (set of stripped body lines)}.
+    Key lines only become blocks while no entry block is open (same rule as
+    the classifier); in key-only files (Data.txt, XPData.txt) every key is its
+    own block and comments/blank lines collect in the preamble.
+    """
     preamble, blocks, cur = [], [], None
     for raw in text.splitlines(keepends=True):
         line = raw.strip()
@@ -102,13 +180,14 @@ def split_blocks(text):
 
 def split_tables(text):
     """Verbatim treasure-file splitter: a table runs from its `new treasuretable`
-    header to the next header (all subtable/object lines included)."""
+    header to the next header (subtable/object lines included). BLOCK_RE would
+    fragment tables at every `new subtable`, so tables need their own splitter."""
     preamble, tables, cur = [], [], None
     for raw in text.splitlines(keepends=True):
         line = raw.strip()
         m = TRE_RE.match(line)
         if m:
-            cur = {"name": m.group(1), "lines": [raw], "payload": {line}}
+            cur = {"kind": "treasuretable", "name": m.group(1), "lines": [raw], "payload": {line}}
             tables.append(cur)
             continue
         if cur is not None:
@@ -120,89 +199,181 @@ def split_tables(text):
     return preamble, tables
 
 
+def is_treasure(rel):
+    return pathlib.Path(rel).name == "TreasureTable.txt"
+
+
+def split_rel(rel, text):
+    return split_tables(text) if is_treasure(rel) else split_blocks(text)
+
+
+_van_cache = {}
+_base_cache = {}
+
+
+def vanilla_map(rel):
+    """(kind, name) -> payload for the winner's own-layer vanilla file."""
+    if rel not in _van_cache:
+        vp = vanilla_path(rel)
+        if vp.exists():
+            _pre, blocks = split_rel(rel, read_verbatim(vp))
+            _van_cache[rel] = {(b["kind"], b["name"]): b["payload"] for b in blocks}
+        else:
+            _van_cache[rel] = {}
+    return _van_cache[rel]
+
+
+def baseline_map(rel):
+    """(kind, name) -> payload at baseline ffdc1a0; {} if the path is absent."""
+    if rel not in _base_cache:
+        text = C.baseline_text(rel)
+        if text is None:
+            _base_cache[rel] = {}
+        else:
+            _pre, blocks = split_rel(rel, text)
+            _base_cache[rel] = {(b["kind"], b["name"]): b["payload"] for b in blocks}
+    return _base_cache[rel]
+
+
 def build(variant, out_root):
+    if not (REPO / ".git").exists():
+        sys.exit("error: generator v2 needs the live repo (.git) for the baseline "
+                 "legacy check — run it from the repo, not a git archive copy")
     allowed = ALLOWED[variant]
+    module = module_folder()
     decisions = load_decisions()
     consumed = set()
     report = Counter()
     warnings = []
-    rels = sorted({r for (r, _k, _n) in decisions})
-    for rel in rels:
-        text = read_verbatim(REPO / rel)
-        vpath = vanilla_path(rel)
-        van_text = read_verbatim(vpath) if vpath.exists() else ""
-        emitted = 0
+    legacy = []      # (rel, kind, name, disposition)
+    unlisted = []    # (rel, kind, name, disposition)
 
-        if "TreasureTable" in rel:
-            preamble, tables = split_tables(text)
-            _vp, van_list = split_tables(van_text)
-            van_tables = {t["name"]: t["payload"] for t in van_list}
-            out_lines = list(preamble)
-            for t in tables:
-                key = (rel, "treasuretable", t["name"])
-                dec = decisions.get(key)
-                if dec is not None:
+    # on-disk layer stats files, grouped by target path (rel minus layer)
+    groups = defaultdict(list)   # rest -> [(layer, rel)] ascending precedence
+    for layer in LAYER_ORDER:
+        base = REPO / layer
+        if not base.is_dir():
+            base = REPO / (layer + "2")
+        if not base.is_dir():
+            continue
+        for f in sorted((base / "Stats").rglob("*.txt")):
+            rel = f"{layer}/{f.relative_to(base)}"
+            if pathlib.Path(rel).name in SKIP_BASENAMES:
+                for key in [k for k in decisions if k[0] == rel]:
                     consumed.add(key)
-                    if dec in allowed:
-                        out_lines.extend(t["lines"])
-                        emitted += 1
-                    else:
-                        report[f"skipped:{dec}"] += 1
-                    continue
-                van_payload = van_tables.get(t["name"])
-                if van_payload is not None and van_payload == t["payload"]:
-                    report["tables_unchanged_omitted"] += 1
-                    continue  # identical to vanilla, no manifest line -> omit
-                # differs from vanilla (changed or added) without a manifest line
-                if variant == "extended":
-                    out_lines.extend(t["lines"])
-                    emitted += 1
-                    report["unlisted_tables_extended"] += 1
-                else:
-                    report["unlisted_tables_excluded_core"] += 1
-            # subtable-level manifest lines: ambiguous names, not honored
-            for (r, k, n), dec in decisions.items():
-                if r == rel and k == "subtable":
-                    consumed.add((r, k, n))
-                    report["subtable_lines_ignored"] += 1
-                    if dec not in ("extended", "both"):
-                        warnings.append(
-                            f"{rel}: subtable '{n}' decision `{dec}` NOT honored "
-                            "(ambiguous names; tables are emitted whole)")
-        else:
-            preamble, blocks = split_blocks(text)
-            repo_b = C.parse_blocks(text)
-            van_b = C.parse_blocks(van_text) if van_text else {}
-            out_lines = list(preamble)
+                    report["xp_variant_lines_ignored"] += 1
+                continue
+            rest = str(pathlib.Path(*pathlib.Path(rel).parts[1:]))
+            groups[rest].append((layer, rel))
+
+    for rest, sources in sorted(groups.items()):
+        treasure = rest.endswith("TreasureTable.txt")
+        parsed = []  # (layer, rel, preamble, blocks) ascending precedence
+        for layer, rel in sources:
+            p = src_path(rel)
+            if not p.exists():
+                continue
+            pre, blocks = split_rel(rel, read_verbatim(p))
+            parsed.append((layer, rel, pre, blocks))
+        if not parsed:
+            warnings.append(f"{rest}: no source files on disk")
+            continue
+
+        # preamble: highest-precedence non-empty one; warn on differences
+        pre_texts = { "".join(pre).strip() for _l, _r, pre, _b in parsed }
+        pre_texts.discard("")
+        chosen = []
+        for _l, _r, pre, _b in parsed:
+            if "".join(pre).strip():
+                chosen = pre
+        if len(pre_texts) > 1:
+            warnings.append(f"{rest}: differing preambles across layers; emitted the "
+                            f"highest-precedence one ({parsed[-1][0]})")
+
+        # winner resolution by (kind, name) across layers
+        winners = {}
+        providers = defaultdict(list)
+        for layer, rel, _pre, blocks in parsed:
             for b in blocks:
-                key = (rel, b["kind"], b["name"])
-                dec = decisions.get(key)
-                if dec is None:
-                    continue
-                consumed.add(key)
+                key = (b["kind"], b["name"])
+                winners[key] = (layer, rel, b)
+                providers[key].append((layer, rel, b))
+
+        out_lines = list(chosen)
+        emitted = 0
+        for key, (layer, rel, b) in winners.items():
+            kind, name = key
+            dec = decisions.get((rel, kind, name))
+            if dec is not None:
+                consumed.add((rel, kind, name))
                 if dec in allowed:
                     out_lines.extend(b["lines"])
                     emitted += 1
+                    report[f"emitted_listed:{dec}"] += 1
                 else:
-                    report[f"skipped:{dec}"] += 1
-            # safety net: repo blocks with no manifest line
-            for name, (kind, payload) in repo_b.items():
-                if (rel, kind, name) in decisions:
+                    report[f"excluded:{dec}"] += 1
+            else:
+                vb = vanilla_map(rel).get(key)
+                if vb is not None and vb == b["payload"]:
+                    report["unlisted_unchanged_omitted"] += 1
+                elif vb is not None:
+                    unlisted.append((rel, kind, name, "differs from vanilla"))
+                    if variant == "extended":
+                        out_lines.extend(b["lines"])
+                        emitted += 1
+                        report["unlisted_changed_extended"] += 1
+                    else:
+                        report["unlisted_changed_excluded_core"] += 1
+                elif kind == "treasuretable":
+                    # unlisted changed/absent table -> Extended only (owner
+                    # ruling for unlisted tables; keeps T_ references intact)
+                    unlisted.append((rel, kind, name, "absent from vanilla (table)"))
+                    if variant == "extended":
+                        out_lines.extend(b["lines"])
+                        emitted += 1
+                        report["unlisted_table_extended"] += 1
+                    else:
+                        report["unlisted_table_excluded_core"] += 1
+                else:
+                    bb = baseline_map(rel).get(key)
+                    if bb is not None:
+                        legacy.append((rel, kind, name,
+                                       "LEGACY: in baseline ffdc1a0, dropped from current "
+                                       "vanilla -> excluded from BOTH (owner ruling)"))
+                        report["legacy_excluded"] += 1
+                    else:
+                        unlisted.append((rel, kind, name, "absent from vanilla and baseline (addition)"))
+                        if variant == "extended":
+                            out_lines.extend(b["lines"])
+                            emitted += 1
+                            report["unlisted_addition_extended"] += 1
+                        else:
+                            report["unlisted_addition_excluded_core"] += 1
+            # masking report for non-winner providers
+            for player, prel, pb in providers[key]:
+                if prel == rel:
                     continue
-                vb = van_b.get(name)
-                if vb is not None and vb[1] == payload:
-                    report["unchanged_omitted"] += 1
-                    continue
-                report["unlisted_excluded"] += 1
-                why = ("absent from current vanilla (legacy)" if vb is None
-                       else "differs from vanilla")
-                warnings.append(
-                    f"{rel}: {kind} '{name}' has no manifest line and {why} "
-                    "-> EXCLUDED from both variants")
+                consumed.add((prel, kind, name))
+                pdec = decisions.get((prel, kind, name))
+                pvb = vanilla_map(prel).get(key)
+                pchanged = (pvb is None) or (pvb != pb["payload"])
+                if pb["payload"] != b["payload"] and (pchanged or pdec in allowed):
+                    warnings.append(
+                        f"MASKED: {prel} {kind} '{name}' (decision={pdec}, "
+                        f"changed-vs-own-vanilla={pchanged}) is overridden locally by "
+                        f"{rel} (layer precedence) — not emitted")
+
+        # subtable manifest lines: consumed + counted, not honored (atomic tables)
+        if treasure:
+            for _layer, rel, _pre, _blocks in parsed:
+                for (r, k, n), _d in decisions.items():
+                    if r == rel and k == "subtable":
+                        consumed.add((r, k, n))
+                        report["subtable_lines_ignored"] += 1
+
         if emitted:
-            write_verbatim(out_root / "Public" / rel, "".join(out_lines))
+            write_verbatim(out_root / "Public" / module / rest, emit_text(out_lines))
             report["files_written"] += 1
-            report["blocks_emitted"] += emitted
         else:
             report["files_empty"] += 1
 
@@ -210,7 +381,7 @@ def build(variant, out_root):
         if key not in consumed:
             warnings.append(f"manifest line has no matching repo block (stale): {key}")
             report["stale_manifest_lines"] += 1
-    return report, warnings
+    return module, report, warnings, legacy, unlisted
 
 
 def main():
@@ -222,10 +393,24 @@ def main():
     args = ap.parse_args()
     out_root = (pathlib.Path(args.out) if args.out
                 else REPO / "build" / "variant-stats" / args.variant)
-    report, warnings = build(args.variant, out_root)
-    print(f"variant={args.variant} out={out_root}")
+    module, report, warnings, legacy, unlisted = build(args.variant, out_root)
+    print(f"variant={args.variant} module={module} out={out_root}")
     for k, v in sorted(report.items()):
         print(f"  {k}: {v}")
+    if legacy:
+        print(f"LEGACY / special-disposition blocks ({len(legacy)}):")
+        for rel, kind, name, why in legacy:
+            print(f"  - {rel} :: {kind} '{name}' — {why}")
+    if unlisted:
+        print(f"unlisted winners shipped in Extended only / excluded from Core ({len(unlisted)}):")
+        for rel, kind, name, why in unlisted[:40]:
+            print(f"  - {rel} :: {kind} '{name}' — {why}")
+        if len(unlisted) > 40:
+            print(f"  ... {len(unlisted) - 40} more (full list: build/variant-stats/{args.variant}-unlisted.txt)")
+        rep = REPO / "build" / "variant-stats" / f"{args.variant}-unlisted.txt"
+        rep.parent.mkdir(parents=True, exist_ok=True)
+        rep.write_text("\n".join(f"{rel} :: {kind} '{name}' — {why}"
+                                 for rel, kind, name, why in unlisted) + "\n")
     if warnings:
         print(f"WARNINGS ({len(warnings)}):")
         for w in warnings:

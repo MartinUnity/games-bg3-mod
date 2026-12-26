@@ -79,9 +79,12 @@ fi
 if [ -d "$WORKSPACE/Localization" ]; then
     cp -r "$WORKSPACE/Localization" "$stage/"
 fi
-# variant stats override tree (plan Phase 3 / V4): generated from the curation
-# manifest by tools/build_variant_stats.py; mirrors Data/Public paths under
-# Public/<Layer>/... so it merges cleanly with the workspace's own Public/.
+# variant stats override tree (plan Phase 3 / V5): generated from the curation
+# manifest by tools/build_variant_stats.py (v2). Stats in a mod pak must live
+# under the mod's OWN module folder — layer-pathed Public/<Layer>/... trees are
+# ignored by the game (v4.0/v4.0.1 Extended loaded but applied no stats, GOTCHAS
+# §11) — so the generator emits Public/<Module>/Stats/Generated/... with
+# vanilla file names, merged across layers with layer precedence.
 if [ -n "$variant" ]; then
     gen="$(mktemp -d /tmp/opencode/pakgen.XXXX)"
     python3 "$REPO/tools/build_variant_stats.py" "$variant" --out "$gen"
@@ -145,7 +148,7 @@ if [ -n "$out_dir" ]; then
 fi
 
 if [ "$mode" = install ]; then
-  cp "$stage/$folder.pak" "$PAK"
+  cp "$stage/$pakname" "$PAK"
   echo "installed: $PAK"
   echo "next: start game -> Mods screen -> enable '$folder' (first run with the new DWrite.dll lets the SE auto-updater fetch v33)"
 fi

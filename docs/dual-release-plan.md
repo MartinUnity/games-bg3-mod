@@ -192,15 +192,22 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   owner decision 2026-12-26 = **KEEP permanently** (may be referenced from
   elsewhere); tools + AGENTS.md/item-chains.md repointed to the fresh
   reference in the Phase 0 batch PR.
-- [x] **V4 — prototype dual build** DONE 2026-12-26: core listing identical to the
-  legacy default build (32 entries); extended = core + exactly the 29 generated
-  Public/<Layer>/Stats override files, 0 removals. Built to /tmp only, not installed.
+- [x] **V4 — prototype dual build** DONE 2026-12-26, **superseded same evening**:
+  core listing identical to the legacy default build (32 entries); extended =
+  core + 29 generated override files, 0 removals. **Correction (v2 generator):
+  the V4 emission route was wrong** — it mirrored `Public/<Layer>/Stats/...`
+  paths into the pak, and layer-pathed stats inside a mod pak are **ignored by
+  the game** (v4.0.1 Extended loaded fine but applied zero stats overrides: XP
+  stayed vanilla 300). v2 emits under the mod's **own module folder**
+  (`Public/ChaosReinforcements/Stats/Generated/...`, vanilla file names) with
+  cross-layer precedence merge — the route every working mod uses (GOTCHAS §11).
 - [ ] **V5 — in-game test both variants** on disposable saves (pure: vanilla
   progression intact, chaos content present; extended: current behavior).
-  ⚠️ Local Core testing is confounded by the loose Data/Public files still
-  applying — methodology to work out with owner. Also validates the untested
-  engine route of pak-carried Public/<Layer>/ override files, and Core mobs
-  whose Equip.lua gear refs resolve to Extended-only entries.
+  v2 local test paks built at `build/release/v4.0.2/` (NOT published): owner
+  verifies XP curve applies (level 2 at 26 XP, cap 50), then loot tables.
+  ⚠️ Still unproven from a pak: TreasureTable.txt overrides (no shipped mod
+  does it) — V5 validates. Also validates Core mobs whose Equip.lua gear refs
+  resolve to Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
