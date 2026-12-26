@@ -127,19 +127,30 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   baseline — proof the baseline is incomplete, reinforces V3) + 1 dangling name
   (`UCL_FullCasterPts_6`, referenced only inside UCL's own Progressions.lsx).
   Full map: `~/Documents/mods/bg3-new/ucl-closure-map.txt`. Lift payload is
-  bounded and mostly mechanical.
+  bounded and mostly mechanical. Regenerated same day against the fresh vanilla
+  reference (V3 below) after a session wipe lost the first copy: clean
+  classification = **70 vanilla / 76 UCL-custom / 1 dangling / 0 Data/Public**
+  (the earlier "30 Data/Public" bucket was baseline-coverage noise). Lesson:
+  vendor the mapper script into `tools/` for reproducibility (open).
 - [ ] **V2 — in-game: pak without UCL**: what actually breaks (mobs without class
   features? spawn failures? errors?). Needs a test profile / load-order experiment.
 - [ ] **V3 — true vanilla reference + full classification diff**: re-extract stats
   from the vanilla paks (old unpack path `~/Documents/mods/bg3-new/bg3-vanilla-data`
   is gone; `ffdc1a0` spot-checks inconclusive), then diff every layer file and
   produce the classified inventory behind D2 (owner list + treasure-table ruling).
-  Scoping 2026-12-26: vanilla paks are **4–13 GB each** (full extraction heavy;
-  divine `extract-package` has no known file filter) — decide strategy first:
-  reuse/extend the vanilla-pak census machinery embedded in
-  `tools/spell_registry.py` (2026-11-03 census + documented re-dump procedure)
-  vs a one-time full extraction. V1 proved `ffdc1a0` **incomplete** (~30 vanilla
-  passives missing from it) → do not classify against it.
+  **Strategy RESOLVED 2026-12-26**: divine's `-x` glob filter works on extract →
+  stats-only extraction from Shared/Gustav/GustavX paks = **167 files / 12 MB in
+  seconds** at `~/Documents/mods/bg3-new/bg3-vanilla-current/` (no 4–13 GB full
+  extracts needed). Hotfix paks 9/10/11 carry **0 stats files** → base paks ARE
+  the current vanilla stats, no patch overlay required. First classification
+  result: **Prayer of Healing vanilla Level 2 → repo Level 1** (owner memory
+  confirmed; the old baseline had been inconclusive). Remaining V3 work: the
+  full entry-level classification diff — must merge repo layers per layer-name
+  first (e.g. SharedDev holds entries absent from Shared's own file), then diff
+  against the fresh reference. Open: fate of the old 16 GB full unpack
+  (`bg3-vanilla-data`, still referenced by `tools/build_creature_db.py`,
+  `tools/db_report.py`, AGENTS.md, item-chains.md) — keep until tools are
+  repointed/verified, then delete; doc "do NOT re-unpack" notes need updating.
 - [ ] **V4 — prototype dual build**: manifest + filter in `pack_mod.sh`; build both
   paks; `list-package` diff shows only intended differences.
 - [ ] **V5 — in-game test both variants** on disposable saves (pure: vanilla
@@ -156,10 +167,11 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 
 ## 5. Proposed phases
 
-- [~] **Phase 0** — IN PROGRESS 2026-12-26: V1 done (above); V3 scoping done,
-  extraction strategy pending; V2 needs the owner in-game (temporary
-  UCL-removal test; note the live pak does not yet carry the PR #33 meta
-  declaration until the next `pack_mod.sh --install`).
+- [~] **Phase 0** — IN PROGRESS 2026-12-26: V1 done (regenerated vs fresh
+  reference); V3 reference extracted + diff mechanism proven (Prayer of Healing
+  confirmed), full classification diff pending; V2 needs the owner in-game
+  (temporary UCL-removal test; note the live pak does not yet carry the PR #33
+  meta declaration until the next `pack_mod.sh --install`).
 - [~] **Phase 1** — D1 = A (decided): declare UCL in `install/README.md` +
   `meta.lsx` Dependencies. **IN PROGRESS** — PR #33 (README + meta.lsx, format
   verified against real mod metas; build verified in /tmp). Live pak deliberately
