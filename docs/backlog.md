@@ -4,6 +4,18 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## Owner ideas under discussion (2026-12-26)
+
+- **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some
+  players prefer the original game — max level 12, original progression speed/XP curve,
+  default short rests and carry weight. Those tweaks currently live as `Data/Public`
+  stats overrides: level cap 50 + tuned XP curves (`XPData*.txt`), 3 short rests, 10x
+  carry weight (global balance in `Shared/.../Data.txt`), buffed pets/companions, and
+  possibly the custom armors/weapons/passives. Plan: enumerate the exact override set
+  (stats diff vs vanilla), move it into its own mod/pak so the main chaos mod can be
+  played with original progression. README Highlights already omits the old-school
+  bullet (PR #31) pending this split.
+
 ## Owner ideas under discussion (2026-12-18)
 
 - **Non-humanoid power gap (owner, 2026-12-18, planning stage — nothing implemented)**:
