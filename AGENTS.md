@@ -4,7 +4,7 @@
 
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
 The per-version chaos-engine changelog lives in commit messages — they are full entries:
-`git log --oneline --grep='^v3'`, search e.g. `--grep=v3.44`.
+`git log --oneline --grep='^v'`, search e.g. `--grep=v4.0`.
 
 ## Where new findings go (keep this file lean)
 
@@ -154,7 +154,7 @@ Where things live:
 ## Chaos engine — current state
 
 SE Lua mod `mods/chaos-reinforcements/` (pak, Script Extender v33): combat
-reinforcements + wild ambushes + CHAOST team composer; current version **v3.107**
+reinforcements + wild ambushes + CHAOST team composer; current version **v4.0**
 (class-build roster: 178 entries × 11 donors = **1958 templates — `!chaos_root` expects
 1958**; rolled spell kits + registry gates). Engine internals live in the code
 (`Server/{Common,Rounds,CreatureDB,Equip,Chaos}.lua`, loaded in that order) — not documented here.
