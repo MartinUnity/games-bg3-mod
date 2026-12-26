@@ -11,6 +11,9 @@ collect:  read the edited flags file and write the build manifest
           are marked `:: uncurated` in the manifest and counted on stdout.
           --strict exits 1 while any block is still uncurated (pre-release gate).
 
+Artifacts live in variant-review/ (repo-local, see GOTCHAS §9): v3-flags.txt is
+tracked (curation syncs via git); v3-review/ diffs are gitignored + regenerable.
+
 Flag values (last field of each flags line):
   both,1    UNCURATED, tentatively both   <- delete ",1" when you curate
   both      curated: ship in Core AND Extended
@@ -31,8 +34,8 @@ from collections import Counter
 
 import classify_game_changes as C
 
-REVIEW_DIR = pathlib.Path("/home/martin/Documents/mods/bg3-new/v3-review")
-FLAGS = pathlib.Path("/home/martin/Documents/mods/bg3-new/v3-flags.txt")
+REVIEW_DIR = C.REPO / "variant-review" / "v3-review"
+FLAGS = C.REPO / "variant-review" / "v3-flags.txt"
 MANIFEST = C.REPO / "mods/chaos-reinforcements/variant-manifest.txt"
 
 # legacy '?' resolution + header info only; new lines all start flag=both,1

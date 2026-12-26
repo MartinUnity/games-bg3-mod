@@ -113,9 +113,11 @@ build script. Release process churns 2 paks per version.
 
 **Review/flag mechanism implemented 2026-12-26** (`tools/variant_review.py`):
 - `generate` writes per-file unified diffs (current vanilla → repo) to
-  `~/Documents/mods/bg3-new/v3-review/` (29 files, category summary in each
-  header) + a flags template `~/Documents/mods/bg3-new/v3-flags.txt` with one
-  line per changed block (1994 blocks, all starting `flag=both,1` uncurated).
+  `variant-review/v3-review/` (29 files, category summary in each
+  header) + a flags template `variant-review/v3-flags.txt` (tracked; the rest of
+  `variant-review/` is gitignored) with one line per changed block (1994 blocks,
+  all starting `flag=both,1` uncurated). All artifacts repo-local since 2026-12-26
+  (agent-sandbox finding, GOTCHAS §9).
 - Flag values: `both | core | extended | skip`; every line starts UNCURATED as
   `flag=both,1` (owner default 2026-12-26: everything starts in both paks;
   curating = remove `,1` and/or set the value). Legacy `?` = category default,
@@ -144,7 +146,7 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   (40 confirmed at baseline `ffdc1a0` + ~30 vanilla passives absent from that
   baseline — proof the baseline is incomplete, reinforces V3) + 1 dangling name
   (`UCL_FullCasterPts_6`, referenced only inside UCL's own Progressions.lsx).
-  Full map: `~/Documents/mods/bg3-new/ucl-closure-map.txt`. Lift payload is
+  Full map: `variant-review/ucl-closure-map.txt`. Lift payload is
   bounded and mostly mechanical. Regenerated same day against the fresh vanilla
   reference (V3 below) after a session wipe lost the first copy: clean
   classification = **70 vanilla / 76 UCL-custom / 1 dangling / 0 Data/Public**
@@ -154,12 +156,12 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 - [ ] **V2 — in-game: pak without UCL**: what actually breaks (mobs without class
   features? spawn failures? errors?). Needs a test profile / load-order experiment.
 - [ ] **V3 — true vanilla reference + full classification diff**: re-extract stats
-  from the vanilla paks (old unpack path `~/Documents/mods/bg3-new/bg3-vanilla-data`
-  is gone; `ffdc1a0` spot-checks inconclusive), then diff every layer file and
+  from the vanilla paks (old full unpack kept at `~/Documents/mods/bg3-new/bg3-vanilla-data`,
+  pre-patch; `ffdc1a0` spot-checks inconclusive), then diff every layer file and
   produce the classified inventory behind D2 (owner list + treasure-table ruling).
   **Strategy RESOLVED 2026-12-26**: divine's `-x` glob filter works on extract →
   stats-only extraction from Shared/Gustav/GustavX paks = **167 files / 12 MB in
-  seconds** at `~/Documents/mods/bg3-new/bg3-vanilla-current/` (no 4–13 GB full
+  seconds** at repo-local `bg3-vanilla-data/` (no 4–13 GB full
   extracts needed). Hotfix paks 9/10/11 carry **0 stats files** → base paks ARE
   the current vanilla stats, no patch overlay required. First classification
   result: **Prayer of Healing vanilla Level 2 → repo Level 1** (owner memory
@@ -170,7 +172,7 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   **Classifier built + first inventory (2026-12-26)**: `tools/classify_game_changes.py`
   triangulates repo HEAD vs baseline `ffdc1a0` vs fresh vanilla (line-set payload
   comparison, entry + treasure + key blocks). Inventory:
-  `~/Documents/mods/bg3-new/v3-classification.txt` (totals, per-file counts,
+  `variant-review/v3-classification.txt` (totals, per-file counts,
   line-level diffs, per-file git history for attribution). Confirmed captures
   matching the owner's list: Prayer of Healing L2→L1 (+2d8→1d8 upcast), 
   MaxShortRestPoints 2→3, carry weight = EncumberedMultiplier 7→125 /
