@@ -16,6 +16,7 @@ All `divine.sh` paths must be absolute.
 | Third-party mod extracts | `/tmp/opencode/mine*` | ❌ — recipe 3 |
 | Lua syntax-check venv | `/tmp/opencode/luachk/` | ❌ — recipe 4 |
 | Vanilla data unpack (2023, reference only) | `/home/martin/Documents/mods/bg3-new/bg3-vanilla-data` (16 GB) | ❌ if wiped — big extract-package, see recipe 5 |
+| Vanilla stats reference (fresh, stats-only) | `bg3-vanilla-data/` (repo-local, gitignored) | ✅ regenerable — recipe 5 |
 
 `tools/divine.sh` resolves the CLI relative to itself; the old hard-coded
 `/tmp/opencode/pak/...` path is gone. Divine CLI flags: `-g bg3 -a <action> -s <src> -d <dst> -f <file-in-pak> -i/-o <fmt> -x <glob>`.

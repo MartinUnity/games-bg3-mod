@@ -138,13 +138,18 @@ Where things live:
   = alt-tab swapchain thrash → use **Borderless window**; live load order is
   `PlayerProfiles/Public/modsettings.lsx` (base module **GustavX**), not the stale 2024 file.
 - A loaded mod flags the save as modded (achievements off — user doesn't care).
-- ⚠️ Vanilla stats reference: fresh stats-only unpack at
-  `/home/martin/Documents/mods/bg3-new/bg3-vanilla-current/` (2026-12-26, via divine
-  `-x "Public/*/Stats/*"`; hotfix paks carry no stats → base paks are current). The old
-  16G full unpack `bg3-vanilla-data/` (Oct 3, pre-patch) is KEPT as historical
-  reference; git baseline `ffdc1a0` is incomplete — never classify against it.
-  Repo-local `bg3-vanilla-data/` stays gitignored/empty. Vanilla .paks in `Data/`
-  (NOT `Data/Paks`); `tools/divine.sh` needs absolute paths.
+- ⚠️ Vanilla stats reference: fresh stats-only unpack at repo-local `bg3-vanilla-data/`
+  (gitignored; 2026-12-26, via divine `-x "Public/*/Stats/*"`; hotfix paks carry no
+  stats → base paks are current; layout `<Pak>/Public/<Layer>/`, shared by
+  `classify_game_changes.py` + `validate_treasure.py --vanilla`). The old 16G full
+  unpack at `~/Documents/mods/bg3-new/bg3-vanilla-data` (Oct 3, pre-patch) is KEPT as
+  historical reference; git baseline `ffdc1a0` is incomplete — never classify against
+  it. Vanilla .paks in `Data/` (NOT `Data/Paks`); `tools/divine.sh` needs absolute paths.
+- ⚠️ Agent sandbox: only selected host paths are bind-mounted (this repo rw,
+  `~/.local/share/Steam` rw, most of `~` ro) — `~/Documents` and `/tmp` are
+  sandbox-local tmpfs. Writes outside the repo NEVER reach the host and can vanish
+  between sessions (`~` vs full path makes no difference). Durable artifacts stay
+  repo-local (GOTCHAS §9).
 
 ## Chaos engine — current state
 

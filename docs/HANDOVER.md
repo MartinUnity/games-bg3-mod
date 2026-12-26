@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **Variant-review workspace moved repo-local (2026-12-26, branch
+  `feat/repo-local-workspace`)**: the agent sandbox bind-mounts only selected host
+  paths (repo rw; `~/Documents` + `/tmp` are sandbox tmpfs — writes there never
+  reached the host; GOTCHAS §9). All v3 curation artifacts now live in the repo:
+  `variant-review/v3-flags.txt` (**tracked** — curation syncs via git),
+  `variant-review/v3-review/` (29 diffs), `variant-review/v3-classification.txt`,
+  `variant-review/ucl-closure-map.txt` (gitignored, regenerable), and the fresh
+  vanilla stats reference at repo-local `bg3-vanilla-data/` (gitignored, layout
+  `<Pak>/Public/<Layer>/`). Tool defaults repointed to repo-relative paths
+  (`variant_review.py`, `classify_game_changes.py`, `map_ucl_closure.py`).
+  Regenerate anywhere: `python3 tools/classify_game_changes.py`,
+  `python3 tools/variant_review.py generate` (refuses if curated lines exist),
+  `python3 tools/map_ucl_closure.py` (needs the UCL pak extracted to
+  `/tmp/ucl_extract` first — see its docstring). **Owner curation pass starts now**
+  from `variant-review/v3-flags.txt` (all 1994 lines still `flag=both,1`); progress
+  via `python3 tools/variant_review.py collect`. Stale host-side copies at
+  `~/Documents/mods/bg3-new/v3*` can be deleted. Loose end: `build_creature_db.py` /
+  `db_report.py` still default VANILLA to the old external `bg3-vanilla-current`
+  path, `role_catalog.py` / `pool_types.py` to the old 16G unpack — repoint when
+  next used.
+
 - **Repo house-cleaning (2026-12-26, branch `chore-repo-cleanup`)**: three removals,
   all reversible via git history. (1) `game-logs/` deleted (3 Nov-2 crash logs) and
   gitignored; GOTCHAS §6 pointer updated. (2) `docs/disposable-text/` is now **local-only**:

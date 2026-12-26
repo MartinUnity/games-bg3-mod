@@ -27,7 +27,7 @@ Categories per block:
   flags                name collisions / baseline impurity (review manually)
 
 Usage:  python3 tools/classify_game_changes.py [--detail]
-Output: ~/Documents/mods/bg3-new/v3-classification.txt (+ summary to stdout)
+Output: variant-review/v3-classification.txt (+ summary to stdout)
 """
 import re
 import subprocess
@@ -35,8 +35,8 @@ import pathlib
 from collections import Counter, defaultdict
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-VAN = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-current")
-OUT = pathlib.Path("/home/martin/Documents/mods/bg3-new/v3-classification.txt")
+VAN = REPO / "bg3-vanilla-data"
+OUT = REPO / "variant-review" / "v3-classification.txt"
 BASELINE = "ffdc1a0"
 LAYERS = ["Shared", "SharedDev", "Gustav", "GustavDev"]
 # repo layer -> (pak dir under VAN, vanilla layer dir under Public/)

@@ -11,3 +11,8 @@ tools/story-compiler-cli/obj/
 # Only the link-log.py helper stays tracked.
 docs/disposable-text/*
 !docs/disposable-text/link-log.py
+
+# Variant curation workspace (repo-local so host and agent see the same files).
+# The flags file is TRACKED (curation syncs via git); the rest is regenerable output.
+variant-review/*
+!variant-review/v3-flags.txt

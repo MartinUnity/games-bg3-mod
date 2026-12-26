@@ -1010,3 +1010,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   XP-paced triggers read these directly — no XPData curve parsing needed at
   runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
+
+## 9. Agent sandbox filesystem (2026-12-26)
+
+- The agent shell/file tools run in a bubblewrap sandbox: root is tmpfs and only
+  selected host paths are bind-mounted from the host disk. Observed rw mounts: this
+  repo (`Data/Public`), `~/.local/share/Steam`, `~/Documents/mods/bg3-new/bg3-vanilla-data`,
+  and a few dotfiles (`.gitconfig`, `.vibe`, `.config/gh`, ...); most of `~` is
+  mounted **ro**; `~/Documents` (except that one subdir) and `/tmp` are not mounted.
+- Consequence: writes outside the rw mounts land in sandbox tmpfs — invisible to the
+  host and lost when the sandbox is recreated. This bit the v3 review workflow
+  (flags/diffs written to `~/Documents/mods/bg3-new/` never reached the owner).
+- `~` expands to `/home/martin` inside the sandbox too — `~` vs full path makes NO
+  difference (tested: same device, inode, content).
+- Rule: durable artifacts live INSIDE the repo (tracked, or gitignored local dirs:
+  `bg3-vanilla-data/`, `variant-review/`, `docs/disposable-text/`). Git state is
+  shared both ways — agent commits move the host's `main` directly.

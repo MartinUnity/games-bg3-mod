@@ -11,10 +11,10 @@ Prerequisites (offline, local):
   1. UCL extracted:  tools/divine.sh -g bg3 -a extract-package \
        -s "<profile>/Mods/UtutsCoreLibrary.pak" -d /tmp/ucl_extract -x "Public/*"
   2. Fresh vanilla stats reference (see AGENTS.md landmine):
-       /home/martin/Documents/mods/bg3-new/bg3-vanilla-current/
+       bg3-vanilla-data/ (repo-local, gitignored)
 
 Usage:  python3 tools/map_ucl_closure.py
-Output: ~/Documents/mods/bg3-new/ucl-closure-map.txt (+ summary to stdout)
+Output: variant-review/ucl-closure-map.txt (+ summary to stdout)
 """
 import re
 import pathlib
@@ -23,8 +23,8 @@ from collections import Counter
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 UCL = pathlib.Path("/tmp/ucl_extract")
-VAN = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-current")
-OUT = pathlib.Path("/home/martin/Documents/mods/bg3-new/ucl-closure-map.txt")
+VAN = REPO / "bg3-vanilla-data"
+OUT = REPO / "variant-review" / "ucl-closure-map.txt"
 UUIDRE = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 ENTRY_FNS = {"UnlockSpell", "AddSpell", "ApplyStatus"}
 
