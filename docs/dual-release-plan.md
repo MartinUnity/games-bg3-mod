@@ -111,6 +111,20 @@ build script. Release process churns 2 paks per version.
 **DECIDED 2026-12-26: variant names = "Core" and "Extended"** (pak files
 `ChaosReinforcements.pak` / `ChaosReinforcements-Extended.pak`, same mod UUID).
 
+**Review/flag mechanism implemented 2026-12-26** (`tools/variant_review.py`):
+- `generate` writes per-file unified diffs (current vanilla → repo) to
+  `~/Documents/mods/bg3-new/v3-review/` (29 files, category summary in each
+  header) + a flags template `~/Documents/mods/bg3-new/v3-flags.txt` with one
+  line per changed block (1994 blocks; category defaults pre-applied, so the
+  owner only overrides exceptions).
+- Flag values: `both | core | extended | skip | ?` (`?` = category default:
+  additions/own-edits → both, edits/drift → extended).
+- `collect` resolves flags into the build manifest
+  `mods/chaos-reinforcements/variant-manifest.txt` (workspace-root file, not
+  packed) and reports explicit vs default-resolved counts. Round-trip tested
+  incl. override; parser bugs found in testing fixed (`?` flag, subtable names
+  with spaces).
+
 ### D4 — Role of the Data/Public clone going forward
 
 Proposal: it remains the **dev workspace** (live mount for development), but
@@ -190,7 +204,9 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   `meta.lsx` Dependencies. **IN PROGRESS** — PR #33 (README + meta.lsx, format
   verified against real mod metas; build verified in /tmp). Live pak deliberately
   not rebuilt/installed.
-- [ ] **Phase 2** — D2/D3: classified inventory (from V3) + variant manifest design.
+- [~] **Phase 2** — IN PROGRESS 2026-12-26: classified inventory done (V3);
+  review/flag workflow live (D3 mechanism above) — owner flagging pass pending;
+  manifest then feeds the Phase 3 build.
 - [ ] **Phase 3** — pipeline: variant support in `pack_mod.sh` + extraction tooling
   for extended-only entries; build both paks (V4).
 - [ ] **Phase 4** — in-game validation (V2, V5) + release docs (install/README
