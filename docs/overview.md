@@ -6,7 +6,7 @@ relates to the live game install._
 ## 1. What this is
 
 A personal BG3 data-mod, maintained as a git repo cloned into the game's
-`Data/Public/` directory (per `README.md`). Content is authored in Larian's
+`Data/Public/` directory (per `DEVELOPMENT.md`). Content is authored in Larian's
 divine editor (decompile → edit → re-export) and consists of **stat table
 overrides** plus a set of **decompiled story-file overrides** living outside the
 repo (see §6).
