@@ -13,7 +13,7 @@
   (ManyMoreMonsters/EncountersOverhaul: LSWString strings, FixedString UUID,
   no PublishHandle) — GOTCHAS §10. Hotfix paks are built from a `git archive`
   of HEAD because the owner's layer dirs are renamed (Gustav2/ etc.) for
-  pak-only testing — builds must not depend on the live working tree. Release
+  pak-only testing — builds must not depend on the live working tree (git-archive of HEAD). `tools/local-datamode.sh enable|disable|status` now toggles the layer renames for manual pak-only testing (tested on a fake tree via DATAMODE_ROOT). Release
   shape (v4.0.1 hotfix vs in-place v4.0 asset replace) pending owner decision.
   Owner's local modsettings was reset by BG3 (normal) — "Enable all" in
   Installed mods restores the other mods.
