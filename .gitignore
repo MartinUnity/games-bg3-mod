@@ -6,3 +6,8 @@ tools/e8b_backup/
 mods/*/Public/**/RootTemplates/*.lsf
 *.swp
 tools/story-compiler-cli/obj/
+
+# Local playtest/debug captures — kept on disk, never in the repo.
+# Only the link-log.py helper stays tracked.
+docs/disposable-text/*
+!docs/disposable-text/link-log.py
