@@ -1,23 +1,14 @@
 #!/usr/bin/env bash
-# local-datamode.sh — toggle the loose Data/Public layers for pak-only testing.
-#
-# The game only loads loose data from the VERBATIM layer paths (Gustav,
-# GustavDev, Shared, SharedDev — file-identity loading, see AGENTS.md). Parking
-# them under a suffixed name leaves a pak-only environment: vanilla paks +
-# whatever is in the profile Mods/ folder. The repo's other dirs (docs/, tools/,
-# mods/, ...) are never loaded by the game either way.
-#
-#   tools/local-datamode.sh status     # show per-layer state
-#   tools/local-datamode.sh disable    # park layers as <name>2  -> pak-only mode
-#   tools/local-datamode.sh enable     # restore <name>2 -> <name> -> local data active
-#
-# ⚠️ Quit BG3 before switching. While disabled, git status shows the layer
-# files as deleted — do NOT commit in that state; run `enable` to restore.
-# Never overwrites: refuses if both <name> and <name>2 exist.
-#
-# Env overrides (for testing): DATAMODE_ROOT (default: repo root),
-# DATAMODE_SUFFIX (default: 2).
+# OBSOLETE since the 2026-12-27 relocation. The repo's layer dirs are detached build
+# input, not loose game data; parking them no longer changes what BG3 loads and can
+# only disrupt builds/git status. Use tools/pak-switch.sh for variant tests. The legacy
+# implementation below is retained for git history and is intentionally unreachable.
 set -euo pipefail
+
+echo "error: local-datamode.sh is obsolete; repo layers are build input, not live game data" >&2
+exit 2
+
+# Legacy layer-parking implementation — do not re-enable after the relocation.
 
 ROOT="${DATAMODE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 SUFFIX="${DATAMODE_SUFFIX:-2}"

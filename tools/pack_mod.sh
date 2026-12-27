@@ -14,7 +14,7 @@
 #                                     other, plan D3). dev = local experiments pak
 #                                     (Extended + dev-flagged blocks, same UUID,
 #                                     never released). Without --variant the build is
-#                                     unchanged (workspace only, no Data/Public stats).
+#                                     unchanged (workspace only, no repo-layer stats).
 #
 # Notes (verified 2026-10-31 with the native Divine build, tools/divine.sh):
 # - The workspace root (containing Mods/<Folder>/...) is the package root; do NOT add
@@ -24,7 +24,7 @@
 #   stage the tree into a space-free temp dir first (done below).
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # Data/Public
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIVINE="$REPO/tools/divine.sh"
 mode=pack
 variant=""
@@ -39,7 +39,7 @@ while [ $# -gt 0 ]; do
     --out)        shift; out_dir="${1:-}" ;;
     --out=*)      out_dir="${1#--out=}" ;;
     -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev]" >&2; exit 2 ;;
-    *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2; fi ;;
+    *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev]" >&2; exit 2; fi ;;
   esac
   shift
 done
@@ -70,6 +70,7 @@ if [ "$mode" = remove ]; then
   exit 0
 fi
 
+mkdir -p /tmp/opencode
 stage="$(mktemp -d /tmp/opencode/pakbuild.XXXX)"
 cp -r "$WORKSPACE/Mods" "$stage/"
 # mods can also ship game data (e.g. Public/<Module>/Stats/... for custom stat entries)

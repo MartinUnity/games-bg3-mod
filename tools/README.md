@@ -4,6 +4,15 @@ Everything the mod pipeline needs, and how to rebuild the pieces that live in
 `/tmp` (lost on reboot). Commands below are **tested**, not from memory.
 All `divine.sh` paths must be absolute.
 
+The repo is detached build input (no live `Data/Public`). Tools that read the game default
+`BG3_DATA` to this install's absolute `.../Baldurs Gate 3/Data`. The creature/pool stat
+readers that document `BG3_VANILLA` default it to repo-local `bg3-vanilla-data/`. These are
+**per-tool overrides, not global settings**: the classifier/generator and UCL mapper always
+use repo-local `bg3-vanilla-data/`; `validate_treasure.py` has its own `--vanilla` flag;
+`role_catalog.py` needs the live Progressions extracts in recipes 2 + 3. See each tool's
+docstring. `local-datamode.sh`, `probe-loose-loading.sh` and `deploy_lua_mod.sh` are obsolete
+and intentionally refuse to run; use the pak build/switch tools instead.
+
 ## What lives where
 
 | Piece | Location | Survives reboot? |
@@ -15,8 +24,8 @@ All `divine.sh` paths must be absolute.
 | Live Progressions extracts | `/tmp/opencode/prog/` | ❌ — recipe 2 |
 | Third-party mod extracts | `/tmp/opencode/mine*` | ❌ — recipe 3 |
 | Lua syntax-check venv | `/tmp/opencode/luachk/` | ❌ — recipe 4 |
-| Vanilla data unpack (2023, reference only) | `/home/martin/Documents/mods/bg3-new/bg3-vanilla-data` (16 GB) | ❌ if wiped — big extract-package, see recipe 5 |
-| Vanilla stats reference (fresh, stats-only) | `bg3-vanilla-data/` (repo-local, gitignored) | ✅ regenerable — recipe 5 |
+| Historical external unpack (2023; partial on this host, not a tool default) | `/home/martin/Documents/mods/bg3-new/bg3-vanilla-data` | ❌ if wiped — reference only |
+| Vanilla stats reference (fresh, stats-only; default `BG3_VANILLA`) | `bg3-vanilla-data/` (repo-local, gitignored) | ✅ regenerable — recipe 5 |
 
 `tools/divine.sh` resolves the CLI relative to itself; the old hard-coded
 `/tmp/opencode/pak/...` path is gone. Divine CLI flags: `-g bg3 -a <action> -s <src> -d <dst> -f <file-in-pak> -i/-o <fmt> -x <glob>`.
@@ -94,7 +103,8 @@ the checker can verify the new names offline.
 
 ## Recipe 2 — live Progressions extracts (`/tmp/opencode/prog`)
 
-Needed by `role_catalog.py` / `team_composer.py` (paper-review tools). The live
+Needed by `role_catalog.py` (it refuses to write a catalog when these extracts are
+missing); `team_composer.py` carries the verified GUID vocabulary itself. The live
 tables beat the 2023 vanilla unpack — installed rework mods reference
 post-patch GUIDs.
 
@@ -129,25 +139,37 @@ python3 -m venv /tmp/opencode/luachk
   print('compile OK' if rt.eval('load')(open('FILE.lua').read()) else 'SYNTAX ERROR')"
 ```
 
-## Recipe 5 — vanilla unpack (reference baseline)
+## Recipe 5 — vanilla stats reference (repo-local baseline)
 
-`/home/martin/Documents/mods/bg3-new/bg3-vanilla-data` (16 GB, 2023-era,
-**predates Patch 7+ nodes** — prefer live extracts where they exist).
-If lost, rebuild the needed subtree only, e.g. stats:
+`bg3-vanilla-data/` is the current stats-only reference used by the classifier/generator and
+the default `BG3_VANILLA` for the creature/pool tools. Layout is `<Pak>/Public/<Layer>/`.
+It is gitignored: preserve it when moving the repo, or regenerate after a fresh clone:
 
 ```bash
 GAME="/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data"
-./tools/divine.sh -g bg3 -a extract-package -s "$GAME/Shared.pak" -d <DEST> -x "*Stats/*"
+DEST="$PWD/bg3-vanilla-data"
+for pak in Shared Gustav GustavX; do
+  ./tools/divine.sh -g bg3 -a extract-package -s "$GAME/$pak.pak" \
+    -d "$DEST/$pak" -x "Public/*/Stats/*"
+done
 ```
+
+Base paks carry the current stats; hotfix paks carry none. The old external 2023 unpack is
+only historical reference and predates later patch nodes — prefer this fresh reference or
+live extracts.
 
 ## Pack & install
 
 ```bash
-./tools/pack_mod.sh mods/chaos-reinforcements --install
+# build only (no install)
+./tools/pack_mod.sh mods/chaos-reinforcements --variant extended --out build/paks
+
+# build + install exactly one variant (core|extended|dev)
+./tools/pak-switch.sh extended
 ```
 
-Stages the workspace into a space-free temp dir (Divine silently makes an
-EMPTY pak when the source path contains spaces), packs with
-`--package-version=V3`, installs into the profile Mods folder. `--remove`
-uninstalls. After installing, the mod must be enabled in
-`PlayerProfiles/Public/modsettings.lsx` (already done on this install).
+`pack_mod.sh` stages into a space-free temp dir (Divine silently makes an EMPTY pak when
+the source path contains spaces), creates `/tmp/opencode` when needed, and verifies the pak
+entry count. `pak-switch.sh` removes the other same-UUID variants before installing. After a
+swap, reload and verify the fresh `Script Extender/ChaosReinforcements.log` witness; a visible
+pak in the Mods menu is not proof that it loaded.

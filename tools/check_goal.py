@@ -20,18 +20,23 @@ the mechanical mistakes that grammar makes easy:
     unless some vanilla goal introduces them (DB_CurrentLevel, DB_Defeated, ...).
 
 Usage:
-    tools/check_goal.py SharedDev/Story/RawFiles/Goals/MARTIN_Reinforcements.txt [...]
-    tools/check_goal.py            # every MARTIN_*.txt goal in the repo
+    tools/check_goal.py path/to/MARTIN_Reinforcements.txt [...]
+    tools/check_goal.py            # every revived MARTIN_*.txt goal in the repo
 
 Exit 0 = clean, 1 = problems found.
 """
 import argparse
+import os
 import pathlib
 import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-MODS = REPO.parent / "Mods"
+DATA = pathlib.Path(os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+))
+MODS = DATA / "Mods"
 HEADERS = sorted(MODS.glob("*/Story/RawFiles/story_header.div"))
 GOALS = sorted(MODS.glob("*/Story/RawFiles/Goals/*.txt"))
 

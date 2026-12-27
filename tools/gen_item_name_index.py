@@ -23,6 +23,7 @@ Usage: python3 tools/gen_item_name_index.py [--keep-tmp]
 import argparse
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -30,10 +31,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TMP = Path("/tmp/opencode/rt")
-# the repo is a bind mount of the game's Data/Public (layout since 2026-12-18), so the
-# vanilla paks are NOT next to it any more: use the documented install path
-# (tools/README.md recipe 1) instead of ROOT.parent
-GAME = Path("/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data")
+# The game install did not move with the detached repo. BG3_DATA can override it.
+GAME = Path(os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+))
 DIVINE = ROOT / "tools" / "divine.sh"
 REFS_IN = ["Stats/Generated/Data/Weapon.txt", "Stats/Generated/Data/Armor.txt"]
 LAYERS = ["Shared", "SharedDev", "Gustav", "GustavDev"]

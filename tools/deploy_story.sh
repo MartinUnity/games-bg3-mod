@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
-# Copy our own story-goal files from the repo into Data/Mods/<Module>/Story/.
+# Copy our own story-goal files from the repo into the game's Data/Mods/<Module>/Story/.
 #
-# Two candidate places for loose Osiris goals (docs/spawn-chains.md sec.3):
-#   1. Data/Public/<Module>/Story/RawFiles/Goals/   <- this repo, live like stat overrides
-#   2. Data/Mods/<Module>/Story/RawFiles/Goals/     <- where the decompiled vanilla goals are
-# The repo copy (1) is the master. If an in-game test shows the goal is not picked up
-# from (1), this script puts a copy in (2) as well.
+# The repo has been detached build input since 2026-12-27; Data/Public is not a live
+# mount. The only proven loose story channel is Data/Mods/.../RawFiles/Goals/
+# (docs/spawn-chains.md). The channel is dormant; this tool remains for a deliberate revival.
 #
 #   tools/deploy_story.sh --dry-run    show what would be copied (default)
 #   tools/deploy_story.sh --copy       copy them
 #   tools/deploy_story.sh --remove     delete the copies in Data/Mods/
 #
 # Only files whose name starts with PREFIX are ever touched, so vanilla goals in
-# Data/Mods/ are never overwritten or deleted.
+# Data/Mods/ are never overwritten or deleted. BG3_DATA overrides the game Data dir.
 set -euo pipefail
 
 PREFIX="MARTIN_"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DST="$(cd "$REPO/.." && pwd)/Mods"      # Data/Mods, sibling of Data/Public (repo = Data/Public)
+DATA="${BG3_DATA:-/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data}"
+DST="$DATA/Mods"
 
 mode=dry
 case "${1:-}" in
@@ -29,11 +28,13 @@ case "${1:-}" in
 esac
 
 shopt -s globstar nullglob
-if [ "$mode" = copy ] && [ -d "$DST" ] && ! touch "$DST/.deploy_story_wtest" 2>/dev/null; then
-  echo "error: $DST is not writable (read-only mount). Remount rw, then re-run." >&2
-  exit 1
+if [ "$mode" = copy ] && [ -d "$DST" ]; then
+  if ! touch "$DST/.deploy_story_wtest" 2>/dev/null; then
+    echo "error: $DST is not writable. Fix its permissions/mount, then re-run." >&2
+    exit 1
+  fi
+  rm -f "$DST/.deploy_story_wtest"
 fi
-rm -f "$DST/.deploy_story_wtest" 2>/dev/null || true
 
 count=0
 for f in "$REPO"/*/Story/RawFiles/Goals/"$PREFIX"*.txt; do
@@ -56,7 +57,4 @@ for f in "$REPO"/*/Story/RawFiles/Goals/"$PREFIX"*.txt; do
   esac
 done
 
-echo "$mode: $count file(s) matching $PREFIX*.txt in the repo"
-if [ "$mode" = dry ] && [ "$count" -gt 0 ]; then
-  echo "note: Data/Mods is currently on a read-only mount; remount rw before --copy."
-fi
+echo "$mode: $count file(s) matching $PREFIX*.txt in the repo (target: $DST)"

@@ -5,6 +5,9 @@
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
 The per-version chaos-engine changelog lives in commit messages — they are full entries:
 `git log --oneline --grep='^v'`, search e.g. `--grep=v4.0`.
+Workflow cadence (owner rule 2026-12-27): work happens as **local commits on a
+feature branch** (`feat-*`/`fix-*`/`docs-*`); **push + PR + merge to main only
+when a task/feature closes out and the owner says so**. Main stays the release line.
 
 ## Where new findings go (keep this file lean)
 
@@ -30,13 +33,16 @@ never version narrative, never feature internals. Budget: ~10KB.
 
 ## What this repo is
 
-A BG3 "mod" made by editing game files directly: this repo *is* the game's
-`Data/Public/` folder, cloned in place (no pak/mod build step for overrides — that's what
-keeps achievements working; the SE mod is a separate packed artifact). Game data lives in
-four layers: `Gustav/`, `GustavDev/`, `Shared/`, `SharedDev/`; an edit takes effect by
-matching the vanilla file path and entry name (override).
+A detached BG3 mod build repo (moved out of the game's `Data/Public/` on 2026-12-27;
+see `docs/relocation-plan.md`). The four layer dirs — `Gustav/`, `GustavDev/`, `Shared/`,
+`SharedDev/` — are **pure build input**; only the packed variant installed in the profile
+`Mods/` affects the game. Stats changes flow through flags → manifest → variant generator →
+pak. Lua/templates/loca come from `mods/chaos-reinforcements/`. All play is pak-based, so
+saves are flagged modded and achievements are off (owner-accepted).
 
-Where things live:
+Where things live (all layer paths below are build input, not live mounts; an edit takes
+effect only after collect → build → install → reload, and must use the correct entry and
+stats-category names — GOTCHAS §11):
 - Items/spells/passives/balance: `<Layer>/Stats/Generated/Data/*.txt`
   (items: `Armor.txt`, `Weapon.txt`; spells: `Spell_*.txt`; plus `Passive.txt`,
   `Status_BOOST.txt`, `Character.txt`; global balance in `Shared/.../Data.txt`,
@@ -58,12 +64,12 @@ Where things live:
 
 ## Landmines (details + more in `docs/GOTCHAS.md`)
 
-- ⚠️ Loose stats loading (verified 2026-12-26, GOTCHAS §12): a loose file at a vanilla path
-  **shadows** the pak file — deleting entries from it removes them from the game (re-sync,
-  never delete). **Invented-name `.txt` files DO load** but read first, so they lose ties
-  to pak files (add new content only, no overrides). Any stray `.txt` in a layer Stats dir
-  loads. The `Data/Public/<Module>/Story/` mount never fires — the live story channel is
-  the `Data/Mods/.../Story/RawFiles/Goals/` mount.
+- ⚠️ Repo layer `.txt` files are **build input only** since 2026-12-27: they no longer load
+  loosely or shadow paks. Deleting a block removes it from generator input, but pak overrides
+  cannot express entry deletions — curate deliberately (GOTCHAS §11). The 2026-12-26 loose-
+  loading probes are **pre-relocation history** (GOTCHAS §12), not a current workflow.
+- ⚠️ Story mount (only if the dormant channel is revived): `Data/Public/<Module>/Story/`
+  never fires; the proven loose story channel is `Data/Mods/.../Story/RawFiles/Goals/`.
 - ⚠️ Pak RootTemplates load as binary **`.lsf` ONLY** (lsx-only = silently ZERO
   templates); `pack_mod.sh` auto-converts staged `.lsx`.
 - ⚠️ Goal files (only if the dormant story channel is revived): a whole-file grammar error
@@ -221,12 +227,13 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   (GOTCHAS §5).
 - Pak: `tools/pack_mod.sh` (+ `tools/divine.sh`; unpack verb
   `divine -a extract-package -g bg3`; absolute paths).
-  **Always just install the newest pak: `./tools/pack_mod.sh mods/chaos-reinforcements --install`
-  rebuilds from the workspace and copies it into the profile's `Mods/` — safe to run even while
-  the game is up (it does not touch the running process; the next load/reload picks it up), and
-  reversible (`--remove`, or re-run after reverting the workspace). If a change must NOT be
-  installed yet, the owner says so in the HANDOVER entry for that version.**
-- Variants (dual release + local dev pak, plan: `docs/dual-release-plan.md`):
+  **To build + install an intended variant, use `./tools/pak-switch.sh core|extended|dev`**:
+  it rebuilds from the workspace and swaps the profile `Mods/` pak (same UUID, one variant at
+  a time). This does not touch the running process; the next load/reload picks it up, and it is
+  reversible by re-running after a revert. `pack_mod.sh --install` without `--variant` is the
+  legacy workspace-only route — check the intended variant before installing. If a change must
+  NOT be installed yet, the owner says so in the HANDOVER entry for that version.**
+- Variants (dual release + local dev pak; current allocation rules: `docs/dual-release-plan.md` §8):
   `tools/pack_mod.sh mods/chaos-reinforcements --variant core|extended|dev`;
   `tools/pak-switch.sh core|extended|dev` rebuilds + swaps the installed pak
   (same mod UUID — only ONE variant loadable at a time; reload game between
@@ -234,8 +241,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   (`both|core|extended|dev|skip`; `dev` = local-only test pak = extended +
   dev-flagged blocks, never released) → `python3 tools/variant_review.py
   collect --strict` → manifest `mods/chaos-reinforcements/variant-manifest.txt`
-  feeds `tools/build_variant_stats.py`. Layer dirs may be parked as `<layer>2`
-  (`tools/local-datamode.sh`); classification/review tools tolerate both.
+  feeds `tools/build_variant_stats.py`. **Re-run `collect --strict` after every flag edit**:
+  the pack script does not enforce it yet. Do not park layer dirs; `local-datamode.sh` and
+  `probe-loose-loading.sh` are obsolete. Classification/generation retain only a legacy
+  `<layer>2` read fallback for old worktrees.
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability

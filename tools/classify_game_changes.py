@@ -7,7 +7,7 @@ vanilla diff mixes both):
 
   repo HEAD  - the layer files as they are now
   baseline   - git ref ffdc1a0 (2023-10-10 import; isolate owner edits via git diff)
-  vanilla    - fresh stats-only unpack (bg3-vanilla-current, see AGENTS.md landmine)
+  vanilla    - fresh stats-only unpack (repo-local bg3-vanilla-data/, see AGENTS.md)
 
 Block parsing covers `new entry|treasuretable|subtable|treasurecategory|equipment`
 blocks plus top-level `key "Name","Value"` lines (Data.txt/XPData global balance).
@@ -51,7 +51,7 @@ KEY_RE = re.compile(r'^key "([^"]+)",\s*"([^"]*)"')
 
 
 def layer_dir(layer):
-    """Canonical layer dir, tolerating parked (<layer>2) dirs (tools/local-datamode.sh)."""
+    """Canonical layer dir; legacy <layer>2 fallback for pre-relocation worktrees."""
     base = REPO / layer
     if not base.is_dir() and (REPO / (layer + "2")).is_dir():
         base = REPO / (layer + "2")
@@ -59,7 +59,7 @@ def layer_dir(layer):
 
 
 def repo_stats_files():
-    """Canonical rel paths (str) of all layer stats .txt files, parked-dir tolerant."""
+    """Canonical rel paths (str) of all layer stats .txt files."""
     rels = []
     for layer in LAYERS:
         base = layer_dir(layer)

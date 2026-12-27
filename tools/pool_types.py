@@ -14,11 +14,13 @@ Note: template name != stats name (e.g. Goblins_Male_Melee -> stats "Goblin_Mele
 Usage: tools/pool_types.py --from-lua FILE   # template names harvested from Chaos.lua pools
        tools/pool_types.py NAME [NAME...]
 """
+import os
 import re
 import sys
 import pathlib
 
-VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-data")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+VANILLA = pathlib.Path(os.environ.get("BG3_VANILLA", str(ROOT / "bg3-vanilla-data")))
 MERGED = pathlib.Path("/tmp/opencode/rt/merged.lsx")
 
 TYPESET = {"Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey",

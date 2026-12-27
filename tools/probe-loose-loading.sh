@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# Diagnostic tool: how does BG3 load loose stats files from Data/Public?
-#
-#   tools/probe-loose-loading.sh prep     backup XPData.txt + move ChaosReinforcements paks out of the load order
-#   tools/probe-loose-loading.sh a        PROBE A: real XPData.txt moved away (renaming test) + invented-name
-#                     ZZZ_PROBE.txt with key "Level1","7777"
-#   tools/probe-loose-loading.sh b        PROBE B: XPData.txt present at the vanilla path but key-less
-#   tools/probe-loose-loading.sh c        PROBE C: key-less XPData.txt + invented-name ZZZ_PROBE.txt (Level1=7777)
-#   tools/probe-loose-loading.sh restore  undo everything (git status returns to clean)
-#
-# THE GAME MUST BE CLOSED while running these. Run in order: prep -> a -> (launch, observe)
-# -> b -> (launch, observe) -> restore. Do not commit while probing.
+# OBSOLETE since the 2026-12-27 relocation: loose Data/Public no longer exists, so these
+# probes would only modify build input and move profile paks without testing a live channel.
+# The verified 2026-12-26 results are retained in docs/GOTCHAS.md §12 as history. The legacy
+# implementation below is intentionally unreachable.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # tools/ -> Data/Public
+echo "error: probe-loose-loading.sh is obsolete; see docs/GOTCHAS.md §12 (historical)" >&2
+exit 2
+
+# Legacy loose-loading probe — do not re-enable after the relocation.
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # legacy: tools/ -> repo root
 PROBE="$REPO/build/probe"
 BACKUP="$PROBE/backup"
 MODS="/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Mods"

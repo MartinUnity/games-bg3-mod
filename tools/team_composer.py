@@ -16,8 +16,12 @@ Kit grammar (decoded in iteration 1, docs/role-catalog.md):
 
 Usage: python3 tools/team_composer.py [n_samples_per_cell]
 """
+import pathlib
 import random
 import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs/sample-teams.md"
 
 # --- UCL table vocabulary (guids verified against the installed UtutsCoreLibrary) ----
 UCL = {
@@ -255,9 +259,8 @@ def main():
     for role, lvl, kit in members + leaders:
         w(f"- **{role}** lvl {lvl} - {kit['tables'][0]}")
     w("")
-    import pathlib
-    pathlib.Path("docs/sample-teams.md").write_text("\n".join(out))
-    print(f"wrote docs/sample-teams.md: {len(out)} lines")
+    OUT.write_text("\n".join(out))
+    print(f"wrote {OUT}: {len(out)} lines")
 
 
 if __name__ == "__main__":

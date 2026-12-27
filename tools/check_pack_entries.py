@@ -27,7 +27,10 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.dirname(REPO)                                    # …/Baldurs Gate 3/Data
+GAME = os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+)  # game install Data; the detached repo is no longer beneath it
 DIVINE = os.path.join(REPO, "tools", "divine.sh")
 OUR_PACKS = os.path.join(REPO, "mods", "chaos-reinforcements", "Public", "ChaosReinforcements",
                          "Stats", "Generated", "Equipment.txt")

@@ -12,13 +12,18 @@ Sources (all offline):
    Enemies_full_rework, Extra_encounters_plus): which Progressions GUIDs they give
    humanoid enemies - reference for what "dangerous goblins" actually carry.
 
+Prerequisites: live Progressions extracts from tools/README.md recipes 2 + 3. Missing
+inputs are fatal rather than producing an empty catalog; repo-local bg3-vanilla-data is
+stats-only and is NOT a Progressions source.
+
 Output: docs/role-catalog.md (for owner review - iteration 1 of the humanoid-teams plan).
 Usage:  python3 tools/role_catalog.py
 """
 import re
 import pathlib
 
-VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-data")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs/role-catalog.md"
 MINE = pathlib.Path("/tmp/opencode/mine")
 
 ROLE_MAP = [
@@ -46,17 +51,17 @@ def parse_progressions():
     # UtutsCoreLibrary = shared NPC-class library the installed rework mods borrow their
     # custom progression GUIDs from (extracted from the installed pak to /tmp/opencode/mine3)
     ututs = sorted(pathlib.Path("/tmp/opencode/mine3").glob("Public/*/Progressions/Progressions.lsx"))
-    subs = [str(p) for p in live + ututs] or [
-        "Shared/Public/Shared/Progressions/Progressions.lsx",
-        "Shared/Public/SharedDev/Progressions/Progressions.lsx",
-        "Gustav/Public/Gustav/Progressions/Progressions.lsx",
-        "Gustav/Public/GustavDev/Progressions/Progressions.lsx",
-    ]
+    subs = [str(p) for p in live + ututs]
+    if not subs:
+        raise SystemExit(
+            "error: no Progressions.lsx extracts under /tmp/opencode/prog or "
+            "/tmp/opencode/mine3; run tools/README.md recipes 2 + 3 first "
+            "(repo-local bg3-vanilla-data is stats-only)"
+        )
     for sub in subs:
         path = pathlib.Path(sub)
         if not path.exists():
-            print(f"missing: {path}")
-            continue
+            raise SystemExit(f"error: progression extract missing: {path}")
         src = path.read_text(errors="replace")
         n = 0
         for b in re.split(r'<node id="Progression">', src)[1:]:
@@ -100,6 +105,8 @@ def parse_mod_progressions():
 
 def main():
     prog = parse_progressions()
+    if not prog:
+        raise SystemExit(f"error: no progression rows parsed; refusing to write {OUT}")
     by_uuid = {}
     for r in prog:
         if r["uuid"]:
@@ -119,6 +126,8 @@ def main():
     tracks = {}
     for r in npc:
         tracks.setdefault(r["name"], {})[int(r["level"] or 0)] = r
+    if not tracks:
+        raise SystemExit(f"error: no NPC_* tracks parsed; refusing to write {OUT}")
 
     lines = []
     w = lines.append
@@ -214,9 +223,8 @@ def main():
     w("  entry needs `data \"Progressions\" \"<table-guid>\"` (semicolon-join for multi-table).")
     w("")
 
-    out = pathlib.Path("docs/role-catalog.md")
-    out.write_text("\n".join(lines))
-    print(f"wrote {out}: {len(lines)} lines, {len(tracks)} NPC tracks, {len(mods)} mod kit refs")
+    OUT.write_text("\n".join(lines))
+    print(f"wrote {OUT}: {len(lines)} lines, {len(tracks)} NPC tracks, {len(mods)} mod kit refs")
 
 
 if __name__ == "__main__":

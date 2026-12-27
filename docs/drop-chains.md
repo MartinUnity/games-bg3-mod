@@ -7,7 +7,7 @@ Companion to `item-chains.md` (vendor side) and `larian_treasuretables_descripti
 
 | Layer | Editable? | What lives there |
 |---|---|---|
-| **Text stats** (`Data/Public/**/Stats/Generated/`) | Yes | `TreasureTable.txt` (loot pools + probabilities), `Data/Armor.txt` etc. (item definitions) |
+| **Text stats** (repo `<Layer>/Stats/Generated/`, build input only) | Yes, via variant generator + pak | `TreasureTable.txt` (loot pools + probabilities), `Data/Armor.txt` etc. (item definitions); no loose `Data/Public` loading since 2026-12-27 |
 | **Binary story/scene data** | No | Which chest in which scene rolls which table, which mob corpse rolls which table, vendor stock assignments, scripted item grants |
 
 Verified: no `Character.txt` entry (vanilla, all layers) contains any `Treasure`/`Inventory`/`Loot`/`Corpse`/`Drop` field, and chest entries (e.g. `DEN_BardChest`) exist **only** in `TreasureTable.txt` — the containers themselves live in binary scene data.

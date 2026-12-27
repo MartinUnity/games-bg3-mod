@@ -85,26 +85,28 @@ extra characters **pre-placed in the level `.lsf` files** + anubis `.anc` data. 
 
 ## Route 4 — Treasure-table re-wiring (loot for encounters) — ✅ PROVEN (docs + runtime)
 
-- Offline: edit `<Layer>/Stats/Generated/TreasureTable.txt` (pool contents, subtable
-  probabilities, `subtable "x,y"` semantics — see `drop-chains.md`). Encounter→table
-  wiring itself is binary/uneditable.
+- Offline: edit `<Layer>/Stats/Generated/TreasureTable.txt` as **build input** (pool contents,
+  subtable probabilities, `subtable "x,y"` semantics — see `drop-chains.md`), then curate,
+  generate and pack the intended variant. Encounter→table wiring itself is binary/uneditable.
 - Runtime (SE): `Osi.GenerateTreasure(inventoryHolder, tableID, level, finder)` rolls any
   table into any character at any level — this is how the equipment module works.
 - Generic tables worth knowing: `ST_RandomWeapon`, `ST_Simple/MartialMeleeWeapons`,
   `ST_Light/Medium/HeavyArmor`, `ST_Finesse_MeleeWeapons`, `ST_RandomPotion`,
   `ST_RandomConsumable`, `ST_Throwable`, `EquipmentTrader_*` (vendor-side).
 
-## Route 5 — Custom stat blocks in the pak (own creature variants) — 🔜 PLANNED (phase 2+)
+## Route 5 — Custom stat blocks in the pak (own creature variants) — ✅ IN USE; overrides variant-dependent
 
-A pak can carry `Public/ChaosReinforcements/Stats/Generated/Data/*.txt` with NEW stat
-entries (unlike loose `Data/Public` files, pak stats files load). Use cases:
+A pak can carry `Public/ChaosReinforcements/Stats/Generated/Data/*.txt` with new stat
+entries and generated overrides. Repo layer files are build input only; the variant generator
+emits the pak-side own-module tree. Use cases:
 
 - bespoke `CHAOS_*` boost statuses (HP/stat scaling to replace the disabled
   `HEALTHBOOST_HARDCORE` override, and to make spawned mobs scale at high player levels);
 - custom character entries that `using`-inherit vanilla ones (e.g. "Goblin, but +2 CR")
   referenced from Lua via the `Stats` field on custom root templates (Route 6).
-- Validate expectations first: pak-stats loading on this install is *documented for
-  vanilla-named files only* (E8b); a brand-new pak stats file needs one probe test.
+- Current evidence (GOTCHAS §11): invented filenames are proven for additions; vanilla-named
+  files under the own module are the proven override route. TreasureTable-from-pak overrides
+  remain the least-proven route and need in-game validation.
 
 ## Route 6 — Custom root templates via pak-level template files — ✅ PROVEN MECHANISM (registration), ⚠️ first live spawn pending
 

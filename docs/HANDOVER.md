@@ -1,6 +1,45 @@
-# HANDOVER — state of play (2026-12-25)
+# HANDOVER — state of play (2026-12-27)
 
 ## Open right now
+
+- **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; Dev remains installed.**
+  Owner moved the whole repo to `~/src/games/games-bg3-mod`; the game `Data/Public`
+  is verified absent and the profile contains `ChaosReinforcements-Dev.pak`
+  (owner reports it works in-game). The cleanup audit found real path bugs the
+  initial inventory missed: repo-parent derivations in the equipment gates and
+  dormant story tools now use `BG3_DATA` (default: the real game `Data/`);
+  `build_creature_db.py` / `db_report.py` / `pool_types.py` use repo-local
+  `BG3_VANILLA`; `role_catalog.py` requires live Progressions extracts and refuses
+  missing/empty output; generated outputs are repo-anchored. `pack_mod.sh` creates
+  `/tmp/opencode`; loose deploy/probe/datamode tools are
+  obsolete and refuse to run. Current-model docs were rewritten and historical
+  loose-loading material marked as such.
+  **Verified this session:** `collect --strict` exit 0 (1994 blocks = 1975 extended
+  + 19 dev, 0 uncurated) and manifest header regenerated; classifier exit 0 across
+  29 files with the repo-local vanilla path; `check_pack_entries` PASS with 3134
+  vanilla entries (its existing six extract-skip notes remain); `sim_pack_pick`
+  sees 485 vanilla packs and passes 712/712 (pre-fix it silently skipped that
+  cross-check; a missing pak now exits 1, tested); story tools see 5 headers /
+  944 goals / 1316 API names at the real `Data/Mods`; creature/pool stats loads now
+  see 1550 entries; UCL closure map regenerated (34 tables / 161 nodes).
+  `role_catalog.py` fails missing extracts without writing a file and, with real
+  extracts, writes 25 NPC tracks only to its ROOT output from a foreign CWD;
+  `team_composer.py` / `build_creature_db.py` pass old/new output-path fixtures.
+  Core/Extended/Dev all build offline with
+  32/42/42 pak entries. Rebuilt Dev has the same 42 listings and extracted content
+  as the installed pak except three binary `.lsf` files, which convert back to
+  byte-identical LSX. `validate_treasure.py` reports 0 errors / 364 warnings on
+  unchanged treasure inputs; Lua lint is 17 files / 0 errors. **No pak was installed
+  or switched during cleanup.**
+  `Data/Armor.txt` is verified absent; the inert `Data/Projects/HPChaos_*` editor
+  trace remains optional.
+  **Next:** owner-only Extended install/in-game pass remains (`pak-switch.sh extended`,
+  new honour character: XP 26 + carry weight, no underwear, fresh SE log witness).
+  Before migrating owner edits into sparse/new files, do the attribution pass and
+  graduate the incremental-curation + strict/stale-build-gate item from backlog.
+  Current allocation rules and filename limits are documented in
+  `docs/dual-release-plan.md` §8: new additions default to Extended/Dev unless
+  explicitly flagged; invented-name pak overrides of vanilla entries are unproven.
 
 - **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
   Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):
@@ -16,16 +55,17 @@
   Next: on-disk layout for the 3-pak workflow (what goes where + storage), then the
   attribution cleanup pass.
 
-- **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12).** Fresh-level-1
+- **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12; HISTORICAL, pre-relocation).** Fresh-level-1
   XP-key probes (`tools/probe-loose-loading.sh`) proved: invented-name loose `.txt` files DO
   load (read first; add-only, lose ties to pak-listed files); loose files at vanilla paths
   SHADOW the pak file (deleting entries removes them from the game — cleanup = re-sync or
   pak-only, never delete); later reads win per name; mod paks load last. Probe C (7777)
   confirmed invented-name loading after probe B's 25 traced to the live `XPData-FAST/-67`
   curve variants (only `Level1=25` sources in the setup). AGENTS.md landmine corrected in
-  the same PR. Queued: move `XPData-*` variants out of layer Stats dirs (they load in
-  normal play); attribution list at `variant-review/attribution-v1.txt` (10,274 blocks)
-  feeds the cleanup/re-sync pass.
+  the same PR. At the time this queued moving `XPData-*` variants out of layer Stats dirs;
+  post-relocation they no longer load loosely and the generator skips the three variants,
+  so that loose-load cleanup is moot. Attribution list at
+  `variant-review/attribution-v1.txt` (10,274 blocks) still feeds the cleanup pass.
 
 - **v4.0.2 RELEASED (2026-12-26) — Extended stats fix confirmed in-game by owner, beta tester next.**
   Owner verified the v2 paks in-game: XP curve applies (level 2 = 26 XP, cap 50)
@@ -38,8 +78,8 @@
   extract; published zips downloaded back and hash-matched). Release commit
   message carries the full changelog. **Open:** beta tester pulls v4.0.2;
   watch for loot-table reports (TreasureTable-from-pak is the least-proven
-  route — no shipped mod does it). Owner's layer dirs stay parked
-  (`tools/local-datamode.sh enable` restores them; don't commit while parked).
+  route — no shipped mod does it). Historical test setup: the owner's layers were parked
+  then; post-relocation parking is obsolete and the current layer dirs are canonical build input.
   Carried-over notes: ST_ArmorShield ships in Extended (referenced via
   T_ST_ArmorShield by emitted tables — veto if unwanted); 4 masked blocks
   (Shared's SavageAttacker + 3 Gustav tables) are not live locally either —
@@ -123,10 +163,11 @@
   `/tmp/ucl_extract` first — see its docstring). **Owner curation pass starts now**
   from `variant-review/v3-flags.txt` (all 1994 lines still `flag=both,1`); progress
   via `python3 tools/variant_review.py collect`. Stale host-side copies at
-  `~/Documents/mods/bg3-new/v3*` can be deleted. Loose end: `build_creature_db.py` /
-  `db_report.py` still default VANILLA to the old external `bg3-vanilla-current`
-  path, `role_catalog.py` / `pool_types.py` to the old 16G unpack — repoint when
-  next used.
+  `~/Documents/mods/bg3-new/v3*` can be deleted. Loose end at the time: the creature/
+  pool tools still defaulted to external unpacks. **Resolved in the 2026-12-27 relocation
+  cleanup:** `build_creature_db.py`, `db_report.py` and `pool_types.py` now default to
+  repo-local `BG3_VANILLA`; `role_catalog.py` instead requires its live Progressions
+  extracts and fails safely when they are missing.
 
 - **Repo house-cleaning (2026-12-26, branch `chore-repo-cleanup`)**: three removals,
   all reversible via git history. (1) `game-logs/` deleted (3 Nov-2 crash logs) and

@@ -36,11 +36,16 @@ combat, count bodies. Extra imp and/or wolf = mount is live. Then --restore.
 
 Exit 0 = ok, 1 = problem.
 """
+import os
 import pathlib
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-MODS = REPO.parent / "Mods"                  # Data/Mods (sibling of Data/Public)
+DATA = pathlib.Path(os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+))
+MODS = DATA / "Mods"
 BACKUP = REPO / "tools" / "e8b_backup"
 SRC = REPO / "docs" / "goals" / "MARTIN_SpawnProbe.txt"
 
