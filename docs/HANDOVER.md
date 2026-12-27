@@ -2,6 +2,30 @@
 
 ## Open right now
 
+- **ARRON NECKLACE-ISOLATION PROBE — offline artifact/protocol review PASS; NOT installed (2026-12-27).**
+  Temporary Extended artifact 794,144 bytes, SHA256 `2e3b1ebc…`, omits only the
+  packaged `ST_DEN_Trader_Ranged_Arrows` override so current-vanilla arrows-only
+  fallback applies; Arron's parent and armor/necklace tables are unchanged and
+  source was restored byte-for-byte. Fresh extraction proved 175 → 174 tables,
+  the sole removal, 174 byte-identical common tables, identical LSF round-trips,
+  and a second extraction with all 42 files byte-identical. Mod-wins routes reach
+  only the two necklace emitters from Arron; 24 other packaged tables still
+  reference `Clothes_Magic_Random`. Strict collect remains 2,024 = 531/18/1,475.
+  Independent follow-up review **PASS** after adding a no-selling transaction log
+  and current-vanilla root-sharing collision checks (all six tier-1 necklaces
+  differ in effective rarity and boosts). Owner/agent gates require a disposable
+  level 7–13 save, exact hash and ordered 19-module load gate, depletion of all
+  custom/ambiguous wearables with proven persistence, one long rest with guaranteed
+  control regeneration, full tooltips, and no combat/direct rolls/rate grinding.
+  A positive would prove only the remaining Arron necklace chain's sufficiency —
+  not approved-build all-clothes behavior, Danthelon/LOW wiring, or a rate.
+  Evidence/instructions: `build/treasure-review/arron-necklace-probe/` (notably
+  `README.md`, `INSTRUCTIONS.md`, `EXECUTION.md`, `verify/final-checks.log`,
+  `verify/review-pass.txt`). **Next:** fresh explicit owner authorization for this
+  exact artifact + explicit BG3-closed confirmation, then a new verified backup.
+  No profile write has occurred; exact Core 753,931 bytes / `492da4ba…` and
+  modsettings `a7fecf7e…` remain installed. No push/PR authorized.
+
 - **ARRON GUARANTEED VENDOR PROBE (observation 024, 2026-12-27) — POSITIVE live vendor route; exact Core restored.**
   Temporary Extended artifact 794,146 bytes, SHA256 `82aae231…`, emitted a complete
   atomic current-vanilla union of Arron's actual `DEN_Entrance_Trade` parent plus only
