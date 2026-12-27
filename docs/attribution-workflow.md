@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-141 decisions; **59 winning-table decisions remain open**, all unlisted changed
+152 decisions; **48 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,085 rows: 545 extended / 18 dev / 1,522 skip**, zero uncurated. Eagle/Gnoll
+**2,096 rows: 545 extended / 18 dev / 1,533 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -40,7 +40,7 @@ while preserving their refs and stats through vanilla. Batch 090 then automatica
 applied the same exact forced-header precedent to nine early-Gustav tables; all had
 identical refs and no outgoing `T_` refs, with vanilla item fallback proven. Batch 091
 then automatically applied that precedent to the remaining eight exact `UND_` tables;
-all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Observation 021 proved
+all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Batch 093 then applied the same graph gate to the remaining 11 `UND_` `T_`-ref tables; all 12 valid item definitions survived. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -92,8 +92,8 @@ The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
 goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, Harpy, Myconid,
-early-forced, UND-forced, and early-T_ batches are also applied. Next are the 59 remaining
-Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+early-forced, UND-forced, early-T_, and UND-T_ batches are also applied. Next are the 48
+remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -121,7 +121,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 141, leaving **59 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 152, leaving **48 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -395,8 +395,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 092, current Extended is
-**128 tables / 947 references / 0 variant-only errors / 0 already-vanilla warnings**.
+after the subsequent curation batches through batch 093, current Extended is
+**117 tables / 920 references / 0 variant-only errors / 0 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -887,6 +887,12 @@ fallback; gates remain zero errors / zero warnings. `TreasureTable.txt` changed
 The standing automatic policy was extended only after independent effective-graph proof for nine exact old-import forced-header overrides: `FOR_ShadowheartOM_Skeletons`, `FOR_VillageFightReward`, `FOR_Goblin_OverlookChest`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`, `FOR_Spiders_ApprenticeSkeleton`, `FOR_Goblin_WarMapStash`, `PLA_Tavern_Chest_Guest`, and `GOB_Minthara_Chest`. Full object-category lines and refs are identical to current vanilla; outgoing `T_` refs are present, so the no-`T_` rule was not relaxed implicitly. Every individual and combined mutation has zero effective packaged+vanilla ancestry losses/gains and identical effective ring/clothes direct/base/four routes. All nine valid item definitions survive fallback. Four packaged-root reductions are exactly skipped tables replaced by vanilla; `graph-reach.log` ends `GRAPH_REACH_OK`.
 
 Strict collect passed at **2,085 = 545 extended / 18 dev / 1,522 skip**, zero uncurated; queue **141 resolved / 59 open**. A clean clone at `0a01d46` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **137 → 128 tables / 969 → 947 refs**, nine removals with 22 refs, no additions, and all 128 common blocks byte-identical. Packaged direct ring/clothes reach remains **23/23** and **23/22**. `TreasureTable.txt` changed **78,741 → 76,556 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **801 = 633 / 165 / 3** and Dev **819 = 633 / 180 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-092-tref-early/` (`BATCH_092_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). Nothing installed.
+
+### Batch 093 — UND T_-ref forced-roll skips (2026-12-27)
+
+The standing automatic policy was applied to 11 exact old-import `UND_` forced-header overrides only after effective-graph proof: `UND_SeluneOutpost_Treasure`, `UND_PetrifiedDrow_Drow_Commander`, `UND_Tower_SecretCellar_RewardChest`, `UND_DeepGnome_Dead_TreasureNearMyco`, `UND_Duergar_Raft_Chest`, `UND_DrowDisguiseBooster`, `UND_KuoToa_MushroomChest`, `UND_KC_Thrinn`, `UND_KC_TrappedChasmChest`, `UND_KC_GargoyleTrap_Chest`, and `UND_KC_MerregonTreasure`. Full object-category lines and refs are identical to current vanilla. Every individual and combined mutation has zero effective packaged+vanilla ancestry losses/gains and identical effective ring/clothes routes. All 12 valid item definitions survive fallback. Five packaged-root reductions are exactly skipped tables replaced by vanilla; `graph-reach.log` ends `GRAPH_REACH_OK`.
+
+Strict collect passed at **2,096 = 545 extended / 18 dev / 1,533 skip**, zero uncurated; queue **152 resolved / 48 open**. A clean clone at `18f5fa1` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **128 → 117 tables / 947 → 920 refs**, 11 removals with 27 refs, no additions, and all 117 common blocks byte-identical. Packaged direct ring/clothes reach remains **23/23** and **23/22**. `TreasureTable.txt` changed **76,556 → 73,767 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **790 = 633 / 154 / 3** and Dev **808 = 633 / 169 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-093-tref-und/` (`BATCH_093_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). Nothing installed. No exact forced-header candidates remain; the 48 content/behavior rows require actual-diff review.
 
 ## Record and apply decisions in small batches
 

@@ -2086,3 +2086,14 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Spiders_Apprentice
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Goblin_WarMapStash :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tavern_Chest_Guest :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Minthara_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_SeluneOutpost_Treasure :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_PetrifiedDrow_Drow_Commander :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_Tower_SecretCellar_RewardChest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_DeepGnome_Dead_TreasureNearMyco :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_Duergar_Raft_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_DrowDisguiseBooster :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KuoToa_MushroomChest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Thrinn :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_TrappedChasmChest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_GargoyleTrap_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_MerregonTreasure :: skip
