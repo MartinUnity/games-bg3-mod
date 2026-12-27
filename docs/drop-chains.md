@@ -124,11 +124,11 @@ Caveats:
 ## 7. Ring and direct-injection probe (2026-12-27)
 
 Before curation, all 41 source ring occurrences had exact staged matches. The owner
-then skipped Eagle/Gnoll, removing exactly 4 direct Str/Dex occurrences. The current
-stage retains **37 ring occurrences**, including **24 distinct `T_FOR_Random_Ring`
-parents**, and **26 `T_Clothes_Magic_Random` occurrences in 25 parents**. The
-`FOR_Random_Ring` selector still carries all 12 level-banded entries (six SL1–6 and
-six SL7+ `_2`). Source blocks remain untouched; the flags exclude Eagle/Gnoll.
+then skipped Eagle/Gnoll, removing exactly 4 direct Str/Dex occurrences. At that probe
+checkpoint, the stage retained **37 ring occurrences**, including **24 distinct
+`T_FOR_Random_Ring` parents**, and **26 `T_Clothes_Magic_Random` occurrences in 25
+parents**. The `FOR_Random_Ring` selector still carried all 12 level-banded entries (six
+SL1–6 and six SL7+ `_2`). Source blocks remain untouched; the flags exclude Eagle/Gnoll.
 
 The only direct external `I_FOR_Random_Ring_*` injection left is
 `WLD_CRA_RidgeSecretChest`: guaranteed direct Con at `1,1`, plus the nested ring
@@ -350,8 +350,8 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 086: flags + manifest **2,051 = 543 extended / 18 dev /
-1,490 skip**, zero uncurated or stale; queue **107 resolved / 93 open**, all unlisted.
+Current state after batch 087: flags + manifest **2,054 = 543 extended / 18 dev /
+1,493 skip**, zero uncurated or stale; queue **110 resolved / 90 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
@@ -376,13 +376,20 @@ byte-identical. Batch 086 then skipped all four `DEN_DruidTreasure_*` tables:
 **164 → 160 tables / 1,030 → 1,020 refs**, exactly the four approved removals containing
 2 + 4 + 2 + 2 refs, no additions, and all 160 common blocks byte-identical. Ring/clothes
 reach remains 26/26 and 26/25, and `TreasureTable.txt` is the only package-size change
-(**84,990 → 84,021 bytes**). Core listing/stage are byte-identical; all pre/post
-Extended/Dev gates have **0 errors / 2 inherited warnings**. Audits: Core **220 new /
-0 findings**, Extended **833 = 633 / 197 / 3**, Dev **851 = 633 / 212 / 6**, same seven
-findings; **32 tests pass**. README is **633 / 197 / 3**. Offline paks retain **34
+(**84,990 → 84,021 bytes**). Batch 087 then skipped all three
+`FOR_DeathOfATrueSoul_*` tables: **160 → 157 tables / 1,020 → 1,004 refs**, exactly the
+three approved removals containing 5 + 5 + 6 refs, no additions, and all 157 common
+blocks byte-identical. The owner accepted ring reach **26/26 → 23/23** and clothes
+**26/25 → 23/22**; independent graph analysis measured ring direct/base/four roots
+**26/34/36 → 23/31/33** and clothes direct-parents/base/four roots **25/35/36 →
+22/32/33**. `TreasureTable.txt` is again the only package-size change (**84,021 →
+82,698 bytes**). Core listing/stage are byte-identical; all pre/post Extended/Dev gates
+have **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**, Extended
+**830 = 633 / 194 / 3**, Dev **848 = 633 / 209 / 6**, same seven findings; **32 tests
+pass**. README is **633 / 194 / 3**. Offline paks retain **34
 / 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
 the exact pre-probe Core pak; the ring-trader, batch-081, and batch-082 paks are NOT
-installed; the batch-085 and batch-086 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
+installed; the batch-085, batch-086, and batch-087 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
 `build/treasure-review/arron-necklace-probe/`,
@@ -391,7 +398,8 @@ installed; the batch-085 and batch-086 paks are also NOT installed. Evidence: `b
 `build/treasure-review/batch-083-goblin/`,
 `build/treasure-review/batch-084-tutorial/`,
 `build/treasure-review/batch-085-guaranteed-drops/`,
-`build/treasure-review/batch-086-druid-treasure/`, and observations 021–025. Observation
+`build/treasure-review/batch-086-druid-treasure/`,
+`build/treasure-review/batch-087-true-soul/`, and observations 021–025. Observation
 022's existing-vanilla override proof used a temporary guaranteed probe; observation
 023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
@@ -401,4 +409,4 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 086.
+are historical; this section is current through batch 087.

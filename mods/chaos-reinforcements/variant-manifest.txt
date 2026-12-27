@@ -2052,3 +2052,6 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Poti
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Poisons :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Scrolls :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Equipment :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_TrueSoul :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_Novice :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_SeluneStash :: skip

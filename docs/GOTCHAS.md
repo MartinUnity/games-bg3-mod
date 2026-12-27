@@ -1141,17 +1141,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
   comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
   unlisted report excludes listed and set-hidden tables, so it is not the full review
-  inventory (93 unlisted and 93 open decisions, all unlisted, after the
+  inventory (90 unlisted and 90 open decisions, all unlisted, after the
   SharedDev/ring/WLD/shield/weapon/special/gold-valuables batches, shoes/boots
   reaffirmation, clothes coverage, necklace/ring ruling, four cloth-armor keeps,
   ring-trader stock, batch-081 supplies/automaton/book skips, batch-082 exploration
   decisions, batch-083 goblin-corpse keeps, batch-084 tutorial-loot keeps, batch-085
-  guaranteed-drop skips, and batch-086 Druid-treasure skips).
+  guaranteed-drop skips, batch-086 Druid-treasure skips, and batch-087 TrueSoul-treasure
+  skips).
   Global-vanilla notes use the audit's whole extract
   (including Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
   names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
   batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
-  collisions are errors. Current Extended: **160 tables / 1,020 refs / 0 variant-only
+  collisions are errors. Current Extended: **157 tables / 1,004 refs / 0 variant-only
   errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a current-stage
   copy still produces 2 errors; the two SharedDev supply tables are identical to vanilla
   Shared and their removal mutations produce 0 errors.

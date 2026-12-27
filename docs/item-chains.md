@@ -113,7 +113,8 @@ so the same vendor sells tier 1 at lvl 7 and tier 2 from lvl 14.
 3. **Item coverage resolved; vendor completion tracked (owner, 2026-12-27):** the
    22 body/cloak/shoes/boots alternate/orphan tables remain `extended` and their
    review rows are resolved as covered because all 60 stat-boost wearables are
-   direct entries in `Clothes_Magic_Random`. That live pool has 25 parents;
+   direct entries in `Clothes_Magic_Random`. After batch 087's approved TrueSoul skips,
+   that live pool has 23 occurrences in 22 parents;
    `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows` roll it with
    `0,65;1,1` (about 1.5%). This is **not** complete vendor coverage or in-game
    proof: `EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic` still
@@ -161,15 +162,16 @@ and resolving DEN's duplicate direct all-clothes route remain open. Observation 
 confirmed the independent SL7+/SL14+ rolls at level 14, and the owner chose to **keep
 the resulting two-item behavior for this PR** (see §10).
 
-`FOR_Random_Ring` remains the central source for all 12 custom rings (**26 direct
-parents / 34 base-layer root reachers**, or 36 in the four-normal-layer scope).
-`LOW_JewelTrader` and `WYR_Danthelon_Trader` account for the direct-parent increase
-from 24 and the four-scope count of 36; the owner approved their offline `0,65;1,1`
-stock overrides. Danthelon/LOW vendor wiring remains unverified; observation 024 proved
-a separate Arron route (see §10). Scoped evidence:
-`build/treasure-review/batch-082-exploration/graph-reach.log`. The earlier 24-error
-ring-selector removal mutation predates those two additions; do not reuse 24 as the
-current direct-parent or closure-measurement count.
+`FOR_Random_Ring` remains the central source for all 12 custom rings (**23 direct
+parents / 31 base-layer root reachers**, or 33 in the four-normal-layer scope).
+`LOW_JewelTrader` and `WYR_Danthelon_Trader` accounted for the earlier increase from 24
+to 26 direct parents and 36 four-scope roots; the owner approved their offline `0,65;1,1`
+stock overrides. Batch 087 then removed the three `FOR_DeathOfATrueSoul_*` parents with
+the owner's explicit approval, producing the current 23/31/33 counts. Danthelon/LOW
+vendor wiring remains unverified; observation 024 proved a separate Arron route (see
+§10). Current scoped evidence: `build/treasure-review/batch-087-true-soul/graph-reach.log`;
+the earlier batch-082 log remains the historical 26/34/36 checkpoint. Do not reuse the
+earlier 24-parent/24-error or 26-parent measurements as current closure evidence.
 
 The unique `UND_Tower_AmuletDetectThoughts` amulet is distinct from the custom
 `ARM_Zeth_*_Necklace_*` family even though both use `_Amulet_Magic`. The owner
@@ -242,13 +244,13 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,051 = 543 extended / 18 dev / 1,490 skip**;
-queue **107 resolved / 93 open**. Extended/Dev have **160 tables / 1,020 refs / 0
-errors / 2 inherited warnings**. Audits: Extended **833 = 633 / 197 / 3**, Dev **851 =
-633 / 212 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,054 = 543 extended / 18 dev / 1,493 skip**;
+queue **110 resolved / 90 open**. Extended/Dev have **157 tables / 1,004 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **830 = 633 / 194 / 3**, Dev **848 =
+633 / 209 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, batch-085, and batch-086 paks are NOT
-installed; batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
+restored. The ring-trader, batch-081, batch-082, batch-085, batch-086, and batch-087 paks
+are NOT installed; batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
@@ -258,7 +260,8 @@ installed; batches 083 and 084 were byte-identical and required no pak rebuild. 
 `build/treasure-review/batch-083-goblin/`,
 `build/treasure-review/batch-084-tutorial/`,
 `build/treasure-review/batch-085-guaranteed-drops/`,
-`build/treasure-review/batch-086-druid-treasure/`, and observations 021–025. Observation 023
+`build/treasure-review/batch-086-druid-treasure/`,
+`build/treasure-review/batch-087-true-soul/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:

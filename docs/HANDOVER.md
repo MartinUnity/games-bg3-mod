@@ -2,6 +2,50 @@
 
 ## Open right now
 
+- **BATCH 087 TRUE-SOUL TREASURE SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison and graph-delta PASS, nothing installed.**
+  The owner chose `skip` for `FOR_DeathOfATrueSoul_TrueSoul`,
+  `FOR_DeathOfATrueSoul_Novice`, and `FOR_DeathOfATrueSoul_SeluneStash`, declining the
+  proposed keeps/rebase. Fallback removes TrueSoul's `0,65;1,1` ring/clothes frequency-1
+  roll, Novice's guaranteed `1,1` ring and `0,65;1,1` clothes frequency-1 rolls, and
+  SeluneStash's `0,65;1,1` ring-frequency-5/clothes-frequency-4 roll while restoring its
+  forced `-1` `I_MAG_LowHP_IgnoreAttackOfOpportunity_Amulet`. The additions blame to later
+  owner commits `8c07e65` / `74e8a8d` / `183551c`; SeluneStash's amulet header dates to
+  `45d9f0a`. The owner explicitly accepted full vanilla fallback and the resulting reach
+  reduction. None has a text-table parent in repo, current vanilla, or the staged variant;
+  this proves reference safety, not that the engine never calls them. No game-data source
+  file changed; only three winner flag rows were appended. Strict collect is **2,054 =
+  543 extended / 18 dev / 1,493 skip**, zero uncurated; queue **110 resolved / 90 open**,
+  all unlisted changed.
+  A temporary clean clone at `29321f5` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **160 → 157** and refs **1,020 → 1,004**:
+  exactly the three approved removals containing 5 + 5 + 6 refs, no additions, and all
+  157 common blocks byte-identical. Packaged ring reach changed **26 occurrences / 26
+  parents → 23 / 23**, clothes **26 / 25 → 23 / 22**. Independent mod-wins graph analysis
+  proved the removed set is exactly those three tables in every scope: ring direct parents
+  **26 → 23**, base roots **34 → 31**, four-layer roots **36 → 33**; clothes direct parents
+  **25 → 22**, base roots **35 → 32**, four-layer roots **36 → 33** (`graph-reach.log` ends
+  `GRAPH_REACH_OK`). `TreasureTable.txt` is the only package-size change (**84,021 →
+  82,698 bytes**); extracted differences are only that file plus the three rebuilt LSF
+  binaries, and all nine LSF pairs round-trip identically. Generator unlisted changed went
+  **93 → 90**. Gates have 0 errors / 2 inherited warnings; audits are Core **220 new / 0
+  findings**, Extended **830 = 633 / 194 / 3**, Dev **848 = 633 / 209 / 6**, with the same
+  seven findings. Offline post-paks: Core 753,997 / Extended 793,248 / Dev 795,939 bytes;
+  binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-087-true-soul/` (`comparison.log` ends
+  `BATCH_087_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **90** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
 - **BATCH 086 DRUID TREASURE SKIPS (2026-12-27) — four owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
   The owner chose `skip` for `DEN_DruidTreasure_Potions`, `DEN_DruidTreasure_Poisons`,
   `DEN_DruidTreasure_Scrolls`, and `DEN_DruidTreasure_Equipment`. Fallback restores:

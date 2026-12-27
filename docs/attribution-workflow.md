@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-107 decisions; **93 winning-table decisions remain open**, all unlisted changed
+110 decisions; **90 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,051 rows: 543 extended / 18 dev / 1,490 skip**, zero uncurated. Eagle/Gnoll
+**2,054 rows: 543 extended / 18 dev / 1,493 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -29,7 +29,10 @@ for `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and `DEN_CapturedGoblin`, re
 two guaranteed trap-disarm kits and the captured goblin's forced `-1` dagger roll. Batch
 086 then chose current-vanilla fallback for all four `DEN_DruidTreasure_*` tables,
 restoring their vanilla supply/gold rolls, forced SerpentVenom and Robe of Summer, and
-Animal Speaking/Greater Healing/Animal Friendship counts. Observation 021 proved
+Animal Speaking/Greater Healing/Animal Friendship counts. Batch 087 then chose full
+current-vanilla fallback for all three `FOR_DeathOfATrueSoul_*` tables, explicitly
+accepting the loss of their ring/clothes routes and restoring SeluneStash's forced `-1`
+amulet. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -80,8 +83,8 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
-goblin-corpse, tutorial, guaranteed-drop, and Druid-treasure batches are also applied.
-Next are the 93 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, and TrueSoul batches are also
+applied. Next are the 90 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -109,7 +112,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 107, leaving **93 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 110, leaving **90 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -117,9 +120,10 @@ Diff headers and per-table sections mark special cases:
 
 Before the ring-skip batch, all 41 source ring occurrences had staged matches.
 The owner then skipped Eagle/Gnoll, removing exactly 4 direct Str/Dex occurrences.
-The current stage retains **37 ring occurrences in 24 `T_FOR_Random_Ring` parent
-tables**, the 12-entry level-banded selector, and 26 clothes occurrences in 25
-parents. The only direct external ring item left is WLD's guaranteed Con roll.
+At that probe checkpoint, the stage retained **37 ring occurrences in 24
+`T_FOR_Random_Ring` parent tables**, the 12-entry level-banded selector, and 26 clothes
+occurrences in 25 parents. The only direct external ring item left then was WLD's
+guaranteed Con roll.
 History (`4c44333`, `74e8a8d`, `75bd7eb`, `183551c`) shows direct edits and later
 retuning, but prepare-2 did not touch SharedDev: Gnoll retained old `0,25`, and
 Eagle used an undocumented band. The owner accepted the cleanup evidence and both
@@ -382,8 +386,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 086, current Extended is
-**160 tables / 1,020 references / 0 variant-only errors / 2 already-vanilla warnings**.
+after the subsequent curation batches through batch 087, current Extended is
+**157 tables / 1,004 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -587,13 +591,14 @@ validation is identical pre/post at 0 errors / 364 warnings, and observation lin
 0 problems. Offline paks are Core 754,059 / Extended 793,696 / Dev 796,387 bytes; none is
 installed.
 
-**Graph-count safeguard:** the current ring selector has **26 direct parents**, not the
-24 recorded before `LOW_JewelTrader` and `WYR_Danthelon_Trader` were added. The historical
-34/35 root-reacher counts are reproduced only with base-layer (`Gustav` + `Shared`)
-vanilla root names. Current base-scope roots remain 34/35; four-normal-layer roots are
-36/36 because the two trader roots are Dev-layer names. Batch 082–084 changed none of
-these sets. See `graph-reach.log`; do not reuse the earlier 24-parent or 24-error
-mutation as a current measurement.
+**Graph-count safeguard (batch-082 checkpoint):** the ring selector then had **26 direct
+parents**, not the 24 recorded before `LOW_JewelTrader` and `WYR_Danthelon_Trader` were
+added. The 34/35 root-reacher counts are reproduced only with base-layer (`Gustav` +
+`Shared`) vanilla root names. At that checkpoint base-scope roots were 34/35;
+four-normal-layer roots were 36/36 because the two trader roots are Dev-layer names.
+Batch 082–084 changed none of these sets. See `graph-reach.log`; the earlier 24-parent or
+24-error mutation is historical, not a current measurement. Batch 087's later measured
+delta is recorded below.
 
 ### Batch 083 — goblin corpse keeps (2026-12-27)
 
@@ -716,6 +721,41 @@ reach remains 26/26 and 26/25. Generator unlisted changed went **97 → 93**. Ga
 **32 tests pass**, source treasure validation is 0 errors / 364 warnings, and observation
 links report 0 problems. Evidence: `build/treasure-review/batch-086-druid-treasure/`
 (`comparison.log` ends `BATCH_086_COMPARISON_OK`). Nothing installed.
+
+### Batch 087 — TrueSoul treasure skips (2026-12-27)
+
+The owner explicitly chose full current-vanilla fallback for all three tables, declining
+the proposed pure-addition keeps and SeluneStash rebase:
+
+| Table | Repo addition/change removed by fallback | Additional restoration |
+|---|---|---|
+| `FOR_DeathOfATrueSoul_TrueSoul` | `0,65;1,1` ring/clothes frequency 1 each | None; rest is current vanilla |
+| `FOR_DeathOfATrueSoul_Novice` | Guaranteed `1,1` ring frequency 1 + `0,65;1,1` clothes frequency 1 | None; rest is current vanilla |
+| `FOR_DeathOfATrueSoul_SeluneStash` | `0,65;1,1` ring frequency 5 / clothes frequency 4 | Forced `-1` `I_MAG_LowHP_IgnoreAttackOfOpportunity_Amulet` |
+
+The additions blame to `8c07e65` / `74e8a8d` / `183551c`; SeluneStash's amulet header
+dates to `45d9f0a`. The owner explicitly accepted the reach reduction. None has a
+text-table parent in repo, current vanilla, or the staged variant; this proves reference
+safety, not that the engine never calls the tables. No game-data source file changed;
+only three winner flag rows were appended. Strict collect passed at **2,054 = 543
+extended / 18 dev / 1,493 skip**, zero uncurated; the queue advanced from 107 resolved /
+97 open to **110 resolved / 90 open**, all unlisted changed.
+
+A temporary clean clone at `29321f5` supplied the true pre-build. Core listing and full
+stage are byte-identical. Extended/Dev tables went **160 → 157** and refs **1,020 →
+1,004**: exactly the three removals containing 5 + 5 + 6 refs, no additions, and all 157
+common blocks byte-identical. Packaged ring reach changed **26/26 → 23/23**, clothes
+**26/25 → 23/22**. Independent graph analysis proved the removed set is exactly those
+three tables in every scope: ring direct **26 → 23**, base roots **34 → 31**, four-layer
+roots **36 → 33**; clothes direct parents **25 → 22**, base roots **35 → 32**, four-layer
+roots **36 → 33**. `TreasureTable.txt` is the only package-size change (**84,021 →
+82,698 bytes**); all nine LSF pairs round-trip identically. Generator unlisted changed
+went **93 → 90**. Gates have 0 errors / 2 inherited warnings; audits are Core **220 new /
+0 findings**, Extended **830 = 633 / 194 / 3**, Dev **848 = 633 / 209 / 6**, with the same
+seven findings. **32 tests pass**, source treasure validation is 0 errors / 364 warnings,
+and observation links report 0 problems. Evidence:
+`build/treasure-review/batch-087-true-soul/` (`comparison.log` ends
+`BATCH_087_COMPARISON_OK`; `graph-reach.log` ends `GRAPH_REACH_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches
 

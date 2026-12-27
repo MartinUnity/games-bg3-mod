@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **93 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **90 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -42,10 +42,13 @@ when they graduate. Date each entry; delete when done or rejected.
   `WLD_CHA_BanditLockpick`, and `DEN_CapturedGoblin`, restoring two guaranteed trap-disarm
   kits and the captured goblin's forced `-1` dagger roll. Batch 086 skipped all four
   `DEN_DruidTreasure_*` tables, restoring their vanilla supply/gold rolls and forced
-  SerpentVenom/Robe of Summer drops. Current flags + manifest are **2,051 = 543 extended /
-  18 dev / 1,490 skip**, with **107 resolved / 93 open** and clean-HEAD offline comparison PASS. Batches 083 and 084 were content-neutral, so no pak
-  rebuild was needed; batches 085 and 086 changed only the generated treasure table and
-  were built offline. Nothing was installed.
+  SerpentVenom/Robe of Summer drops. Batch 087 skipped all three
+  `FOR_DeathOfATrueSoul_*` tables, explicitly accepting their ring/clothes reach reduction
+  and restoring SeluneStash's forced `-1` amulet. Current flags + manifest are **2,054 =
+  543 extended / 18 dev / 1,493 skip**, with **110 resolved / 90 open** and clean-HEAD
+  offline comparison + graph-delta PASS. Batches 083 and 084 were content-neutral, so no pak
+  rebuild was needed; batches 085–087 changed only the generated treasure table and were
+  built offline. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -56,8 +59,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 107 decisions; remaining:
-  owner review of 93 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 110 decisions; remaining:
+  owner review of 90 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -71,14 +74,17 @@ when they graduate. Date each entry; delete when done or rejected.
   cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
   `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
   as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
-  rings. The clothes pool has **60 direct items / 26 occurrences / 25 direct parents /
-  35 base-layer root reachers** (36 with Dev-layer names), with
+  rings. The clothes pool has **60 direct items / 23 occurrences / 22 direct parents /
+  32 base-layer root reachers** (33 with Dev-layer names), with
   `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at `0,65;1,1` (about 1.5%).
-  The ring selector has **12 items / 26 direct parents / 34 base-layer root reachers**
-  (36 in the four-normal-layer scope). `LOW_JewelTrader` and `WYR_Danthelon_Trader`
-  account for the direct-parent increase from 24 and the four-scope count of 36; the
-  owner approved their offline `0,65;1,1` stock overrides. Scoped graph evidence:
-  `build/treasure-review/batch-082-exploration/graph-reach.log`. Observation 024 proved
+  The ring selector has **12 items / 23 direct parents / 31 base-layer root reachers**
+  (33 in the four-normal-layer scope). `LOW_JewelTrader` and `WYR_Danthelon_Trader`
+  accounted for the earlier increase from 24 to 26 direct parents and 36 four-scope roots;
+  the owner approved their offline `0,65;1,1` stock overrides. Batch 087 then removed the
+  three `FOR_DeathOfATrueSoul_*` parents with explicit owner approval, producing the
+  current 23/31/33 ring and 23-occurrence/22-parent/32/33 clothes counts. Current scoped
+  graph evidence: `build/treasure-review/batch-087-true-soul/graph-reach.log`; the
+  batch-082 log remains the historical 26/34/36 checkpoint. Observation 024 proved
   Arron's live vendor route with a separate temporary guaranteed parent probe; the
   approved Danthelon/LOW routes remain
   unverified.

@@ -2057,3 +2057,6 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Poti
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Poisons :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Scrolls :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Equipment :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_TrueSoul :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_Novice :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_SeluneStash :: owner-edit-vanilla :: flag=skip
