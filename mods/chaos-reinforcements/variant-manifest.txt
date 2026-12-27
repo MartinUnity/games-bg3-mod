@@ -2045,3 +2045,6 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Dagger :: exte
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Mindflayer_Dead :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Victim_Generic :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Chest_Potions :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable CHA_LooterBackpack :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable WLD_CHA_BanditLockpick :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_CapturedGoblin :: skip

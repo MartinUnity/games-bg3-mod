@@ -2,6 +2,43 @@
 
 ## Open right now
 
+- **BATCH 085 GUARANTEED-DROP SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and
+  `DEN_CapturedGoblin`. The first two repo blocks are exactly current vanilla minus a
+  guaranteed `I_OBJ_Kit_TrapDisarm` subtable, so fallback restores that kit. The captured-
+  goblin block changes only `new subtable "-1"` to `"1,1"` for
+  `I_DEN_CapturedGoblin_MurderDagger`; fallback restores the forced `-1` roll, which ignores
+  level restrictions, instead of the normal level-restricted `1,1` roll. None has a text-table
+  referrer in repo or current vanilla. History is inconclusive (all three shapes date to
+  `45d9f0a`, version 1.1, with no later edits), but the owner explicitly chose skip. No
+  game-data source file changed; only three winner flag rows were appended. Strict collect is
+  **2,047 = 543 extended / 18 dev / 1,486 skip**, zero uncurated; queue **103 resolved / 97
+  open**, all unlisted changed.
+  A temporary clean clone at `5e8db29` supplied the true pre-build; post used the same HEAD
+  plus only the approved curation edits. Core package listing and full stage are byte-identical.
+  Extended/Dev atomic tables went **167 → 164** and refs **1,038 → 1,030**: exactly the three
+  approved removals containing 5 + 2 + 1 refs, no additions, and all 164 common blocks
+  byte-identical. Ring/clothes reach remains **26 occurrences / 26 parents** and **26 / 25**.
+  `TreasureTable.txt` is the only package-size change (**85,706 → 84,990 bytes**); extracted
+  differences are only that file plus the three rebuilt LSF binaries, and all nine LSF pairs
+  round-trip identically. Generator unlisted changed went **100 → 97**. Gates have 0 errors /
+  2 inherited warnings; audits are Core **220 new / 0 findings**, Extended **837 = 633 / 201 /
+  3**, Dev **855 = 633 / 216 / 6**, with the same seven findings. Offline paks: Core 754,059 /
+  Extended 793,505 / Dev 795,939 bytes; binary pak hashes are not expected to be deterministic.
+  Evidence: `build/treasure-review/batch-085-guaranteed-drops/` (`comparison.log` ends
+  `BATCH_085_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **97** unlisted decisions in small batches (do
+  not automatically skip the central armor routes), resolve the seven audit findings with the
+  owner's exact values, add incremental curation/build gates, and run full V5. Gameplay
+  verification also remains: honour-HP guardrails, despawn-all save+reload, and the
+  `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report remain open;
+  Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and eventual minimal-
+  file migration stay separately parked.
+
 - **BATCH 084 TUTORIAL LOOT KEEPS (2026-12-27) — seven owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
   The owner kept `TUT_Imp_Handaxe`, `TUT_Imp_Scimitar`, `TUT_Imp_Crossbow`,
   `TUT_Imp_Dagger`, `TUT_Mindflayer_Dead`, `TUT_Victim_Generic`, and
