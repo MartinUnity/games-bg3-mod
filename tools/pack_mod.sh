@@ -6,12 +6,14 @@
 #   tools/pack_mod.sh                 pack into /tmp and list contents (default)
 #   tools/pack_mod.sh --install       pack + copy into .../Baldur's Gate 3/Mods/
 #   tools/pack_mod.sh --remove        delete the installed .pak(s)
-#   tools/pack_mod.sh --variant core|extended
+#   tools/pack_mod.sh --variant core|extended|dev
 #                                     merge the generated per-variant stats override
 #                                     tree (tools/build_variant_stats.py) into the
 #                                     pak; extended packs as <folder>-Extended.pak
 #                                     (same mod UUID - players swap one file for the
-#                                     other, plan D3). Without --variant the build is
+#                                     other, plan D3). dev = local experiments pak
+#                                     (Extended + dev-flagged blocks, same UUID,
+#                                     never released). Without --variant the build is
 #                                     unchanged (workspace only, no Data/Public stats).
 #
 # Notes (verified 2026-10-31 with the native Divine build, tools/divine.sh):
@@ -36,12 +38,12 @@ while [ $# -gt 0 ]; do
     --variant=*)  variant="${1#--variant=}" ;;
     --out)        shift; out_dir="${1:-}" ;;
     --out=*)      out_dir="${1#--out=}" ;;
-    -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2 ;;
+    -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev]" >&2; exit 2 ;;
     *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended]" >&2; exit 2; fi ;;
   esac
   shift
 done
-case "$variant" in ""|core|extended) ;; *) echo "error: --variant must be core|extended" >&2; exit 2 ;; esac
+case "$variant" in ""|core|extended|dev) ;; *) echo "error: --variant must be core|extended|dev" >&2; exit 2 ;; esac
 [ -n "$variant" ] && [ "$mode" = remove ] && { echo "error: --variant is not valid with --remove" >&2; exit 2; }
 
 WORKSPACE="${workspace_arg:-mods/chaos-reinforcements}"
@@ -56,14 +58,15 @@ folder="$(find "$WORKSPACE/Mods" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 
 GAME_MODS="/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Mods"
 pakname="$folder.pak"
 [ "$variant" = "extended" ] && pakname="$folder-Extended.pak"
+[ "$variant" = "dev" ] && pakname="$folder-Dev.pak"
 PAK="$GAME_MODS/$pakname"
 
 if [ "$mode" = remove ]; then
   found=0
-  for p in "$GAME_MODS/$folder.pak" "$GAME_MODS/$folder-Extended.pak"; do
+  for p in "$GAME_MODS/$folder.pak" "$GAME_MODS/$folder-Extended.pak" "$GAME_MODS/$folder-Dev.pak"; do
     if [ -f "$p" ]; then rm "$p" && echo "removed: $p"; found=1; fi
   done
-  [ "$found" = 0 ] && echo "not installed: $GAME_MODS/$folder.pak (nor -Extended)"
+  [ "$found" = 0 ] && echo "not installed: $GAME_MODS/$folder.pak (nor -Extended/-Dev)"
   exit 0
 fi
 

@@ -226,6 +226,16 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   the game is up (it does not touch the running process; the next load/reload picks it up), and
   reversible (`--remove`, or re-run after reverting the workspace). If a change must NOT be
   installed yet, the owner says so in the HANDOVER entry for that version.**
+- Variants (dual release + local dev pak, plan: `docs/dual-release-plan.md`):
+  `tools/pack_mod.sh mods/chaos-reinforcements --variant core|extended|dev`;
+  `tools/pak-switch.sh core|extended|dev` rebuilds + swaps the installed pak
+  (same mod UUID — only ONE variant loadable at a time; reload game between
+  switches). Flag curation: `variant-review/v3-flags.txt`
+  (`both|core|extended|dev|skip`; `dev` = local-only test pak = extended +
+  dev-flagged blocks, never released) → `python3 tools/variant_review.py
+  collect --strict` → manifest `mods/chaos-reinforcements/variant-manifest.txt`
+  feeds `tools/build_variant_stats.py`. Layer dirs may be parked as `<layer>2`
+  (`tools/local-datamode.sh`); classification/review tools tolerate both.
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability

@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **DEV VARIANT IMPLEMENTED (2026-12-26, branch `feat/dev-variant`) — owner in-game test next.**
+  Third local-only pak: flag `dev` in `variant-review/v3-flags.txt` (19 blocks:
+  18 `ARM_Underwear_*` + `UND_StrengthChair_Leg_Passive`, formerly `skip`);
+  dev pak = extended + dev blocks, same mod UUID, never released; promoting an
+  experiment = re-flag + rebuild. `tools/pak-switch.sh core|extended|dev`
+  rebuilds + swaps the installed pak (removes all three ChaosReinforcements
+  paks from Mods first). Verified at generator/pak level: extended output
+  IDENTICAL pre/post change (no regression); dev pak contains the 18 underwear
+  entries + chair passive (`AbilityOverrideMinimum(Strength,19)`), extended pak
+  has 0 underwear entries; `collect --strict` exit 0 (1975 extended + 19 dev,
+  0 uncurated). Classification/review tools now parked-dir tolerant (`<layer>2`)
+  — tested on a fake parked tree. Layer dirs currently UNPARKED (loose files
+  live). **Owner test:** `tools/pak-switch.sh dev` → new honour char →
+  underwear items have stats; `extended` → underwear absent, XP curve present;
+  `core` → vanilla progression, no overrides. Reload between switches; Enable
+  all if the mod list reset. After dev works: on-disk layout for the 3-pak
+  workflow (what goes where + storage), then the attribution cleanup pass.
+
 - **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12).** Fresh-level-1
   XP-key probes (`tools/probe-loose-loading.sh`) proved: invented-name loose `.txt` files DO
   load (read first; add-only, lose ties to pak-listed files); loose files at vanilla paths
@@ -11,8 +29,7 @@
   curve variants (only `Level1=25` sources in the setup). AGENTS.md landmine corrected in
   the same PR. Queued: move `XPData-*` variants out of layer Stats dirs (they load in
   normal play); attribution list at `variant-review/attribution-v1.txt` (10,274 blocks)
-  feeds the cleanup/re-sync pass. Next up per owner plan: dev variant (flag `dev`,
-  `--variant dev`, pak-switch tool), then on-disk layout for the 3-pak workflow.
+  feeds the cleanup/re-sync pass.
 
 - **v4.0.2 RELEASED (2026-12-26) — Extended stats fix confirmed in-game by owner, beta tester next.**
   Owner verified the v2 paks in-game: XP curve applies (level 2 = 26 XP, cap 50)

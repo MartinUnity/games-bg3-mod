@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Core/Extended variant review workflow (plan D2/D3).
+"""Core/Extended/Dev variant review workflow (plan D2/D3).
 
 generate: per repo stats file, write a unified diff (current vanilla -> repo)
           to the review dir, plus a central flags template with one line per
@@ -19,6 +19,7 @@ Flag values (last field of each flags line):
   both      curated: ship in Core AND Extended
   core      curated: Core only
   extended  curated: Extended only
+  dev       curated: Dev pak only (local experiments; dev pak = Extended + dev)
   skip      curated: ship in neither (current vanilla wins)
   ?         legacy: category default (additions->both, edits/drift->extended), uncurated
 
@@ -46,16 +47,15 @@ DEFAULTS = {
     "vanilla-drift": "extended",
 }
 LISTED = set(DEFAULTS)  # categories that get a flags line
-VALID = {"both", "core", "extended", "skip", "?"}
+VALID = {"both", "core", "extended", "dev", "skip", "?"}
 FLAG_RE = re.compile(r"^(?P<file>.+?) :: (?P<kind>\w+) (?P<name>.+?) :: "
                      r"(?P<cat>[\w-]+) :: (?:default=(?P<def>\w+) :: )?"
                      r"flag=(?P<flag>\S+)\s*$")
 
 
 def repo_files():
-    return sorted(p for layer in C.LAYERS
-                  for p in (C.REPO / layer).rglob("*.txt")
-                  if "Stats/Generated" in str(p))
+    """Canonical rel paths (as Paths) of layer stats files, parked-dir tolerant."""
+    return [pathlib.Path(r) for r in C.repo_stats_files()]
 
 
 def vanilla_path(rel):
@@ -91,7 +91,7 @@ def generate():
     flag_lines = [
         "# Variant flags - every line starts UNCURATED: flag=both,1",
         "# Curate a line by removing ',1' and/or setting the value:",
-        "#   both | core | extended | skip   (plain value = curated)",
+        "#   both | core | extended | dev | skip   (plain value = curated)",
         "# '?' = legacy: category default (additions->both, edits/drift->extended), uncurated.",
         "# Progress: python3 tools/variant_review.py collect [--strict]",
         "# generate refuses to overwrite a flags file that has curated lines.",
@@ -99,9 +99,9 @@ def generate():
     ]
     n_files = n_blocks = 0
     for path in repo_files():
-        rel = path.relative_to(C.REPO)
+        rel = path  # canonical rel Path (repo_stats_files normalizes parked dirs)
         van_path = vanilla_path(rel)
-        repo_txt = path.read_text(errors="ignore")
+        repo_txt = C.src_path(rel).read_text(errors="ignore")
         van_txt = van_path.read_text(errors="ignore") if van_path.exists() else ""
         repo_b = C.parse_blocks(repo_txt)
         base_txt = C.baseline_text(str(rel))
