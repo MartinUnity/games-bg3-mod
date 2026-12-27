@@ -1098,8 +1098,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   a unique blue/Rare +2 Charisma custom ring). That probe changed only Danthelon's roll
   from `0,65;1,1` to `1,1`. Observation 023 later loaded the exact approved build and
   produced two valid probable misses with guaranteed non-ring output but no custom ring;
-  that is not positive low-percent or rate proof. Actual vendor stock remains untested.
-  Binary encounter→table wiring and actual vendor stock are separate routes and remain
+  that is not positive low-percent or rate proof. Observation 024 then proved an actual
+  vendor-stock route: after controlled depletion/reset, Arron's `DEN_Entrance_Trade`
+  generated a new custom `FOR_Random_Ring_Con_2` ring with its exact tooltip. This proves
+  that vendor parent route and temporary guaranteed override, not Danthelon/LOW wiring
+  or the approved rate. Binary encounter wiring and other vendor routes remain
   unverified; see §14.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
@@ -1210,13 +1213,16 @@ Consequences:
   Lua runs (a stale timestamp = never loaded); (2) `Script Extender Logs/Extender Runtime
   *.log` per launch; (3) a `ModuleShortDesc` entry for the mod UUID in
   `PlayerProfiles/Public/modsettings.lsx` (the LIVE file — the profile-root
-  `modsettings.lsx` is a stale 2024 artifact). Fix = enable in the Mods menu
-  (Enable all) + full game restart; mod-list changes do not apply mid-session.
+  `modsettings.lsx` is a stale 2024 artifact); and (4) the **full active Folder+UUID
+  module set** against a known-good backup, not just the one mod being tested. Fix =
+  restore the exact known-good modsettings/module set + full game restart; **do not
+  blindly Enable all**, because inactive paks may be present (`ModFixer.pak` in
+  observation 024). Mod-list changes do not apply mid-session.
 - Same-UUID variant swaps (Core/Extended/Dev paks) are safe file-wise, but after any
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
 
-## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–023, 2026-12-27)
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–024, 2026-12-27)
 
 - Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
   inventoryHolder, tableID, level, finder)` worked there and generated real items from
@@ -1239,6 +1245,21 @@ Consequences:
   clothing route. Two misses give no positive low-percent witness or rate measurement;
   vendor phase was not performed. Later reloads without documented fresh calls/controls
   were not counted. The exact Core profile was restored afterward.
+- Observation 024 proved **actual vendor stock**, not just raw generation. Arron's
+  placed template uses `DEN_Entrance_Trade`; a temporary complete atomic parent override
+  added one guaranteed `T_FOR_Random_Ring` roll. Initial custom stock was baseline only.
+  On a disposable level-7 save, the owner bought one Revivify scroll and the one custom
+  Amethyst ring (3→2 and 1→0), saved, took one long rest, saved/reloaded, and verified
+  purchase persistence. Controls regenerated (Revivify 3, torches 2), and a **new Dark
+  Ring — Rare, Constitution +2, Proficiency in Constitution Saving Throws — matched
+  `FOR_Random_Ring_Con_2` exactly**. The six-variant pool makes the changed ability
+  valid and rules out simple rollback of the bought Cha ring. This proves Arron's live
+  vendor route and temporary parent override, plus a working reset route in that save;
+  it does not prove initial stock origin, Danthelon/LOW wiring, approved `0,65;1,1`
+  behavior, or a rate. Initial vendor stock can persist across pak swaps, so depletion,
+  a guaranteed control, and purchase-persistence checks are required for attribution.
+  The full active Folder+UUID module set matched backup; other mods remain outside the
+  offline attribution graph. Exact Core was restored afterward.
 - Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
   produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
   Changing finder alone did not unlock A; a fresh recipient or clean reload did, and
@@ -1250,4 +1271,5 @@ Consequences:
   `Clothes_Magic_Random` at explicit level 14 produced one SL7+ pool item plus one SL14+
   blue/+2 necklace. The owner chose to **keep this multi-item behavior for this PR**.
   Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
-  Actual binary encounter wiring and vendor stock remain unverified.
+  Actual binary encounter wiring and other vendor routes remain unverified; Arron's
+  vendor route is proven by observation 024.

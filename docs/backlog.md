@@ -29,7 +29,9 @@ when they graduate. Date each entry; delete when done or rejected.
   Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring). Observation
   023 loaded the exact approved build and produced two valid probable misses with
   guaranteed non-ring output but no custom ring; this is not positive low-percent or rate
-  proof. Actual vendor stock remains untested.
+  proof. Observation 024 then proved a temporary guaranteed Arron parent override in
+  actual vendor stock after controlled depletion/reset; this does not positively verify
+  the approved low-percent Danthelon/LOW routes or their rate.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -60,17 +62,21 @@ when they graduate. Date each entry; delete when done or rejected.
   `0,65;1,1` (about 1.5%). The ring selector has **12 items / 24 parents / 34 root
   reachers**. Its readable graph formerly had zero trader-like roots; the owner has
   since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader` and
-  `WYR_Danthelon_Trader`. Actual vendor wiring/stock remains unverified.
+  `WYR_Danthelon_Trader`. Observation 024 proved Arron's live vendor route with a
+  separate temporary guaranteed parent probe; the approved Danthelon/LOW routes remain
+  unverified.
   **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
   shoes level 8 and `Clothes_Magic_Random` level 14, and observation 022 proved an
   existing-vanilla override with a temporary guaranteed Danthelon probe. Observation 023
   passed the approved build's load/call controls but produced two valid probable misses,
-  not a positive low-percent witness. The owner kept the multi-item behavior; no band edits
-  were made. A positive low-percent witness, actual vendor stock, and the live rate remain
-  open verification items.
+  not a positive low-percent witness. Observation 024 then produced a positive actual-stock
+  witness for Arron's temporary guaranteed parent route after controlled depletion/reset;
+  the owner kept the multi-item behavior and made no band edits. A positive approved-low%
+  witness, Danthelon/LOW actual stock, and the live rate remain open verification items.
   Before PR:
-  1. Verify actual stock for the two new ring-trader overrides and complete the
-     intended very-low-chance mob-drop/specific-trader routes, including the unwired
+  1. Verify actual stock for the two new ring-trader overrides with a fresh authorized
+     accessible vendor/save (Arron's mechanism proof does not substitute), and complete
+     the intended very-low-chance mob-drop/specific-trader routes, including the unwired
      body/cloak/shoes/boots vendor wrappers.
   2. Choose the necklace vendor's low-percent roll (currently guaranteed `1,1`)
      and resolve `DEN_Weaponsmith_Trade`'s duplicate guaranteed vendor-chain plus

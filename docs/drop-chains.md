@@ -303,8 +303,9 @@ object category "T_FOR_Random_Ring",1,0,0,0,0,0,0,0
 ```
 
 This is a table-roll chance followed by the existing one-ring level selector, not a
-proven vendor-restock probability. No necklace or clothes-parent route changed. Actual
-vendor wiring/stock remains unverified because the story connection is binary.
+proven vendor-restock probability. No necklace or clothes-parent route changed. These
+two traders' vendor wiring/stock remained unverified after observation 023; observation
+024 later proved a separate Arron route (below), not Danthelon/LOW or the approved rate.
 
 Observation 021 used a separately authorized Extended pak and raw client console.
 Custom `FOR_Random_Ring` generated a real +1 Strength ring, proving own-module loading
@@ -320,6 +321,22 @@ suppressed per inventory recipient in this probe session; fresh recipients or cl
 reloads worked, and finder reuse was safe. This harness behavior is not normal loot
 semantics (GOTCHAS §14).
 
+Observation 024 then proved **actual vendor stock** with a separate temporary guaranteed
+Arron probe. Arron's placed template uses `DEN_Entrance_Trade`; the probe emitted a
+complete atomic current-vanilla union of that parent plus only a guaranteed
+`T_FOR_Random_Ring` roll. Initial custom stock was baseline only. On a disposable
+level-7 save, the owner bought one Revivify scroll and the one custom Amethyst ring
+(3→2 and 1→0), saved, took one long rest, saved/reloaded, and verified purchase
+persistence. Controls regenerated (Revivify 3, torches 2), and a **new Dark Ring —
+Rare, Constitution +2, Proficiency in Constitution Saving Throws — matched
+`FOR_Random_Ring_Con_2` exactly**. The six-variant pool makes the changed ability valid
+and rules out simple rollback of the bought Cha ring. This proves Arron's live vendor
+route and temporary parent override, not initial stock origin, Danthelon/LOW wiring,
+approved `0,65;1,1` behavior, or a rate. Burnished Necklace also matched
+`ARM_Zeth_CHA_Necklace_1`, but no specific necklace route is attributed. No direct
+GenerateTreasure call was needed; exact Core was restored afterward. Evidence:
+`build/treasure-review/arron-vendor-probe/` and observation 024.
+
 Boundary results:
 
 - `ST_ClothArmor_Shoes`: explicit level 5 control produced one green/+1 pair; level 8
@@ -330,7 +347,8 @@ Boundary results:
 Overlapping guaranteed subtables therefore rolled independently in both tables. The
 owner chose **KEEP this multi-item behavior for this PR**; no band edits were made.
 Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
-Actual binary encounter drops and vendor stock remain unverified.
+Actual binary encounter drops and other vendor routes remain unverified; Arron's
+vendor route is proven by observation 024.
 
 Current state after the batch: flags + manifest **2,024 = 531 extended / 18 dev /
 1,475 skip**, zero uncurated or stale; queue **80 resolved / 120 open**, all unlisted.
@@ -342,10 +360,11 @@ inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **848 = 63
 is **633 / 212 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf`
 round-trips match. The profile was restored to the exact pre-probe Core pak; the new
 ring-trader paks are NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
-`build/treasure-review/ring-approved-vendor-verification/phase1/`, and observations
-021–023. Observation 022's existing-vanilla override proof used a temporary guaranteed
+`build/treasure-review/ring-approved-vendor-verification/phase1/`,
+`build/treasure-review/arron-vendor-probe/`, and observations 021–024. Observation 022's existing-vanilla override proof used a temporary guaranteed
 probe; observation 023's approved-build smoke test produced two valid probable misses and
 no positive ring witness. The exact Core profile was restored after each probe; their logs
 are `docs/disposable-text/022-guaranteed-danthelon-override-probe.log` and
-`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`. Older batch
-counts above are historical; this section is current.
+`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log` and
+`docs/disposable-text/024-arron-guaranteed-vendor-probe.log`. Older batch counts above
+are historical; this section is current, including observation 024's Arron-only positive.

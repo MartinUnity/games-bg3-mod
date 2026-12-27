@@ -22,9 +22,10 @@ Observation 022 subsequently proved an existing-vanilla redefinition with a temp
 guaranteed Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring).
 Observation 023 loaded the exact approved build and produced two valid probable misses
 with guaranteed non-ring output but no custom ring; this is not positive low-percent or
-rate proof. Actual vendor stock remains untested.
-Seven audit findings, the owner's ability edits, remaining wearable/ring coverage and
-live vendor verification, and eventual source cleanup remain
+rate proof. Observation 024 then proved a temporary guaranteed Arron parent override in
+actual vendor stock after controlled depletion/reset; approved Danthelon/LOW stock and
+rate remain unverified. Seven audit findings, the owner's ability edits, remaining
+wearable/ring coverage and live vendor verification, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids, not authorship proof. No
 flags, manifest rows, or source content are changed by the diff tool.
 
@@ -389,15 +390,18 @@ Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
 to current vanilla. Danthelon's whole-table review found only a missing current-vanilla
 guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner explicitly approved
 restoring those two lines. Each table's final diff against current vanilla is only the
-two ring lines. No necklace or clothes-parent route changed. Actual vendor wiring/stock
-remains unverified.
+two ring lines. No necklace or clothes-parent route changed. Danthelon/LOW vendor
+wiring/stock remained unverified after observation 023; observation 024 later proved a
+separate Arron route (below).
 
 Observation 021 proved own-module loading of new custom treasure tables and explicit
 `GenerateTreasure` treasure levels. Observation 022 then proved an existing-vanilla
 redefinition with a temporary guaranteed Danthelon roll (85 items, including a unique
 blue/Rare +2 Charisma ring). Observation 023 loaded the exact approved build and produced
 two valid probable misses with guaranteed non-ring output but no custom ring; this is not
-positive low-percent or rate proof. Actual vendor stock remains untested.
+positive low-percent or rate proof. Observation 024 subsequently proved actual vendor
+stock for Arron's temporary guaranteed parent route; approved Danthelon/LOW stock remains
+untested.
 `ST_ClothArmor_Shoes` level 8 produced one green/+1
 and one blue/+2 pair; `Clothes_Magic_Random` level 14 produced one SL7+ pool item plus
 one SL14+ blue/+2 necklace. Overlapping guaranteed subtables rolled independently in
@@ -418,6 +422,47 @@ Offline paks retain **34 / 42 / 42 entries**, all nine `.lsf` round-trips match,
 exact pre-probe Core pak was restored; the new ring-trader paks are NOT installed.
 Artifacts: `build/treasure-review/ring-trader-final/`, `ring-trader-resolved.tsv`, and
 observation 021. This section supersedes the earlier open boundary/probe task status.
+
+### Arron guaranteed vendor probe (observation 024, 2026-12-27)
+
+A separate temporary Extended artifact (794,146 bytes, SHA256 `82aae231…`) emitted a
+complete atomic current-vanilla Gustav+GustavDev union of Arron's actual
+`DEN_Entrance_Trade` parent without `CanMerge`, plus only `new subtable "1,1"` and
+`object category "T_FOR_Random_Ring",1,0,0,0,0,0,0,0`. Danthelon/LOW stayed at approved
+`0,65;1,1`. Source was restored byte-for-byte immediately after building. Fresh
+re-extraction of both hash-pinned paks proved 42 identical package paths, approved 175
+tables vs probe 176 with only `DEN_Entrance_Trade` added, all 175 common tables
+byte-identical, and an effective Arron diff of exactly the two probe lines. Non-table
+text was identical; three rebuilt LSF binaries differed byte-wise but round-tripped to
+identical LSX. Staged refs were 176 tables / 1,100 refs / 0 errors / 2 inherited warnings.
+
+Arron's placed template is `S_DEN_ServantPlight_005`, MapKey
+`13db744d-8a48-4131-8801-fd5fc289fdf6`; its DisplayName loca resolves to Arron and its
+`TradeTreasures` root is `DEN_Entrance_Trade`. Load gate PASS required the exact hash,
+fresh client/server logs, `!chaos_root` 1958, and all **19 active Folder+UUID module
+entries** matching the fresh backup. **Do not blindly Enable all:** `ModFixer.pak` is
+present but inactive. Recovery is exact known-good modsettings/module-set restoration,
+not enabling every pak.
+
+Initial custom Amethyst/Tarnished stock was baseline only. On disposable level-7 save
+`Tav - Quicksave 347 - Wilderness`, the owner bought one Revivify scroll and the one
+custom Amethyst ring (3→2 and 1→0), saved, took one long rest, saved/reloaded, and
+verified every step including purchase persistence. Controls regenerated (Revivify 3,
+torches 2). A **new Dark Ring — Rare, Constitution +2, Proficiency in Constitution
+Saving Throws, exact custom root description — matched `FOR_Random_Ring_Con_2`**.
+The six-variant pool makes the changed ability valid and rules out simple rollback of
+the bought Cha ring. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no
+specific necklace route is attributed.
+
+**Conclusion:** actual post-reset stock proves Arron's live vendor route and temporary
+guaranteed parent override. It does not prove initial stock origin, Danthelon/LOW
+wiring, approved `0,65;1,1` behavior, or a live rate. Other installed mods remain
+outside the offline attribution graph; the full module set matched backup and the exact
+custom tooltip is the live identifier. No direct GenerateTreasure call was needed.
+After explicit closed/restore confirmation, `RESTORE_OK` returned only Core 753,931
+bytes, SHA256 `492da4ba…`, with modsettings `a7fecf7e…`; Extended/Dev are absent and
+both match backup byte-for-byte. Evidence: `build/treasure-review/arron-vendor-probe/`
+and `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`.
 
 ## Record and apply decisions in small batches
 

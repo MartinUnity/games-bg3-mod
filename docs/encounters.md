@@ -114,8 +114,11 @@ emits the pak-side own-module tree. Use cases:
   proven** (observation 022: a temporary guaranteed Danthelon roll generated 85 items,
   including a unique blue/Rare +2 Charisma ring). Observation 023 loaded the exact approved
   build and produced two valid probable misses with guaranteed non-ring output but no custom
-  ring; this is not positive low-percent or rate proof. Actual vendor stock remains untested.
-  Binary encounter→table wiring and actual vendor stock are separate, unverified routes.
+  ring; this is not positive low-percent or rate proof. Observation 024 then proved actual
+  vendor stock for Arron's temporary guaranteed `DEN_Entrance_Trade` parent after controlled
+  depletion/reset, producing a new exact `FOR_Random_Ring_Con_2` ring. This does not prove
+  Danthelon/LOW wiring or the approved rate. Binary encounter wiring and other vendor routes
+  remain unverified.
 
 ## Route 6 — Custom root templates via pak-level template files — ✅ PROVEN MECHANISM (registration), ⚠️ first live spawn pending
 

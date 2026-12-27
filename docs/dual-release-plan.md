@@ -213,7 +213,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   temporary guaranteed Danthelon probe (85 items, including a unique blue/Rare +2
   Charisma ring). Observation 023 loaded the exact approved `0,65;1,1` build and produced
   two valid probable misses with guaranteed non-ring output but no custom ring; this is
-  not positive low-percent or rate proof. Actual encounter/vendor wiring remains untested.
+  not positive low-percent or rate proof. Observation 024 then proved Arron's actual vendor
+  route with a temporary guaranteed parent override and a new exact custom ring after
+  controlled depletion/reset. Danthelon/LOW and binary encounter wiring remain untested.
   Full V5 both-variant validation also remains open, including Core mobs whose Equip.lua
   gear refs resolve to Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
@@ -276,8 +278,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
 - `tools/pak-switch.sh core|extended|dev` rebuilds the variant
   (`pack_mod.sh --variant X --out build/paks`) and swaps the installed pak in
   the profile Mods dir (removes all three `ChaosReinforcements*.pak` first,
-  leaves other mods untouched). Reload the game between switches; use
-  Enable all in the Mods menu if the mod list was reset.
+  leaves other mods untouched). Reload the game between switches; if the mod list was
+  reset, restore the exact known-good modsettings/active module set rather than blindly
+  using Enable all (inactive paks may be present), and verify the full Folder+UUID set.
 - Classification/review tools retain a legacy `<layer>2` read fallback for old
   worktrees; `tools/local-datamode.sh` itself is obsolete after the relocation.
   `classify_game_changes.py` and `variant_review.py` resolve canonical rel paths either way.

@@ -164,7 +164,8 @@ the resulting two-item behavior for this PR** (see §10).
 `FOR_Random_Ring` remains the central source for all 12 custom rings (24 parents /
 34 root reachers). Its readable graph formerly had zero name-based trader-like roots;
 the owner has since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader`
-and `WYR_Danthelon_Trader`. Actual vendor wiring/stock is still unverified (see §10).
+and `WYR_Danthelon_Trader`. Danthelon/LOW vendor wiring remains unverified; observation
+024 proved a separate Arron route (see §10).
 Removing the ring selector alone causes 24 errors; removing the all-clothes pool alone
 causes 26.
 
@@ -203,8 +204,8 @@ current vanilla. Danthelon's whole-table review found only a missing current-van
 guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner explicitly approved
 restoring it. Each table's final diff against current vanilla is only the two ring
 lines. This adds a table-roll chance followed by the existing one-ring level selector;
-it is not proof of vendor-restock probability or actual stock, because vendor wiring
-is binary and remains unverified.
+it is not proof of vendor-restock probability or actual stock. Danthelon/LOW wiring
+remains unverified; observation 024 proved a separate Arron route (below).
 
 Observation 021 proved own-module loading of new custom treasure tables and explicit
 `GenerateTreasure` treasure levels after relocation. Observation 022 subsequently proved
@@ -226,6 +227,19 @@ fresh recipients or clean reloads worked and finder reuse was safe. This is not 
 chest/corpse/vendor loot semantics (GOTCHAS §14). Raw client calls are not in the
 server Chaos log.
 
+Observation 024 then proved **actual vendor stock** with a separate temporary guaranteed
+Arron probe. After controlled depletion of one Revivify scroll and the initial custom
+Amethyst ring, a documented long rest + save + reload regenerated the controls and
+produced a **new Dark Ring — Rare, Constitution +2, Proficiency in Constitution Saving
+Throws — matching `FOR_Random_Ring_Con_2` exactly**. The six-variant pool makes the
+changed ability valid and rules out simple rollback of the bought Cha ring. This proves
+Arron's live `DEN_Entrance_Trade` route and temporary guaranteed parent override, not
+initial stock origin, Danthelon/LOW wiring, approved `0,65;1,1` behavior, or a rate.
+Initial vendor stock was baseline only; purchase persistence and guaranteed controls
+were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no specific
+necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
+was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
+
 Current batch state: flags + manifest **2,024 = 531 extended / 18 dev / 1,475 skip**;
 queue **80 resolved / 120 open**. Extended/Dev have **175 tables / 1,075 refs / 0
 errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev **866 =
@@ -233,8 +247,10 @@ errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev *
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
 restored. The new ring-trader paks are NOT installed. Evidence:
 `build/treasure-review/ring-trader-final/`,
-`build/treasure-review/ring-approved-vendor-verification/phase1/`, and observations
-021–023. Observation 023 produced two valid probable misses and no positive ring witness;
-the exact Core profile was restored after each probe. Logs:
-`docs/disposable-text/022-guaranteed-danthelon-override-probe.log` and
-`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`.
+`build/treasure-review/ring-approved-vendor-verification/phase1/`,
+`build/treasure-review/arron-vendor-probe/`, and observations 021–024. Observation 023
+produced two valid probable misses; observation 024 produced the Arron-only positive.
+The exact Core profile was restored after each probe. Logs:
+`docs/disposable-text/022-guaranteed-danthelon-override-probe.log`,
+`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`, and
+`docs/disposable-text/024-arron-guaranteed-vendor-probe.log`.

@@ -2,6 +2,35 @@
 
 ## Open right now
 
+- **ARRON GUARANTEED VENDOR PROBE (observation 024, 2026-12-27) — POSITIVE live vendor route; exact Core restored.**
+  Temporary Extended artifact 794,146 bytes, SHA256 `82aae231…`, emitted a complete
+  atomic current-vanilla union of Arron's actual `DEN_Entrance_Trade` parent plus only
+  a guaranteed `T_FOR_Random_Ring` roll. Fresh re-extraction proved all 175 approved
+  common tables byte-identical and the effective Arron diff exactly two lines; source
+  was restored immediately and strict collect remained 2,024 = 531/18/1,475.
+  Load gate PASS: exact hash, fresh client/server logs, `!chaos_root` 1958, and all
+  **19 active Folder+UUID module entries** matching backup. Do not blindly Enable all:
+  `ModFixer.pak` is present but inactive.
+  Initial custom Amethyst/Tarnished stock was baseline only. On disposable level-7 save
+  `Tav - Quicksave 347 - Wilderness`, the owner bought one Revivify scroll and the one
+  custom Amethyst ring (3→2 and 1→0), saved, took one long rest, saved/reloaded, and
+  verified every step including purchase persistence. Controls regenerated (Revivify 3,
+  torches 2). A **new Dark Ring — Rare, Constitution +2, Proficiency in Constitution
+  Saving Throws, exact custom root description — matched `FOR_Random_Ring_Con_2`**.
+  The six-variant pool makes the changed ability valid; it also rules out simple
+  rollback of the bought Cha ring. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`,
+  but no specific necklace route is attributed.
+  **Conclusion:** actual post-reset vendor stock proves Arron's live route and the
+  temporary guaranteed parent override. It does not prove initial stock origin,
+  Danthelon/LOW wiring, approved `0,65;1,1` behavior, or a live rate. No direct
+  GenerateTreasure call was needed. Other mods remain outside the offline graph.
+  After explicit closed/restore confirmation, `RESTORE_OK`: only Core 753,931 bytes,
+  SHA256 `492da4ba…`, remains; modsettings `a7fecf7e…`; Extended/Dev absent and both
+  match backup byte-for-byte. Evidence: `build/treasure-review/arron-vendor-probe/`
+  and observation 024. **Next:** approved-low% Danthelon/LOW stock still needs an
+  accessible authorized vendor/save; continue the necklace/duplicate route, remaining
+  wearable coverage, 120 unlisted decisions, seven audit findings, and full V5.
+
 - **APPROVED LOW% RING-TRADER SMOKE TEST (observation 023, 2026-12-27) — load/call controls passed; two valid misses; no positive ring/vendor proof; exact Core restored.**
   The exact approved Extended artifact (793,890 bytes, SHA256 `2d380d91…`) was installed
   directly without rebuilding. Load gate PASS: fresh Chaos bootstrap and Extender Runtime
