@@ -1,7 +1,7 @@
 # BG3 'mod'
 
 **Installing the mod? See [`install/README.md`](install/README.md)** — or grab a zip
-from the [v4.2 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.2)
+from the [v4.3 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.3)
 (Windows and Linux install scripts included).
 
 **Two variants — pick one** (same mod, never install both at once):

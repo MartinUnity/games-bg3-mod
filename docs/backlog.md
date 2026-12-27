@@ -114,9 +114,9 @@ when they graduate. Date each entry; delete when done or rejected.
   **Beta scheduling note (owner, 2026-12-27):** the current vendor state is accepted
   for the beta tester because confirmed Arron is his primary trader until level 5–7.
   Further vendor testing is deferred to a later round, **not cancelled or marked
-  complete**. Revisit the items below before calling vendor coverage complete for
-  public release; this scheduling decision is not evidence for the untested routes.
-  Before PR:
+  complete**. Revisit the items below before calling vendor coverage complete; the
+  v4.3 public beta does not close them or prove the untested routes.
+  **Deferred past the v4.3 beta (not complete):**
   1. Verify actual stock for the two new ring-trader overrides with a fresh authorized
      accessible vendor/save (Arron's mechanism proof does not substitute), and complete
      the intended very-low-chance mob-drop/specific-trader routes, including the unwired
@@ -146,12 +146,21 @@ when they graduate. Date each entry; delete when done or rejected.
   strict completeness gate; define the report format with the owner before
   generating a tracked release document.
 
-## Owner-reported follow-ups (2026-12-27)
+## Beta follow-ups (owner decisions 2026-12-27)
 
-- **Mephit summon hard-crash follow-up**: a level-4 Mephit summon previously hard-crashed
-  BG3 without logs. A wrong `Mephit_Mud_ConjureElemental` entry from an old full
-  `Character.txt` copy is only a hypothesis; **causation is unproven**. Reproduce on the
-  current minimal build and capture evidence before changing stats or recording a cause.
+- **Full V5 Core/Extended in-game validation — deferred past the v4.3 beta**: especially
+  Core mobs whose `Equip.lua` gear refs resolve to Extended-only entries. The owner
+  explicitly deferred this until after beta feedback; do not mark it complete.
+- **Option-A HP clamp — deferred for v4.3**: observation 026 proves numeric MaxHP reads
+  (82/82 at level 7; 73/73 at level 11), but both characters were at full HP. Before
+  implementing a clamp, require a measured boosted mob's current/max HP before and after,
+  negative-status semantics, status-removal behavior, save+reload behavior, an
+  owner-selected cap formula, and mutation coverage. No clamp shipped in v4.3.
+- **Beta leggings report — open**: current paks contain the dress-layer files, but that
+  is not reproduction or fix evidence. Capture build/variant, actual installed pak or
+  SHA256, live `modsettings.lsx`, full `ChaosReinforcements.log`, and
+  save/party/location/race/sex/pack/template ID plus the dress/equip log lines. Local
+  request: `build/v4.3-investigations/leggings-evidence-request.md`.
 
 ## Owner ideas under discussion (2026-12-26)
 

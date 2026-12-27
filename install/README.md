@@ -1,4 +1,4 @@
-# Chaos Reinforcements — installer (v4.2, Core & Extended)
+# Chaos Reinforcements — installer (v4.3, Core & Extended)
 
 Two variants of the same mod — **pick one** (they share one mod UUID, so never
 install both at the same time):
@@ -26,10 +26,10 @@ install both at the same time):
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.2):
+[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.3):
 
-- `ChaosReinforcements-Core-v4.2.zip`
-- `ChaosReinforcements-Extended-v4.2.zip`
+- `ChaosReinforcements-Core-v4.3.zip`
+- `ChaosReinforcements-Extended-v4.3.zip`
 
 Extract the zip. Keep the install scripts and the pak in the same folder.
 The install scripts only copy files from that folder; they do not download
@@ -64,23 +64,33 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## Beta notes (v4.2)
+## Beta notes (v4.3)
 
-- **New since v4.0.2 — HP guardrails:** humanoid NPCs no longer stack the mod's
-  honour HP boost on top of everything else (they stay in the player HP band, plus
-  difficulty/leader boosts), no level-5+ encounters appear before the party can
-  handle them (level 5 grants the extra-attack feat), and wave sizes scale with
-  the party's total level. Newly shipped — your in-game reports are the
-  verification; please tell us if a fight still feels unfair.
-- **New since v4.0.2 — Despawn All:** a **Chaos: Despawn All** button on the
-  settings panel (or `!chaos_despawn` in the Script Extender console) removes
-  everything the mod spawned — wild packs, reinforcement leftovers, the nemesis
-  party (fully reset), our corpses and dropped gear — so a playtest continues
-  without reloading the save. Verified in-game by the owner in multiple saves.
-- Extended's stats ship under the mod's own module folder (the own-module-folder
-  fix from the previous release). Loot-table overrides from a pak are the
-  least-proven part: please report odd or missing loot.
-- Core mobs may lack the custom gear (those entries are Extended-only).
+- **Re-curated Extended content:** old full-file import drift is excluded by the
+  variant manifest, and strict offline content audits pass with zero findings for
+  both release variants. This is offline validation, not full in-game coverage.
+- **Validation still deferred:** full V5 Core/Extended in-game validation waits for
+  beta feedback. Core mobs may lack custom gear because those entries are
+  Extended-only. Vendor coverage is also incomplete: Arron's mechanism and necklace
+  route have positive in-game witnesses, but the approved low-percent
+  Danthelon/LOW routes, other vendor wrappers, and live rates remain unverified.
+- **HP guardrails; no new clamp:** the existing humanoid honour-HP, encounter-level,
+  and party-level wave-budget guardrails remain. Diagnostics now read numeric
+  current/max HP, but v4.3 does **not** add an HP clamp. Boosted-mob before/after
+  measurements, negative-status/removal/save-reload behavior, and a cap formula are
+  still future work. Please report unfair fights or deathballs with the log and save.
+- **Mephit summoning:** the old full-file Character override is no longer shipped.
+  The owner verified level-4 Mephit summoning without a crash on the local
+  investigation build; this does not prove the historical crash's cause. Please
+  report any recurrence on the release variant.
+- **Leggings report still open:** some humanoids/half-elves were reported without
+  leggings. The dress-layer files ship, but that is not a confirmed fix. Please
+  include the variant, installed pak SHA256, full `ChaosReinforcements.log`, live
+  `modsettings.lsx`, and save/party/location/race/sex/pack/template details.
+- **Despawn All:** the **Chaos: Despawn All** settings-panel button (or
+  `!chaos_despawn` in the Script Extender console) removes mod-spawned wild packs,
+  reinforcement leftovers, the nemesis party, corpses, and dropped gear. Verified
+  in-game by the owner in multiple saves.
 - Local test items are excluded from both variants.
 
 Use a disposable save: SE mods mark saves as modded and disable achievements.
