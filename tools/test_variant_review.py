@@ -380,6 +380,153 @@ class VariantReviewDiffFixtures(unittest.TestCase):
             (str(rel), "treasuretable", "T_Absent"): "skip",
         })
 
+    def test_incremental_appends_only_missing_rows_and_is_idempotent(self):
+        new_block = """new entry "TestNew"
+type "PassiveData"
+using "_PASSIVES"
+data "Boosts" "New"
+"""
+        self.write(self.repo_root / self.rel, REPO_BLOCK + new_block)
+        original = (
+            "# curated header\n"
+            f"{self.rel} :: entry TestPassive :: owner-edit-vanilla :: flag=extended"
+        ).encode("utf-8")  # deliberately no trailing newline
+        V.FLAGS.write_bytes(original)
+        manifest_sentinel = b"manifest sentinel\r\n"
+        V.MANIFEST.write_bytes(manifest_sentinel)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            missing = V.incremental()
+
+        self.assertEqual(missing, [(str(self.rel), "entry", "TestNew")])
+        updated = V.FLAGS.read_bytes()
+        self.assertTrue(updated.startswith(original + b"\n"))
+        self.assertIn(
+            f"{self.rel} :: entry TestNew :: owner-addition :: flag=both,1".encode(),
+            updated,
+        )
+        self.assertEqual(V.MANIFEST.read_bytes(), manifest_sentinel)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            second = V.incremental()
+        self.assertEqual(second, [])
+        self.assertEqual(V.FLAGS.read_bytes(), updated)
+        self.assertEqual(V.MANIFEST.read_bytes(), manifest_sentinel)
+
+    def test_incremental_reports_category_drift_without_duplicating_identity(self):
+        original = (
+            f"{self.rel} :: entry TestPassive :: vanilla-drift :: flag=extended\n"
+        )
+        V.FLAGS.write_text(original)
+        V.MANIFEST.write_bytes(b"sentinel\n")
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            missing = V.incremental()
+        self.assertEqual(missing, [])
+        self.assertEqual(V.FLAGS.read_text(), original)
+        self.assertIn("NOTE category changed", stdout.getvalue())
+        self.assertEqual(V.FLAGS.read_text().count(" entry TestPassive "), 1)
+
+    def test_check_accepts_fresh_state_without_writing(self):
+        V.FLAGS.write_text(
+            f"{self.rel} :: entry TestPassive :: owner-edit-vanilla :: flag=extended\n"
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        before = (V.FLAGS.read_bytes(), V.MANIFEST.read_bytes())
+        with contextlib.redirect_stdout(io.StringIO()):
+            errors = V.check()
+        self.assertEqual(errors, [])
+        self.assertEqual((V.FLAGS.read_bytes(), V.MANIFEST.read_bytes()), before)
+
+    def test_check_missing_rows_fail_closed_and_allow_unlisted_is_narrow(self):
+        V.FLAGS.write_text("# no decisions yet\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        with contextlib.redirect_stdout(io.StringIO()):
+            errors = V.check()
+        self.assertTrue(any("missing required flag row" in error for error in errors))
+        with contextlib.redirect_stdout(io.StringIO()):
+            allowed = V.check(allow_unlisted=True)
+        self.assertEqual(allowed, [])
+
+        V.FLAGS.write_text(
+            f"{self.rel} :: entry TestPassive :: owner-edit-vanilla :: flag=both,1,2\n"
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        for allow in (False, True):
+            with self.subTest(allow_unlisted=allow):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    errors = V.check(allow_unlisted=allow)
+                self.assertTrue(any("uncurated flag row" in error for error in errors))
+
+    def test_check_stale_flag_row_fails_even_with_allow_unlisted(self):
+        other = "GustavDev/Stats/Generated/Data/Other.txt"
+        V.FLAGS.write_text(
+            f"{other} :: entry Missing :: owner-addition :: flag=extended\n"
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        with contextlib.redirect_stdout(io.StringIO()):
+            errors = V.check(allow_unlisted=True)
+        self.assertTrue(any("stale flag row" in error for error in errors))
+
+    def test_check_detects_flags_edited_without_collect(self):
+        row = f"{self.rel} :: entry TestPassive :: owner-edit-vanilla :: flag=extended\n"
+        V.FLAGS.write_text(row)
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        V.FLAGS.write_text(row.replace("flag=extended", "flag=skip"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            errors = V.check()
+        self.assertTrue(any("decision map differs" in error for error in errors))
+
+    def test_strict_collect_rejects_invalid_and_duplicate_flags_before_writing(self):
+        row = f"{self.rel} :: entry TestPassive :: owner-edit-vanilla :: flag=extended\n"
+        V.FLAGS.write_text("not a flag\n" + row + row)
+        with self.assertRaises(SystemExit):
+            V.collect(strict=True)
+        self.assertFalse(V.MANIFEST.exists())
+
+    def test_manifest_loader_rejects_malformed_duplicate_invalid_and_uncurated(self):
+        old_manifest = B.MANIFEST
+        B.MANIFEST = self.root / "strict-manifest.txt"
+        row = f"{self.rel} :: entry TestPassive :: extended\n"
+        cases = {
+            "malformed": "not a manifest row\n",
+            "duplicate": row + row,
+            "invalid variant": row.replace(":: extended", ":: sideways"),
+            "uncurated": row.replace(":: extended", ":: extended :: uncurated"),
+        }
+        try:
+            for name, text in cases.items():
+                with self.subTest(name=name):
+                    B.MANIFEST.write_text(text)
+                    with self.assertRaises(SystemExit):
+                        B.load_decisions()
+        finally:
+            B.MANIFEST = old_manifest
+
+    def test_generate_and_check_share_xp_variant_required_set(self):
+        xp_rel = Path("Shared/Stats/Generated/Data/XPData-67.txt")
+        self.write(self.repo_root / xp_rel, 'key "Level1","2"\n')
+        self.write(self.vanilla_root / xp_rel, 'key "Level1","1"\n')
+        V.repo_files = lambda: [self.rel, xp_rel]
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.generate()
+        generated = V.FLAGS.read_text()
+        self.assertIn(" entry TestPassive ", generated)
+        self.assertNotIn("XPData-67.txt", generated)
+
+        V.FLAGS.write_text(generated.replace("flag=both,1", "flag=extended"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            V.collect()
+        with contextlib.redirect_stdout(io.StringIO()):
+            errors = V.check()
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,10 +19,13 @@ meta.lsx ModuleInfo), which pack_mod.sh merges into its staging area.
   python3 tools/build_variant_stats.py extended [--out DIR]
   python3 tools/build_variant_stats.py core     [--out DIR]
   python3 tools/build_variant_stats.py dev      [--out DIR]  (local experiments pak)
+  python3 tools/build_variant_stats.py extended --allow-unlisted [--out DIR]
+                                      (explicit review evidence only; invalid,
+                                      uncurated, or stale manifest state still fails)
 
 Default out: build/variant-stats/<variant>/ (gitignored).
 
-Emission rules (owner rulings 2026-12-26):
+Emission rules (owner rulings 2026-12-26; fail-closed gate 2026-12-27):
 - Source files are the on-disk layer stats files (<Layer>/Stats/**/*.txt),
   grouped by their path minus the layer component, so e.g. Shared/.../Armor.txt
   and Gustav/.../Armor.txt merge into ONE target Stats/Generated/Data/Armor.txt.
@@ -35,15 +38,11 @@ Emission rules (owner rulings 2026-12-26):
 - A block's variant decision is the WINNING layer's manifest line. Winners
   with no manifest line are compared against their own layer's vanilla:
     identical            -> omitted silently (vanilla applies, same as local)
-    differs              -> Extended only (owner ruling: unlisted changed
-                            content ships in Extended, never Core) + reported
-    absent from vanilla  -> entries: present in baseline ffdc1a0 => LEGACY,
-                            excluded from BOTH (owner ruling, 11 entries);
-                            absent from baseline => true addition, Extended only.
-                            treasure tables: treated as unlisted changed tables
-                            -> Extended only (owner ruling for unlisted tables;
-                            covers ST_ArmorShield, which emitted tables
-                            reference via T_ST_ArmorShield).
+    differs/absent       -> STRICT ERROR by default; run incremental + curate +
+                            collect --strict. --allow-unlisted restores the old
+                            Extended/Dev default only for explicit review evidence.
+    absent from vanilla  -> entries present in baseline ffdc1a0 remain LEGACY,
+                            excluded from BOTH (owner ruling, 11 entries).
 - Non-winner providers whose payload differs from the winner and that are
   changed vs their own vanilla (or carry an allowed decision) are reported as
   MASKED: they are not live locally either, so the pak correctly omits them.
@@ -94,8 +93,8 @@ ALLOWED = {
     # dev pak = Extended + dev-flagged blocks (local experiments, same mod UUID)
     "dev": {"extended", "dev", "both"},
 }
-# variants that ship unlisted-changed content (owner ruling: Extended only;
-# the dev pak carries everything Extended carries, plus dev-flagged blocks)
+# Variants that ship unlisted content only when --allow-unlisted is explicit
+# (review evidence); the dev pak carries Extended plus dev-flagged blocks.
 SHIPS_UNLISTED = {"extended", "dev"}
 # Ascending precedence; later layers win (kind, name) conflicts.
 # SharedDev > Shared: confirmed in-game. GustavDev > Gustav: module dependency
@@ -151,16 +150,42 @@ def vanilla_path(rel):
     return C.VAN / pak / "Public" / van_layer / pathlib.Path(*parts[1:])
 
 
-def load_decisions():
+def load_decisions(path=None):
+    """Load only a complete, curated, unambiguous build manifest."""
+    manifest = pathlib.Path(path) if path is not None else MANIFEST
     decisions = {}
-    for line in MANIFEST.read_text().splitlines():
+    errors = []
+    valid = {"both", "core", "extended", "dev", "skip"}
+    for lineno, line in enumerate(manifest.read_text().splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split(" :: ")
-        if len(parts) < 3:
+        if len(parts) != 3:
+            errors.append(f"{manifest}:{lineno}: expected 3 fields, got {len(parts)}; "
+                          "malformed or :: uncurated rows are not buildable")
             continue
-        kind, name = parts[1].split(" ", 1)
-        decisions[(parts[0], kind, name)] = parts[2]
+        try:
+            kind, name = parts[1].split(" ", 1)
+        except ValueError:
+            errors.append(f"{manifest}:{lineno}: invalid kind/name field {parts[1]!r}")
+            continue
+        if not parts[0] or not kind or not name:
+            errors.append(f"{manifest}:{lineno}: empty file/kind/name in {line!r}")
+            continue
+        variant = parts[2]
+        if variant not in valid:
+            errors.append(f"{manifest}:{lineno}: invalid variant {variant!r}")
+            continue
+        key = (parts[0], kind, name)
+        if key in decisions:
+            errors.append(f"{manifest}:{lineno}: duplicate manifest identity {key}")
+            continue
+        decisions[key] = variant
+    if errors:
+        detail = "\n  ".join(errors[:50])
+        if len(errors) > 50:
+            detail += f"\n  ... {len(errors) - 50} more error(s)"
+        raise SystemExit(f"error: invalid curation manifest ({len(errors)} error(s)):\n  {detail}")
     return decisions
 
 
@@ -235,7 +260,7 @@ def baseline_map(rel):
     return _base_cache[rel]
 
 
-def build(variant, out_root):
+def build(variant, out_root, allow_unlisted=False):
     if not (REPO / ".git").exists():
         sys.exit("error: generator v2 needs the live repo (.git) for the baseline "
                  "legacy check — run it from the repo, not a git archive copy")
@@ -247,6 +272,13 @@ def build(variant, out_root):
     warnings = []
     legacy = []      # (rel, kind, name, disposition)
     unlisted = []    # (rel, kind, name, disposition)
+
+    def require_listed(rel, kind, name, why):
+        if not allow_unlisted:
+            raise SystemExit(
+                f"error: unlisted {kind} {rel} :: {name} ({why}); run "
+                "tools/variant_review.py incremental, curate the new row, then "
+                "collect --strict (or use --allow-unlisted for review evidence only)")
 
     # on-disk layer stats files, grouped by target path (rel minus layer)
     groups = defaultdict(list)   # rest -> [(layer, rel)] ascending precedence
@@ -317,6 +349,7 @@ def build(variant, out_root):
                 if vb is not None and vb == b["payload"]:
                     report["unlisted_unchanged_omitted"] += 1
                 elif vb is not None:
+                    require_listed(rel, kind, name, "differs from vanilla")
                     unlisted.append((rel, kind, name, "differs from vanilla"))
                     if variant in SHIPS_UNLISTED:
                         out_lines.extend(b["lines"])
@@ -325,8 +358,9 @@ def build(variant, out_root):
                     else:
                         report["unlisted_changed_excluded_core"] += 1
                 elif kind == "treasuretable":
-                    # unlisted changed/absent table -> Extended only (owner
-                    # ruling for unlisted tables; keeps T_ references intact)
+                    # Default: strict error. With explicit review opt-out only,
+                    # an unlisted absent table ships Extended/Dev to keep T_ refs intact.
+                    require_listed(rel, kind, name, "absent from vanilla (table)")
                     unlisted.append((rel, kind, name, "absent from vanilla (table)"))
                     if variant in SHIPS_UNLISTED:
                         out_lines.extend(b["lines"])
@@ -342,6 +376,7 @@ def build(variant, out_root):
                                        "vanilla -> excluded from BOTH (owner ruling)"))
                         report["legacy_excluded"] += 1
                     else:
+                        require_listed(rel, kind, name, "absent from vanilla and baseline (addition)")
                         unlisted.append((rel, kind, name, "absent from vanilla and baseline (addition)"))
                         if variant in SHIPS_UNLISTED:
                             out_lines.extend(b["lines"])
@@ -377,10 +412,13 @@ def build(variant, out_root):
         else:
             report["files_empty"] += 1
 
-    for key in decisions:
-        if key not in consumed:
-            warnings.append(f"manifest line has no matching repo block (stale): {key}")
-            report["stale_manifest_lines"] += 1
+    stale = [key for key in decisions if key not in consumed]
+    for key in stale:
+        warnings.append(f"manifest line has no matching repo block (stale): {key}")
+        report["stale_manifest_lines"] += 1
+    if stale:
+        raise SystemExit(f"error: {len(stale)} stale manifest decision(s); "
+                         f"first: {stale[0]}; run collect --strict and check")
     return module, report, warnings, legacy, unlisted
 
 
@@ -390,10 +428,14 @@ def main():
     ap.add_argument("variant", choices=["core", "extended", "dev"])
     ap.add_argument("--out", default=None,
                     help="output root (default: build/variant-stats/<variant>)")
+    ap.add_argument("--allow-unlisted", action="store_true",
+                    help="permit missing decisions for review evidence only; "
+                         "invalid/uncurated/stale manifest state still fails")
     args = ap.parse_args()
     out_root = (pathlib.Path(args.out) if args.out
                 else REPO / "build" / "variant-stats" / args.variant)
-    module, report, warnings, legacy, unlisted = build(args.variant, out_root)
+    module, report, warnings, legacy, unlisted = build(
+        args.variant, out_root, allow_unlisted=args.allow_unlisted)
     print(f"variant={args.variant} module={module} out={out_root}")
     for k, v in sorted(report.items()):
         print(f"  {k}: {v}")

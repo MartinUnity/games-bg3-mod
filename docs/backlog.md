@@ -132,15 +132,6 @@ when they graduate. Date each entry; delete when done or rejected.
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
   All 200 original review decisions are resolved and the queue is empty; this does not authorize source-block or legacy-row deletion.
 
-- **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
-  generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
-  fall to the unlisted Extended/Dev default. The generator also discards the manifest's
-  `:: uncurated` marker, and `pack_mod.sh` never runs `collect --strict`. Before a bulk
-  small-file migration, add non-destructive incremental review, surface new/unlisted blocks,
-  and fail the build on uncurated or stale manifest state. Overrides must use complete
-  current-vanilla blocks (obs #019). Current fallback: manually append curated flag lines +
-  run `collect --strict` (workflow: `dual-release-plan.md` §8).
-
 ## Owner ideas under discussion (2026-12-27)
 
 - **Content-audit `--diff` / `--report` (owner idea, 2026-12-27)**: extend

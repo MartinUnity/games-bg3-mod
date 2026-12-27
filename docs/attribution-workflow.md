@@ -75,8 +75,27 @@ diff files. Regeneration overwrites the selected generated diff, so do not keep
 the only copy of a decision as an annotation in these files.
 
 `generate` remains the separate operation that creates a new flags template and
-refuses to overwrite curated flags. `collect [--strict]` remains the separate
-operation that writes the manifest after decisions are edited.
+refuses to overwrite curated flags. For blocks added since the last curation,
+use the non-destructive incremental workflow instead of appending rows by hand:
+
+```bash
+python3 tools/variant_review.py incremental
+# Curate each appended flag=both,1 row in variant-review/v3-flags.txt, then:
+python3 tools/variant_review.py collect --strict
+python3 tools/variant_review.py check
+```
+
+`incremental` preserves all existing flag bytes and newline style, appends only
+missing required rows, regenerates review diffs, and leaves the manifest
+untouched. It refuses invalid, duplicate non-subtable, or stale non-subtable
+input rather than rewriting owner decisions. `check` is read-only and compares parsed flag/manifest decision
+maps plus current repo identities; category drift is reported without changing
+the owner's variant decision. Every variant `pack_mod.sh` build runs this check
+before staging or Divine, and the generator independently fails on unlisted or
+stale winners. `--allow-unlisted` / `ALLOW_UNLISTED=1` is only for explicit
+review-evidence builds: it permits missing rows, never malformed, duplicate,
+invalid-variant, uncurated, or stale state. Workspace-only packs do not use the
+variant gate.
 
 ## What to review
 
@@ -951,7 +970,7 @@ Strict collect passed at **2,140 = 558 extended / 18 dev / 1,564 skip**, zero un
 
 The owner chose current-vanilla fallback for `MOO_InfernalTrader_Trade`, `WYR_Circus_KoboldMerchant`, `LOW_Hag`, and `LOW_SteelwatcherTitan_Extra`. Exact sequence opcodes with indices/full lines prove every active change, including the complete six-opcode KoboldMerchant rewrite; every analyzed section is byte-identical to the owner-reviewed report. Every individual and combined mutation passes with zero errors/warnings, and actual post edges/nodes/ancestry/metrics exactly match the reviewed delta. Ring/clothes metrics are unchanged. Item checks cover nine common valid refs, one approved repo-only route removal, and three restored vanilla refs with shipped definitions. Empty-queue handling was tested fail-closed.
 
-Strict collect passed at **2,144 = 558 extended / 18 dev / 1,568 skip**, zero uncurated; queue **200 resolved / 0 open**. A clean clone at `33afcdd` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **86 → 82 tables / 669 → 636 refs**, four removals with 33 refs, no additions, and all 82 common blocks byte-identical. `TreasureTable.txt` changed **53,087 → 50,324 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **755 = 633 / 119 / 3** and Dev **773 = 633 / 134 / 6**, with the same seven findings. README regenerated at **633 / 119 / 3**. **32 tests pass**. Evidence: `build/treasure-review/batch-103-set-d-skips/` (`BATCH_103_COMPARISON_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`, `ZERO_QUEUE_COMPARATOR_OK`). Nothing installed. The original queue is closed; incremental curation/build enforcement and separate source cleanup remain open.
+Strict collect passed at **2,144 = 558 extended / 18 dev / 1,568 skip**, zero uncurated; queue **200 resolved / 0 open**. A clean clone at `33afcdd` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **86 → 82 tables / 669 → 636 refs**, four removals with 33 refs, no additions, and all 82 common blocks byte-identical. `TreasureTable.txt` changed **53,087 → 50,324 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **755 = 633 / 119 / 3** and Dev **773 = 633 / 134 / 6**, with the same seven findings. README regenerated at **633 / 119 / 3**. **32 tests pass**. Evidence: `build/treasure-review/batch-103-set-d-skips/` (`BATCH_103_COMPARISON_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`, `ZERO_QUEUE_COMPARATOR_OK`). Nothing installed. The original queue is closed. The follow-up incremental curation/build gate is now implemented and verified offline: real incremental/strict-collect runs were idempotent, all three offline variant packs preserved batch-103 content, 47 tests pass, and a disposable-clone unlisted-block mutation fails closed by default but was silently packed at pre-fix HEAD `2286dea`. Evidence: `build/gate-check/`. Separate source cleanup remains open.
 
 ## Record and apply decisions in small batches
 
@@ -975,12 +994,14 @@ the batch HANDOVER entry so later queue accounting can retire it.
 For each applied batch:
 
 1. Snapshot the current tracked decisions with a local commit.
-2. Edit only the reviewed `# winner:` flag lines, appending missing winner rows
-   explicitly; do not delete source blocks or legacy subtable rows during review.
-3. Run `python3 tools/variant_review.py collect --strict` and inspect the flags +
-   manifest diff.
+2. Run `python3 tools/variant_review.py incremental` to append any missing winner
+   rows, then edit only the reviewed `# winner:` / appended flag lines; do not
+   delete source blocks or legacy subtable rows during review.
+3. Run `python3 tools/variant_review.py collect --strict` followed by
+   `python3 tools/variant_review.py check`; inspect the flags + manifest diff.
 4. Build without installing (`tools/pack_mod.sh ... --variant extended --out
-   build/...`). The pre-pack content audit runs automatically.
+   /absolute/path`). The read-only curation gate and pre-pack content audit run
+   automatically before packing.
 5. Compare old/new pak listings and extracted content; confirm that only the
    reviewed blocks changed. Run `python3 tools/validate_staged_treasure.py <staged-Public>`
    and investigate every new variant-only `T_`/`I_` error. Complete current-vanilla blocks
@@ -991,7 +1012,8 @@ For each applied batch:
 
 Once the kept set is stable, retained changes can be migrated incrementally into
 small invented-name files using complete current-vanilla blocks. That migration
-is a later step, not a prerequisite for manual flag review.
+is a later step, not a prerequisite for curated flag review; the enforced gate
+now protects each incremental migration batch from silently shipping new rows.
 
 ## Tool fixtures
 
@@ -999,13 +1021,19 @@ is a later step, not a prerequisite for manual flag review.
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-The 11 variant-review fixtures cover decision-file preservation, regeneration and
+The 20 variant-review fixtures cover decision-file preservation, regeneration and
 scope notices, selectors, the `generate` overwrite guard, atomic CRLF/header-only
 tables, repeated subtables, preambles, comment-only/set-hidden/absent sections,
-target-scoped winner/masked labels, global-vanilla context, and generate→collect→
-load round-trips. Six staged-gate fixtures cover staged/vanilla resolution,
-source-only definitions, same-table/ref vanilla warnings, custom-table removal,
-ref-provenance collisions, and operational errors. All **32 repo tests pass**. The five new review fixtures fail
-against pre-change `9a12f8e` for the intended reasons while the six older fixtures
-pass there; real stage mutations separately prove the reference gate fails when
+target-scoped winner/masked labels, global-vanilla context, generate→collect→
+load round-trips, incremental append/idempotence, category drift, read-only
+freshness, narrow opt-out behavior, and malformed/duplicate/uncurated/stale
+rejection. Six build-gate fixtures cover default generator rejection, curated
+success, stale rejection under the opt-out, fake-Divine pack failure before
+Divine, explicit review-opt-out packing, and unchanged workspace-only packing.
+All **47 repo tests pass**. The key new generator/pack fixtures fail against
+pre-fix `2286dea` for the intended reasons; a real disposable-clone
+`CHAOS_GateMutation` addition was also rejected by the new default check,
+generator, and pack but silently generated and packed at that pre-fix HEAD.
+Earlier review fixtures failed against pre-change `9a12f8e` for their intended
+reasons; real stage mutations separately prove the reference gate fails when
 `ST_ArmorShield` is removed.

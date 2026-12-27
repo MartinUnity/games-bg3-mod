@@ -303,15 +303,19 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
 2. **Review:** `python3 tools/variant_review.py diffs [FILE ...]` regenerates per-file
    diffs from current layers + vanilla without reading or changing curated flags/manifest.
    `generate` remains the new-template operation and refuses to overwrite a curated flags
-   file, so blocks new since curation v1 currently need manually appended flag lines (or
-   an incremental-generator enhancement). Owner-driven attribution batches:
+   file. For new blocks, `python3 tools/variant_review.py incremental` appends only missing
+   required rows as `flag=both,1`, preserves existing flag bytes/newlines, regenerates
+   diffs, and leaves the manifest untouched. Owner-driven attribution batches:
    `docs/attribution-workflow.md`.
 3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Actual shipping meanings are
    `core` = Core-only, `extended` = Extended+Dev, `dev` = Dev-only, `both` = all three,
    and `skip` = none; `,1` and legacy `?` mean uncurated (comma is not a list separator).
-   Then run `python3 tools/variant_review.py collect --strict`, which writes
-   `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
-   **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
+   Then run `python3 tools/variant_review.py collect --strict` and
+   `python3 tools/variant_review.py check`. Collect writes
+   `mods/chaos-reinforcements/variant-manifest.txt`; strict collect and the read-only
+   check reject uncurated, missing, stale, invalid, or duplicate state. Manifest
+   freshness compares parsed decision maps, not header bytes. Every variant pack runs
+   the check automatically before staging or Divine. Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
    gold/valuables and later batches, flags + manifest have **2,144 rows: 558 extended /
@@ -372,10 +376,15 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own
    module folder. Core allows `core|both`; Extended allows `extended|both`; Dev allows
-   `extended|dev|both`. Unlisted changed/addition blocks default to Extended/Dev only;
-   baseline-legacy blocks are excluded; `skip` ships nowhere; XPData variant files are skipped.
-5. **Pack/swap:** `pack_mod.sh --variant ...` merges that tree, converts root templates and
-   loca, guards stats channels, audits the staged content, and checks pak entry count.
+   `extended|dev|both`. Unlisted changed/addition/table blocks are **strict errors by
+   default**; `--allow-unlisted` restores the old Extended/Dev default only for explicit
+   review evidence. Baseline-legacy blocks are excluded; `skip` ships nowhere; XPData
+   variant files are skipped. Stale manifest decisions always fail, even with the opt-out.
+5. **Pack/swap:** `pack_mod.sh --variant ...` first runs the read-only curation gate,
+   then merges that tree, converts root templates and loca, guards stats channels, audits
+   the staged content, and checks pak entry count. `--allow-unlisted` /
+   `ALLOW_UNLISTED=1` is passed to both check and generator for review evidence only;
+   workspace-only packs and `--remove` remain outside the variant gate.
    The audit warns by default; `--audit-strict` / `AUDIT_STRICT=1` aborts before packing
    (see `docs/content-audit.md`). After treasure curation, also run
    `validate_staged_treasure.py <staged-Public>` (manual gate today). All variants share
@@ -391,9 +400,10 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   Treasure review diffs are per table and label the winning decision row versus
   masked lower-layer copies.
 - An invented-name `.txt` under a layer's `Stats/Generated/` **is detected and emitted**.
-  A new entry absent from both current vanilla and the git baseline defaults to Extended/Dev
-  unless it has an explicit curated flag line. Add such a line before `collect --strict` when
-  the content should be `core` or `both`.
+  A new entry absent from both current vanilla and the git baseline is an unlisted addition
+  and fails the default generator/pack. Run `incremental`, curate its appended row to the
+  intended variant (`core`, `both`, `extended`, `dev`, or `skip`), then run
+  `collect --strict` and `check`; no variant silently inherits new content.
 - **Additions** can use new entry names and new filenames. **Overrides** still need the exact
   vanilla entry name and the correct stats category, but **invented filenames are now proven
   to work** (obs #019). `tools/audit_content.py` detects additions versus overrides globally
@@ -408,6 +418,7 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   edits, and re-curate the block. This avoids both patch drift and omitted-field reset.
   Do not delete vanilla entries to express removals — entry deletions cannot be represented
   as pak overrides.
-- Before a large migration, add an incremental flag-review workflow and make the build enforce
-  strict/stale manifest state; manual flag append + manual strict collection is the current
-  fallback, not a safe bulk-migration interface.
+- For a large migration, use `incremental` → owner curation → `collect --strict` → `check`
+  for each small batch. Variant packing enforces the same freshness gate before staging, so
+  new, uncurated, or stale blocks cannot silently ship. Source-block deletion and legacy-row
+  cleanup remain separate owner-authorized steps.
