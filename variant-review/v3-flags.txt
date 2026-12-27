@@ -1185,6 +1185,11 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Cloak ::
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Necklace :: owner-addition :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor :: owner-addition :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,2; 2,1 :: vanilla-drift :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_SimpleMeleeWeapons_1 :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_MartialMeleeWeapons_1 :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Finesse_MeleeWeapons_Magic :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_SimpleRangedWeapons_1 :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_MartialRangedWeapons_1 :: owner-edit-vanilla :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ArmorShield :: owner-edit-own :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_Shield_Melee :: owner-addition :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_BodyArmor_Magic :: owner-edit-vanilla :: flag=extended

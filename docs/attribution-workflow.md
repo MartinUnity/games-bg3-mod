@@ -4,11 +4,11 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-16 decisions; **184 winning-table decisions remain open** (135 unlisted changed
+21 decisions; **179 winning-table decisions remain open** (130 unlisted changed
 + 48 earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll are skipped;
-the owner explicitly kept WLD's whole override and the full custom shield-vendor route.
-Seven audit findings, the owner's ability edits, and eventual source cleanup remain
-open. Classifier/attribution labels remain review aids,
+the owner kept WLD, the full custom shield-vendor route, and all five Equip.lua
+weapon tables. Seven audit findings, the owner's ability edits, and eventual source
+cleanup remain open. Classifier/attribution labels remain review aids,
 not authorship proof. No flags, manifest rows, or source content are changed by
 the diff tool.
 
@@ -46,8 +46,10 @@ remains useful evidence and can be regenerated with:
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
 
-The ring-skip, WLD-keep, and shield-route-keep batches are also applied. Next are the
-five weapon tables named by `Equip.lua`, then the remaining Gustav/Shared batches.
+The ring-skip, WLD-keep, shield-route-keep, and weapon-table-keep batches are also
+applied. Next are `PLA_ZhentarimTrader_Extra` and the three comment-only tables
+(`Clothes_Variation_Boots`, `EquipmentTrader_Melee_Finesse`, `DEN_SecretTunnelCrate`),
+then the remaining Gustav/Shared batches.
 
 Diff headers and per-table sections mark special cases:
 
@@ -71,7 +73,7 @@ Diff headers and per-table sections mark special cases:
   the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
   omitted unless explicitly listed; review it rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 16, leaving **184 open**: 135 unlisted changed, 48 earlier listed
+  resolved 21, leaving **179 open**: 130 unlisted changed, 48 earlier listed
   `extended`, and 1 set-hidden; no absent-table decision remains. The four source diffs
   contain 203 sections because 3 Gustav copies are masked by GustavDev; flags now record
   the batch decisions.
@@ -112,15 +114,34 @@ HANDOVER because a reaffirmed row has no diff. Unrelated finesse/cloth/necklace/
 body-armor additions remain untouched, and all variant outputs are byte-identical.
 Artifacts: `build/treasure-review/shield-item-sources.log` and `shield-keep-*.log`.
 
+### Equip.lua weapon table keep (2026-12-27)
+
+The owner marked `ST_SimpleMeleeWeapons_1`, `ST_MartialMeleeWeapons_1`,
+`ST_Finesse_MeleeWeapons_Magic`, `ST_SimpleRangedWeapons_1`, and
+`ST_MartialRangedWeapons_1` explicit `extended`. Their additions (46/24/20/8/9)
+exactly match all **107 staged new Weapon definitions**; every custom entry was already
+explicit `extended` and has no alternate treasure-table source. `Equip.lua` selects the
+tables at tier 4 / base level 4+ and calls `Osi.GenerateTreasure`; martial ranged has no
+staged parent and only that Lua consumer. A skip-all mutation was reference-safe (184
+tables / 958 refs / 0 errors) but would strand all 107 custom weapons, so it was rejected.
+
+The finesse decision explicitly accepted a vanilla tradeoff: the override removes
+`Dagger_2`, `Rapier_2`, `Scimitar_2`, and `Shortsword_2`. `Rapier_2` and `Scimitar_2`
+have no other known repo/vanilla treasure source; `Dagger_2` remains in
+`LOW_MurderTribunal_Merchant`, and `Shortsword_2` in
+`LOW_CountingHouse_CommonVault_2_Treasure`. All variant outputs remain byte-identical.
+Artifacts: `build/treasure-review/weapon-batch-probe.log`, `weapon-coverage-check.log`,
+`finesse-removed-sources.log`, and `weapon-keep-*.log`.
+
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping
 it alone produces 2 staged errors, and removing only the custom trader leaves another
-dangling ref. The full route is now explicitly `extended`. Five unlisted weapon tables
-are named in `ScriptExtender/Lua/Server/Equip.lua`; skipping those reverts their loot to
-vanilla rather than removing the table. `validate_treasure.py` checks repo ∪ vanilla
+dangling ref. The full route is explicitly `extended`. The five weapon tables are also
+explicit `extended`; their vanilla fallback made the skip mutation reference-safe, but
+item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
-itself. The post-shield-keep Extended baseline is 1,098 references / 0 variant-only
-errors / 2 already-vanilla warnings, byte-identical to the WLD/ring-skip stages.
+itself. The post-weapon-keep Extended baseline is 1,098 references / 0 variant-only
+errors / 2 already-vanilla warnings, byte-identical to the shield/WLD/ring-skip stages.
 Removing either supply table produces 0 errors because vanilla Shared provides an
 identical fallback.
 

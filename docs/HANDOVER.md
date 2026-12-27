@@ -2,7 +2,36 @@
 
 ## Open right now
 
-- **SHIELD ROUTE KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — custom vendor stock preserved; 184 decisions open.**
+- **EQUIP.LUA WEAPON TABLE KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 107 custom weapons preserved; 179 decisions open.**
+  Owner marked all five level-scaled weapon tables explicit `extended`:
+  `ST_SimpleMeleeWeapons_1`, `ST_MartialMeleeWeapons_1`,
+  `ST_Finesse_MeleeWeapons_Magic`, `ST_SimpleRangedWeapons_1`, and
+  `ST_MartialRangedWeapons_1`. No layer source file was edited. Their additions
+  (**46 / 24 / 20 / 8 / 9 = 107**) exactly match the staged **107 new Weapon
+  definitions**; every custom entry was already explicit `extended` and has no
+  alternate treasure-table source. `Equip.lua` selects these tables at tier 4 /
+  base level 4+ and calls `Osi.GenerateTreasure`; `ST_MartialRangedWeapons_1` has
+  no staged parent and its only current consumer is that Lua route. A skip-all
+  mutation was reference-safe (**184 tables / 958 refs / 0 errors**) but would
+  strand all 107 custom weapons, so it was not chosen.
+  **Finesse caveat explicitly accepted:** the owner kept the custom override even
+  though it removes `Dagger_2`, `Rapier_2`, `Scimitar_2`, and `Shortsword_2`.
+  `Rapier_2` and `Scimitar_2` have no other known repo/vanilla treasure source;
+  `Dagger_2` remains in `LOW_MurderTribunal_Merchant` and `Shortsword_2` in
+  `LOW_CountingHouse_CommonVault_2_Treasure`.
+  Flags + manifest now have **2,012 rows: 535 extended / 18 dev / 1,459 skip**, zero
+  uncurated; the unlisted report dropped **135 → 130**. Before/after generator outputs
+  for **Core, Extended, and Dev are byte-identical**. Extended remains **189 tables /
+  1,098 refs / 0 variant-only errors / 2 inherited warnings**. Audit remains **861
+  definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**. The
+  offline pak has 40 entries and an identical listing; extracted text is unchanged,
+  and all three differing binary `.lsf` pairs round-trip to identical LSX.
+  **179 decisions remain open**: 130 unlisted changed + 48 earlier listed `extended` +
+  1 set-hidden (`PLA_ZhentarimTrader_Extra`). **Next:** the set-hidden table and three
+  comment-only tables, then the remaining Gustav/Shared batches. Offline builds only;
+  no agent install/switch; nothing pushed.
+
+- **SHIELD ROUTE KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see weapon-table entry above.**
   Owner chose **Keep shield route** after the item-source review corrected the initial
   removal hypothesis. The preserved route is `EquipmentTrader_BodyArmor_Magic` →
   `EquipmentTrader_Shield_Melee` → `ST_ArmorShield`, plus `DisplayCase_Weapons_Melee` →
@@ -25,10 +54,10 @@
   The offline pak has 40 entries and an identical listing; extracted text is unchanged,
   and all three differing binary `.lsf` pairs round-trip to identical LSX. Container
   size/hash differed and were not treated as a content regression.
-  **184 decisions remain open**: 135 unlisted changed + 48 earlier listed `extended` +
-  1 set-hidden (`PLA_ZhentarimTrader_Extra`); no absent-table decision remains. **Next:**
-  the five weapon tables named by `Equip.lua`, then the remaining Gustav/Shared batches.
-  No pak was installed or switched; nothing pushed.
+  **Historical checkpoint:** 184 decisions were open here (135 unlisted changed + 48
+  earlier listed `extended` + 1 set-hidden). **Historical next:** the owner subsequently
+  kept all five Equip.lua weapon tables; see the weapon-table entry above. No pak was
+  installed or switched; nothing pushed.
 
 - **WLD KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see shield-route entry above.**
   Owner chose **Keep whole override** for `WLD_CRA_RidgeSecretChest`: its guaranteed

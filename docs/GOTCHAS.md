@@ -592,6 +592,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   moved Chaos NPC shields to direct templates. That does **not** make its player vendor
   route redundant: on 2026-12-27 all 11 active custom `ARM_Shield_*` refs mapped only to
   `ST_ArmorShield`; the owner kept the route for custom shop stock.
+- ⚠️ **Weapon-table skips also remove item sources (2026-12-27).** The five
+  level-scaled `Equip.lua` tables are the only treasure refs for all **107 new Weapon
+  entries** (46/24/20/8/9); tier-4/base-4+ `GenerateTreasure` uses them, and martial
+  ranged has no staged parent. The owner kept all five. The finesse override also
+  removes `Rapier_2`/`Scimitar_2` from their only known table source; explicitly accepted.
 - Spell ids/class/level must pass BOTH checks after any registry edit:
   `tools/spell_registry.py` (id→name/BG3-level/classes + BANNED, hard-gated in
   gen_teams.py) and `tools/parse_wiki_spells.py --check` vs `docs/wiki-dumps/`
@@ -1109,8 +1114,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   changes three `"-1"` headers to `"1,1"` but is set-identical). `variant_review.py diffs`
   now uses atomic tables plus ordered active lines and labels comment-only, set-hidden,
   winner, and masked sections; emission is unchanged. The unlisted report excludes listed
-  and set-hidden tables, so it is not the full review inventory (135 unlisted and 184 open
-  decisions after the SharedDev/ring/WLD/shield batches). Global-vanilla notes use the
+  and set-hidden tables, so it is not the full review inventory (130 unlisted and 179 open
+  decisions after the SharedDev/ring/WLD/shield/weapon batches). Global-vanilla notes use the
   audit's whole extract (including Honour) and are not load-order proof.
   `validate_treasure.py` checks repo ∪ vanilla names, not the variant; run
   `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings

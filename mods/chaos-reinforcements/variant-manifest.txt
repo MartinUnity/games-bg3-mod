@@ -1181,6 +1181,11 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Cloak ::
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Necklace :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor :: extended
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,2; 2,1 :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_SimpleMeleeWeapons_1 :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_MartialMeleeWeapons_1 :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Finesse_MeleeWeapons_Magic :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_SimpleRangedWeapons_1 :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_MartialRangedWeapons_1 :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ArmorShield :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_Shield_Melee :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_BodyArmor_Magic :: extended
