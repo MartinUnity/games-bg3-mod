@@ -2069,3 +2069,11 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tollhouse_Secret_C
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tavern_SaveFlorrick_QuestReward :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_King_MagicItems :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_PriestChanber_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MushroomHunter_QuestReward :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MycoVillage_BroodingSovereign_QuestReward :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_Bulette :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_SeluneOutpost_Paladin_Treasure :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_LoneDuergar_QuestReward :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_DuergarBlacksmith_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_AdamantineGolem :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Mimic_BardReward :: skip

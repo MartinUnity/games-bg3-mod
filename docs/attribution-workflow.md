@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-124 decisions; **76 winning-table decisions remain open**, all unlisted changed
+132 decisions; **68 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,068 rows: 545 extended / 18 dev / 1,505 skip**, zero uncurated. Eagle/Gnoll
+**2,076 rows: 545 extended / 18 dev / 1,513 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -38,7 +38,9 @@ the new nest-ring source and all current ring/clothes reach. Batch 089 then skip
 `UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1` Evil/Good amulet rolls
 while preserving their refs and stats through vanilla. Batch 090 then automatically
 applied the same exact forced-header precedent to nine early-Gustav tables; all had
-identical refs and no outgoing `T_` refs, with vanilla item fallback proven. Observation 021 proved
+identical refs and no outgoing `T_` refs, with vanilla item fallback proven. Batch 091
+then automatically applied that precedent to the remaining eight exact `UND_` tables;
+all 13 valid item definitions were preserved through vanilla. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -90,8 +92,8 @@ The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
 goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, Harpy, Myconid,
-and early-forced batches are also applied. Next are the 76 remaining Gustav/Shared
-unlisted changed tables; no earlier-listed rows remain.
+early-forced, and UND-forced batches are also applied. Next are the 68 remaining
+Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -119,7 +121,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 124, leaving **76 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 132, leaving **68 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -393,8 +395,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 090, current Extended is
-**145 tables / 982 references / 0 variant-only errors / 0 already-vanilla warnings**.
+after the subsequent curation batches through batch 091, current Extended is
+**137 tables / 969 references / 0 variant-only errors / 0 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -854,6 +856,30 @@ bytes** only; all nine LSF round-trips match. Gates have zero errors; audits are
 **818 = 633 / 182 / 3** and Dev **836 = 633 / 197 / 6**, with the same seven findings.
 **32 tests pass**. Evidence: `build/treasure-review/batch-090-early-forced/`
 (`comparison.log` ends `BATCH_090_COMPARISON_OK`; `item-sources.log` ends
+`ITEM_SOURCES_OK`). Nothing installed.
+
+### Batch 091 — UND forced-roll skips (2026-12-27)
+
+The standing automatic policy was applied to eight exact `UND_` matches:
+`UND_MushroomHunter_QuestReward`, `UND_MycoVillage_BroodingSovereign_QuestReward`,
+`UND_Bulette`, `UND_SeluneOutpost_Paladin_Treasure`, `UND_LoneDuergar_QuestReward`,
+`UND_DuergarBlacksmith_Chest`, `UND_KC_AdamantineGolem`, and
+`UND_KC_Mimic_BardReward`. Only forced `-1` → normal `1,1` headers differ; refs and full
+object-category lines are identical, and no removed block has an outgoing `T_` ref. All
+lines blame to `45d9f0a`, without treating that as authorship proof. The 20 header-only
+`T_`-ref tables and 48 other content/behavior changes were not auto-skipped.
+
+Strict collect passed at **2,076 = 545 extended / 18 dev / 1,513 skip**, zero uncurated;
+the queue advanced from 124 resolved / 76 open to **132 resolved / 68 open**. A clean
+clone at `0f2d4d5` supplied the pre-build. Core listing/stage are byte-identical.
+Extended/Dev went **145 → 137 tables / 982 → 969 refs**, exactly eight removals with 13
+refs, no additions, and all 137 common blocks byte-identical. Ring/clothes reach remains
+**23/23** and **23/22**. All 13 valid item definitions survive through identical vanilla
+fallback; gates remain zero errors / zero warnings. `TreasureTable.txt` changed
+**80,209 → 78,741 bytes** only; all nine LSF round-trips match. Audits are Extended
+**810 = 633 / 174 / 3** and Dev **828 = 633 / 189 / 6**, with the same seven findings.
+**32 tests pass**. Evidence: `build/treasure-review/batch-091-und-forced/`
+(`comparison.log` ends `BATCH_091_COMPARISON_OK`; `item-sources.log` ends
 `ITEM_SOURCES_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches

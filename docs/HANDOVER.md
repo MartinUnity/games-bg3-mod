@@ -2,6 +2,40 @@
 
 ## Open right now
 
+- **BATCH 091 UND FORCED-ROLL SKIPS (2026-12-27) — eight automatic exact-pattern restorations; clean-HEAD comparison PASS, nothing installed.**
+  Under the owner's standing automation instruction, batch 091 applied the same conservative
+  precedent to `UND_MushroomHunter_QuestReward`,
+  `UND_MycoVillage_BroodingSovereign_QuestReward`, `UND_Bulette`,
+  `UND_SeluneOutpost_Paladin_Treasure`, `UND_LoneDuergar_QuestReward`,
+  `UND_DuergarBlacksmith_Chest`, `UND_KC_AdamantineGolem`, and
+  `UND_KC_Mimic_BardReward`. Each differs from current vanilla only by forced `-1` →
+  normal `1,1` subtable headers; refs are identical and no block has an outgoing `T_` ref.
+  All lines blame to `45d9f0a` (review aid, not authorship proof). No source block was
+  deleted. Strict collect is **2,076 = 545 extended / 18 dev / 1,513 skip**, zero
+  uncurated; queue **132 resolved / 68 open**. The 20 header-only tables with outgoing
+  `T_` refs and 48 content/behavior changes remain open; all six central Shared routes
+  remain untouched.
+  A temporary clean clone at `0f2d4d5` supplied the true pre-build. Core listing/stage
+  are byte-identical. Extended/Dev went **145 → 137 tables / 982 → 969 refs**: exactly
+  eight removals containing 13 refs, no additions, and all 137 common blocks
+  byte-identical. Ring/clothes reach remains **23/23** and **23/22**. All 13 valid item
+  definitions are preserved through identical vanilla table fallback; gates remain zero
+  errors / zero warnings. `TreasureTable.txt` is the only package-size change
+  (**80,209 → 78,741 bytes**); all nine LSF round-trips match. Audits are Core **220 new /
+  0 findings**, Extended **810 = 633 / 174 / 3**, Dev **828 = 633 / 189 / 6**, with the
+  same seven findings. Offline post-paks: Core 754,122 / Extended 792,607 / Dev 795,299
+  bytes. Evidence: `build/treasure-review/batch-091-und-forced/` (`comparison.log` ends
+  `BATCH_091_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). **32 tests pass**;
+  source validation is 0 errors / 364 warnings and the diff check is clean. The live
+  profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next automatic review:** 68 open rows remain: 20 header-only tables with outgoing
+  `T_` refs and 48 content/behavior changes. No exact no-`T_` forced-header candidates
+  remain. The next step is per-table graph and item-source analysis of the `T_` group;
+  central routes and unique content will not be guessed away. Seven audit findings, V5,
+  gameplay verification, deferred vendor work, and beta leggings evidence remain open.
+
 - **BATCH 090 EARLY FORCED-ROLL SKIPS (2026-12-27) — nine automatic exact-pattern restorations; clean-HEAD comparison PASS, nothing installed.**
   Under the owner's standing automation instruction, batch 090 applied the established
   batch-089 precedent only to exact matches: `DEN_Volo_Adventure`, `GOB_DrowCommander`,
