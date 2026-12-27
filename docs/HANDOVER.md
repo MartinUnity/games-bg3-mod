@@ -2,6 +2,19 @@
 
 ## Open right now
 
+- **MANUAL ATTRIBUTION REVIEW READY (2026-12-27, `feat/override-file-probe`) — owner reviews per-file diffs; no flags changed.**
+  Owner ruled that manual review is easiest; there is no reliable old-mod reference or
+  comprehensive keep-list, so classifier/attribution labels remain provisional. Added
+  `python3 tools/variant_review.py diffs [FILE ...]`: regenerates current layer-vs-vanilla
+  diffs without reading/changing flags or manifest, with exact/unique file selectors and
+  XP-skip/treasure-scope headers. Six fixtures pass. Real GustavDev `Passive.txt`
+  regeneration exited 0; flags + manifest SHA256 hashes and git diffs stayed unchanged.
+  Provisional flag join: 834 unique-payload + 566 drift + 373 addition + 42 edited-own
+  rows, plus 155 generator-skipped XP keys and 24 ignored subtable rows (1,994 total).
+  Workflow + batch safeguards: `docs/attribution-workflow.md`. **Next:** owner identifies
+  the one old testing exception in the GustavDev Passive diff and the exact drop batch;
+  apply only that explicit batch, then collect/build/compare before the next file.
+
 - **PRE-PACK CONTENT AUDIT ADDED (2026-12-27, `feat/override-file-probe`) — additions/overrides detected globally; strict gate is opt-in.**
   `tools/audit_content.py` compares unique `(kind, name)` blocks in the actual staged
   stats tree against all current vanilla files, reports new/overridden/identical

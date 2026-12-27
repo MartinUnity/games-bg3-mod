@@ -288,9 +288,12 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    layers against git baseline `ffdc1a0` and repo-local `bg3-vanilla-data/`. Its categories
    (`owner-addition`, `owner-edit-vanilla`, `vanilla-drift`, etc.) are review aids, **not
    proof of authorship**; the attribution pass is still required.
-2. **Review:** `python3 tools/variant_review.py generate` creates per-block diffs and flag
-   lines. It refuses to overwrite a curated flags file, so blocks new since curation v1
-   currently need manually appended flag lines (or an incremental-generator enhancement).
+2. **Review:** `python3 tools/variant_review.py diffs [FILE ...]` regenerates per-file
+   diffs from current layers + vanilla without reading or changing curated flags/manifest.
+   `generate` remains the new-template operation and refuses to overwrite a curated flags
+   file, so blocks new since curation v1 currently need manually appended flag lines (or
+   an incremental-generator enhancement). Owner-driven attribution batches:
+   `docs/attribution-workflow.md`.
 3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Values are `both`, `core`,
    `extended`, `dev`, `skip`; `,1` and legacy `?` mean uncurated. Then run
    `python3 tools/variant_review.py collect --strict`, which writes

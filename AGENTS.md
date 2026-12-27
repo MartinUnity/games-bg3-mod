@@ -250,7 +250,10 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   (`both|core|extended|dev|skip`; `dev` = local-only test pak = extended +
   dev-flagged blocks, never released) → `python3 tools/variant_review.py
   collect --strict` → manifest `mods/chaos-reinforcements/variant-manifest.txt`
-  feeds `tools/build_variant_stats.py`. **Re-run `collect --strict` after every flag edit**:
+  feeds `tools/build_variant_stats.py`. Review diffs: `python3 tools/variant_review.py
+  diffs [FILE ...]` regenerates per-file diffs without touching flags/manifest; manual
+  attribution batches: `docs/attribution-workflow.md`.
+  **Re-run `collect --strict` after every flag edit**:
   the pack script does not enforce it yet. Do not park layer dirs; `local-datamode.sh` and
   `probe-loose-loading.sh` are obsolete. Classification/generation retain only a legacy
   `<layer>2` read fallback for old worktrees.

@@ -15,7 +15,12 @@ when they graduate. Date each entry; delete when done or rejected.
   pass over `variant-review/v3-classification.txt` + the per-file diffs in
   `variant-review/v3-review/`: identify which changes are the owner's own vs
   inherited from that old core-file mod, remove (or explicitly re-decide) anything
-  the owner did not add, then re-curate the affected flags. Side effect: sharpens
+  the owner did not add, then re-curate the affected flags. **Owner ruling
+  2026-12-27:** do this manually from per-file diffs, not automated authorship
+  labels. `python3 tools/variant_review.py diffs [FILE ...]` regenerates those
+  diffs without touching curated flags/manifest; 155 XP-variant rows are skipped
+  by the generator and 24 subtable rows are ignored. Workflow:
+  `docs/attribution-workflow.md`. Side effect: sharpens
   the Core/Extended boundary (plan D2) — once attribution is known, real
   `both`/`core` candidates can be marked instead of everything-extended. Related:
   the balance-mod split item below.

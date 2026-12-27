@@ -6,6 +6,10 @@ generate: per repo stats file, write a unified diff (current vanilla -> repo)
           changed block. Every line starts UNCURATED as `flag=both,1`
           (owner default 2026-12-26: everything starts in both paks).
           Refuses to overwrite a flags file that already has curated lines.
+diffs:    regenerate only the per-file review diffs from current layer files and
+          current vanilla, optionally restricted to exact rel paths, unique
+          basenames, or generated diff names. Does NOT read or modify flags or
+          the manifest; existing curated decisions therefore remain untouched.
 collect:  read the edited flags file and write the build manifest
           (mods/chaos-reinforcements/variant-manifest.txt). Uncurated blocks
           are marked `:: uncurated` in the manifest and counted on stdout.
@@ -25,7 +29,11 @@ Flag values (last field of each flags line):
 
 Usage:
   python3 tools/variant_review.py generate
+  python3 tools/variant_review.py diffs [FILE ...]
   python3 tools/variant_review.py collect [--strict]
+
+Example:
+  python3 tools/variant_review.py diffs GustavDev/Stats/Generated/Data/Passive.txt
 """
 import difflib
 import pathlib
@@ -77,6 +85,100 @@ def parse_flag(raw, cat):
     return None
 
 
+def generator_note(rel):
+    """Review-scope warning shown in the diff header and command summary."""
+    # Keep this set in sync with build_variant_stats.SKIP_BASENAMES.
+    if rel.name in {"XPData-67.txt", "XPData-80.txt", "XPData-FAST.txt"}:
+        return "SKIPPED by generator (XPData variant; do not spend review time here)"
+    if rel.name == "TreasureTable.txt":
+        return "whole tables only; subtable-level flag lines are ignored by generator"
+    return "entry/key review"
+
+
+def review_file(rel):
+    """Return (safe name, diff text, classified blocks, generator note) for rel."""
+    van_path = vanilla_path(rel)
+    repo_txt = C.src_path(rel).read_text(errors="ignore")
+    van_txt = van_path.read_text(errors="ignore") if van_path.exists() else ""
+    repo_b = C.parse_blocks(repo_txt)
+    base_txt = C.baseline_text(str(rel))
+    base_b = C.parse_blocks(base_txt) if base_txt else {}
+    van_b = C.parse_blocks(van_txt) if van_path.exists() else {}
+
+    blocks = []
+    cats = Counter()
+    for name, (kind, payload) in repo_b.items():
+        b = base_b.get(name)
+        v = van_b.get(name)
+        cat, _ = C.classify(payload, b[1] if b else None, v[1] if v else None)
+        blocks.append((kind, name, cat))
+        cats[cat] += 1
+    safe = str(rel).replace("/", "__")
+    diff = difflib.unified_diff(
+        van_txt.splitlines(), repo_txt.splitlines(),
+        fromfile=f"vanilla/{rel}", tofile=f"repo/{rel}", lineterm="")
+    note = generator_note(rel)
+    header = [f"# Review diff: {rel}",
+              f"# categories: {dict(cats)}",
+              f"# generator: {note}",
+              f"# flag decisions in {FLAGS} (search entry names below)",
+              "#"]
+    text = "\n".join(header) + "\n" + "\n".join(diff) + "\n"
+    return safe, text, blocks, note
+
+
+def write_review_file(rel):
+    """Write one generated diff; never reads or writes flags/manifest."""
+    safe, text, blocks, note = review_file(rel)
+    REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    (REVIEW_DIR / f"{safe}.diff").write_text(text)
+    return blocks, note
+
+
+def select_repo_files(selectors):
+    """Resolve exact rel paths, unique basenames, or generated diff names."""
+    files = repo_files()
+    if not selectors:
+        return files
+    selected = []
+    for raw in selectors:
+        selector = raw.strip()
+        if selector.startswith("./"):
+            selector = selector[2:]
+        exact = [path for path in files if str(path) == selector]
+        matches = exact or [
+            path for path in files
+            if selector in {
+                path.name,
+                str(path).replace("/", "__"),
+                str(path).replace("/", "__") + ".diff",
+            }
+        ]
+        if not matches:
+            sys.exit(f"no repo stats file matches {raw!r}; use a canonical rel path "
+                     "such as GustavDev/Stats/Generated/Data/Passive.txt")
+        if len(matches) > 1:
+            sys.exit(f"ambiguous review selector {raw!r}: "
+                     + ", ".join(str(path) for path in matches))
+        if matches[0] not in selected:
+            selected.append(matches[0])
+    return selected
+
+
+def regenerate_diffs(selectors=None):
+    """Regenerate review diffs only; curated flags and manifest stay untouched."""
+    files = select_repo_files(selectors or [])
+    notes = Counter()
+    for rel in files:
+        _blocks, note = write_review_file(rel)
+        notes[note] += 1
+    print(f"regenerated {len(files)} per-file diff(s) in {REVIEW_DIR}")
+    print("flags and manifest were not read or modified")
+    for note, count in sorted(notes.items()):
+        print(f"  {count} file(s): {note}")
+    return files
+
+
 def generate():
     if FLAGS.exists():
         curated = 0
@@ -98,35 +200,12 @@ def generate():
         "#",
     ]
     n_files = n_blocks = 0
-    for path in repo_files():
-        rel = path  # canonical rel Path (repo_stats_files normalizes parked dirs)
-        van_path = vanilla_path(rel)
-        repo_txt = C.src_path(rel).read_text(errors="ignore")
-        van_txt = van_path.read_text(errors="ignore") if van_path.exists() else ""
-        repo_b = C.parse_blocks(repo_txt)
-        base_txt = C.baseline_text(str(rel))
-        base_b = C.parse_blocks(base_txt) if base_txt else {}
-        van_b = C.parse_blocks(van_txt) if van_path.exists() else {}
-
-        cats = Counter()
-        for name, (kind, payload) in repo_b.items():
-            b = base_b.get(name)
-            v = van_b.get(name)
-            cat, _ = C.classify(payload, b[1] if b else None, v[1] if v else None)
-            cats[cat] += 1
+    for rel in repo_files():
+        blocks, _note = write_review_file(rel)
+        for kind, name, cat in blocks:
             if cat in LISTED:
                 n_blocks += 1
                 flag_lines.append(f"{rel} :: {kind} {name} :: {cat} :: flag=both,1")
-        safe = str(rel).replace("/", "__")
-        diff = difflib.unified_diff(
-            van_txt.splitlines(), repo_txt.splitlines(),
-            fromfile=f"vanilla/{rel}", tofile=f"repo/{rel}", lineterm="")
-        header = [f"# Review diff: {rel}",
-                  f"# categories: {dict(cats)}",
-                  f"# flag decisions in {FLAGS} (search entry names below)",
-                  "#"]
-        (REVIEW_DIR / f"{safe}.diff").write_text(
-            "\n".join(header) + "\n" + "\n".join(diff) + "\n")
         n_files += 1
     flag_lines.append("")
     FLAGS.write_text("\n".join(flag_lines))
@@ -175,9 +254,11 @@ def collect(strict=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("generate", "collect"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("generate", "diffs", "collect"):
         sys.exit(__doc__)
     if sys.argv[1] == "generate":
         generate()
+    elif sys.argv[1] == "diffs":
+        regenerate_diffs(sys.argv[2:])
     else:
         collect(strict="--strict" in sys.argv[2:])
