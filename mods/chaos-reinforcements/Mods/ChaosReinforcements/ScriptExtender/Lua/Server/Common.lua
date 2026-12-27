@@ -1344,6 +1344,73 @@ function RestoreLeaderNames()
         failed > 0 and (", " .. failed .. " failed") or "", ")")
 end
 
+-- v4.2 DESPAWN-ALL SWITCH exports (docs/despawn-all-switch.md section 8) ------------------
+-- Server/DespawnAll.lua enumerates every "this is ours" source through these; the
+-- registries are file-local upvalues, so the sweep cannot reach them directly.
+-- RawGuid exposes the normalizer (Osiris GUIDSTRINGs come in "Name_<guid>" and raw shapes).
+function RawGuid(g)
+    if g == nil then return nil end
+    return rawGuid(g)
+end
+
+-- every guid in the spawned registry, deduped by raw guid; original shape kept for the
+-- delete call (Osiris accepts both shapes, ReapOwnedGear matches the owner verbatim)
+function SpawnedRegistryGuids()
+    local seen, out = {}, {}
+    for key in pairs(SPAWNED) do
+        local raw = rawGuid(key) or tostring(key)
+        if raw and not seen[raw] then
+            seen[raw] = true
+            out[#out + 1] = key
+        end
+    end
+    return out
+end
+
+function ForgetSpawned(guid)
+    if guid == nil then return end
+    SPAWNED[guid] = nil
+    local raw = rawGuid(guid)
+    if raw then SPAWNED[raw] = nil end
+end
+
+-- owners recorded in the gear ledger (`item|owner` per entry): mobs whose dropped loose
+-- items may still lie in the world. Owner strings returned as recorded - ReapOwnedGear
+-- matches the owner string verbatim, so the shape must not be normalized here.
+function GearLedgerOwners()
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars then return {} end
+    local seen, out = {}, {}
+    for _, entry in ipairs(ledger) do
+        local owner = tostring(entry):match("|([^|]+)$")
+        if owner and owner ~= "" then
+            local raw = rawGuid(owner) or owner
+            if not seen[raw] then
+                seen[raw] = true
+                out[#out + 1] = owner
+            end
+        end
+    end
+    return out
+end
+
+-- drop one leader's `guid|name` entry (the sweep despawns the leader; RestoreLeaderNames
+-- would also forget it on the next load, but the ledger should not carry dead weight)
+function ForgetLeaderName(guid)
+    if not guid or guid == "" then return end
+    local raw = rawGuid(guid) or tostring(guid)
+    local vars, ledger = readLedger(NAME_LEDGER_VAR)
+    if not vars then return end
+    local out = {}
+    for _, entry in ipairs(ledger) do
+        local g = tostring(entry):match("^([^|]+)|")
+        if not g or (rawGuid(g) or g) ~= raw then out[#out + 1] = entry end
+    end
+    if #out ~= #ledger then
+        writeLedger(NAME_LEDGER_VAR, out, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
+    end
+end
+
 -- v3.58 PERSISTENCE PROBE (`!chaos_persist [spawn|status|clear]`) ------------------
 -- Question it answers in ONE save/load cycle: does an actor created by
 -- Osi.CreateAtObject(..., Temporary=1) come back with the save? The v3.55 "stable MapKey"

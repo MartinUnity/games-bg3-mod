@@ -38,6 +38,8 @@ game restart, nothing persisted).
 | `!chaos_force …` | Targeted wild-mode test overrides: spawn chance, creature type, tier (§3.6) | chance roll + region theme + faction roll only |
 | `!chaos_rename <text>` | Rename the host character (flavor escape hatch) | n/a |
 | `!chaos_leak [temp\|perm\|kill\|persist]` | Spawn one equipped mob at your feet, then delete it (or kill + reap, or leave it for a save/reload) and log what happened to each item — the "does despawning leave the gear?" probe (§3.8) | n/a (direct spawn) |
+| `!chaos_despawnprobe [control\|incombat\|prims]` | v4.1 investigation probe (docs/despawn-all-switch.md §4/§8): does `Osi.RequestDeleteTemporary` work on an IN-COMBAT `_Temporary` actor? Spawns an untagged/unregistered temporary wolf at the host (E8b template + faction pair), `incombat` (default) adds SetFaction(EVIL) + SetHostileAndEnterCombat, waits 2 s settle, logs IsInCombat, calls RequestDeleteTemporary, readbacks (IsDestroyed/IsInCombat/position/HP) at +1 s/+3 s, RESULT line, ladder cleanup if still alive. `control` = no combat (proven route), `prims` = dump candidate primitive types only. WARNING: incombat mode spawns a hostile wolf - run somewhere safe | n/a (direct spawn) |
+| `!chaos_despawn [nocorpses\|nonemesis]` | **Despawn everything this mod spawned** (v4.2, docs/despawn-all-switch.md §9): wild packs (tracked + adopted), reinforcement leftovers in the spawned registry, nemesis party members (disarmed + fully reset FIRST so the death→resurrect→flee chain cannot undo the sweep), our corpses (body takes its loot), and loose gear our mobs dropped. One delete path (`RequestDeleteTemporary`, `SetOnStage` fallback), dedup by raw guid, host skipped; registries + ledgers cleared so a save/load cannot resurrect or double-count. Toast + log summary. `nocorpses` keeps our bodies (lootable), `nonemesis` leaves the nemesis party alone. Vanilla actors are never touched — every guid comes from our own registries/ledgers. Also on the settings panel as **Chaos: Despawn All** (§2) | n/a (direct delete) |
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 | `!chaos_kit [guid]` | Live kit inspector (v3.73) — what the **engine** thinks a mob is: level/HP, post-progression abilities, the shipped kit from the stat's `DefaultBoosts`, then the live spellbook + action resources (§3.10) | nothing, read-only |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
@@ -52,10 +54,10 @@ game restart, nothing persisted).
 
 **The settings panel** (v3.91, extended by v3.92): one toggle passive button — **"Chaos: Settings
 Panel"** — sits on the **host character's** action bar (granted automatically). Toggle it ON and
-eight shouts appear next to it: the two switches (`Chaos Wilds`, `Chaos Reinforce`) plus the six
+nine shouts appear next to it: the two switches (`Chaos Wilds`, `Chaos Reinforce`) plus the six
 number knobs — `Chaos Tune: Wave Chance / Arrival Round / Escalation Waves / Ladder Odds / Wave
-Size` (one button each, cast = one step up, wraps after the highest) and `Chaos Tune: Revert To
-Defaults`. Toggle OFF and they all vanish; the values stay. Opening the panel toasts the current
+Size` (one button each, cast = one step up, wraps after the highest), `Chaos Tune: Revert To
+Defaults`, and **`Chaos: Despawn All`** (v4.2 — one cast removes everything the mod spawned, same as `!chaos_despawn`; §3.18). Toggle OFF and they all vanish; the values stay. Opening the panel toasts the current
 numbers (`wave chance 30% | arrival round 3 | escalation waves 3 | ladder odds 1x | size 1.0x`, `*`
 marks the bent ones), and every tuning cast toasts the new value (§3.14).
 Same state as `!chaos_toggle` / `!chaos_tune`; `!chaos_menu on|off` drives the same panel from the
@@ -613,6 +615,30 @@ learned live: pick the positive control on known-open ground — an early run at
 sigil failed its positive control because 30m east was inside rock, not because the
 witness lied. `ErrorCause`/`DestinationReached` are NOT honest fields (ErrorCause=3 on
 both success and failure); gate on `GoalFound` only.
+
+### 3.18 `!chaos_despawn [nocorpses] [nonemesis]` — despawn everything we spawned (v4.2)
+
+The panic button for testing: one cast/command and every mob this mod spawned is gone, so a
+playtest can continue without reloading the save. Sources enumerated (union, deduped by raw
+guid across Osiris guid shapes): the nemesis party (active roster + waiting ambush + armed
+flee — disarmed and **fully reset first**, because the death→resurrect→flee chain would
+otherwise resurrect a deleted member), every wild group's members (tracked and adopted),
+the spawned registry (reinforcement-wave leftovers), and the gear-ledger owners (mobs whose
+dropped items may still lie around). Per guid: liveness via `Osi.IsDead` (never `IsDestroyed`
+— it throws on living actors, obs #020), live mobs and (by default) corpses get
+`Osi.RequestDeleteTemporary` — proven to work **in combat** and to end the fight when the
+last enemy is removed (obs #020) — with `Osi.SetOnStage(guid, 0)` as fallback when the delete
+is refused (non-temporary actor); corpses take their loot with them (established corpse-reap
+behaviour), `nocorpses` keeps them lootable. `ReapOwnedGear` runs per guid (every alias
+shape — it matches the owner string verbatim), the spawned registry and leader-names ledger
+entries are dropped, and the wild-group registry + its savegame ledger are cleared, so a
+save/load afterwards cannot resurrect or double-count anything. The host is skipped
+defensively; vanilla actors are never touched because every guid comes from our own
+registries. A toast + log line summarize: `despawned N mob(s) + M corpse(s) (K kept,
+R refused); G group(s) cleared`. Limitations: mobs that are ours but in NO registry (true
+orphans from old saves — there is no world entity iterator in this SE build) cannot be
+enumerated; the nemesis reset re-arms the system fresh on its next trigger roll (it resets,
+does not disable). Sim gate: `tools/sim_despawn_all.py` (52 checks).
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
