@@ -2,6 +2,21 @@
 
 ## Open right now
 
+- **v4.2 PUBLIC RELEASE CUT (2026-12-27, branch `release/v4.2`, tag `v4.2`).**
+  Core & Extended zips on the GitHub release, built from an isolated clone of main
+  (curation v1 stats + v4.1 HP guardrails + v4.2 despawn-all switch). Release gates
+  on the exact shipped content: lint 19 files 0 errors, sim_hp_gates 54/54,
+  sim_despawn_all 52/52, sim_despawn_probe 17/17, sim_wild_monitor 74/74, sim_nemesis
+  / sim_panel_toggle / sim_tune green; Core pak Lua diff-verified == main; Extended
+  stats under the own module folder (GOTCHAS §11). install/ paks + SHA256SUMS +
+  README.md + install/README.md (v4.2 beta notes) updated in the release commit.
+  Beta tester starts testing this build; the v4.1 guardrails are newly shipped and
+  NOT yet in-game verified by the owner — the tester's reports are the first
+  verification. Owner's local install untouched (still the workspace-route pak).
+  **Next:** collect the tester's honour-mode HP reports against the guardrail model
+  (docs/honour-hp-guardrails.md); the other agent's curation pass
+  (feat/override-file-probe) lands in a FUTURE release, not this one.
+
 - **DESPAWN-ALL SWITCH v4.2 MERGED + IN-GAME VERIFIED (2026-12-27, PR #54, branch
   `feat/despawn-all-switch`).** Panel button **Chaos: Despawn All** (ninth shout on the
   settings panel) + console twin `!chaos_despawn [nocorpses] [nonemesis]` remove

@@ -1,4 +1,4 @@
-# Chaos Reinforcements — installer (v4.0.2, Core & Extended)
+# Chaos Reinforcements — installer (v4.2, Core & Extended)
 
 Two variants of the same mod — **pick one** (they share one mod UUID, so never
 install both at the same time):
@@ -26,10 +26,10 @@ install both at the same time):
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.0.2):
+[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.2):
 
-- `ChaosReinforcements-Core-v4.0.2.zip`
-- `ChaosReinforcements-Extended-v4.0.2.zip`
+- `ChaosReinforcements-Core-v4.2.zip`
+- `ChaosReinforcements-Extended-v4.2.zip`
 
 Extract the zip. Keep the install scripts and the pak in the same folder.
 The install scripts only copy files from that folder; they do not download
@@ -64,15 +64,22 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## Beta notes (v4.0.2)
+## Beta notes (v4.2)
 
-- **v4.0.2 fixes Extended applying no stats.** v4.0/v4.0.1 Extended emitted its
-  stats overrides at layer paths inside the pak, which the game ignores — so
-  progression, carry weight and loot looked vanilla. If you downloaded v4.0 or
-  v4.0.1 (either variant), replace it with these zips. Core was not affected.
-- Extended's stats now ship under the mod's own module folder — confirmed
-  in-game before this release (XP curve, carry weight). Loot-table overrides
-  from a pak are the least-proven part: please report odd or missing loot.
+- **New since v4.0.2 — HP guardrails:** humanoid NPCs no longer stack the mod's
+  honour HP boost on top of everything else (they stay in the player HP band, plus
+  difficulty/leader boosts), no level-5+ encounters appear before the party can
+  handle them (level 5 grants the extra-attack feat), and wave sizes scale with
+  the party's total level. Newly shipped — your in-game reports are the
+  verification; please tell us if a fight still feels unfair.
+- **New since v4.0.2 — Despawn All:** a **Chaos: Despawn All** button on the
+  settings panel (or `!chaos_despawn` in the Script Extender console) removes
+  everything the mod spawned — wild packs, reinforcement leftovers, the nemesis
+  party (fully reset), our corpses and dropped gear — so a playtest continues
+  without reloading the save. Verified in-game by the owner in multiple saves.
+- Extended's stats ship under the mod's own module folder (the own-module-folder
+  fix from the previous release). Loot-table overrides from a pak are the
+  least-proven part: please report odd or missing loot.
 - Core mobs may lack the custom gear (those entries are Extended-only).
 - Local test items are excluded from both variants.
 
