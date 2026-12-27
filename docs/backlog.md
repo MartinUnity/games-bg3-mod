@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **16 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **11 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -56,8 +56,8 @@ when they graduate. Date each entry; delete when done or rejected.
   skipped nine early `T_`-ref exact matches only after every mutation preserved effective
   packaged+vanilla ancestry and all nine valid item definitions. Batch 093 skipped the remaining
   11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid
-  item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review, with byte-identical output. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review, with byte-identical output. Current flags + manifest are **2,128 = 558 extended / 18 dev / 1,552 skip**, with **184 resolved / 16 open** and offline comparison PASS. Batches 083, 084, 095, 097, and 100 were content-neutral, so no pak
-  rebuild was needed; batches 085–094, 096, 098, and 099 changed only the generated treasure table and were
+  item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review, with byte-identical output. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review, with byte-identical output. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Current flags + manifest are **2,133 = 558 extended / 18 dev / 1,557 skip**, with **189 resolved / 11 open** and clean-HEAD offline comparison PASS. Batches 083, 084, 095, 097, and 100 were content-neutral, so no pak
+  rebuild was needed; batches 085–094, 096, 098, 099, and 101 changed only the generated treasure table and were
   built offline. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
@@ -69,8 +69,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 184 decisions; remaining:
-  owner review of 16 open winning tables in the remaining Gustav/GustavDev/Shared unlisted
+  implemented and verified. The owner batches applied 189 decisions; remaining:
+  owner review of 11 open winning tables in the remaining Gustav/GustavDev/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -84,18 +84,16 @@ when they graduate. Date each entry; delete when done or rejected.
   cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
   `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
   as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
-  rings. The clothes pool has **60 direct items / 23 occurrences / 22 direct parents /
-  32 base-layer root reachers** (33 with Dev-layer names), with
-  `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at `0,65;1,1` (about 1.5%).
-  The ring selector has **12 items / 23 direct parents / 31 base-layer root reachers**
-  (33 in the four-normal-layer scope). `LOW_JewelTrader` and `WYR_Danthelon_Trader`
-  accounted for the earlier increase from 24 to 26 direct parents and 36 four-scope roots;
-  the owner approved their offline `0,65;1,1` stock overrides. Batch 087 then removed the
-  three `FOR_DeathOfATrueSoul_*` parents with explicit owner approval, producing the
-  current 23/31/33 ring and 23-occurrence/22-parent/32/33 clothes counts. Batch 088 kept
-  HiddenChest and proved those sets unchanged. Current scoped graph evidence:
-  `build/treasure-review/batch-088-harpy/graph-reach.log`; batch-087 records the transition
-  to these counts and batch-082 remains the historical 26/34/36 checkpoint. Observation 024 proved
+  rings. The clothes pool has **60 direct items / 19 packaged occurrences in 18 packaged parents**;
+  its effective direct/base-layer/four-layer/packaged ancestor counts are **18/38/48/20**.
+  The ring selector has **12 items / 18 packaged occurrences in 18 packaged parents**, with
+  effective counts **18/35/44/19**. `DEN_Weaponsmith_Trade` and
+  `ST_DEN_Trader_Ranged_Arrows` remain clothes parents at `0,65;1,1` (about 1.5%).
+  Batch 087 and batch 088 are earlier checkpoints; batch 099 removed four mixed ring/clothes
+  parents, and batch 101 removed Thayan's custom ring parent while restoring its vanilla table.
+  Current scoped graph evidence: `build/treasure-review/batch-101-owner-approved-skips/graph-reach.log`
+  and `comparison.log`; earlier checkpoints are historical.
+  Observation 024 proved
   Arron's live vendor route with a separate temporary guaranteed parent probe; the
   approved Danthelon/LOW routes remain
   unverified.
@@ -123,16 +121,17 @@ when they graduate. Date each entry; delete when done or rejected.
   2. Choose the necklace vendor's roll (currently guaranteed `1,1`; chain sufficiency
      is now live-proven by observation 025) and resolve `DEN_Weaponsmith_Trade`'s
      duplicate guaranteed vendor-chain plus direct all-clothes routes/contribution.
-  3. Decide all-clothes coverage in ring-only parents
-     `FOR_ThayanCellar_Coffin_First` (no clothes roll) and
-     `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Shared parent
-     subtables can be weighted alternatives, not independent ring+clothes rolls.
+  3. Decide all-clothes coverage in ring-only parent
+     `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Batch 101 restored
+     `FOR_ThayanCellar_Coffin_First` to current vanilla, so its former custom ring route
+     is intentionally no longer shipped. Shared parent subtables can be weighted
+     alternatives, not independent ring+clothes rolls.
   4. Review guaranteed vendor rolls and DisplayCase frequency weights. Boots level 8
      and robe levels 4/7/9/12/22+ remain individually unprobed; shoes level 8 and
      `Clothes_Magic_Random` level 14 are proven and intentionally retained.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  All earlier-listed rows are now resolved; the remaining 16 decisions are unlisted.
+  All earlier-listed rows are now resolved; the remaining 11 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
