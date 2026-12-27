@@ -2055,3 +2055,6 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Equi
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_TrueSoul :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_Novice :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_SeluneStash :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Corpse :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Nest :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_HiddenChest :: extended

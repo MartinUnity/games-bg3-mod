@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-110 decisions; **90 winning-table decisions remain open**, all unlisted changed
+113 decisions; **87 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,054 rows: 543 extended / 18 dev / 1,493 skip**, zero uncurated. Eagle/Gnoll
+**2,057 rows: 545 extended / 18 dev / 1,494 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -32,7 +32,9 @@ restoring their vanilla supply/gold rolls, forced SerpentVenom and Robe of Summe
 Animal Speaking/Greater Healing/Animal Friendship counts. Batch 087 then chose full
 current-vanilla fallback for all three `FOR_DeathOfATrueSoul_*` tables, explicitly
 accepting the loss of their ring/clothes routes and restoring SeluneStash's forced `-1`
-amulet. Observation 021 proved
+amulet. Batch 088 then skipped only `DEN_Harpy_Corpse` to restore `T_Gold_Meager`, while
+explicitly keeping `DEN_Harpy_Nest` and `DEN_Harpy_HiddenChest` as `extended`, preserving
+the new nest-ring source and all current ring/clothes reach. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -83,8 +85,8 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
-goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, and TrueSoul batches are also
-applied. Next are the 90 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, and Harpy batches are
+also applied. Next are the 87 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -112,7 +114,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 110, leaving **90 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 113, leaving **87 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -386,8 +388,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 087, current Extended is
-**157 tables / 1,004 references / 0 variant-only errors / 2 already-vanilla warnings**.
+after the subsequent curation batches through batch 088, current Extended is
+**156 tables / 1,002 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -756,6 +758,39 @@ seven findings. **32 tests pass**, source treasure validation is 0 errors / 364 
 and observation links report 0 problems. Evidence:
 `build/treasure-review/batch-087-true-soul/` (`comparison.log` ends
 `BATCH_087_COMPARISON_OK`; `graph-reach.log` ends `GRAPH_REACH_OK`). Nothing installed.
+
+### Batch 088 — Harpy mixed curation (2026-12-27)
+
+The owner approved one skip and two explicit Extended keeps:
+
+| Table | Decision | Effect |
+|---|---|---|
+| `DEN_Harpy_Corpse` | `skip` | Restores current-vanilla `T_Gold_Meager` instead of `T_Gold_Pocket_Normal` |
+| `DEN_Harpy_Nest` | `extended` | Preserves normal `1,1` `I_DEN_HarpyMeal_Nest_Ring_2` and its only active treasure source |
+| `DEN_Harpy_HiddenChest` | `extended` | Preserves `0,65;1,1` ring frequency 5 / clothes frequency 4 |
+
+Corpse/Nest's active replacements date to `45d9f0a`; HiddenChest's additions blame to
+`74e8a8d` / `183551c`. No game-data source file changed; only three winner flag rows were
+appended. Strict collect passed at **2,057 = 545 extended / 18 dev / 1,494 skip**, zero
+uncurated; the queue advanced from 110 resolved / 90 open to **113 resolved / 87 open**,
+all unlisted changed.
+
+A temporary clean clone at `bed6a7a` supplied the true pre-build. Core listing and full
+stage are byte-identical. Extended/Dev tables went **157 → 156** and refs **1,004 →
+1,002**: exactly the corpse removal containing 2 refs, no additions, and all 156 common
+blocks byte-identical, including both keeps. Ring/clothes reach remains **23/23** and
+**23/22**. Independent graph analysis confirmed no direct/base/four-root changes: ring
+**23/31/33**, clothes **22/32/33**, with HiddenChest still a direct parent of both
+selectors. The new nest-ring stats entry remains packaged with exactly one active
+treasure parent, `DEN_Harpy_Nest`; no active old-ring ref was introduced.
+`TreasureTable.txt` is the only package-size change (**82,698 → 82,435 bytes**); all nine
+LSF pairs round-trip identically. Generator unlisted changed went **90 → 87**. Gates have
+0 errors / 2 inherited warnings; audits are Core **220 new / 0 findings**, Extended
+**829 = 633 / 193 / 3**, Dev **847 = 633 / 208 / 6**, with the same seven findings.
+**32 tests pass**, source treasure validation is 0 errors / 364 warnings, and observation
+links report 0 problems. Evidence: `build/treasure-review/batch-088-harpy/`
+(`comparison.log` ends `BATCH_088_COMPARISON_OK`; `graph-reach.log` ends
+`GRAPH_REACH_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches
 

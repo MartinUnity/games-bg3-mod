@@ -2060,3 +2060,6 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Equi
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_TrueSoul :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_Novice :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_SeluneStash :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Corpse :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Nest :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_HiddenChest :: owner-edit-vanilla :: flag=extended

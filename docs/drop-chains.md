@@ -350,8 +350,8 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 087: flags + manifest **2,054 = 543 extended / 18 dev /
-1,493 skip**, zero uncurated or stale; queue **110 resolved / 90 open**, all unlisted.
+Current state after batch 088: flags + manifest **2,057 = 545 extended / 18 dev /
+1,494 skip**, zero uncurated or stale; queue **113 resolved / 87 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
@@ -383,13 +383,21 @@ blocks byte-identical. The owner accepted ring reach **26/26 → 23/23** and clo
 **26/25 → 23/22**; independent graph analysis measured ring direct/base/four roots
 **26/34/36 → 23/31/33** and clothes direct-parents/base/four roots **25/35/36 →
 22/32/33**. `TreasureTable.txt` is again the only package-size change (**84,021 →
-82,698 bytes**). Core listing/stage are byte-identical; all pre/post Extended/Dev gates
-have **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**, Extended
-**830 = 633 / 194 / 3**, Dev **848 = 633 / 209 / 6**, same seven findings; **32 tests
-pass**. README is **633 / 194 / 3**. Offline paks retain **34
+82,698 bytes**). Batch 088 then skipped only `DEN_Harpy_Corpse` and kept `DEN_Harpy_Nest`
+plus `DEN_Harpy_HiddenChest` Extended: **157 → 156 tables / 1,004 → 1,002 refs**, exactly
+the corpse removal containing 2 refs, no additions, and all 156 common blocks
+byte-identical, including both keeps. Ring/clothes reach remains **23/23** and **23/22**;
+independent graph analysis confirmed ring direct/base/four roots **23/31/33** and clothes
+**22/32/33** unchanged, with HiddenChest still a direct parent of both. The new nest-ring
+stats entry and its only active `DEN_Harpy_Nest` treasure parent remain packaged.
+`TreasureTable.txt` is the only package-size change (**82,698 → 82,435 bytes**). Core
+listing/stage are byte-identical; all pre/post Extended/Dev gates have **0 errors / 2
+inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **829 = 633 / 193 /
+3**, Dev **847 = 633 / 208 / 6**, same seven findings; **32 tests pass**. README is
+**633 / 193 / 3**. Offline paks retain **34
 / 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
 the exact pre-probe Core pak; the ring-trader, batch-081, and batch-082 paks are NOT
-installed; the batch-085, batch-086, and batch-087 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
+installed; the batch-085–088 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
 `build/treasure-review/arron-necklace-probe/`,
@@ -399,7 +407,8 @@ installed; the batch-085, batch-086, and batch-087 paks are also NOT installed. 
 `build/treasure-review/batch-084-tutorial/`,
 `build/treasure-review/batch-085-guaranteed-drops/`,
 `build/treasure-review/batch-086-druid-treasure/`,
-`build/treasure-review/batch-087-true-soul/`, and observations 021–025. Observation
+`build/treasure-review/batch-087-true-soul/`,
+`build/treasure-review/batch-088-harpy/`, and observations 021–025. Observation
 022's existing-vanilla override proof used a temporary guaranteed probe; observation
 023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
@@ -409,4 +418,4 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 087.
+are historical; this section is current through batch 088.

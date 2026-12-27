@@ -2,6 +2,46 @@
 
 ## Open right now
 
+- **BATCH 088 HARPY MIXED CURATION (2026-12-27) — one skip + two Extended keeps; clean-HEAD comparison and graph-invariance PASS, nothing installed.**
+  The owner chose `skip` only for `DEN_Harpy_Corpse`, restoring current-vanilla
+  `T_Gold_Meager` instead of `T_Gold_Pocket_Normal`. They kept `DEN_Harpy_Nest` and
+  `DEN_Harpy_HiddenChest` as `extended`: Nest preserves the normal `1,1`
+  `I_DEN_HarpyMeal_Nest_Ring_2` roll and its only active treasure source, while
+  HiddenChest preserves the `0,65;1,1` ring-frequency-5/clothes-frequency-4 addition.
+  Corpse/Nest's active replacements date to `45d9f0a`; HiddenChest's additions blame to
+  `74e8a8d` / `183551c`. No game-data source file changed; only three winner flag rows
+  were appended. Strict collect is **2,057 = 545 extended / 18 dev / 1,494 skip**, zero
+  uncurated; queue **113 resolved / 87 open**, all unlisted changed.
+  A temporary clean clone at `bed6a7a` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **157 → 156** and refs **1,004 → 1,002**:
+  exactly the corpse removal containing 2 refs, no additions, and all 156 common blocks
+  byte-identical, including both keeps. Ring/clothes reach remains **23 occurrences / 23
+  parents** and **23 / 22**. Independent graph analysis confirmed no direct/base/four-root
+  changes: ring **23/31/33**, clothes **22/32/33**, with HiddenChest still a direct parent
+  of both selectors (`graph-reach.log` ends `GRAPH_REACH_OK`). The new nest-ring stats
+  entry remains packaged with exactly one active treasure parent, `DEN_Harpy_Nest`; no
+  active old-ring ref was introduced. `TreasureTable.txt` is the only package-size change
+  (**82,698 → 82,435 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Generator unlisted
+  changed went **90 → 87**. Gates have 0 errors / 2 inherited warnings; audits are Core
+  **220 new / 0 findings**, Extended **829 = 633 / 193 / 3**, Dev **847 = 633 / 208 / 6**,
+  with the same seven findings. Offline post-paks: Core 753,675 / Extended 793,246 / Dev
+  795,876 bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-088-harpy/` (`comparison.log` ends
+  `BATCH_088_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **87** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
 - **BATCH 087 TRUE-SOUL TREASURE SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison and graph-delta PASS, nothing installed.**
   The owner chose `skip` for `FOR_DeathOfATrueSoul_TrueSoul`,
   `FOR_DeathOfATrueSoul_Novice`, and `FOR_DeathOfATrueSoul_SeluneStash`, declining the

@@ -114,8 +114,8 @@ so the same vendor sells tier 1 at lvl 7 and tier 2 from lvl 14.
    22 body/cloak/shoes/boots alternate/orphan tables remain `extended` and their
    review rows are resolved as covered because all 60 stat-boost wearables are
    direct entries in `Clothes_Magic_Random`. After batch 087's approved TrueSoul skips,
-   that live pool has 23 occurrences in 22 parents;
-   `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows` roll it with
+   that live pool has 23 occurrences in 22 parents; batch 088 kept HiddenChest and
+   revalidated those counts. `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows` roll it with
    `0,65;1,1` (about 1.5%). This is **not** complete vendor coverage or in-game
    proof: `EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic` still
    have no parent path to `EquipmentTrader_BodyArmor_Magic`; the connected necklace
@@ -169,8 +169,9 @@ to 26 direct parents and 36 four-scope roots; the owner approved their offline `
 stock overrides. Batch 087 then removed the three `FOR_DeathOfATrueSoul_*` parents with
 the owner's explicit approval, producing the current 23/31/33 counts. Danthelon/LOW
 vendor wiring remains unverified; observation 024 proved a separate Arron route (see
-§10). Current scoped evidence: `build/treasure-review/batch-087-true-soul/graph-reach.log`;
-the earlier batch-082 log remains the historical 26/34/36 checkpoint. Do not reuse the
+§10). Batch 088 kept HiddenChest and proved these sets unchanged. Current scoped evidence:
+`build/treasure-review/batch-088-harpy/graph-reach.log`; batch-087 records the transition
+to these counts and batch-082 remains the historical 26/34/36 checkpoint. Do not reuse the
 earlier 24-parent/24-error or 26-parent measurements as current closure evidence.
 
 The unique `UND_Tower_AmuletDetectThoughts` amulet is distinct from the custom
@@ -244,13 +245,13 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,054 = 543 extended / 18 dev / 1,493 skip**;
-queue **110 resolved / 90 open**. Extended/Dev have **157 tables / 1,004 refs / 0
-errors / 2 inherited warnings**. Audits: Extended **830 = 633 / 194 / 3**, Dev **848 =
-633 / 209 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,057 = 545 extended / 18 dev / 1,494 skip**;
+queue **113 resolved / 87 open**. Extended/Dev have **156 tables / 1,002 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **829 = 633 / 193 / 3**, Dev **847 =
+633 / 208 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, batch-085, batch-086, and batch-087 paks
-are NOT installed; batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
+restored. The ring-trader, batch-081, batch-082, and batch-085–088 paks are NOT installed;
+batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
@@ -261,7 +262,8 @@ are NOT installed; batches 083 and 084 were byte-identical and required no pak r
 `build/treasure-review/batch-084-tutorial/`,
 `build/treasure-review/batch-085-guaranteed-drops/`,
 `build/treasure-review/batch-086-druid-treasure/`,
-`build/treasure-review/batch-087-true-soul/`, and observations 021–025. Observation 023
+`build/treasure-review/batch-087-true-soul/`,
+`build/treasure-review/batch-088-harpy/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:

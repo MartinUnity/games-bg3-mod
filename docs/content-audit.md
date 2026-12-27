@@ -58,17 +58,17 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 **623 findings**. At the pass-1 checkpoint, Extended was **871 definitions: 632 new
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
 200-table review inventory. After main v4.2 integration and the subsequent curation batches, current
-Extended is **830 definitions: 633 new / 194 overridden / 3 identical**, with
-**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **848 =
-633 / 209 / 6** with the same seven findings. The generator reports 90 unlisted
-changed tables and **90 open review decisions**, all unlisted, after the
+Extended is **829 definitions: 633 new / 193 overridden / 3 identical**, with
+**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **847 =
+633 / 208 / 6** with the same seven findings. The generator reports 87 unlisted
+changed tables and **87 open review decisions**, all unlisted, after the
 unique-chest skips, necklace/ring keeps, four cloth-armor keeps, the approved
 LOW_JewelTrader / WYR_Danthelon_Trader ring-stock batch, batch 081's six
 supplies/automaton/book skips, batch 082's two exploration skips plus two
 current-vanilla rebases, batch 083's two goblin-corpse keeps, batch 084's seven
 tutorial-loot keeps, batch 085's three guaranteed-drop skips, batch 086's four
-Druid-treasure skips, and batch 087's three TrueSoul-treasure skips; see
-`docs/attribution-workflow.md`.
+Druid-treasure skips, batch 087's three TrueSoul-treasure skips, and batch 088's Harpy
+corpse skip plus Nest/HiddenChest Extended keeps; see `docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. The ring-trader measurements were offline. Observation 021
@@ -96,13 +96,15 @@ is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equ
 and root templates are not evaluated. Gate vanilla scope is the four normal layers;
 review's whole-extract context also includes Honour, so Honour-only definitions fail
 closed in the gate. The post-special-skip Extended baseline was 186 tables / 1,086
-refs; after the subsequent curation batches through batch 087, current Extended is
-**157 tables / 1,004 refs / 0 variant-only errors / 2 already-vanilla warnings**. PLA remains
+refs; after the subsequent curation batches through batch 088, current Extended is
+**156 tables / 1,002 refs / 0 variant-only errors / 2 already-vanilla warnings**. PLA remains
 intentionally omitted; the three active-identical comment overrides, ten
 Shared gold/valuables overrides, batch 081's six supplies/automaton/book overrides,
 batch 082's two minor exploration pack overrides, batch 085's three guaranteed-drop
-overrides, batch 086's four Druid-treasure overrides, and batch 087's three
-TrueSoul-treasure overrides are omitted from the staged variant (their source blocks remain). Batch 082 also rebased Minor/Major to complete
+overrides, batch 086's four Druid-treasure overrides, batch 087's three
+TrueSoul-treasure overrides, and batch 088's `DEN_Harpy_Corpse` override are omitted from
+the staged variant (their source blocks remain). Batch 088's Nest/HiddenChest keeps remain
+byte-identical in the staged variant. Batch 082 also rebased Minor/Major to complete
 current vanilla plus only the documented ring/clothes roll. In the current-stage copy,
 removing `ST_ArmorShield` still produces 2 errors; removing either SharedDev
 `Supply_Alchemy_Potion_Healing` or `Supply_Alchemy_Poison` produces 0 because

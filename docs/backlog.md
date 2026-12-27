@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **90 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **87 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -44,10 +44,12 @@ when they graduate. Date each entry; delete when done or rejected.
   `DEN_DruidTreasure_*` tables, restoring their vanilla supply/gold rolls and forced
   SerpentVenom/Robe of Summer drops. Batch 087 skipped all three
   `FOR_DeathOfATrueSoul_*` tables, explicitly accepting their ring/clothes reach reduction
-  and restoring SeluneStash's forced `-1` amulet. Current flags + manifest are **2,054 =
-  543 extended / 18 dev / 1,493 skip**, with **110 resolved / 90 open** and clean-HEAD
-  offline comparison + graph-delta PASS. Batches 083 and 084 were content-neutral, so no pak
-  rebuild was needed; batches 085–087 changed only the generated treasure table and were
+  and restoring SeluneStash's forced `-1` amulet. Batch 088 skipped only
+  `DEN_Harpy_Corpse` to restore `T_Gold_Meager`, while keeping `DEN_Harpy_Nest` and
+  `DEN_Harpy_HiddenChest` Extended to preserve the new nest-ring source and graph reach.
+  Current flags + manifest are **2,057 = 545 extended / 18 dev / 1,494 skip**, with
+  **113 resolved / 87 open** and clean-HEAD offline comparison + graph-invariance PASS. Batches 083 and 084 were content-neutral, so no pak
+  rebuild was needed; batches 085–088 changed only the generated treasure table and were
   built offline. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
@@ -59,8 +61,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 110 decisions; remaining:
-  owner review of 90 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 113 decisions; remaining:
+  owner review of 87 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -82,9 +84,10 @@ when they graduate. Date each entry; delete when done or rejected.
   accounted for the earlier increase from 24 to 26 direct parents and 36 four-scope roots;
   the owner approved their offline `0,65;1,1` stock overrides. Batch 087 then removed the
   three `FOR_DeathOfATrueSoul_*` parents with explicit owner approval, producing the
-  current 23/31/33 ring and 23-occurrence/22-parent/32/33 clothes counts. Current scoped
-  graph evidence: `build/treasure-review/batch-087-true-soul/graph-reach.log`; the
-  batch-082 log remains the historical 26/34/36 checkpoint. Observation 024 proved
+  current 23/31/33 ring and 23-occurrence/22-parent/32/33 clothes counts. Batch 088 kept
+  HiddenChest and proved those sets unchanged. Current scoped graph evidence:
+  `build/treasure-review/batch-088-harpy/graph-reach.log`; batch-087 records the transition
+  to these counts and batch-082 remains the historical 26/34/36 checkpoint. Observation 024 proved
   Arron's live vendor route with a separate temporary guaranteed parent probe; the
   approved Danthelon/LOW routes remain
   unverified.
