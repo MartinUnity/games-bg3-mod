@@ -5,6 +5,9 @@
 Check git log for reference; basically commit work as snapshots for potential restore at point-in-time.
 The per-version chaos-engine changelog lives in commit messages — they are full entries:
 `git log --oneline --grep='^v'`, search e.g. `--grep=v4.0`.
+Workflow cadence (owner rule 2026-12-27): work happens as **local commits on a
+feature branch** (`feat-*`/`fix-*`/`docs-*`); **push + PR + merge to main only
+when a task/feature closes out and the owner says so**. Main stays the release line.
 
 ## Where new findings go (keep this file lean)
 
