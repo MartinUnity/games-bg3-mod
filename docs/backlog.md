@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **109 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **107 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -36,9 +36,11 @@ when they graduate. Date each entry; delete when done or rejected.
   depletion/persistence/reset; approved-build all-clothes contribution, Danthelon/LOW,
   and rates remain open. Batch 081 then skipped six supplies/automaton/book overrides.
   Batch 082 skipped two minor exploration packs, rebased Minor/Major to current vanilla
-  plus only the documented ring/clothes roll, and kept Additional unchanged. Current
-  flags + manifest are **2,035 = 534 extended / 18 dev / 1,483 skip**, with
-  **91 resolved / 109 open** and clean-HEAD offline comparison PASS. Nothing was installed.
+  plus only the documented ring/clothes roll, and kept Additional unchanged. Batch 083
+  explicitly kept both generic goblin corpse overrides as `extended`. Current flags +
+  manifest are **2,037 = 536 extended / 18 dev / 1,483 skip**, with **93 resolved / 107
+  open** and clean-HEAD offline comparison PASS. Batch 083 was content-neutral, so no pak
+  rebuild was needed. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -49,8 +51,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 91 decisions; remaining:
-  owner review of 109 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 93 decisions; remaining:
+  owner review of 107 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -108,7 +110,7 @@ when they graduate. Date each entry; delete when done or rejected.
      `Clothes_Magic_Random` level 14 are proven and intentionally retained.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  All earlier-listed rows are now resolved; the remaining 109 decisions are unlisted.
+  All earlier-listed rows are now resolved; the remaining 107 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

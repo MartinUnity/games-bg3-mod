@@ -2036,3 +2036,5 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor_Guar
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Major :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Additional :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Common :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Rare :: extended

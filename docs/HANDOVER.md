@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **BATCH 083 GOBLIN CORPSE KEEPS (2026-12-27) — two owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
+  The owner kept `GOB_Goblin_Generic_Common` and `GOB_Goblin_Generic_Rare` as
+  `extended`. Each complete repo block is exactly current vanilla plus the documented
+  `0,65;1,1` subtable, `T_FOR_Random_Ring` frequency 5, and
+  `T_Clothes_Magic_Random` frequency 4 from owner commits `74e8a8d` / `183551c`.
+  No game-data source file changed; only two winner flag rows were appended. Strict
+  collect is **2,037 = 536 extended / 18 dev / 1,483 skip**, zero uncurated; queue
+  **93 resolved / 107 open**, all unlisted changed.
+  A clean clone at `456cc93` supplied the pre-build and the main worktree the post-build.
+  Every generated and full-stage file is byte-identical for Core/Extended/Dev (Core's
+  absent generated directory correctly means zero emitted files), so no pak rebuild is
+  needed. Generator unlisted changed went 109 → 107; staged counts, gates, and audits are
+  unchanged: Extended/Dev **167 tables / 1,038 refs / 0 errors / 2 inherited warnings**,
+  Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**. Ring/clothes reach is
+  unchanged at 26/26 and 26/25. **32 tests pass** and observation links report 0 problems.
+  Evidence: `build/treasure-review/batch-083-goblin/` (`comparison.log` ends
+  `BATCH_083_COMPARISON_OK`). Nothing installed; no push/PR/release authorization.
+
 - **BATCH 082 EXPLORATION POOLS (2026-12-27) — five owner-approved decisions applied; clean-HEAD offline comparison PASS, nothing installed.**
   The owner approved `skip` for `Exploration_Minor_DoublingPack` and
   `Exploration_Minor_GuaranteedSinglePack` (source blocks untouched), complete
@@ -77,7 +95,7 @@
   marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
   DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
   full V5 before calling vendor coverage complete for public release.
-  **Next non-vendor work:** review the 109 unlisted decisions, resolve the seven audit
+  **Next non-vendor work:** review the 107 unlisted decisions, resolve the seven audit
   findings with the owner's exact values, add incremental curation/build gates, and run
   full V5. Current gameplay verification also remains: the beta tester's honour-HP
   reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the
