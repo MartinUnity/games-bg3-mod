@@ -516,6 +516,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   `EnterCombatFailed` events. This proves combat DB membership, not physical
   engagement; distant positions still need a full-fight/pathing observation.
 
+
+- ⚠️ **In-combat despawn of `_Temporary` actors is PROVEN** (obs #020, 2026-12-27,
+  `!chaos_despawnprobe`, shipped as the v4.2 despawn-all switch PR #54):
+  `Osi.RequestDeleteTemporary` on an IN-COMBAT temporary actor deletes it instantly and
+  **ends the combat the same second** when the last enemy is removed; the same call on a
+  corpse reaps body + loot. `Osi.RemoveFromCombat` does NOT exist on this build (nil).
+  ⚠️ `Osi.IsDestroyed` **throws** on a living actor (returns 1 only after deletion) —
+  read liveness with `Osi.IsDead` (the `reapGroup`/`isDeadGuid` precedent), never
+  `IsDestroyed`. Osiris CALLs return nil even on success — only an explicit `false`
+  means refusal; `Osi.SetOnStage(guid, 0)` is the proven fallback despawn primitive
+  (nemesis TTL sweeper).
+
 ## 4. Stats / progressions / spells
 
 - **Stat overrides merge FIELD-WISE: an omitted `data` field is inherited, not cleared**

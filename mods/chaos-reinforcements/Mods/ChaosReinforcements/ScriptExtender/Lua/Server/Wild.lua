@@ -476,9 +476,22 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
                 return nil
             end
         end
+        -- v4.1 level gate backstop (owner 2026-12-27): no lvl>=5 mob while the host is
+        -- below lvl5 — applies to fixedLevel templates too (they bypass the check above)
+        do
+            local okG, lvlNowG = pcall(Osi.GetLevel, mob)
+            local nG = okG and tonumber(lvlNowG) or nil
+            if nG and base and nG >= 5 and base < 5 then
+                log("wild: lvl>=5 gate despawn:", entry.id, "lvl", nG, "vs base", base)
+                ScheduleOverlevelDelete(mob, entry.id, "wild:")
+                return nil
+            end
+        end
         markSpawned(mob)
         tagAsOurs(mob)
-        applyHonourBoost(mob)   -- v3.75: honour-only random buff on our wild spawns too
+        applyHonourBoost(mob, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+        -- v3.75: honour-only random buff on our wild spawns too; v4.1: CHAOST team
+        -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
         -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)
@@ -742,6 +755,10 @@ local function spawnWildGroup(host, base)
                          -- the "+3 lvl bump / BOSS prefix" alive for every later group
     if tier == 2 then count = count + rand(1, 4); leaderSlots = { 2 } end
     if tier == 3 then count = count + rand(2, 8); leaderSlots = { 2, 3 }; boss = true end
+    -- v4.1 (owner 2026-12-27): group size scales with the party's TOTAL levels
+    -- (partyScale = 1.0 for a 4-person party at the host's level; no lower boundary,
+    -- so solo/duo parties get small groups and 8-10 player parties get large ones)
+    count = math.max(1, math.floor(count * partyScale(base) + 0.5))
     count = math.min(count, 12)
     local slotMap = {}
     for _, s in ipairs(leaderSlots) do slotMap[s] = true end
@@ -1811,3 +1828,26 @@ Ext.RegisterConsoleCommand("chaos_kit", function (_, arg)
     end)
     log("chaos_kit: done")
 end)
+
+-- v4.2 DESPAWN-ALL SWITCH exports (docs/despawn-all-switch.md section 8) ------------------
+-- Server/DespawnAll.lua enumerates and clears the group registry through these; the table
+-- is a file-local upvalue. Deletion itself stays in the orchestrator so every source
+-- (wild / registry / nemesis / gear) goes through ONE delete path.
+function WildGroupsSnapshot()
+    local out = {}
+    for _, g in ipairs(groups) do
+        local members = {}
+        for _, guid in ipairs(g.members or {}) do members[#members + 1] = tostring(guid) end
+        out[#out + 1] = { id = g.id, members = members }
+    end
+    return out
+end
+
+function WildClearGroups()
+    local n = #groups
+    groups = {}
+    pendingEngage = nil   -- its members are being deleted by the orchestrator right now
+    persistGroups()       -- writes the now-empty ChaosGroups ledger (established clear pattern)
+    log("wild: group registry cleared by despawn-all (", n, " group(s))")
+    return n
+end

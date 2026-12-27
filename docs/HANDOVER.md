@@ -2,6 +2,71 @@
 
 ## Open right now
 
+- **MAIN v4.2 INTEGRATED LOCALLY (2026-12-27, `feat/override-file-probe`, merge `d58908d`) — offline validation green; 175 treasure decisions remain.**
+  Merged `origin/main` (`d58908d`, tag `v4.2`, PR #56) into `52cfcd9`; the sole
+  conflict was this file. The resolution keeps main's v4.2/HP/despawn entries and
+  this branch's curation/probe history. Owner says the emergency beta-tester work
+  is complete; this entry records offline integration checks only, not a new
+  in-game pass. No push/PR/install/variant switch.
+  Strict collect: **2,016 blocks = 535 extended / 18 dev / 1,463 skip**, zero
+  uncurated; flags + manifest are byte-identical to pre-merge HEAD, and generated
+  Extended/Dev trees are byte-identical to their pre-merge outputs. **175 decisions
+  remain open**: 127 unlisted changed + 48 earlier-listed `extended`. Unit tests:
+  **32 pass**. Lua lint: **19 files / 0 errors**. All **22 Lua sims** exit 0:
+  `sim_hp_gates` **54/54**, `sim_despawn_all` **52/52**, `sim_despawn_probe`
+  **17/17**, `sim_wild_monitor` **74/74**, `sim_nemesis` **838/838**, and panel /
+  tune green.
+  Integrated Extended treasure gate: **13 stats files / 600 entries / 186 tables /
+  1,086 refs / 0 errors / 2 inherited warnings**. The `ST_ArmorShield` removal
+  mutation still exits 1 with exactly **2 variant-only errors**. Audit: **859
+  definitions = 633 new / 223 overridden / 3 identical** (+1 new SpellData:
+  `Shout_CHAOS_DespawnAll`), with the same **7 findings**; Core **220 new / 0
+  findings**; Dev **877 = 633 / 238 / 6**, same 7. README regenerated
+  deterministically at **633 / 223 / 3** and retains main's v4.2 release link.
+  Offline paks (not installed): **Core 34 entries / 753,997 B; Extended 42 /
+  794,658 B; Dev 42 / 797,411 B**. Core extracted content matches main v4.2 except
+  the three known binary `.lsf` files; all compared `.lsf` round-trips are
+  identical. Extended vs pre-merge differs only by main's v4.2 Lua/loca/config/
+  spell changes (+ the two Despawn Lua files) and those containers; generated
+  stats are unchanged. Dev vs Extended differs only in `Armor.txt` + containers.
+  **Next:** resume the 175 owner-approved treasure decisions. Post-relocation
+  in-game and TreasureTable-from-pak validation still need separate authorization.
+
+- **v4.2 PUBLIC RELEASE CUT (2026-12-27, branch `release/v4.2`, tag `v4.2`).**
+  Core & Extended zips on the GitHub release, built from an isolated clone of main
+  (curation v1 stats + v4.1 HP guardrails + v4.2 despawn-all switch). Release gates
+  on the exact shipped content: lint 19 files 0 errors, sim_hp_gates 54/54,
+  sim_despawn_all 52/52, sim_despawn_probe 17/17, sim_wild_monitor 74/74, sim_nemesis
+  / sim_panel_toggle / sim_tune green; Core pak Lua diff-verified == main; Extended
+  stats under the own module folder (GOTCHAS §11). install/ paks + SHA256SUMS +
+  README.md + install/README.md (v4.2 beta notes) updated in the release commit.
+  Beta tester starts testing this build; the v4.1 guardrails are newly shipped and
+  NOT yet in-game verified by the owner — the tester's reports are the first
+  verification. Owner's local install untouched (still the workspace-route pak).
+  **Next:** collect the tester's honour-mode HP reports against the guardrail model
+  (docs/honour-hp-guardrails.md); the other agent's curation pass
+  (feat/override-file-probe) lands in a FUTURE release, not this one.
+
+- **DESPAWN-ALL SWITCH v4.2 MERGED + IN-GAME VERIFIED (2026-12-27, PR #54, branch
+  `feat/despawn-all-switch`).** Panel button **Chaos: Despawn All** (ninth shout on the
+  settings panel) + console twin `!chaos_despawn [nocorpses] [nonemesis]` remove
+  everything the mod spawned: wild packs (tracked + adopted), spawned-registry
+  leftovers, the nemesis party (disarmed + fully reset FIRST so the
+  death→resurrect→flee chain cannot undo the sweep; it re-arms fresh on its next
+  trigger roll — reset ≠ disable), our corpses (loot goes with the body; `nocorpses`
+  keeps them), and dropped gear. One delete path (`RequestDeleteTemporary`,
+  `SetOnStage` fallback), dedup by raw guid, host skipped, registries + ledgers cleared
+  so a save+reload cannot resurrect. **Owner verified in multiple saves: one cast
+  removed both the wild packs and the nemesis party.** Probe result behind it (obs
+  #020): in-combat instant despawn works and ends the combat (GOTCHAS §3). Docs:
+  `docs/despawn-all-switch.md` §1–§9, `docs/console-commands.md` §3.18; sim
+  `tools/sim_despawn_all.py` 52/52 + full suite green; installed pak diff-verified
+  against the branch tip. **Next:** (a) in-game verify the v4.1 HP guardrails (PR #53,
+  merged but not yet tested in-game); (b) one explicit save+reload immediately after a
+  sweep + the `!chaos_despawn` console twin (both unconfirmed; same code path as the
+  verified panel route); (c) option A HP clamp (needs a MaxHp read probe + tiered
+  negative-`IncreaseMaxHP` statuses).
+
 - **SPECIAL-CASE SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — vanilla PLA retained; three redundant overrides removed; 175 decisions open.**
   Owner chose `skip` for `PLA_ZhentarimTrader_Extra`, `Clothes_Variation_Boots`,
   `EquipmentTrader_Melee_Finesse`, and `DEN_SecretTunnelCrate`. No layer source file

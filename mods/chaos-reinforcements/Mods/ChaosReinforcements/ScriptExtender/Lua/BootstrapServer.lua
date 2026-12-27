@@ -72,6 +72,8 @@ Ext.Require("Server/Tune.lua")     -- wraps diffProfile(): live number tuning, m
 Ext.Require("Server/Chaos.lua")
 Ext.Require("Server/Wild.lua")
 Ext.Require("Server/Nemesis.lua")   -- recurring named rival party (roster + forced spawn)
+Ext.Require("Server/DespawnAll.lua")   -- v4.2: despawn-all switch (!chaos_despawn + panel shout)
+Ext.Require("Server/DespawnProbe.lua")   -- v4.1 investigation: in-combat delete probe (!chaos_despawnprobe)
 for _, note in ipairs(notes) do log(note) end
 -- Ext.Print is nil on the SERVER runtime (this version) -> it threw "attempt to call
 -- a nil value (field 'Print')" every load. Use log() (Common.lua is already required).

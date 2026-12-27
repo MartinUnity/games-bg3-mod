@@ -1599,3 +1599,23 @@ log("nemesis: EnterCombatFailed listener",
     okEnterFailed and "registered" or ("threw: " .. tostring(errEnterFailed)))
 
 log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)")
+
+-- v4.2 DESPAWN-ALL SWITCH export (docs/despawn-all-switch.md section 8) -------------------
+-- Sweep + FULL reset. Collect BEFORE resetting (the reset clears the tables), and disarm
+-- before any deletion: the death->resurrect->flee chain would otherwise resurrect a member
+-- the orchestrator just deleted. Returns every member guid (active roster, waiting ambush,
+-- armed flee) so the orchestrator deletes them through the same path as every other source.
+-- After the reset the nemesis system re-arms fresh on its next trigger roll (budget and
+-- ledgers cleared) - this switch RESETS the nemesis, it does not disable it.
+function NemesisSweepReset()
+    local out = {}
+    for guid in pairs(NEM_ACTIVE) do out[#out + 1] = tostring(guid) end
+    if nemAmbush and type(nemAmbush.members) == "table" then
+        for _, guid in ipairs(nemAmbush.members) do out[#out + 1] = tostring(guid) end
+    end
+    for guid in pairs(FLEE_ARMED) do out[#out + 1] = tostring(guid) end
+    nemAmbush = nil           -- nemesisReset does not clear the waiting ambush
+    nemesisReset()            -- disarms FLEE_ARMED/NEM_ACTIVE/nemPartySince + clears ledgers
+    log("nemesis: despawn-all disarmed", #out, "member guid(s); roster + trigger reset")
+    return out
+end
