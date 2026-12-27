@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **85 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **76 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -48,10 +48,12 @@ when they graduate. Date each entry; delete when done or rejected.
   `DEN_Harpy_Corpse` to restore `T_Gold_Meager`, while keeping `DEN_Harpy_Nest` and
   `DEN_Harpy_HiddenChest` Extended to preserve the new nest-ring source and graph reach.
   Batch 089 skipped both `UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1`
-  Evil/Good amulet rolls while preserving their refs and stats through vanilla. Current
-  flags + manifest are **2,059 = 545 extended / 18 dev / 1,496 skip**, with **115 resolved /
-  85 open** and clean-HEAD offline comparison PASS. Batches 083 and 084 were content-neutral, so no pak
-  rebuild was needed; batches 085–089 changed only the generated treasure table and were
+  Evil/Good amulet rolls while preserving their refs and stats through vanilla. Batch 090
+  automatically skipped nine exact early-Gustav forced-header matches with identical refs,
+  no outgoing `T_` refs, and proven vanilla item fallback; `T_`-ref and content-changing
+  rows remain open. Current flags + manifest are **2,068 = 545 extended / 18 dev / 1,505 skip**,
+  with **124 resolved / 76 open** and clean-HEAD offline comparison PASS. Batches 083 and 084 were content-neutral, so no pak
+  rebuild was needed; batches 085–090 changed only the generated treasure table and were
   built offline. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
@@ -63,8 +65,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 115 decisions; remaining:
-  owner review of 85 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 124 decisions; remaining:
+  owner review of 76 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce

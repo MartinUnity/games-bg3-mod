@@ -2060,3 +2060,12 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Nest :: exte
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_HiddenChest :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Evil :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Good :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Volo_Adventure :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_DrowCommander :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_BlacksmithsCellar_FineWeapon :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_IncompleteMasterwork :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ConflictedFlind_EA :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tollhouse_Secret_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tavern_SaveFlorrick_QuestReward :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_King_MagicItems :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_PriestChanber_Chest :: skip

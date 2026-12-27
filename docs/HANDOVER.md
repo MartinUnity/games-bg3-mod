@@ -2,6 +2,46 @@
 
 ## Open right now
 
+- **BATCH 090 EARLY FORCED-ROLL SKIPS (2026-12-27) — nine automatic exact-pattern restorations; clean-HEAD comparison PASS, nothing installed.**
+  Under the owner's standing automation instruction, batch 090 applied the established
+  batch-089 precedent only to exact matches: `DEN_Volo_Adventure`, `GOB_DrowCommander`,
+  `FOR_BlacksmithsCellar_FineWeapon`, `FOR_IncompleteMasterwork`,
+  `PLA_ConflictedFlind_EA`, `PLA_Tollhouse_Secret_Chest`,
+  `PLA_Tavern_SaveFlorrick_QuestReward`, `GOB_King_MagicItems`, and
+  `GOB_PriestChanber_Chest`. Each repo block differs from current vanilla only by
+  forced `-1` → normal `1,1` subtable headers; active refs are identical and there are
+  no outgoing `T_` refs. All target lines blame to `45d9f0a` (old full-file import), which
+  is a review aid, not authorship proof. No game-data source block was deleted.
+  Strict collect is **2,068 = 545 extended / 18 dev / 1,505 skip**, zero uncurated;
+  queue **124 resolved / 76 open**, all unlisted changed. Tables containing `T_` refs or
+  other content/behavior changes were deliberately left open, including all six central
+  Shared armor/trader routes.
+  A temporary clean clone at `6f6cfcb` supplied the true pre-build. Core package listing
+  and full stage are byte-identical. Extended/Dev atomic tables went **154 → 145** and
+  refs **1,000 → 982**: exactly nine removals containing 18 refs, no additions, and all
+  145 common blocks byte-identical. Ring/clothes reach remains **23/23** and **23/22**;
+  the removed blocks have no outgoing `T_` refs, so selector graphs cannot change.
+  Sixteen valid item definitions are preserved through identical vanilla table fallback.
+  `I_GOB_DrowCommanderMace` and `I_FOR_IncompleteMasterwork_SussurShortbow` were already
+  dangling in current vanilla; their removal reduces inherited warnings **2 → 0** and
+  strands no previously working item. `TreasureTable.txt` is the only package-size change
+  (**82,161 → 80,209 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Gates have zero
+  errors; audits are Core **220 new / 0 findings**, Extended **818 = 633 / 182 / 3**, Dev
+  **836 = 633 / 197 / 6**, with the same seven findings. Offline post-paks: Core 753,997 /
+  Extended 792,864 / Dev 795,299 bytes; binary pak hashes are not deterministic. Evidence:
+  `build/treasure-review/batch-090-early-forced/` (`comparison.log` ends
+  `BATCH_090_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). **32 tests pass**;
+  source treasure validation is 0 errors / 364 warnings, observation links report 0
+  problems, and the CRLF-aware diff check is clean. The live profile remains only Core
+  **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, with Extended/Dev absent
+  (`final-profile.log`). Nothing installed; no push/PR/release authorization.
+  **Next automatic review:** 76 open rows remain. The inventory separates 20 header-only
+  tables with outgoing `T_` refs and 48 content/behavior changes from the 17 exact
+  no-`T_` candidates; the latter's remaining eight `UND_` tables are the next small batch.
+  Central routes, unique content, seven audit findings, build gates, V5, gameplay
+  verification, deferred vendor work, and the beta leggings report remain separate work.
+
 - **BATCH 089 MYCONID REWARD SKIPS (2026-12-27) — two owner-approved forced-roll restorations; clean-HEAD comparison PASS, nothing installed.**
   The owner chose `skip` for `UND_MyconidRevenge_QuestReward_Evil` and
   `UND_MyconidRevenge_QuestReward_Good`. Each repo block is exactly current vanilla except

@@ -350,8 +350,8 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 089: flags + manifest **2,059 = 545 extended / 18 dev /
-1,496 skip**, zero uncurated or stale; queue **115 resolved / 85 open**, all unlisted.
+Current state after batch 090: flags + manifest **2,068 = 545 extended / 18 dev /
+1,505 skip**, zero uncurated or stale; queue **124 resolved / 76 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
@@ -404,7 +404,7 @@ only package-size change (**82,435 → 82,161 bytes**). All pre/post Extended/De
 pass**. README is **633 / 191 / 3**. Offline paks retain **34
 / 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
 the exact pre-probe Core pak; the ring-trader, batch-081, and batch-082 paks are NOT
-installed; the batch-085–089 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
+installed; the batch-085–090 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
 `build/treasure-review/arron-necklace-probe/`,
@@ -416,7 +416,8 @@ installed; the batch-085–089 paks are also NOT installed. Evidence: `build/tre
 `build/treasure-review/batch-086-druid-treasure/`,
 `build/treasure-review/batch-087-true-soul/`,
 `build/treasure-review/batch-088-harpy/`,
-`build/treasure-review/batch-089-myconid-rewards/`, and observations 021–025. Observation
+`build/treasure-review/batch-089-myconid-rewards/`,
+`build/treasure-review/batch-090-early-forced/`, and observations 021–025. Observation
 022's existing-vanilla override proof used a temporary guaranteed probe; observation
 023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
@@ -425,5 +426,16 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/022-guaranteed-danthelon-override-probe.log`,
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
-`docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 089.
+`docs/disposable-text/025-arron-necklace-isolation-probe.log`. Batch 090 then automatically skipped nine exact early-Gustav forced-header matches:
+**154 → 145 tables / 1,000 → 982 refs**, exactly nine removals containing 18 refs, no
+additions, and all 145 common blocks byte-identical. No removed block has an outgoing
+`T_` ref; ring/clothes reach remains **23/23** and **23/22**, with direct/base/four-root
+counts unchanged at ring **23/31/33** and clothes **22/32/33**. Identical vanilla table
+fallback preserves all 16 valid item definitions; the mace and shortbow refs were already
+dangling in vanilla, so warnings fall **2 → 0** without losing a working item.
+`TreasureTable.txt` is the only package-size change (**82,161 → 80,209 bytes**). Gates
+have zero errors; audits are Core **220 new / 0 findings**, Extended **818 = 633 / 182 /
+3**, Dev **836 = 633 / 197 / 6**, with the same seven findings; **32 tests pass**. README
+is **633 / 182 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine LSF
+round-trips match. Nothing was installed. Older batch counts above
+are historical; this section is current through batch 090.

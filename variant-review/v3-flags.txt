@@ -2065,3 +2065,12 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Nest :: owne
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_HiddenChest :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Evil :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Good :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Volo_Adventure :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_DrowCommander :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_BlacksmithsCellar_FineWeapon :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_IncompleteMasterwork :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ConflictedFlind_EA :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tollhouse_Secret_Chest :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_Tavern_SaveFlorrick_QuestReward :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_King_MagicItems :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_PriestChanber_Chest :: owner-edit-vanilla :: flag=skip
