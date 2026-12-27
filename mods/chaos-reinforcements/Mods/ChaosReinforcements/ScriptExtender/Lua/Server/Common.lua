@@ -275,15 +275,90 @@ pcall(function ()
     end)
 end)
 
+-- v4.1 HP guardrails (owner 2026-12-27, beta-tester TPK: party lvl 3 vs 5x lvl5 mobs with
+-- Extra Attack). Three levers, all single-point so waves + wild patrols + Nemesis (which
+-- share these functions) are covered together:
+--   B) humanoids do NOT get CHAOS_HONOUR_BOOST (applyHonourBoost skips them);
+--   gate) no mob of level >= 5 until the host (player) is level >= 5 — lvl 5 is where
+--         UCL class tables grant ExtraAttack, which doubles a mob's damage output;
+--   budget) wave budget scales with the TOTAL LEVELS of the party (no lower boundary,
+--         so 1-2 player and 8-10 player parties both stay playable).
+
+-- Races whose creature type is Humanoid (mirrors Chaos.lua RACE_TO_TYPE; unknown races
+-- fail OPEN — they keep the honour boost, preserving current behavior for unmapped mobs).
+HUMANOID_RACES = {
+    Goblinoid = true, Goblin = true, Hobgoblin = true, Duergar = true, DwarfHill = true,
+    Dwarf = true, Human = true, HalfOrc = true, Githyanki = true, Gith = true,
+    Tiefling = true, DrowElf = true, ElfHigh = true, Elf = true, HalfElf = true,
+    Halfling = true, Bugbear = true, Gnoll = true, Meazel = true,
+}
+function isHumanoidRace(race)
+    return race ~= nil and HUMANOID_RACES[tostring(race)] == true
+end
+
+-- Level gate: no mob of level >= 5 while the host is below level 5. Returns the capped
+-- level. Applies to team levels, pool target levels and leader rolls; the spawn-time
+-- backstops in Chaos.lua/Wild.lua catch fixed-level templates that ignore the variable.
+function levelGateCap(base, lvl)
+    if base and lvl and base < 5 and lvl > 4 then return 4 end
+    return lvl
+end
+
+-- Total levels of the party (DB_Players rows), with the count. Falls back to
+-- fallbackBase x max(1, partyCount) when the DB read fails or yields no levels.
+function partyLevelTotal(fallbackBase)
+    local guids = factGuids("DB_Players", 1)
+    local total, n = 0, 0
+    for _, g in ipairs(guids) do
+        local okL, l = pcall(Osi.GetLevel, g)
+        if okL and tonumber(l) then total = total + tonumber(l); n = n + 1 end
+    end
+    if n == 0 then
+        local party = #guids
+        return (fallbackBase or 1) * math.max(1, party), math.max(1, party)
+    end
+    return total, n
+end
+
+-- Party-size scale factor for head-count rolls (wild group size): 1.0 for a 4-person
+-- party at the host's level, <1 for smaller parties, >1 for larger ones. No lower
+-- boundary — small parties simply get smaller groups. PARTY_REF = 4 is the reference
+-- party size (also the wave-budget normalizer below).
+PARTY_REF = 4
+function partyScale(base)
+    local total = partyLevelTotal(base)
+    return total / math.max(1, PARTY_REF * math.max(1, base or 1))
+end
+
+-- Wave budget from the party's TOTAL levels: floor(total x roll x budgetMul / PARTY_REF).
+-- PARTY_REF = 4 keeps a 4-person same-level party exactly on the old formula
+-- (hostLevel x rand(2-4) x budgetMul); smaller parties scale down freely (no floor).
+function waveBudgetFor(totalLevels, roll, budgetMul)
+    return math.floor(totalLevels * roll * (budgetMul or 1) / PARTY_REF)
+end
+
 -- v3.75 honour-only random stat boost. The stats layer cannot split Tactician vs Honour
 -- (DifficultyStatuses keys are only EASY/MEDIUM/NORMAL/HARD), so HEALTHBOOST_HARDCORE carries
 -- the tactician random roll for both; on Honour this adds CHAOS_HONOUR_BOOST (pak stats) on
 -- top. Dice/range boosts roll once per character at application and the rolled status instance
 -- is saved with the character, so a mob's roll is stable across saves. Guarded by
 -- HasActiveStatus so re-application never re-rolls an existing instance.
-function applyHonourBoost(guid)
+function applyHonourBoost(guid, skipHumanoid)
     if difficultyTier() ~= "honour" then return end
     if not guid or guid == "" then return end
+    -- v4.1 guardrail B (owner 2026-12-27): humanoids do NOT get the honour HP boost.
+    -- Callers that know the target is a humanoid (CHAOST team spawns, typed world
+    -- enemies) pass skipHumanoid=true; otherwise the race is read live. Unknown or
+    -- unreadable races fail OPEN (boost applied) to preserve current behavior.
+    local skip = skipHumanoid == true
+    if not skip then
+        local okR, race = pcall(Osi.GetRace, guid, 0)
+        if okR and race ~= nil and isHumanoidRace(race) then skip = true end
+    end
+    if skip then
+        log("honour boost skipped (humanoid guardrail):", guid)
+        return
+    end
     pcall(function ()
         local okH, has = pcall(Osi.HasActiveStatus, guid, "CHAOS_HONOUR_BOOST")
         if okH and (has == 1 or has == true) then return end
@@ -506,6 +581,8 @@ function passesGate(e, base)
     -- native level gate: a stat block that is natively several levels above the party
     -- (Floating_Head etc.) is out-of-depth even when its hp/ac pass (lvl-7 vs lvl-2 party)
     if e.lvl and e.lvl > base + LEVEL_JITTER then return false end
+    -- v4.1 level gate (owner 2026-12-27): no native lvl>=5 mob until the host is lvl5
+    if e.lvl and e.lvl >= 5 and base < 5 then return false end
     local g = GATES[base]
     if g then
         if e.hp > g.hp then return false end
@@ -586,10 +663,13 @@ end
 
 -- level math: never above the player's level while they are SOFT_CAP_LEVEL or lower
 function targetLevelFor(base)
+    local lvl
     if base <= SOFT_CAP_LEVEL then
-        return math.max(1, base + math.random(-2, 0))
+        lvl = math.max(1, base + math.random(-2, 0))
+    else
+        lvl = math.max(1, base + math.random(-LEVEL_JITTER, LEVEL_JITTER))
     end
-    return math.max(1, base + math.random(-LEVEL_JITTER, LEVEL_JITTER))
+    return levelGateCap(base, lvl)   -- v4.1: no lvl>=5 mobs until the host is lvl5
 end
 
 -- team composer pieces (v3.29; v3.44 class-build variants) ---------------------
@@ -638,9 +718,9 @@ end
 -- faces team members ABOVE their level, explicit bumps are clamped too.
 function teamLevelFor(base, bump)
     if base <= SOFT_CAP_LEVEL then
-        return math.max(1, base + math.min(0, bump or math.random(-1, 0)))
+        return levelGateCap(base, math.max(1, base + math.min(0, bump or math.random(-1, 0))))
     end
-    return math.max(1, math.min(12, base + (bump or math.random(-1, 2))))
+    return levelGateCap(base, math.max(1, math.min(12, base + (bump or math.random(-1, 2)))))
 end
 
 -- donor races: parsed once from the template names CHAOST_<role>_L<n>_<race>_<sex>
