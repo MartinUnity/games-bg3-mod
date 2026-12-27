@@ -59,11 +59,12 @@ when they graduate. Date each entry; delete when done or rejected.
   item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review, with byte-identical output. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review, with byte-identical output. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Batch 102 skipped all seven owner-approved set-C tables with the same gates. Batch 103 skipped the final four set-D tables and closed the original queue. Current flags + manifest are **2,144 = 558 extended / 18 dev / 1,568 skip**, with **200 resolved / 0 open** and clean-HEAD offline comparison PASS. Batches 083, 084, 095, 097, and 100 were content-neutral, so no pak
   rebuild was needed; batches 085–094, 096, 098, 099, 101, 102, and 103 changed only the generated treasure table and were
   built offline. Nothing was installed.
-  One audit finding remains: `MaxXPLevel` has ambiguous current-vanilla definitions.
-  The six incomplete Character overrides were completed on 2026-12-27 with exact
-  current-vanilla values and analogue evidence; see `docs/HANDOVER.md`. The owner's
-  ability edits and eventual source cleanup/migration into a minimal
-  set of clearly named files remain open. `python3 tools/variant_review.py diffs [FILE ...]`
+  The content-audit queue is clear: all three variants pass `--audit-strict`
+  offline with zero findings. The six Character overrides were completed on
+  2026-12-27, and `MaxXPLevel` was resolved using the in-game-proven
+  `SharedDev > Shared` reference (vanilla 12; intentional repo value 50 remains).
+  The owner's ability edits and eventual source cleanup/migration into a minimal
+  set of clearly named files remain open; see `docs/HANDOVER.md`. `python3 tools/variant_review.py diffs [FILE ...]`
   regenerates review diffs without touching flags/manifest. Workflow and batch
   safeguards: `docs/attribution-workflow.md`; current evidence: `docs/HANDOVER.md`.
   Related: the balance-mod split item below.

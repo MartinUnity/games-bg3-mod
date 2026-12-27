@@ -50,8 +50,9 @@ with guaranteed non-ring output but no custom ring; this is not positive low-per
 rate proof. Observation 024 then proved a temporary guaranteed Arron parent override in
 actual vendor stock after controlled depletion/reset; approved Danthelon/LOW stock and
 rate remain unverified. The six incomplete Character findings were completed on
-2026-12-27; only the ambiguous `MaxXPLevel` current-vanilla definition remains from
-that audit queue. The owner's ability edits, remaining wearable/ring coverage and live
+2026-12-27, and `MaxXPLevel` was then resolved with the in-game-proven
+`SharedDev > Shared` reference; all variants now pass `--audit-strict` with zero
+findings offline. The owner's ability edits, remaining wearable/ring coverage and live
 vendor verification, and eventual source cleanup remain open. Classifier/attribution labels remain review aids, not authorship proof. No
 flags, manifest rows, or source content are changed by the diff tool.
 
@@ -1031,7 +1032,10 @@ freshness, narrow opt-out behavior, and malformed/duplicate/uncurated/stale
 rejection. Six build-gate fixtures cover default generator rejection, curated
 success, stale rejection under the opt-out, fake-Divine pack failure before
 Divine, explicit review-opt-out packing, and unchanged workspace-only packing.
-All **47 repo tests pass**. The key new generator/pack fixtures fail against
+All **50 repo tests pass**. The audit-content fixtures also prove the narrow
+`SharedDev` reference selection and preserve cross-pak/cross-family ambiguity
+controls; the two new precedence tests fail pre-fix for the intended reason.
+The key new generator/pack fixtures fail against
 pre-fix `2286dea` for the intended reasons; a real disposable-clone
 `CHAOS_GateMutation` addition was also rejected by the new default check,
 generator, and pack but silently generated and packed at that pre-fix HEAD.

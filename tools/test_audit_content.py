@@ -54,6 +54,16 @@ class AuditContentFixtures(unittest.TestCase):
     def write_mod(self, text, name="ZZ_Invented.txt"):
         self.write(self.mod / "ChaosReinforcements/Stats/Generated/Data" / name, text)
 
+    def write_max_xp_pair(self):
+        self.write(
+            self.vanilla / "Shared/Public/Shared/Stats/Generated/Data/XPData.txt",
+            'key "MaxXPLevel","5"\n',
+        )
+        self.write(
+            self.vanilla / "Shared/Public/SharedDev/Stats/Generated/Data/XPData.txt",
+            'key "MaxXPLevel","12"\n',
+        )
+
     def run_main(self, *args):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return A.main([str(self.mod), "--vanilla", str(self.vanilla), *args])
@@ -197,6 +207,36 @@ data "Damage" "1d8"
     def test_ambiguous_vanilla_definition_fails_strict(self):
         self.write(
             self.vanilla / "Gustav/Public/GustavDev/Stats/Generated/Data/Weapon.txt",
+            VANILLA_WEAPON + 'data "ExtraVanillaField" "x"\n',
+        )
+        self.write_mod(COMPLETE_OVERRIDE)
+        report = A.audit(self.mod, self.vanilla)
+        self.assertTrue(any(f.code == "ambiguous-vanilla" for f in report.findings))
+        self.assertEqual(self.run_main("--strict"), 1)
+
+    def test_proven_shared_dev_precedence_selects_vanilla_12(self):
+        self.write_max_xp_pair()
+        self.write_mod('key "MaxXPLevel","12"\n', "XPData.txt")
+        report = A.audit(self.mod, self.vanilla)
+        self.assertEqual(report.dispositions["identical"], 1)
+        self.assertEqual(report.dispositions["override"], 0)
+        self.assertEqual(report.ambiguous_vanilla, 0)
+        self.assertEqual(report.findings, [])
+        self.assertEqual(self.run_main("--strict"), 0)
+
+    def test_proven_shared_dev_precedence_marks_vanilla_5_as_override(self):
+        self.write_max_xp_pair()
+        self.write_mod('key "MaxXPLevel","5"\n', "XPData.txt")
+        report = A.audit(self.mod, self.vanilla)
+        self.assertEqual(report.dispositions["identical"], 0)
+        self.assertEqual(report.dispositions["override"], 1)
+        self.assertEqual(report.ambiguous_vanilla, 0)
+        self.assertEqual(report.findings, [])
+        self.assertEqual(self.run_main("--strict"), 0)
+
+    def test_same_layer_across_different_paks_remains_ambiguous(self):
+        self.write(
+            self.vanilla / "Gustav/Public/Shared/Stats/Generated/Data/Weapon.txt",
             VANILLA_WEAPON + 'data "ExtraVanillaField" "x"\n',
         )
         self.write_mod(COMPLETE_OVERRIDE)

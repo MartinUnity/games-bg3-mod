@@ -21,12 +21,14 @@ Dispositions (counted once per unique ``(kind, name)`` definition):
     The active payload matches the vanilla reference.  Comments, blank lines,
     and formatting of recognized statements do not make a copy an override.
 
-Vanilla sometimes defines the same name in more than one module.  The audit
-reports differing duplicate vanilla definitions instead of pretending to know
-the engine's module load order.  For a conservative completeness check it uses
-the candidate with the most active fields (then lexical source path) as the
-reference.  Duplicate definitions in the staged input are reported too; the
-lexically last source is used for the summary counts.
+Vanilla sometimes defines the same name in more than one module.  Differing
+duplicates remain findings except for the exact two-layer `SharedDev > Shared`
+case within the `Shared` pak, where in-game probes established the reference
+(GOTCHAS §11–12).  Every other differing duplicate uses the conservative
+candidate with the most active fields (then lexical source path) and stays
+ambiguous.
+Duplicate definitions in the staged input are reported too; the lexically last
+source is used for the summary counts.
 
 Only ``new entry`` blocks get the field-completeness check.  Equipment packs
 and treasure tables have different grammars and are counted/compared as whole
@@ -364,6 +366,38 @@ def _reference(candidates: Sequence[Block]) -> Block:
     )
 
 
+def _vanilla_pak_layer(source: str) -> tuple[str, str] | None:
+    """Return (pak, layer) from a <Pak>/Public/<Layer>/... source path."""
+    parts = Path(source).parts
+    for index, part in enumerate(parts):
+        if part == "Public" and index > 0 and index + 1 < len(parts):
+            return parts[index - 1], parts[index + 1]
+    return None
+
+
+def _proven_shared_dev_reference(candidates: Sequence[Block]) -> Block | None:
+    """Resolve only the in-game-proven two-layer Shared-pak duplicate.
+
+    GOTCHAS §11–12 records SharedDev > Shared in the base-game pass.  Restrict
+    the exception to exactly one candidate from each layer in the Shared pak;
+    cross-pak, cross-family, and more complex duplicates remain ambiguous.
+    """
+    if len(candidates) != 2:
+        return None
+    locations = [_vanilla_pak_layer(candidate.source) for candidate in candidates]
+    if any(location is None for location in locations):
+        return None
+    paks = {location[0] for location in locations if location is not None}
+    layers = {location[1] for location in locations if location is not None}
+    if paks != {"Shared"} or layers != {"Shared", "SharedDev"}:
+        return None
+    return next(
+        candidate
+        for candidate, location in zip(candidates, locations)
+        if location is not None and location[1] == "SharedDev"
+    )
+
+
 def _category(block: Block, reference: Block | None) -> str:
     if block.kind == "entry":
         return block.stats_type or (reference.stats_type if reference else None) or "Unknown"
@@ -460,12 +494,13 @@ def audit(stats_root: Path, vanilla_root: Path, label: str = "staged stats") -> 
             )
 
         candidates = vanilla_index.get(key, [])
-        reference = _reference(candidates) if candidates else None
+        proven_reference = _proven_shared_dev_reference(candidates)
+        reference = (proven_reference or _reference(candidates)) if candidates else None
         if reference is None:
             disposition = "addition"
         else:
             differing_vanilla = len({_payload_key(candidate) for candidate in candidates}) > 1
-            if differing_vanilla:
+            if differing_vanilla and proven_reference is None:
                 ambiguous_vanilla += 1
                 findings.append(
                     Finding(
