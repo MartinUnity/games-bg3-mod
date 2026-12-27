@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **REPO RELOCATION PLANNED (2026-12-27, owner decision) — read `docs/relocation-plan.md` FIRST.**
+  Owner is moving the whole repo out of the game's `Data/Public` into `~/src/`
+  and running detached: pak becomes the only in-game source of truth, repo
+  layer dirs become pure build input. Verified path inventory: ~zero code
+  changes needed (tools are `__file__`-relative; divine.dll and the 12 MB
+  vanilla unpack `bg3-vanilla-data/` are repo-local and move along; profile
+  Mods + game Data absolute paths don't move). Critical: `mv` the WHOLE dir
+  (a fresh clone lacks the gitignored vanilla unpack = build baseline).
+  Post-move checklist in the plan: doc rewrite first (AGENTS.md/overview/
+  GOTCHAS §12 describe the old loose-file model), then collect --strict,
+  classify run, `pak-switch.sh extended`, in-game extended signature
+  (XP 26 + carry weight, no underwear). Currently installed pak is CORE
+  (left over from dev-variant test step 4). Two inert owner traces in the
+  game dir outside the repo: `Data/Armor.txt`, `Data/Projects/HPChaos_*`.
+  Branch `docs/relocation-plan` holds this entry + the plan (local, unpushed).
+
 - **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
   Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):
   **dev** = underwear stats (18 `ARM_Underwear_*` + chair passive) + XP 26/carry weight;
