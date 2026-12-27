@@ -1,8 +1,9 @@
 # Honour-mode HP guardrails — findings, incident analysis and plan (2026-12-27)
 
-Status: **guardrails B + level gate + party-total budget IMPLEMENTED on this branch**
-(`fix/honour-hp-guardrails`, commit 2) and sim-verified offline; **in-game verification
-pending** (needs a pak build + install + honour playtest). Clamp (option A) deliberately
+Status: **guardrails B + level gate + party-total budget IMPLEMENTED and sim-verified
+offline; merged as PR #53 and shipped in the v4.2 release** (tag `v4.2`). **In-game
+verification is still pending** — the beta tester's honour-mode reports are the first
+verification (see HANDOVER's v4.2 release entry). Clamp (option A) remains deliberately
 deferred per owner. Companion tool: `tools/mob_hp_ranges.py` (deterministic report;
 snapshot: `docs/honour-hp-ranges.md`). Logic gate: `tools/sim_hp_gates.py` (54 checks).
 
@@ -222,8 +223,9 @@ levels, no lower boundary** (gate/budget; "1-2 players and 8-10 players must bot
   19/19, storage_backend 33/33, support_arrows; lint_lua 17 files 0 errors).
   `sim_pack_pick` fails IDENTICALLY on the unmodified baseline (pre-existing divine.sh
   argument mismatch in this environment — unrelated to this change).
-- **Pending**: in-game verification (build + install a variant pak, honour playtest:
-  confirm no lvl >= 5 mobs vs host < 5, humanoids without CHAOS_HONOUR_BOOST, wave sizes
+- **Pending**: in-game verification on the shipped v4.2 build or an exact authorized
+  variant pak (honour playtest: confirm no lvl >= 5 mobs vs host < 5, humanoids without
+  CHAOS_HONOUR_BOOST, wave sizes
   tracking party total levels, and that `Osi.GetRace` reads correctly on fresh spawns —
   if it reads stale, the explicit skipHumanoid flags already cover CHAOST spawns).
   Option A (spawn-time HP clamp to player band) deliberately deferred; needs a MaxHp

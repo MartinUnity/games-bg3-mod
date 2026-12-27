@@ -28,10 +28,19 @@
   753,931 bytes / `492da4ba…` remains, modsettings `a7fecf7e…`, Extended/Dev absent,
   all backup files byte-identical. Evidence: `build/treasure-review/arron-necklace-probe/`
   (`positive-conclusion.txt`, `owner-results.md`) and observation 025.
-  **Next:** choose the necklace vendor roll and resolve DEN_Weaponsmith duplicate /
-  all-clothes routes; verify approved-low% Danthelon/LOW with an accessible authorized
-  save; finish remaining wearable wrappers/coverage, 120 unlisted decisions, seven
-  audit findings, and full V5. No push/PR authorized.
+  **Beta scheduling note (owner, 2026-12-27):** the current vendor state is accepted
+  for the beta tester; confirmed Arron is his primary trader until level 5–7, leaving
+  time for a later vendor round. Further vendor testing is **deferred, not cancelled or
+  marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
+  DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
+  full V5 before calling vendor coverage complete for public release.
+  **Next non-vendor work:** review the 120 unlisted decisions, resolve the seven audit
+  findings with the owner's exact values, add incremental curation/build gates, and run
+  full V5. Current gameplay verification also remains: the beta tester's honour-HP
+  reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the
+  `!chaos_despawn` console twin. Option-A HP clamp stays deferred pending a MaxHp probe
+  and tiered negative-`IncreaseMaxHP` statuses. Reporting/balance-split ideas remain
+  parked separately. No push/PR authorized.
 
 - **ARRON GUARANTEED VENDOR PROBE (observation 024, 2026-12-27) — POSITIVE live vendor route; exact Core restored.**
   Temporary Extended artifact 794,146 bytes, SHA256 `82aae231…`, emitted a complete

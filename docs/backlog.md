@@ -79,6 +79,11 @@ when they graduate. Date each entry; delete when done or rejected.
   multi-item behavior and made no band edits. A positive approved-low% witness,
   Danthelon/LOW actual stock, the approved all-clothes contribution, and the live rate
   remain open verification items.
+  **Beta scheduling note (owner, 2026-12-27):** the current vendor state is accepted
+  for the beta tester because confirmed Arron is his primary trader until level 5–7.
+  Further vendor testing is deferred to a later round, **not cancelled or marked
+  complete**. Revisit the items below before calling vendor coverage complete for
+  public release; this scheduling decision is not evidence for the untested routes.
   Before PR:
   1. Verify actual stock for the two new ring-trader overrides with a fresh authorized
      accessible vendor/save (Arron's mechanism proof does not substitute), and complete
@@ -116,6 +121,13 @@ when they graduate. Date each entry; delete when done or rejected.
   changed item with a short recap, not every field). Keep this separate from the
   strict completeness gate; define the report format with the owner before
   generating a tracked release document.
+
+## Owner-reported follow-ups (2026-12-27)
+
+- **Mephit summon hard-crash follow-up**: a level-4 Mephit summon previously hard-crashed
+  BG3 without logs. A wrong `Mephit_Mud_ConjureElemental` entry from an old full
+  `Character.txt` copy is only a hypothesis; **causation is unproven**. Reproduce on the
+  current minimal build and capture evidence before changing stats or recording a cause.
 
 ## Owner ideas under discussion (2026-12-26)
 

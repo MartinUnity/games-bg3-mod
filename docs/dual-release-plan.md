@@ -215,9 +215,13 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   two valid probable misses with guaranteed non-ring output but no custom ring; this is
   not positive low-percent or rate proof. Observation 024 then proved Arron's actual vendor
   route with a temporary guaranteed parent override and a new exact custom ring after
-  controlled depletion/reset. Danthelon/LOW and binary encounter wiring remain untested.
+  controlled depletion/reset. Observation 025 then proved Arron's remaining necklace
+  chain sufficient at level 7, not the approved build's all-clothes contribution or a
+  rate. Danthelon/LOW, other vendor routes, and binary encounter wiring remain untested.
   Full V5 both-variant validation also remains open, including Core mobs whose Equip.lua
-  gear refs resolve to Extended-only entries.
+  gear refs resolve to Extended-only entries. The owner deferred further vendor testing
+  for the current beta (Arron is the primary trader until level 5–7); that scheduling
+  decision does not close V5 or mark vendor coverage complete.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
