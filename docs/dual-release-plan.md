@@ -314,8 +314,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables and later batches, flags + manifest have **2,057 rows: 545 extended /
-   18 dev / 1,494 skip**, with **87 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables and later batches, flags + manifest have **2,059 rows: 545 extended /
+   18 dev / 1,496 skip**, with **85 open table decisions**, all unlisted. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
@@ -336,16 +336,19 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    all four `DEN_DruidTreasure_*` tables in favour of current vanilla. Batch 087 likewise
    skipped all three `FOR_DeathOfATrueSoul_*` tables, accepting their ring/clothes reach
    reduction. Batch 088 skipped only `DEN_Harpy_Corpse` and kept `DEN_Harpy_Nest` plus
-   `DEN_Harpy_HiddenChest` Extended, preserving item sources and graph reach. All offline
-   comparisons passed and nothing was installed. Evidence:
+   `DEN_Harpy_HiddenChest` Extended, preserving item sources and graph reach. Batch 089
+   skipped both `UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1` rolls
+   while preserving item refs and stats through vanilla. All offline comparisons passed
+   and nothing was installed. Evidence:
    `docs/attribution-workflow.md`, `build/treasure-review/batch-081-supplies/`,
    `build/treasure-review/batch-082-exploration/`,
    `build/treasure-review/batch-083-goblin/`,
    `build/treasure-review/batch-084-tutorial/`,
    `build/treasure-review/batch-085-guaranteed-drops/`,
    `build/treasure-review/batch-086-druid-treasure/`,
-   `build/treasure-review/batch-087-true-soul/`, and
-   `build/treasure-review/batch-088-harpy/`.
+   `build/treasure-review/batch-087-true-soul/`,
+   `build/treasure-review/batch-088-harpy/`, and
+   `build/treasure-review/batch-089-myconid-rewards/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

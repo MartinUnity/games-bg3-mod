@@ -245,12 +245,12 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,057 = 545 extended / 18 dev / 1,494 skip**;
-queue **113 resolved / 87 open**. Extended/Dev have **156 tables / 1,002 refs / 0
-errors / 2 inherited warnings**. Audits: Extended **829 = 633 / 193 / 3**, Dev **847 =
-633 / 208 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,059 = 545 extended / 18 dev / 1,496 skip**;
+queue **115 resolved / 85 open**. Extended/Dev have **154 tables / 1,000 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **827 = 633 / 191 / 3**, Dev **845 =
+633 / 206 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, and batch-085–088 paks are NOT installed;
+restored. The ring-trader, batch-081, batch-082, and batch-085–089 paks are NOT installed;
 batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
@@ -263,7 +263,8 @@ batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/batch-085-guaranteed-drops/`,
 `build/treasure-review/batch-086-druid-treasure/`,
 `build/treasure-review/batch-087-true-soul/`,
-`build/treasure-review/batch-088-harpy/`, and observations 021–025. Observation 023
+`build/treasure-review/batch-088-harpy/`,
+`build/treasure-review/batch-089-myconid-rewards/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:

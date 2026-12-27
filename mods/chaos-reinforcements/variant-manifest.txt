@@ -2058,3 +2058,5 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_DeathOfATrueSoul_S
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Corpse :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_Nest :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Harpy_HiddenChest :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Evil :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_MyconidRevenge_QuestReward_Good :: skip

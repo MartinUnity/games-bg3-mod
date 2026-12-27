@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-113 decisions; **87 winning-table decisions remain open**, all unlisted changed
+115 decisions; **85 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,057 rows: 545 extended / 18 dev / 1,494 skip**, zero uncurated. Eagle/Gnoll
+**2,059 rows: 545 extended / 18 dev / 1,496 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -34,7 +34,9 @@ current-vanilla fallback for all three `FOR_DeathOfATrueSoul_*` tables, explicit
 accepting the loss of their ring/clothes routes and restoring SeluneStash's forced `-1`
 amulet. Batch 088 then skipped only `DEN_Harpy_Corpse` to restore `T_Gold_Meager`, while
 explicitly keeping `DEN_Harpy_Nest` and `DEN_Harpy_HiddenChest` as `extended`, preserving
-the new nest-ring source and all current ring/clothes reach. Observation 021 proved
+the new nest-ring source and all current ring/clothes reach. Batch 089 then skipped both
+`UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1` Evil/Good amulet rolls
+while preserving their refs and stats through vanilla. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -85,8 +87,9 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
-goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, and Harpy batches are
-also applied. Next are the 87 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, Harpy, and Myconid
+reward batches are also applied. Next are the 85 remaining Gustav/Shared unlisted changed
+tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -114,7 +117,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 113, leaving **87 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 115, leaving **85 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -388,8 +391,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 088, current Extended is
-**156 tables / 1,002 references / 0 variant-only errors / 2 already-vanilla warnings**.
+after the subsequent curation batches through batch 089, current Extended is
+**154 tables / 1,000 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -791,6 +794,38 @@ LSF pairs round-trip identically. Generator unlisted changed went **90 → 87**.
 links report 0 problems. Evidence: `build/treasure-review/batch-088-harpy/`
 (`comparison.log` ends `BATCH_088_COMPARISON_OK`; `graph-reach.log` ends
 `GRAPH_REACH_OK`). Nothing installed.
+
+### Batch 089 — Myconid reward skips (2026-12-27)
+
+The owner explicitly chose `skip` for both reward tables:
+
+| Table | Exact repo difference | Vanilla fallback |
+|---|---|---|
+| `UND_MyconidRevenge_QuestReward_Evil` | `I_UND_MyconidAmulet_Evil` header `-1 → 1,1` only | Forced `-1`; same active ref and stats through vanilla |
+| `UND_MyconidRevenge_QuestReward_Good` | `I_UND_MyconidAmulet_Good` header `-1 → 1,1` only | Forced `-1`; same active ref and stats through vanilla |
+
+Forced `-1` ignores level restrictions; `1,1` is a normal level-restricted roll. All table
+lines date to `45d9f0a` with no later edits, so intent is inconclusive; the owner explicitly
+chose skip. Neither table has a text-table parent. No game-data source file changed; only
+two winner flag rows were appended. Strict collect passed at **2,059 = 545 extended / 18
+dev / 1,496 skip**, zero uncurated; the queue advanced from 113 resolved / 87 open to
+**115 resolved / 85 open**, all unlisted changed.
+
+A temporary clean clone at `147cfee` supplied the true pre-build. Core listing and full
+stage are byte-identical. Extended/Dev tables went **156 → 154** and refs **1,002 →
+1,000**: exactly two one-ref removals, no additions, and all 154 common blocks
+byte-identical. Neither removed block contains a `T_` ref, so selector graphs cannot
+change; ring/clothes reach remains **23/23** and **23/22**, with direct/base/four-root
+counts unchanged at ring **23/31/33** and clothes **22/32/33**. Comparison and
+`item-sources.log` prove vanilla fallback preserves each amulet in its corresponding
+reward table, restores forced `-1`, and retains its stats definition. `TreasureTable.txt`
+is the only package-size change (**82,435 → 82,161 bytes**); all nine LSF pairs round-trip
+identically. Generator unlisted changed went **87 → 85**. Gates have 0 errors / 2
+inherited warnings; audits are Core **220 new / 0 findings**, Extended **827 = 633 / 191 /
+3**, Dev **845 = 633 / 206 / 6**, with the same seven findings. **32 tests pass**, source
+treasure validation is 0 errors / 364 warnings, and observation links report 0 problems.
+Evidence: `build/treasure-review/batch-089-myconid-rewards/` (`comparison.log` ends
+`BATCH_089_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches
 

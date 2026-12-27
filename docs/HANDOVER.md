@@ -2,6 +2,47 @@
 
 ## Open right now
 
+- **BATCH 089 MYCONID REWARD SKIPS (2026-12-27) — two owner-approved forced-roll restorations; clean-HEAD comparison PASS, nothing installed.**
+  The owner chose `skip` for `UND_MyconidRevenge_QuestReward_Evil` and
+  `UND_MyconidRevenge_QuestReward_Good`. Each repo block is exactly current vanilla except
+  its amulet header changing forced `-1` to normal `1,1`: `I_UND_MyconidAmulet_Evil` and
+  `I_UND_MyconidAmulet_Good`, respectively. Fallback restores forced `-1`, which ignores
+  level restrictions, and preserves each amulet's active ref and stats definition through
+  vanilla. All table lines date to `45d9f0a` with no later edits, so intent is inconclusive;
+  the owner explicitly chose skip. None has a text-table parent. No game-data source file
+  changed; only two winner flag rows were appended. Strict collect is **2,059 = 545
+  extended / 18 dev / 1,496 skip**, zero uncurated; queue **115 resolved / 85 open**, all
+  unlisted changed.
+  A temporary clean clone at `147cfee` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **156 → 154** and refs **1,002 → 1,000**:
+  exactly two one-ref removals, no additions, and all 154 common blocks byte-identical.
+  Neither removed block contains a `T_` ref, so selector graphs cannot change; packaged
+  ring/clothes reach remains **23/23** and **23/22**, with the current direct/base/four-root
+  counts unchanged at ring **23/31/33** and clothes **22/32/33**. Comparison and
+  `item-sources.log` (`ITEM_SOURCES_OK`) prove vanilla fallback preserves each amulet in
+  its corresponding reward table, restores its forced `-1` header, and retains its stats
+  definition. `TreasureTable.txt` is the only package-size change (**82,435 → 82,161
+  bytes**); extracted differences are only that file plus the three rebuilt LSF binaries,
+  and all nine LSF pairs round-trip identically. Generator unlisted changed went **87 →
+  85**. Gates have 0 errors / 2 inherited warnings; audits are Core **220 new / 0
+  findings**, Extended **827 = 633 / 191 / 3**, Dev **845 = 633 / 206 / 6**, with the same
+  seven findings. Offline post-paks: Core 753,997 / Extended 793,122 / Dev 795,877 bytes;
+  binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-089-myconid-rewards/` (`comparison.log` ends
+  `BATCH_089_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **85** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
 - **BATCH 088 HARPY MIXED CURATION (2026-12-27) — one skip + two Extended keeps; clean-HEAD comparison and graph-invariance PASS, nothing installed.**
   The owner chose `skip` only for `DEN_Harpy_Corpse`, restoring current-vanilla
   `T_Gold_Meager` instead of `T_Gold_Pocket_Normal`. They kept `DEN_Harpy_Nest` and

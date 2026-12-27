@@ -350,8 +350,8 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 088: flags + manifest **2,057 = 545 extended / 18 dev /
-1,494 skip**, zero uncurated or stale; queue **113 resolved / 87 open**, all unlisted.
+Current state after batch 089: flags + manifest **2,059 = 545 extended / 18 dev /
+1,496 skip**, zero uncurated or stale; queue **115 resolved / 85 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
@@ -391,13 +391,20 @@ independent graph analysis confirmed ring direct/base/four roots **23/31/33** an
 **22/32/33** unchanged, with HiddenChest still a direct parent of both. The new nest-ring
 stats entry and its only active `DEN_Harpy_Nest` treasure parent remain packaged.
 `TreasureTable.txt` is the only package-size change (**82,698 → 82,435 bytes**). Core
-listing/stage are byte-identical; all pre/post Extended/Dev gates have **0 errors / 2
-inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **829 = 633 / 193 /
-3**, Dev **847 = 633 / 208 / 6**, same seven findings; **32 tests pass**. README is
-**633 / 193 / 3**. Offline paks retain **34
+listing/stage are byte-identical. Batch 089 then skipped both
+`UND_MyconidRevenge_QuestReward_*` tables: **156 → 154 tables / 1,002 → 1,000 refs**,
+exactly two one-ref removals, no additions, and all 154 common blocks byte-identical.
+Neither removed block contains a `T_` ref, so selector graphs cannot change; ring/clothes
+reach remains **23/23** and **23/22**, with direct/base/four-root counts unchanged at ring
+**23/31/33** and clothes **22/32/33**. Vanilla fallback restores both forced `-1` amulet
+rolls and preserves their active refs and stats definitions. `TreasureTable.txt` is the
+only package-size change (**82,435 → 82,161 bytes**). All pre/post Extended/Dev gates have
+**0 errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**, Extended
+**827 = 633 / 191 / 3**, Dev **845 = 633 / 206 / 6**, same seven findings; **32 tests
+pass**. README is **633 / 191 / 3**. Offline paks retain **34
 / 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
 the exact pre-probe Core pak; the ring-trader, batch-081, and batch-082 paks are NOT
-installed; the batch-085–088 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
+installed; the batch-085–089 paks are also NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
 `build/treasure-review/arron-necklace-probe/`,
@@ -408,7 +415,8 @@ installed; the batch-085–088 paks are also NOT installed. Evidence: `build/tre
 `build/treasure-review/batch-085-guaranteed-drops/`,
 `build/treasure-review/batch-086-druid-treasure/`,
 `build/treasure-review/batch-087-true-soul/`,
-`build/treasure-review/batch-088-harpy/`, and observations 021–025. Observation
+`build/treasure-review/batch-088-harpy/`,
+`build/treasure-review/batch-089-myconid-rewards/`, and observations 021–025. Observation
 022's existing-vanilla override proof used a temporary guaranteed probe; observation
 023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
@@ -418,4 +426,4 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 088.
+are historical; this section is current through batch 089.
