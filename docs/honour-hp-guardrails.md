@@ -1,8 +1,10 @@
 # Honour-mode HP guardrails — findings, incident analysis and plan (2026-12-27)
 
-Status: **analysis + tooling only, no game-data changes yet.** Owner decisions needed on
-options in §4/§5 before any Lua/stats edit. Companion tool: `tools/mob_hp_ranges.py`
-(deterministic report; snapshot of its output: `docs/honour-hp-ranges.md`).
+Status: **guardrails B + level gate + party-total budget IMPLEMENTED on this branch**
+(`fix/honour-hp-guardrails`, commit 2) and sim-verified offline; **in-game verification
+pending** (needs a pak build + install + honour playtest). Clamp (option A) deliberately
+deferred per owner. Companion tool: `tools/mob_hp_ranges.py` (deterministic report;
+snapshot: `docs/honour-hp-ranges.md`). Logic gate: `tools/sim_hp_gates.py` (54 checks).
 
 ## 1. Incident (beta tester report, 2026-12-27)
 
@@ -178,9 +180,52 @@ Common.lua/Chaos.lua constants). Snapshot of full output committed at
   **via git plumbing on a new branch `fix/honour-hp-guardrails` based off HEAD** — the shared
   working tree, index and branch were never touched (no checkout, no `git commit` in the
   shared tree, which would have swept up the other agent's uncommitted changes).
-- The branch adds **new files only** (`tools/mob_hp_ranges.py`, `docs/honour-hp-guardrails.md`,
-  `docs/honour-hp-ranges.md`) → expected clean merge; no overlap with the curation work.
+- Commit 1 adds **new files only** (`tools/mob_hp_ranges.py`, `docs/honour-hp-guardrails.md`,
+  `docs/honour-hp-ranges.md`); commit 2 modifies `Common.lua`/`Chaos.lua`/`Wild.lua` and adds
+  `tools/sim_hp_gates.py`. Merge expectation: commit 1 clean; commit 2 may conflict if the
+  other branch edits the same Lua functions — resolve by keeping both changes (they touch
+  different functions).
 - A pointer entry in `docs/HANDOVER.md` should be added by whoever merges (that file is
   mid-edit by the other agent; editing it here would conflict).
-- Implementation of §4/§5 options should happen on this branch (or a child of it) once the
-  owner picks — Lua/stats files are actively being worked on in the shared tree.
+
+## 8. Implemented (commit 2) — owner decisions 2026-12-27
+
+Owner picked: **B now, A later** (HP) and **literal lvl5 gate + budget from total party
+levels, no lower boundary** (gate/budget; "1-2 players and 8-10 players must both work").
+
+- **Guardrail B** — `applyHonourBoost(guid, skipHumanoid)` (Common.lua): humanoids skip
+  CHAOS_HONOUR_BOOST. Callers pass the flag when they know the type (CHAOST team spawns in
+  Chaos.lua/Wild.lua via the `CHAOST_` id prefix; typed world enemies via `t == "Humanoid"`);
+  otherwise the race is read live (`Osi.GetRace` + `HUMANOID_RACES`, mirrors RACE_TO_TYPE).
+  Unknown/unreadable races fail OPEN (boost kept). Nemesis spawns are CHAOST humanoids and
+  skip via the race read. Monsters keep the boost.
+- **Level gate** — `levelGateCap(base, lvl)` (Common.lua): no lvl >= 5 while host < 5.
+  Applied in `teamLevelFor` (incl. wild boss/leader bumps), `targetLevelFor`, the pool
+  leader roll (Chaos.lua), and `passesGate` (native lvl >= 5 requires host >= 5).
+  Spawn-time backstops in `spawnCreature` (Chaos.lua) and `spawnWildMob` (Wild.lua, outside
+  the fixedLevel exemption) despawn any lvl >= 5 mob vs host < 5 — catches fixed-level
+  templates that ignore the variable caps.
+- **Budget from total party levels** — `partyLevelTotal` (sum of `Osi.GetLevel` over
+  DB_Players, with fallback), `waveBudgetFor(total, roll, mul)` = floor(total x roll x mul /
+  PARTY_REF), PARTY_REF = 4 (a 4-person same-level party is exactly on the old formula).
+  `waveBudget` (Chaos.lua) uses it; the old PARTY_KNOB (+15% per member beyond 4) is
+  removed as superseded. Extra-die bonuses scale the same way. **No lower boundary**:
+  solo lvl 1 can roll budget 0. Wild group size scales via `partyScale(base)`
+  (total / (4 x hostLevel), applied after tier bonuses, floor 1, cap 12 unchanged).
+- **Verification (offline, lupa harness)**: new `tools/sim_hp_gates.py` — 54/54 checks
+  (gate caps over 300 rolls per level, passesGate matrix, party totals/scales/budget
+  incl. the no-floor case, honour-boost skip matrix, parse of all modified files).
+  Existing suite re-run against a shadow tree carrying the modified files: 19/20 sims
+  pass (difficulty_probe 29/29, reach_gate 22, wild_monitor 74/74, tune, per_round,
+  reinforce_odds, rounds 65, nemesis, ownership 18/18, load_work 20/20, bootstrap_vars
+  12/12, gear_sweep 18/18, join_toast 35, leader_names 21/21, panel_toggle, persist_probe
+  19/19, storage_backend 33/33, support_arrows; lint_lua 17 files 0 errors).
+  `sim_pack_pick` fails IDENTICALLY on the unmodified baseline (pre-existing divine.sh
+  argument mismatch in this environment — unrelated to this change).
+- **Pending**: in-game verification (build + install a variant pak, honour playtest:
+  confirm no lvl >= 5 mobs vs host < 5, humanoids without CHAOS_HONOUR_BOOST, wave sizes
+  tracking party total levels, and that `Osi.GetRace` reads correctly on fresh spawns —
+  if it reads stale, the explicit skipHumanoid flags already cover CHAOST spawns).
+  Option A (spawn-time HP clamp to player band) deliberately deferred; needs a MaxHp
+  read probe first (Osi.GetHitPoints proven, MaxHp path unprobed) plus a tiered
+  negative-IncreaseMaxHP status family.

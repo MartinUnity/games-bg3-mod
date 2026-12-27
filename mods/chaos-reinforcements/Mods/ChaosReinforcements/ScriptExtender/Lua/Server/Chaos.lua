@@ -27,8 +27,7 @@
 --     only a fallback when the fight could not be classified.
 
 -- Tunables ------------------------------------------------------------------
-local BUDGET_LO, BUDGET_HI = 2, 4   -- budget = hostLevel * rand(LO,HI) * profileMul, costs hp/10
-local PARTY_KNOB = 0.15             -- +15% budget per party member beyond 4
+local BUDGET_LO, BUDGET_HI = 2, 4   -- budget roll range; budget = partyTotalLevels * rand(LO,HI) * profileMul / PARTY_REF (Common.lua), costs hp/10
 local SAME_TYPE_LEADER = 90         -- % of leaders drawn from the pack's own type
 local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classify the fight
 -- Save-load quiet window (owner 2026-11-01: loading a save into an ONGOING fight
@@ -191,6 +190,13 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
                 ScheduleOverlevelDelete(created, entry.id, "")
                 return nil
             end
+            -- v4.1 level gate backstop (owner 2026-12-27): no lvl>=5 mob while the host
+            -- is below lvl5 — catches fixed-level templates that ignore the variable caps
+            if lvlNow and base and lvlNow >= 5 and base < 5 then
+                log("lvl>=5 gate despawn:", entry.id, "lvl", lvlNow, "vs base", base)
+                ScheduleOverlevelDelete(created, entry.id, "")
+                return nil
+            end
             pcall(Osi.SetFaction, created, EVIL)
             local okX, eX = pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, created, anchor)
             log("spawn", entry.id, "hp", entry.hp, "ac", entry.ac or "?",
@@ -199,7 +205,9 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
                 (okX and "hostile" or ("hostility threw: " .. tostring(eX))))
             markSpawned(created)
             tagAsOurs(created)
-            applyHonourBoost(created)   -- v3.75: honour-only random buff on our spawns too
+            applyHonourBoost(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+            -- v3.75: honour-only random buff on our spawns too; v4.1: CHAOST team
+            -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
@@ -273,7 +281,7 @@ local function discover(combatId, players)
                 local fac = select(2, pcall(Osi.GetFaction, g))
                 local t = RACE_TO_TYPE[tostring(race)] or "?"
                 log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
-                applyHonourBoost(g)   -- v3.75: honour random buff on world enemies in the fight
+                applyHonourBoost(g, t == "Humanoid")   -- v3.75: honour random buff on world enemies; v4.1: humanoids skip (guardrail B)
                 enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
                                            type = t, fac = tostring(fac) }
             end
@@ -309,24 +317,26 @@ end
 
 -- main wave -------------------------------------------------------------------
 -- The budget of ONE normal wave (owner's "can we call a function to get the budget of a
--- group" ask, v3.83): hostLevel x rand(BUDGET_LO,BUDGET_HI) x difficulty x party knob, plus
--- the profile's extra dice. Split out so the long-fight escalation can size itself as a
+-- group" ask, v3.83; v4.1 owner 2026-12-27: budget from the party's TOTAL LEVELS, no
+-- lower boundary, so 1-2 player and 8-10 player parties both stay playable): 
+-- partyTotalLevels x rand(BUDGET_LO,BUDGET_HI) x difficulty / PARTY_REF, plus the
+-- profile's extra dice. PARTY_REF = 4 keeps a 4-person same-level party on the old
+-- formula exactly. Split out so the long-fight escalation can size itself as a
 -- share of it.
 local function waveBudget(base, combatId, P)
-    local party = partyInCombat(combatId)
-    local budget = math.floor(base * rand(BUDGET_LO, BUDGET_HI) * P.budgetMul
-                              * (1 + PARTY_KNOB * math.max(0, party - 4)))
+    local total, party = partyLevelTotal(base)
+    local budget = waveBudgetFor(total, rand(BUDGET_LO, BUDGET_HI), P.budgetMul)
     -- v3.74 difficulty lever: extra dice - each successful roll adds more budget,
     -- i.e. additional mobs join the SAME wave (tactician +1 die, honour +2).
     -- v3.114: rolls at the profile's ceiling (the old P.reinforce is gone).
     for i = 1, P.extraDice do
         if rand(1, 100) <= (P.ceiling or 30) then
-            local bonus = math.max(1, math.floor(base * rand(1, 2)))
+            local bonus = math.max(1, waveBudgetFor(total, rand(1, 2), 1))
             budget = budget + bonus
             log("wave: extra die", i, "won - +" .. bonus .. " budget (difficulty " .. P.label .. ")")
         end
     end
-    return budget, party
+    return budget, party, total
 end
 
 -- main wave spawn. opts: { kind = "wave" }
@@ -352,7 +362,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
     end
     local okL, hostLevel = pcall(Osi.GetLevel, host)
     local base = (okL and tonumber(hostLevel)) or 3
-    local budget, party = waveBudget(base, combatId, P)
+    local budget, party, partyTotal = waveBudget(base, combatId, P)
     -- anchor at the fight's own enemies when we know them ("reinforcements arrive near their
     -- allies"); the host is only a fallback for fights we could not classify
     local anchors = {}
@@ -376,7 +386,8 @@ local function reinforce(host, enemies, combatId, depth, opts)
         end
     end
     local targetLevel = targetLevelFor(base)
-    log("wave: type", etype, "budget", budget, "(base", base, "x2-4 x" .. P.budgetMul,
+    log("wave: type", etype, "budget", budget, "(partyTotalLvls", partyTotal,
+        "x2-4 x" .. P.budgetMul .. "/" .. PARTY_REF,
         "difficulty " .. P.label .. ", party", party .. ")",
         "spawnlevel", targetLevel, "anchors", #anchors,
         base <= SOFT_CAP_LEVEL and "gate " .. base or "")
@@ -491,7 +502,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
             if not leader then leader = pickLeaderFrom(ltype, base) end
             if leader then
                 local lvl = leader.fixedLevel
-                    or (base <= SOFT_CAP_LEVEL and base or targetLevel + rand(0, 2))
+                    or levelGateCap(base, base <= SOFT_CAP_LEVEL and base or targetLevel + rand(0, 2))
                 log("leader:", teamLeader and ("TEAM race " .. (teamRaceKey or "?"))
                                               or ("type " .. ltype),
                     "(pack", etype .. ")", leader.id,
