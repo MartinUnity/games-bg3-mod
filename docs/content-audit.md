@@ -62,8 +62,8 @@ ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, an
 Shared gold/valuables batches, current Extended is **849 definitions: 633 new /
 213 overridden / 3 identical**, with **7 findings** (6 incomplete Character
 overrides + `MaxXPLevel`). The generator reports 123 unlisted changed tables and
-**157 open review decisions** after the shoes/boots reaffirmation; see
-`docs/attribution-workflow.md`.
+**135 open review decisions** after the shoes/boots reaffirmation and the 22-table
+clothes coverage ruling; see `docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. No pak was installed during these measurements.

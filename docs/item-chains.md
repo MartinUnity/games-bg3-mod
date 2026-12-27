@@ -110,13 +110,20 @@ so the same vendor sells tier 1 at lvl 7 and tier 2 from lvl 14.
 2. **Fixed:** the "Body" vendor wrapper was misnamed
    `EquipmentTrader_BodyArmor_Cloth_Boots_Magic` (duplicate of the Boots wrapper,
    silently overwriting it). Renamed to `..._Cloth_Body_Magic`.
-3. **Still open (needs user decision):** the per-slot vendor wrappers
-   `EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic` are **orphaned** —
-   only `T_EquipmentTrader_BodyArmor_Cloth_Magic` (plain body) is added to
-   `EquipmentTrader_BodyArmor_Magic`. So cloaks/shoes/boots/body-stat-armor currently
-   reach the player **only via mob drops**, never via the vendor. To vendor-sell them,
-   add one subtable per wrapper to `EquipmentTrader_BodyArmor_Magic` (the necklace
-   wrapper already is).
+3. **Item coverage resolved; vendor completion tracked (owner, 2026-12-27):** the
+   22 body/cloak/shoes/boots alternate/orphan tables remain `extended` and their
+   review rows are resolved as covered because all 60 stat-boost wearables are
+   direct entries in `Clothes_Magic_Random`. That live pool has 25 parents;
+   `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows` roll it with
+   `0,65;1,1` (about 1.5%). This is **not** complete vendor coverage or in-game
+   proof: `EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic` still
+   have no parent path to `EquipmentTrader_BodyArmor_Magic`; the connected necklace
+   route uses guaranteed `1,1`, not a low-percent roll; and ring-only parents
+   `FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear` lack clothes
+   injections. The pre-PR task in `docs/backlog.md` is to finish the intended
+   low-chance drop/trader coverage without duplicate rolls, preserve level gating,
+   and verify actual drops/vendor stock in-game. The ruling does not authorize
+   deleting the retained tables.
 
 Validator note: ~40 `I_` refs (e.g. `I_OBJ_Scroll_GuidingBolt`,
 `I_ARM_Amulet_Necklace_A_Bronze_A`, `I_I_OBJ_Candle`) are **already dangling in

@@ -2,6 +2,37 @@
 
 ## Open right now
 
+- **CLOTHES ALTERNATE ROUTES RESOLVED AS COVERED (2026-12-27, `feat/override-file-probe`) — 22 extended keeps; 135 decisions open; pre-PR coverage task recorded.**
+  Owner chose **Resolved + task** for the 12 body/cloak tables and ten orphan-leaf
+  tables reviewed together. All 22 remain `extended`: this is not a skip/delete
+  ruling. It resolves item coverage, not every intended drop/trader route and not
+  in-game behavior. All 60 stat-boost wearables are direct entries in the live
+  `Clothes_Magic_Random` pool (**60 direct items / 26 occurrences / 25 parents /
+  35 vanilla-root reachers**). Two trader-like direct parents,
+  `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows`, roll that pool with
+  `0,65;1,1` (about 1.5%).
+  The recorded pre-PR task is to finish and verify the remaining coverage using
+  `Clothes_Magic_Random` as the canonical pool and the ring route as the model:
+  body/cloak/shoes/boots per-slot vendor wrappers are still unwired; the necklace
+  vendor route uses guaranteed `1,1`, not a low-percent roll; and ring-only parents
+  `FOR_ThayanCellar_Coffin_First` and `FOR_Village_SleepingBugbear` lack clothes
+  injections. Avoid duplicate rolls, preserve tier level gating, run the staged
+  reference gate, and verify actual drops and vendor stock in-game before PR.
+  Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
+  uncurated, with byte-identical flags + manifest. All Core/Extended/Dev generated
+  stages are byte-identical to the shoes/boots baseline, so no content rebuild is
+  needed. Queue accounting is **65 resolved / 135 open = 123 unlisted changed + 12
+  earlier-listed `extended`**. The remaining 12 listed rows include the necklace
+  chain, `Clothes_Magic_Random`, and `FOR_Random_Ring`; those were not swept into
+  this ruling. Final gates: Extended **13 files / 600 entries**, Dev **13 / 618**;
+  both have **176 tables / 1,073 refs / 0 errors / 2 inherited warnings**. Audits:
+  Core **220 new / 0 findings**; Extended **849 = 633 / 213 / 3**; Dev **867 =
+  633 / 228 / 6**, with the same seven findings in Extended/Dev. **32 tests pass**.
+  Original `review.tsv` is preserved; retired rows and the new queue are under
+  `build/treasure-review/clothes-coverage-*`. No install/switch/push. **Next:**
+  the pre-PR wearable coverage task and the remaining 135 owner decisions;
+  post-relocation in-game validation still needs separate authorization.
+
 - **SHOES/BOOTS ROUTE REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 8 extended keeps; 157 decisions open.**
   Owner reaffirmed `Clothes_Variation_Shoes_Magic`,
   `Clothes_Variation_Shoes_Magic_2`, `Clothes_Variation_Boots_Magic`,

@@ -12,12 +12,13 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **157 open winning-table treasure
-  decisions** (123 unlisted changed + 34 earlier listed; no absent or set-hidden rows).
+  entries. Entry/key review is verified. Remaining: **135 open winning-table treasure
+  decisions** (123 unlisted changed + 12 earlier listed; no absent or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
-  skipped ten Shared gold/valuables tables, then reaffirmed eight Shared
-  shoes/boots tables as extended.
+  skipped ten Shared gold/valuables tables, reaffirmed eight Shared shoes/boots
+  tables as extended, then resolved 22 clothes alternate/orphan routes as covered
+  while retaining all 22 as `extended`.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -28,15 +29,31 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 43 decisions; remaining:
-  owner review of 157 open winning tables in the remaining Gustav/Shared unlisted
-  changed tables (123) and 34 earlier-listed `extended` rows; append decisions only
+  implemented and verified. The owner batches applied 65 decisions; remaining:
+  owner review of 135 open winning tables in the remaining Gustav/Shared unlisted
+  changed tables (123) and 12 earlier-listed `extended` rows; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
   the new gate automatically; it is manual today. `ST_ArmorShield` removal remains the
   proven failure case (2 staged errors), but the owner kept the full route after the
   item-source review. Bare engine categories remain outside the gate's scope and need
   separate semantics if desired.
+
+- **Pre-PR stat-boost wearable drop/vendor coverage (owner ruling 2026-12-27)**:
+  the 22 body/cloak/orphan-leaf tables are resolved as item-covered and retained
+  `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
+  as the canonical pool for all 60 wearables and the ring route as the model.
+  Item coverage exists (**60 direct items / 26 occurrences / 25 parents / 35
+  vanilla-root reachers**), and `DEN_Weaponsmith_Trade` +
+  `ST_DEN_Trader_Ranged_Arrows` already roll the pool at `0,65;1,1` (about 1.5%).
+  Before PR, audit/complete the intended very-low-chance mob-drop and specific
+  trader stock routes: decide the unwired body/cloak/shoes/boots per-slot vendor
+  wrappers and low-percent rolls, change or explicitly accept the necklace
+  vendor's guaranteed `1,1`, and decide the missing clothes injections in ring-only
+  parents `FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear`. Avoid
+  duplicate rolls, preserve tier level gating, run `validate_staged_treasure.py`,
+  and verify actual drops and vendor stock in-game. Necklace, `FOR_Random_Ring`,
+  `Clothes_Magic_Random`, and the other listed queue rows remain separate decisions.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

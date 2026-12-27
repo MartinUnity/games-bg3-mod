@@ -4,16 +4,18 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-43 decisions; **157 winning-table decisions remain open** (123 unlisted changed
-+ 34 earlier listed extended; no absent or set-hidden rows). Current flags +
+65 decisions; **135 winning-table decisions remain open** (123 unlisted changed
++ 12 earlier listed extended; no absent or set-hidden rows). Current flags +
 manifest have **2,020 rows: 529 extended / 18 dev / 1,473 skip**, zero uncurated.
 Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all five
 Equip.lua weapon tables, chose vanilla PLA, skipped the three comment-only
-overrides, skipped ten Shared gold/valuables tables, then reaffirmed eight Shared
-shoes/boots tables as extended. Seven audit findings, the owner's ability edits,
-and eventual source cleanup remain open. Classifier/attribution labels remain
-review aids, not authorship proof. No flags, manifest rows, or source content are
-changed by the diff tool.
+overrides, skipped ten Shared gold/valuables tables, reaffirmed eight Shared
+shoes/boots tables as extended, then resolved 22 body/cloak/orphan-leaf clothes
+routes as covered while retaining every one as `extended`. Seven audit findings,
+the owner's ability edits, the pre-PR wearable coverage task, and eventual source
+cleanup remain open. Classifier/attribution labels remain review aids, not
+authorship proof. No flags, manifest rows, or source content are changed by the
+diff tool.
 
 ## Regenerate review diffs safely
 
@@ -50,9 +52,10 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 ```
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
-Shared gold/valuables skip, and shoes/boots reaffirmation batches are also applied.
-Next are the remaining Gustav/Shared unlisted changed tables (123) and 34
-earlier-listed `extended` rows.
+Shared gold/valuables skip, shoes/boots reaffirmation, and clothes coverage batches
+are also applied. Next are the remaining Gustav/Shared unlisted changed tables
+(123) and 12 earlier-listed `extended` rows. The pre-PR wearable drop/trader
+coverage task is tracked separately in `docs/backlog.md`.
 
 Diff headers and per-table sections mark special cases:
 
@@ -78,7 +81,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 43, leaving **157 open**: 123 unlisted changed and 34 earlier listed
+  resolved 65, leaving **135 open**: 123 unlisted changed and 12 earlier listed
   `extended`; no absent or set-hidden decision remains. The four source diffs contain
   203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
   batch decisions.
@@ -213,6 +216,49 @@ Each shoes/boots item currently has three direct sources (variation table,
 `Clothes_Magic_Random`, and `FOR_Random_Clothes_*`); those alternate routes stay
 open for holistic review. **32 tests pass**. Artifacts:
 `build/treasure-review/shoes-boots-*` and `shoes-keep-*`.
+
+### Clothes alternate/orphan coverage ruling (2026-12-27)
+
+The owner chose **Resolved + task** for 22 tables, with every row retained as
+`extended` (no skip/delete authorization):
+
+- Body/cloak 12: `Clothes_Variation_Body_Magic_1/2`,
+  `Clothes_Variation_Cloak_Magic_1/2`, `Clothes_Magic_Body_Random_1/2`,
+  `Clothes_Magic_Cloak_Random_1/2`, `ST_ClothArmor_Body`, `ST_ClothArmor_Cloak`,
+  `EquipmentTrader_BodyArmor_Cloth_Body_Magic`, and
+  `EquipmentTrader_BodyArmor_Cloth_Cloak_Magic`.
+- Orphan leaf 10: `FOR_Random_Clothes_{Shoes,Boots,Body,Cloak}_1/2`
+  (eight tables), `EquipmentTrader_BodyArmor_Cloth_Shoes_Magic`, and
+  `EquipmentTrader_BodyArmor_Cloth_Boots_Magic`.
+
+All 60 intended stat-boost wearables are direct entries in live
+`Clothes_Magic_Random` (**60 direct items / 26 occurrences / 25 parents / 35
+vanilla-root reachers**). `DEN_Weaponsmith_Trade` and
+`ST_DEN_Trader_Ranged_Arrows` directly roll that pool at `0,65;1,1` (about 1.5%),
+so the owner accepted item coverage as sufficient to retire these review rows.
+This is not full route verification: body/cloak/shoes/boots per-slot vendor
+wrappers remain unwired, the necklace vendor route is guaranteed `1,1` rather
+than low-percent, and ring-only parents `FOR_ThayanCellar_Coffin_First` /
+`FOR_Village_SleepingBugbear` lack clothes injections. The pre-PR task in
+`docs/backlog.md` requires completing/deciding those routes without duplicate
+rolls, preserving tier gating, and verifying actual drops/vendor stock in-game.
+
+Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
+uncurated, with byte-identical flags + manifest. Queue accounting is **65
+resolved / 135 open = 123 unlisted + 12 earlier extended**. All Core/Extended/Dev
+generated stages are byte-identical to the shoes/boots baseline; current content
+remains **176 tables / 1,073 refs**, audit **849 = 633 / 213 / 3**, with the same
+seven findings. The combined 22-table skip mutation (**154 tables / 989 refs**)
+was analysis only and was not applied. The remaining 12 listed rows are the four
+necklace variation/random tables, `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`,
+`ST_ClothArmor_Necklace`, `ST_ClothArmor`,
+`EquipmentTrader_BodyArmor_Cloth_Magic`,
+`EquipmentTrader_BodyArmor_Cloth_Necklace_Magic`, `FOR_Random_Ring`, and
+`Clothes_Magic_Random`; they require separate decisions. Original `review.tsv`
+remains SHA256 `600679bb90688ffbc405b039ab7f2f8b6aefb755e0171226dc656bc691710afe`.
+Artifacts: `build/treasure-review/clothes-coverage-*`,
+`clothes-orphans22-*`, `clothes-route-reachability.log`,
+`clothes-parent-coverage.log`, and `vendor-coverage-verification.log`.
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping

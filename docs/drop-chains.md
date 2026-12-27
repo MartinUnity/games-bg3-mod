@@ -94,7 +94,7 @@ All 25+ parent tables were injected this way. Grouped by roll chance:
 - Chests/stashes: `DEN_BardChest`, `DEN_Entrance_Trade`, `DEN_Weaponsmith_Trade`, `DEN_GoblinHunt_RewardBag`, `DEN_Harpy_HiddenChest`, `FOR_DeathOfATrueSoul_SeluneStash`
 - Act 1, from 100%: `FOR_Spiders_Cocoon`, `FOR_DeathOfATrueSoul_TrueSoul`, `FOR_DeathOfATrueSoul_Novice`
 - Act 1, from 50%: `FOR_SchoolOgre_Stash_Valuables`, `FOR_UnfortunateGnome_MillCellarChest`, `WLD_CRA_RidgeSecretChest`
-- Vendor stock: `ST_DEN_Trader_Ranged_Arrows` (traders may stock one magic clothing, 1.5%)
+- Vendor/trader stock: `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows` (each has a direct `0,65;1,1` roll of `T_Clothes_Magic_Random`, about 1.5%)
 
 **≈0.5%** (`"0,200;1,1"`) — generic exploration pools (these feed the biggest surface: dozens of area chests/ambushes; was 2–3.8%, lowered in prepare-2)
 - `Exploration_Minor`, `Exploration_Additional` (Shared layer) — rolled `"1,1"` by `HAG_Swamp_Chest`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`, `UND_KC_TrappedChasmChest`, `UND_SeluneOutpost_Treasure`, `LOW_Undercity_Ambush_Treasure`, `FOR_Goblin_OverlookChest`, `FOR_VillageFightReward`, ...
@@ -104,7 +104,7 @@ All 25+ parent tables were injected this way. Grouped by roll chance:
 - subtable `"1,1"` SL 1–6: 6 Shoes + 6 Boots + 6 Vanity body + 6 Zeth Cloak_1 = 24 tier-1 items
 - subtable `"1,1"` SL 7+: 6 Shoes_2 + 6 Boots_2 + 6 Vanity body_2 + 6 Zeth Cloak_2 = 24 tier-2 items
 
-So the "orphaned" vendor wrappers (`EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic`) are not a bug: cloaks/shoes/boots/body-cloth reach players through the drop surface above; the vendor table only needs the *extra* pool we want to also sell (currently plain body cloth + necklaces).
+The old per-slot vendor wrappers (`EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic`) are still unwired, but the owner's 2026-12-27 ruling resolves their review rows as **item-covered** by `Clothes_Magic_Random`, not as approved dead-code deletion. Two trader-like parents already roll that pool at about 1.5%; completing the remaining low-percent trader/parent coverage is explicit pre-PR work. See §10.
 
 ## 6. Phase 2 (necklaces) — implemented
 
@@ -188,5 +188,35 @@ inherited warnings**. Ring state remains **37 occurrences / 24 selector parents*
 `Clothes_Magic_Random` remains **26 occurrences / 25 parents**. Each of the 24
 shoes/boots items currently has three direct staged sources: its variation table,
 `Clothes_Magic_Random`, and the corresponding `FOR_Random_Clothes_*` table. The
-latter alternate routes remain open review items. Evidence:
-`build/treasure-review/shoes-boots-*` and `shoes-keep-*`.
+eight `FOR_Random_Clothes_*` pools are resolved as covered in §10;
+`ST_ClothArmor_Shoes` / `ST_ClothArmor_Boots` and other dependent routes remain
+separate open rows. Evidence: `build/treasure-review/shoes-boots-*` and
+`shoes-keep-*`.
+
+## 10. Clothes alternate-route coverage ruling (2026-12-27)
+
+The owner chose **Resolved + task** for the 12 body/cloak tables and ten orphan-leaf
+tables. All 22 remain `extended`; no source block, flag row, or legacy subtable row
+was deleted. The ruling retires their review rows because all 60 stat-boost
+wearables are direct entries in `Clothes_Magic_Random`, not because every intended
+route is already wired or in-game verified.
+
+Current evidence: `Clothes_Magic_Random` has **60 direct items / 26 occurrences /
+25 parents / 35 vanilla-root reachers**. Its 25 parents intersect the ring
+selector's 24 parents in 22 tables. `DEN_Weaponsmith_Trade` and
+`ST_DEN_Trader_Ranged_Arrows` are clothes-only direct parents and both use
+`0,65;1,1` (about 1.5%). The remaining pre-PR work is explicit: unwired
+body/cloak/shoes/boots vendor wrappers, the necklace vendor's guaranteed `1,1`
+instead of a low-percent roll, and no clothes injection in ring-only parents
+`FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear`. Use the canonical
+all-clothes pool and ring model, avoid duplicate rolls, preserve tier level gating,
+and verify actual drops/vendor stock in-game before PR.
+
+Flags + manifest remain **2,020 = 529 extended / 18 dev / 1,473 skip**, zero
+uncurated and byte-identical. Queue accounting is **65 resolved / 135 open = 123
+unlisted changed + 12 listed extended**. All generated Core/Extended/Dev stages
+are byte-identical to the prior baseline; content remains **176 tables / 1,073
+refs / 0 errors / 2 inherited warnings**. Necklace and ring selector decisions are
+separate; the combined 22-table removal mutation was not applied. Evidence:
+`build/treasure-review/clothes-coverage-*`, `clothes-orphans22-*`,
+`clothes-parent-coverage.log`, and `vendor-coverage-verification.log`.
