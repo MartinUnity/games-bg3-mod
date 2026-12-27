@@ -1129,3 +1129,20 @@ Consequences:
   `Data/Public/<Layer>/Stats/` — the `XPData-67/-80/-FAST.txt` curve variants are live in
   normal play (mostly overridden by the real `XPData.txt`, which reads later; any key
   unique to a variant still applies).
+
+## 13. Mod-loading diagnostics: visible in the Mods menu ≠ loaded (2026-12-27)
+
+- The BG3 mod list **resets silently** (crash, pak removed while enabled, mod removal):
+  `PlayerProfiles/Public/modsettings.lsx` ends up listing only the base module (GustavX)
+  and NO mods are enabled — even though every pak still sits in `Mods/` and shows in the
+  Mods menu. A pak being present/visible in the menu says nothing about whether it loads.
+- **Verify a mod actually loaded via witnesses, not the menu:** (1) the mod's own log —
+  `Script Extender/ChaosReinforcements.log` gets a fresh timestamp at session start when
+  Lua runs (a stale timestamp = never loaded); (2) `Script Extender Logs/Extender Runtime
+  *.log` per launch; (3) a `ModuleShortDesc` entry for the mod UUID in
+  `PlayerProfiles/Public/modsettings.lsx` (the LIVE file — the profile-root
+  `modsettings.lsx` is a stale 2024 artifact). Fix = enable in the Mods menu
+  (Enable all) + full game restart; mod-list changes do not apply mid-session.
+- Same-UUID variant swaps (Core/Extended/Dev paks) are safe file-wise, but after any
+  swap expect the reset above and re-check the witnesses before concluding "the pak
+  applies no stats" (cost a false bug report on the dev variant, 2026-12-27).

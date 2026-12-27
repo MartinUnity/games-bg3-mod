@@ -2,6 +2,20 @@
 
 ## Open right now
 
+- **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
+  Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):
+  **dev** = underwear stats (18 `ARM_Underwear_*` + chair passive) + XP 26/carry weight;
+  **extended** = XP 26 + carry weight, NO underwear stats; **core** = vanilla (300 XP,
+  no carry weight, no underwear). False start diagnosed first: the mod list had been
+  fully reset (`modsettings.lsx` listed only GustavX) — a pak visible in the Mods menu
+  is NOT necessarily enabled/loaded; verdict via fresh `Script Extender/ChaosReinforcements.log`
+  timestamp + modsettings entry (GOTCHAS §13). Implementation: flag `dev` in
+  `variant-review/v3-flags.txt` (19 blocks, formerly `skip`); dev pak = extended + dev
+  blocks, same mod UUID, local-only, never released; `tools/pak-switch.sh core|extended|dev`
+  rebuilds + swaps the installed pak. Classification/review tools are parked-dir tolerant.
+  Next: on-disk layout for the 3-pak workflow (what goes where + storage), then the
+  attribution cleanup pass.
+
 - **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12).** Fresh-level-1
   XP-key probes (`tools/probe-loose-loading.sh`) proved: invented-name loose `.txt` files DO
   load (read first; add-only, lose ties to pak-listed files); loose files at vanilla paths
@@ -11,8 +25,7 @@
   curve variants (only `Level1=25` sources in the setup). AGENTS.md landmine corrected in
   the same PR. Queued: move `XPData-*` variants out of layer Stats dirs (they load in
   normal play); attribution list at `variant-review/attribution-v1.txt` (10,274 blocks)
-  feeds the cleanup/re-sync pass. Next up per owner plan: dev variant (flag `dev`,
-  `--variant dev`, pak-switch tool), then on-disk layout for the 3-pak workflow.
+  feeds the cleanup/re-sync pass.
 
 - **v4.0.2 RELEASED (2026-12-26) — Extended stats fix confirmed in-game by owner, beta tester next.**
   Owner verified the v2 paks in-game: XP curve applies (level 2 = 26 XP, cap 50)

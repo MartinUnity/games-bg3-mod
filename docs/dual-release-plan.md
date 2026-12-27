@@ -230,8 +230,8 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   verified against real mod metas; build verified in /tmp). Live pak deliberately
   not rebuilt/installed.
 - [x] **Phase 2** — DONE 2026-12-26: classified inventory (V3) + review/flag
-  workflow live; **owner curation v1 complete**: 1975 `extended` + 19 `skip`
-  (local test items), 0 uncurated, `collect --strict` exits 0. Manifest
+  workflow live; **owner curation v1 complete**: 1975 `extended` + 19 `dev`
+  (local test items, formerly `skip` — see §7), 0 uncurated, `collect --strict` exits 0. Manifest
   (`mods/chaos-reinforcements/variant-manifest.txt`) feeds the Phase 3 build.
 - [x] **Phase 3** — DONE 2026-12-26: `tools/build_variant_stats.py` + `pack_mod.sh
   --variant core|extended` (extended packs as ChaosReinforcements-Extended.pak,
@@ -253,3 +253,25 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   in V5.
 - Treasure-table move to Extended: revisit trigger = V7 prototype result
   (decided 2026-12-26 to defer).
+
+## 7. Dev variant — local-only third pak (added 2026-12-26)
+
+- Flag value `dev` in `variant-review/v3-flags.txt`; the 19 former `skip`
+  blocks (18 `ARM_Underwear_*` + `UND_StrengthChair_Leg_Passive`) are now
+  `dev`. `skip` remains a valid value meaning "ships nowhere".
+- **Dev pak = extended + dev-flagged blocks**, same mod UUID
+  (`d5afd252-101b-449b-ae74-c792a73d64ff` — only one variant loadable at a
+  time), built via `pack_mod.sh --variant dev` → `ChaosReinforcements-Dev.pak`.
+  Local-only, never released. Promoting an experiment = re-flag
+  `dev`→`extended`/`core` + rebuild.
+- `tools/pak-switch.sh core|extended|dev` rebuilds the variant
+  (`pack_mod.sh --variant X --out build/paks`) and swaps the installed pak in
+  the profile Mods dir (removes all three `ChaosReinforcements*.pak` first,
+  leaves other mods untouched). Reload the game between switches; use
+  Enable all in the Mods menu if the mod list was reset.
+- Classification/review tools are parked-dir tolerant (`<layer>2`, see
+  `tools/local-datamode.sh`): `classify_game_changes.py`,
+  `variant_review.py` resolve canonical rel paths either way.
+- **Verified in-game 2026-12-27** (owner, pak-only mode): dev = underwear stats +
+  XP 26/carry weight; extended = XP 26/carry weight, no underwear stats;
+  core = vanilla. All three discriminate correctly.

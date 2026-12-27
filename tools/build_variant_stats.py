@@ -18,6 +18,7 @@ meta.lsx ModuleInfo), which pack_mod.sh merges into its staging area.
 
   python3 tools/build_variant_stats.py extended [--out DIR]
   python3 tools/build_variant_stats.py core     [--out DIR]
+  python3 tools/build_variant_stats.py dev      [--out DIR]  (local experiments pak)
 
 Default out: build/variant-stats/<variant>/ (gitignored).
 
@@ -56,7 +57,10 @@ Emission rules (owner rulings 2026-12-26):
   ruling 2026-12-26). The active curve is XPData.txt's current content, merged
   across layers with the same precedence (Shared provides Level1-5, SharedDev
   Level6+ and the winning MaxXPLevel).
-- skip decisions are honored everywhere (excluded from both variants).
+- skip decisions are honored everywhere (excluded from all variants).
+- dev decisions ship only in the dev variant, whose allowed set is
+  {extended, dev, both} — i.e. the dev pak carries everything Extended
+  carries plus the dev-flagged experiment blocks (same mod UUID).
 
 The generator tolerates parked layer dirs (<Layer>2, tools/local-datamode.sh):
 source reads fall back to the parked directory when the canonical one is
@@ -80,7 +84,15 @@ import classify_game_changes as C
 REPO = C.REPO
 MANIFEST = REPO / "mods/chaos-reinforcements/variant-manifest.txt"
 META = REPO / "mods/chaos-reinforcements/Mods/ChaosReinforcements/meta.lsx"
-ALLOWED = {"core": {"core", "both"}, "extended": {"extended", "both"}}
+ALLOWED = {
+    "core": {"core", "both"},
+    "extended": {"extended", "both"},
+    # dev pak = Extended + dev-flagged blocks (local experiments, same mod UUID)
+    "dev": {"extended", "dev", "both"},
+}
+# variants that ship unlisted-changed content (owner ruling: Extended only;
+# the dev pak carries everything Extended carries, plus dev-flagged blocks)
+SHIPS_UNLISTED = {"extended", "dev"}
 # Ascending precedence; later layers win (kind, name) conflicts.
 # SharedDev > Shared: confirmed in-game. GustavDev > Gustav: module dependency
 # chain. Cross-family order is unexercised (no changed collisions exist).
@@ -318,7 +330,7 @@ def build(variant, out_root):
                     report["unlisted_unchanged_omitted"] += 1
                 elif vb is not None:
                     unlisted.append((rel, kind, name, "differs from vanilla"))
-                    if variant == "extended":
+                    if variant in SHIPS_UNLISTED:
                         out_lines.extend(b["lines"])
                         emitted += 1
                         report["unlisted_changed_extended"] += 1
@@ -328,7 +340,7 @@ def build(variant, out_root):
                     # unlisted changed/absent table -> Extended only (owner
                     # ruling for unlisted tables; keeps T_ references intact)
                     unlisted.append((rel, kind, name, "absent from vanilla (table)"))
-                    if variant == "extended":
+                    if variant in SHIPS_UNLISTED:
                         out_lines.extend(b["lines"])
                         emitted += 1
                         report["unlisted_table_extended"] += 1
@@ -343,7 +355,7 @@ def build(variant, out_root):
                         report["legacy_excluded"] += 1
                     else:
                         unlisted.append((rel, kind, name, "absent from vanilla and baseline (addition)"))
-                        if variant == "extended":
+                        if variant in SHIPS_UNLISTED:
                             out_lines.extend(b["lines"])
                             emitted += 1
                             report["unlisted_addition_extended"] += 1
@@ -387,7 +399,7 @@ def build(variant, out_root):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("variant", choices=["core", "extended"])
+    ap.add_argument("variant", choices=["core", "extended", "dev"])
     ap.add_argument("--out", default=None,
                     help="output root (default: build/variant-stats/<variant>)")
     args = ap.parse_args()

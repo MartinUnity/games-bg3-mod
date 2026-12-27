@@ -50,6 +50,33 @@ BLOCK_RE = re.compile(r'^new (entry|treasuretable|subtable|treasurecategory|equi
 KEY_RE = re.compile(r'^key "([^"]+)",\s*"([^"]*)"')
 
 
+def layer_dir(layer):
+    """Canonical layer dir, tolerating parked (<layer>2) dirs (tools/local-datamode.sh)."""
+    base = REPO / layer
+    if not base.is_dir() and (REPO / (layer + "2")).is_dir():
+        base = REPO / (layer + "2")
+    return base
+
+
+def repo_stats_files():
+    """Canonical rel paths (str) of all layer stats .txt files, parked-dir tolerant."""
+    rels = []
+    for layer in LAYERS:
+        base = layer_dir(layer)
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*.txt")):
+            if "Stats/Generated" in str(p):
+                rels.append(f"{layer}/{p.relative_to(base)}")
+    return sorted(rels)
+
+
+def src_path(rel):
+    """Canonical rel (str or Path) -> on-disk path, tolerating parked dirs."""
+    parts = pathlib.Path(rel).parts
+    return layer_dir(parts[0]) / pathlib.Path(*parts[1:])
+
+
 def parse_blocks(text):
     """name -> (kind, frozenset of normalized payload lines)."""
     blocks = {}
@@ -119,17 +146,15 @@ def main():
     drift_edits = []
     file_log = {}
 
-    repo_files = sorted(p for layer in LAYERS
-                        for p in (REPO / layer).rglob("*.txt")
-                        if "Stats/Generated" in str(p))
-    for path in repo_files:
-        rel = path.relative_to(REPO)
-        layer = rel.parts[0]
-        rest = pathlib.Path(*rel.parts[1:])
+    repo_files = repo_stats_files()
+    for rel in repo_files:
+        relp = pathlib.Path(rel)
+        layer = relp.parts[0]
+        rest = pathlib.Path(*relp.parts[1:])
         pak, van_layer = VAN_MAP[layer]
         van_path = VAN / pak / "Public" / van_layer / rest
-        repo_b = parse_blocks(path.read_text(errors="ignore"))
-        base_txt = baseline_text(str(rel))
+        repo_b = parse_blocks(src_path(rel).read_text(errors="ignore"))
+        base_txt = baseline_text(rel)
         base_b = parse_blocks(base_txt) if base_txt else {}
         van_b = parse_blocks(van_path.read_text(errors="ignore")) if van_path.exists() else {}
 
@@ -138,11 +163,11 @@ def main():
             v = van_b.get(name)
             cat, diff = classify(payload, b[1] if b else None, v[1] if v else None)
             totals[cat] += 1
-            per_file[str(rel)][cat] += 1
+            per_file[rel][cat] += 1
             if cat == "owner-edit-vanilla":
-                owner_edits.append((str(rel), kind, name, diff))
+                owner_edits.append((rel, kind, name, diff))
             if cat == "vanilla-drift" and diff:
-                drift_edits.append((str(rel), kind, name, diff))
+                drift_edits.append((rel, kind, name, diff))
             if cat.startswith("flag:"):
                 detail_lines.append(f"FLAG {cat} {rel} :: {kind} {name}")
         for name in set(van_b) - set(repo_b) - set(base_b):
