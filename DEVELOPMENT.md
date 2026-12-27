@@ -5,12 +5,15 @@ root `README.md` and `install/README.md` instead.
 
 ## How this repo works
 
-This repo *is* the game's `Data/Public` folder cloned in place (Steam -> right-click
-game -> Manage -> Browse Local Files -> `Data`). Editing game files directly instead of
-using .pak mods keeps achievements alive for the stats-side changes; the Script Extender
-feature ships as one pak via `tools/pack_mod.sh` and does flag saves as modded.
+This repo is detached build input (moved out of `Data/Public` on 2026-12-27). The layer
+directories are not live game files: stats edits go through `variant-review/v3-flags.txt` →
+`tools/variant_review.py collect --strict` → `tools/build_variant_stats.py` →
+`tools/pack_mod.sh --variant core|extended|dev`. Lua, templates and loca come from
+`mods/chaos-reinforcements/`. Use `tools/pak-switch.sh` to build and install one variant;
+the installed pak is the only in-game truth. Saves are modded and achievements are off.
 
-Repo-wide orientation: `docs/overview.md` (start here). Agent/session rules: `AGENTS.md`.
+Repo-wide orientation: `docs/overview.md` (historical layout plus current-model banners).
+Agent/session rules: `AGENTS.md`. Current variant workflow: `docs/dual-release-plan.md` §8.
 
 ## Testing in-game
 

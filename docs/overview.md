@@ -3,16 +3,20 @@
 _Created 2026-10-03. Working notes on what this repo is, what it contains, and how it
 relates to the live game install._
 
+> **Current model (2026-12-27):** this repo is detached build input at
+> `/home/martin/src/games/games-bg3-mod`; the installed pak is the only in-game truth.
+> Sections 1–6 retain the old layout and loading findings for context — read their banners
+> before using them. Current build/variant workflow: `AGENTS.md` + `dual-release-plan.md` §8.
+
 ## 1. What this is
 
-A personal BG3 data-mod, maintained as a git repo cloned into the game's
-`Data/Public/` directory (per `DEVELOPMENT.md`). Content is authored in Larian's
-divine editor (decompile → edit → re-export) and consists of **stat table
-overrides** plus a set of **decompiled story-file overrides** living outside the
-repo (see §6).
+A personal BG3 data/mod build repo. The four layer directories contain **stat table
+overrides and additions as generator input**; the Script Extender mod, templates and loca
+live in `mods/chaos-reinforcements/`. Content is authored as text/Larian resources and
+reaches the game only through the variant generator and a packed, installed `.pak`.
 
-- Repo root: `…/Baldurs Gate 3/Data/Public/` (this git repo)
-- Game install: `…/Baldurs Gate 3/` (Proton/Steam Linux)
+- Repo root: `/home/martin/src/games/games-bg3-mod` (moved out of `Data/Public` 2026-12-27)
+- Game install: `…/Baldurs Gate 3/` (Proton/Steam Linux; unchanged by the repo move)
 - First commit: `e9688a8` 2023-10-10 (only `.gitignore` + README)
 - **Decompile baseline: `ffdc1a0` "Initial #2" 2023-10-10** — every user change
   since the original decompile can be recovered with
@@ -124,21 +128,23 @@ Derived from `git diff ffdc1a0 HEAD` (added entries) + inspection.
 > the Shared/* + Gustav/Armor tables above distinguish true additions from
 > the original decompile.
 
-## 6. How it actually loads (confirmed with owner, 2026-10-03)
+## 6. How it loaded before relocation (historical; confirmed 2026-10-03)
 
-**`Data/Public/` (this repo) is live as-is.** The engine auto-picks up any data
-under `Data/Public/` as a direct extension of the game — **no `.pak`, no mod
-registration, no build step, no copy.** It sits inside the actual BG3
-deployment (not the user-config/mod area), so it is always player-authored
-data and is unreachable by normal mods. To override an existing item you place
-a file at the same path the original occupies
-(`Gustav/Stats/Generated/...`) and reuse the original entry **name**, changing
-only the payload lines you care about. Everything is hand-edited text — the
-Larian mod tools do not work properly on this Linux install (but a native
-lslib Divine CLI does now: `tools/divine.sh` + `tools/pack_mod.sh`, proven
-2026-10-31 — packing `.pak` mods works fine without the Larian tools).
+> **Superseded 2026-12-27:** no loose `Data/Public` exists now. Repo layers are generator
+> input; the installed pak is the only in-game truth. The section below records the old
+> channel and its probes, not a workflow to follow today.
 
-### 6.1 What the loader keys on: **file identity** (in-game confirmed 2026-10-31)
+Before the move, **`Data/Public/` (this repo) was live as-is**. The engine auto-picked up
+data under it as a direct game extension — no pak, mod registration, build step or copy.
+Overrides used the vanilla file path plus entry name. Everything was hand-edited text;
+the native lslib Divine CLI (`tools/divine.sh` + `tools/pack_mod.sh`, proven 2026-10-31)
+is now the packing route for the detached repo.
+
+### 6.1 What the old loader keyed on: **file identity** (historical; in-game confirmed 2026-10-31)
+
+> The negative control below was already superseded by the 2026-12-26 probes (GOTCHAS §12):
+> invented-name loose stats files did load. Both results are pre-relocation history now;
+> current pak-channel rules are in GOTCHAS §11.
 
 - ✅ **Positive control (this is the HP change the owner remembers; DISABLED since 2026-10-31
   for chaos-engine calibration — every `data "Boosts"` line is now commented out at
@@ -195,9 +201,9 @@ carries a helper library worth reading before writing new goals — `Shared/Stor
 files declare everything they use.
 
 ### Other on-disk notes
-- `Data/Armor.txt` (loose at Data root, mtime 2023-08-21) is **byte-identical**
-  to `GustavDev/Stats/Generated/Data/Armor.txt` — a pre-repo leftover; the live
-  armor override is the one in the repo. Candidate for deletion.
+- `Data/Armor.txt` (old loose experiment) was **removed before this cleanup** — verified
+  absent 2026-12-27. The editor-only `Data/Projects/HPChaos_0e6a9a3c-…/` trace remains;
+  it is inert at runtime and optional to remove.
 - ~~`Mods/HealthBoostLocal/`~~ / ~~`Mods/HPChaos/`~~: dead ScriptExtender Lua mods
   (never registered/never worked — post-mortem in `docs/lua-modding.md` §3). Their loose
   `Data/Mods/` copies were **deleted 2026-11-02** (owner OK; no modsettings.lsx refs).
@@ -207,9 +213,9 @@ files declare everything they use.
 
 ## 7. Status / open items
 
-- The **current repo is the authoritative, complete set** of stat changes
-  (owner-confirmed). `HealthBoostLocal` and `HPChaos` are non-functional (and their
+- The **repo is the authoritative build input** for our stat changes; the **installed pak
+  is the in-game truth**. `HealthBoostLocal` and `HPChaos` are non-functional (and their
   loose `Data/Mods/` copies were deleted 2026-11-02).
-- Minor, not yet decided: whether to delete the stale loose `Data/Armor.txt`;
-  whether the `honor-mode` branch / `modsettings.lsx` copies are still wanted
-  or can be archived.
+- Resolved: the stale loose `Data/Armor.txt` is gone. Still optional: remove the inert
+  `Data/Projects/HPChaos_*` editor trace; decide whether the `honor-mode` branch /
+  old `modsettings.lsx` copies are still wanted or can be archived.

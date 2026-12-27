@@ -52,20 +52,21 @@ Emission rules (owner rulings 2026-12-26):
   layers with the same precedence. Subtable-level manifest lines are IGNORED
   (subtable names repeat up to 699x per file — ambiguous; the hierarchy-aware
   workflow fix is backlogged).
-- XPData variant files (XPData-67/-80/-FAST.txt) are SKIPPED: local test curves
-  swapped via setXPMode.sh hardlinks; the game reads only XPData.txt (owner
-  ruling 2026-12-26). The active curve is XPData.txt's current content, merged
-  across layers with the same precedence (Shared provides Level1-5, SharedDev
-  Level6+ and the winning MaxXPLevel).
+- XPData variant files (XPData-67/-80/-FAST.txt) are SKIPPED: repo-only test
+  curves swapped via setXPMode.sh hardlinks (owner ruling 2026-12-26). The active
+  curve is XPData.txt's current content, merged across layers with the same
+  precedence (Shared provides Level1-5, SharedDev Level6+ and the winning
+  MaxXPLevel).
 - skip decisions are honored everywhere (excluded from all variants).
 - dev decisions ship only in the dev variant, whose allowed set is
   {extended, dev, both} — i.e. the dev pak carries everything Extended
   carries plus the dev-flagged experiment blocks (same mod UUID).
 
-The generator tolerates parked layer dirs (<Layer>2, tools/local-datamode.sh):
-source reads fall back to the parked directory when the canonical one is
-absent. It needs the live repo's .git (baseline legacy check via
-`git show ffdc1a0:<rel>`) — do not run it from a git archive copy.
+Legacy parked layer dirs (<Layer>2) are still read when the canonical one is
+absent, but tools/local-datamode.sh is obsolete after the 2026-12-27 relocation:
+layer dirs are build input, not a live game mount. The generator needs the live
+repo's .git (baseline legacy check via `git show ffdc1a0:<rel>`) — do not run it
+from a git archive copy.
 
 Known limitations: entry deletions cannot be expressed as pak overrides;
 subtable-granular curation is not honored; treasure-table overrides from a pak

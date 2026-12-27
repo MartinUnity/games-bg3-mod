@@ -1,7 +1,9 @@
 # Dual-release plan — pak packaging & game-change split
 
-Living document (2026-12-26). Owner review pending — nothing here is approved yet.
-Check items off as we validate/implement; edit freely, git history keeps the old versions.
+Living document (started 2026-12-26; updated 2026-12-27). Sections 1–7 record the
+design decisions and validation history; references to a live `Data/Public` clone there
+are **pre-relocation context**. Section 8 is the current post-relocation workflow.
+Git history keeps the old versions.
 
 ## 1. Why
 
@@ -97,7 +99,7 @@ except the treasure-table timing above:
 the true vanilla reference must be re-established (V3) before classifying.
 
 **SUPERSEDED by curation v1 (2026-12-26)**: owner curated all 1994 blocks —
-1975 `extended` + 19 `skip` (local test items), 0 uncurated. Everything except
+1975 `extended` + 19 local test items (now `dev`, formerly `skip`), 0 uncurated. Everything except
 the test items ships in Extended for v1 (coarse default pending the attribution /
 cleanup pass — backlog 2026-12-26); the fine-grained boundary above (additions →
 both, treasure reworks → Core) becomes re-derivable once attribution is known.
@@ -138,12 +140,13 @@ build script. Release process churns 2 paks per version.
   mode and the overwrite guard; parser bugs found in testing fixed (`?` flag,
   subtable names with spaces).
 
-### D4 — Role of the Data/Public clone going forward
+### D4 — Role of the repo layers going forward
 
-Proposal: it remains the **dev workspace** (live mount for development), but
-releases become pak-only; players never clone it. Long-term option: migrate all
-custom content into pak workspaces so the bridge ( §2 ) disappears — this also
-resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26).
+**RESOLVED 2026-12-27 (relocation):** the repo is detached **build input**, not a live
+mount; players never clone it and all play is pak-only. The layer dirs remain the curated
+source for the variant generator. Longer term, new custom content can live directly in the
+pak workspace so the old gear bridge disappears; that also helps the balance-mod split
+(backlog 2026-12-26).
 
 ## 4. Validation items (before/while implementing)
 
@@ -156,7 +159,7 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   Full map: `variant-review/ucl-closure-map.txt`. Lift payload is
   bounded and mostly mechanical. Regenerated same day against the fresh vanilla
   reference (V3 below) after a session wipe lost the first copy: clean
-  classification = **70 vanilla / 76 UCL-custom / 1 dangling / 0 Data/Public**
+  classification = **70 vanilla / 76 UCL-custom / 1 dangling / 0 repo-layers**
   (the earlier "30 Data/Public" bucket was baseline-coverage noise). Mapper
   vendored as `tools/map_ucl_closure.py` (verified run 2026-12-26) after a
   session wipe lost the first copy — reproducibility lesson learned.
@@ -236,12 +239,13 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 - [x] **Phase 3** — DONE 2026-12-26: `tools/build_variant_stats.py` + `pack_mod.sh
   --variant core|extended` (extended packs as ChaosReinforcements-Extended.pak,
   same mod UUID; `--remove` clears both names; no --variant = legacy build).
-  Core v1 = zero Data/Public overrides; Extended = all except the 19 skips,
-  plus the 151 unlisted changed tables (owner ruling 2026-12-26).
+  Core v1 = zero repo-layer overrides; Extended = all except the 19 dev-only blocks,
+  plus the changed tables unlisted at that point (owner ruling 2026-12-26).
 - [~] **Phase 4** — IN PROGRESS 2026-12-26: release docs + dual-pak release
   process DONE (v4.0 published: tag + GitHub release with Core / Extended
   zips; install/ dual layout + variant-aware installers). In-game validation
-  (V2, V5) still open — beta testers + owner local test (layer-rename method).
+  (V2, V5) still open — beta testers + owner local test via `pak-switch.sh`;
+  the old layer-rename method is obsolete after the 2026-12-27 relocation.
 
 ## 6. Open questions
 
@@ -269,9 +273,56 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
   the profile Mods dir (removes all three `ChaosReinforcements*.pak` first,
   leaves other mods untouched). Reload the game between switches; use
   Enable all in the Mods menu if the mod list was reset.
-- Classification/review tools are parked-dir tolerant (`<layer>2`, see
-  `tools/local-datamode.sh`): `classify_game_changes.py`,
-  `variant_review.py` resolve canonical rel paths either way.
+- Classification/review tools retain a legacy `<layer>2` read fallback for old
+  worktrees; `tools/local-datamode.sh` itself is obsolete after the relocation.
+  `classify_game_changes.py` and `variant_review.py` resolve canonical rel paths either way.
 - **Verified in-game 2026-12-27** (owner, pak-only mode): dev = underwear stats +
   XP 26/carry weight; extended = XP 26/carry weight, no underwear stats;
   core = vanilla. All three discriminate correctly.
+
+## 8. Current content-to-pak workflow (post-relocation, 2026-12-27)
+
+### Decision flow
+
+1. **Classify:** `python3 tools/classify_game_changes.py` triangulates the on-disk repo
+   layers against git baseline `ffdc1a0` and repo-local `bg3-vanilla-data/`. Its categories
+   (`owner-addition`, `owner-edit-vanilla`, `vanilla-drift`, etc.) are review aids, **not
+   proof of authorship**; the attribution pass is still required.
+2. **Review:** `python3 tools/variant_review.py generate` creates per-block diffs and flag
+   lines. It refuses to overwrite a curated flags file, so blocks new since curation v1
+   currently need manually appended flag lines (or an incremental-generator enhancement).
+3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Values are `both`, `core`,
+   `extended`, `dev`, `skip`; `,1` and legacy `?` mean uncurated. Then run
+   `python3 tools/variant_review.py collect --strict`, which writes
+   `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
+   **This is a manual gate today — `pack_mod.sh` does not enforce it.**
+4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
+   by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
+   (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own
+   module folder. Core allows `core|both`; Extended allows `extended|both`; Dev allows
+   `extended|dev|both`. Unlisted changed/addition blocks default to Extended/Dev only;
+   baseline-legacy blocks are excluded; `skip` ships nowhere; XPData variant files are skipped.
+5. **Pack/swap:** `pack_mod.sh --variant ...` merges that tree, converts root templates and
+   loca, and guards stats channels + pak entry count. All variants share one UUID;
+   `pak-switch.sh core|extended|dev` builds and installs exactly one.
+
+### Consequences for sparse files and new content
+
+- The generator already emits **sparse blocks, not whole source files**. However, each
+  emitted entry is the **whole entry block verbatim**, not a field-level partial override.
+  Treasure tables are atomic whole tables; subtable-level flag lines are ignored.
+- An invented-name `.txt` under a layer's `Stats/Generated/` **is detected and emitted**.
+  A new entry absent from both current vanilla and the git baseline defaults to Extended/Dev
+  unless it has an explicit curated flag line. Add such a line before `collect --strict` when
+  the content should be `core` or `both`.
+- **Additions** can use new entry names and new filenames. **Overrides** still need the exact
+  vanilla entry name and the correct stats category. Vanilla-named files under the mod's own
+  module are the proven pak override route; an invented-name pak file overriding a vanilla
+  entry is not proven. Equipment packs must remain in `Equipment.txt`; loot tables in
+  `TreasureTable.txt`.
+- To escape old full-file copies and Larian patch drift: **attribute first**, then move only
+  intentional owner blocks into minimal source files and re-curate them. Do not delete
+  vanilla entries to express removals — entry deletions cannot be represented as pak overrides.
+- Before a large migration, add an incremental flag-review workflow and make the build enforce
+  strict/stale manifest state; manual flag append + manual strict collection is the current
+  fallback, not a safe bulk-migration interface.

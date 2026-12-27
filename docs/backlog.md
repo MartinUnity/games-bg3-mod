@@ -4,12 +4,12 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
-## Data/Public cleanup (2026-12-26)
+## Repo layer-file cleanup (formerly Data/Public; from 2026-12-26)
 
-- **Proper attribution + cleanup pass over Data/Public (owner, 2026-12-26)**: owner
+- **Proper attribution + cleanup pass over the repo layer files (owner, 2026-12-26)**: owner
   suspects a pre-mods-era "mod" (back when players updated core files directly,
   before pak mods existed) was installed long ago and accounts for many of the
-  Data/Public diffs vs fresh vanilla — owner is certain they did not make all these
+  layer-file diffs vs fresh vanilla — owner is certain they did not make all these
   changes themselves. Curation v1 therefore marked everything except the local test
   items `extended` — a coarse safe default, not an attribution result. TODO: proper
   pass over `variant-review/v3-classification.txt` + the per-file diffs in
@@ -32,12 +32,21 @@ when they graduate. Date each entry; delete when done or rejected.
   already computes the table-level changed-set itself, so v1 builds are
   correct; this fix is for trustworthy future curation.
 
+- **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
+  generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
+  fall to the unlisted Extended/Dev default. The generator also discards the manifest's
+  `:: uncurated` marker, and `pack_mod.sh` never runs `collect --strict`. Before a bulk
+  sparse-file migration, add non-destructive incremental review, surface new/unlisted blocks,
+  and fail the build on uncurated or stale manifest state. Current fallback: manually append
+  curated flag lines + run `collect --strict` (workflow: `dual-release-plan.md` §8).
+
 ## Owner ideas under discussion (2026-12-26)
 
 - **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some
   players prefer the original game — max level 12, original progression speed/XP curve,
-  default short rests and carry weight. Those tweaks currently live as `Data/Public`
-  stats overrides: level cap 50 + tuned XP curves (`XPData*.txt`), 3 short rests, 10x
+  default short rests and carry weight. Those tweaks currently live as repo layer-file
+  edits (build input), shipped through generated pak overrides: level cap 50 + tuned XP
+  curves (`XPData*.txt`), 3 short rests, 10x
   carry weight (global balance in `Shared/.../Data.txt`), buffed pets/companions, and
   possibly the custom armors/weapons/passives. Plan: enumerate the exact override set
   (stats diff vs vanilla), move it into its own mod/pak so the main chaos mod can be
@@ -819,10 +828,9 @@ need owner references / in-game verdicts before tuning:
   Also unexplored: giving the generated items their own `Icon` (all 60 still wear the donor's
   `Item_ARM_ChainMail_2_Magic`-style icon), and `WPN_HUM_HandCrossbow_A_2_NOT_APPROVED` /
   `WPN_HUM_Longbow_A_2_NOT_APPROVED` are unfinished Larian art we can now drop.
-- EQUIPMENT PACKS / MOB LOOKS (v3.89, obs #009): if `!chaos_packs` still reports `our packs
-  0/10` with the file at `Stats/Generated/Equipment.txt`, the next channel to try is a
-  LAYER-level override (`<Layer>/Stats/Generated/Equipment.txt` under Data/Public, vanilla file
-  identity + append our blocks) — the vanilla `EQP_*` net keeps mobs clothed meanwhile.
+- EQUIPMENT PACKS / MOB LOOKS (v3.89, obs #009; HISTORICAL): the old advice to try a
+  LAYER-level `Data/Public/Equipment.txt` override is **superseded** — the packs now ship in
+  the own-module pak's `Stats/Generated/Equipment.txt`, and loose `Data/Public` is gone.
   Other untried levers: (a) stamp `Equipment="CHAOS_EQ_*"` into the CHAOST root templates via
   gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
   per template, no per-spawn variety); (b) does pack composition also fix the enemy

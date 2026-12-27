@@ -14,8 +14,9 @@ Ext.Stats.GetStats:
   - and every pack name the Lua can name must actually be DEFINED somewhere: our staged
     Equipment.txt, or vanilla Shared/Equipment.txt (extracted with tools/divine.sh).
 
-Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py).
-Run:
+Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py) and the game Data
+dir (BG3_DATA override; default: this install). A missing vanilla Shared.pak is a FAIL,
+never a silent skip. Run:
     /tmp/opencode/luachk/bin/python tools/sim_pack_pick.py
 """
 import os
@@ -24,11 +25,15 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+)
 EQUIP = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
                      "ScriptExtender", "Lua", "Server", "Equip.lua")
 OUR_PACKS = os.path.join(REPO, "mods", "chaos-reinforcements", "Public", "ChaosReinforcements",
                          "Stats", "Generated", "Equipment.txt")
-VANILLA_PAK = os.path.join(os.path.dirname(REPO), "Shared.pak")     # Data/Shared.pak
+VANILLA_PAK = os.path.join(GAME, "Shared.pak")
 DIVINE = os.path.join(REPO, "tools", "divine.sh")
 VANILLA_TXT = "/tmp/opencode/EQ_Shared_vanilla.txt"
 
@@ -329,12 +334,10 @@ def main():
     defined = set(ours)
     van = vanilla_pack_names()
     if van is None:
-        print("note: Data/Shared.pak not found - vanilla cross-check skipped")
-        van = set(n for n in lua_names if n.startswith(("EQP_", "EQ_Underwear_")))
-        defined |= van
-    else:
-        defined |= van
-        print(f"vanilla Shared/Equipment.txt defines {len(van)} packs")
+        print(f"FAIL: {VANILLA_PAK} not found - vanilla cross-check unavailable")
+        return 1
+    defined |= van
+    print(f"vanilla Shared/Equipment.txt defines {len(van)} packs")
     missing = sorted(n for n in lua_names if n not in defined)
     for n in missing:
         print(f"  MISSING-DEFINITION: {n} is named by Equip.lua but defined in no stats file")

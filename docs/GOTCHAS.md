@@ -7,11 +7,12 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 1. Loading & mounts
 
-- Overrides load by **file identity**: edits take effect only at a vanilla file path
-  with a vanilla entry name. **Invented file names under `Data/Public` are NOT
-  loaded** (confirmed positive/negative in-game: the Honour HP boost works as an
-  appended entry in existing `Status_BOOST.txt`; `MARTIN_*` stat files never did).
-  New file names count **only inside a `.pak`**. (`docs/overview.md` §6.1)
+- **Current stats route (post-relocation 2026-12-27):** repo layer files are build input;
+  only the installed pak loads. Inside a pak, stats belong under the mod's own module folder:
+  vanilla-named files are the proven override route, while invented names are proven for
+  additions (details §11). Equipment/treasure categories remain file-name-keyed. The old loose
+  `Data/Public` file-identity model — including its invented-name correction — is historical
+  (§12), not a current loading route.
 - Story live channel = the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount
   (E8b ✅ 2026-10-31: vanilla-named file with appended rules spawned a wolf). The
   `Data/Public/<Module>/Story/` mount **never fires** (E1/E7 nulls). Invented
@@ -643,14 +644,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   "<family> +<real bonus>"); a changed string mints a new handle, so old saves keep their old
   name until the item is seen again. `!chaos_root` still expects **1958**: it counts
   `CHAOST_*` only, the `CHAOI_*` item templates (72 since v3.88) are not part of that number.
-  ✅ **LINK VERIFIED in game** (owner, 2026-12-07, v3.88.1): a `data "RootTemplate"` in a
-  *Data/Public override* stats file DOES resolve a template that ships only in the mod `.pak`.
-  A level-7 vendor sold `WPN_Sickle_30` as **"Sickle +1"** — green/Uncommon (stats `Rarity`),
-  +1d4 poison and Con+1 (stats boosts), correct sickle icon and model (pak template), name from
-  the pak's `.loca`. So the `gen_item_templates.py` repoint is a supported route and the stats
-  do NOT have to move into the pak. (Offline gates alone were never proof: lsx→lsf→lsx
-  round-trip, 72 nodes, loca converts, `check_item_rarity.py` 0/0/0 — the name index reads our
-  own staged templates, so it cannot catch a template the game fails to load.)
+  ✅ **HISTORICAL LINK VERIFIED in game** (owner, 2026-12-07, v3.88.1, pre-relocation): a
+  `data "RootTemplate"` in a *Data/Public override* stats file DID resolve a template that
+  ships only in the mod `.pak`. A level-7 vendor sold `WPN_Sickle_30` as **"Sickle +1"** —
+  green/Uncommon (stats `Rarity`), +1d4 poison and Con+1 (stats boosts), correct sickle icon
+  and model (pak template), name from the pak's `.loca`. That proved the old cross-channel
+  reference; it did NOT prove a current loose-file route. Post-relocation the repointed stats
+  travel through the variant generator into the own-module pak, alongside the template/loca.
+  (Offline gates alone were never proof: lsx→lsf→lsx round-trip, 72 nodes, loca converts,
+  `check_item_rarity.py` 0/0/0 — the name index reads our own staged templates, so it cannot
+  catch a template the game fails to load.)
 
 - **An in-game "settings panel" is pure vanilla stats — no UI code (v3.91)**. Reverse-engineered
   from the installed `Configurable Party Limit` pak: the button + options menu is a `PassiveData`
@@ -1015,8 +1018,9 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 - The agent shell/file tools run in a bubblewrap sandbox: root is tmpfs and only
   selected host paths are bind-mounted from the host disk. Observed rw mounts: this
-  repo (`Data/Public`), `~/.local/share/Steam`, `~/Documents/mods/bg3-new/bg3-vanilla-data`,
-  and a few dotfiles (`.gitconfig`, `.vibe`, `.config/gh`, ...); most of `~` is
+  repo (`~/src/games/games-bg3-mod`; formerly `Data/Public`), `~/.local/share/Steam`,
+  `~/Documents/mods/bg3-new/bg3-vanilla-data`, and a few dotfiles (`.gitconfig`, `.vibe`,
+  `.config/gh`, ...); most of `~` is
   mounted **ro**; `~/Documents` (except that one subdir) and `/tmp` are not mounted.
 - Consequence: writes outside the rw mounts land in sandbox tmpfs — invisible to the
   host and lost when the sandbox is recreated. This bit the v3 review workflow
@@ -1025,7 +1029,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   difference (tested: same device, inode, content).
 - Rule: durable artifacts live INSIDE the repo (tracked, or gitignored local dirs:
   `bg3-vanilla-data/`, `variant-review/`, `docs/disposable-text/`). Git state is
-  shared both ways — agent commits move the host's `main` directly.
+  shared both ways — agent commits move the host's **current branch** directly.
 
 ## 10. Pak meta.lsx serialization (2026-12-26 — cost us the v4.0 release)
 
@@ -1059,8 +1063,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   etc. — the pak loaded (meta fixed, Lua ran, mobs spawned) but applied **zero**
   stats overrides (XP stayed vanilla 300/level). Pak sweep of the profile: every
   working mod ships stats ONLY under its own module Folder; ours was the only
-  pak with layer-pathed stats. Loose `Data/Public/<Layer>/...` files are a
-  different channel (they override per layer) — do not confuse the two.
+  pak with layer-pathed stats. Loose `Data/Public/<Layer>/...` files were a different
+  channel (they overrode per layer) until the repo moved out on 2026-12-27; that channel
+  no longer exists locally — see §12 (historical).
 - **Proven routes from the own module folder** (`Public/<Folder>/Stats/Generated/...`):
   entry redefinition with vanilla file names (UtutsCoreLibrary, EncountersOverhaul,
   enemies_full_rework all ship Armor.txt/Passive.txt/Spell_*.txt; enemies_full_rework
@@ -1069,8 +1074,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   file names also load inside a pak (ManyMoreMonsters' "MMM Character.txt").
   **Not yet proven from a pak: TreasureTable.txt overrides** (no shipped mod does
   it) — V5 in-game validation pending.
-- **Layer precedence when merging the four Data/Public layers into one module
-  file** (generator v2, `tools/build_variant_stats.py`): later layer wins a
+- **Layer precedence when merging the four repo layer dirs (formerly Data/Public)
+  into one module file** (generator v2, `tools/build_variant_stats.py`): later layer wins a
   (kind, name) conflict. `SharedDev > Shared` confirmed in-game (MaxXPLevel
   50 vs 5; SavageAttacker's complete SharedDev version is the live one).
   `GustavDev > Gustav` follows the module dependency chain (patch-8 base module
@@ -1085,8 +1090,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   both per owner ruling; absent tables ship Extended per the unlisted-table
   ruling, which keeps `T_ST_ArmorShield` references intact). Treasure tables are
   atomic (whole-table verbatim); subtable manifest lines are ignored (names
-  repeat up to 699×/file). XPData-67/-80/-FAST.txt are local test curves
-  (setXPMode.sh hardlinks) and are skipped — the game reads only XPData.txt.
+  repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
+  (setXPMode.sh hardlinks) and are skipped by the generator; XPData.txt supplies the curve.
 - ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected
   from throughout a source file and re-emitted at the top, so a source line
   without a trailing newline (only possible for a file's final line) fused with
@@ -1094,12 +1099,17 @@ promote to AGENTS.md if a session could trip over it without looking.
   comment (`// END - ORIGkey "Level1","26"`). `emit_text()` now guarantees every
   emitted line is newline-terminated; always round-trip re-parse generated files.
 - The generator needs the live repo's `.git` (baseline legacy check via
-  `git show ffdc1a0:<rel>`) and tolerates parked `<Layer>2` dirs — run it from
-  the repo, not a git-archive copy.
+  `git show ffdc1a0:<rel>`) — run it from the repo, not a git-archive copy. Its
+  `<Layer>2` fallback is legacy tolerance only; `local-datamode.sh` is obsolete.
 
-## 12. Loose stats file loading — verified model (2026-12-26, in-game probes A/B/C)
+## 12. Loose stats file loading — PRE-RELOCATION HISTORY (probes 2026-12-26)
 
-Verified with XP-key probes on fresh level-1 characters (script:
+> **Historical only:** the repo moved out of `Data/Public` on 2026-12-27. No loose layer
+> directory exists now, and `tools/probe-loose-loading.sh` is disabled/obsolete. Repo `.txt`
+> files are generator input, not live game files. The probe results below are kept because
+> they explain the old full-file shadowing problem; do not use them as current load rules.
+
+Verified with XP-key probes on fresh level-1 characters (legacy script:
 `tools/probe-loose-loading.sh` — backs up + restores `Shared/.../XPData.txt`, moves our
 pak aside; game must be closed between steps). Model for stats `.txt` under
 `Data/Public/<Layer>/Stats/`:
@@ -1125,10 +1135,11 @@ Consequences:
 - Invented-name files can **add** new entries/keys but **lose ties** to pak-listed files
   (they read first) — they cannot override existing vanilla content. Vanilla-name loose
   files beat invented-name files (read later, via the pak-listed pass).
-- **Any stray `.txt` in a layer's Stats dir loads.** Keep backups and test curves out of
-  `Data/Public/<Layer>/Stats/` — the `XPData-67/-80/-FAST.txt` curve variants are live in
-  normal play (mostly overridden by the real `XPData.txt`, which reads later; any key
-  unique to a variant still applies).
+- **Any stray `.txt` in a layer's Stats dir loaded.** Backups and test curves had to stay out of
+  `Data/Public/<Layer>/Stats/` — the `XPData-67/-80/-FAST.txt` curve variants were live in
+  normal play (mostly overridden by the real `XPData.txt`, which read later; any key
+  unique to a variant still applied). Post-relocation these files are generator input only,
+  and the generator explicitly skips the three variant curves.
 
 ## 13. Mod-loading diagnostics: visible in the Mods menu ≠ loaded (2026-12-27)
 

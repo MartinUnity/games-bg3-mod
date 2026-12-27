@@ -1,28 +1,19 @@
 #!/usr/bin/env bash
-# Deploy the Script Extender Lua mod workspace (mods/<name>/) as a *loose* mod.
-#
-# Workspace layout mirrors what a .pak would contain (docs/lua-modding.md sec.2):
-#   mods/<name>/Mods/<Folder>/meta.lsx                  module manifest (game/SE need this)
-#   mods/<name>/Mods/<Folder>/ScriptExtender/...        Config.json + Lua bootstrap
-#   mods/<name>/Public/<Folder>/Stats/...               optional stats overrides
-#
-# Loose deploy maps that onto the two mounts we already know about:
-#   Mods/<Folder>/**    ->  Data/Mods/<Folder>/**     (the module mount; SE reads
-#                                                        ScriptExtender/Lua from here)
-#   Public/<Folder>/**  ->  Data/Public/<Folder>/**   (same path our stat overrides use)
-#
-# ⚠️ Loose-mod loading is UNVERIFIED on this install: the documented, known-good route is to
-# build a .pak and enable it in the in-game mod manager. This script is the no-tooling path.
-#
-#   tools/deploy_lua_mod.sh --dry-run    show what would be copied (default)
-#   tools/deploy_lua_mod.sh --copy       copy it
-#   tools/deploy_lua_mod.sh --remove     delete the deployed copy
+# OBSOLETE since the 2026-12-27 relocation: loose Data/Public deployment is gone by
+# design, and loose Data/Mods is not a supported loading route. Use tools/pack_mod.sh
+# or tools/pak-switch.sh. The legacy implementation below is retained for git history
+# and is intentionally unreachable.
 set -euo pipefail
+
+echo "error: deploy_lua_mod.sh is obsolete; use tools/pack_mod.sh or tools/pak-switch.sh" >&2
+exit 2
+
+# Legacy loose-deploy implementation — do not re-enable without reviving that channel.
 
 WORKSPACE="${1:-mods/chaos-reinforcements}"
 case "$WORKSPACE" in /*) ;; *) WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/$WORKSPACE" ;; esac
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # Data/Public
-DATA="$(cd "$REPO/.." && pwd)"                            # Data
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # legacy: repo root
+DATA="${BG3_DATA:-/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data}"  # legacy body; unreachable
 
 mode=dry
 case "${2:-}" in

@@ -6,7 +6,7 @@ Sources (all local, offline):
 1. Root-template tables: _merged.lsf from Shared/SharedDev/Gustav/GustavDev/Honour/GustavX paks,
    converted to lsx XML via tools/divine.sh (extract-single-file + convert-resource -i lsf -o lsx)
    into /tmp/opencode/rt/*.lsx. Node attrs used: Name, MapKey (own guid), Stats, Type=="character".
-2. Vanilla stats (bg3-vanilla-current unpack, fresh 2026-12-26): stats entry -> `using` chain -> `_Type` parent + Vitality.
+2. Vanilla stats (repo-local bg3-vanilla-data/, fresh stats-only unpack; BG3_VANILLA overrides): stats entry -> `using` chain -> `_Type` parent + Vitality.
 3. In-game root-template dump (profile Script Extender/Chaos_root_templates.txt): the ground truth
    for what GetAllRootTemplates actually contains (guid -> name). A DB entry must appear there,
    otherwise CreateAtObject cannot instantiate it.
@@ -17,17 +17,19 @@ NPCs, summons, wildshapes, civilians, hallucinations...).
 Output: mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/CreatureDB.lua
 Usage:  python3 tools/build_creature_db.py
 """
+import os
 import re
 import pathlib
 import sys
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 RT = pathlib.Path("/tmp/opencode/rt")
 LSX_FILES = ["merged.lsx", "shareddev.lsx", "gustav.lsx", "gustavdev.lsx", "honour.lsx", "gustavx.lsx"]
-VANILLA = pathlib.Path("/home/martin/Documents/mods/bg3-new/bg3-vanilla-current")
+VANILLA = pathlib.Path(os.environ.get("BG3_VANILLA", str(ROOT / "bg3-vanilla-data")))
 DUMP = pathlib.Path("/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/"
                     "users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/"
                     "Chaos_root_templates.txt")
-OUT = pathlib.Path("mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/CreatureDB.lua")
+OUT = ROOT / "mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/CreatureDB.lua"
 
 TYPESET = {"Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey",
            "Fiend", "Giant", "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead"}

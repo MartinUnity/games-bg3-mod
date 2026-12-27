@@ -10,6 +10,9 @@ from the grammar/precedent but needs an in-game test before we rely on it.
 
 ## STATUS UPDATE 2026-11-02 — headline verdicts below are superseded (READ FIRST)
 
+- **Relocation update 2026-12-27:** every repo `Data/Public` reference below is historical.
+  Layer stats are now detached build input and reach the game only through the variant
+  generator + pak. The `Data/Mods` story mount is unaffected by the move but remains dormant.
 - **The channel question is RESOLVED (E8b/E8, 2026-10-31):** the live story goal channel is
   the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount — appended rules in a vanilla-named
   goal file compiled + spawned a wolf (E8b ✅), and **invented `MARTIN_*.txt` names compile and
@@ -57,7 +60,7 @@ already names, §6), on the players, or on props/casualties.
 |---|---|---|
 | **Level / scene data** (`.lvl`, `.lsf`, `.lsx`; packed in `Data/*.pak` per Larian's format — ⚠️ not verified on this install, §3) | No | the encounter's placed mobs, trigger regions, spawn-point markers, AI grid, loot wiring |
 | **Story goals** (`Data/Mods/{Gustav,GustavDev,GustavX,Shared,SharedDev}/Story/RawFiles/Goals/*.txt`) | Loose text is present and editable — ⚠️ never edited by us, runtime loading unproven (§3) | Osiris rules: create/transform/teleport characters, factions, combat grouping, flags, timers |
-| **Stat tables** (this repo, `Data/Public/**/Stats/Generated/`) | Yes | template stats, statuses, passives, innate/summon spells, difficulty hooks |
+| **Stat tables** (repo `<Layer>/Stats/Generated/`; called `Data/Public` in the original notes) | Build input only since 2026-12-27; ship via variant generator + pak | template stats, statuses, passives, innate/summon spells, difficulty hooks |
 
 `drop-chains.md`:121 says new-encounter wiring "is not possible in text". Correct for
 **loot wiring** (a spawned body still has no text hook that says "its corpse rolls table

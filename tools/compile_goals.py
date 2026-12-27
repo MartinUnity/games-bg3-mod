@@ -9,7 +9,7 @@ the goal masters + the vanilla story header into a temp "mod" and runs the lslib
 StoryCompiler in --check-only mode, which reports per-rule/per-line diagnostics.
 
 Usage:
-  tools/compile_goals.py                 # check docs/goals/MARTIN_*.txt
+  tools/compile_goals.py                 # check revived docs/goals/MARTIN_*.txt masters
   tools/compile_goals.py <file...>       # check specific goal files instead
   tools/compile_goals.py --header <path> # different story_header.div (default: GustavX)
 
@@ -40,7 +40,10 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DATA = REPO.parent                       # .../Baldurs Gate 3/Data
+DATA = Path(os.environ.get(
+    "BG3_DATA",
+    "/home/martin/.local/share/Steam/steamapps/common/Baldurs Gate 3/Data",
+))
 COMPILER = REPO / "tools/story-compiler-cli/bin/Release/net8.0/StoryCompiler.dll"
 HEADER_DEFAULT = DATA / "Mods/GustavX/Story/RawFiles/story_header.div"
 META = REPO / "mods/chaos-reinforcements/Mods/ChaosReinforcements/meta.lsx"

@@ -5,7 +5,7 @@ For every UCL progression table referenced by the pak's CHAOST_* stats, parse UC
 Progressions.lsx and collect everything those tables reference (passives, statuses,
 spells via Boosts/PassivesAdded, spell-list UUIDs via Selectors), then classify each
 reference by where it is defined: UCL-custom (the D1-B lift payload), vanilla
-(available without UCL), Data/Public (ours), or UNKNOWN.
+(available without UCL), repo-layers (ours; called Data/Public in old reports), or UNKNOWN.
 
 Prerequisites (offline, local):
   1. UCL extracted:  tools/divine.sh -g bg3 -a extract-package \
@@ -104,7 +104,7 @@ def main():
         if n in van_names:
             return "vanilla"
         if n in dp_names:
-            return "Data/Public"
+            return "repo-layers"
         return "UNKNOWN"
 
     def cuuid(u):

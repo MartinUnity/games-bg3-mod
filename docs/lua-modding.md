@@ -9,16 +9,15 @@ install; ⚠️ still needs an in-game test.
 ## 0. Why this channel, and what it costs
 
 - **Cost:** mods disable Steam achievements in BG3 (Patch 7+ in-game manager and third-party
-  managers alike; community consensus, ⚠️ not re-tested here). Our whole `Data/Public` overlay
-  workflow exists to dodge that — it is a *basegame override*, not a mod, so the game never
-  flags the save as modded. Lua/SE gives up that property.
+  managers alike; community consensus, ⚠️ not re-tested here). The old `Data/Public` overlay
+  rationale is historical: since the 2026-12-27 relocation all play is pak-based, saves are
+  flagged modded, and the owner has accepted achievements being off.
 - **Gain:** logging. Lua runs *after* the story compiler, so we can prove whether a rule runs,
   see which templates exist, and iterate without a new game. That is exactly what the story
   channel cannot tell us (docs/spawn-chains.md §3.1.1).
-- **Recommended shape:** use Lua as the lab (probe + template dump + spawn mechanics), then
-  port whatever works back into `MARTIN_*.txt` goals if achievements matter for the run.
-  Lua and Osiris use the *same* primitives (`Osi.CreateAtObject(...)` ≡ `CreateAtObject(...)`),
-  so a working Lua rule ports almost line for line.
+- **Recommended shape:** Lua/SE in the pak is the product route for randomised spawns and
+  live probes. Osiris story goals are a separate, currently dormant channel; revive them only
+  deliberately via `Data/Mods/.../RawFiles/Goals/`, not through the removed repo mount.
 
 ## 1. Script Extender on this install ✅
 
@@ -33,7 +32,7 @@ install; ⚠️ still needs an in-game test.
 | SE per-mod config/state under `…/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/` | `5eSpells/`, `Expansion/` jsons from old SE mods |
 | Installed mod `.pak`s live in `…/AppData/Local/Larian Studios/Baldur's Gate 3/Mods/` | 20 paks there (EncountersOverhaul, ManyMoreMonsters, `extra_enemies_honour`, …) |
 | Load order lives in `…/Baldur's Gate 3/PlayerProfiles/Public/modsettings.lsx` (live; base module **GustavX**, several mods enabled). The root-level `…/Baldur's Gate 3/modsettings.lsx` (2024) is legacy | mtime forensics |
-| `Data/Mods/` and `Data/Public/` are both writable as of 2026-10-31 | `touch` probe |
+| `Data/Mods/` and `Data/Public/` were both writable as of 2026-10-31; `Data/Public` was removed by the 2026-12-27 repo relocation | `touch` probe + post-move directory check |
 
 Logging on this SE v33 (verified against the DLL's strings, 2026-10-31): the settings keys are
 `LogRuntime` (Lua `Ext.Print`/errors — the one we want), `LogCompile` (story compile),
@@ -73,8 +72,8 @@ against — use 33 here), `ModTable` (unique global Lua table name, unrelated to
 `Folder` (**must equal the `Mods/<Folder>` directory name or the mod breaks**), `Name`,
 `Author`, `Description`, `Version64` (int64; `36028797018963968` = 1.0.0.0), `PublishVersion`,
 `TargetModes/Object = Story`. Two gotchas from the wiki: no `meta.lsx` is needed only for
-"basegame overrides" (the orange/Overrides entries — that is what our `Data/Public` edits are),
-and a `Name` starting with `-b` reportedly stops the mod loading.
+"basegame overrides" (the orange/Overrides entries — our old pre-relocation `Data/Public`
+edits were that route), and a `Name` starting with `-b` reportedly stops the mod loading.
 
 Bootstrap rules: `Ext.Require` only at module startup, paths relative to the Lua folder; server
 and client are **separate Lua states**, and Osiris/`Osi.*` only exists on the server side.
@@ -114,9 +113,10 @@ hallucinated. Both fixable, and `mods/chaos-reinforcements/` is the corrected sk
   Manager, BG3 Mini Tool) are not needed — `tools/divine.sh` + `tools/pack_mod.sh` do it natively.
 - **No-tooling route ❌ DEAD (settled by §3 post-mortem):** loose Lua mods in
   `Data/Mods/<Folder>/` were never scanned by the game (that is exactly why the old
-  `HealthBoostLocal`/`HPChaos` mods never loaded). `tools/deploy_lua_mod.sh` is for the stats/story
-  mounts only. Also forget `bg3-print.log` — obsolete; logs are the profile
-  `Script Extender Logs/` runtime log (`LogRuntime:true`) + `Script Extender/*.log` mod files.
+  `HealthBoostLocal`/`HPChaos` mods never loaded). `tools/deploy_lua_mod.sh` is obsolete and
+  intentionally refuses to run after the relocation. Also forget `bg3-print.log` — obsolete;
+  logs are the profile `Script Extender Logs/` runtime log (`LogRuntime:true`) +
+  `Script Extender/*.log` mod files.
 - **Pak CLI ✅ BUILT AND ROUND-TRIP-PROVEN 2026-10-31.** `tools/divine.sh` wraps a native Linux
   build of lslib v1.20.4 `Divine` (source at `/tmp/opencode/pak/lslib` — rebuild there if lost):
   `tools/divine.sh -g bg3 -a list-package|extract-package|create-package -s SRC -d DST`.
