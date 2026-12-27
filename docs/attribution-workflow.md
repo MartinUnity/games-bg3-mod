@@ -4,16 +4,18 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-65 decisions; **135 winning-table decisions remain open** (123 unlisted changed
-+ 12 earlier listed extended; no absent or set-hidden rows). Current flags +
-manifest have **2,020 rows: 529 extended / 18 dev / 1,473 skip**, zero uncurated.
+75 decisions; **125 winning-table decisions remain open** (121 unlisted changed
++ 4 earlier listed extended; no absent or set-hidden rows). Current flags +
+manifest have **2,022 rows: 529 extended / 18 dev / 1,475 skip**, zero uncurated.
 Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all five
 Equip.lua weapon tables, chose vanilla PLA, skipped the three comment-only
 overrides, skipped ten Shared gold/valuables tables, reaffirmed eight Shared
-shoes/boots tables as extended, then resolved 22 body/cloak/orphan-leaf clothes
-routes as covered while retaining every one as `extended`. Seven audit findings,
-the owner's ability edits, the pre-PR wearable coverage task, and eventual source
-cleanup remain open. Classifier/attribution labels remain review aids, not
+shoes/boots tables as extended, resolved 22 body/cloak/orphan-leaf clothes routes
+as covered while retaining every one as `extended`, then skipped the two unique
+UND_Tower chest overrides and reaffirmed six necklace tables plus
+`FOR_Random_Ring` / `Clothes_Magic_Random`. Seven audit findings, the owner's
+ability edits, the expanded pre-PR wearable/ring coverage task, and eventual
+source cleanup remain open. Classifier/attribution labels remain review aids, not
 authorship proof. No flags, manifest rows, or source content are changed by the
 diff tool.
 
@@ -52,10 +54,11 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 ```
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
-Shared gold/valuables skip, shoes/boots reaffirmation, and clothes coverage batches
-are also applied. Next are the remaining Gustav/Shared unlisted changed tables
-(123) and 12 earlier-listed `extended` rows. The pre-PR wearable drop/trader
-coverage task is tracked separately in `docs/backlog.md`.
+Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage, and
+necklace/ring batches are also applied. Next are the remaining Gustav/Shared
+unlisted changed tables (121) and four earlier-listed `extended` rows. The expanded
+pre-PR wearable/ring drop/trader coverage task is tracked separately in
+`docs/backlog.md`.
 
 Diff headers and per-table sections mark special cases:
 
@@ -81,7 +84,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 65, leaving **135 open**: 123 unlisted changed and 12 earlier listed
+  resolved 75, leaving **125 open**: 121 unlisted changed and four earlier listed
   `extended`; no absent or set-hidden decision remains. The four source diffs contain
   203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
   batch decisions.
@@ -239,8 +242,9 @@ so the owner accepted item coverage as sufficient to retire these review rows.
 This is not full route verification: body/cloak/shoes/boots per-slot vendor
 wrappers remain unwired, the necklace vendor route is guaranteed `1,1` rather
 than low-percent, and ring-only parents `FOR_ThayanCellar_Coffin_First` /
-`FOR_Village_SleepingBugbear` lack clothes injections. The pre-PR task in
-`docs/backlog.md` requires completing/deciding those routes without duplicate
+`FOR_Village_SleepingBugbear` lack `T_Clothes_Magic_Random` injections (the
+bugbear has a separate shoes-only roll). The pre-PR task in `docs/backlog.md`
+requires completing/deciding those routes without duplicate
 rolls, preserving tier gating, and verifying actual drops/vendor stock in-game.
 
 Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
@@ -260,6 +264,51 @@ Artifacts: `build/treasure-review/clothes-coverage-*`,
 `clothes-orphans22-*`, `clothes-route-reachability.log`,
 `clothes-parent-coverage.log`, and `vendor-coverage-verification.log`.
 
+### Necklace/ring and unique-chest batch (2026-12-27)
+
+The owner skipped `UND_Tower_RingArcana_Chest` and
+`UND_Tower_AmuletDetectThoughts_Chest`, adding the only two flag rows in this
+batch. Current-vanilla fallback restores forced `-1` drops instead of the repo's
+normal `1,1` rolls. The unique item stats are unchanged; level-1 inheritance and
+root chains without positive `LevelOverride` do not prove the old edit was an
+in-game no-op. No source block or legacy subtable row was deleted.
+
+The owner reaffirmed six necklace tables, `FOR_Random_Ring`, and
+`Clothes_Magic_Random` as `extended` (eight keeps, no flag diff). Each necklace
+item retains two direct sources; the six-table vendor chain has four name-based
+roots. Its parent roll remains guaranteed `1,1` pending the design task. The ring selector retains
+12 items through 24 parents / 34 root reachers but has zero name-based trader
+roots. The all-clothes pool retains 60 items through 26 occurrences / 25 parents
+/ 35 root reachers, with two trader-like direct parents. Removing the ring
+selector alone causes 24 errors; removing the all-clothes pool alone causes 26.
+The full ring closure would strand all 12 custom rings and revert WLD plus 23
+other parents. Necklace simplification was validated at 170 tables / 1,055 refs
+but was not chosen: it reduces direct sources from two to one and name-based
+trader-like roots from four to two, and requires a parent source edit. Removing the entire
+prior-kept trader parent was also rejected because it reverses the shield keep.
+
+The expanded pre-PR task covers custom-ring trader stock, the necklace's
+low-percent vendor roll and DEN duplicate route, and the level-14+ independent
+SL7+ 30-item / SL14+ six-necklace subtables (two items per successful parent
+roll versus one ring). Ring-only parents lack `T_Clothes_Magic_Random`: Thayan
+has no clothes roll; the bugbear has a separate 50% shoes-only roll.
+
+Flags + manifest are **2,022 rows = 529 extended / 18 dev / 1,475 skip**, zero
+uncurated. Queue accounting is **75 resolved / 125 open = 121 unlisted + 4
+listed extended**. The remaining listed rows are `ST_ClothArmor_Shoes`,
+`ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+`EquipmentTrader_BodyArmor_Cloth_Magic`. Core is byte-identical; Extended/Dev
+remove exactly the two chest overrides (**176 → 174 tables / 1,073 → 1,069
+refs**), with every common table byte-identical and packaged `TreasureTable.txt`
+**88,214 → 87,801 bytes**. Both gates are **0 errors / 2 inherited warnings**.
+Audits: Core **220 new / 0 findings**; Extended **847 = 633 / 211 / 3**; Dev
+**865 = 633 / 226 / 6**, with the same seven findings in Extended/Dev. **32
+tests pass**. Offline paks retain **34 / 42 / 42 entries**; non-LSF extracted
+changes are limited to `TreasureTable.txt`, and all nine `.lsf` round-trips
+match. Original `review.tsv` remains SHA256
+`600679bb90688ffbc405b039ab7f2f8b6aefb755e0171226dc656bc691710afe`.
+Artifacts: `build/treasure-review/neck-ring-*` and `neck-ring-resolved.tsv`.
+
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping
 it alone produces 2 staged errors, and removing only the custom trader leaves another
@@ -268,8 +317,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the gold/valuables batch, current Extended is **176 tables / 1,073 references /
-0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
+after the gold/valuables and unique-chest batches, current Extended is **174 tables /
+1,069 references / 0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
 current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 

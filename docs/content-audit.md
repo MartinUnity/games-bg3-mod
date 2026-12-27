@@ -59,11 +59,11 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
 200-table review inventory. After main v4.2 integration and the SharedDev clear,
 ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and
-Shared gold/valuables batches, current Extended is **849 definitions: 633 new /
-213 overridden / 3 identical**, with **7 findings** (6 incomplete Character
-overrides + `MaxXPLevel`). The generator reports 123 unlisted changed tables and
-**135 open review decisions** after the shoes/boots reaffirmation and the 22-table
-clothes coverage ruling; see `docs/attribution-workflow.md`.
+Shared gold/valuables, clothes-coverage, and necklace/ring batches, current
+Extended is **847 definitions: 633 new / 211 overridden / 3 identical**, with
+**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). The generator
+reports 121 unlisted changed tables and **125 open review decisions** after the
+unique-chest skips and necklace/ring keeps; see `docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. No pak was installed during these measurements.

@@ -2,6 +2,37 @@
 
 ## Open right now
 
+- **NECKLACE/RING ROUTES KEPT; UNIQUE CHEST OVERRIDES SKIPPED (2026-12-27, `feat/override-file-probe`) — 2 skips + 8 extended keeps; 125 decisions open.**
+  Owner approved skipping `UND_Tower_RingArcana_Chest` and
+  `UND_Tower_AmuletDetectThoughts_Chest`, restoring current-vanilla forced `-1`
+  drops instead of the repo's normal `1,1` rolls. The unique item stats are
+  unchanged. Their level-1 stats/root chains have no positive `LevelOverride`,
+  but that is not in-game proof that the old edit was a no-op. No source block
+  was deleted. Owner also reaffirmed six custom necklace vendor tables,
+  `FOR_Random_Ring`, and `Clothes_Magic_Random` as `extended`; those eight keeps
+  have no flag diff, and the prior trader/shield/WLD routes are untouched.
+  The pre-PR task now explicitly includes custom-ring trader stock (the readable
+  ring graph currently has zero name-based trader roots), the necklace vendor's
+  guaranteed `1,1` and DEN's duplicate route, and the level-14+ all-clothes double
+  roll. Ring-only parents lack `T_Clothes_Magic_Random`: Thayan has no clothes
+  roll; the bugbear has a separate 50% shoes-only roll.
+  Flags + manifest are **2,022 rows = 529 extended / 18 dev / 1,475 skip**, zero
+  uncurated; only the two skip rows were added. Queue accounting is **75 resolved /
+  125 open = 121 unlisted changed + 4 listed extended**. The four remaining listed
+  rows are `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+  `EquipmentTrader_BodyArmor_Cloth_Magic`.
+  Core is byte-identical. Extended/Dev remove exactly the two chest overrides:
+  **176 → 174 tables / 1,073 → 1,069 refs**, with every common table byte-identical;
+  packaged `TreasureTable.txt` is **88,214 → 87,801 bytes**. Both gates report
+  **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**;
+  Extended **847 = 633 / 211 / 3**; Dev **865 = 633 / 226 / 6**, with the same
+  seven findings in Extended/Dev. **32 tests pass**; README regenerated at
+  **633 / 211 / 3**. Offline paks retain **34 / 42 / 42 entries**; extracted
+  non-LSF changes are limited to `TreasureTable.txt`, and all nine `.lsf`
+  round-trips match. No install/switch/push. **Next:** the expanded pre-PR design
+  and in-game verification task plus the remaining 125 owner decisions;
+  post-relocation in-game validation still needs separate authorization.
+
 - **CLOTHES ALTERNATE ROUTES RESOLVED AS COVERED (2026-12-27, `feat/override-file-probe`) — 22 extended keeps; 135 decisions open; pre-PR coverage task recorded.**
   Owner chose **Resolved + task** for the 12 body/cloak tables and ten orphan-leaf
   tables reviewed together. All 22 remain `extended`: this is not a skip/delete
@@ -15,8 +46,9 @@
   `Clothes_Magic_Random` as the canonical pool and the ring route as the model:
   body/cloak/shoes/boots per-slot vendor wrappers are still unwired; the necklace
   vendor route uses guaranteed `1,1`, not a low-percent roll; and ring-only parents
-  `FOR_ThayanCellar_Coffin_First` and `FOR_Village_SleepingBugbear` lack clothes
-  injections. Avoid duplicate rolls, preserve tier level gating, run the staged
+  `FOR_ThayanCellar_Coffin_First` and `FOR_Village_SleepingBugbear` lack
+  `T_Clothes_Magic_Random` injections (Thayan has none; the bugbear has a separate
+  shoes-only roll). Avoid duplicate rolls, preserve tier level gating, run the staged
   reference gate, and verify actual drops and vendor stock in-game before PR.
   Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
   uncurated, with byte-identical flags + manifest. All Core/Extended/Dev generated

@@ -57,6 +57,8 @@ Gustav/Stats/Generated/TreasureTable.txt :: subtable 1,1;1,2 :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable WLD_CRA_RidgeSecretChest :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ZhentarimTrader_Extra :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_SecretTunnelCrate :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_Tower_RingArcana_Chest :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_Tower_AmuletDetectThoughts_Chest :: skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_JhannylGloves :: skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_RingOfTwilight :: skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Myrkulites_CircletOfMyrkul_Circlet :: skip

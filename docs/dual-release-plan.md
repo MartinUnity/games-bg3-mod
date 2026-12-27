@@ -302,13 +302,15 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables batches, flags + manifest have **2,020 rows: 529 extended / 18 dev /
-   1,473 skip**, with **135 open table decisions**. The owner kept WLD, the shield
+   gold/valuables batches, flags + manifest have **2,022 rows: 529 extended / 18 dev /
+   1,475 skip**, with **125 open table decisions**. The owner kept WLD, the shield
    route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
-   reaffirmed eight Shared shoes/boots tables as extended (no flag diff), then
-   resolved 22 clothes alternate/orphan routes as covered while retaining all 22
-   as `extended` (also no flag diff). Evidence: `docs/attribution-workflow.md`.
+   reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
+   22 clothes alternate/orphan routes as covered while retaining all 22 as
+   `extended`, then skipped two unique UND_Tower chest overrides and reaffirmed six
+   necklace tables plus `FOR_Random_Ring` / `Clothes_Magic_Random` (no flag diff for
+   those eight keeps). Evidence: `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

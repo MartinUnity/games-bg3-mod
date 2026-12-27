@@ -207,8 +207,9 @@ selector's 24 parents in 22 tables. `DEN_Weaponsmith_Trade` and
 `ST_DEN_Trader_Ranged_Arrows` are clothes-only direct parents and both use
 `0,65;1,1` (about 1.5%). The remaining pre-PR work is explicit: unwired
 body/cloak/shoes/boots vendor wrappers, the necklace vendor's guaranteed `1,1`
-instead of a low-percent roll, and no clothes injection in ring-only parents
-`FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear`. Use the canonical
+instead of a low-percent roll, and no `T_Clothes_Magic_Random` injection in
+ring-only parents `FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear`
+(the bugbear has a separate shoes-only roll). Use the canonical
 all-clothes pool and ring model, avoid duplicate rolls, preserve tier level gating,
 and verify actual drops/vendor stock in-game before PR.
 
@@ -220,3 +221,40 @@ refs / 0 errors / 2 inherited warnings**. Necklace and ring selector decisions a
 separate; the combined 22-table removal mutation was not applied. Evidence:
 `build/treasure-review/clothes-coverage-*`, `clothes-orphans22-*`,
 `clothes-parent-coverage.log`, and `vendor-coverage-verification.log`.
+
+## 11. Necklace/ring ruling and unique-chest skips (2026-12-27)
+
+The owner skipped `UND_Tower_RingArcana_Chest` and
+`UND_Tower_AmuletDetectThoughts_Chest`, restoring current-vanilla forced `-1`
+drops rather than the repo's normal `1,1` rolls. The unique item stats are
+unchanged and no source block was deleted. Their level-1 stats/root chains have
+no positive `LevelOverride`, but no in-game probe proves the former edit was a
+no-op. Extended/Dev remove exactly these two overrides: **176 → 174 tables /
+1,073 → 1,069 refs**, with every common table byte-identical and packaged
+`TreasureTable.txt` **88,214 → 87,801 bytes**. Both gates are **0 errors / 2
+inherited warnings**.
+
+The owner reaffirmed six custom necklace vendor tables, `FOR_Random_Ring`, and
+`Clothes_Magic_Random` as `extended` (eight keeps, no flag diff). Each necklace
+item retains two direct sources; the six-table vendor chain has four name-based
+roots; the parent roll remains guaranteed `1,1` for now. `FOR_Random_Ring` retains all
+12 custom rings through 24 parents / 34 root reachers; removing it alone causes
+24 errors, and its full closure would strand every custom ring and revert WLD.
+`Clothes_Magic_Random` retains all 60 wearables through 26 occurrences / 25
+parents; removing it alone causes 26 errors.
+
+The expanded pre-PR task now covers custom-ring trader stock (currently zero
+name-based trader-like ring roots), the necklace's guaranteed vendor roll and
+DEN's duplicate route, and the level-14+ all-clothes double roll (independent
+SL7+ 30-item and SL14+ six-necklace subtables versus the ring selector's one
+eligible band). Ring-only parents lack `T_Clothes_Magic_Random`: Thayan has no
+clothes roll; the bugbear has a separate 50% shoes-only roll. Shared parent
+subtables may be weighted alternatives rather than independent rolls.
+
+Flags + manifest are **2,022 = 529 extended / 18 dev / 1,475 skip**, zero
+uncurated. Queue accounting is **75 resolved / 125 open = 121 unlisted changed +
+4 listed extended**. Audits: Core **220 new / 0 findings**; Extended **847 =
+633 / 211 / 3**; Dev **865 = 633 / 226 / 6**, with the same seven findings in
+Extended/Dev. **32 tests pass**. Offline paks retain **34 / 42 / 42 entries**;
+non-LSF extracted changes are limited to `TreasureTable.txt`, and all nine
+`.lsf` round-trips match. Evidence: `build/treasure-review/neck-ring-*`.

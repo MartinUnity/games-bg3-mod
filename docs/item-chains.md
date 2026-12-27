@@ -119,8 +119,9 @@ so the same vendor sells tier 1 at lvl 7 and tier 2 from lvl 14.
    proof: `EquipmentTrader_BodyArmor_Cloth_{Cloak,Shoes,Boots,Body}_Magic` still
    have no parent path to `EquipmentTrader_BodyArmor_Magic`; the connected necklace
    route uses guaranteed `1,1`, not a low-percent roll; and ring-only parents
-   `FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear` lack clothes
-   injections. The pre-PR task in `docs/backlog.md` is to finish the intended
+   `FOR_ThayanCellar_Coffin_First` / `FOR_Village_SleepingBugbear` lack
+   `T_Clothes_Magic_Random` injections (the bugbear has a separate shoes-only roll).
+   The pre-PR task in `docs/backlog.md` is to finish the intended
    low-chance drop/trader coverage without duplicate rolls, preserve level gating,
    and verify actual drops/vendor stock in-game. The ruling does not authorize
    deleting the retained tables.
@@ -149,3 +150,27 @@ vanilla** — Larian dead code, harmless. The script downgrades those to warning
 `tools/validate_treasure.py` — parses all 4 layer TreasureTable.txt + Data tables and
 reports: duplicate entry names within a file, and `I_`/`T_` references that resolve
 neither in the repo nor (with `--vanilla bg3-vanilla-data`) in the vanilla baseline.
+
+## 8. Necklace/ring review (2026-12-27)
+
+The owner kept all six custom necklace vendor tables, `FOR_Random_Ring`, and
+`Clothes_Magic_Random` as `extended`. Each custom necklace retains two direct
+sources (its variation table and the all-clothes pool). The vendor chain has four
+name-based roots and a guaranteed `1,1` parent roll; the pre-PR task must choose
+the low-percent behavior, resolve DEN's duplicate direct all-clothes route, and
+decide whether the level-14+ independent SL7+/SL14+ subtables should continue to
+yield two items per successful parent roll.
+
+`FOR_Random_Ring` remains the central source for all 12 custom rings (24 parents /
+34 root reachers), but the readable graph has zero name-based trader-like roots.
+Low-percent custom-ring trader stock is therefore explicit pre-PR work, not an
+already-verified feature. Removing the ring selector alone causes 24 errors;
+removing the all-clothes pool alone causes 26.
+
+The unique `UND_Tower_AmuletDetectThoughts` amulet is distinct from the custom
+`ARM_Zeth_*_Necklace_*` family even though both use `_Amulet_Magic`. The owner
+skipped both unique UND_Tower chest overrides, restoring vanilla's forced `-1`
+drops; their item stats are unchanged. Level-1 inheritance and root chains without
+positive `LevelOverride` are evidence, not an in-game no-op proof. Current batch
+counts and packaged validation are recorded in `docs/drop-chains.md` §11 and
+`docs/HANDOVER.md`.
