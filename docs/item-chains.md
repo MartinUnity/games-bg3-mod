@@ -245,12 +245,12 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,123 = 557 extended / 18 dev / 1,548 skip**;
-queue **179 resolved / 21 open**. Extended/Dev have **102 tables / 792 refs / 0
-errors / 0 inherited warnings**. Audits: Extended **775 = 633 / 139 / 3**, Dev **793 =
-633 / 154 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,127 = 557 extended / 18 dev / 1,552 skip**;
+queue **183 resolved / 17 open**. Extended/Dev have **98 tables / 763 refs / 0
+errors / 0 inherited warnings**. Audits: Extended **771 = 633 / 135 / 3**, Dev **789 =
+633 / 150 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, and batch-085–094, batch-096, and batch-098 paks are NOT installed;
+restored. The ring-trader, batch-081, batch-082, and batch-085–094, batch-096, batch-098, and batch-099 paks are NOT installed;
 batches 083, 084, 095, and 097 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
@@ -271,7 +271,7 @@ batches 083, 084, 095, and 097 were byte-identical and required no pak rebuild. 
 `build/treasure-review/batch-093-tref-und/`,
 `build/treasure-review/batch-094-vanilla-subsets/`,
 `build/treasure-review/batch-095-central-keeps/`, `build/treasure-review/batch-096-owner-edited-subsets/`,
-`build/treasure-review/batch-097-superset-keeps/`, `build/treasure-review/batch-098-butler-hat-skip/`,
+`build/treasure-review/batch-097-superset-keeps/`, `build/treasure-review/batch-098-butler-hat-skip/`, `build/treasure-review/batch-099-mixed-ring-clothes-skips/`,
 `build/treasure-review/remaining-43/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core

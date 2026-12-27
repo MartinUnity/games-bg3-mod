@@ -2129,3 +2129,7 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_DeadTie
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_Stash_Valuables :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Village_SleepingBugbear :: owner-edit-vanilla :: flag=extended
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_DevilsFee_Diabolist_Trade_Magic :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_BardChest :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_GoblinHunt_RewardBag :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_UnfortunateGnome_MillCellarChest :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Spiders_Cocoon :: owner-edit-vanilla :: flag=skip
