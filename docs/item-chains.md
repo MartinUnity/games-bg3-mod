@@ -242,13 +242,13 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,047 = 543 extended / 18 dev / 1,486 skip**;
-queue **103 resolved / 97 open**. Extended/Dev have **164 tables / 1,030 refs / 0
-errors / 2 inherited warnings**. Audits: Extended **837 = 633 / 201 / 3**, Dev **855 =
-633 / 216 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,051 = 543 extended / 18 dev / 1,490 skip**;
+queue **107 resolved / 93 open**. Extended/Dev have **160 tables / 1,020 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **833 = 633 / 197 / 3**, Dev **851 =
+633 / 212 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, and batch-085 paks are NOT installed;
-batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
+restored. The ring-trader, batch-081, batch-082, batch-085, and batch-086 paks are NOT
+installed; batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
@@ -257,7 +257,8 @@ batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/batch-082-exploration/`,
 `build/treasure-review/batch-083-goblin/`,
 `build/treasure-review/batch-084-tutorial/`,
-`build/treasure-review/batch-085-guaranteed-drops/`, and observations 021–025. Observation 023
+`build/treasure-review/batch-085-guaranteed-drops/`,
+`build/treasure-review/batch-086-druid-treasure/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:

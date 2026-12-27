@@ -2053,3 +2053,7 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Chest_Potions :: o
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable CHA_LooterBackpack :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable WLD_CHA_BanditLockpick :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_CapturedGoblin :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Potions :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Poisons :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Scrolls :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_DruidTreasure_Equipment :: owner-edit-vanilla :: flag=skip

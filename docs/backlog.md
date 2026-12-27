@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **97 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **93 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -40,11 +40,12 @@ when they graduate. Date each entry; delete when done or rejected.
   explicitly kept both generic goblin corpse overrides as `extended`. Batch 084 kept all
   seven tutorial loot overrides as `extended`. Batch 085 skipped `CHA_LooterBackpack`,
   `WLD_CHA_BanditLockpick`, and `DEN_CapturedGoblin`, restoring two guaranteed trap-disarm
-  kits and the captured goblin's forced `-1` dagger roll. Current flags + manifest are
-  **2,047 = 543 extended / 18 dev / 1,486 skip**, with **103 resolved / 97 open** and
-  clean-HEAD offline comparison PASS. Batches 083 and 084 were content-neutral, so no pak
-  rebuild was needed; batch 085 changed only the generated treasure table and was built
-  offline. Nothing was installed.
+  kits and the captured goblin's forced `-1` dagger roll. Batch 086 skipped all four
+  `DEN_DruidTreasure_*` tables, restoring their vanilla supply/gold rolls and forced
+  SerpentVenom/Robe of Summer drops. Current flags + manifest are **2,051 = 543 extended /
+  18 dev / 1,490 skip**, with **107 resolved / 93 open** and clean-HEAD offline comparison PASS. Batches 083 and 084 were content-neutral, so no pak
+  rebuild was needed; batches 085 and 086 changed only the generated treasure table and
+  were built offline. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -55,8 +56,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 103 decisions; remaining:
-  owner review of 97 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 107 decisions; remaining:
+  owner review of 93 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce

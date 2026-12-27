@@ -314,8 +314,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables and later batches, flags + manifest have **2,047 rows: 543 extended /
-   18 dev / 1,486 skip**, with **97 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables and later batches, flags + manifest have **2,051 rows: 543 extended /
+   18 dev / 1,490 skip**, with **93 open table decisions**, all unlisted. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
@@ -332,13 +332,15 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    generated and staged files were byte-identical, so no pak rebuild was needed. Batch
    084 likewise kept all seven tutorial loot overrides as `extended` with byte-identical
    output. Batch 085 skipped `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and
-   `DEN_CapturedGoblin` in favour of current-vanilla fallback. All offline comparisons
-   passed and nothing was installed. Evidence:
+   `DEN_CapturedGoblin` in favour of current-vanilla fallback. Batch 086 likewise skipped
+   all four `DEN_DruidTreasure_*` tables in favour of current vanilla. All offline
+   comparisons passed and nothing was installed. Evidence:
    `docs/attribution-workflow.md`, `build/treasure-review/batch-081-supplies/`,
    `build/treasure-review/batch-082-exploration/`,
    `build/treasure-review/batch-083-goblin/`,
-   `build/treasure-review/batch-084-tutorial/`, and
-   `build/treasure-review/batch-085-guaranteed-drops/`.
+   `build/treasure-review/batch-084-tutorial/`,
+   `build/treasure-review/batch-085-guaranteed-drops/`, and
+   `build/treasure-review/batch-086-druid-treasure/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

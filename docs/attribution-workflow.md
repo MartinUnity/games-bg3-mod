@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-103 decisions; **97 winning-table decisions remain open**, all unlisted changed
+107 decisions; **93 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,047 rows: 543 extended / 18 dev / 1,486 skip**, zero uncurated. Eagle/Gnoll
+**2,051 rows: 543 extended / 18 dev / 1,490 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -26,8 +26,10 @@ current-vanilla diff is the documented `0,65;1,1` ring/clothes roll. Batch 084 t
 explicitly kept all seven tutorial loot tables as `extended`; each is current vanilla
 plus only its documented owner additions. Batch 085 then chose current-vanilla fallback
 for `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and `DEN_CapturedGoblin`, restoring
-two guaranteed trap-disarm kits and the captured goblin's forced `-1` dagger roll.
-Observation 021 proved
+two guaranteed trap-disarm kits and the captured goblin's forced `-1` dagger roll. Batch
+086 then chose current-vanilla fallback for all four `DEN_DruidTreasure_*` tables,
+restoring their vanilla supply/gold rolls, forced SerpentVenom and Robe of Summer, and
+Animal Speaking/Greater Healing/Animal Friendship counts. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -78,8 +80,8 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
-goblin-corpse, tutorial, and guaranteed-drop batches are also applied. Next are the 97
-remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+goblin-corpse, tutorial, guaranteed-drop, and Druid-treasure batches are also applied.
+Next are the 93 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -107,7 +109,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 103, leaving **97 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 107, leaving **93 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -380,8 +382,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 085, current Extended is
-**164 tables / 1,030 references / 0 variant-only errors / 2 already-vanilla warnings**.
+after the subsequent curation batches through batch 086, current Extended is
+**160 tables / 1,020 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -683,6 +685,37 @@ reach remains 26/26 and 26/25. Generator unlisted changed went **100 → 97**. G
 **32 tests pass**, source treasure validation is 0 errors / 364 warnings, and observation
 links report 0 problems. Evidence: `build/treasure-review/batch-085-guaranteed-drops/`
 (`comparison.log` ends `BATCH_085_COMPARISON_OK`). Nothing installed.
+
+### Batch 086 — Druid treasure skips (2026-12-27)
+
+The owner explicitly chose `skip` for all four Druid treasure tables:
+
+| Table | Repo difference from current vanilla | Fallback restores |
+|---|---|---|
+| `DEN_DruidTreasure_Potions` | Animal Speaking `1,1 → 3,1`; Greater Healing `1,1 → 2,1`; omits `T_Alchemy_Potion_Supply` | Vanilla counts and the supply-potion roll |
+| `DEN_DruidTreasure_Poisons` | Replaces forced `-1` `I_OBJ_SerpentVenom` with normal `1,1` `T_Alchemy_Poison` | Forced SerpentVenom |
+| `DEN_DruidTreasure_Scrolls` | Animal Friendship `1,1 → 2,1`; replaces `T_Supply_Scrolls` with `I_OBJ_Scroll_HoldPerson` | Vanilla count and supply-scroll roll |
+| `DEN_DruidTreasure_Equipment` | Robe of Summer `-1 → 1,1`; omits `T_Gold_Stash_Normal`; Jade unchanged | Forced Robe of Summer and the gold stash |
+
+None has a text-table parent in repo, current vanilla, or the staged variant; this proves
+reference safety, not that the engine never calls the tables. Every line blames to
+`45d9f0a` (version 1.1) with no later edits, so history is inconclusive; the owner's
+explicit skip is the decision. No game-data source file changed; only four winner flag
+rows were appended. Strict collect passed at **2,051 = 543 extended / 18 dev / 1,490
+skip**, zero uncurated; the queue advanced from 103 resolved / 97 open to **107 resolved
+/ 93 open**, all unlisted changed.
+
+A temporary clean clone at `b0873b7` supplied the true pre-build. Core listing and full
+stage are byte-identical. Extended/Dev tables went **164 → 160** and refs **1,030 →
+1,020**: exactly the four removals containing 2 + 4 + 2 + 2 refs, no additions, and all
+160 common blocks byte-identical. `TreasureTable.txt` is the only package-size change
+(**84,990 → 84,021 bytes**); all nine LSF pairs round-trip identically and ring/clothes
+reach remains 26/26 and 26/25. Generator unlisted changed went **97 → 93**. Gates have
+0 errors / 2 inherited warnings; audits are Core **220 new / 0 findings**, Extended
+**833 = 633 / 197 / 3**, Dev **851 = 633 / 212 / 6**, with the same seven findings.
+**32 tests pass**, source treasure validation is 0 errors / 364 warnings, and observation
+links report 0 problems. Evidence: `build/treasure-review/batch-086-druid-treasure/`
+(`comparison.log` ends `BATCH_086_COMPARISON_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches
 

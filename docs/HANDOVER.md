@@ -2,6 +2,46 @@
 
 ## Open right now
 
+- **BATCH 086 DRUID TREASURE SKIPS (2026-12-27) — four owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `DEN_DruidTreasure_Potions`, `DEN_DruidTreasure_Poisons`,
+  `DEN_DruidTreasure_Scrolls`, and `DEN_DruidTreasure_Equipment`. Fallback restores:
+  vanilla `1,1` Animal Speaking/Greater Healing plus `T_Alchemy_Potion_Supply` (repo had
+  `3,1`/`2,1` and omitted the supply roll); forced `-1` `I_OBJ_SerpentVenom` instead of
+  normal `1,1` `T_Alchemy_Poison`; vanilla `1,1` Animal Friendship plus
+  `T_Supply_Scrolls` instead of `2,1` and `I_OBJ_Scroll_HoldPerson`; and forced `-1`
+  `I_UNI_RobeOfSummer` plus `T_Gold_Stash_Normal` instead of `1,1` and no gold roll. Jade
+  is unchanged. None has a text-table parent in repo, current vanilla, or the staged
+  variant; this proves reference safety, not that the engine never calls the tables. All
+  lines date to `45d9f0a` with no later edits, so history is inconclusive; the owner
+  explicitly chose skip. No game-data source file changed; only four winner flag rows
+  were appended. Strict collect is **2,051 = 543 extended / 18 dev / 1,490 skip**, zero
+  uncurated; queue **107 resolved / 93 open**, all unlisted changed.
+  A temporary clean clone at `b0873b7` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **164 → 160** and refs **1,030 → 1,020**:
+  exactly the four approved removals containing 2 + 4 + 2 + 2 refs, no additions, and all
+  160 common blocks byte-identical. Ring/clothes reach remains **26 occurrences / 26
+  parents** and **26 / 25**. `TreasureTable.txt` is the only package-size change
+  (**84,990 → 84,021 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Generator unlisted
+  changed went **97 → 93**. Gates have 0 errors / 2 inherited warnings; audits are Core
+  **220 new / 0 findings**, Extended **833 = 633 / 197 / 3**, Dev **851 = 633 / 212 / 6**,
+  with the same seven findings. Offline post-paks: Core 753,931 / Extended 793,440 / Dev
+  796,069 bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-086-druid-treasure/` (`comparison.log` ends
+  `BATCH_086_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **93** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
 - **BATCH 085 GUARANTEED-DROP SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
   The owner chose `skip` for `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and
   `DEN_CapturedGoblin`. The first two repo blocks are exactly current vanilla minus a
