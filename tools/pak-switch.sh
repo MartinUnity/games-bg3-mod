@@ -5,7 +5,8 @@
 # This tool builds the requested variant fresh from the workspace (so it always
 # reflects the current flags/manifest), then replaces the pak in the profile
 # Mods dir. The game picks it up on the next load/reload; if BG3 reset the mod
-# list, use "Enable all" in the Mods menu.
+# list, restore the exact known-good modsettings/module set rather than blindly
+# using Enable all (inactive paks may be present).
 #
 #   tools/pak-switch.sh core|extended|dev
 #
@@ -48,4 +49,4 @@ rm -f "$MODS_DIR/ChaosReinforcements.pak" \
 cp "$OUT/$pak" "$MODS_DIR/$pak"
 
 echo "installed: $MODS_DIR/$pak ($(stat -c%s "$MODS_DIR/$pak") bytes)"
-echo "next: reload the game; if the mod list was reset, use Enable all in the Mods menu."
+echo "next: reload the game; if the mod list was reset, restore your known-good modsettings/module set (do not blindly Enable all; inactive paks may be present)."

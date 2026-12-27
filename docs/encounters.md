@@ -88,8 +88,11 @@ extra characters **pre-placed in the level `.lsf` files** + anubis `.anc` data. 
 - Offline: edit `<Layer>/Stats/Generated/TreasureTable.txt` as **build input** (pool contents,
   subtable probabilities, `subtable "x,y"` semantics — see `drop-chains.md`), then curate,
   generate and pack the intended variant. Encounter→table wiring itself is binary/uneditable.
-- Runtime (SE): `Osi.GenerateTreasure(inventoryHolder, tableID, level, finder)` rolls any
-  table into any character at any level — this is how the equipment module works.
+- Runtime (SE): `Osi.GenerateTreasure(inventoryHolder, tableID, level, finder)` rolls a
+  table into a character at an explicit treasure level — this is how the equipment
+  module works. Observation 021 proved argument 3 independently of character level;
+  the raw-console probe suppressed repeats per inventory recipient in that session,
+  so use a fresh recipient or clean reload (GOTCHAS §14), not `Osi.SetLevel`.
 - Generic tables worth knowing: `ST_RandomWeapon`, `ST_Simple/MartialMeleeWeapons`,
   `ST_Light/Medium/HeavyArmor`, `ST_Finesse_MeleeWeapons`, `ST_RandomPotion`,
   `ST_RandomConsumable`, `ST_Throwable`, `EquipmentTrader_*` (vendor-side).
@@ -104,9 +107,18 @@ emits the pak-side own-module tree. Use cases:
   `HEALTHBOOST_HARDCORE` override, and to make spawned mobs scale at high player levels);
 - custom character entries that `using`-inherit vanilla ones (e.g. "Goblin, but +2 CR")
   referenced from Lua via the `Stats` field on custom root templates (Route 6).
-- Current evidence (GOTCHAS §11): invented filenames are proven for additions; vanilla-named
-  files under the own module are the proven override route. TreasureTable-from-pak overrides
-  remain the least-proven route and need in-game validation.
+- Current evidence (GOTCHAS §11/§14): invented filenames are proven for additions; vanilla-named
+  files under the own module are the proven override route. **Custom/new treasure tables from a
+  pak are also proven** (observation 021): `FOR_Random_Ring` and `ST_ClothArmor_Shoes` generated
+  real items from the Extended pak. **Redefining an existing vanilla treasure table is also
+  proven** (observation 022: a temporary guaranteed Danthelon roll generated 85 items,
+  including a unique blue/Rare +2 Charisma ring). Observation 023 loaded the exact approved
+  build and produced two valid probable misses with guaranteed non-ring output but no custom
+  ring; this is not positive low-percent or rate proof. Observation 024 then proved actual
+  vendor stock for Arron's temporary guaranteed `DEN_Entrance_Trade` parent after controlled
+  depletion/reset, producing a new exact `FOR_Random_Ring_Con_2` ring. This does not prove
+  Danthelon/LOW wiring or the approved rate. Binary encounter wiring and other vendor routes
+  remain unverified.
 
 ## Route 6 — Custom root templates via pak-level template files — ✅ PROVEN MECHANISM (registration), ⚠️ first live spawn pending
 

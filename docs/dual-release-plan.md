@@ -208,9 +208,20 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   progression intact, chaos content present; extended: current behavior).
   v2 local test paks built at `build/release/v4.0.2/` (NOT published): owner
   verifies XP curve applies (level 2 at 26 XP, cap 50), then loot tables.
-  ⚠️ Still unproven from a pak: TreasureTable.txt overrides (no shipped mod
-  does it) — V5 validates. Also validates Core mobs whose Equip.lua gear refs
-  resolve to Extended-only entries.
+  ⚠️ Custom/new TreasureTable.txt tables are PROVEN from the own-module Extended pak
+  (observation 021), and an existing-vanilla redefinition is PROVEN by observation 022's
+  temporary guaranteed Danthelon probe (85 items, including a unique blue/Rare +2
+  Charisma ring). Observation 023 loaded the exact approved `0,65;1,1` build and produced
+  two valid probable misses with guaranteed non-ring output but no custom ring; this is
+  not positive low-percent or rate proof. Observation 024 then proved Arron's actual vendor
+  route with a temporary guaranteed parent override and a new exact custom ring after
+  controlled depletion/reset. Observation 025 then proved Arron's remaining necklace
+  chain sufficient at level 7, not the approved build's all-clothes contribution or a
+  rate. Danthelon/LOW, other vendor routes, and binary encounter wiring remain untested.
+  Full V5 both-variant validation also remains open, including Core mobs whose Equip.lua
+  gear refs resolve to Extended-only entries. The owner deferred further vendor testing
+  for the current beta (Arron is the primary trader until level 5–7); that scheduling
+  decision does not close V5 or mark vendor coverage complete.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
@@ -271,8 +282,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
 - `tools/pak-switch.sh core|extended|dev` rebuilds the variant
   (`pack_mod.sh --variant X --out build/paks`) and swaps the installed pak in
   the profile Mods dir (removes all three `ChaosReinforcements*.pak` first,
-  leaves other mods untouched). Reload the game between switches; use
-  Enable all in the Mods menu if the mod list was reset.
+  leaves other mods untouched). Reload the game between switches; if the mod list was
+  reset, restore the exact known-good modsettings/active module set rather than blindly
+  using Enable all (inactive paks may be present), and verify the full Folder+UUID set.
 - Classification/review tools retain a legacy `<layer>2` read fallback for old
   worktrees; `tools/local-datamode.sh` itself is obsolete after the relocation.
   `classify_game_changes.py` and `variant_review.py` resolve canonical rel paths either way.
@@ -288,41 +300,125 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    layers against git baseline `ffdc1a0` and repo-local `bg3-vanilla-data/`. Its categories
    (`owner-addition`, `owner-edit-vanilla`, `vanilla-drift`, etc.) are review aids, **not
    proof of authorship**; the attribution pass is still required.
-2. **Review:** `python3 tools/variant_review.py generate` creates per-block diffs and flag
-   lines. It refuses to overwrite a curated flags file, so blocks new since curation v1
-   currently need manually appended flag lines (or an incremental-generator enhancement).
-3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Values are `both`, `core`,
-   `extended`, `dev`, `skip`; `,1` and legacy `?` mean uncurated. Then run
-   `python3 tools/variant_review.py collect --strict`, which writes
-   `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
-   **This is a manual gate today — `pack_mod.sh` does not enforce it.**
+2. **Review:** `python3 tools/variant_review.py diffs [FILE ...]` regenerates per-file
+   diffs from current layers + vanilla without reading or changing curated flags/manifest.
+   `generate` remains the new-template operation and refuses to overwrite a curated flags
+   file. For new blocks, `python3 tools/variant_review.py incremental` appends only missing
+   required rows as `flag=both,1`, preserves existing flag bytes/newlines, regenerates
+   diffs, and leaves the manifest untouched. Owner-driven attribution batches:
+   `docs/attribution-workflow.md`.
+3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Actual shipping meanings are
+   `core` = Core-only, `extended` = Extended+Dev, `dev` = Dev-only, `both` = all three,
+   and `skip` = none; `,1` and legacy `?` mean uncurated (comma is not a list separator).
+   Then run `python3 tools/variant_review.py collect --strict` and
+   `python3 tools/variant_review.py check`. Collect writes
+   `mods/chaos-reinforcements/variant-manifest.txt`; strict collect and the read-only
+   check reject uncurated, missing, stale, invalid, or duplicate state. Manifest
+   freshness compares parsed decision maps, not header bytes. Every variant pack runs
+   the check automatically before staging or Divine. Pass 1
+   produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
+   WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
+   gold/valuables and later batches, flags + manifest have **2,144 rows: 558 extended /
+   18 dev / 1,568 skip**, with **0 open table decisions**; original queue closed. The owner kept WLD,
+   the shield route, and all five weapon tables, retained vanilla PLA, skipped three
+   active-identical comment overrides, skipped ten Shared gold/valuables tables,
+   reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
+   22 clothes alternate/orphan routes as covered while retaining all 22 as
+   `extended`, skipped two unique UND_Tower chest overrides, reaffirmed six necklace
+   tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`, reaffirmed the final
+   four cloth-armor tables (no flag diff for those keeps), then approved `0,65;1,1`
+   ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
+   Danthelon's missing current-vanilla RevivifyScrolls subtable. Batch 081 then skipped
+   six supplies/automaton/book overrides in favour of current-vanilla fallback. Batch
+   082 skipped two minor exploration packs, rebased Minor/Major to complete current
+   vanilla plus only the documented ring/clothes roll, and kept Additional unchanged.
+   Batch 083 explicitly kept both generic goblin corpse overrides as `extended`; all
+   generated and staged files were byte-identical, so no pak rebuild was needed. Batch
+   084 likewise kept all seven tutorial loot overrides as `extended` with byte-identical
+   output. Batch 085 skipped `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and
+   `DEN_CapturedGoblin` in favour of current-vanilla fallback. Batch 086 likewise skipped
+   all four `DEN_DruidTreasure_*` tables in favour of current vanilla. Batch 087 likewise
+   skipped all three `FOR_DeathOfATrueSoul_*` tables, accepting their ring/clothes reach
+   reduction. Batch 088 skipped only `DEN_Harpy_Corpse` and kept `DEN_Harpy_Nest` plus
+   `DEN_Harpy_HiddenChest` Extended, preserving item sources and graph reach. Batch 089
+   skipped both `UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1` rolls
+   while preserving item refs and stats through vanilla. Batch 090 automatically skipped
+   nine exact early-Gustav forced-header matches with identical refs, no outgoing `T_` refs,
+   and proven vanilla item fallback; other content/behavior rows remain open. Batch 091
+   automatically skipped the remaining eight exact `UND_` matches, preserving all 13 valid
+   item definitions through vanilla. Batch 092 skipped nine early `T_`-ref exact matches only after every mutation preserved effective packaged+vanilla ancestry and item sources. Batch 093 skipped the remaining 11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Batch 102 skipped all seven owner-approved set-C tables with the same gates. Batch 103 skipped the final four set-D tables and closed the original queue. All offline comparisons passed
+   and nothing was installed. Evidence:
+   `docs/attribution-workflow.md`, `build/treasure-review/batch-081-supplies/`,
+   `build/treasure-review/batch-082-exploration/`,
+   `build/treasure-review/batch-083-goblin/`,
+   `build/treasure-review/batch-084-tutorial/`,
+   `build/treasure-review/batch-085-guaranteed-drops/`,
+   `build/treasure-review/batch-086-druid-treasure/`,
+   `build/treasure-review/batch-087-true-soul/`,
+   `build/treasure-review/batch-088-harpy/`,
+   `build/treasure-review/batch-089-myconid-rewards/`,
+   `build/treasure-review/batch-090-early-forced/`,
+   `build/treasure-review/batch-091-und-forced/`,
+   `build/treasure-review/batch-092-tref-early/`,
+   `build/treasure-review/batch-093-tref-und/`,
+   `build/treasure-review/batch-094-vanilla-subsets/`,
+   `build/treasure-review/batch-095-central-keeps/`,
+   `build/treasure-review/batch-096-owner-edited-subsets/`,
+   `build/treasure-review/batch-097-superset-keeps/`,
+   `build/treasure-review/batch-098-butler-hat-skip/`,
+   `build/treasure-review/batch-099-mixed-ring-clothes-skips/`,
+   `build/treasure-review/batch-100-weaponsmith-keep/`,
+   `build/treasure-review/batch-101-owner-approved-skips/`,
+   `build/treasure-review/batch-102-set-c-skips/`,
+   `build/treasure-review/batch-103-set-d-skips/`, and
+   `build/treasure-review/remaining-43/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own
    module folder. Core allows `core|both`; Extended allows `extended|both`; Dev allows
-   `extended|dev|both`. Unlisted changed/addition blocks default to Extended/Dev only;
-   baseline-legacy blocks are excluded; `skip` ships nowhere; XPData variant files are skipped.
-5. **Pack/swap:** `pack_mod.sh --variant ...` merges that tree, converts root templates and
-   loca, and guards stats channels + pak entry count. All variants share one UUID;
-   `pak-switch.sh core|extended|dev` builds and installs exactly one.
+   `extended|dev|both`. Unlisted changed/addition/table blocks are **strict errors by
+   default**; `--allow-unlisted` restores the old Extended/Dev default only for explicit
+   review evidence. Baseline-legacy blocks are excluded; `skip` ships nowhere; XPData
+   variant files are skipped. Stale manifest decisions always fail, even with the opt-out.
+5. **Pack/swap:** `pack_mod.sh --variant ...` first runs the read-only curation gate,
+   then merges that tree, converts root templates and loca, guards stats channels, audits
+   the staged content, and checks pak entry count. `--allow-unlisted` /
+   `ALLOW_UNLISTED=1` is passed to both check and generator for review evidence only;
+   workspace-only packs and `--remove` remain outside the variant gate.
+   The audit warns by default; `--audit-strict` / `AUDIT_STRICT=1` aborts before packing
+   (see `docs/content-audit.md`). After treasure curation, also run
+   `validate_staged_treasure.py <staged-Public>` (manual gate today). All variants share
+   one UUID; `pak-switch.sh
+   core|extended|dev` builds and installs exactly one.
 
-### Consequences for sparse files and new content
+### Consequences for small files and new content
 
-- The generator already emits **sparse blocks, not whole source files**. However, each
-  emitted entry is the **whole entry block verbatim**, not a field-level partial override.
+- The generator emits **selected entry blocks, not whole source files**. Each emitted
+  redefinition must be a **complete entry block**, not a field-level partial override:
+  the 2026-12-27 Greataxe probe showed omitted fields reset and normal actions disappear.
   Treasure tables are atomic whole tables; subtable-level flag lines are ignored.
+  Treasure review diffs are per table and label the winning decision row versus
+  masked lower-layer copies.
 - An invented-name `.txt` under a layer's `Stats/Generated/` **is detected and emitted**.
-  A new entry absent from both current vanilla and the git baseline defaults to Extended/Dev
-  unless it has an explicit curated flag line. Add such a line before `collect --strict` when
-  the content should be `core` or `both`.
+  A new entry absent from both current vanilla and the git baseline is an unlisted addition
+  and fails the default generator/pack. Run `incremental`, curate its appended row to the
+  intended variant (`core`, `both`, `extended`, `dev`, or `skip`), then run
+  `collect --strict` and `check`; no variant silently inherits new content.
 - **Additions** can use new entry names and new filenames. **Overrides** still need the exact
-  vanilla entry name and the correct stats category. Vanilla-named files under the mod's own
-  module are the proven pak override route; an invented-name pak file overriding a vanilla
-  entry is not proven. Equipment packs must remain in `Equipment.txt`; loot tables in
-  `TreasureTable.txt`.
+  vanilla entry name and the correct stats category, but **invented filenames are now proven
+  to work** (obs #019). `tools/audit_content.py` detects additions versus overrides globally
+  from current vanilla — no `// override` comment is required — and checks block completeness.
+  Invented + complete and original + complete Greataxe blocks produced
+  identical results. Use a **complete current-vanilla entry block** for every redefinition;
+  the minimal invented-file block reset omitted fields and removed actions. Equipment packs
+  must remain in `Equipment.txt`; loot tables in `TreasureTable.txt`.
 - To escape old full-file copies and Larian patch drift: **attribute first**, then move only
-  intentional owner blocks into minimal source files and re-curate them. Do not delete
-  vanilla entries to express removals — entry deletions cannot be represented as pak overrides.
-- Before a large migration, add an incremental flag-review workflow and make the build enforce
-  strict/stale manifest state; manual flag append + manual strict collection is the current
-  fallback, not a safe bulk-migration interface.
+  intentional owner changes into small invented-name files. For each override, copy the
+  **complete block from current vanilla** (not an old repo template), apply the intentional
+  edits, and re-curate the block. This avoids both patch drift and omitted-field reset.
+  Do not delete vanilla entries to express removals — entry deletions cannot be represented
+  as pak overrides.
+- For a large migration, use `incremental` → owner curation → `collect --strict` → `check`
+  for each small batch. Variant packing enforces the same freshness gate before staging, so
+  new, uncurated, or stale blocks cannot silently ship. Source-block deletion and legacy-row
+  cleanup remain separate owner-authorized steps.

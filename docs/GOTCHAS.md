@@ -8,11 +8,11 @@ promote to AGENTS.md if a session could trip over it without looking.
 ## 1. Loading & mounts
 
 - **Current stats route (post-relocation 2026-12-27):** repo layer files are build input;
-  only the installed pak loads. Inside a pak, stats belong under the mod's own module folder:
-  vanilla-named files are the proven override route, while invented names are proven for
-  additions (details §11). Equipment/treasure categories remain file-name-keyed. The old loose
-  `Data/Public` file-identity model — including its invented-name correction — is historical
-  (§12), not a current loading route.
+  only the installed pak loads. Inside a pak, stats belong under the mod's own module folder.
+  **Both vanilla and invented filenames are proven for overrides** (Greataxe probe, §11);
+  redefinition blocks must be complete. Equipment/treasure categories remain file-name-keyed.
+  The old loose `Data/Public` file-identity model — including its invented-name correction —
+  is historical (§12), not a current loading route.
 - Story live channel = the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount
   (E8b ✅ 2026-10-31: vanilla-named file with appended rules spawned a wolf). The
   `Data/Public/<Module>/Story/` mount **never fires** (E1/E7 nulls). Invented
@@ -600,7 +600,15 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Treasure tables with item ids that have no root template (`I_ARM_*_Body`) silently
   drop ZERO items — body armor goes via direct `TemplateAddTo` of real `ARM_*`
   templates instead; log GenerateTreasure failures loudly (v3.37).
-  `ST_ArmorShield` unusable (StartLevel 6).
+  Historical NPC-gear note called `ST_ArmorShield` unusable (StartLevel 6), and v3.28
+  moved Chaos NPC shields to direct templates. That does **not** make its player vendor
+  route redundant: on 2026-12-27 all 11 active custom `ARM_Shield_*` refs mapped only to
+  `ST_ArmorShield`; the owner kept the route for custom shop stock.
+- ⚠️ **Weapon-table skips also remove item sources (2026-12-27).** The five
+  level-scaled `Equip.lua` tables are the only treasure refs for all **107 new Weapon
+  entries** (46/24/20/8/9); tier-4/base-4+ `GenerateTreasure` uses them, and martial
+  ranged has no staged parent. The owner kept all five. The finesse override also
+  removes `Rapier_2`/`Scimitar_2` from their only known table source; explicitly accepted.
 - Spell ids/class/level must pass BOTH checks after any registry edit:
   `tools/spell_registry.py` (id→name/BG3-level/classes + BANNED, hard-gated in
   gen_teams.py) and `tools/parse_wiki_spells.py --check` vs `docs/wiki-dumps/`
@@ -1079,13 +1087,33 @@ promote to AGENTS.md if a session could trip over it without looking.
   channel (they overrode per layer) until the repo moved out on 2026-12-27; that channel
   no longer exists locally — see §12 (historical).
 - **Proven routes from the own module folder** (`Public/<Folder>/Stats/Generated/...`):
-  entry redefinition with vanilla file names (UtutsCoreLibrary, EncountersOverhaul,
-  enemies_full_rework all ship Armor.txt/Passive.txt/Spell_*.txt; enemies_full_rework
-  redefines 268 vanilla entries), key override (d20initiative ships
-  `key "InitiativeDie","20"` in its own Data.txt over vanilla's 4), and invented
-  file names also load inside a pak (ManyMoreMonsters' "MMM Character.txt").
-  **Not yet proven from a pak: TreasureTable.txt overrides** (no shipped mod does
-  it) — V5 in-game validation pending.
+  entry redefinition with **vanilla OR invented file names** (controlled Greataxe probe
+  below), key override (d20initiative ships `key "InitiativeDie","20"` in its own
+  Data.txt over vanilla's 4), invented names for additions (ManyMoreMonsters'
+  "MMM Character.txt" and our `CHAOS_*.txt`), and **custom/new TreasureTable.txt tables
+  from a pak** (observation 021: custom `FOR_Random_Ring` and `ST_ClothArmor_Shoes`
+  generated real items from the Extended pak through raw-console `Osi.GenerateTreasure`
+  after relocation). **Redefining an existing vanilla treasure table is also PROVEN**
+  (observation 022: a temporary guaranteed Danthelon probe generated 85 items, including
+  a unique blue/Rare +2 Charisma custom ring). That probe changed only Danthelon's roll
+  from `0,65;1,1` to `1,1`. Observation 023 later loaded the exact approved build and
+  produced two valid probable misses with guaranteed non-ring output but no custom ring;
+  that is not positive low-percent or rate proof. Observation 024 then proved an actual
+  vendor-stock route: after controlled depletion/reset, Arron's `DEN_Entrance_Trade`
+  generated a new custom `FOR_Random_Ring_Con_2` ring with its exact tooltip. This proves
+  that vendor parent route and temporary guaranteed override, not Danthelon/LOW wiring
+  or the approved rate. Binary encounter wiring and other vendor routes remain
+  unverified; see §14.
+- ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
+  Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
+  Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
+  the entry, but omitted fields reset: **Bludgeon / Weight 1 / no special actions**. Probe C
+  (same invented filename, complete current-vanilla block, only Damage → 2d12) preserved
+  **Slashing / 3.15 / prepare-lacerate-cleave**. Probe D (original `Weapon.txt`, same
+  complete block) matched C exactly. B (original + minimal) was not run. Fresh mod log and
+  live modsettings UUID were verified after every arm. **Rule:** invented filenames work for
+  overrides, but never rely on omitted fields inheriting from the old entry — copy the complete
+  current-vanilla block and edit it deliberately; clear a field explicitly with `data "K" ""`.
 - **Layer precedence when merging the four repo layer dirs (formerly Data/Public)
   into one module file** (generator v2, `tools/build_variant_stats.py`): later layer wins a
   (kind, name) conflict. `SharedDev > Shared` confirmed in-game (MaxXPLevel
@@ -1099,11 +1127,45 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Generator v2 semantics: winner's manifest decision applies; unlisted winners
   compare against their own layer's vanilla (identical → omit; differs →
   Extended only; absent → entries in baseline ffdc1a0 are LEGACY, excluded from
-  both per owner ruling; absent tables ship Extended per the unlisted-table
-  ruling, which keeps `T_ST_ArmorShield` references intact). Treasure tables are
-  atomic (whole-table verbatim); subtable manifest lines are ignored (names
-  repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
+  both per owner ruling; absent tables ship Extended per the unlisted-table ruling).
+  `ST_ArmorShield` is now explicitly `extended` after its full vendor route was reviewed.
+  Treasure tables are atomic (whole-table verbatim); subtable manifest lines are ignored
+  (names repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
   (setXPMode.sh hardlinks) and are skipped by the generator; XPData.txt supplies the curve.
+- ⚠️ **Treasure line-set comparison is not a complete review oracle (2026-12-27).**
+  The generator still compares payload line SETS: comment-only edits can ship as
+  changes, while order/duplicate-count edits can be omitted (`PLA_ZhentarimTrader_Extra`
+  changes three `"-1"` headers to `"1,1"` but is set-identical). The owner chose `skip`
+  for PLA: vanilla forced drops remain. Larian semantics are `"-1"` = forced one,
+  ignoring level restrictions; `"1,1"` = normal guaranteed one, subject to restrictions.
+  `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
+  comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
+  unlisted report excludes listed and set-hidden tables, so it is not the full review
+  inventory (0 unlisted and 0 open decisions; original queue closed, after the
+  SharedDev/ring/WLD/shield/weapon/special/gold-valuables batches, shoes/boots
+  reaffirmation, clothes coverage, necklace/ring ruling, four cloth-armor keeps,
+  ring-trader stock, batch-081 supplies/automaton/book skips, batch-082 exploration
+  decisions, batch-083 goblin-corpse keeps, batch-084 tutorial-loot keeps, batch-085
+  guaranteed-drop skips, batch-086 Druid-treasure skips, batch-087 TrueSoul-treasure
+  skips, batch-088's Harpy corpse skip plus Nest/HiddenChest keeps, batch-089's two
+  Myconid reward skips, batch-090's nine exact early-forced skips, batch-091's eight
+  exact UND-forced skips, batch-092's nine graph-proven early-T_ skips, batch-093's 11
+  graph-proven UND-T_ skips, batch-094's five strict vanilla-subset skips, and
+  batch-095's six owner-reviewed central-route Extended keeps, and batch-096's nine
+  owner-reviewed post-import subset skips, and batch-097's six owner-reviewed superset
+  Extended keeps, batch-098's owner-approved butler-hat skip, batch-099's four
+  owner-reviewed mixed ring/clothes skips, batch-100's owner-reviewed weaponsmith
+  Extended keep, batch-101's five owner-approved mixed-table skips, batch-102's seven set-C skips,
+  and batch-103's final four set-D skips). The original 200-row queue is closed; new/unlisted
+  blocks still require explicit curation and enforced build gating.
+  Global-vanilla notes use the audit's whole extract
+  (including Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
+  names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
+  batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
+  collisions are errors. Current Extended: **82 tables / 636 refs / 0 variant-only
+  errors / 0 already-vanilla warnings**. Removing `ST_ArmorShield` in a current-stage
+  copy still produces 2 errors; the two SharedDev supply tables are identical to vanilla
+  Shared and their removal mutations produce 0 errors.
 - ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected
   from throughout a source file and re-emitted at the top, so a source line
   without a trailing newline (only possible for a file's final line) fused with
@@ -1164,8 +1226,88 @@ Consequences:
   Lua runs (a stale timestamp = never loaded); (2) `Script Extender Logs/Extender Runtime
   *.log` per launch; (3) a `ModuleShortDesc` entry for the mod UUID in
   `PlayerProfiles/Public/modsettings.lsx` (the LIVE file — the profile-root
-  `modsettings.lsx` is a stale 2024 artifact). Fix = enable in the Mods menu
-  (Enable all) + full game restart; mod-list changes do not apply mid-session.
+  `modsettings.lsx` is a stale 2024 artifact); and (4) the **full ordered Folder+UUID
+  module list** against a known-good backup, not just the one mod being tested. The
+  Chaos log can be replaced on a save reload, so preserve each required witness before
+  the next reload. Fix =
+  restore the exact known-good modsettings/module set + full game restart; **do not
+  blindly Enable all**, because inactive paks may be present (`ModFixer.pak` in
+  observation 024). Mod-list changes do not apply mid-session.
 - Same-UUID variant swaps (Core/Extended/Dev paks) are safe file-wise, but after any
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
+
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–025, 2026-12-27)
+
+- Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
+  inventoryHolder, tableID, level, finder)` worked there and generated real items from
+  custom own-module pak tables. Observation 021 used new custom tables; observation 022
+  then proved an existing-vanilla redefinition with a temporary guaranteed Danthelon ring.
+  Argument 3 is the effective **treasure level**, independent of character level: level-7
+  characters produced the predicted explicit-level 5/8/13/14 bands. Never use
+  `Osi.SetLevel` for this; it historically hard-crashed bg3.exe.
+- Observation 022's probe-only pak (SHA256 `7c847ed7…`) differed from the approved build
+  only by Danthelon `0,65;1,1` → `1,1`; the other 174 tables were identical. One roll
+  generated 85 items, including a unique blue/Rare +2 Charisma ring and 3 Revivify scrolls.
+  The custom ring is decisive; Revivify is secondary because vanilla fallback has it too.
+  Source was restored before installation and the exact Core profile was restored afterward.
+- Observation 023 loaded the exact approved Extended artifact (SHA256 `2d380d91…`) and
+  passed the fresh-log/runtime/modsettings/`!chaos_root` 1958 load gate. At explicit level
+  7, Danthelon produced 85 items including 3 trap-disarm kits but no ring; after a clean
+  reload, LOW produced normal gold/gems/jewels only. **Guaranteed non-ring output is the
+  execution control:** control output + no ring = valid probable miss; zero output =
+  suppressed/failed call, not a trial. Danthelon's +1 Charisma necklace is a separate
+  clothing route. Two misses give no positive low-percent witness or rate measurement;
+  vendor phase was not performed. Later reloads without documented fresh calls/controls
+  were not counted. The exact Core profile was restored afterward.
+- Observation 024 proved **actual vendor stock**, not just raw generation. Arron's
+  placed template uses `DEN_Entrance_Trade`; a temporary complete atomic parent override
+  added one guaranteed `T_FOR_Random_Ring` roll. Initial custom stock was baseline only.
+  On a disposable level-7 save, the owner bought one Revivify scroll and the one custom
+  Amethyst ring (3→2 and 1→0), saved, took one long rest, saved/reloaded, and verified
+  purchase persistence. Controls regenerated (Revivify 3, torches 2), and a **new Dark
+  Ring — Rare, Constitution +2, Proficiency in Constitution Saving Throws — matched
+  `FOR_Random_Ring_Con_2` exactly**. The six-variant pool makes the changed ability
+  valid and rules out simple rollback of the bought Cha ring. This proves Arron's live
+  vendor route and temporary parent override, plus a working reset route in that save;
+  it does not prove initial stock origin, Danthelon/LOW wiring, approved `0,65;1,1`
+  behavior, or a rate. Initial vendor stock can persist across pak swaps, so depletion,
+  a guaranteed control, and purchase-persistence checks are required for attribution.
+  The full active Folder+UUID module set matched backup; other mods remain outside the
+  offline attribution graph. Exact Core was restored afterward.
+- Observation 025 isolated Arron's remaining necklace chain. The temporary pak omitted
+  only packaged `ST_DEN_Trader_Ranged_Arrows`; the mod-wins graph then had no Arron
+  all-clothes route. On a level-7 disposable save, the initial `ARM_Zeth_DEX_Necklace_1`
+  was bought 1→0 with one Revivify 3→2, and a reload proved those depletions persisted.
+  One full long rest regenerated all controls (Revivify 3 / torches 2 / tools 4 / kits 5)
+  and produced a new **Bronze Pendant — Uncommon, Constitution +1 — matching
+  `ARM_Zeth_CON_Necklace_1` exactly**, different from the depleted item. This proves the
+  remaining `DEN_Entrance_Trade` → armor → magic-armor → necklace-wrapper →
+  `ST_ClothArmor_Necklace` chain is live and sufficient at level 7. It does not prove
+  approved-build all-clothes behavior/contribution, Danthelon/LOW wiring, initial-stock
+  origin, or a rate. Exact Core was restored afterward.
+- **Vendor-stock attribution harness (observations 024–025):** initial stock is baseline
+  only. Deplete every custom/ambiguous target wearable, save/reload and prove depletion
+  persisted, then use one documented reset with a guaranteed regeneration control.
+  **Never sell or make undocumented transactions:** sold items re-enter vendor stock and
+  can mimic regeneration; log every permitted depletion purchase. Record full
+  name/rarity/all boosts/description and compare the candidate with every current-vanilla
+  stat sharing its root GUID, resolving effective `using`-chain rarity/boosts. Name and
+  description alone can be shared with vanilla; identical or unresolved collisions are
+  ambiguous, not positive. Require the exact artifact hash, fresh logs/`!chaos_root`, and
+  the full **ordered** active Folder+UUID module list. A positive proves only the route
+  left live by that probe, never an unmeasured probability.
+- Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
+  produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
+  Changing finder alone did not unlock A; a fresh recipient or clean reload did, and
+  reusing the finder worked. This is a raw-probe-route observation, **not** normal
+  chest/corpse/vendor loot semantics. Calls may print no output; the inventory change
+  is the witness. Raw client calls do not appear in the server ChaosReinforcements.log.
+- Overlapping guaranteed subtables rolled independently in two live probes:
+  `ST_ClothArmor_Shoes` at explicit level 8 produced one green/+1 and one blue/+2 pair;
+  `Clothes_Magic_Random` at explicit level 14 produced one SL7+ pool item plus one SL14+
+  blue/+2 necklace. The owner chose to **keep this multi-item behavior for this PR**.
+  Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
+  Actual binary encounter wiring and other vendor routes remain unverified; Arron's
+  guaranteed parent route is proven by observation 024 and its remaining necklace chain
+  by observation 025.

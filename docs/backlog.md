@@ -6,39 +6,161 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## Repo layer-file cleanup (formerly Data/Public; from 2026-12-26)
 
-- **Proper attribution + cleanup pass over the repo layer files (owner, 2026-12-26)**: owner
-  suspects a pre-mods-era "mod" (back when players updated core files directly,
-  before pak mods existed) was installed long ago and accounts for many of the
-  layer-file diffs vs fresh vanilla — owner is certain they did not make all these
-  changes themselves. Curation v1 therefore marked everything except the local test
-  items `extended` — a coarse safe default, not an attribution result. TODO: proper
-  pass over `variant-review/v3-classification.txt` + the per-file diffs in
-  `variant-review/v3-review/`: identify which changes are the owner's own vs
-  inherited from that old core-file mod, remove (or explicitly re-decide) anything
-  the owner did not add, then re-curate the affected flags. Side effect: sharpens
-  the Core/Extended boundary (plan D2) — once attribution is known, real
-  `both`/`core` candidates can be marked instead of everything-extended. Related:
-  the balance-mod split item below.
+- **Attribution + cleanup over the repo layer files (owner, 2026-12-26; pass 1
+  checkpoint 2026-12-27)**: owner suspected many diffs came from a pre-mods-era
+  direct-Data mod or Larian patches, and chose manual per-file review rather than
+  automated authorship labels. Pass 1 is curated and collected: **527 extended /
+  18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
+  **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
+  entries. Entry/key review is verified. The original treasure queue is **200/200 resolved,
+  0 open**; no earlier-listed, absent, set-hidden, or unlisted-changed review rows remain.
+  Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
+  weapons, retained vanilla PLA, skipped three active-identical comment overrides,
+  skipped ten Shared gold/valuables tables, reaffirmed eight Shared shoes/boots
+  tables as extended, resolved 22 clothes alternate/orphan routes as covered while
+  retaining all 22 as `extended`, skipped two unique UND_Tower chest overrides,
+  reaffirmed six necklace tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`,
+  reaffirmed the final four cloth-armor tables as `extended`, then approved
+  `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
+  Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
+  own-module custom pak treasure tables and the shoes level-8 / clothes level-14
+  independent rolls; the owner kept that multi-item behavior for this PR. Observation
+  022 then proved an existing-vanilla redefinition with a temporary guaranteed
+  Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring). Observation
+  023 loaded the exact approved build and produced two valid probable misses with
+  guaranteed non-ring output but no custom ring; this is not positive low-percent or rate
+  proof. Observation 024 then proved a temporary guaranteed Arron parent override in
+  actual vendor stock after controlled depletion/reset; this does not positively verify
+  the approved low-percent Danthelon/LOW routes or their rate. Observation 025 then
+  proved Arron's remaining armor-to-necklace chain sufficient at level 7 after isolated
+  depletion/persistence/reset; approved-build all-clothes contribution, Danthelon/LOW,
+  and rates remain open. Batch 081 then skipped six supplies/automaton/book overrides.
+  Batch 082 skipped two minor exploration packs, rebased Minor/Major to current vanilla
+  plus only the documented ring/clothes roll, and kept Additional unchanged. Batch 083
+  explicitly kept both generic goblin corpse overrides as `extended`. Batch 084 kept all
+  seven tutorial loot overrides as `extended`. Batch 085 skipped `CHA_LooterBackpack`,
+  `WLD_CHA_BanditLockpick`, and `DEN_CapturedGoblin`, restoring two guaranteed trap-disarm
+  kits and the captured goblin's forced `-1` dagger roll. Batch 086 skipped all four
+  `DEN_DruidTreasure_*` tables, restoring their vanilla supply/gold rolls and forced
+  SerpentVenom/Robe of Summer drops. Batch 087 skipped all three
+  `FOR_DeathOfATrueSoul_*` tables, explicitly accepting their ring/clothes reach reduction
+  and restoring SeluneStash's forced `-1` amulet. Batch 088 skipped only
+  `DEN_Harpy_Corpse` to restore `T_Gold_Meager`, while keeping `DEN_Harpy_Nest` and
+  `DEN_Harpy_HiddenChest` Extended to preserve the new nest-ring source and graph reach.
+  Batch 089 skipped both `UND_MyconidRevenge_QuestReward_*` tables, restoring forced `-1`
+  Evil/Good amulet rolls while preserving their refs and stats through vanilla. Batch 090
+  automatically skipped nine exact early-Gustav forced-header matches with identical refs,
+  no outgoing `T_` refs, and proven vanilla item fallback; `T_`-ref and content-changing
+  rows remain open. Batch 091 automatically skipped the remaining eight exact `UND_`
+  forced-header matches, preserving all 13 valid item definitions through vanilla. Batch 092
+  skipped nine early `T_`-ref exact matches only after every mutation preserved effective
+  packaged+vanilla ancestry and all nine valid item definitions. Batch 093 skipped the remaining
+  11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid
+  item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review, with byte-identical output. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review, with byte-identical output. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Batch 102 skipped all seven owner-approved set-C tables with the same gates. Batch 103 skipped the final four set-D tables and closed the original queue. Current flags + manifest are **2,144 = 558 extended / 18 dev / 1,568 skip**, with **200 resolved / 0 open** and clean-HEAD offline comparison PASS. Batches 083, 084, 095, 097, and 100 were content-neutral, so no pak
+  rebuild was needed; batches 085–094, 096, 098, 099, 101, 102, and 103 changed only the generated treasure table and were
+  built offline. Nothing was installed.
+  The content-audit queue is clear: all three variants pass `--audit-strict`
+  offline with zero findings. The six Character overrides were completed on
+  2026-12-27, and `MaxXPLevel` was resolved using the in-game-proven
+  `SharedDev > Shared` reference (vanilla 12; intentional repo value 50 remains).
+  The owner's ability edits and eventual source cleanup/migration into a minimal
+  set of clearly named files remain open; see `docs/HANDOVER.md`. `python3 tools/variant_review.py diffs [FILE ...]`
+  regenerates review diffs without touching flags/manifest. Workflow and batch
+  safeguards: `docs/attribution-workflow.md`; current evidence: `docs/HANDOVER.md`.
+  Related: the balance-mod split item below.
 
-- **Review-workflow fix: table-level treasure flags (found in the Phase 3 audit,
-  2026-12-26)**: the classifier's flat name-keyed parser makes subtable flag
-  lines ambiguous (subtable names repeat up to 699x per file) and hid 151
-  changed tables + 11 legacy entries from the flags file entirely; it also
-  mislabels repo-blocks-absent-from-current-vanilla as "unchanged". Before the
-  attribution cleanup pass re-curation, rework `tools/classify_game_changes.py`
-  + `tools/variant_review.py` to emit treasure flags at TABLE level
-  (hierarchy-aware: header + all subtable/object lines as one unit) and to
-  surface legacy entries as their own category. `build_variant_stats.py`
-  already computes the table-level changed-set itself, so v1 builds are
-  correct; this fix is for trustworthy future curation.
+- **Treasure curation + pack-gate integration (review tooling + standalone
+  reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
+  winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
+  implemented and verified. The owner batches applied all 200 original decisions; the queue is
+  closed. Incremental review and enforced variant build gating are implemented
+  (`59edaba`); source-block cleanup and the 24 ignored legacy subtable rows need
+  separate authorization. Measure Core/Dev staged-reference baselines and decide
+  whether `pack_mod.sh` should also enforce `validate_staged_treasure.py`
+  automatically; that treasure-reference gate remains manual today. `ST_ArmorShield` removal remains the
+  proven failure case (2 staged errors), but the owner kept the full route after the
+  item-source review. Bare engine categories remain outside the gate's scope and need
+  separate semantics if desired.
 
-- **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
-  generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
-  fall to the unlisted Extended/Dev default. The generator also discards the manifest's
-  `:: uncurated` marker, and `pack_mod.sh` never runs `collect --strict`. Before a bulk
-  sparse-file migration, add non-destructive incremental review, surface new/unlisted blocks,
-  and fail the build on uncurated or stale manifest state. Current fallback: manually append
-  curated flag lines + run `collect --strict` (workflow: `dual-release-plan.md` §8).
+- **Pre-PR wearable + custom-ring drop/vendor coverage (owner rulings 2026-12-27)**:
+  the 22 alternate/orphan clothes tables, six necklace vendor tables, four final
+  cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
+  `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
+  as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
+  rings. The clothes pool has **60 direct items / 19 packaged occurrences in 18 packaged parents**;
+  its effective direct/base-layer/four-layer/packaged ancestor counts are **18/38/48/20**.
+  The ring selector has **12 items / 18 packaged occurrences in 18 packaged parents**, with
+  effective counts **18/35/44/19**. `DEN_Weaponsmith_Trade` and
+  `ST_DEN_Trader_Ranged_Arrows` remain clothes parents at `0,65;1,1` (about 1.5%).
+  Batch 087 and batch 088 are earlier checkpoints; batch 099 removed four mixed ring/clothes
+  parents, batch 101 removed Thayan's custom ring parent, and batches 102/103 restored set C/D
+  with no ring/clothes metric changes. Current scoped graph evidence: `build/treasure-review/batch-103-set-d-skips/graph-reach.log`
+  and `comparison.log`; earlier checkpoints are historical.
+  Observation 024 proved
+  Arron's live vendor route with a separate temporary guaranteed parent probe; the
+  approved Danthelon/LOW routes remain
+  unverified.
+  **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
+  shoes level 8 and `Clothes_Magic_Random` level 14, and observation 022 proved an
+  existing-vanilla override with a temporary guaranteed Danthelon probe. Observation 023
+  passed the approved build's load/call controls but produced two valid probable misses,
+  not a positive low-percent witness. Observation 024 then produced a positive actual-stock
+  witness for Arron's temporary guaranteed parent route after controlled depletion/reset;
+  observation 025 then proved the remaining Arron necklace chain sufficient at level 7
+  with no Arron all-clothes route in the temporary mod-wins graph. The owner kept the
+  multi-item behavior and made no band edits. A positive approved-low% witness,
+  Danthelon/LOW actual stock, the approved all-clothes contribution, and the live rate
+  remain open verification items.
+  **Beta scheduling note (owner, 2026-12-27):** the current vendor state is accepted
+  for the beta tester because confirmed Arron is his primary trader until level 5–7.
+  Further vendor testing is deferred to a later round, **not cancelled or marked
+  complete**. Revisit the items below before calling vendor coverage complete; the
+  v4.3 public beta does not close them or prove the untested routes.
+  **Deferred past the v4.3 beta (not complete):**
+  1. Verify actual stock for the two new ring-trader overrides with a fresh authorized
+     accessible vendor/save (Arron's mechanism proof does not substitute), and complete
+     the intended very-low-chance mob-drop/specific-trader routes, including the unwired
+     body/cloak/shoes/boots vendor wrappers.
+  2. Choose the necklace vendor's roll (currently guaranteed `1,1`; chain sufficiency
+     is now live-proven by observation 025) and resolve `DEN_Weaponsmith_Trade`'s
+     duplicate guaranteed vendor-chain plus direct all-clothes routes/contribution.
+  3. Decide all-clothes coverage in ring-only parent
+     `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Batch 101 restored
+     `FOR_ThayanCellar_Coffin_First` to current vanilla, so its former custom ring route
+     is intentionally no longer shipped. Shared parent subtables can be weighted
+     alternatives, not independent ring+clothes rolls.
+  4. Review guaranteed vendor rolls and DisplayCase frequency weights. Boots level 8
+     and robe levels 4/7/9/12/22+ remain individually unprobed; shoes level 8 and
+     `Clothes_Magic_Random` level 14 are proven and intentionally retained.
+  Preserve tier level gating, avoid duplicate rolls, run
+  `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
+  All 200 original review decisions are resolved and the queue is empty; this does not authorize source-block or legacy-row deletion.
+
+## Owner ideas under discussion (2026-12-27)
+
+- **Content-audit `--diff` / `--report` (owner idea, 2026-12-27)**: extend
+  `tools/audit_content.py` with an optional active-line diff against the selected
+  current-vanilla block, accepting no filter (all files), one file, or one entry;
+  and a concise release report such as `docs/changed_items.md` (one line per
+  changed item with a short recap, not every field). Keep this separate from the
+  strict completeness gate; define the report format with the owner before
+  generating a tracked release document.
+
+## Beta follow-ups (owner decisions 2026-12-27)
+
+- **Full V5 Core/Extended in-game validation — deferred past the v4.3 beta**: especially
+  Core mobs whose `Equip.lua` gear refs resolve to Extended-only entries. The owner
+  explicitly deferred this until after beta feedback; do not mark it complete.
+- **Option-A HP clamp — deferred for v4.3**: observation 026 proves numeric MaxHP reads
+  (82/82 at level 7; 73/73 at level 11), but both characters were at full HP. Before
+  implementing a clamp, require a measured boosted mob's current/max HP before and after,
+  negative-status semantics, status-removal behavior, save+reload behavior, an
+  owner-selected cap formula, and mutation coverage. No clamp shipped in v4.3.
+- **Beta leggings report — open**: current paks contain the dress-layer files, but that
+  is not reproduction or fix evidence. Capture build/variant, actual installed pak or
+  SHA256, live `modsettings.lsx`, full `ChaosReinforcements.log`, and
+  save/party/location/race/sex/pack/template ID plus the dress/equip log lines. Local
+  request: `build/v4.3-investigations/leggings-evidence-request.md`.
 
 ## Owner ideas under discussion (2026-12-26)
 
@@ -623,9 +745,11 @@ Beyond the villain name + buffs: tint/color or VFX the leader. Candidate primiti
 (`RootTemplate` GUID -> dump Name_GUID, `ValueScale`, `ValueLevel`, `Proficiency
 Group`) for the owner's exact cost-multiplier tiers. Currently Larian tables
 approximate it. Also queued:
-- shields: ✅ shipped v3.28 — `ST_ArmorShield` unusable (StartLevel 6 gate), direct
-  `WPN_HUM_Shield_B_0/C_0/D_1` templates instead; shields are off-hand weapons, the
-  auto-equip listener places them (tank 100%, other Shields-prof melee ~55%);
+- shields: ✅ shipped v3.28 for Chaos NPC equip — the historical note called
+  `ST_ArmorShield` unusable (StartLevel 6 gate), so direct `WPN_HUM_Shield_B_0/C_0/D_1`
+  templates are used instead; shields are off-hand weapons, the auto-equip listener
+  places them (tank 100%, other Shields-prof melee ~55%). This does not replace player
+  vendor stock: the owner kept the full `ST_ArmorShield` shop route on 2026-12-27;
 - ranged weapons for dex-based humanoids: ✅ shipped v3.28 as the ranged-ROLE primary
   weapon (name-pattern role guess + ST_SimpleRangedWeapons/Martial + _1 at tier 4) —
   ✅ bow + elemental arrows CONFIRMED used in-game (owner, 2026-11-11; see playtest item);

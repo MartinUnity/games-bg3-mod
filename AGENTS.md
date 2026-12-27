@@ -107,6 +107,10 @@ stats-category names — GOTCHAS §11):
   ability tokens must be spelled out (`Strength`, NOT `STR` — abbreviations silently
   dropped); `Progressions` refs UCL **TableUUIDs** exactly; LevelOverride+Progressions
   grant real levels on top of the cumulative Vitality curve → set Vitality = level-1 pool.
+- ⚠️ Pak overrides (Greataxe probe 2026-12-27, obs #019): **invented filenames work**, but
+  redefinition blocks must be **complete current-vanilla entries**. A minimal block reset
+  omitted fields and removed weapon actions; complete blocks in invented and original files
+  matched exactly (GOTCHAS §11).
 - ⚠️ Stats **categories are file-name keyed**: `new equipment` packs load ONLY from
   `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
   new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`
@@ -185,8 +189,15 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ## Validate after touching things
 
+- Content audit: `tools/pack_mod.sh` now audits the staged stats before packing
+  (warnings by default; `--audit-strict` / `AUDIT_STRICT=1` blocks the pak).
+  Standalone: `python3 tools/audit_content.py <staged-Public> [--strict] [--md REPORT]`;
+  fixtures: `python3 tools/test_audit_content.py -v`. Rules + README regeneration:
+  `docs/content-audit.md`.
 - Treasure tables: `python3 tools/validate_treasure.py` (exit 1 on duplicate entry
-  names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
+  names or dangling `I_`/`T_` refs; `--strict` escalates warnings); after variant
+  staging also run `python3 tools/validate_staged_treasure.py <staged-Public>`
+  (catches variant-only dangling refs from skipped custom content; manual gate today)
 - Story goals: channel **dormant** — no goal files to validate (removed 2026-12-26).
   Tooling remains for a revival: `tools/check_goal.py` / `tools/compile_goals.py`
   (grammar + per-rule compile gates; both report "no goal files" today),
@@ -238,10 +249,13 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/pak-switch.sh core|extended|dev` rebuilds + swaps the installed pak
   (same mod UUID — only ONE variant loadable at a time; reload game between
   switches). Flag curation: `variant-review/v3-flags.txt`
-  (`both|core|extended|dev|skip`; `dev` = local-only test pak = extended +
-  dev-flagged blocks, never released) → `python3 tools/variant_review.py
+  (`both|core|extended|dev|skip`; actual: core = Core-only, extended = Extended+Dev,
+  dev = Dev-only, both = all three; Dev is local-only, never released) → `python3 tools/variant_review.py
   collect --strict` → manifest `mods/chaos-reinforcements/variant-manifest.txt`
-  feeds `tools/build_variant_stats.py`. **Re-run `collect --strict` after every flag edit**:
+  feeds `tools/build_variant_stats.py`. Review diffs: `python3 tools/variant_review.py
+  diffs [FILE ...]` regenerates per-file diffs without touching flags/manifest; manual
+  attribution batches: `docs/attribution-workflow.md`.
+  **Re-run `collect --strict` after every flag edit**:
   the pack script does not enforce it yet. Do not park layer dirs; `local-datamode.sh` and
   `probe-loose-loading.sh` are obsolete. Classification/generation retain only a legacy
   `<layer>2` read fallback for old worktrees.

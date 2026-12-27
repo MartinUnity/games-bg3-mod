@@ -2,6 +2,774 @@
 
 ## Open right now
 
+- **V4.3 PUBLIC RELEASE CUT (2026-12-27, branch `release/v4.3`, tag `v4.3`) — Core + Extended built and verified; exact old Core profile restored.**
+  Owner priority changed: **full V5 in-game validation is deferred until after beta feedback**, not completed. The authorized order was beta leggings evidence, HP-clamp/MaxHP and Mephit investigations, then a **public GitHub v4.3 with Core + Extended only** for the beta tester. Dev must not be released. Vendor coverage also remains deferred and must not be described as complete.
+  **MaxHP / HP clamp:** observation 026 preserves the owner-pasted level-7 `HeroElfFemale | level 7 | HP 82/82` and level-11 `POC_Player_Fighter | level 11 | HP 73/73` results from the existing `!chaos_kit` server command; no temporary Lua was added. Both characters were at full HP. This proves numeric current/max HP reads through `Wild.lua`, but provides no boosted-mob before/after measurement and no negative-status, status-removal, or save+reload semantics. The owner chose **Option-A clamp deferred for v4.3**. Before any clamp ships, require a measured boosted mob, negative-status and removal behavior, save+reload, an owner-selected cap formula, and mutation coverage. Vanilla `IncreaseMaxHP(-(MaxHP-1))` proves only that the expression exists, not that a clamp is safe.
+  **Mephit:** the owner reports: “I tested summoning mephits, no issues at all; it would immediately crash before, so that is fixed.” This verifies the current Dev build, not the historical root cause. Offline evidence already showed the relevant Mephit/level-4 spell active blocks identical to current vanilla; current Extended/Dev omit the old Character override and its flag is `skip`. No Mephit stats changed.
+  **Leggings:** still open by owner decision. All current variant listings contain `Stats/Generated/Equipment.txt`, `RootTemplates/ChaosDressed.lsf/.lsx`, `Equip.lua`, and `LookTemplates.lua`, but that neither reproduces nor clears the beta report. The evidence request is `build/v4.3-investigations/leggings-evidence-request.md`; v4.3 notes must request the build/variant, installed pak hash, live modsettings/log, and save/party/location/race/sex/pack/template details.
+  **Profile restored exactly:** after a fresh explicit closed-game confirmation, `build/v4.3-investigations/restore-core.log` ends `RESTORE_OK` at 2026-12-27T22:07:10Z. Backup `profile-backup-20261227T215645Z` passed its own hash check; all 21 original Mods files match `mods-sha256-before.txt` and the exact pre-Dev file list/sizes. Original Core is `ChaosReinforcements.pak`, 753,931 bytes, SHA256 `492da4baa2ee1ef6e533d02a59b89c52233cb083977605773d76559972b5066b`; both backup-suffixed files and all unrelated mods are unchanged. `modsettings.lsx` is SHA256 `a7fecf7eebd4ee5750a149cb6c4f426e58d92484bb6c97bbf8005310059ef7c6`; Extended/Dev are absent. This is the old Core profile, not a newly installed v4.3 artifact.
+  **Release candidate verified:** final paks were built without `--install` from an isolated clean clone at `56c098d8042222432306e0d9aea80df7543ff157`, with live `.git` and the current vanilla reference; the clone and source HEADs match. Gates pass: **50 tests**, 19 Lua files with 0 syntax errors, curation 2,144 rows / 0 missing / 0 stale, source treasure 0 errors / 364 known warnings, observation links 0 problems, and strict build + extracted audits with zero findings. Staged treasure is Core **0 tables / 0 refs**, Extended **82 tables / 636 refs**, both 0 errors / 0 warnings. All non-LSF listing metadata and extracted bytes match the verified `e12b2b3` investigation artifacts, and all six final LSF→LSX round-trips match; binary pak hashes were not compared across independent builds. Evidence/markers: `build/v4.3-release/` (`CLEAN_CLONE_OK`, `STRICT_RELEASE_BUILDS_OK`, `V43_CONTENT_PRESERVATION_OK`, `V43_EXTRACTED_AUDITS_AND_STAGED_TREASURE_OK`, `V43_ZIPS_OK`).
+  Final Core: **753,996 bytes**, SHA256 `1479a45e792d85577d7b8500df82fca0242da794b561f19eb39ec6d5d8869079`. Final Extended: **788,450 bytes**, SHA256 `60f3467dd930550e5e4dbd62e61325b419cf59fec34f9a56e8b46035d6e55d26`. Tracked `install/` paks byte-match the clean artifacts and `install/SHA256SUMS.txt` verifies both. The flat five-file zips pass extraction + `sha256sum -c`: Core **532,972 bytes**, Extended **559,900 bytes**; each contains only its variant pak, `install.bat`, `install.sh`, `README.md`, and variant-specific `SHA256SUMS.txt`. The live profile remains the **old restored Core**, not either new artifact. Full V5, the HP clamp, leggings, and deferred vendor coverage remain exactly as scoped above. **Release steps:** push `release/v4.3`, open/merge its PR to `main`, tag `v4.3`, and publish the two authorized zips; no Dev pak was built for release or will be published.
+
+- **MAXXPLEVEL AUDIT RESOLUTION — zero findings in all variants under --audit-strict; no stat value changed; nothing installed.**
+  Current vanilla defines `MaxXPLevel` as **5** in `Shared` and **12** in `SharedDev`; the repo intentionally keeps **50** in `SharedDev`. GOTCHAS §11–12 already records the in-game-proven `SharedDev > Shared` base-pass order, so `tools/audit_content.py` now uses 12 as the reference for exactly two candidates in the `Shared` pak, one from each layer. Cross-pak, cross-family, and more complex duplicates remain `ambiguous-vanilla`; no XPData file or pak content changed.
+  Three fixtures were added: vanilla 12 is identical, vanilla 5 is an override, and same-layer/different-pak duplicates remain ambiguous. The two new precedence tests failed pre-fix with `ambiguous_vanilla=1`; the cross-pak and existing cross-family controls pass before and after. **50 tests pass**. Real Core/Extended/Dev offline packs all pass `--audit-strict` with zero findings: Core **220 new**, Extended **755 = 633 / 117 / 5**, Dev **773 = 633 / 132 / 8**. Every non-LSF listing field and extracted byte is identical to the pre-change artifacts, and all nine LSF round-trips match. Evidence: `build/maxxp-resolution/` (`MAXXP_CONTENT_PRESERVATION_OK`, `MAXXP_STRICT_OFFLINE_PACKS_OK`) and `pre-fix-tests.log`. Curation remains fresh with only the two expected companion category notes; treasure and link checks are unchanged. No install, push, PR, or release.
+  **Next:** full V5 Core/Extended in-game validation, especially Core mobs whose equipment references resolve to Extended-only entries. Gameplay verification, deferred vendor work, beta leggings evidence, HP-clamp/Mephit investigations, optional reporting, source cleanup, and minimal-file migration remain open.
+
+- **CHARACTER COMPLETENESS FIXES — six audit findings cleared; only MaxXPLevel remained at that checkpoint; nothing installed.**
+  Added exactly six lines across `Shared/Stats/Generated/Data/Character.txt` and `SharedDev/Stats/Generated/Data/Character.txt`: `Companion_GiantSpider_5` → `SoundSize="Huge"`; `Companion_Raven` → `SpellCastingAbility="Wisdom"`; Air/Earth/Water Myrmidon wildshapes → `Strength`; Fire Myrmidon → `Dexterity`. The owner selected Huge/Wisdom after repo analogues conflicted with vanilla. The four Myrmidon values are independently supported by exact current-vanilla entries, each form's highest physical ability, and analogous physical elementals. All existing stats and intentional edits were preserved; the `_12` forms inherit from the fixed parents. `MaxXPLevel` was not touched.
+  Offline audits are now Core **220 new / 0 findings**, Extended **755 = 633 new / 117 overridden / 5 identical**, and Dev **773 = 633 / 132 / 8**; Extended/Dev have only the one `MaxXPLevel` ambiguous-vanilla finding. The pre-fix Extended audit contained all six targets plus MaxXPLevel, providing the failing pre-fix mutation evidence. Generated Extended/Dev `Character.txt` equals the pre-fix artifact plus exactly the six requested insertions; every other non-LSF file and all package paths are unchanged, Core has no non-LSF changes, and all nine LSF round-trips match. Flags/manifest hashes are unchanged and the manifest is fresh; the two companions produce expected category notes because they now match current vanilla exactly, while their `extended` decisions remain unchanged. README regenerated at **633 / 117 / 5**. **47 tests pass**; source treasure validation is 0 errors / 364 known warnings; staged treasure is Core 0 tables/refs and Extended/Dev 82 tables/636 refs with zero errors/warnings; observation links and the CRLF-aware diff check are clean. Evidence: `build/character-audit-fixes/final/` (`CHARACTER_FIX_COMPARISON_OK`, `CHARACTER_AUDIT_MUTATION_OK`). No install, push, PR, or release; live profile hashes remain unchanged.
+  **Next:** `MaxXPLevel` was resolved in the newest entry above; continue with full V5 Core/Extended validation. Gameplay verification, deferred vendor work, beta leggings evidence, HP-clamp/Mephit investigations, optional reporting, source cleanup, and minimal-file migration remain open.
+
+- **INCREMENTAL CURATION + ENFORCED BUILD GATE — implemented and verified offline; nothing installed.**
+  `variant_review.py incremental` now appends only missing required rows as uncurated `flag=both,1`, preserves every existing flag byte and the newline style, regenerates review diffs, and never reads or modifies the manifest. The read-only `check` validates invalid/duplicate/uncurated/missing/stale flag state and manifest freshness by **parsed decision maps**, not header bytes (the header's absolute flags path legitimately differs in a clean clone). `collect --strict` shares the manifest renderer and runs the full gate. The generator and every variant `pack_mod.sh` build now fail by default on unlisted changed/addition/table winners and stale manifest decisions; the pack gate runs before staging or Divine. `--allow-unlisted` / `ALLOW_UNLISTED=1` permits only missing rows for explicit review evidence and never relaxes malformed, duplicate, invalid-variant, uncurated, or stale state. Workspace-only packs and `--remove` are unchanged.
+  Real-repo verification: `incremental` appended **0** rows; flags and manifest hashes stayed unchanged; `collect --strict` reproduced the manifest byte-for-byte; `check` reports **2,144 rows / 0 missing / 0 stale / 0 category changes / fresh=True**. **47 tests pass**, including hermetic generator fixtures and fake-Divine pack fixtures that cannot touch the profile. Offline Core/Extended/Dev packs have **34/42/42 entries**; package paths, all non-LSF listing metadata and extracted bytes match batch 103, and all nine RootTemplate LSF round-trips are identical. A disposable-clone `CHAOS_GateMutation` addition is rejected by the new default check/generator/pack, built only with the explicit opt-out, and was silently generated + packed at pre-fix HEAD `2286dea`; the new unit tests also fail there for the intended reasons. Evidence: `build/gate-check/` and `build/gate-check/mutation/`. No game-data, flags, or manifest content changed; no install, push, PR, or release.
+  **Next:** for every new block use `incremental` → owner curation → `collect --strict` → `check`; variant packing enforces the same gate automatically. Source-block cleanup and the 24 legacy subtable rows still require separate authorization. The content-audit queue is clear in the newest entries; full V5 validation, gameplay verification, deferred vendor work, beta leggings evidence, HP-clamp/Mephit investigations, optional reporting, and eventual minimal-file migration remain open.
+
+- **BATCH 103 OWNER-DIFF REVIEW — final four set-D tables restored to vanilla; original 200-row queue CLOSED; nothing installed.**
+  The owner approved `skip` for `MOO_InfernalTrader_Trade`, `WYR_Circus_KoboldMerchant`, `LOW_Hag`, and `LOW_SteelwatcherTitan_Extra`. Exact sequence-opcode checks with indices/full lines and byte-identical owner diff sections prove every active change: InfernalTrader removes the repo-only forced BarbMonk cloth route and restores vanilla's `-7` dye remover; KoboldMerchant restores all six reviewed header/food/alchemy opcodes, including Neogi Claws, Giant Hamster, and `T_Ingredient_Alchemy_Rare`; LOW_Hag restores Strong leader gold and the `3,1` gems / `9,1` rare-alchemy headers; SteelwatcherTitan restores forced `T_Monster_SteelWatcher` instead of repo `T_Empty`. No source block was deleted.
+  Every individual and combined `ALL_4` mutation passed with zero errors/warnings. Actual post edges, nodes, ancestry, and ring/clothes metrics exactly match the reviewed repo-to-vanilla delta for every mutation. Combined ancestry has four loss nodes and ten gain nodes, all expected; ring direct/base/four/packaged remains **18/35/44/19**, clothes **18/38/48/20**, and packaged direct reach remains ring **18/18**, clothes **19/18**. Item checks cover nine common valid refs, one explicitly approved repo-only route removal, and three restored vanilla refs with shipped definitions. Empty-queue apply/compare handling was tested fail-closed (`ZERO_QUEUE_COMPARATOR_OK`). `graph-reach.log` ends `GRAPH_REACH_OK` and `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,144 = 558 extended / 18 dev / 1,568 skip**, zero uncurated; queue **200 resolved / 0 open**. A clean clone at `33afcdd` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **86 → 82 tables / 669 → 636 refs**: four removals containing 33 refs, no additions, and all 82 common blocks byte-identical. `TreasureTable.txt` changed **53,087 → 50,324 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **755 = 633 / 119 / 3**, Dev **773 = 633 / 134 / 6**, with the same seven findings. README regenerated canonically at **633 / 119 / 3**. Offline post-paks: Core 754,123 / Extended 788,511 / Dev 791,138 bytes; binary pak hashes are not deterministic. Evidence: `build/treasure-review/batch-103-set-d-skips/` (`BATCH_103_COMPARISON_OK`, `BATCH_103_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next:** the original attribution/treasure review queue is complete, and the incremental curation/build gate is implemented in the newest entry above. Source-block cleanup and the 24 legacy subtable rows require separate authorization. Seven audit findings, full V5 validation, gameplay verification, deferred vendor work, beta leggings evidence, HP-clamp/Mephit investigations, optional reporting, and eventual minimal-file migration remain open.
+
+- **BATCH 102 OWNER-DIFF REVIEW — seven set-C tables restored to vanilla with exact delta proof; nothing installed.**
+  The owner approved `skip` for `HAV_HarperQuarterMaster`, `WYR_BlacksmithCellar_Grease`, `WYR_Circus_FacePainter`, `WYR_Bridge_Trader_Art`, `LOW_SteepsTrader_Armor`, `LOW_DevilsFee_Diabolist_Trade`, and `LOW_Figaro_Assistant`. Exact active-line checks and byte-identical owner diff sections prove the complete repo-to-vanilla transformations: HarperQuarterMaster/FacePainter/BridgeTraderArt/FigaroAssistant restore dye-remover headers from repo `-5` to vanilla `-10`; BlacksmithCellarGrease restores the grease-bottle object's first parameter from 0 to 1; SteepsTraderArmor restores `T_ST_DyeRandom` from `7,1` to `10,1` plus the vanilla `-10` dye-remover tail; and DevilsFeeDiabolistTrade restores `T_ST_DyeVeryRare` from `3,1` to `5,1` plus the vanilla `-5` dye-remover tail. No other active-line change is allowed and no source block was deleted.
+  Every individual and combined `ALL_7` mutation passed with zero errors/warnings. Actual post edges, nodes, ancestry, and ring/clothes metrics exactly match the reviewed repo-to-vanilla delta for every mutation. Combined ancestry has zero loss nodes and one expected gain node (the restored dye-remover route); ring direct/base/four/packaged remains **18/35/44/19**, clothes **18/38/48/20**, and packaged direct reach remains ring **18/18**, clothes **19/18**. All 18 common item refs retain valid definitions, and both restored vanilla-only dye-remover refs have shipped definitions. `graph-reach.log` ends `GRAPH_REACH_OK` and `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,140 = 558 extended / 18 dev / 1,564 skip**, zero uncurated; queue **196 resolved / 4 open**. A clean clone at `75782ce` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **93 → 86 tables / 724 → 669 refs**: seven removals containing 55 refs, no additions, and all 86 common blocks byte-identical. `TreasureTable.txt` changed **57,674 → 53,087 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **759 = 633 / 123 / 3**, Dev **777 = 633 / 138 / 6**, with the same seven findings. README regenerated canonically at **633 / 123 / 3**. Offline post-paks: Core 753,484 / Extended 788,769 / Dev 791,715 bytes; binary pak hashes are not deterministic. Evidence: `build/treasure-review/batch-102-set-c-skips/` (`BATCH_102_COMPARISON_OK`, `BATCH_102_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** only four set-D rows remain (`MOO_InfernalTrader_Trade`, `WYR_Circus_KoboldMerchant`, `LOW_Hag`, and `LOW_SteelwatcherTitan_Extra`). Automatic skipping remains paused for explicit owner decisions. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 101 OWNER-DIFF REVIEW — five approved mixed-table skips restored to vanilla with exact delta proof; nothing installed.**
+  The owner approved `skip` for `FOR_SchoolOgre_Smart_Corpse`, `FOR_ThayanCellar_Coffin_First`, `HAG_MuderousFrog_Pouch`, `GOB_Festivities_Trader_GoblinWeapons`, and `GOB_Festivities_Trader`. Exact active-line checks and byte-identical owner diff sections prove the complete repo-to-vanilla transformations: SchoolOgre restores the headband's forced `-1` header and removes the medium-armor addition; Thayan restores the poor-gold `1,1` header and removes the normal-gold plus random-ring additions; MuderousFrog restores the scroll `3,1` header and the vanilla gems tail; GoblinWeapons restores the TempHP-boots forced `-1` header and the vanilla `-10` dye-remover tail; and Festivities restores the music-instrument `3,1` header and the vanilla forced `-1` DoomHammer tail. No other active-line change is allowed and no source block was deleted.
+  Every individual and combined `ALL_5` mutation passed with zero errors/warnings. Actual post edges, nodes, ancestry, and ring/clothes metrics exactly match the reviewed repo-to-vanilla delta for every mutation. Combined ancestry changes are 40 loss nodes and 9 gain nodes, all expected. Effective ring direct/base/four routes change **19/36/45 → 18/35/44**, packaged roots **20 → 19**, and packaged direct reach **19/19 → 18/18**; clothes remain **18/38/48**, packaged roots **20**, and packaged direct reach **19/18**. All 21 common item refs retain valid definitions, and both restored vanilla-only item refs (dye remover and DoomHammer) have shipped definitions. `graph-reach.log` ends `GRAPH_REACH_OK` and `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,133 = 558 extended / 18 dev / 1,557 skip**, zero uncurated; queue **189 resolved / 11 open**. A clean clone at `74a2467` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **98 → 93 tables / 763 → 724 refs**: five removals containing 39 refs, no additions, and all 93 common blocks byte-identical. `TreasureTable.txt` changed **60,807 → 57,674 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **766 = 633 / 130 / 3**, Dev **784 = 633 / 145 / 6**, with the same seven findings. README regenerated canonically at **633 / 130 / 3**. Offline post-paks: Core 754,059 / Extended 789,596 / Dev 792,157 bytes; binary pak hashes are not deterministic. Evidence: `build/treasure-review/batch-101-owner-approved-skips/` (`BATCH_101_COMPARISON_OK`, `BATCH_101_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** 11 rows remain: seven set-C rows and four set-D rows. Automatic skipping remains paused; the owner decides from the extracted actual diffs. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 100 OWNER-DIFF REVIEW — one weaponsmith table explicitly kept Extended; content-neutral, nothing installed.**
+  Automatic skipping remained paused for actual-diff review. The owner explicitly kept `DEN_Weaponsmith_Trade` as `extended`. Its reviewed repo diff changes the Hunting Shortbow and Safeguard Shield headers from forced `-1` to normal `1,1`, removes vanilla's `new subtable "-5"` plus `I_OBJ_Dye_Remover`, and adds an active `new subtable "0,65;1,1"` plus `T_Clothes_Magic_Random`. The adjacent `0,25`/4% text is only an inactive comment. This is an owner intent decision, not classifier or blame inference.
+  Only one winner flag row was appended; no game-data source file changed. Strict collect is **2,128 = 558 extended / 18 dev / 1,552 skip**, zero uncurated; queue **184 resolved / 16 open**. Every pre/post generated and full-stage file is byte-identical for Core, Extended, and Dev; unlisted changed went **17 → 16** and the generator's listed Extended count went **533 → 534**. Extended/Dev remain **98 tables / 763 refs**, Core remains zero, and gates have 0 errors/warnings. Audits remain Core **220 new / 0 findings**, Extended **771 = 633 / 135 / 3**, Dev **789 = 633 / 150 / 6**, with the same seven findings. No pak rebuild or README change was needed. Evidence: `build/treasure-review/batch-100-weaponsmith-keep/` (`BATCH_100_COMPARISON_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent (`final-profile.log`). No push/PR/release authorization.
+  **Next:** batch 101 applies the five owner-approved skips (`FOR_SchoolOgre_Smart_Corpse`, `FOR_ThayanCellar_Coffin_First`, `HAG_MuderousFrog_Pouch`, `GOB_Festivities_Trader_GoblinWeapons`, and `GOB_Festivities_Trader`). Then 11 set-C/D rows remain paused for explicit owner diff review. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 099 OWNER-DIFF REVIEW — four mixed ring/clothes tables restored to vanilla with exact delta proof; nothing installed.**
+  The owner chose `skip` for `DEN_BardChest`, `DEN_GoblinHunt_RewardBag`, `FOR_UnfortunateGnome_MillCellarChest`, and `FOR_Spiders_Cocoon`. The analyzer proves the exact reviewed active-line transformations and byte-identical owner diff sections: three forced `-1` item headers return from repo `1,1`, the spider cocoon's `1,3; 2,1` header returns from `0,65;1,1`, and all repo-added ring/clothes objects are removed. No other active-line change is allowed and no source block was deleted.
+  Every individual and combined mutation passed with zero errors/warnings. Actual post edges, nodes, ancestry, and ring/clothes metrics exactly match the reviewed repo-to-vanilla delta; there are zero gain nodes. Combined effective ring direct/base/four routes change **23/39/48 → 19/36/45**, clothes **22/41/51 → 18/38/48**, and packaged roots **24 → 20** for both. Packaged direct reach changes ring **23/23 → 19/19** and clothes **23/22 → 19/18**. All 11 common item refs retain valid definitions. `graph-reach.log` ends `GRAPH_REACH_OK` and `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,127 = 557 extended / 18 dev / 1,552 skip**, zero uncurated; queue **183 resolved / 17 open**. A clean clone at `fd35d36` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **102 → 98 tables / 792 → 763 refs**: four removals containing 29 refs, no additions, and all 98 common blocks byte-identical. `TreasureTable.txt` changed **62,843 → 60,807 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **771 = 633 / 135 / 3**, Dev **789 = 633 / 150 / 6**, with the same seven findings. Offline post-paks: Core 753,740 / Extended 790,111 / Dev 792,545 bytes. Evidence: `build/treasure-review/batch-099-mixed-ring-clothes-skips/` (`BATCH_099_COMPARISON_OK`, `BATCH_099_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** 17 mixed rows remain in three small sets (6 + 7 + 4). Automatic skipping remains paused; the owner decides from the extracted actual diffs. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 098 OWNER-DIFF REVIEW — one approved repo-only hat route skipped; all other routes preserved, nothing installed.**
+  The owner chose current-vanilla fallback for `LOW_DevilsFee_Diabolist_Trade_Magic`. The analyzed diff is byte-identical to the owner-reviewed report and proves an addition-only superset: the only active additions are `new subtable "-1"` and `I_MAG_Hat_Butler`; every vanilla active line is preserved in order. No source block was deleted and blame was not used as authorship proof.
+  Both independent mutations passed with zero errors/warnings. The effective graph loses only the approved hat item's direct ancestry from this table: **zero other losses and zero gains**. Ring/clothes effective direct/base/four routes remain **23/39/48** and **22/41/51**; packaged direct reach remains **23/23** and **23/22**, with packaged roots **24 → 24**. All six common item refs retain identical vanilla fallback and valid definitions. The hat's repo-only route is intentionally removed, and the staged validator proves no dangling ref. `graph-reach.log` and `item-sources.log` end with their success markers.
+  Strict collect is **2,123 = 557 extended / 18 dev / 1,548 skip**, zero uncurated; queue **179 resolved / 21 open**. A clean clone at `61e03a7` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **103 → 102 tables / 802 → 792 refs**: one removal containing 10 refs, no additions, and all 102 common blocks byte-identical. `TreasureTable.txt` changed **63,885 → 62,843 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **775 = 633 / 139 / 3**, Dev **793 = 633 / 154 / 6**, with the same seven findings. Offline post-paks: Core 753,931 / Extended 790,239 / Dev 792,994 bytes. Evidence: `build/treasure-review/batch-098-butler-hat-skip/` (`BATCH_098_COMPARISON_OK`, `BATCH_098_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** the final 21 noncentral mixed-change rows remain. Automatic skipping remains paused; the owner decides from the extracted actual diffs. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 097 OWNER-DIFF REVIEW — six repo supersets explicitly kept Extended; content-neutral, nothing installed.**
+  Automatic skipping remained paused for actual-diff review. The owner kept `MagicItems`, `TUT_BackupCambion_Reward`, `ST_DEN_Trader_Ranged_Arrows`, `FOR_SchoolOgre_DeadTiefling`, `FOR_SchoolOgre_Stash_Valuables`, and `FOR_Village_SleepingBugbear` as `extended`. Their additions are respectively a unique-magic-items roll; medium-combat-leader gold plus Exploration_Major `2,1`; an active `0,65;1,1` all-clothes route (the adjacent `0,25`/4% comment is inactive); a martial-weapon roll; guaranteed ring plus `0,65;1,1` all-clothes routes; and separate `0,1;1,1` ring and shoes routes. The owner separately chose vanilla for `LOW_DevilsFee_Diabolist_Trade_Magic`, handled as batch 098.
+  Only six winner flag rows were appended; no game-data source file changed. Strict collect is **2,122 = 557 extended / 18 dev / 1,547 skip**, zero uncurated; queue **178 resolved / 22 open**. Pre/post generated and full-stage trees are byte-identical for Core, Extended, and Dev; unlisted changed went **28 → 22**. Extended/Dev remain **103 tables / 802 refs**, Core remains zero; gates have 0 errors/warnings. Audits remain Core **220 new / 0 findings**, Extended **776 = 633 / 140 / 3**, Dev **794 = 633 / 155 / 6**, with the same seven findings. No pak rebuild was needed. Evidence: `build/treasure-review/batch-097-superset-keeps/` (`BATCH_097_COMPARISON_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next:** batch 098 applies the already approved single butler-hat skip with independent graph/item proof; 21 mixed-change rows then remain paused for owner diff review. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 096 OWNER-DIFF REVIEW — nine post-import vanilla-subset skips with no route losses; nothing installed.**
+  Automatic skipping remained paused while the owner reviewed the exact current-vanilla diffs. All nine repo blocks are proper ordered subsets with no repo-only object refs, and the owner chose `skip` for `GLO_Orin`, `CRE_Expeditioner_Trade`, `CRE_GithQuartermistress_Trade`, `CRE_Temple_Buried_Treasure`, `HAV_Thiefling_Trade`, `WYR_SharranInformer_Basic`, `WYR_SharessCaress_Bartender_Trade`, `WYR_FigaroSister_Trader`, and `LOW_FireworksHouse_BaniteClerk02`. Their source file is absent from `45d9f0a`; every target line blames `8c07e65` (post-import file/table addition), recorded as history rather than authorship proof. The analyzed sections are byte-identical to the owner-reviewed reports in `build/treasure-review/remaining-43/group-2-edited-subsets/`; no source block was deleted.
+  Every individual and combined mutation passed with zero errors/warnings and **zero effective ancestry losses**. The combined mutation has 30 gains, all supported by current vanilla: Orin cloth, music instruments, dye remover, Revivify scrolls, temple gold/gems/utility scrolls, bartender gold, and both special arrows. No unrelated gain is allowed. Ring/clothes effective direct/base/four routes remain **23/39/48** and **22/41/51**; packaged direct reach remains **23/23** and **23/22**, with packaged roots **24 → 24**. All 29 existing valid item-ref checks remain defined, all five restored vanilla-only item refs have shipped definitions, and no pre-existing dangling ref is involved. `graph-reach.log` ends `GRAPH_REACH_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,116 = 551 extended / 18 dev / 1,547 skip**, zero uncurated; queue **172 resolved / 28 open**. A clean clone at `51d797a` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **112 → 103 tables / 867 → 802 refs**: nine removals containing 65 refs, no additions, and all 103 common blocks byte-identical. `TreasureTable.txt` changed **69,536 → 63,885 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **776 = 633 / 140 / 3**, Dev **794 = 633 / 155 / 6**, with the same seven findings. Offline post-paks: Core 753,997 / Extended 790,431 / Dev 793,249 bytes. Evidence: `build/treasure-review/batch-096-owner-edited-subsets/` (`BATCH_096_COMPARISON_OK`, `BATCH_096_ANALYSIS_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** 28 rows remain: seven repo supersets and 21 noncentral mixed changes. Automatic skipping remains paused; the owner decides from the extracted actual diffs. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 095 OWNER-DIFF REVIEW — six central Shared routes explicitly kept Extended; content-neutral, nothing installed.**
+  At the owner's choice, automatic skipping is paused for actual-diff review. Read-only reports for all 43 then-open rows were extracted to `build/treasure-review/remaining-43/` (`REMAINING_43_DIFFS_OK`; flags/manifest hashes unchanged). The owner reviewed group 1 and kept `ST_LightArmor`, `ST_MediumArmor`, `EquipmentTrader_Melee_Magic`, `EquipmentTrader_BodyArmor_Light_Magic`, `EquipmentTrader_BodyArmor_Medium_Magic`, and `EquipmentTrader_BodyArmor_Heavy_Magic` as `extended`. The actual changes are: light armor drops `EndLevel "4"`; medium armor changes Breastplate weight 3 → 2; melee trader changes simple/martial rolls `2,1` → `1,1` and adds a finesse route; the three armor traders rewrite level bands and item routes (light 20 vs 6 vanilla ref occurrences, medium 26 vs 10, heavy 25 vs 8). These are explicit intent decisions, not classifier or blame inference.
+  Only six winner flag rows were appended; no game-data source file changed. Strict collect is **2,107 = 551 extended / 18 dev / 1,538 skip**, zero uncurated; queue **163 resolved / 37 open**. Pre/post generated and full-stage trees are byte-identical for Core, Extended, and Dev; unlisted changed went **43 → 37**. Extended/Dev remain **112 tables / 867 refs**, Core remains zero; gates have 0 errors/warnings. Audits remain Core **220 new / 0 findings**, Extended **785 = 633 / 149 / 3**, Dev **803 = 633 / 164 / 6**, with the same seven findings. No pak rebuild was needed. Evidence: `build/treasure-review/batch-095-central-keeps/` (`BATCH_095_COMPARISON_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next diff review:** 37 rows remain: nine strict subsets with post-import edits, seven repo supersets, and 21 noncentral mixed changes. Automatic skipping remains paused; the owner decides from the extracted actual diffs. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 094 STRICT VANILLA-SUBSET SKIPS (2026-12-27) — five automatic restorations with no route losses; nothing installed.**
+  Under the owner's standing automation instruction, batch 094 skipped `DEN_Volo_Trade`, `DEN_Thieflings_Pickpocket_Trade`, `PLA_ZhentarimTrader_Common`, `UND_KC_Trader_Utility`, and `UND_KC_Mimic`. Each repo block is byte-equivalent to its `45d9f0a` old-import block after newline normalization and is a proper ordered subset of current vanilla with no repo-only object refs. Thus skipping cannot remove repo-only content; it restores only current-vanilla lines. `ST_LightArmor` also matched the mechanical subset test but was explicitly excluded as a protected central route. Blame is not authorship proof; no source block was deleted.
+  Every individual and combined mutation passed with zero errors/warnings and **zero effective ancestry losses**. Nine gained routes are all supported by the reference graph of current vanilla plus custom-only packaged tables: music instruments, dye remover, Revivify scrolls, and the mimic's gold/empty rolls. No unrelated gain is allowed by the gate. Ring/clothes effective direct/base/four routes remain **23/39/48** and **22/41/51**; packaged direct reach remains **23/23** and **23/22**. All 28 existing valid item definitions are preserved, and both restored dye-remover refs have shipped definitions. `graph-reach.log` ends `GRAPH_REACH_OK` and `item-sources.log` ends `ITEM_SOURCES_OK`.
+  Strict collect is **2,101 = 545 extended / 18 dev / 1,538 skip**, zero uncurated; queue **157 resolved / 43 open**. A clean clone at `d74b848` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **117 → 112 tables / 920 → 867 refs**: five removals containing 53 refs, no additions, and all 112 common blocks byte-identical. `TreasureTable.txt` changed **73,767 → 69,536 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **785 = 633 / 149 / 3**, Dev **803 = 633 / 164 / 6**, with the same seven findings. Offline post-paks: Core 754,059 / Extended 791,265 / Dev 793,890 bytes. Evidence: `build/treasure-review/batch-094-vanilla-subsets/` (`BATCH_094_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Automatic safe-skip set exhausted:** 43 rows remain: six protected central Shared routes, nine strict subsets with post-import edits, 21 noncentral mixed changes, and seven repo supersets. These require an explicit keep/skip policy because authorship and intent cannot be inferred safely from classifier labels or blame. Automatic mode pauses at that boundary rather than guessing. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 093 UND T_-REF FORCED-ROLL SKIPS (2026-12-27) — 11 automatic restorations with effective-graph proof; nothing installed.**
+  Under the owner's standing automation instruction, batch 093 skipped `UND_SeluneOutpost_Treasure`, `UND_PetrifiedDrow_Drow_Commander`, `UND_Tower_SecretCellar_RewardChest`, `UND_DeepGnome_Dead_TreasureNearMyco`, `UND_Duergar_Raft_Chest`, `UND_DrowDisguiseBooster`, `UND_KuoToa_MushroomChest`, `UND_KC_Thrinn`, `UND_KC_TrappedChasmChest`, `UND_KC_GargoyleTrap_Chest`, and `UND_KC_MerregonTreasure`. Each is an old-import (`45d9f0a`) exact forced `-1` → normal `1,1` header-only override with identical full object-category lines and outgoing `T_` refs. Blame is not authorship proof; no source block was deleted.
+  Every individual and combined mutation passed with zero errors/warnings, **zero effective packaged+vanilla ancestry losses or gains**, and identical effective ring/clothes direct/base/four routes. All 12 valid item definitions survive identical vanilla fallback. Packaged direct reach remains **23/23** and **23/22**. Five packaged-root reductions are exactly skipped tables replaced by vanilla; effective roots remain ring **23/39/48** and clothes **22/41/51**. `graph-reach.log` ends `GRAPH_REACH_OK`.
+  Strict collect is **2,096 = 545 extended / 18 dev / 1,533 skip**, zero uncurated; queue **152 resolved / 48 open**. A clean clone at `18f5fa1` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **128 → 117 tables / 947 → 920 refs**: 11 removals containing 27 refs, no additions, and all 117 common blocks byte-identical. `TreasureTable.txt` changed **76,556 → 73,767 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **790 = 633 / 154 / 3**, Dev **808 = 633 / 169 / 6**, with the same seven findings. Offline post-paks: Core 753,931 / Extended 791,713 / Dev 794,403 bytes. Evidence: `build/treasure-review/batch-093-tref-und/` (`BATCH_093_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next automatic review:** 48 content/behavior rows remain; no exact forced-header candidates are left. Review their actual diffs, history, dependents, and item sources in small groups. Do not automatically skip the six central Shared routes or unique/content-changing tables. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 092 EARLY T_-REF FORCED-ROLL SKIPS (2026-12-27) — nine automatic restorations with effective-graph proof; nothing installed.**
+  Under the owner's standing automation instruction, batch 092 skipped `FOR_ShadowheartOM_Skeletons`, `FOR_VillageFightReward`, `FOR_Goblin_OverlookChest`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`, `FOR_Spiders_ApprenticeSkeleton`, `FOR_Goblin_WarMapStash`, `PLA_Tavern_Chest_Guest`, and `GOB_Minthara_Chest`. Each is an old-import (`45d9f0a`) exact forced `-1` → normal `1,1` header-only override with identical full object-category lines. Unlike batches 090–091, these tables have outgoing `T_` refs, so the no-`T_` shortcut was not used. Blame is a review aid, not authorship proof; no source block was deleted.
+  Every individual and combined mutation passed the staged gate with zero errors/warnings and the stronger effective packaged+vanilla graph gate: **zero ancestry losses or gains for every node**, with identical effective ring/clothes direct/base/four routes. All nine valid item definitions survive identical vanilla fallback. Packaged direct reach remains **23/23** and **23/22**. Four packaged-root reductions (`FOR_Goblin_OverlookChest`, `FOR_VillageFightReward`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`) are exactly skipped tables replaced by vanilla; effective roots remain ring **23/39/48** and clothes **22/41/51** in the graph model. `graph-reach.log` ends `GRAPH_REACH_OK`.
+  Strict collect is **2,085 = 545 extended / 18 dev / 1,522 skip**, zero uncurated; queue **141 resolved / 59 open**. A clean clone at `0a01d46` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **137 → 128 tables / 969 → 947 refs**: nine removals containing 22 refs, no additions, and all 128 common blocks byte-identical. `TreasureTable.txt` changed **78,741 → 76,556 bytes** only; all nine LSF round-trips match. Audits are Core **220 new / 0 findings**, Extended **801 = 633 / 165 / 3**, Dev **819 = 633 / 180 / 6**, with the same seven findings. Offline post-paks: Core 753,997 / Extended 792,225 / Dev 794,852 bytes. Evidence: `build/treasure-review/batch-092-tref-early/` (`comparison.log` ends `BATCH_092_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). **32 tests pass**; source validation is 0 errors / 364 warnings. The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent. No push/PR/release authorization.
+  **Next automatic review:** 59 open rows remain: 11 `UND_` header-only tables with outgoing `T_` refs and 48 content/behavior changes. The next small batch is the `UND_` graph-reviewed group; central Shared routes and unique content remain untouched. Seven audit findings, V5, gameplay verification, deferred vendor work, and beta leggings evidence remain separate open work.
+
+- **BATCH 091 UND FORCED-ROLL SKIPS (2026-12-27) — eight automatic exact-pattern restorations; clean-HEAD comparison PASS, nothing installed.**
+  Under the owner's standing automation instruction, batch 091 applied the same conservative
+  precedent to `UND_MushroomHunter_QuestReward`,
+  `UND_MycoVillage_BroodingSovereign_QuestReward`, `UND_Bulette`,
+  `UND_SeluneOutpost_Paladin_Treasure`, `UND_LoneDuergar_QuestReward`,
+  `UND_DuergarBlacksmith_Chest`, `UND_KC_AdamantineGolem`, and
+  `UND_KC_Mimic_BardReward`. Each differs from current vanilla only by forced `-1` →
+  normal `1,1` subtable headers; refs are identical and no block has an outgoing `T_` ref.
+  All lines blame to `45d9f0a` (review aid, not authorship proof). No source block was
+  deleted. Strict collect is **2,076 = 545 extended / 18 dev / 1,513 skip**, zero
+  uncurated; queue **132 resolved / 68 open**. The 20 header-only tables with outgoing
+  `T_` refs and 48 content/behavior changes remain open; all six central Shared routes
+  remain untouched.
+  A temporary clean clone at `0f2d4d5` supplied the true pre-build. Core listing/stage
+  are byte-identical. Extended/Dev went **145 → 137 tables / 982 → 969 refs**: exactly
+  eight removals containing 13 refs, no additions, and all 137 common blocks
+  byte-identical. Ring/clothes reach remains **23/23** and **23/22**. All 13 valid item
+  definitions are preserved through identical vanilla table fallback; gates remain zero
+  errors / zero warnings. `TreasureTable.txt` is the only package-size change
+  (**80,209 → 78,741 bytes**); all nine LSF round-trips match. Audits are Core **220 new /
+  0 findings**, Extended **810 = 633 / 174 / 3**, Dev **828 = 633 / 189 / 6**, with the
+  same seven findings. Offline post-paks: Core 754,122 / Extended 792,607 / Dev 795,299
+  bytes. Evidence: `build/treasure-review/batch-091-und-forced/` (`comparison.log` ends
+  `BATCH_091_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). **32 tests pass**;
+  source validation is 0 errors / 364 warnings and the diff check is clean. The live
+  profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next automatic review:** 68 open rows remain: 20 header-only tables with outgoing
+  `T_` refs and 48 content/behavior changes. No exact no-`T_` forced-header candidates
+  remain. The next step is per-table graph and item-source analysis of the `T_` group;
+  central routes and unique content will not be guessed away. Seven audit findings, V5,
+  gameplay verification, deferred vendor work, and beta leggings evidence remain open.
+
+- **BATCH 090 EARLY FORCED-ROLL SKIPS (2026-12-27) — nine automatic exact-pattern restorations; clean-HEAD comparison PASS, nothing installed.**
+  Under the owner's standing automation instruction, batch 090 applied the established
+  batch-089 precedent only to exact matches: `DEN_Volo_Adventure`, `GOB_DrowCommander`,
+  `FOR_BlacksmithsCellar_FineWeapon`, `FOR_IncompleteMasterwork`,
+  `PLA_ConflictedFlind_EA`, `PLA_Tollhouse_Secret_Chest`,
+  `PLA_Tavern_SaveFlorrick_QuestReward`, `GOB_King_MagicItems`, and
+  `GOB_PriestChanber_Chest`. Each repo block differs from current vanilla only by
+  forced `-1` → normal `1,1` subtable headers; active refs are identical and there are
+  no outgoing `T_` refs. All target lines blame to `45d9f0a` (old full-file import), which
+  is a review aid, not authorship proof. No game-data source block was deleted.
+  Strict collect is **2,068 = 545 extended / 18 dev / 1,505 skip**, zero uncurated;
+  queue **124 resolved / 76 open**, all unlisted changed. Tables containing `T_` refs or
+  other content/behavior changes were deliberately left open, including all six central
+  Shared armor/trader routes.
+  A temporary clean clone at `6f6cfcb` supplied the true pre-build. Core package listing
+  and full stage are byte-identical. Extended/Dev atomic tables went **154 → 145** and
+  refs **1,000 → 982**: exactly nine removals containing 18 refs, no additions, and all
+  145 common blocks byte-identical. Ring/clothes reach remains **23/23** and **23/22**;
+  the removed blocks have no outgoing `T_` refs, so selector graphs cannot change.
+  Sixteen valid item definitions are preserved through identical vanilla table fallback.
+  `I_GOB_DrowCommanderMace` and `I_FOR_IncompleteMasterwork_SussurShortbow` were already
+  dangling in current vanilla; their removal reduces inherited warnings **2 → 0** and
+  strands no previously working item. `TreasureTable.txt` is the only package-size change
+  (**82,161 → 80,209 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Gates have zero
+  errors; audits are Core **220 new / 0 findings**, Extended **818 = 633 / 182 / 3**, Dev
+  **836 = 633 / 197 / 6**, with the same seven findings. Offline post-paks: Core 753,997 /
+  Extended 792,864 / Dev 795,299 bytes; binary pak hashes are not deterministic. Evidence:
+  `build/treasure-review/batch-090-early-forced/` (`comparison.log` ends
+  `BATCH_090_COMPARISON_OK`; `item-sources.log` ends `ITEM_SOURCES_OK`). **32 tests pass**;
+  source treasure validation is 0 errors / 364 warnings, observation links report 0
+  problems, and the CRLF-aware diff check is clean. The live profile remains only Core
+  **753,931 bytes**, SHA256 `492da4ba…`, modsettings `a7fecf7e…`, with Extended/Dev absent
+  (`final-profile.log`). Nothing installed; no push/PR/release authorization.
+  **Next automatic review:** 76 open rows remain. The inventory separates 20 header-only
+  tables with outgoing `T_` refs and 48 content/behavior changes from the 17 exact
+  no-`T_` candidates; the latter's remaining eight `UND_` tables are the next small batch.
+  Central routes, unique content, seven audit findings, build gates, V5, gameplay
+  verification, deferred vendor work, and the beta leggings report remain separate work.
+
+- **BATCH 089 MYCONID REWARD SKIPS (2026-12-27) — two owner-approved forced-roll restorations; clean-HEAD comparison PASS, nothing installed.**
+  The owner chose `skip` for `UND_MyconidRevenge_QuestReward_Evil` and
+  `UND_MyconidRevenge_QuestReward_Good`. Each repo block is exactly current vanilla except
+  its amulet header changing forced `-1` to normal `1,1`: `I_UND_MyconidAmulet_Evil` and
+  `I_UND_MyconidAmulet_Good`, respectively. Fallback restores forced `-1`, which ignores
+  level restrictions, and preserves each amulet's active ref and stats definition through
+  vanilla. All table lines date to `45d9f0a` with no later edits, so intent is inconclusive;
+  the owner explicitly chose skip. None has a text-table parent. No game-data source file
+  changed; only two winner flag rows were appended. Strict collect is **2,059 = 545
+  extended / 18 dev / 1,496 skip**, zero uncurated; queue **115 resolved / 85 open**, all
+  unlisted changed.
+  A temporary clean clone at `147cfee` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **156 → 154** and refs **1,002 → 1,000**:
+  exactly two one-ref removals, no additions, and all 154 common blocks byte-identical.
+  Neither removed block contains a `T_` ref, so selector graphs cannot change; packaged
+  ring/clothes reach remains **23/23** and **23/22**, with the current direct/base/four-root
+  counts unchanged at ring **23/31/33** and clothes **22/32/33**. Comparison and
+  `item-sources.log` (`ITEM_SOURCES_OK`) prove vanilla fallback preserves each amulet in
+  its corresponding reward table, restores its forced `-1` header, and retains its stats
+  definition. `TreasureTable.txt` is the only package-size change (**82,435 → 82,161
+  bytes**); extracted differences are only that file plus the three rebuilt LSF binaries,
+  and all nine LSF pairs round-trip identically. Generator unlisted changed went **87 →
+  85**. Gates have 0 errors / 2 inherited warnings; audits are Core **220 new / 0
+  findings**, Extended **827 = 633 / 191 / 3**, Dev **845 = 633 / 206 / 6**, with the same
+  seven findings. Offline post-paks: Core 753,997 / Extended 793,122 / Dev 795,877 bytes;
+  binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-089-myconid-rewards/` (`comparison.log` ends
+  `BATCH_089_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **85** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
+- **BATCH 088 HARPY MIXED CURATION (2026-12-27) — one skip + two Extended keeps; clean-HEAD comparison and graph-invariance PASS, nothing installed.**
+  The owner chose `skip` only for `DEN_Harpy_Corpse`, restoring current-vanilla
+  `T_Gold_Meager` instead of `T_Gold_Pocket_Normal`. They kept `DEN_Harpy_Nest` and
+  `DEN_Harpy_HiddenChest` as `extended`: Nest preserves the normal `1,1`
+  `I_DEN_HarpyMeal_Nest_Ring_2` roll and its only active treasure source, while
+  HiddenChest preserves the `0,65;1,1` ring-frequency-5/clothes-frequency-4 addition.
+  Corpse/Nest's active replacements date to `45d9f0a`; HiddenChest's additions blame to
+  `74e8a8d` / `183551c`. No game-data source file changed; only three winner flag rows
+  were appended. Strict collect is **2,057 = 545 extended / 18 dev / 1,494 skip**, zero
+  uncurated; queue **113 resolved / 87 open**, all unlisted changed.
+  A temporary clean clone at `bed6a7a` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **157 → 156** and refs **1,004 → 1,002**:
+  exactly the corpse removal containing 2 refs, no additions, and all 156 common blocks
+  byte-identical, including both keeps. Ring/clothes reach remains **23 occurrences / 23
+  parents** and **23 / 22**. Independent graph analysis confirmed no direct/base/four-root
+  changes: ring **23/31/33**, clothes **22/32/33**, with HiddenChest still a direct parent
+  of both selectors (`graph-reach.log` ends `GRAPH_REACH_OK`). The new nest-ring stats
+  entry remains packaged with exactly one active treasure parent, `DEN_Harpy_Nest`; no
+  active old-ring ref was introduced. `TreasureTable.txt` is the only package-size change
+  (**82,698 → 82,435 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Generator unlisted
+  changed went **90 → 87**. Gates have 0 errors / 2 inherited warnings; audits are Core
+  **220 new / 0 findings**, Extended **829 = 633 / 193 / 3**, Dev **847 = 633 / 208 / 6**,
+  with the same seven findings. Offline post-paks: Core 753,675 / Extended 793,246 / Dev
+  795,876 bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-088-harpy/` (`comparison.log` ends
+  `BATCH_088_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **87** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
+- **BATCH 087 TRUE-SOUL TREASURE SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison and graph-delta PASS, nothing installed.**
+  The owner chose `skip` for `FOR_DeathOfATrueSoul_TrueSoul`,
+  `FOR_DeathOfATrueSoul_Novice`, and `FOR_DeathOfATrueSoul_SeluneStash`, declining the
+  proposed keeps/rebase. Fallback removes TrueSoul's `0,65;1,1` ring/clothes frequency-1
+  roll, Novice's guaranteed `1,1` ring and `0,65;1,1` clothes frequency-1 rolls, and
+  SeluneStash's `0,65;1,1` ring-frequency-5/clothes-frequency-4 roll while restoring its
+  forced `-1` `I_MAG_LowHP_IgnoreAttackOfOpportunity_Amulet`. The additions blame to later
+  owner commits `8c07e65` / `74e8a8d` / `183551c`; SeluneStash's amulet header dates to
+  `45d9f0a`. The owner explicitly accepted full vanilla fallback and the resulting reach
+  reduction. None has a text-table parent in repo, current vanilla, or the staged variant;
+  this proves reference safety, not that the engine never calls them. No game-data source
+  file changed; only three winner flag rows were appended. Strict collect is **2,054 =
+  543 extended / 18 dev / 1,493 skip**, zero uncurated; queue **110 resolved / 90 open**,
+  all unlisted changed.
+  A temporary clean clone at `29321f5` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **160 → 157** and refs **1,020 → 1,004**:
+  exactly the three approved removals containing 5 + 5 + 6 refs, no additions, and all
+  157 common blocks byte-identical. Packaged ring reach changed **26 occurrences / 26
+  parents → 23 / 23**, clothes **26 / 25 → 23 / 22**. Independent mod-wins graph analysis
+  proved the removed set is exactly those three tables in every scope: ring direct parents
+  **26 → 23**, base roots **34 → 31**, four-layer roots **36 → 33**; clothes direct parents
+  **25 → 22**, base roots **35 → 32**, four-layer roots **36 → 33** (`graph-reach.log` ends
+  `GRAPH_REACH_OK`). `TreasureTable.txt` is the only package-size change (**84,021 →
+  82,698 bytes**); extracted differences are only that file plus the three rebuilt LSF
+  binaries, and all nine LSF pairs round-trip identically. Generator unlisted changed went
+  **93 → 90**. Gates have 0 errors / 2 inherited warnings; audits are Core **220 new / 0
+  findings**, Extended **830 = 633 / 194 / 3**, Dev **848 = 633 / 209 / 6**, with the same
+  seven findings. Offline post-paks: Core 753,997 / Extended 793,248 / Dev 795,939 bytes;
+  binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-087-true-soul/` (`comparison.log` ends
+  `BATCH_087_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **90** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
+- **BATCH 086 DRUID TREASURE SKIPS (2026-12-27) — four owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `DEN_DruidTreasure_Potions`, `DEN_DruidTreasure_Poisons`,
+  `DEN_DruidTreasure_Scrolls`, and `DEN_DruidTreasure_Equipment`. Fallback restores:
+  vanilla `1,1` Animal Speaking/Greater Healing plus `T_Alchemy_Potion_Supply` (repo had
+  `3,1`/`2,1` and omitted the supply roll); forced `-1` `I_OBJ_SerpentVenom` instead of
+  normal `1,1` `T_Alchemy_Poison`; vanilla `1,1` Animal Friendship plus
+  `T_Supply_Scrolls` instead of `2,1` and `I_OBJ_Scroll_HoldPerson`; and forced `-1`
+  `I_UNI_RobeOfSummer` plus `T_Gold_Stash_Normal` instead of `1,1` and no gold roll. Jade
+  is unchanged. None has a text-table parent in repo, current vanilla, or the staged
+  variant; this proves reference safety, not that the engine never calls the tables. All
+  lines date to `45d9f0a` with no later edits, so history is inconclusive; the owner
+  explicitly chose skip. No game-data source file changed; only four winner flag rows
+  were appended. Strict collect is **2,051 = 543 extended / 18 dev / 1,490 skip**, zero
+  uncurated; queue **107 resolved / 93 open**, all unlisted changed.
+  A temporary clean clone at `b0873b7` supplied the true pre-build; post used the same
+  HEAD plus only the approved curation edits. Core package listing and full stage are
+  byte-identical. Extended/Dev atomic tables went **164 → 160** and refs **1,030 → 1,020**:
+  exactly the four approved removals containing 2 + 4 + 2 + 2 refs, no additions, and all
+  160 common blocks byte-identical. Ring/clothes reach remains **26 occurrences / 26
+  parents** and **26 / 25**. `TreasureTable.txt` is the only package-size change
+  (**84,990 → 84,021 bytes**); extracted differences are only that file plus the three
+  rebuilt LSF binaries, and all nine LSF pairs round-trip identically. Generator unlisted
+  changed went **97 → 93**. Gates have 0 errors / 2 inherited warnings; audits are Core
+  **220 new / 0 findings**, Extended **833 = 633 / 197 / 3**, Dev **851 = 633 / 212 / 6**,
+  with the same seven findings. Offline post-paks: Core 753,931 / Extended 793,440 / Dev
+  796,069 bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-086-druid-treasure/` (`comparison.log` ends
+  `BATCH_086_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **93** unlisted decisions in small batches
+  (do not automatically skip the central armor routes), resolve the seven audit findings
+  with the owner's exact values, add incremental curation/build gates, and run full V5.
+  Gameplay verification also remains: honour-HP guardrails, despawn-all save+reload, and
+  the `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report
+  remain open; Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and
+  eventual minimal-file migration stay separately parked.
+
+- **BATCH 085 GUARANTEED-DROP SKIPS (2026-12-27) — three owner-approved vanilla fallbacks; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `CHA_LooterBackpack`, `WLD_CHA_BanditLockpick`, and
+  `DEN_CapturedGoblin`. The first two repo blocks are exactly current vanilla minus a
+  guaranteed `I_OBJ_Kit_TrapDisarm` subtable, so fallback restores that kit. The captured-
+  goblin block changes only `new subtable "-1"` to `"1,1"` for
+  `I_DEN_CapturedGoblin_MurderDagger`; fallback restores the forced `-1` roll, which ignores
+  level restrictions, instead of the normal level-restricted `1,1` roll. None has a text-table
+  referrer in repo or current vanilla. History is inconclusive (all three shapes date to
+  `45d9f0a`, version 1.1, with no later edits), but the owner explicitly chose skip. No
+  game-data source file changed; only three winner flag rows were appended. Strict collect is
+  **2,047 = 543 extended / 18 dev / 1,486 skip**, zero uncurated; queue **103 resolved / 97
+  open**, all unlisted changed.
+  A temporary clean clone at `5e8db29` supplied the true pre-build; post used the same HEAD
+  plus only the approved curation edits. Core package listing and full stage are byte-identical.
+  Extended/Dev atomic tables went **167 → 164** and refs **1,038 → 1,030**: exactly the three
+  approved removals containing 5 + 2 + 1 refs, no additions, and all 164 common blocks
+  byte-identical. Ring/clothes reach remains **26 occurrences / 26 parents** and **26 / 25**.
+  `TreasureTable.txt` is the only package-size change (**85,706 → 84,990 bytes**); extracted
+  differences are only that file plus the three rebuilt LSF binaries, and all nine LSF pairs
+  round-trip identically. Generator unlisted changed went **100 → 97**. Gates have 0 errors /
+  2 inherited warnings; audits are Core **220 new / 0 findings**, Extended **837 = 633 / 201 /
+  3**, Dev **855 = 633 / 216 / 6**, with the same seven findings. Offline paks: Core 754,059 /
+  Extended 793,505 / Dev 795,939 bytes; binary pak hashes are not expected to be deterministic.
+  Evidence: `build/treasure-review/batch-085-guaranteed-drops/` (`comparison.log` ends
+  `BATCH_085_COMPARISON_OK`). **32 tests pass**; source treasure validation is 0 errors /
+  364 warnings, observation links report 0 problems, and the CRLF-aware diff check is clean.
+  The live profile remains only Core **753,931 bytes**, SHA256 `492da4ba…`, modsettings
+  `a7fecf7e…`, with Extended/Dev absent (`final-profile.log`). Nothing installed; no
+  push/PR/release authorization.
+  **Next non-vendor work:** review the remaining **97** unlisted decisions in small batches (do
+  not automatically skip the central armor routes), resolve the seven audit findings with the
+  owner's exact values, add incremental curation/build gates, and run full V5. Gameplay
+  verification also remains: honour-HP guardrails, despawn-all save+reload, and the
+  `!chaos_despawn` console twin. Deferred vendor work and the beta leggings report remain open;
+  Option-A HP clamp, Mephit reproduction, reporting/balance-split ideas, and eventual minimal-
+  file migration stay separately parked.
+
+- **BATCH 084 TUTORIAL LOOT KEEPS (2026-12-27) — seven owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
+  The owner kept `TUT_Imp_Handaxe`, `TUT_Imp_Scimitar`, `TUT_Imp_Crossbow`,
+  `TUT_Imp_Dagger`, `TUT_Mindflayer_Dead`, `TUT_Victim_Generic`, and
+  `TUT_Chest_Potions` as `extended`. Every complete repo block is exactly current
+  vanilla plus its documented additions from owner commit `74e8a8d`: the four imp
+  healing-potion rolls and `0,5;1,1` magic drops, Mindflayer's guaranteed roll,
+  Victim's `0,2;1,1` roll, and the potion chest's `0,5;1,1` roll. No game-data source
+  file changed; only seven winner flag rows were appended. Strict collect is **2,044 =
+  543 extended / 18 dev / 1,483 skip**, zero uncurated; queue **100 resolved / 100 open**,
+  all unlisted changed.
+  A clean clone at `1b8a3c3` supplied the pre-build. Every generated and full-stage file
+  is byte-identical for Core/Extended/Dev, so no pak rebuild is needed. Generator
+  unlisted changed went 107 → 100; staged counts, gates, audits, and ring/clothes reach
+  are unchanged: Extended/Dev **167 tables / 1,038 refs / 0 errors / 2 inherited
+  warnings**, Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**. **32 tests
+  pass** and observation links report 0 problems. Evidence:
+  `build/treasure-review/batch-084-tutorial/` (`comparison.log` ends
+  `BATCH_084_COMPARISON_OK`). Nothing installed; no push/PR/release authorization.
+
+- **BATCH 083 GOBLIN CORPSE KEEPS (2026-12-27) — two owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
+  The owner kept `GOB_Goblin_Generic_Common` and `GOB_Goblin_Generic_Rare` as
+  `extended`. Each complete repo block is exactly current vanilla plus the documented
+  `0,65;1,1` subtable, `T_FOR_Random_Ring` frequency 5, and
+  `T_Clothes_Magic_Random` frequency 4 from owner commits `74e8a8d` / `183551c`.
+  No game-data source file changed; only two winner flag rows were appended. Strict
+  collect is **2,037 = 536 extended / 18 dev / 1,483 skip**, zero uncurated; queue
+  **93 resolved / 107 open**, all unlisted changed.
+  A clean clone at `456cc93` supplied the pre-build and the main worktree the post-build.
+  Every generated and full-stage file is byte-identical for Core/Extended/Dev (Core's
+  absent generated directory correctly means zero emitted files), so no pak rebuild is
+  needed. Generator unlisted changed went 109 → 107; staged counts, gates, and audits are
+  unchanged: Extended/Dev **167 tables / 1,038 refs / 0 errors / 2 inherited warnings**,
+  Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**. Ring/clothes reach is
+  unchanged at 26/26 and 26/25. **32 tests pass** and observation links report 0 problems.
+  Evidence: `build/treasure-review/batch-083-goblin/` (`comparison.log` ends
+  `BATCH_083_COMPARISON_OK`). Nothing installed; no push/PR/release authorization.
+
+- **BATCH 082 EXPLORATION POOLS (2026-12-27) — five owner-approved decisions applied; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner approved `skip` for `Exploration_Minor_DoublingPack` and
+  `Exploration_Minor_GuaranteedSinglePack` (source blocks untouched), complete
+  current-vanilla rebases plus only the documented `0,200;1,1` ring/clothes roll for
+  `Exploration_Minor` and `Exploration_Major`, and keeping `Exploration_Additional`
+  byte-identical. Together, these decisions restore current-vanilla drop
+  counts/frequencies and the newer `Exploration_Minor_AdditionalGold`,
+  `Exploration_Minor_Ingredients`, and `Exploration_Major_Ingredients` routes while
+  preserving owner commits `74e8a8d` /
+  `183551c`. Strict collect is **2,035 = 534 extended / 18 dev / 1,483 skip**, zero
+  uncurated; queue **91 resolved / 109 open**, all unlisted changed.
+  A temporary clean clone at `da86aa2` supplied the true pre-build; post used the same
+  HEAD with only the approved edits. Core stage/package listing are byte-identical.
+  Extended/Dev tables went **169 → 167** and refs **1,043 → 1,038**: exactly two removals
+  (5 refs) plus two reference-count-neutral rebases. All 165 non-rebased common blocks
+  (including Additional) are byte-identical; ring reach remains **26 occurrences / 26
+  parents**, clothes **26 / 25**. `TreasureTable.txt` is the only package-size change (86,132 → 85,706
+  bytes), and all nine LSF pairs round-trip identically. Gates have 0 errors / 2
+  inherited warnings. Audits: Core **220 new / 0 findings**, Extended **840 = 633 / 204
+  / 3**, Dev **858 = 633 / 219 / 6**, same seven findings. **32 tests pass**; source
+  treasure validation is identical pre/post at 0 errors / 364 warnings; observation
+  links report 0 problems. Offline paks: Core 754,059 / Extended 793,696 / Dev 796,387
+  bytes. Evidence: `build/treasure-review/batch-082-exploration/` (`comparison.log` ends
+  `BATCH_082_COMPARISON_OK`). No push/PR/release authorization.
+
+- **BATCH 081 SUPPLIES/AUTOMATON/BOOK SKIPS (2026-12-27) — six owner-approved vanilla fallbacks applied; offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `GEN_AutomatonPart`, `GEN_Book_Alchemy`,
+  `Supply_Alcohol_Cheap`, `Supply_Alcohol`, `Supply_Alcohol_Light`, and
+  `Supplies_Vendor_Fish`; all six have current-vanilla fallbacks. Only winner flag rows
+  were appended — no source blocks were deleted. Strict collect is now **2,030 = 531
+  extended / 18 dev / 1,481 skip**, zero uncurated; the queue is **86 resolved / 114
+  open**, all unlisted changed.
+  Fresh same-HEAD pre/post Core/Extended/Dev builds and staged gates passed. Core stage
+  and package listing are byte-identical. Extended/Dev atomic tables went **175 → 169**
+  and refs **1,075 → 1,043**: exactly the six approved removals and their 32 refs, with
+  all 169 common tables byte-identical and no additions. Gates have 0 errors / 2
+  inherited warnings. Audits: Core **220 new / 0 findings**, Extended **842 = 633 / 206
+  / 3**, Dev **860 = 633 / 221 / 6**, same seven findings. All nine LSF pairs round-trip
+  to identical LSX. Offline paks are Core 754,059 / Extended 793,569 / Dev 796,260
+  bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-081-supplies/` (`comparison.log` ends
+  `BATCH_081_COMPARISON_OK`). No push/PR/build-release authorization.
+
+- **ARRON NECKLACE-ISOLATION PROBE (observation 025, 2026-12-27) — CLEAN POSITIVE for remaining necklace-chain sufficiency; exact Core restored.**
+  Temporary Extended artifact 794,144 bytes, SHA256 `2e3b1ebc…`, omitted only the
+  packaged `ST_DEN_Trader_Ranged_Arrows` override; Arron's parent and armor/necklace
+  tables were unchanged and source was restored byte-for-byte. Offline review PASS:
+  175 → 174 tables with 174 byte-identical common tables, no Arron all-clothes route
+  in the mod-wins graph, and 24 other packaged `Clothes_Magic_Random` referrers still
+  present. Strict collect remains 2,024 = 531/18/1,475.
+  Live load gate passed with exact hash, fresh logs, `!chaos_root` 1958, and all
+  **19 ordered Folder+UUID entries**. On disposable level-7 save `Wilderness` at DEN,
+  the initial Dexterity Burnished Necklace (`ARM_Zeth_DEX_Necklace_1`) was baseline
+  only. The owner bought that necklace 1→0 and one Revivify 3→2, then proved depletion
+  persisted on reload. After exactly one full long rest, all controls regenerated
+  (Revivify 3 / torches 2 / tools 4 / kits 5) and a **new Bronze Pendant — Uncommon,
+  Constitution +1, exact description/root — matched `ARM_Zeth_CON_Necklace_1`**.
+  No other custom wearable categories appeared; the owner confirmed the command was
+  `!chaos_root` and no probe/despawn command or combat occurred.
+  **Conclusion:** Arron's remaining `DEN_Entrance_Trade` → armor → magic-armor →
+  necklace-wrapper → `ST_ClothArmor_Necklace` chain is live and sufficient at level 7.
+  This does not prove initial-stock origin, approved-build all-clothes behavior or
+  contribution, Danthelon/LOW wiring, or any rate. Vendor attribution now explicitly
+  requires no selling/undocumented transactions and a current-vanilla root-sharing
+  tooltip collision check; identical/unresolved collisions are ambiguous.
+  `RESTORE_OK` at 2026-12-27T18:50:22Z plus independent cmp/Divine checks: only Core
+  753,931 bytes / `492da4ba…` remains, modsettings `a7fecf7e…`, Extended/Dev absent,
+  all backup files byte-identical. Evidence: `build/treasure-review/arron-necklace-probe/`
+  (`positive-conclusion.txt`, `owner-results.md`) and observation 025.
+  **Beta scheduling note (owner, 2026-12-27):** the current vendor state is accepted
+  for the beta tester; confirmed Arron is his primary trader until level 5–7, leaving
+  time for a later vendor round. Further vendor testing is **deferred, not cancelled or
+  marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
+  DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
+  full V5 before calling vendor coverage complete for public release.
+  **Next non-vendor work:** review the 100 unlisted decisions, resolve the seven audit
+  findings with the owner's exact values, add incremental curation/build gates, and run
+  full V5. Current gameplay verification also remains: the beta tester's honour-HP
+  reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the
+  `!chaos_despawn` console twin. Option-A HP clamp stays deferred pending a MaxHp probe
+  and tiered negative-`IncreaseMaxHP` statuses. Reporting/balance-split ideas remain
+  parked separately. No push/PR authorized.
+
+- **ARRON GUARANTEED VENDOR PROBE (observation 024, 2026-12-27) — POSITIVE live vendor route; exact Core restored.**
+  Temporary Extended artifact 794,146 bytes, SHA256 `82aae231…`, emitted a complete
+  atomic current-vanilla union of Arron's actual `DEN_Entrance_Trade` parent plus only
+  a guaranteed `T_FOR_Random_Ring` roll. Fresh re-extraction proved all 175 approved
+  common tables byte-identical and the effective Arron diff exactly two lines; source
+  was restored immediately and strict collect remained 2,024 = 531/18/1,475.
+  Load gate PASS: exact hash, fresh client/server logs, `!chaos_root` 1958, and all
+  **19 active Folder+UUID module entries** matching backup. Do not blindly Enable all:
+  `ModFixer.pak` is present but inactive.
+  Initial custom Amethyst/Tarnished stock was baseline only. On disposable level-7 save
+  `Tav - Quicksave 347 - Wilderness`, the owner bought one Revivify scroll and the one
+  custom Amethyst ring (3→2 and 1→0), saved, took one long rest, saved/reloaded, and
+  verified every step including purchase persistence. Controls regenerated (Revivify 3,
+  torches 2). A **new Dark Ring — Rare, Constitution +2, Proficiency in Constitution
+  Saving Throws, exact custom root description — matched `FOR_Random_Ring_Con_2`**.
+  The six-variant pool makes the changed ability valid; it also rules out simple
+  rollback of the bought Cha ring. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`,
+  but no specific necklace route is attributed.
+  **Conclusion:** actual post-reset vendor stock proves Arron's live route and the
+  temporary guaranteed parent override. It does not prove initial stock origin,
+  Danthelon/LOW wiring, approved `0,65;1,1` behavior, or a live rate. No direct
+  GenerateTreasure call was needed. Other mods remain outside the offline graph.
+  After explicit closed/restore confirmation, `RESTORE_OK`: only Core 753,931 bytes,
+  SHA256 `492da4ba…`, remains; modsettings `a7fecf7e…`; Extended/Dev absent and both
+  match backup byte-for-byte. Evidence: `build/treasure-review/arron-vendor-probe/`
+  and observation 024. **Next:** approved-low% Danthelon/LOW stock still needs an
+  accessible authorized vendor/save; continue the necklace/duplicate route, remaining
+  wearable coverage, 120 unlisted decisions, seven audit findings, and full V5.
+
+- **APPROVED LOW% RING-TRADER SMOKE TEST (observation 023, 2026-12-27) — load/call controls passed; two valid misses; no positive ring/vendor proof; exact Core restored.**
+  The exact approved Extended artifact (793,890 bytes, SHA256 `2d380d91…`) was installed
+  directly without rebuilding. Load gate PASS: fresh Chaos bootstrap and Extender Runtime
+  logs, live `ModuleShortDesc` UUID `d5afd252-…`, and `!chaos_root` logged **1958 REGISTERED**.
+  The console's `Schematic` proxy warning was not the result or a load failure. Vendor phase
+  was not performed because the owner has no Danthelon access; **actual vendor wiring/stock
+  remains unverified**.
+  Host `c7c13742-bacd-460a-8f65-f864fe41f255`, level 7. Danthelon at explicit level 7 produced
+  **85 items including 3 trap-disarm kits**, but no ring; the guaranteed output proves execution,
+  so this is a **valid probable miss**. The uncommon +1 Charisma necklace is a separate clothing
+  route, not a ring witness. After a clean reload, LOW produced normal gold/gems/jewels only and
+  no green/blue items: a second **valid probable miss**. Two misses do not measure or contradict
+  nominal 1/66; neither produced a positive approved-low% ring witness. Later reloads without
+  documented fresh calls/controls are not counted as trials.
+  Owner explicitly confirmed BG3 closed. The exact fresh Core backup was restored (753,931 bytes,
+  SHA256 `492da4ba…`), modsettings matched byte-for-byte, and Extended/Dev are absent. Observation
+  023 and its final log are captured; link check reports zero problems. Load-gate snapshots and
+  verbatim owner results are under `build/treasure-review/ring-approved-vendor-verification/phase1/`.
+  **Next:** choose an accessible vendor/save for actual stock verification; any further probe needs
+  separate authorization. Then the necklace guaranteed/duplicate route, remaining wearable coverage,
+  and the 120 unlisted decisions.
+
+- **EXISTING-VANILLA TREASURE-TABLE OVERRIDE PROVEN (observation 022, 2026-12-27) — temporary guaranteed Danthelon probe; exact Core restored.**
+  One raw-client `Osi.GenerateTreasure` roll of `WYR_Danthelon_Trader` at explicit
+  level 7 generated **85 items**, including a **blue/Rare +2 Charisma custom ring**
+  and 3 Revivify scrolls. Vanilla Danthelon has no `T_FOR_Random_Ring`, so the custom
+  ring is decisive proof that an existing-vanilla table override loaded from the pak.
+  Revivify is secondary because vanilla fallback also has that subtable.
+  The probe pak (SHA256 `7c847ed7…`) differed from the approved build by exactly one
+  line: Danthelon `0,65;1,1` → `1,1`; the other 174 tables were identical. The source
+  table was restored before installation and matched `2fc630a`; this follow-up changes
+  docs only. **The approved
+  `0,65;1,1` build and its probability remain untested in-game, and actual vendor
+  wiring/stock remains unverified.** The profile was restored to the exact Core pak
+  (753,931 bytes, SHA256 `492da4ba…`), with modsettings unchanged. Observation 022
+  and its log are captured under `docs/disposable-text/`; link check reports zero
+  problems. No content changed and no pak rebuild is needed. **Next:** approved-low%
+  and actual vendor-stock verification, the necklace guaranteed/duplicate route,
+  remaining wearable coverage, then the 120 unlisted decisions.
+
+- **RING TRADER STOCK + TREASURE/BOUNDARY PROBES (2026-12-27, `feat/override-file-probe`) — 2 extended table overrides; 120 decisions open.**
+  Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
+  `LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was identical
+  to current vanilla. Danthelon's whole-table review found only a missing
+  current-vanilla guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner
+  explicitly approved restoring it. The final diff of EACH table against current
+  vanilla is only the two ring lines. No necklace or clothes-parent routes changed.
+  Live observation 021 on Extended proved own-module loading of **new custom**
+  treasure tables (not existing-vanilla redefinitions) and raw-client
+  `Osi.GenerateTreasure`: a custom `FOR_Random_Ring` roll produced a
+  real +1 Strength ring, and argument 3 set the treasure level independently of the
+  level-7 characters. Raw-console repeat suppression followed the inventory recipient
+  in this probe session: a fresh recipient or clean reload was required, while finder
+  reuse worked. That is a probe-harness caveat, not normal chest/corpse/vendor loot
+  semantics. Raw client calls do not appear in the server Chaos log.
+  Boundary results: `ST_ClothArmor_Shoes` level 5 gave one green/+1 pair; level 8 gave
+  **two** pairs (green/+1 and blue/+2). `Clothes_Magic_Random` level 13 gave one
+  green/+1 Charisma necklace; level 14 gave **two** blue/+2 items (Wisdom necklace and
+  Constitution clothes). Overlapping guaranteed subtables therefore rolled
+  independently in both tables. The owner chose **KEEP this multi-item behavior for
+  this PR**; no band edits were made. Boots level 8 and robe levels 4/7/9/12/22+ were
+  not individually probed. Actual binary encounter wiring and vendor stock remain
+  unverified.
+  Strict collect is **2,024 rows = 531 extended / 18 dev / 1,475 skip**, zero
+  uncurated or stale. Queue accounting is **80 resolved / 120 open**, all unlisted.
+  Core stage is byte-identical; Extended/Dev change only `TreasureTable.txt`:
+  **174 → 175 tables / 1,069 → 1,075 refs**, adding only LOW and changing only
+  Danthelon among common tables; the other 173 common tables are byte-identical.
+  Both gates have **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0
+  findings**; Extended **848 = 633 / 212 / 3**; Dev **866 = 633 / 227 / 6**, with the
+  same seven findings. **32 tests pass**; README regenerated at **633 / 212 / 3**.
+  Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf` round-trips match.
+  **The profile was restored to the exact pre-probe Core pak** (753,931 bytes,
+  SHA256 `492da4ba…`); the new ring-trader paks are NOT installed. Evidence:
+  `build/treasure-review/ring-trader-final/` and observation 021. **Next:** an
+  existing-vanilla treasure-table override probe (Danthelon's restored guaranteed
+  RevivifyScrolls roll is the positive witness), a live vendor wiring/stock verification
+  plan, the necklace guaranteed/duplicate route,
+  remaining wrapper/parent coverage, then the 120 unlisted decisions.
+
+- **FOUR CLOTH-ARMOR ROUTES REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 4 extended keeps; 121 decisions open, all unlisted.**
+  Owner kept `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+  `EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`, with boundary/vendor
+  behavior explicitly left in the pre-PR design task. No flags, manifest rows,
+  source files, or generated content changed. All 23 `ARM_Robe_Body_*` items have
+  `ST_ClothArmor` as their only readable direct source, even including vanilla
+  fallback. Shoes/boots items retain three direct references, but removal would
+  lose their DisplayCase route. Every clean removal closure pulls in prior-kept
+  parents; the combined eight-table closure strands all 23 robes and reverses two
+  prior parent keeps plus two resolved wrappers, so it was not chosen.
+  The design task now also records on-paper band overlaps: shoes/boots at level 8
+  and robes at levels 4, 7, 9, 12, and 22+. `EndLevel` is inclusive per Larian's
+  document; actual boundary behavior is not in-game proven. Guaranteed vendor rolls
+  remain design inputs, not certified behavior.
+  Strict collect remains **2,022 rows = 529 extended / 18 dev / 1,475 skip**, zero
+  uncurated, with byte-identical flags + manifest. All Core/Extended/Dev stages are
+  byte-identical, so no pak rebuild was needed. Queue accounting is **79 resolved /
+  121 open = 121 unlisted changed + 0 listed**. Gates remain **174 tables / 1,069
+  refs / 0 errors / 2 inherited warnings**. Audits remain Core **220 new / 0
+  findings**, Extended **847 = 633 / 211 / 3**, Dev **865 = 633 / 226 / 6**, with
+  the same seven findings in Extended/Dev. **32 tests pass**. No install/switch/push.
+  **Next:** the expanded pre-PR design and in-game verification task, then the 121
+  unlisted owner decisions; post-relocation validation needs separate authorization.
+
+- **NECKLACE/RING ROUTES KEPT; UNIQUE CHEST OVERRIDES SKIPPED (2026-12-27, `feat/override-file-probe`) — 2 skips + 8 extended keeps; 125 decisions open.**
+  Owner approved skipping `UND_Tower_RingArcana_Chest` and
+  `UND_Tower_AmuletDetectThoughts_Chest`, restoring current-vanilla forced `-1`
+  drops instead of the repo's normal `1,1` rolls. The unique item stats are
+  unchanged. Their level-1 stats/root chains have no positive `LevelOverride`,
+  but that is not in-game proof that the old edit was a no-op. No source block
+  was deleted. Owner also reaffirmed six custom necklace vendor tables,
+  `FOR_Random_Ring`, and `Clothes_Magic_Random` as `extended`; those eight keeps
+  have no flag diff, and the prior trader/shield/WLD routes are untouched.
+  The pre-PR task now explicitly includes custom-ring trader stock (the readable
+  ring graph currently has zero name-based trader roots), the necklace vendor's
+  guaranteed `1,1` and DEN's duplicate route, and the level-14+ all-clothes double
+  roll. Ring-only parents lack `T_Clothes_Magic_Random`: Thayan has no clothes
+  roll; the bugbear has a separate 50% shoes-only roll.
+  Flags + manifest are **2,022 rows = 529 extended / 18 dev / 1,475 skip**, zero
+  uncurated; only the two skip rows were added. Queue accounting is **75 resolved /
+  125 open = 121 unlisted changed + 4 listed extended**. The four remaining listed
+  rows are `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+  `EquipmentTrader_BodyArmor_Cloth_Magic`.
+  Core is byte-identical. Extended/Dev remove exactly the two chest overrides:
+  **176 → 174 tables / 1,073 → 1,069 refs**, with every common table byte-identical;
+  packaged `TreasureTable.txt` is **88,214 → 87,801 bytes**. Both gates report
+  **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**;
+  Extended **847 = 633 / 211 / 3**; Dev **865 = 633 / 226 / 6**, with the same
+  seven findings in Extended/Dev. **32 tests pass**; README regenerated at
+  **633 / 211 / 3**. Offline paks retain **34 / 42 / 42 entries**; extracted
+  non-LSF changes are limited to `TreasureTable.txt`, and all nine `.lsf`
+  round-trips match. No install/switch/push. **Next:** the expanded pre-PR design
+  and in-game verification task plus the remaining 125 owner decisions;
+  post-relocation in-game validation still needs separate authorization.
+
+- **CLOTHES ALTERNATE ROUTES RESOLVED AS COVERED (2026-12-27, `feat/override-file-probe`) — 22 extended keeps; 135 decisions open; pre-PR coverage task recorded.**
+  Owner chose **Resolved + task** for the 12 body/cloak tables and ten orphan-leaf
+  tables reviewed together. All 22 remain `extended`: this is not a skip/delete
+  ruling. It resolves item coverage, not every intended drop/trader route and not
+  in-game behavior. All 60 stat-boost wearables are direct entries in the live
+  `Clothes_Magic_Random` pool (**60 direct items / 26 occurrences / 25 parents /
+  35 vanilla-root reachers**). Two trader-like direct parents,
+  `DEN_Weaponsmith_Trade` and `ST_DEN_Trader_Ranged_Arrows`, roll that pool with
+  `0,65;1,1` (about 1.5%).
+  The recorded pre-PR task is to finish and verify the remaining coverage using
+  `Clothes_Magic_Random` as the canonical pool and the ring route as the model:
+  body/cloak/shoes/boots per-slot vendor wrappers are still unwired; the necklace
+  vendor route uses guaranteed `1,1`, not a low-percent roll; and ring-only parents
+  `FOR_ThayanCellar_Coffin_First` and `FOR_Village_SleepingBugbear` lack
+  `T_Clothes_Magic_Random` injections (Thayan has none; the bugbear has a separate
+  shoes-only roll). Avoid duplicate rolls, preserve tier level gating, run the staged
+  reference gate, and verify actual drops and vendor stock in-game before PR.
+  Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
+  uncurated, with byte-identical flags + manifest. All Core/Extended/Dev generated
+  stages are byte-identical to the shoes/boots baseline, so no content rebuild is
+  needed. Queue accounting is **65 resolved / 135 open = 123 unlisted changed + 12
+  earlier-listed `extended`**. The remaining 12 listed rows include the necklace
+  chain, `Clothes_Magic_Random`, and `FOR_Random_Ring`; those were not swept into
+  this ruling. Final gates: Extended **13 files / 600 entries**, Dev **13 / 618**;
+  both have **176 tables / 1,073 refs / 0 errors / 2 inherited warnings**. Audits:
+  Core **220 new / 0 findings**; Extended **849 = 633 / 213 / 3**; Dev **867 =
+  633 / 228 / 6**, with the same seven findings in Extended/Dev. **32 tests pass**.
+  Original `review.tsv` is preserved; retired rows and the new queue are under
+  `build/treasure-review/clothes-coverage-*`. No install/switch/push. **Next:**
+  the pre-PR wearable coverage task and the remaining 135 owner decisions;
+  post-relocation in-game validation still needs separate authorization.
+
+- **SHOES/BOOTS ROUTE REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 8 extended keeps; 157 decisions open.**
+  Owner reaffirmed `Clothes_Variation_Shoes_Magic`,
+  `Clothes_Variation_Shoes_Magic_2`, `Clothes_Variation_Boots_Magic`,
+  `Clothes_Variation_Boots_Magic_2`, `Clothes_Magic_Shoes_Random`,
+  `Clothes_Magic_Shoes_Random_2`, `Clothes_Magic_Boots_Random`, and
+  `Clothes_Magic_Boots_Random_2` as `extended`. All eight rows were already
+  correct, so flags, manifest, source files, and generated content are unchanged.
+  Skipping only the eight produced 5 errors in three dependents. The valid
+  14-table closure was **not** chosen: it would reverse the earlier
+  `DisplayCase_Weapons_Melee` shield-route keep and remove both 50% injections
+  from `FOR_Village_SleepingBugbear` (ring + shoes). Dependent clothes routes
+  remain for separate holistic review.
+  Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**,
+  zero uncurated, with byte-identical flags + manifest. Queue accounting now
+  has **43 resolved / 157 open = 123 unlisted changed + 34 earlier-listed
+  `extended`**. All Core/Extended/Dev generated trees and full stages are
+  byte-identical; the gate remains **176 tables / 1,073 refs / 0 errors / 2
+  inherited warnings**, and **32 tests pass**. Offline rebuild listings remain
+  **34 / 42 / 42 entries**; extracted non-LSF content is identical and all three
+  `.lsf` round-trips match. Ring state remains **37 occurrences / 24 selector
+  parents**, and clothes remains **26 occurrences / 25 parents**. No
+  install/switch/push. **Next:** the remaining 157 decisions, including the
+  dependent clothes routes; in-game validation still needs separate authorization.
+
+- **SHARED GOLD/VALUABLES SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 10 overrides removed; 165 decisions open.**
+  Owner chose `skip` for all ten reviewed Shared winner tables: `Gold_Meager`,
+  `Gold_Pocket_Poor`, `Gold_Pocket_Modest`, `Gold_Pocket_Normal`,
+  `Gold_Pocket_Wealthy`, `Gold_Pocket_Opulent`, `ST_Gold_Trader_Part`,
+  `ST_Gold_QuestReward_Part`, `Valuables_MetalBars`, and `Valuables_Generic`.
+  No layer source file was edited; the 24 legacy subtable rows remain untouched
+  and ignored. In newly built Extended/Dev paks, current-vanilla fallback supplies
+  the gold counts (including leader/boss Poor/Modest content), ST_Gold EndLevel 12
+  instead of the repo's 20, and current-vanilla metal-bar/valuables content.
+  This is offline wiring evidence, not a new in-game test.
+  Flags + manifest now have **2,020 rows: 529 extended / 18 dev / 1,473 skip**,
+  zero uncurated. **35 decisions are resolved; 165 remain open** = 123 unlisted
+  changed + 42 earlier-listed `extended`. Core's full stage is byte-identical;
+  Extended/Dev remove exactly the ten approved tables (**186 → 176**), with 0
+  added tables and 0 common-table edits. Current gate: **1,073 T_/I_ refs / 0
+  errors / 2 inherited warnings**; the `ST_ArmorShield` mutation still gives
+  exactly 2 variant-only errors.
+  Audit: Extended **849 = 633 new / 213 overridden / 3 identical**; Dev **867 =
+  633 / 228 / 6**; Core **220 new / 0 findings**. Extended/Dev retain the same
+  **7 findings**. README regenerated deterministically at **633 / 213 / 3**;
+  **32 tests pass**.
+  Offline paks (not installed): **Core 34 entries / 753,997 B; Extended 42 /
+  794,146 B; Dev 42 / 796,643 B**. `TreasureTable.txt` shrank **91,501 → 88,214
+  bytes**. Extracted Extended/Dev paks contain exactly the ten removals and no
+  other text edits; the three known binary `.lsf` files round-trip identically.
+  No install/switch/push. **Next:** the remaining 165 owner-approved decisions;
+  post-relocation in-game and TreasureTable-from-pak validation still need
+  separate authorization.
+
+- **MAIN v4.2 INTEGRATED LOCALLY (2026-12-27, `feat/override-file-probe`, merge `d58908d`) — offline validation green; 175 treasure decisions remain.**
+  Merged `origin/main` (`d58908d`, tag `v4.2`, PR #56) into `52cfcd9`; the sole
+  conflict was this file. The resolution keeps main's v4.2/HP/despawn entries and
+  this branch's curation/probe history. Owner says the emergency beta-tester work
+  is complete; this entry records offline integration checks only, not a new
+  in-game pass. No push/PR/install/variant switch.
+  Strict collect: **2,016 blocks = 535 extended / 18 dev / 1,463 skip**, zero
+  uncurated; flags + manifest are byte-identical to pre-merge HEAD, and generated
+  Extended/Dev trees are byte-identical to their pre-merge outputs. **175 decisions
+  remain open**: 127 unlisted changed + 48 earlier-listed `extended`. Unit tests:
+  **32 pass**. Lua lint: **19 files / 0 errors**. All **22 Lua sims** exit 0:
+  `sim_hp_gates` **54/54**, `sim_despawn_all` **52/52**, `sim_despawn_probe`
+  **17/17**, `sim_wild_monitor` **74/74**, `sim_nemesis` **838/838**, and panel /
+  tune green.
+  Integrated Extended treasure gate: **13 stats files / 600 entries / 186 tables /
+  1,086 refs / 0 errors / 2 inherited warnings**. The `ST_ArmorShield` removal
+  mutation still exits 1 with exactly **2 variant-only errors**. Audit: **859
+  definitions = 633 new / 223 overridden / 3 identical** (+1 new SpellData:
+  `Shout_CHAOS_DespawnAll`), with the same **7 findings**; Core **220 new / 0
+  findings**; Dev **877 = 633 / 238 / 6**, same 7. README regenerated
+  deterministically at **633 / 223 / 3** and retains main's v4.2 release link.
+  Offline paks (not installed): **Core 34 entries / 753,997 B; Extended 42 /
+  794,658 B; Dev 42 / 797,411 B**. Core extracted content matches main v4.2 except
+  the three known binary `.lsf` files; all compared `.lsf` round-trips are
+  identical. Extended vs pre-merge differs only by main's v4.2 Lua/loca/config/
+  spell changes (+ the two Despawn Lua files) and those containers; generated
+  stats are unchanged. Dev vs Extended differs only in `Armor.txt` + containers.
+  **Next:** resume the 175 owner-approved treasure decisions. Post-relocation
+  in-game and TreasureTable-from-pak validation still need separate authorization.
+
 - **v4.2 PUBLIC RELEASE CUT (2026-12-27, branch `release/v4.2`, tag `v4.2`).**
   Core & Extended zips on the GitHub release, built from an isolated clone of main
   (curation v1 stats + v4.1 HP guardrails + v4.2 despawn-all switch). Release gates
@@ -37,10 +805,257 @@
   verified panel route); (c) option A HP clamp (needs a MaxHp read probe + tiered
   negative-`IncreaseMaxHP` statuses).
 
-- **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; Dev remains installed.**
+- **SPECIAL-CASE SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — vanilla PLA retained; three redundant overrides removed; 175 decisions open.**
+  Owner chose `skip` for `PLA_ZhentarimTrader_Extra`, `Clothes_Variation_Boots`,
+  `EquipmentTrader_Melee_Finesse`, and `DEN_SecretTunnelCrate`. No layer source file
+  was edited. PLA's three repo `"-1"` → `"1,1"` header edits remain in source but are
+  intentionally omitted: vanilla's forced drops remain. Larian defines `"-1"` as a
+  forced drop ignoring level restrictions and `"1,1"` as a normal guaranteed-one roll
+  subject to them. The three stats chains inherit Level 1 and their root chains show
+  no positive LevelOverride, but no in-game semantics probe was run, so the repo edit
+  is **not** documented as a proven no-op.
+  The other three tables have ordered active lines identical to vanilla; their only
+  differences are comments. Skipping them removes exactly **3 override tables / 12
+  refs**, with 0 added tables and 0 common-table edits. Vanilla fallback supplies the
+  same active tables, and the previous custom finesse-table keep is unaffected.
+  Flags + manifest now have **2,016 rows: 535 extended / 18 dev / 1,463 skip**, zero
+  uncurated; the unlisted report dropped **130 → 127**. Core output is byte-identical;
+  Extended/Dev remove only those three tables, and PLA is absent before and after.
+  Current Extended stage: **186 tables / 1,086 refs / 0 variant-only errors / 2
+  inherited warnings**. Audit: **858 definitions = 632 new / 223 overridden / 3
+  identical**; treasure tables **44 new / 142 overridden / 0 identical**; 7 findings
+  unchanged. README was regenerated at **632 / 223 / 3**.
+  The offline pak has 40 entries; `TreasureTable.txt` shrank **92,456 → 91,501 bytes**.
+  Extracted differences are limited to that text file and the three known binary
+  `.lsf` files, whose round-trips are identical. The current-stage `ST_ArmorShield`
+  removal mutation still produces exactly 2 errors.
+  **175 decisions remain open**: 127 unlisted changed + 48 earlier listed `extended`;
+  no absent or set-hidden decision remains. **Next:** the remaining Gustav/Shared
+  unlisted tables and earlier-listed `extended` rows. Offline builds only; no agent
+  install/switch; nothing pushed.
+
+- **EQUIP.LUA WEAPON TABLE KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see special-case entry above.**
+  Owner marked all five level-scaled weapon tables explicit `extended`:
+  `ST_SimpleMeleeWeapons_1`, `ST_MartialMeleeWeapons_1`,
+  `ST_Finesse_MeleeWeapons_Magic`, `ST_SimpleRangedWeapons_1`, and
+  `ST_MartialRangedWeapons_1`. No layer source file was edited. Their additions
+  (**46 / 24 / 20 / 8 / 9 = 107**) exactly match the staged **107 new Weapon
+  definitions**; every custom entry was already explicit `extended` and has no
+  alternate treasure-table source. `Equip.lua` selects these tables at tier 4 /
+  base level 4+ and calls `Osi.GenerateTreasure`; `ST_MartialRangedWeapons_1` has
+  no staged parent and its only current consumer is that Lua route. A skip-all
+  mutation was reference-safe (**184 tables / 958 refs / 0 errors**) but would
+  strand all 107 custom weapons, so it was not chosen.
+  **Finesse caveat explicitly accepted:** the owner kept the custom override even
+  though it removes `Dagger_2`, `Rapier_2`, `Scimitar_2`, and `Shortsword_2`.
+  `Rapier_2` and `Scimitar_2` have no other known repo/vanilla treasure source;
+  `Dagger_2` remains in `LOW_MurderTribunal_Merchant` and `Shortsword_2` in
+  `LOW_CountingHouse_CommonVault_2_Treasure`.
+  Flags + manifest now have **2,012 rows: 535 extended / 18 dev / 1,459 skip**, zero
+  uncurated; the unlisted report dropped **135 → 130**. Before/after generator outputs
+  for **Core, Extended, and Dev are byte-identical**. Extended remains **189 tables /
+  1,098 refs / 0 variant-only errors / 2 inherited warnings**. Audit remains **861
+  definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**. The
+  offline pak has 40 entries and an identical listing; extracted text is unchanged,
+  and all three differing binary `.lsf` pairs round-trip to identical LSX.
+  **Historical checkpoint:** 179 decisions were open here (130 unlisted changed + 48
+  earlier listed `extended` + 1 set-hidden). **Historical next:** the owner subsequently
+  retained vanilla PLA and skipped all three comment-only overrides; see the special-case
+  entry above. Offline builds only; no agent install/switch; nothing pushed.
+
+- **SHIELD ROUTE KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see weapon-table entry above.**
+  Owner chose **Keep shield route** after the item-source review corrected the initial
+  removal hypothesis. The preserved route is `EquipmentTrader_BodyArmor_Magic` →
+  `EquipmentTrader_Shield_Melee` → `ST_ArmorShield`, plus `DisplayCase_Weapons_Melee` →
+  `ST_ArmorShield`. New explicit `extended` rows were added for `ST_ArmorShield`,
+  `EquipmentTrader_BodyArmor_Magic`, and `DisplayCase_Weapons_Melee`;
+  `EquipmentTrader_Shield_Melee` was reaffirmed at its existing `extended` flag (no row
+  diff; this entry is its review record). No layer source file was edited.
+  Evidence: all 11 active custom `ARM_Shield_*` stats entries were already explicitly
+  `extended`, and each corresponding `I_ARM_Shield_*` reference occurs **only** in
+  `ST_ArmorShield` across repo + current vanilla treasure tables. The separate vanilla
+  `EquipmentTrader_Shield` remains, but removing this route would strand the custom
+  variants' only known treasure/vendor source. Current Lua shield templates equip Chaos
+  NPCs; they do not restock player vendors. Unrelated finesse/cloth/necklace/body-armor
+  additions in the two vanilla overrides also remain untouched.
+  Flags + manifest now have **2,007 rows: 530 extended / 18 dev / 1,459 skip**, zero
+  uncurated. Before/after generator outputs for **Core, Extended, and Dev are
+  byte-identical**; the unlisted report dropped **138 → 135**. Extended remains **189
+  tables / 1,098 refs / 0 variant-only errors / 2 inherited warnings**. Audit remains
+  **861 definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**.
+  The offline pak has 40 entries and an identical listing; extracted text is unchanged,
+  and all three differing binary `.lsf` pairs round-trip to identical LSX. Container
+  size/hash differed and were not treated as a content regression.
+  **Historical checkpoint:** 184 decisions were open here (135 unlisted changed + 48
+  earlier listed `extended` + 1 set-hidden). **Historical next:** the owner subsequently
+  kept all five Equip.lua weapon tables; see the weapon-table entry above. No pak was
+  installed or switched; nothing pushed.
+
+- **WLD KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see shield-route entry above.**
+  Owner chose **Keep whole override** for `WLD_CRA_RidgeSecretChest`: its guaranteed
+  direct Con roll and nested ring/clothes rolls all remain. History showed Con was added
+  in `4c44333`, survived the same-day direct-Str/Dex cleanup in `8c07e65`, and remained
+  through later retuning in `74e8a8d` / `183551c`; an intentional secret-chest reward was
+  plausible, and the owner explicitly retained it. Flags + manifest now have **2,004 rows:
+  527 extended / 18 dev / 1,459 skip**, zero uncurated. No layer source file was edited.
+  Before/after generator outputs for **Core, Extended, and Dev are byte-identical** (the
+  Core generated overlay remains empty); only listed/unlisted accounting changed. The
+  Extended stage remains **189 tables / 1,098 T_/I_ refs**, byte-identical to the ring-skip
+  baseline, with **0 variant-only reference errors / 2 inherited warnings**. Audit remains
+  **861 definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**.
+  The offline Extended pak has 40 entries and an identical listing; extracted text is
+  unchanged, and all three differing binary `.lsf` pairs round-trip to identical LSX.
+  Container size/hash differed, so those bytes were not treated as a content regression.
+  Ring state is unchanged: **37 ring occurrences / 24 `T_FOR_Random_Ring` parents**, the
+  12-entry selector, and **26 clothes occurrences / 25 parents**. WLD is the only direct
+  external ring-item injection left and is now explicitly `extended`.
+  **Historical checkpoint:** 188 decisions were open here (137 unlisted changed + 1
+  absent + 49 earlier listed `extended` + 1 set-hidden). **Historical next:** the owner
+  subsequently kept the full shield route; see the shield-route entry above. No pak was
+  installed or switched; nothing pushed.
+
+- **RING SKIP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see WLD-keep entry above.**
+  Owner chose `skip` for both direct ring injections after the probe. Flags + manifest
+  now have **2,003 rows: 526 extended / 18 dev / 1,459 skip**, zero uncurated.
+  Extended generated tables went **191 → 189**: exactly `Monster_Eagle` and
+  `Monster_Gnoll` removed, 0 added, 0 common-table edits. WLD, Mindflayer, and
+  `FOR_Random_Ring` are byte-identical. Core output is unchanged; Dev has the same
+  2-table removal. The offline Extended pak has 40 entries / 783,605 bytes; only
+  `TreasureTable.txt` changed in the listing, and all three binary template pairs
+  round-trip to identical LSX. Audit is **861 definitions = 632 new / 223 overridden
+  / 6 identical**, with **7 findings** (6 incomplete Character overrides + `MaxXPLevel`).
+  Staged gate: **1,098 T_/I_ refs / 0 variant-only errors / 2 inherited warnings**.
+  Exactly 4 direct Str/Dex occurrences were removed. **37 ring occurrences remain**,
+  including 24 `T_FOR_Random_Ring` parents and the 12-entry selector; 26 clothes
+  occurrences in 25 parents are unchanged. The only direct external ring item left is
+  `WLD_CRA_RidgeSecretChest`'s guaranteed Con roll. **189 decisions remain open**
+  (138 unlisted changed + 1 absent + 49 earlier listed extended + 1 set-hidden).
+  **Historical next:** owner subsequently chose to keep WLD's whole override; see the
+  WLD-keep entry above. No pak installed or switched; nothing pushed.
+
+- **SHAREDDEV CLEAR BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see ring-skip entry above.**
+  Flags + manifest now have **2,001 rows: 526 extended / 18 dev / 1,457 skip**, zero
+  uncurated. Applied: both supply tables `skip`; `TUT_Monster_Mindflayer` explicit
+  `extended` (double roll retained); six numeric/level tables `skip`
+  (`ST_Alchemy_Mushroom_Rare`, `ST_Alchemy_Loot_Common`, `ST_Alchemy_Loot_Rare`,
+  `Alchemy_Potion_Elixir`, `Monster_Hyena`, `Monster_Worg`). `Monster_Eagle` and
+  `Monster_Gnoll` remain unlisted and byte-identical.
+  Offline Extended generated tables went **199 → 191**: exactly 8 removed, 0 added,
+  0 common-table edits. Core generated output is unchanged; Dev has the same exact
+  8-table removal. The real offline Extended pak has 40 entries / 783,924 bytes;
+  only `TreasureTable.txt` changed in the listing, and all three binary template
+  pairs round-trip to identical LSX before/after. Audit is now **863 definitions =
+  632 new / 225 overridden / 6 identical**, with **8 findings** (6 incomplete
+  Character overrides + `MaxXPLevel` + still-pending `Monster_Gnoll`). Staged gate:
+  **1,104 T_/I_ refs / 0 variant-only errors / 2 inherited warnings**.
+  Ring probe: all 41 source ring occurrences had exact staged matches before this
+  batch, and the ring/clothes signature multisets are unchanged after it (41 ring /
+  26 clothes; 24 `T_FOR_Random_Ring` parents). Direct external ring items occur only
+  in Eagle, Gnoll, and `WLD_CRA_RidgeSecretChest` (guaranteed Con); the 12-entry
+  level-banded selector remains intact. History: `4c44333` introduced direct ring
+  edits, `74e8a8d` added the level/random selector, `75bd7eb` retuned Eagle/Gnoll,
+  and `183551c` later lowered the documented bands without touching SharedDev.
+  Gnoll retains old `0,25`; Eagle uses an undocumented band. **Historical next:**
+  owner subsequently chose to skip both; see the ring-skip entry above. At this
+  checkpoint 191 decisions were open. No pak was installed/switched or pushed.
+
+- **TREASURE REVIEW TOOLING CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see batch entry above.**
+  `variant_review.py diffs` now shares an atomic treasure splitter with the classifier and
+  generator, emits preamble + ordered-active-line diffs per table, and labels the winning
+  provider, masked copies, comment-only/set-hidden edits, and global-vanilla disposition or
+  ambiguity (whole extract, including Honour; not engine load-order proof). Generator emission rules
+  are unchanged. Full inventory: **1,538 unique winning tables / 200 review decisions** =
+  148 unlisted changed/absent + 51 listed `extended` + 1 set-hidden
+  (`PLA_ZhentarimTrader_Extra`, currently omitted by the line-set comparison). The four diffs
+  have 203 source sections: 200 winners + 3 masked Gustav copies (`DEN_Entrance_Trade`,
+  `FOR_Spiders_SpiderQueen`, `UND_MycoVillage_AlchemistDwarf_Trade`; GustavDev wins).
+  Three comment-only tables are explicitly marked: `Clothes_Variation_Boots`,
+  `EquipmentTrader_Melee_Finesse`, `DEN_SecretTunnelCrate`. The 24 legacy subtable flag rows
+  remain present and ignored; no flags, manifest rows, or layer source files were changed.
+  Verification: **32 tests pass**; all 5 new review fixtures fail against pre-change `9a12f8e`;
+  real diff regeneration preserved flags/manifest hashes; fresh Extended output is byte-identical.
+  Global review matches the independent audit on the 199 staged tables: **44 new / 150 overridden
+  / 5 identical**, with 7 ambiguous treasure names. New `validate_staged_treasure.py` checks the
+  actual variant stage (warnings require the same table/ref pair in vanilla): **1,206 T_/I_ refs /
+  0 variant-only errors / 2 already-vanilla warnings**.
+  Real removal mutations prove the gate: `ST_ArmorShield` removal produces 2 errors; removing
+  either SharedDev supply table produces 0 because current vanilla Shared carries an identical
+  table (both are verified safe-skip candidates). Baseline `validate_treasure.py --strict` remains
+  0 errors / 364 existing warnings. Reference review found 44/148 unlisted tables referenced by
+  other tables; five unlisted weapon tables are named in the real `ScriptExtender/Lua/Server/Equip.lua`.
+  **Historical next (superseded):** the 11 SharedDev tables were reviewed; the clear batch is
+  recorded above and Eagle/Gnoll remain pending. No pak was installed/switched or pushed at
+  this tooling checkpoint.
+
+- **CURATION PASS 1 CHECKPOINT (2026-12-27, `feat/override-file-probe`) — entry/key flags curated; treasure + 14 findings open.**
+  Owner completed the manual pass. Projection and the chair are intentionally `skip`;
+  the only correction needed was `Target_controlUndead` → `Target_ControlUndead` (also
+  `skip`), after which flags + manifest contain 1,994 valid unique rows: **527 extended /
+  18 dev / 1,449 skip**, no `core` or `both`, zero uncurated. Actual flag meanings are
+  now documented as extended = Extended+Dev, dev = Dev-only, both = all three.
+  `collect --strict` succeeds and the generator reports **zero stale lines**. Offline
+  builds succeed: **Core 32 / Extended 40 / Dev 40 pak entries**; Core audits 219 new
+  workspace definitions with zero findings. Full pre/post comparison removed **1,292
+  entry blocks and added zero**; generated `Spell_Shout.txt` and `Spell_Target.txt`
+  disappear entirely. `Target_ControlUndead` and Projection are absent as intended;
+  the chair is absent from Dev. README regenerated at **871 definitions = 632 new /
+  231 overridden / 8 identical**.
+  **Open:** 148 unlisted treasure tables (147 changed + 1 absent from vanilla) still
+  ship through the Extended/Dev default and need table-level curation. The audit has
+  **14 findings**: 6 incomplete Character overrides + 8 ambiguous vanilla definitions
+  (`MaxXPLevel` + 7 treasure tables). Strict therefore remains opt-in. Owner's smaller
+  ability edits and eventual source-file cleanup/migration are separate next steps.
+  **No pak was installed or switched; nothing was pushed.**
+
+- **PRE-PACK CONTENT AUDIT ADDED (2026-12-27, `feat/override-file-probe`) — additions/overrides detected globally; strict gate is opt-in.**
+  `tools/audit_content.py` compares unique `(kind, name)` blocks in the actual staged
+  stats tree against all current vanilla files, reports new/overridden/identical
+  counts, and checks overridden `new entry` blocks for omitted vanilla fields
+  (explicit `data "K" ""` counts as an intentional clear). `pack_mod.sh` runs it
+  after variant merging and before `create-package`; `--audit-strict` or
+  `AUDIT_STRICT=1` aborts without a pak. Fifteen fixtures pass, including minimal
+  override strict-fail / complete override strict-pass, missing RootTemplate,
+  malformed/unsupported input, ambiguous vanilla, trailing comments, and
+  treasure/directive parsing.
+  Pre-curation Extended baseline (historical; current pass-1 state is above):
+  **2,163 definitions = 632 new / 1,510 overridden / 21 identical; 623 findings**
+  (560 incomplete legacy overrides + 63 ambiguous vanilla names; one identical
+  treasure directive is included in the total). Final builds: Core/Extended/Dev/
+  workspace exited 0 with 32/42/42/32 entries; strict Extended exited 1 with no
+  pak, and a missing-vanilla build also exited 1 with no pak. Old/new pak listings
+  and file sets were identical; only the three known binary `.lsf` templates
+  differed, and every old/new pair converted back to byte-identical LSX. README
+  now has a marked, regenerable Extended quick-count table; usage + staging recipe are in
+  `docs/content-audit.md`, full findings stay in gitignored `build/`. **No pak was
+  installed or switched.** Next: review the findings during attribution and keep
+  strict opt-in until the inherited-block debt is cleaned up.
+
+- **OVERRIDE ROUTE PROVEN (2026-12-27, `feat/override-file-probe`, obs #019) — invented filenames work; complete entry blocks required. Core restored.**
+  Live baseline on Core, new level-1 Barbarian: pre-equipped **Greataxe = 1d12 / Slashing /
+  Weight 3.15**, matching vanilla `WPN_Greataxe`. Probe paks were workspace-only builds under
+  gitignored `build/override-probe/`; installed bytes were verified and fresh mod log +
+  live modsettings UUID were checked after every arm.
+  **A** (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12): **2d12**, but
+  **Bludgeon / Weight 1 / no special actions**. **C** (same invented filename, complete
+  current-vanilla block, only Damage → 2d12): **2d12 / Slashing / 3.15**, with
+  **prepare / lacerate / cleave**. **D** (original `Weapon.txt`, same complete block)
+  matched C exactly. **B** (original + minimal) was not run and is not part of the claim.
+  **Verdict:** invented-name pak files can override vanilla entries; original filename is
+  not required. Minimal redefinitions reset omitted fields/actions, so every override must
+  carry a **complete current-vanilla entry block** with deliberate edits. TreasureTable-from-
+  pak remains separately unproven. D's log is captured as obs #019; A/C full logs were not
+  captured before overwrite, but their timestamps/results are recorded here.
+  Core was restored after D: only `ChaosReinforcements.pak` remains, its 32-entry listing
+  matches the pre-probe baseline, and no probe `Weapon.txt` is present.
+  **Next:** attribution + incremental curation before bulk migration (the pre-pack
+  content audit/strict gate is now implemented; see the entry above); optional later
+  probe for effects/passives using the same complete-block method. The
+  post-relocation Extended in-game signature pass remains open.
+
+- **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; historical checkpoint.**
   Owner moved the whole repo to `~/src/games/games-bg3-mod`; the game `Data/Public`
-  is verified absent and the profile contains `ChaosReinforcements-Dev.pak`
-  (owner reports it works in-game). The cleanup audit found real path bugs the
+  is verified absent. At that checkpoint the profile contained `ChaosReinforcements-Dev.pak`
+  (owner reported it worked in-game). The cleanup audit found real path bugs the
   initial inventory missed: repo-parent derivations in the equipment gates and
   dormant story tools now use `BG3_DATA` (default: the real game `Data/`);
   `build_creature_db.py` / `db_report.py` / `pool_types.py` use repo-local
@@ -70,11 +1085,11 @@
   trace remains optional.
   **Next:** owner-only Extended install/in-game pass remains (`pak-switch.sh extended`,
   new honour character: XP 26 + carry weight, no underwear, fresh SE log witness).
-  Before migrating owner edits into sparse/new files, do the attribution pass and
+  Before migrating owner edits into small invented-name files, do the attribution pass and
   graduate the incremental-curation + strict/stale-build-gate item from backlog.
-  Current allocation rules and filename limits are documented in
-  `docs/dual-release-plan.md` §8: new additions default to Extended/Dev unless
-  explicitly flagged; invented-name pak overrides of vanilla entries are unproven.
+  Current allocation rules are documented in `docs/dual-release-plan.md` §8: new additions
+  default to Extended/Dev unless explicitly flagged. The filename question was resolved by
+  the override probe above: invented files work when redefinition blocks are complete.
 
 - **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
   Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):
