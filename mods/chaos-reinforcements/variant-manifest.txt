@@ -2134,3 +2134,10 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_ThayanCellar_Coffi
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable HAG_MuderousFrog_Pouch :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Festivities_Trader_GoblinWeapons :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Festivities_Trader :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable HAV_HarperQuarterMaster :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_BlacksmithCellar_Grease :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_Circus_FacePainter :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_Bridge_Trader_Art :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_SteepsTrader_Armor :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_DevilsFee_Diabolist_Trade :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_Figaro_Assistant :: skip
