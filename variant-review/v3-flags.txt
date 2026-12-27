@@ -2102,3 +2102,8 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Thrinn :: owner
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_TrappedChasmChest :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_GargoyleTrap_Chest :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_MerregonTreasure :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Volo_Trade :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Thieflings_Pickpocket_Trade :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ZhentarimTrader_Common :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Trader_Utility :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Mimic :: owner-edit-vanilla :: flag=skip

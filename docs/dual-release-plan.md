@@ -314,8 +314,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables and later batches, flags + manifest have **2,096 rows: 545 extended /
-   18 dev / 1,533 skip**, with **48 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables and later batches, flags + manifest have **2,101 rows: 545 extended /
+   18 dev / 1,538 skip**, with **43 open table decisions**, all unlisted. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
@@ -342,7 +342,7 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    nine exact early-Gustav forced-header matches with identical refs, no outgoing `T_` refs,
    and proven vanilla item fallback; other content/behavior rows remain open. Batch 091
    automatically skipped the remaining eight exact `UND_` matches, preserving all 13 valid
-   item definitions through vanilla. Batch 092 skipped nine early `T_`-ref exact matches only after every mutation preserved effective packaged+vanilla ancestry and item sources. Batch 093 skipped the remaining 11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid item definitions. All offline comparisons passed
+   item definitions through vanilla. Batch 092 skipped nine early `T_`-ref exact matches only after every mutation preserved effective packaged+vanilla ancestry and item sources. Batch 093 skipped the remaining 11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. All offline comparisons passed
    and nothing was installed. Evidence:
    `docs/attribution-workflow.md`, `build/treasure-review/batch-081-supplies/`,
    `build/treasure-review/batch-082-exploration/`,
@@ -355,8 +355,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `build/treasure-review/batch-089-myconid-rewards/`,
    `build/treasure-review/batch-090-early-forced/`,
    `build/treasure-review/batch-091-und-forced/`,
-   `build/treasure-review/batch-092-tref-early/`, and
-   `build/treasure-review/batch-093-tref-und/`.
+   `build/treasure-review/batch-092-tref-early/`,
+   `build/treasure-review/batch-093-tref-und/`, and
+   `build/treasure-review/batch-094-vanilla-subsets/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

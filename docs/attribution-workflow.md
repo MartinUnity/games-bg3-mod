@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-152 decisions; **48 winning-table decisions remain open**, all unlisted changed
+157 decisions; **43 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,096 rows: 545 extended / 18 dev / 1,533 skip**, zero uncurated. Eagle/Gnoll
+**2,101 rows: 545 extended / 18 dev / 1,538 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -40,7 +40,7 @@ while preserving their refs and stats through vanilla. Batch 090 then automatica
 applied the same exact forced-header precedent to nine early-Gustav tables; all had
 identical refs and no outgoing `T_` refs, with vanilla item fallback proven. Batch 091
 then automatically applied that precedent to the remaining eight exact `UND_` tables;
-all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Batch 093 then applied the same graph gate to the remaining 11 `UND_` `T_`-ref tables; all 12 valid item definitions survived. Observation 021 proved
+all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Batch 093 then applied the same graph gate to the remaining 11 `UND_` `T_`-ref tables; all 12 valid item definitions survived. Batch 094 then skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only current-vanilla-supported gains. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -92,7 +92,7 @@ The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
 goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, Harpy, Myconid,
-early-forced, UND-forced, early-T_, and UND-T_ batches are also applied. Next are the 48
+early-forced, UND-forced, early-T_, UND-T_, and strict-subset batches are also applied. Next are the 43
 remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
@@ -121,7 +121,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 152, leaving **48 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 157, leaving **43 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -395,8 +395,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 093, current Extended is
-**117 tables / 920 references / 0 variant-only errors / 0 already-vanilla warnings**.
+after the subsequent curation batches through batch 094, current Extended is
+**112 tables / 867 references / 0 variant-only errors / 0 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -893,6 +893,12 @@ Strict collect passed at **2,085 = 545 extended / 18 dev / 1,522 skip**, zero un
 The standing automatic policy was applied to 11 exact old-import `UND_` forced-header overrides only after effective-graph proof: `UND_SeluneOutpost_Treasure`, `UND_PetrifiedDrow_Drow_Commander`, `UND_Tower_SecretCellar_RewardChest`, `UND_DeepGnome_Dead_TreasureNearMyco`, `UND_Duergar_Raft_Chest`, `UND_DrowDisguiseBooster`, `UND_KuoToa_MushroomChest`, `UND_KC_Thrinn`, `UND_KC_TrappedChasmChest`, `UND_KC_GargoyleTrap_Chest`, and `UND_KC_MerregonTreasure`. Full object-category lines and refs are identical to current vanilla. Every individual and combined mutation has zero effective packaged+vanilla ancestry losses/gains and identical effective ring/clothes routes. All 12 valid item definitions survive fallback. Five packaged-root reductions are exactly skipped tables replaced by vanilla; `graph-reach.log` ends `GRAPH_REACH_OK`.
 
 Strict collect passed at **2,096 = 545 extended / 18 dev / 1,533 skip**, zero uncurated; queue **152 resolved / 48 open**. A clean clone at `18f5fa1` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **128 → 117 tables / 947 → 920 refs**, 11 removals with 27 refs, no additions, and all 117 common blocks byte-identical. Packaged direct ring/clothes reach remains **23/23** and **23/22**. `TreasureTable.txt` changed **76,556 → 73,767 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **790 = 633 / 154 / 3** and Dev **808 = 633 / 169 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-093-tref-und/` (`BATCH_093_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). Nothing installed. No exact forced-header candidates remain; the 48 content/behavior rows require actual-diff review.
+
+### Batch 094 — strict vanilla-subset skips (2026-12-27)
+
+The standing automatic policy was applied to five proper ordered subsets that are unchanged since `45d9f0a` and contain no repo-only object refs: `DEN_Volo_Trade`, `DEN_Thieflings_Pickpocket_Trade`, `PLA_ZhentarimTrader_Common`, `UND_KC_Trader_Utility`, and `UND_KC_Mimic`. `ST_LightArmor` matched the mechanical test but remained excluded as a protected central route. Every individual and combined mutation has zero effective ancestry losses. Nine gains are all supported by current vanilla plus custom-only packaged tables: music instruments, dye remover, Revivify scrolls, and the mimic's gold/empty rolls. Ring/clothes effective routes are unchanged; all 28 existing valid item definitions and both restored dye-remover definitions are preserved. `graph-reach.log` and `item-sources.log` end with their success markers.
+
+Strict collect passed at **2,101 = 545 extended / 18 dev / 1,538 skip**, zero uncurated; queue **157 resolved / 43 open**. A clean clone at `d74b848` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **117 → 112 tables / 920 → 867 refs**, five removals with 53 refs, no additions, and all 112 common blocks byte-identical. `TreasureTable.txt` changed **73,767 → 69,536 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **785 = 633 / 149 / 3** and Dev **803 = 633 / 164 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-094-vanilla-subsets/` (`BATCH_094_COMPARISON_OK`, `ITEM_SOURCES_OK`, `GRAPH_REACH_OK`). Nothing installed. The automatic safe-skip set is now exhausted; 43 mixed, edited-subset, superset, or protected-central rows require an explicit policy.
 
 ## Record and apply decisions in small batches
 

@@ -2097,3 +2097,8 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Thrinn :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_TrappedChasmChest :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_GargoyleTrap_Chest :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_MerregonTreasure :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Volo_Trade :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Thieflings_Pickpocket_Trade :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ZhentarimTrader_Common :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Trader_Utility :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable UND_KC_Mimic :: skip

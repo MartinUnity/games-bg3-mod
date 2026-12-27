@@ -1141,7 +1141,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
   comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
   unlisted report excludes listed and set-hidden tables, so it is not the full review
-  inventory (48 unlisted and 48 open decisions, all unlisted, after the
+  inventory (43 unlisted and 43 open decisions, all unlisted, after the
   SharedDev/ring/WLD/shield/weapon/special/gold-valuables batches, shoes/boots
   reaffirmation, clothes coverage, necklace/ring ruling, four cloth-armor keeps,
   ring-trader stock, batch-081 supplies/automaton/book skips, batch-082 exploration
@@ -1149,13 +1149,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   guaranteed-drop skips, batch-086 Druid-treasure skips, batch-087 TrueSoul-treasure
   skips, batch-088's Harpy corpse skip plus Nest/HiddenChest keeps, batch-089's two
   Myconid reward skips, batch-090's nine exact early-forced skips, batch-091's eight
-  exact UND-forced skips, batch-092's nine graph-proven early-T_ skips, and batch-093's 11
-  graph-proven UND-T_ skips).
+  exact UND-forced skips, batch-092's nine graph-proven early-T_ skips, batch-093's 11
+  graph-proven UND-T_ skips, and batch-094's five strict vanilla-subset skips).
   Global-vanilla notes use the audit's whole extract
   (including Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
   names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
   batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
-  collisions are errors. Current Extended: **117 tables / 920 refs / 0 variant-only
+  collisions are errors. Current Extended: **112 tables / 867 refs / 0 variant-only
   errors / 0 already-vanilla warnings**. Removing `ST_ArmorShield` in a current-stage
   copy still produces 2 errors; the two SharedDev supply tables are identical to vanilla
   Shared and their removal mutations produce 0 errors.

@@ -245,12 +245,12 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,096 = 545 extended / 18 dev / 1,533 skip**;
-queue **152 resolved / 48 open**. Extended/Dev have **117 tables / 920 refs / 0
-errors / 0 inherited warnings**. Audits: Extended **790 = 633 / 154 / 3**, Dev **808 =
-633 / 169 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,101 = 545 extended / 18 dev / 1,538 skip**;
+queue **157 resolved / 43 open**. Extended/Dev have **112 tables / 867 refs / 0
+errors / 0 inherited warnings**. Audits: Extended **785 = 633 / 149 / 3**, Dev **803 =
+633 / 164 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The ring-trader, batch-081, batch-082, and batch-085–093 paks are NOT installed;
+restored. The ring-trader, batch-081, batch-082, and batch-085–094 paks are NOT installed;
 batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
@@ -268,7 +268,8 @@ batches 083 and 084 were byte-identical and required no pak rebuild. Evidence:
 `build/treasure-review/batch-090-early-forced/`,
 `build/treasure-review/batch-091-und-forced/`,
 `build/treasure-review/batch-092-tref-early/`,
-`build/treasure-review/batch-093-tref-und/`, and observations 021–025. Observation 023
+`build/treasure-review/batch-093-tref-und/`,
+`build/treasure-review/batch-094-vanilla-subsets/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:
