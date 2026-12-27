@@ -23,9 +23,11 @@ when they graduate. Date each entry; delete when done or rejected.
   reaffirmed the final four cloth-armor tables as `extended`, then approved
   `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
   Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
-  own-module custom pak treasure tables (not existing-vanilla redefinitions) and the
-  shoes level-8 / clothes level-14 independent rolls; the owner kept that multi-item
-  behavior for this PR.
+  own-module custom pak treasure tables and the shoes level-8 / clothes level-14
+  independent rolls; the owner kept that multi-item behavior for this PR. Observation
+  022 then proved an existing-vanilla redefinition with a temporary guaranteed
+  Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring); the approved
+  low-percent build and actual vendor stock remain untested.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -58,8 +60,10 @@ when they graduate. Date each entry; delete when done or rejected.
   since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader` and
   `WYR_Danthelon_Trader`. Actual vendor wiring/stock remains unverified.
   **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
-  shoes level 8 and `Clothes_Magic_Random` level 14. The owner kept the resulting
-  multi-item behavior; no band edits were made.
+  shoes level 8 and `Clothes_Magic_Random` level 14, and observation 022 proved an
+  existing-vanilla override with a temporary guaranteed Danthelon probe. The owner kept
+  the multi-item behavior; no band edits were made. The approved low-percent build and
+  actual vendor stock remain open verification items.
   Before PR:
   1. Verify actual stock for the two new ring-trader overrides and complete the
      intended very-low-chance mob-drop/specific-trader routes, including the unwired

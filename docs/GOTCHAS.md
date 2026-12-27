@@ -1093,9 +1093,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   "MMM Character.txt" and our `CHAOS_*.txt`), and **custom/new TreasureTable.txt tables
   from a pak** (observation 021: custom `FOR_Random_Ring` and `ST_ClothArmor_Shoes`
   generated real items from the Extended pak through raw-console `Osi.GenerateTreasure`
-  after relocation). **Redefining an existing vanilla treasure table remains unproven**;
-  the approved Danthelon/LOW build is the candidate next probe. Binary encounter→table
-  wiring and actual vendor stock are separate routes and remain unverified; see §14.
+  after relocation). **Redefining an existing vanilla treasure table is also PROVEN**
+  (observation 022: a temporary guaranteed Danthelon probe generated 85 items, including
+  a unique blue/Rare +2 Charisma custom ring). That probe changed only Danthelon's roll
+  from `0,65;1,1` to `1,1`; the approved low-percent build and actual vendor stock remain
+  untested. Binary encounter→table wiring and actual vendor stock are separate routes
+  and remain unverified; see §14.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
   Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
@@ -1211,14 +1214,21 @@ Consequences:
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
 
-## 14. GenerateTreasure probe harness & treasure boundaries (obs 021, 2026-12-27)
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–022, 2026-12-27)
 
 - Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
   inventoryHolder, tableID, level, finder)` worked there and generated real items from
-  custom own-module pak tables. These were new custom tables, not existing-vanilla
-  redefinitions; the latter remains unproven. Argument 3 is the effective **treasure level**, independent
-  of character level: level-7 characters produced the predicted explicit-level 5/8/13/14
-  bands. Never use `Osi.SetLevel` for this; it historically hard-crashed bg3.exe.
+  custom own-module pak tables. Observation 021 used new custom tables; observation 022
+  then proved an existing-vanilla redefinition with a temporary guaranteed Danthelon ring.
+  Argument 3 is the effective **treasure level**, independent of character level: level-7
+  characters produced the predicted explicit-level 5/8/13/14 bands. Never use
+  `Osi.SetLevel` for this; it historically hard-crashed bg3.exe.
+- Observation 022's probe-only pak (SHA256 `7c847ed7…`) differed from the approved build
+  only by Danthelon `0,65;1,1` → `1,1`; the other 174 tables were identical. One roll
+  generated 85 items, including a unique blue/Rare +2 Charisma ring and 3 Revivify scrolls.
+  The custom ring is decisive; Revivify is secondary because vanilla fallback has it too.
+  Source was restored before installation and the exact Core profile was restored afterward.
+  The approved low-percent build and actual vendor stock remain untested.
 - Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
   produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
   Changing finder alone did not unlock A; a fresh recipient or clean reload did, and

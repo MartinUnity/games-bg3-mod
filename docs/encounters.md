@@ -110,8 +110,11 @@ emits the pak-side own-module tree. Use cases:
 - Current evidence (GOTCHAS §11/§14): invented filenames are proven for additions; vanilla-named
   files under the own module are the proven override route. **Custom/new treasure tables from a
   pak are also proven** (observation 021): `FOR_Random_Ring` and `ST_ClothArmor_Shoes` generated
-  real items from the Extended pak. **Redefining an existing vanilla treasure table remains
-  unproven.** Binary encounter→table wiring and actual vendor stock are separate, unverified routes.
+  real items from the Extended pak. **Redefining an existing vanilla treasure table is also
+  proven** (observation 022: a temporary guaranteed Danthelon roll generated 85 items,
+  including a unique blue/Rare +2 Charisma ring). The approved low-percent build and actual
+  vendor stock remain untested. Binary encounter→table wiring and actual vendor stock are
+  separate, unverified routes.
 
 ## Route 6 — Custom root templates via pak-level template files — ✅ PROVEN MECHANISM (registration), ⚠️ first live spawn pending
 

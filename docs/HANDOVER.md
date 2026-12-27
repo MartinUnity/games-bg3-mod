@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **EXISTING-VANILLA TREASURE-TABLE OVERRIDE PROVEN (observation 022, 2026-12-27) — temporary guaranteed Danthelon probe; exact Core restored.**
+  One raw-client `Osi.GenerateTreasure` roll of `WYR_Danthelon_Trader` at explicit
+  level 7 generated **85 items**, including a **blue/Rare +2 Charisma custom ring**
+  and 3 Revivify scrolls. Vanilla Danthelon has no `T_FOR_Random_Ring`, so the custom
+  ring is decisive proof that an existing-vanilla table override loaded from the pak.
+  Revivify is secondary because vanilla fallback also has that subtable.
+  The probe pak (SHA256 `7c847ed7…`) differed from the approved build by exactly one
+  line: Danthelon `0,65;1,1` → `1,1`; the other 174 tables were identical. The source
+  table was restored before installation and matched `2fc630a`; this follow-up changes
+  docs only. **The approved
+  `0,65;1,1` build and its probability remain untested in-game, and actual vendor
+  wiring/stock remains unverified.** The profile was restored to the exact Core pak
+  (753,931 bytes, SHA256 `492da4ba…`), with modsettings unchanged. Observation 022
+  and its log are captured under `docs/disposable-text/`; link check reports zero
+  problems. No content changed and no pak rebuild is needed. **Next:** approved-low%
+  and actual vendor-stock verification, the necklace guaranteed/duplicate route,
+  remaining wearable coverage, then the 120 unlisted decisions.
+
 - **RING TRADER STOCK + TREASURE/BOUNDARY PROBES (2026-12-27, `feat/override-file-probe`) — 2 extended table overrides; 120 decisions open.**
   Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
   `LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was identical

@@ -209,11 +209,11 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   v2 local test paks built at `build/release/v4.0.2/` (NOT published): owner
   verifies XP curve applies (level 2 at 26 XP, cap 50), then loot tables.
   ⚠️ Custom/new TreasureTable.txt tables are PROVEN from the own-module Extended pak
-  (observation 021: custom ring and shoes tables generated real items). Redefining an
-  existing vanilla treasure table remains unproven; the approved Danthelon/LOW build is
-  the candidate next probe. Full V5 both-variant validation and actual encounter/vendor
-  wiring also remain open, including Core mobs whose Equip.lua gear refs resolve to
-  Extended-only entries.
+  (observation 021), and an existing-vanilla redefinition is PROVEN by observation 022's
+  temporary guaranteed Danthelon probe (85 items, including a unique blue/Rare +2
+  Charisma ring). The approved `0,65;1,1` build and actual encounter/vendor wiring remain
+  untested. Full V5 both-variant validation also remains open, including Core mobs whose
+  Equip.lua gear refs resolve to Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):

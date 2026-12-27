@@ -308,8 +308,10 @@ vendor wiring/stock remains unverified because the story connection is binary.
 
 Observation 021 used a separately authorized Extended pak and raw client console.
 Custom `FOR_Random_Ring` generated a real +1 Strength ring, proving own-module loading
-of new custom treasure tables after relocation; existing-vanilla table redefinition
-remains unproven. Argument 3 of `Osi.GenerateTreasure`
+of new custom treasure tables after relocation. Observation 022 subsequently proved an
+existing-vanilla redefinition with a temporary guaranteed Danthelon roll: 85 items,
+including a unique blue/Rare +2 Charisma ring. The approved low-percent build and
+actual vendor stock remain untested. Argument 3 of `Osi.GenerateTreasure`
 set the treasure level independently of the level-7 characters. Repeated raw calls were
 suppressed per inventory recipient in this probe session; fresh recipients or clean
 reloads worked, and finder reuse was safe. This harness behavior is not normal loot
@@ -337,4 +339,7 @@ inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **848 = 63
 is **633 / 212 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf`
 round-trips match. The profile was restored to the exact pre-probe Core pak; the new
 ring-trader paks are NOT installed. Evidence: `build/treasure-review/ring-trader-final/`
-and observation 021. Older batch counts above are historical; this section is current.
+and observations 021–022. Observation 022's existing-vanilla override proof used a
+temporary guaranteed probe; the exact Core profile was restored afterward and its log is
+`docs/disposable-text/022-guaranteed-danthelon-override-probe.log`. Older batch counts
+above are historical; this section is current.

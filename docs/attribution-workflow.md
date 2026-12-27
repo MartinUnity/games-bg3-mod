@@ -16,8 +16,11 @@ overrides, reaffirmed six necklace tables plus `FOR_Random_Ring` /
 `Clothes_Magic_Random`, reaffirmed the final four cloth-armor tables, then approved
 `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
 Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
-own-module custom pak treasure tables (not existing-vanilla redefinitions) and independent
-guaranteed rolls at shoes level 8 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
+own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
+and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
+Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
+guaranteed Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring);
+the approved low-percent build and actual vendor stock remain untested.
 Seven audit findings, the owner's ability edits, remaining wearable/ring coverage and
 live vendor verification, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids, not authorship proof. No
@@ -388,7 +391,10 @@ two ring lines. No necklace or clothes-parent route changed. Actual vendor wirin
 remains unverified.
 
 Observation 021 proved own-module loading of new custom treasure tables and explicit
-`GenerateTreasure` treasure levels; existing-vanilla table redefinition remains unproven. `ST_ClothArmor_Shoes` level 8 produced one green/+1
+`GenerateTreasure` treasure levels. Observation 022 then proved an existing-vanilla
+redefinition with a temporary guaranteed Danthelon roll (85 items, including a unique
+blue/Rare +2 Charisma ring); the approved low-percent build and actual vendor stock remain
+untested. `ST_ClothArmor_Shoes` level 8 produced one green/+1
 and one blue/+2 pair; `Clothes_Magic_Random` level 14 produced one SL7+ pool item plus
 one SL14+ blue/+2 necklace. Overlapping guaranteed subtables rolled independently in
 both tables; the owner kept that multi-item behavior for this PR. Boots and robe

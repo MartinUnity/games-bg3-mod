@@ -207,8 +207,10 @@ it is not proof of vendor-restock probability or actual stock, because vendor wi
 is binary and remains unverified.
 
 Observation 021 proved own-module loading of new custom treasure tables and explicit
-`GenerateTreasure` treasure levels after relocation; existing-vanilla table redefinition
-remains unproven. Custom `FOR_Random_Ring` produced
+`GenerateTreasure` treasure levels after relocation. Observation 022 subsequently proved
+an existing-vanilla redefinition with a temporary guaranteed Danthelon roll: 85 items,
+including a unique blue/Rare +2 Charisma ring. The approved low-percent build and actual
+vendor stock remain untested. Custom `FOR_Random_Ring` produced
 a real +1 Strength ring. `ST_ClothArmor_Shoes` level 5 produced one green/+1 pair and
 level 8 produced two (green/+1 and blue/+2). `Clothes_Magic_Random` level 13 produced
 one green/+1 Charisma necklace and level 14 produced two blue/+2 items (Wisdom
@@ -227,4 +229,6 @@ errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev *
 633 / 227 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
 restored. The new ring-trader paks are NOT installed. Evidence:
-`build/treasure-review/ring-trader-final/` and observation 021.
+`build/treasure-review/ring-trader-final/` and observations 021–022. Observation 022's
+log is `docs/disposable-text/022-guaranteed-danthelon-override-probe.log`; the exact Core
+profile was restored after the temporary probe.
