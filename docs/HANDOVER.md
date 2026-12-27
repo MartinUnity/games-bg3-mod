@@ -2,7 +2,35 @@
 
 ## Open right now
 
-- **WLD KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — whole secret-chest override retained; 188 decisions open.**
+- **SHIELD ROUTE KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — custom vendor stock preserved; 184 decisions open.**
+  Owner chose **Keep shield route** after the item-source review corrected the initial
+  removal hypothesis. The preserved route is `EquipmentTrader_BodyArmor_Magic` →
+  `EquipmentTrader_Shield_Melee` → `ST_ArmorShield`, plus `DisplayCase_Weapons_Melee` →
+  `ST_ArmorShield`. New explicit `extended` rows were added for `ST_ArmorShield`,
+  `EquipmentTrader_BodyArmor_Magic`, and `DisplayCase_Weapons_Melee`;
+  `EquipmentTrader_Shield_Melee` was reaffirmed at its existing `extended` flag (no row
+  diff; this entry is its review record). No layer source file was edited.
+  Evidence: all 11 active custom `ARM_Shield_*` stats entries were already explicitly
+  `extended`, and each corresponding `I_ARM_Shield_*` reference occurs **only** in
+  `ST_ArmorShield` across repo + current vanilla treasure tables. The separate vanilla
+  `EquipmentTrader_Shield` remains, but removing this route would strand the custom
+  variants' only known treasure/vendor source. Current Lua shield templates equip Chaos
+  NPCs; they do not restock player vendors. Unrelated finesse/cloth/necklace/body-armor
+  additions in the two vanilla overrides also remain untouched.
+  Flags + manifest now have **2,007 rows: 530 extended / 18 dev / 1,459 skip**, zero
+  uncurated. Before/after generator outputs for **Core, Extended, and Dev are
+  byte-identical**; the unlisted report dropped **138 → 135**. Extended remains **189
+  tables / 1,098 refs / 0 variant-only errors / 2 inherited warnings**. Audit remains
+  **861 definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**.
+  The offline pak has 40 entries and an identical listing; extracted text is unchanged,
+  and all three differing binary `.lsf` pairs round-trip to identical LSX. Container
+  size/hash differed and were not treated as a content regression.
+  **184 decisions remain open**: 135 unlisted changed + 48 earlier listed `extended` +
+  1 set-hidden (`PLA_ZhentarimTrader_Extra`); no absent-table decision remains. **Next:**
+  the five weapon tables named by `Equip.lua`, then the remaining Gustav/Shared batches.
+  No pak was installed or switched; nothing pushed.
+
+- **WLD KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see shield-route entry above.**
   Owner chose **Keep whole override** for `WLD_CRA_RidgeSecretChest`: its guaranteed
   direct Con roll and nested ring/clothes rolls all remain. History showed Con was added
   in `4c44333`, survived the same-day direct-Str/Dex cleanup in `8c07e65`, and remained
@@ -20,10 +48,10 @@
   Ring state is unchanged: **37 ring occurrences / 24 `T_FOR_Random_Ring` parents**, the
   12-entry selector, and **26 clothes occurrences / 25 parents**. WLD is the only direct
   external ring-item injection left and is now explicitly `extended`.
-  **188 decisions remain open**: 137 unlisted changed + 1 absent (`ST_ArmorShield`) +
-  49 earlier listed `extended` + 1 set-hidden (`PLA_ZhentarimTrader_Extra`). **Next:**
-  remaining Gustav/Shared batches; review `ST_ArmorShield` with its two referrers and the
-  five weapon tables named by `Equip.lua`. No pak was installed or switched; nothing pushed.
+  **Historical checkpoint:** 188 decisions were open here (137 unlisted changed + 1
+  absent + 49 earlier listed `extended` + 1 set-hidden). **Historical next:** the owner
+  subsequently kept the full shield route; see the shield-route entry above. No pak was
+  installed or switched; nothing pushed.
 
 - **RING SKIP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see WLD-keep entry above.**
   Owner chose `skip` for both direct ring injections after the probe. Flags + manifest

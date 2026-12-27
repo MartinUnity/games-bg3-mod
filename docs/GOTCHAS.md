@@ -588,7 +588,10 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Treasure tables with item ids that have no root template (`I_ARM_*_Body`) silently
   drop ZERO items — body armor goes via direct `TemplateAddTo` of real `ARM_*`
   templates instead; log GenerateTreasure failures loudly (v3.37).
-  `ST_ArmorShield` unusable (StartLevel 6).
+  Historical NPC-gear note called `ST_ArmorShield` unusable (StartLevel 6), and v3.28
+  moved Chaos NPC shields to direct templates. That does **not** make its player vendor
+  route redundant: on 2026-12-27 all 11 active custom `ARM_Shield_*` refs mapped only to
+  `ST_ArmorShield`; the owner kept the route for custom shop stock.
 - Spell ids/class/level must pass BOTH checks after any registry edit:
   `tools/spell_registry.py` (id→name/BG3-level/classes + BANNED, hard-gated in
   gen_teams.py) and `tools/parse_wiki_spells.py --check` vs `docs/wiki-dumps/`
@@ -1095,10 +1098,10 @@ promote to AGENTS.md if a session could trip over it without looking.
 - Generator v2 semantics: winner's manifest decision applies; unlisted winners
   compare against their own layer's vanilla (identical → omit; differs →
   Extended only; absent → entries in baseline ffdc1a0 are LEGACY, excluded from
-  both per owner ruling; absent tables ship Extended per the unlisted-table
-  ruling, which keeps `T_ST_ArmorShield` references intact). Treasure tables are
-  atomic (whole-table verbatim); subtable manifest lines are ignored (names
-  repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
+  both per owner ruling; absent tables ship Extended per the unlisted-table ruling).
+  `ST_ArmorShield` is now explicitly `extended` after its full vendor route was reviewed.
+  Treasure tables are atomic (whole-table verbatim); subtable manifest lines are ignored
+  (names repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
   (setXPMode.sh hardlinks) and are skipped by the generator; XPData.txt supplies the curve.
 - ⚠️ **Treasure line-set comparison is not a complete review oracle (2026-12-27).**
   The generator still compares payload line SETS: comment-only edits can ship as
@@ -1106,10 +1109,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   changes three `"-1"` headers to `"1,1"` but is set-identical). `variant_review.py diffs`
   now uses atomic tables plus ordered active lines and labels comment-only, set-hidden,
   winner, and masked sections; emission is unchanged. The unlisted report excludes listed
-  and set-hidden tables, so it is not the full review inventory (138 unlisted and 188 open
-  decisions after the SharedDev/ring/WLD batches). Global-vanilla notes use the audit's
-  whole extract (including Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla names, not the
-  variant; run `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings
+  and set-hidden tables, so it is not the full review inventory (135 unlisted and 184 open
+  decisions after the SharedDev/ring/WLD/shield batches). Global-vanilla notes use the
+  audit's whole extract (including Honour) and are not load-order proof.
+  `validate_treasure.py` checks repo ∪ vanilla names, not the variant; run
+  `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings
   require the same table/ref pair in vanilla; new-table or new-ref collisions are errors.
   Current Extended: 1,098 refs / 0 variant-only errors / 2 already-vanilla warnings. Removing
   `ST_ArmorShield` in a stage copy produces 2 errors; the two SharedDev supply tables are

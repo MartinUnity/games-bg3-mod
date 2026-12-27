@@ -12,10 +12,10 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **188 open winning-table treasure
-  decisions** (137 unlisted changed + 1 absent + 49 earlier listed + 1 set-hidden).
-  Eagle/Gnoll are skipped and verified; the owner kept WLD's whole override explicitly
-  `extended`, including guaranteed Con and nested ring/clothes rolls.
+  entries. Entry/key review is verified. Remaining: **184 open winning-table treasure
+  decisions** (135 unlisted changed + 48 earlier listed + 1 set-hidden; none absent).
+  Eagle/Gnoll are skipped; the owner kept WLD's whole override and the full shield-vendor
+  route explicitly `extended`, preserving custom shop stock and unrelated additions.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -26,14 +26,15 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 12 decisions; remaining:
-  owner review of 188 open winning tables in the Gustav/Shared batches; append
-  decisions only on winner rows; decide separately
-  when to remove the 24 ignored legacy subtable
-  rows. Measure Core/Dev staged-reference baselines and decide whether
-  `pack_mod.sh` should enforce the new gate automatically; it is manual today.
-  `ST_ArmorShield` removal is the proven failure case (2 staged errors). Bare engine
-  categories remain outside the gate's scope and need separate semantics if desired.
+  implemented and verified. The owner batches applied 16 decisions; remaining:
+  owner review of 184 open winning tables, starting with the five `Equip.lua` weapon
+  tables and then the other Gustav/Shared batches; append decisions only on winner
+  rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
+  Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
+  the new gate automatically; it is manual today. `ST_ArmorShield` removal remains the
+  proven failure case (2 staged errors), but the owner kept the full route after the
+  item-source review. Bare engine categories remain outside the gate's scope and need
+  separate semantics if desired.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
@@ -637,9 +638,11 @@ Beyond the villain name + buffs: tint/color or VFX the leader. Candidate primiti
 (`RootTemplate` GUID -> dump Name_GUID, `ValueScale`, `ValueLevel`, `Proficiency
 Group`) for the owner's exact cost-multiplier tiers. Currently Larian tables
 approximate it. Also queued:
-- shields: ✅ shipped v3.28 — `ST_ArmorShield` unusable (StartLevel 6 gate), direct
-  `WPN_HUM_Shield_B_0/C_0/D_1` templates instead; shields are off-hand weapons, the
-  auto-equip listener places them (tank 100%, other Shields-prof melee ~55%);
+- shields: ✅ shipped v3.28 for Chaos NPC equip — the historical note called
+  `ST_ArmorShield` unusable (StartLevel 6 gate), so direct `WPN_HUM_Shield_B_0/C_0/D_1`
+  templates are used instead; shields are off-hand weapons, the auto-equip listener
+  places them (tank 100%, other Shields-prof melee ~55%). This does not replace player
+  vendor stock: the owner kept the full `ST_ArmorShield` shop route on 2026-12-27;
 - ranged weapons for dex-based humanoids: ✅ shipped v3.28 as the ranged-ROLE primary
   weapon (name-pattern role guess + ST_SimpleRangedWeapons/Martial + _1 at tier 4) —
   ✅ bow + elemental arrows CONFIRMED used in-game (owner, 2026-11-11; see playtest item);

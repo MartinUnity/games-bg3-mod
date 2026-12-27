@@ -57,11 +57,11 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 **2,163 unique definitions: 632 new / 1,510 overridden / 21 identical**, with
 **623 findings**. At the pass-1 checkpoint, Extended was **871 definitions: 632 new
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
-200-table review inventory. After the SharedDev clear, ring-skip, and WLD-keep batches,
-current Extended is **861 definitions: 632 new / 223 overridden / 6 identical**, with **7
-findings** (6 incomplete Character overrides + `MaxXPLevel`). The generator reports
-138 unlisted changed/absent tables and **188 open review decisions**; see
-`docs/attribution-workflow.md`. Strict mode therefore remains
+200-table review inventory. After the SharedDev clear, ring-skip, WLD-keep, and
+shield-route-keep batches, current Extended is **861 definitions: 632 new / 223
+overridden / 6 identical**, with **7 findings** (6 incomplete Character overrides +
+`MaxXPLevel`). The generator reports 135 unlisted changed tables and **184 open review
+decisions**; see `docs/attribution-workflow.md`. Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. No pak was installed during these measurements.
 
@@ -85,11 +85,10 @@ are errors even when the ref string collides with an unrelated vanilla table. Sc
 is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equipment,
 and root templates are not evaluated. Gate vanilla scope is the four normal layers;
 review's whole-extract context also includes Honour, so Honour-only definitions fail
-closed in the gate. Post-WLD-keep Extended baseline (stage byte-identical to the
-post-ring-skip baseline): **1,098 refs / 0 variant-only errors / 2 already-vanilla
-warnings**. In copied
-stages, removing `ST_ArmorShield` produces 2 errors; removing either SharedDev
-`Supply_Alchemy_Potion_Healing` or `Supply_Alchemy_Poison` produces 0 because
+closed in the gate. Post-shield-keep Extended baseline (stage byte-identical to the
+WLD/ring-skip baselines): **1,098 refs / 0 variant-only errors / 2 already-vanilla
+warnings**. In copied stages, removing `ST_ArmorShield` produces 2 errors; removing
+either SharedDev `Supply_Alchemy_Potion_Healing` or `Supply_Alchemy_Poison` produces 0 because
 current vanilla Shared provides an identical table. Six fixtures cover the gate,
 including the new-table/ref-collision regression; it is manual today, not yet
 enforced by `pack_mod.sh`.

@@ -301,9 +301,10 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
-   and WLD-keep batches, flags + manifest have **2,004 rows: 527 extended / 18 dev /
-   1,459 skip**, with **188 open table decisions**. Eagle/Gnoll are skipped; the owner
-   kept WLD's whole override explicitly `extended`. Evidence: `docs/attribution-workflow.md`.
+   WLD-keep, and shield-route-keep batches, flags + manifest have **2,007 rows: 530
+   extended / 18 dev / 1,459 skip**, with **184 open table decisions**. Eagle/Gnoll are
+   skipped; the owner kept WLD and the full custom shield-vendor route explicitly
+   `extended`. Evidence: `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own
