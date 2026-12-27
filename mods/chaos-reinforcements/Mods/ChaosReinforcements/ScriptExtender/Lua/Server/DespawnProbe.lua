@@ -77,9 +77,10 @@ function DespawnProbeRun(mode)
                 readback("+3s", mob)
                 local okD2, d2 = pcall(Osi.IsDestroyed, mob)
                 if okD2 and tonumber(d2) == 1 then
-                    log("despawnprobe RESULT:", mode, "- DELETED (in-combat delete works)")
+                    log("despawnprobe RESULT:", mode, "- DELETED",
+                    mode == "incombat" and "(in-combat delete works)" or "(control delete works)")
                 else
-                    log("despawnprobe RESULT:", mode, "- STILL ALIVE after +3s (in-combat delete refused?)",
+                    log("despawnprobe RESULT:", mode, "- STILL ALIVE after +3s (delete refused?)",
                         "- scheduling ladder cleanup")
                     if ScheduleOverlevelDelete then
                         pcall(ScheduleOverlevelDelete, mob, WOLF, "despawnprobe:")

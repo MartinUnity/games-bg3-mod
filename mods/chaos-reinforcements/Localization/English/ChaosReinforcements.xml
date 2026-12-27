@@ -9,7 +9,7 @@
 	<content contentuid="h4c8b1e6fg2d93g4a7eg9f5cg6a1b7d3e9c24" version="1">Currently ENABLED: combat reinforcements (extra mobs joining fights) are rolling. Cast to disable them.</content>
 	<content contentuid="h6f3a7c5dg8e42g4b19ga2d7g4f8c1e6b9a35" version="1">Currently DISABLED: no extra mobs will join fights. Cast to enable them.</content>
 	<content contentuid="h7515e34dgc67ega43bgbfa2g7cceec0112a2" version="1">Chaos: Settings Panel</content>
-	<content contentuid="h1361e93agc905g7fbfgdd1dgb586101dace9" version="1">Toggle ON and the Chaos Reinforcements options appear as spells on this character&apos;s action bar (currently: the wild-groups switch and the reinforcements switch). Toggle OFF and those buttons disappear again. No action cost, and the switches keep their values while the panel is closed.</content>
+	<content contentuid="h1361e93agc905g7fbfgdd1dgb586101dace9" version="1">Toggle ON and the Chaos Reinforcements options appear as spells on this character&apos;s action bar (the wild-groups and reinforcements switches, the tuning knobs, and Despawn All). Toggle OFF and those buttons disappear again. No action cost, and the switches keep their values while the panel is closed.</content>
 	<content contentuid="he7242c31g43a2g373fgf754g8a2503d5374b" version="1">Chaos Settings Open</content>
 	<content contentuid="he8a9e7ffg74cag1c48g60d9g2c1f7064c279" version="1">The Chaos Reinforcements option buttons are on this character&apos;s action bar. Close them with the &quot;Chaos: Settings Panel&quot; toggle - the switches keep their values while the panel is closed.</content>
 	<content contentuid="h3111d7ccg19a2gd62agdf54g0f5ea9205e5e" version="1">Chaos Tune: Wave Chance</content>
@@ -24,7 +24,9 @@
 	<content contentuid="h8e2e366ega9cbg4ff0gfb48gd093ac04443e" version="1">Raises how big an arriving wave is, as a multiple of this difficulty&apos;s reinforcement budget (0.5x to 1.75x, then wraps). The per-wave spawn cap and the squad tiers still apply.</content>
 	<content contentuid="h431054eagf77cg6db4g8119g7b4910c587f2" version="1">Chaos Tune: Revert To Defaults</content>
 	<content contentuid="hde35b0dfg970cg20acg0069g684fb132423a" version="1">Puts every tuned number back to the default for the difficulty you are playing right now. Other difficulties were never modified.</content>
-	<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->
+		<content contentuid="h600bab2eg482ag55b5ga529gc254760b19bc" version="1">Chaos: Despawn All</content>
+	<content contentuid="h8b8bb6f9g2d1bg542dg943bge3df63cf37d5" version="1">Removes everything the chaos engine spawned: wild packs, reinforcement leftovers, the nemesis party (which is fully reset), our corpses and the gear our mobs dropped. Vanilla characters are never touched. Cast it to keep testing without reloading the save.</content>
+<!-- BEGIN GENERATED team names (tools/gen_teams.py) -->
 	<content contentuid="h032a584ag22fdg5b30gbd7bg902dd5aeee5b" version="1">Halfling Hunter</content>
 	<content contentuid="h0380afbdge8fbg5879g8586gb4e09fff2068" version="1">Half-Orc Paladin</content>
 	<content contentuid="h04ccc768g1696g5745g859cg8560e3894ad2" version="1">Tiefling Bard</content>

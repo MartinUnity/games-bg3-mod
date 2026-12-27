@@ -162,7 +162,7 @@ A despawn-all must clear every structure that remembers the mobs, or the v3.59 l
   should stay deleted, but a save taken mid-sweep needs an in-game check.
 - Nemesis death-chain disarm must happen before any kill-route despawn.
 
-## 8. Probe implemented (2026-12-27) — in-game run pending
+## 8. Probe implemented (2026-12-27) — RUN, in-combat delete WORKS (obs #020)
 
 - `Server/DespawnProbe.lua` (new, required from BootstrapServer.lua after Nemesis.lua):
   `!chaos_despawnprobe [control|incombat|prims]`. Spawns the E8b-proven wolf template as an
@@ -196,3 +196,76 @@ A despawn-all must clear every structure that remembers the mobs, or the v3.59 l
   6. Restore the previous pak afterwards if desired: delete the installed
      `ChaosReinforcements.pak` and rename `ChaosReinforcements.pak.pre-probe-backup`
      back to `ChaosReinforcements.pak` (or re-run the normal pack/install route).
+
+### Probe RESULT (owner run, obs #020 = docs/disposable-text/020-test-despawning-mobs.log)
+
+- `control`: wolf deleted cleanly (`RESULT: control - DELETED`).
+- `incombat`: SetFaction + SetHostileAndEnterCombat both true, combat started (6
+  participants, round clock fired), pre-delete `incombat= 1`, then
+  `RequestDeleteTemporary returned ok= true` and **the combat ENDED at the same second as
+  the delete** (removing the enemy terminated the fight); +1 s `destroyed= 1` →
+  `RESULT: incombat - DELETED (in-combat delete works)`. **The critical open question of
+  §4 is answered: instant in-combat despawn works.**
+- `prims`: `RequestDeleteTemporary`/`RequestDelete`/`SetCanJoinCombat`/`GetHitPoints` =
+  userdata; **`RemoveFromCombat` = nil (does not exist on this build)** — not needed.
+- Quirk: `IsDestroyed` **throws** on a living actor (returned 1 only after deletion) →
+  liveness must be read with `Osi.IsDead` (the reapGroup/isDeadGuid precedent), never
+  `IsDestroyed`.
+- Live sweep targets seen in the same log: 3 persisted wild groups adopted on load, gear
+  ledger with 7 entries, 3 leader names, one dead CHAOST corpse — a real sweep test bed.
+
+## 9. Implemented (v4.2, 2026-12-28) — despawn-all switch
+
+Owner decisions implemented: **despawn, not kill**; **reap our corpses too** (vanilla never
+touched); **nemesis sweep + full reset**.
+
+- `Server/DespawnAll.lua` (new, required from BootstrapServer.lua after Nemesis.lua):
+  `DespawnAllSpawned(opts)` — opts.corpses (default true), opts.nemesis (default true).
+  Order: nemesis disarm/reset FIRST → enumerate the union (nemesis guids ∪ wild group
+  members ∪ spawned registry ∪ gear-ledger owners), dedup by raw guid keeping every
+  original shape as an alias (ReapOwnedGear matches the owner string verbatim), skip the
+  host → per guid: `Osi.IsDead` liveness, live → `RequestDeleteTemporary`, dead → corpse
+  reap only when opts.corpses, `SetOnStage(guid, 0)` fallback on refusal (the nemesis TTL
+  sweeper's proven primitive; Osiris CALLs return nil even on success, only explicit false
+  = refusal) → `ReapOwnedGear` per alias + `ForgetSpawned` + `ForgetLeaderName` →
+  `WildClearGroups()` → summary log + `Announce()` toast.
+- Exports added: Common.lua `RawGuid` / `SpawnedRegistryGuids` / `ForgetSpawned` /
+  `GearLedgerOwners` / `ForgetLeaderName`; Wild.lua `WildGroupsSnapshot` /
+  `WildClearGroups` (also nils `pendingEngage`, persists the now-empty ChaosGroups ledger);
+  Nemesis.lua `NemesisSweepReset` (collects NEM_ACTIVE ∪ nemAmbush.members ∪ FLEE_ARMED,
+  nils the waiting ambush — nemesisReset does not clear it — then calls the local
+  `nemesisReset()` which disarms FLEE_ARMED/NEM_ACTIVE/nemPartySince and clears the
+  ChaosNemesis + ChaosNemesisTrigger ledgers and NEM_TRIG state).
+- Panel: `Shout_CHAOS_DespawnAll` in CHAOS_Spells.txt (icon `Spell_Abjuration_DispelMagic`,
+  verified present in vanilla stats) + `UnlockSpell(Shout_CHAOS_DespawnAll);` appended to
+  the CHAOS_CONFIG_MENU Boosts in CHAOS_Config.txt + two loca handles in
+  Localization/English/ChaosReinforcements.xml (minted with the gen_teams.py LOCA_NS
+  scheme) + a CastedSpell listener in DespawnAll.lua (Toggle.lua pattern). The panel
+  description loca was also updated (it still said "two switches" although the tune knobs
+  existed). Console twin: `!chaos_despawn [nocorpses] [nonemesis]`.
+- Cosmetic fix: DespawnProbe.lua RESULT messages are now mode-aware (control no longer
+  claims "(in-combat delete works)").
+- Gates: `tools/sim_despawn_all.py` — **52/52 checks** (nemesis-before-delete ordering,
+  union/dedup across guid shapes, host skip raw+named, alive/corpse routing, corpses=false,
+  nemesis=false, SetOnStage fallback + refused counting, ReapOwnedGear/ForgetSpawned/
+  ForgetLeaderName per guid, WildClearGroups after deletes, toast, console + panel
+  listener wiring, real Common.lua exporter round-trips against the real ledger backend,
+  parse + stats/loca wiring checks). Full suite on the branch export tree: all 22 sims
+  pass (incl. sim_wild_monitor 74/74, sim_nemesis, sim_hp_gates 54/54, sim_despawn_probe
+  17/17), lint_lua 19 files 0 errors, validate_treasure 0 errors, check_pack_entries PASS,
+  content audit PASS (SpellData new 9 = +1 shout).
+- **Nemesis re-arm note** (answered during implementation): after the sweep the nemesis
+  system is NOT disabled — the trigger ledger and budget are cleared, so it re-arms fresh
+  on its next trigger roll. The switch resets it; disabling it stays a separate concern.
+- **Limitation** (unchanged from §2): mobs that are ours but in NO registry (true orphans
+  from old saves) cannot be enumerated — this SE build has no world entity iterator.
+- In-game test steps (pak built + installed from this branch, previous pak backed up as
+  `ChaosReinforcements.pak.pre-despawnall-backup`):
+  1. Reload the game/load a save — the obs #020 save is ideal (3 wild packs + gear + a
+     corpse live).
+  2. Open the settings panel (Chaos: Settings Panel toggle) → cast **Chaos: Despawn All**,
+     or run `!chaos_despawn` in the SE console.
+  3. Expect the toast `Chaos: despawned N mob(s) + M corpse(s) …` and the packs/corpses/
+     gear gone; `!chaos_up` should show 0 packs; the log lists every delete.
+  4. Save + reload: nothing may come back (ledgers cleared); new waves/packs spawn normally
+     afterwards (the engines themselves are untouched).

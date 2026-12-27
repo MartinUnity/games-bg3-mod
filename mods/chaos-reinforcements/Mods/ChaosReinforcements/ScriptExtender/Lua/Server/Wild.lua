@@ -1828,3 +1828,26 @@ Ext.RegisterConsoleCommand("chaos_kit", function (_, arg)
     end)
     log("chaos_kit: done")
 end)
+
+-- v4.2 DESPAWN-ALL SWITCH exports (docs/despawn-all-switch.md section 8) ------------------
+-- Server/DespawnAll.lua enumerates and clears the group registry through these; the table
+-- is a file-local upvalue. Deletion itself stays in the orchestrator so every source
+-- (wild / registry / nemesis / gear) goes through ONE delete path.
+function WildGroupsSnapshot()
+    local out = {}
+    for _, g in ipairs(groups) do
+        local members = {}
+        for _, guid in ipairs(g.members or {}) do members[#members + 1] = tostring(guid) end
+        out[#out + 1] = { id = g.id, members = members }
+    end
+    return out
+end
+
+function WildClearGroups()
+    local n = #groups
+    groups = {}
+    pendingEngage = nil   -- its members are being deleted by the orchestrator right now
+    persistGroups()       -- writes the now-empty ChaosGroups ledger (established clear pattern)
+    log("wild: group registry cleared by despawn-all (", n, " group(s))")
+    return n
+end
