@@ -189,6 +189,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ## Validate after touching things
 
+- Content audit: `tools/pack_mod.sh` now audits the staged stats before packing
+  (warnings by default; `--audit-strict` / `AUDIT_STRICT=1` blocks the pak).
+  Standalone: `python3 tools/audit_content.py <staged-Public> [--strict] [--md REPORT]`;
+  fixtures: `python3 tools/test_audit_content.py -v`. Rules + README regeneration:
+  `docs/content-audit.md`.
 - Treasure tables: `python3 tools/validate_treasure.py` (exit 1 on duplicate entry
   names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
 - Story goals: channel **dormant** — no goal files to validate (removed 2026-12-26).

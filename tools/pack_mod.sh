@@ -15,6 +15,9 @@
 #                                     (Extended + dev-flagged blocks, same UUID,
 #                                     never released). Without --variant the build is
 #                                     unchanged (workspace only, no repo-layer stats).
+#   tools/pack_mod.sh --audit-strict   fail before packing on audit findings
+#                                     (or set AUDIT_STRICT=1; findings warn by default;
+#                                     a missing vanilla extract is always an error)
 #
 # Notes (verified 2026-10-31 with the native Divine build, tools/divine.sh):
 # - The workspace root (containing Mods/<Folder>/...) is the package root; do NOT add
@@ -30,6 +33,7 @@ mode=pack
 variant=""
 out_dir=""
 workspace_arg=""
+audit_strict="${AUDIT_STRICT:-0}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --install)    mode=install ;;
@@ -38,12 +42,14 @@ while [ $# -gt 0 ]; do
     --variant=*)  variant="${1#--variant=}" ;;
     --out)        shift; out_dir="${1:-}" ;;
     --out=*)      out_dir="${1#--out=}" ;;
-    -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev]" >&2; exit 2 ;;
-    *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev]" >&2; exit 2; fi ;;
+    --audit-strict) audit_strict=1 ;;
+    -*) echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev] [--audit-strict]" >&2; exit 2 ;;
+    *) if [ -z "$workspace_arg" ]; then workspace_arg="$1"; else echo "usage: $0 [workspace] [--install|--remove] [--variant core|extended|dev] [--audit-strict]" >&2; exit 2; fi ;;
   esac
   shift
 done
 case "$variant" in ""|core|extended|dev) ;; *) echo "error: --variant must be core|extended|dev" >&2; exit 2 ;; esac
+case "$audit_strict" in 0|1) ;; *) echo "error: AUDIT_STRICT must be 0 or 1" >&2; exit 2 ;; esac
 [ -n "$variant" ] && [ "$mode" = remove ] && { echo "error: --variant is not valid with --remove" >&2; exit 2; }
 
 WORKSPACE="${workspace_arg:-mods/chaos-reinforcements}"
@@ -130,6 +136,19 @@ if [ -d "$stage/Public" ]; then
         echo "error: file-name-keyed stats blocks inside Stats/Generated/Data/ will NOT load:" >&2
         echo "$bad" >&2
         echo "  -> move them to Stats/Generated/Equipment.txt / TreasureTable.txt" >&2
+        rm -rf "$stage"; exit 1
+    fi
+fi
+# Content audit: compare the actual staged stats with current vanilla before
+# Divine creates the pak.  Findings are non-blocking by default because the
+# inherited layer files still contain legacy incomplete overrides; opt in to
+# enforcement with --audit-strict or AUDIT_STRICT=1.
+if [ -d "$stage/Public" ]; then
+    audit_cmd=(python3 "$REPO/tools/audit_content.py" "$stage/Public"
+               --label "${variant:-workspace}" --warnings-limit 20)
+    [ "$audit_strict" = 1 ] && audit_cmd+=(--strict)
+    if ! "${audit_cmd[@]}"; then
+        echo "error: content audit failed; pak was not created (check BG3_VANILLA if the reference is missing)" >&2
         rm -rf "$stage"; exit 1
     fi
 fi

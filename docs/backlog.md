@@ -41,6 +41,16 @@ when they graduate. Date each entry; delete when done or rejected.
   current-vanilla blocks (obs #019). Current fallback: manually append curated flag lines +
   run `collect --strict` (workflow: `dual-release-plan.md` §8).
 
+## Owner ideas under discussion (2026-12-27)
+
+- **Content-audit `--diff` / `--report` (owner idea, 2026-12-27)**: extend
+  `tools/audit_content.py` with an optional active-line diff against the selected
+  current-vanilla block, accepting no filter (all files), one file, or one entry;
+  and a concise release report such as `docs/changed_items.md` (one line per
+  changed item with a short recap, not every field). Keep this separate from the
+  strict completeness gate; define the report format with the owner before
+  generating a tracked release document.
+
 ## Owner ideas under discussion (2026-12-26)
 
 - **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some

@@ -303,8 +303,10 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `extended|dev|both`. Unlisted changed/addition blocks default to Extended/Dev only;
    baseline-legacy blocks are excluded; `skip` ships nowhere; XPData variant files are skipped.
 5. **Pack/swap:** `pack_mod.sh --variant ...` merges that tree, converts root templates and
-   loca, and guards stats channels + pak entry count. All variants share one UUID;
-   `pak-switch.sh core|extended|dev` builds and installs exactly one.
+   loca, guards stats channels, audits the staged content, and checks pak entry count.
+   The audit warns by default; `--audit-strict` / `AUDIT_STRICT=1` aborts before packing
+   (see `docs/content-audit.md`). All variants share one UUID; `pak-switch.sh
+   core|extended|dev` builds and installs exactly one.
 
 ### Consequences for small files and new content
 
@@ -318,7 +320,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   the content should be `core` or `both`.
 - **Additions** can use new entry names and new filenames. **Overrides** still need the exact
   vanilla entry name and the correct stats category, but **invented filenames are now proven
-  to work** (obs #019): invented + complete and original + complete Greataxe blocks produced
+  to work** (obs #019). `tools/audit_content.py` detects additions versus overrides globally
+  from current vanilla — no `// override` comment is required — and checks block completeness.
+  Invented + complete and original + complete Greataxe blocks produced
   identical results. Use a **complete current-vanilla entry block** for every redefinition;
   the minimal invented-file block reset omitted fields and removed actions. Equipment packs
   must remain in `Equipment.txt`; loot tables in `TreasureTable.txt`.

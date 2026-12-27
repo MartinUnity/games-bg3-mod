@@ -1,0 +1,103 @@
+# Pre-pack content audit
+
+`tools/audit_content.py` checks the **actual staged stats tree** before Divine
+creates a pak. It is intentionally separate from `classify_game_changes.py`:
+the classifier attributes repo history; this audit answers "what will this pak
+add or redefine, and is each redefinition complete?"
+
+## Classification and safety rules
+
+- Lookup is global by **`(block kind, entry name)`** against the current
+  vanilla extract (`bg3-vanilla-data/`, override with `BG3_VANILLA` or
+  `--vanilla`). An invented filename therefore cannot disguise an override as
+  an addition.
+- **New**: no vanilla block with that kind/name. **Overridden**: a vanilla
+  block exists and the active payload differs. **Identical copy**: the active
+  payload matches. Comments, blank lines, statement order, and formatting of
+  recognized `type`/`using`/`data` statements do not create false edits.
+- For an overridden `new entry`, every active vanilla `type`, `using`, and
+  `data` field must be present. This implements the proven Greataxe probe rule
+  (GOTCHAS §11): omitted fields can reset and remove actions. Copy the complete
+  **current-vanilla** block and change only intended values. To clear a field,
+  write `data "Field" ""`; an explicit empty value counts as present.
+- Additions are not required to carry vanilla fields. Equipment packs and
+  treasure tables are counted/compared as whole blocks; their specialized
+  validators remain authoritative because their grammars differ from entries.
+  The known `treasure itemtypes` directive is compared as a directive block;
+  unknown block kinds and other unsupported pre-block content produce findings
+  rather than disappearing silently. Malformed staged statements are findings
+  and never satisfy field presence; this is intentionally conservative and also
+  applies to an identical copy containing a malformed line.
+- Duplicate staged names and differing duplicate vanilla definitions are
+  reported. The summary counts each staged name once; the audit does not claim
+  to know the engine's module load order when vanilla itself is ambiguous.
+
+Findings are warnings by default. `--strict` exits 1 on any finding; an
+operational error such as a missing vanilla extract exits 2 in either mode.
+Thus warning-only packing still requires a readable current vanilla reference
+(`BG3_VANILLA`/`--vanilla`); it does not silently skip the audit on a fresh
+clone. The pack wrapper also aborts without creating a pak on this error.
+
+## Build gate
+
+`tools/pack_mod.sh` runs the audit after workspace + generated variant stats
+are merged and after the file-name-keyed stats guard, but **before**
+`create-package`:
+
+```bash
+# Normal build: report findings, still pack (current legacy baseline has debt).
+tools/pack_mod.sh mods/chaos-reinforcements --variant extended
+
+# Enforce: findings abort before a pak is created.
+tools/pack_mod.sh mods/chaos-reinforcements --variant extended --audit-strict
+# Equivalent: AUDIT_STRICT=1 tools/pack_mod.sh ...
+```
+
+The first real Extended measurement (2026-12-27, refreshed after parser
+hardening) was **2,163 unique definitions: 632 new / 1,510 overridden / 21
+identical** (including one identical treasure directive), with **623 findings**
+(560 incomplete overrides and 63 ambiguous vanilla names). Strict mode is
+therefore opt-in until the inherited blocks are reviewed; the warnings are a
+cleanup queue, not proof of authorship or of an in-game failure in every case.
+No pak was installed while measuring this baseline.
+
+## Regenerate the README overview
+
+The marked section in `README.md` is for the **Extended** pak and includes
+workspace stats as well as generated variant stats. Run this from the repo
+root (all outputs under `build/` are gitignored):
+
+```bash
+rm -rf build/content-audit
+mkdir -p build/content-audit/stage build/content-audit/generated
+cp -r mods/chaos-reinforcements/Public build/content-audit/stage/
+python3 tools/build_variant_stats.py extended --out build/content-audit/generated
+cp -r build/content-audit/generated/Public/. build/content-audit/stage/Public/
+python3 tools/audit_content.py build/content-audit/stage/Public \
+  --label Extended --readme README.md \
+  --md build/content-audit/extended.md
+```
+
+Omit `--readme`/`--md` for a read-only report. The Markdown report contains the
+per-stats-type table and every finding; keep it in `build/` while the legacy
+finding list is large. Use `--label Core` or `--label Dev` with the corresponding
+variant staging command for another variant.
+
+## Fixtures
+
+```bash
+python3 tools/test_audit_content.py -v
+```
+
+The 15 fixtures prove that an invented-file minimal override fails strict mode,
+a complete current-vanilla override passes, missing `RootTemplate` is called
+out, identical copies and additions are distinguished, explicit empty clears
+are accepted, duplicate names are not double-counted, trailing comments do not
+create false overrides (including a value ending in a backslash), malformed and
+unsupported input fail closed, ambiguous vanilla definitions fail strict,
+treasure subtables fold into their parent table, directives are compared,
+key/equipment blocks are counted, and the README markers update correctly.
+Mutation checks in a temporary directory also reintroduced the pre-fix
+trailing-comment, backslash-scanning, malformed-data, and unsupported-block
+behaviors; each corresponding fixture exited 1 there, while the real suite
+passes.

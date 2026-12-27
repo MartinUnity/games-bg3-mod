@@ -2,6 +2,29 @@
 
 ## Open right now
 
+- **PRE-PACK CONTENT AUDIT ADDED (2026-12-27, `feat/override-file-probe`) — additions/overrides detected globally; strict gate is opt-in.**
+  `tools/audit_content.py` compares unique `(kind, name)` blocks in the actual staged
+  stats tree against all current vanilla files, reports new/overridden/identical
+  counts, and checks overridden `new entry` blocks for omitted vanilla fields
+  (explicit `data "K" ""` counts as an intentional clear). `pack_mod.sh` runs it
+  after variant merging and before `create-package`; `--audit-strict` or
+  `AUDIT_STRICT=1` aborts without a pak. Fifteen fixtures pass, including minimal
+  override strict-fail / complete override strict-pass, missing RootTemplate,
+  malformed/unsupported input, ambiguous vanilla, trailing comments, and
+  treasure/directive parsing.
+  Real Extended staging (refreshed after parser hardening):
+  **2,163 definitions = 632 new / 1,510 overridden / 21 identical; 623 findings**
+  (560 incomplete legacy overrides + 63 ambiguous vanilla names; one identical
+  treasure directive is included in the total). Final builds: Core/Extended/Dev/
+  workspace exited 0 with 32/42/42/32 entries; strict Extended exited 1 with no
+  pak, and a missing-vanilla build also exited 1 with no pak. Old/new pak listings
+  and file sets were identical; only the three known binary `.lsf` templates
+  differed, and every old/new pair converted back to byte-identical LSX. README
+  now has a marked, regenerable Extended quick-count table; usage + staging recipe are in
+  `docs/content-audit.md`, full findings stay in gitignored `build/`. **No pak was
+  installed or switched.** Next: review the findings during attribution and keep
+  strict opt-in until the inherited-block debt is cleaned up.
+
 - **OVERRIDE ROUTE PROVEN (2026-12-27, `feat/override-file-probe`, obs #019) — invented filenames work; complete entry blocks required. Core restored.**
   Live baseline on Core, new level-1 Barbarian: pre-equipped **Greataxe = 1d12 / Slashing /
   Weight 3.15**, matching vanilla `WPN_Greataxe`. Probe paks were workspace-only builds under
@@ -19,8 +42,9 @@
   captured before overwrite, but their timestamps/results are recorded here.
   Core was restored after D: only `ChaosReinforcements.pak` remains, its 32-entry listing
   matches the pre-probe baseline, and no probe `Weapon.txt` is present.
-  **Next:** attribution + incremental-curation/strict-build gate before bulk migration;
-  optional later probe for effects/passives using the same complete-block method. The
+  **Next:** attribution + incremental curation before bulk migration (the pre-pack
+  content audit/strict gate is now implemented; see the entry above); optional later
+  probe for effects/passives using the same complete-block method. The
   post-relocation Extended in-game signature pass remains open.
 
 - **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; historical checkpoint.**

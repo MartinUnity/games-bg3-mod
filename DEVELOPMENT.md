@@ -14,6 +14,8 @@ the installed pak is the only in-game truth. Saves are modded and achievements a
 
 Repo-wide orientation: `docs/overview.md` (historical layout plus current-model banners).
 Agent/session rules: `AGENTS.md`. Current variant workflow: `docs/dual-release-plan.md` §8.
+Pre-pack addition/override detection, completeness checks, and README counts:
+`docs/content-audit.md` (`python3 tools/test_audit_content.py -v` runs its fixtures).
 
 ## Testing in-game
 

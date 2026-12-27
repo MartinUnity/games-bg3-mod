@@ -13,6 +13,11 @@ use repo-local `bg3-vanilla-data/`; `validate_treasure.py` has its own `--vanill
 docstring. `local-datamode.sh`, `probe-loose-loading.sh` and `deploy_lua_mod.sh` are obsolete
 and intentionally refuse to run; use the pak build/switch tools instead.
 
+The pre-pack content audit (`tools/audit_content.py`) detects additions versus
+overrides globally against current vanilla, checks override block completeness,
+and generates the README quick counts. `pack_mod.sh` runs it automatically;
+see `docs/content-audit.md` for strict mode, staging, and fixture commands.
+
 ## What lives where
 
 | Piece | Location | Survives reboot? |
