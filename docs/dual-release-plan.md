@@ -300,10 +300,10 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    Then run `python3 tools/variant_review.py collect --strict`, which writes
    `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
-   (2026-12-27) produced 527 extended / 18 dev / 1,449 skip with no core/both rows;
-   148 unlisted treasure tables still ship by default. The full table review has
-   200 winner decisions (148 unlisted + 51 listed + 1 set-hidden); SharedDev's
-   11-table batch is ready in `docs/attribution-workflow.md`.
+   produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear batch,
+   flags + manifest have **2,001 rows: 526 extended / 18 dev / 1,457 skip**, with
+   **191 open table decisions**; Eagle/Gnoll await the owner after the ring probe.
+   Workflow and evidence: `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

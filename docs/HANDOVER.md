@@ -2,7 +2,35 @@
 
 ## Open right now
 
-- **TREASURE REVIEW TOOLING READY (2026-12-27, `feat/override-file-probe`) — 200 winner decisions; SharedDev batch awaits owner.**
+- **SHAREDDEV CLEAR BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 9 decisions verified; Eagle/Gnoll await owner after ring probe.**
+  Flags + manifest now have **2,001 rows: 526 extended / 18 dev / 1,457 skip**, zero
+  uncurated. Applied: both supply tables `skip`; `TUT_Monster_Mindflayer` explicit
+  `extended` (double roll retained); six numeric/level tables `skip`
+  (`ST_Alchemy_Mushroom_Rare`, `ST_Alchemy_Loot_Common`, `ST_Alchemy_Loot_Rare`,
+  `Alchemy_Potion_Elixir`, `Monster_Hyena`, `Monster_Worg`). `Monster_Eagle` and
+  `Monster_Gnoll` remain unlisted and byte-identical.
+  Offline Extended generated tables went **199 → 191**: exactly 8 removed, 0 added,
+  0 common-table edits. Core generated output is unchanged; Dev has the same exact
+  8-table removal. The real offline Extended pak has 40 entries / 783,924 bytes;
+  only `TreasureTable.txt` changed in the listing, and all three binary template
+  pairs round-trip to identical LSX before/after. Audit is now **863 definitions =
+  632 new / 225 overridden / 6 identical**, with **8 findings** (6 incomplete
+  Character overrides + `MaxXPLevel` + still-pending `Monster_Gnoll`). Staged gate:
+  **1,104 T_/I_ refs / 0 variant-only errors / 2 inherited warnings**.
+  Ring probe: all 41 source ring occurrences had exact staged matches before this
+  batch, and the ring/clothes signature multisets are unchanged after it (41 ring /
+  26 clothes; 24 `T_FOR_Random_Ring` parents). Direct external ring items occur only
+  in Eagle, Gnoll, and `WLD_CRA_RidgeSecretChest` (guaranteed Con); the 12-entry
+  level-banded selector remains intact. History: `4c44333` introduced direct ring
+  edits, `74e8a8d` added the level/random selector, `75bd7eb` retuned Eagle/Gnoll,
+  and `183551c` later lowered the documented bands without touching SharedDev.
+  Gnoll retains old `0,25`; Eagle uses an undocumented band. **Next:** owner decides
+  Eagle/Gnoll from `build/treasure-review/ring-probe.log` and this evidence; review
+  WLD's direct Con injection in the Gustav batch. **191 winner decisions remain open**
+  (141 unlisted + 49 earlier listed extended + 1 set-hidden). No pak installed or
+  switched; nothing pushed.
+
+- **TREASURE REVIEW TOOLING CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see batch entry above.**
   `variant_review.py diffs` now shares an atomic treasure splitter with the classifier and
   generator, emits preamble + ordered-active-line diffs per table, and labels the winning
   provider, masked copies, comment-only/set-hidden edits, and global-vanilla disposition or
@@ -26,10 +54,9 @@
   table (both are verified safe-skip candidates). Baseline `validate_treasure.py --strict` remains
   0 errors / 364 existing warnings. Reference review found 44/148 unlisted tables referenced by
   other tables; five unlisted weapon tables are named in the real `ScriptExtender/Lua/Server/Equip.lua`.
-  **Next:** owner reviews the 11 SharedDev tables in
-  `variant-review/v3-review/SharedDev__Stats__Generated__TreasureTable.txt.diff`; apply only
-  explicit keep/skip decisions, then `collect --strict`, offline build/content comparison, and
-  `validate_staged_treasure.py <staged-Public>`. No pak installed/switched; nothing pushed.
+  **Historical next (superseded):** the 11 SharedDev tables were reviewed; the clear batch is
+  recorded above and Eagle/Gnoll remain pending. No pak was installed/switched or pushed at
+  this tooling checkpoint.
 
 - **CURATION PASS 1 CHECKPOINT (2026-12-27, `feat/override-file-probe`) — entry/key flags curated; treasure + 14 findings open.**
   Owner completed the manual pass. Projection and the chair are intentionally `skip`;

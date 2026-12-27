@@ -12,9 +12,10 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **200 winning-table treasure
-  decisions** (148 unlisted + 51 listed + 1 set-hidden; SharedDev batch ready),
-  14 audit findings (6 incomplete Character overrides + 8 ambiguous definitions),
+  entries. Entry/key review is verified. Remaining: **191 open winning-table treasure
+  decisions** (141 unlisted + 49 earlier listed + 1 set-hidden), with Eagle/Gnoll
+  awaiting the owner after the ring probe and WLD queued for Gustav review;
+  8 audit findings (6 incomplete Character overrides + MaxXPLevel + Monster_Gnoll),
   the owner's ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
   regenerates review diffs without touching flags/manifest. Workflow and batch
@@ -24,9 +25,10 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. Remaining: owner keep/skip review of 200 winning
-  tables in explicit batches, starting with SharedDev's 11; append decisions only
-  on winner rows; decide separately when to remove the 24 ignored legacy subtable
+  implemented and verified. The SharedDev clear batch applied 9 decisions; remaining:
+  owner review of 191 open winning tables, starting with Eagle/Gnoll and then the
+  Gustav/Shared batches; append decisions only on winner rows; decide separately
+  when to remove the 24 ignored legacy subtable
   rows. Measure Core/Dev staged-reference baselines and decide whether
   `pack_mod.sh` should enforce the new gate automatically; it is manual today.
   `ST_ArmorShield` removal is the proven failure case (2 staged errors). Bare engine

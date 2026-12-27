@@ -118,4 +118,26 @@ Probability per goblin corpse (level 7–13): 1/66 × 4/9 × 1/30 ≈ 0.00028 pe
 
 Caveats:
 - Adding items to a shared subtable **dilutes** every existing item in it (1/24 → 1/30). If that matters, use a separate subtable/parent slot instead.
+
+## 7. Ring and direct-injection probe (2026-12-27)
+
+After the SharedDev clear batch, the magical-drop signature multiset is unchanged:
+**41 ring occurrences**, including **24 distinct `T_FOR_Random_Ring` parents**, and
+**26 `T_Clothes_Magic_Random` occurrences in 25 parents**. The `FOR_Random_Ring`
+selector still carries all 12 level-banded entries (six SL1–6 and six SL7+ `_2`).
+All 41 source ring occurrences had exact staged matches before the batch.
+
+Direct external `I_FOR_Random_Ring_*` injections occur only in:
+
+- `Monster_Eagle`: Str + Dex at `0,4;1,1;2,1` — owner decision pending.
+- `Monster_Gnoll`: Str + Dex at `0,25;1,1` — owner decision pending.
+- `WLD_CRA_RidgeSecretChest`: guaranteed direct Con at `1,1`, plus the nested ring
+  and clothes rolls at `0,65;1,1` — queued for Gustav review.
+
+History: `4c44333` introduced direct ring edits, `74e8a8d` added the level/random
+selector, `75bd7eb` retuned Eagle/Gnoll and removed extra Mindflayer ring rolls,
+and `183551c` later lowered the documented bands without touching SharedDev.
+Gnoll retains the old `0,25` band; Eagle's band is undocumented. This is evidence,
+not proof of authorship. Skipping Eagle/Gnoll would remove only their direct Str/Dex
+injections, not the broader system above. Probe artifact: `build/treasure-review/ring-probe.log`.
 - New *encounter* wiring (a new mob or chest that drops our items) is **not possible in text**; it requires the binary story data we don't edit. (Refined in `spawn-chains.md` §2: the *mob itself* can be created by story-goal text; it is only the loot wiring that stays binary.)

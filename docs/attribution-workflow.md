@@ -3,11 +3,12 @@
 Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 The 1,994 flags/manifest rows are valid and curated (527 extended / 18 dev /
 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
-additions. Entry/key curation is verified. Treasure review tooling is now ready:
-**200 winning-table decisions** (148 unlisted changed/absent + 51 listed extended
-+ 1 generator-set-hidden), with the 11-table SharedDev batch awaiting owner
-decisions. Fourteen audit findings, the owner's ability edits, and eventual
-source cleanup remain open. Classifier/attribution labels remain review aids,
+additions. Entry/key curation is verified. The SharedDev clear batch applied nine
+owner decisions; **191 winning-table decisions remain open** (141 unlisted + 49
+earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll await the owner
+after the ring probe; WLD's direct Con-ring injection is queued for Gustav review.
+Eight audit findings, the owner's ability edits, and eventual source cleanup remain
+open. Classifier/attribution labels remain review aids,
 not authorship proof. No flags, manifest rows, or source content are changed by
 the diff tool.
 
@@ -38,12 +39,15 @@ operation that writes the manifest after decisions are edited.
 ## What to review
 
 Pass 1 covered the ordinary entry/key files, beginning with the GustavDev
-`Passive.txt` example. Treasure review is next; start with the 11-table SharedDev
-batch:
+`Passive.txt` example. The SharedDev clear batch is now applied; its 11-table diff
+remains useful evidence and can be regenerated with:
 
 ```bash
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
+
+Next are the owner’s Eagle/Gnoll decision from the ring probe, then the remaining
+Gustav/Shared batches.
 
 Diff headers and per-table sections mark special cases:
 
@@ -66,9 +70,22 @@ Diff headers and per-table sections mark special cases:
 - `generator line-set comparison hides`: order/duplicate counts differ even though
   the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
   omitted unless explicitly listed; review it rather than trusting the unlisted report.
-- The full review inventory is **200 winning tables**: 148 unlisted changed/absent
-  (147 changed + 1 absent), 51 listed `extended`, and 1 set-hidden. The four source
-  diffs contain 203 sections because 3 Gustav copies are masked by GustavDev.
+- The original review inventory was **200 winning tables**. The SharedDev clear
+  batch resolved 9, leaving **191 open**: 141 unlisted changed/absent, 49 earlier
+  listed `extended`, and 1 set-hidden. The four source diffs contain 203 sections
+  because 3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
+
+### Ring probe (2026-12-27)
+
+The current stage retains **41 ring occurrences in 24 `T_FOR_Random_Ring` parent
+tables**, the 12-entry level-banded selector, and 26 clothes occurrences in 25
+parents; the clear batch changed none of their signatures. Direct external ring
+items occur only in Eagle, Gnoll, and `WLD_CRA_RidgeSecretChest` (guaranteed Con).
+History (`4c44333`, `74e8a8d`, `75bd7eb`, `183551c`) shows direct edits and later
+retuning, but the prepare-2 chance cleanup did not touch SharedDev: Gnoll retains
+old `0,25`, and Eagle uses an undocumented band. This is evidence, not proof of
+authorship. Eagle/Gnoll remain unlisted pending the owner; WLD is queued for Gustav
+review. Full artifact: `build/treasure-review/ring-probe.log` (gitignored).
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` is
 absent from every vanilla layer and referenced twice; skipping it alone leaves
@@ -76,8 +93,8 @@ dangling `T_ST_ArmorShield` references. Five unlisted weapon tables are named in
 `ScriptExtender/Lua/Server/Equip.lua`; skipping those reverts their loot to vanilla
 rather than removing the table. `validate_treasure.py` checks repo ∪ vanilla names,
 so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant itself.
-The current Extended baseline is 1,206 references / 0 variant-only errors / 2 already-vanilla
-warnings. Removing `ST_ArmorShield` in a copy produces 2 errors; removing either supply table
+The post-batch Extended baseline is 1,104 references / 0 variant-only errors / 2
+already-vanilla warnings. Removing `ST_ArmorShield` in a copy produces 2 errors; removing either supply table
 produces 0 because vanilla Shared provides an identical fallback.
 
 The initial provisional join against `attribution-v1.txt` gave 834
