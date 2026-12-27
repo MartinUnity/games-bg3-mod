@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **BATCH 081 SUPPLIES/AUTOMATON/BOOK SKIPS (2026-12-27) — six owner-approved vanilla fallbacks applied; offline comparison PASS, nothing installed.**
+  The owner chose `skip` for `GEN_AutomatonPart`, `GEN_Book_Alchemy`,
+  `Supply_Alcohol_Cheap`, `Supply_Alcohol`, `Supply_Alcohol_Light`, and
+  `Supplies_Vendor_Fish`; all six have current-vanilla fallbacks. Only winner flag rows
+  were appended — no source blocks were deleted. Strict collect is now **2,030 = 531
+  extended / 18 dev / 1,481 skip**, zero uncurated; the queue is **86 resolved / 114
+  open**, all unlisted changed.
+  Fresh same-HEAD pre/post Core/Extended/Dev builds and staged gates passed. Core stage
+  and package listing are byte-identical. Extended/Dev atomic tables went **175 → 169**
+  and refs **1,075 → 1,043**: exactly the six approved removals and their 32 refs, with
+  all 169 common tables byte-identical and no additions. Gates have 0 errors / 2
+  inherited warnings. Audits: Core **220 new / 0 findings**, Extended **842 = 633 / 206
+  / 3**, Dev **860 = 633 / 221 / 6**, same seven findings. All nine LSF pairs round-trip
+  to identical LSX. Offline paks are Core 754,059 / Extended 793,569 / Dev 796,260
+  bytes; binary pak hashes are not expected to be deterministic. Evidence:
+  `build/treasure-review/batch-081-supplies/` (`comparison.log` ends
+  `BATCH_081_COMPARISON_OK`). No push/PR/build-release authorization.
+
 - **ARRON NECKLACE-ISOLATION PROBE (observation 025, 2026-12-27) — CLEAN POSITIVE for remaining necklace-chain sufficiency; exact Core restored.**
   Temporary Extended artifact 794,144 bytes, SHA256 `2e3b1ebc…`, omitted only the
   packaged `ST_DEN_Trader_Ranged_Arrows` override; Arron's parent and armor/necklace
@@ -34,7 +52,7 @@
   marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
   DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
   full V5 before calling vendor coverage complete for public release.
-  **Next non-vendor work:** review the 120 unlisted decisions, resolve the seven audit
+  **Next non-vendor work:** review the 114 unlisted decisions, resolve the seven audit
   findings with the owner's exact values, add incremental curation/build gates, and run
   full V5. Current gameplay verification also remains: the beta tester's honour-HP
   reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the

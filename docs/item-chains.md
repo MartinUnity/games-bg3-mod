@@ -240,16 +240,17 @@ were required. Burnished Necklace matched `ARM_Zeth_CHA_Necklace_1`, but no spec
 necklace route is attributed. No direct GenerateTreasure call was needed; exact Core
 was restored afterward. Evidence: `build/treasure-review/arron-vendor-probe/`.
 
-Current batch state: flags + manifest **2,024 = 531 extended / 18 dev / 1,475 skip**;
-queue **80 resolved / 120 open**. Extended/Dev have **175 tables / 1,075 refs / 0
-errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev **866 =
-633 / 227 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+Current batch state: flags + manifest **2,030 = 531 extended / 18 dev / 1,481 skip**;
+queue **86 resolved / 114 open**. Extended/Dev have **169 tables / 1,043 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **842 = 633 / 206 / 3**, Dev **860 =
+633 / 221 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
 42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
-restored. The new ring-trader paks are NOT installed. Evidence:
+restored. The ring-trader and batch-081 paks are NOT installed. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
-`build/treasure-review/arron-necklace-probe/`, and observations 021–025. Observation 023
+`build/treasure-review/arron-necklace-probe/`,
+`build/treasure-review/batch-081-supplies/`, and observations 021–025. Observation 023
 produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
 positive; observation 025 produced the narrow necklace-chain positive. The exact Core
 profile was restored after each probe. Logs:

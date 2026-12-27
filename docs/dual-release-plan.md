@@ -314,8 +314,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables batches, flags + manifest have **2,024 rows: 531 extended / 18 dev /
-   1,475 skip**, with **120 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables and later batches, flags + manifest have **2,030 rows: 531 extended /
+   18 dev / 1,481 skip**, with **114 open table decisions**, all unlisted. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
@@ -324,8 +324,10 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`, reaffirmed the final
    four cloth-armor tables (no flag diff for those keeps), then approved `0,65;1,1`
    ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
-   Danthelon's missing current-vanilla RevivifyScrolls subtable. Evidence:
-   `docs/attribution-workflow.md`.
+   Danthelon's missing current-vanilla RevivifyScrolls subtable. Batch 081 then skipped
+   six supplies/automaton/book overrides in favour of current-vanilla fallback; its
+   offline comparison passed and nothing was installed. Evidence:
+   `docs/attribution-workflow.md` and `build/treasure-review/batch-081-supplies/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

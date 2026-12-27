@@ -1,4 +1,5 @@
-# Variant flags - curation v1 COMPLETE 2026-12-26: all 1994 blocks curated (extended unless flag=dev/skip)
+# Variant flags - pass 1 curated 2026-12-26 (1,994 blocks); owner batches append new rows
+# Newly tracked/unlisted changed tables still require explicit review; see docs/attribution-workflow.md
 # Curate a line by removing ',1' and/or setting the value:
 #   both | core | extended | dev | skip   (plain value = curated)
 # '?' = legacy: category default (additions->both, edits/drift->extended), uncurated.
@@ -2029,3 +2030,9 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_Trader_Part ::
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_QuestReward_Part :: vanilla-drift :: flag=skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_MetalBars :: vanilla-drift :: flag=skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_Generic :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable GEN_AutomatonPart :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable GEN_Book_Alchemy :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Cheap :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Light :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supplies_Vendor_Fish :: vanilla-drift :: flag=skip

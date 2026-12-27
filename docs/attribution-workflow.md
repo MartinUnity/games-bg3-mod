@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-80 decisions; **120 winning-table decisions remain open**, all unlisted changed
+86 decisions; **114 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,024 rows: 531 extended / 18 dev / 1,475 skip**, zero uncurated. Eagle/Gnoll
+**2,030 rows: 531 extended / 18 dev / 1,481 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -15,7 +15,9 @@ retaining every one as `extended`, skipped the two unique UND_Tower chest
 overrides, reaffirmed six necklace tables plus `FOR_Random_Ring` /
 `Clothes_Magic_Random`, reaffirmed the final four cloth-armor tables, then approved
 `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
-Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
+Danthelon's missing current-vanilla RevivifyScrolls subtable. Batch 081 then chose
+current-vanilla fallback for `GEN_AutomatonPart`, `GEN_Book_Alchemy`, the three
+`Supply_Alcohol*` overrides, and `Supplies_Vendor_Fish`. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -65,8 +67,9 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
-necklace/ring, and four-cloth-armor batches are also applied. Next are the 121
-remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+necklace/ring, four-cloth-armor, and batch-081 supplies/automaton/book batches are
+also applied. Next are the 114 remaining Gustav/Shared unlisted changed tables; no
+earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -94,7 +97,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 80, leaving **120 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 86, leaving **114 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -367,9 +370,9 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the gold/valuables, unique-chest, and ring-trader batches, current Extended is
-**175 tables / 1,075 references / 0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
-current-stage copy still produces 2 errors. Removing either supply table produces 0
+after the subsequent curation batches through batch 081, current Extended is
+**169 tables / 1,043 references / 0 variant-only errors / 2 already-vanilla warnings**.
+Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
 The initial provisional join against `attribution-v1.txt` gave 834
@@ -508,6 +511,34 @@ byte-identical; an independent Divine listing confirmed Core readable. Evidence:
 `build/treasure-review/arron-necklace-probe/` (`owner-results.md`,
 `positive-conclusion.txt`, preserved reload logs) and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`.
+
+### Batch 081 — supplies/automaton/book vanilla fallbacks (2026-12-27)
+
+The owner selected **Vanilla (`skip`)** for all six reviewed tables:
+`GEN_AutomatonPart`, `GEN_Book_Alchemy`, `Supply_Alcohol_Cheap`, `Supply_Alcohol`,
+`Supply_Alcohol_Light`, and `Supplies_Vendor_Fish`. Every one has a current-vanilla
+fallback. Only the six winner rows were appended to `variant-review/v3-flags.txt`; no
+source blocks, flag rows, or legacy subtable rows were deleted. Exact repo/vanilla
+payloads are preserved in `selected-diffs.md`.
+
+Strict collect passed at **2,030 = 531 extended / 18 dev / 1,481 skip**, zero uncurated.
+The queue advanced from 80 resolved / 120 open to **86 resolved / 114 open**, all
+unlisted changed; original `review.tsv` SHA256 remains
+`600679bb90688ffbc405b039ab7f2f8b6aefb755e0171226dc656bc691710afe`.
+
+Fresh same-HEAD pre/post offline builds and staged gates were compared without
+installing anything. Core's full stage and package listing are byte-identical.
+Extended/Dev atomic tables went **175 → 169** and refs **1,075 → 1,043**: exactly the
+six approved removals, no additions, all 32 removed refs accounted for by those blocks,
+and all 169 common tables byte-identical. Package listing size changed only
+`TreasureTable.txt` (88,721 → 86,132 bytes). Extracted differences were only the three
+rebuilt LSF files plus Extended/Dev `TreasureTable.txt`; all nine LSF pairs round-trip
+to identical LSX. Both Extended/Dev gates have **0 errors / 2 inherited warnings**.
+Audits are Core **220 new / 0 findings**, Extended **842 = 633 new / 206 overridden /
+3 identical**, and Dev **860 = 633 / 221 / 6**, with the same seven findings.
+`comparison.log` ends `BATCH_081_COMPARISON_OK`. Offline paks are Core 754,059 /
+Extended 793,569 / Dev 796,260 bytes; they are **not installed**. Evidence:
+`build/treasure-review/batch-081-supplies/`.
 
 ## Record and apply decisions in small batches
 

@@ -2025,3 +2025,9 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_Trader_Part ::
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_QuestReward_Part :: skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_MetalBars :: skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_Generic :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable GEN_AutomatonPart :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable GEN_Book_Alchemy :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Cheap :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Light :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supplies_Vendor_Fish :: skip

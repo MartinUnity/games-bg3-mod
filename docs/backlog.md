@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **120 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **114 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -34,7 +34,9 @@ when they graduate. Date each entry; delete when done or rejected.
   the approved low-percent Danthelon/LOW routes or their rate. Observation 025 then
   proved Arron's remaining armor-to-necklace chain sufficient at level 7 after isolated
   depletion/persistence/reset; approved-build all-clothes contribution, Danthelon/LOW,
-  and rates remain open.
+  and rates remain open. Batch 081 then skipped six supplies/automaton/book overrides;
+  current flags + manifest are **2,030 = 531 extended / 18 dev / 1,481 skip**, with
+  **86 resolved / 114 open** and offline comparison PASS. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -45,8 +47,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 80 decisions; remaining:
-  owner review of 120 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 86 decisions; remaining:
+  owner review of 114 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -101,7 +103,7 @@ when they graduate. Date each entry; delete when done or rejected.
      `Clothes_Magic_Random` level 14 are proven and intentionally retained.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  All earlier-listed rows are now resolved; the remaining 120 decisions are unlisted.
+  All earlier-listed rows are now resolved; the remaining 114 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
