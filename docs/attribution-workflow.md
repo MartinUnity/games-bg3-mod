@@ -464,6 +464,51 @@ bytes, SHA256 `492da4ba…`, with modsettings `a7fecf7e…`; Extended/Dev are ab
 both match backup byte-for-byte. Evidence: `build/treasure-review/arron-vendor-probe/`
 and `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`.
 
+### Arron necklace isolation (observation 025, 2026-12-27)
+
+A separate temporary Extended artifact (794,144 bytes, SHA256 `2e3b1ebc…`) omitted only
+packaged `ST_DEN_Trader_Ranged_Arrows`, leaving current-vanilla arrows-only fallback.
+Arron's parent and armor/necklace tables were unchanged. Fresh extraction proved 175
+approved vs 174 probe tables, all 174 common tables byte-identical, and identical LSF
+round-trips; the mod-wins graph had no Arron all-clothes route and reached only the two
+necklace emitters. The pak still contained `Clothes_Magic_Random` and 24 other referrers.
+Independent artifact/protocol review ended PASS before installation.
+
+The live gate required the exact hash, fresh logs/`!chaos_root` 1958, and all **19 ordered
+Folder+UUID entries**. On disposable level-7 save `Wilderness`, the initial
+`ARM_Zeth_DEX_Necklace_1` was baseline only. The owner bought that necklace 1→0 and one
+Revivify 3→2, then proved both depletions persisted on reload. Exactly one full long rest
+regenerated all controls (Revivify 3 / torches 2 / tools 4 / kits 5) and produced a new
+**Bronze Pendant — Uncommon, Constitution +1 — matching `ARM_Zeth_CON_Necklace_1`
+exactly**, root `15be2ce4-3f2c-4b75-8068-bd13fd69a3d5`. It differed from the depleted
+item; no other custom wearable categories appeared. The owner confirmed the command was
+`!chaos_root` and no probe/despawn command or combat occurred.
+
+**Conclusion:** the remaining Arron `DEN_Entrance_Trade` → armor → magic-armor →
+necklace-wrapper → `ST_ClothArmor_Necklace` chain is live and sufficient at level 7. This
+does not prove initial-stock origin, approved-build all-clothes behavior/contribution,
+Danthelon/LOW wiring, or a rate. The guaranteed `1,1` design choice and DEN_Weaponsmith
+duplicate/all-clothes routes remain open.
+
+The attribution harness now explicitly requires:
+
+- deplete every custom/ambiguous target wearable and prove persistence **before** reset;
+- one documented reset with guaranteed control regeneration, not repeated-rest grinding;
+- **no selling or undocumented transactions** — sold items re-enter stock and can mimic
+  regeneration; log every permitted depletion purchase;
+- full name/rarity/boosts/description plus every current-vanilla stat sharing the root
+  GUID, resolving effective `using`-chain rarity/boosts; identical/unresolved collisions
+  are ambiguous, not positive;
+- exact artifact/load witnesses and the full **ordered** module list; preserve the Chaos
+  log before each reload because it can be replaced.
+
+After separate closed/restore authorization, `RESTORE_OK` returned only Core 753,931
+bytes / `492da4ba…`, modsettings `a7fecf7e…`, Extended/Dev absent, all backup files
+byte-identical; an independent Divine listing confirmed Core readable. Evidence:
+`build/treasure-review/arron-necklace-probe/` (`owner-results.md`,
+`positive-conclusion.txt`, preserved reload logs) and
+`docs/disposable-text/025-arron-necklace-isolation-probe.log`.
+
 ## Record and apply decisions in small batches
 
 For each reviewed block, make two independent decisions:

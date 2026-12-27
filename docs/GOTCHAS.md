@@ -1213,8 +1213,10 @@ Consequences:
   Lua runs (a stale timestamp = never loaded); (2) `Script Extender Logs/Extender Runtime
   *.log` per launch; (3) a `ModuleShortDesc` entry for the mod UUID in
   `PlayerProfiles/Public/modsettings.lsx` (the LIVE file — the profile-root
-  `modsettings.lsx` is a stale 2024 artifact); and (4) the **full active Folder+UUID
-  module set** against a known-good backup, not just the one mod being tested. Fix =
+  `modsettings.lsx` is a stale 2024 artifact); and (4) the **full ordered Folder+UUID
+  module list** against a known-good backup, not just the one mod being tested. The
+  Chaos log can be replaced on a save reload, so preserve each required witness before
+  the next reload. Fix =
   restore the exact known-good modsettings/module set + full game restart; **do not
   blindly Enable all**, because inactive paks may be present (`ModFixer.pak` in
   observation 024). Mod-list changes do not apply mid-session.
@@ -1222,7 +1224,7 @@ Consequences:
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
 
-## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–024, 2026-12-27)
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–025, 2026-12-27)
 
 - Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
   inventoryHolder, tableID, level, finder)` worked there and generated real items from
@@ -1260,6 +1262,28 @@ Consequences:
   a guaranteed control, and purchase-persistence checks are required for attribution.
   The full active Folder+UUID module set matched backup; other mods remain outside the
   offline attribution graph. Exact Core was restored afterward.
+- Observation 025 isolated Arron's remaining necklace chain. The temporary pak omitted
+  only packaged `ST_DEN_Trader_Ranged_Arrows`; the mod-wins graph then had no Arron
+  all-clothes route. On a level-7 disposable save, the initial `ARM_Zeth_DEX_Necklace_1`
+  was bought 1→0 with one Revivify 3→2, and a reload proved those depletions persisted.
+  One full long rest regenerated all controls (Revivify 3 / torches 2 / tools 4 / kits 5)
+  and produced a new **Bronze Pendant — Uncommon, Constitution +1 — matching
+  `ARM_Zeth_CON_Necklace_1` exactly**, different from the depleted item. This proves the
+  remaining `DEN_Entrance_Trade` → armor → magic-armor → necklace-wrapper →
+  `ST_ClothArmor_Necklace` chain is live and sufficient at level 7. It does not prove
+  approved-build all-clothes behavior/contribution, Danthelon/LOW wiring, initial-stock
+  origin, or a rate. Exact Core was restored afterward.
+- **Vendor-stock attribution harness (observations 024–025):** initial stock is baseline
+  only. Deplete every custom/ambiguous target wearable, save/reload and prove depletion
+  persisted, then use one documented reset with a guaranteed regeneration control.
+  **Never sell or make undocumented transactions:** sold items re-enter vendor stock and
+  can mimic regeneration; log every permitted depletion purchase. Record full
+  name/rarity/all boosts/description and compare the candidate with every current-vanilla
+  stat sharing its root GUID, resolving effective `using`-chain rarity/boosts. Name and
+  description alone can be shared with vanilla; identical or unresolved collisions are
+  ambiguous, not positive. Require the exact artifact hash, fresh logs/`!chaos_root`, and
+  the full **ordered** active Folder+UUID module list. A positive proves only the route
+  left live by that probe, never an unmeasured probability.
 - Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
   produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
   Changing finder alone did not unlock A; a fresh recipient or clean reload did, and
@@ -1272,4 +1296,5 @@ Consequences:
   blue/+2 necklace. The owner chose to **keep this multi-item behavior for this PR**.
   Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
   Actual binary encounter wiring and other vendor routes remain unverified; Arron's
-  vendor route is proven by observation 024.
+  guaranteed parent route is proven by observation 024 and its remaining necklace chain
+  by observation 025.

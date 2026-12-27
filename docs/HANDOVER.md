@@ -2,29 +2,36 @@
 
 ## Open right now
 
-- **ARRON NECKLACE-ISOLATION PROBE — offline artifact/protocol review PASS; NOT installed (2026-12-27).**
-  Temporary Extended artifact 794,144 bytes, SHA256 `2e3b1ebc…`, omits only the
-  packaged `ST_DEN_Trader_Ranged_Arrows` override so current-vanilla arrows-only
-  fallback applies; Arron's parent and armor/necklace tables are unchanged and
-  source was restored byte-for-byte. Fresh extraction proved 175 → 174 tables,
-  the sole removal, 174 byte-identical common tables, identical LSF round-trips,
-  and a second extraction with all 42 files byte-identical. Mod-wins routes reach
-  only the two necklace emitters from Arron; 24 other packaged tables still
-  reference `Clothes_Magic_Random`. Strict collect remains 2,024 = 531/18/1,475.
-  Independent follow-up review **PASS** after adding a no-selling transaction log
-  and current-vanilla root-sharing collision checks (all six tier-1 necklaces
-  differ in effective rarity and boosts). Owner/agent gates require a disposable
-  level 7–13 save, exact hash and ordered 19-module load gate, depletion of all
-  custom/ambiguous wearables with proven persistence, one long rest with guaranteed
-  control regeneration, full tooltips, and no combat/direct rolls/rate grinding.
-  A positive would prove only the remaining Arron necklace chain's sufficiency —
-  not approved-build all-clothes behavior, Danthelon/LOW wiring, or a rate.
-  Evidence/instructions: `build/treasure-review/arron-necklace-probe/` (notably
-  `README.md`, `INSTRUCTIONS.md`, `EXECUTION.md`, `verify/final-checks.log`,
-  `verify/review-pass.txt`). **Next:** fresh explicit owner authorization for this
-  exact artifact + explicit BG3-closed confirmation, then a new verified backup.
-  No profile write has occurred; exact Core 753,931 bytes / `492da4ba…` and
-  modsettings `a7fecf7e…` remain installed. No push/PR authorized.
+- **ARRON NECKLACE-ISOLATION PROBE (observation 025, 2026-12-27) — CLEAN POSITIVE for remaining necklace-chain sufficiency; exact Core restored.**
+  Temporary Extended artifact 794,144 bytes, SHA256 `2e3b1ebc…`, omitted only the
+  packaged `ST_DEN_Trader_Ranged_Arrows` override; Arron's parent and armor/necklace
+  tables were unchanged and source was restored byte-for-byte. Offline review PASS:
+  175 → 174 tables with 174 byte-identical common tables, no Arron all-clothes route
+  in the mod-wins graph, and 24 other packaged `Clothes_Magic_Random` referrers still
+  present. Strict collect remains 2,024 = 531/18/1,475.
+  Live load gate passed with exact hash, fresh logs, `!chaos_root` 1958, and all
+  **19 ordered Folder+UUID entries**. On disposable level-7 save `Wilderness` at DEN,
+  the initial Dexterity Burnished Necklace (`ARM_Zeth_DEX_Necklace_1`) was baseline
+  only. The owner bought that necklace 1→0 and one Revivify 3→2, then proved depletion
+  persisted on reload. After exactly one full long rest, all controls regenerated
+  (Revivify 3 / torches 2 / tools 4 / kits 5) and a **new Bronze Pendant — Uncommon,
+  Constitution +1, exact description/root — matched `ARM_Zeth_CON_Necklace_1`**.
+  No other custom wearable categories appeared; the owner confirmed the command was
+  `!chaos_root` and no probe/despawn command or combat occurred.
+  **Conclusion:** Arron's remaining `DEN_Entrance_Trade` → armor → magic-armor →
+  necklace-wrapper → `ST_ClothArmor_Necklace` chain is live and sufficient at level 7.
+  This does not prove initial-stock origin, approved-build all-clothes behavior or
+  contribution, Danthelon/LOW wiring, or any rate. Vendor attribution now explicitly
+  requires no selling/undocumented transactions and a current-vanilla root-sharing
+  tooltip collision check; identical/unresolved collisions are ambiguous.
+  `RESTORE_OK` at 2026-12-27T18:50:22Z plus independent cmp/Divine checks: only Core
+  753,931 bytes / `492da4ba…` remains, modsettings `a7fecf7e…`, Extended/Dev absent,
+  all backup files byte-identical. Evidence: `build/treasure-review/arron-necklace-probe/`
+  (`positive-conclusion.txt`, `owner-results.md`) and observation 025.
+  **Next:** choose the necklace vendor roll and resolve DEN_Weaponsmith duplicate /
+  all-clothes routes; verify approved-low% Danthelon/LOW with an accessible authorized
+  save; finish remaining wearable wrappers/coverage, 120 unlisted decisions, seven
+  audit findings, and full V5. No push/PR authorized.
 
 - **ARRON GUARANTEED VENDOR PROBE (observation 024, 2026-12-27) — POSITIVE live vendor route; exact Core restored.**
   Temporary Extended artifact 794,146 bytes, SHA256 `82aae231…`, emitted a complete

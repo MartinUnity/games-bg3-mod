@@ -248,9 +248,44 @@ errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev *
 restored. The new ring-trader paks are NOT installed. Evidence:
 `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
-`build/treasure-review/arron-vendor-probe/`, and observations 021–024. Observation 023
-produced two valid probable misses; observation 024 produced the Arron-only positive.
-The exact Core profile was restored after each probe. Logs:
+`build/treasure-review/arron-vendor-probe/`,
+`build/treasure-review/arron-necklace-probe/`, and observations 021–025. Observation 023
+produced two valid probable misses; observation 024 produced the Arron guaranteed-parent
+positive; observation 025 produced the narrow necklace-chain positive. The exact Core
+profile was restored after each probe. Logs:
 `docs/disposable-text/022-guaranteed-danthelon-override-probe.log`,
-`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`, and
-`docs/disposable-text/024-arron-guaranteed-vendor-probe.log`.
+`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
+`docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
+`docs/disposable-text/025-arron-necklace-isolation-probe.log`.
+
+## 11. Arron necklace isolation (observation 025, 2026-12-27)
+
+A temporary Extended artifact (794,144 bytes, SHA256 `2e3b1ebc…`) omitted only the
+packaged `ST_DEN_Trader_Ranged_Arrows` override, leaving current-vanilla arrows-only
+fallback. Arron's parent and the armor/necklace tables were unchanged. Offline extraction
+proved 175 approved vs 174 probe tables with all 174 common tables byte-identical; the
+mod-wins graph had no Arron route to `Clothes_Magic_Random` and reached only the two
+necklace variation emitters. The probe still packaged that pool and 24 other referrers.
+
+On disposable level-7 save `Wilderness`, the initial Dexterity Burnished Necklace
+(`ARM_Zeth_DEX_Necklace_1`) was baseline only. The owner bought it 1→0 and one Revivify
+3→2, then proved both depletions persisted on reload. Exactly one full long rest
+regenerated all controls (Revivify 3 / torches 2 / tools 4 / kits 5) and produced a new
+**Bronze Pendant — Uncommon, Constitution +1 — matching `ARM_Zeth_CON_Necklace_1`
+exactly**, root `15be2ce4-3f2c-4b75-8068-bd13fd69a3d5`. It differed from the depleted
+item. No other custom wearable categories appeared, and the owner confirmed no probe/
+despawn command or combat.
+
+**Conclusion:** the remaining `DEN_Entrance_Trade` → `ST_DEN_Entrance_Trade_Armor` →
+`EquipmentTrader_BodyArmor_Magic` → `EquipmentTrader_BodyArmor_Cloth_Necklace_Magic` →
+`ST_ClothArmor_Necklace` chain is live and sufficient at level 7. This does not prove
+initial-stock origin, the approved build's all-clothes behavior/contribution,
+Danthelon/LOW wiring, or a rate. The current guaranteed `1,1` design choice and the
+DEN_Weaponsmith duplicate/all-clothes routes remain separate open decisions.
+
+Attribution required no selling/undocumented transactions, proven depletion persistence,
+guaranteed control regeneration, and a current-vanilla root-sharing effective
+rarity/boost collision check; the vanilla stat sharing this root is Common/no boosts.
+Those safeguards and the exact restore evidence are in GOTCHAS §14 and
+`build/treasure-review/arron-necklace-probe/positive-conclusion.txt`. Exact Core was
+restored byte-for-byte afterward; the linked stock evidence is observation 025.

@@ -31,7 +31,10 @@ when they graduate. Date each entry; delete when done or rejected.
   guaranteed non-ring output but no custom ring; this is not positive low-percent or rate
   proof. Observation 024 then proved a temporary guaranteed Arron parent override in
   actual vendor stock after controlled depletion/reset; this does not positively verify
-  the approved low-percent Danthelon/LOW routes or their rate.
+  the approved low-percent Danthelon/LOW routes or their rate. Observation 025 then
+  proved Arron's remaining armor-to-necklace chain sufficient at level 7 after isolated
+  depletion/persistence/reset; approved-build all-clothes contribution, Danthelon/LOW,
+  and rates remain open.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -71,16 +74,19 @@ when they graduate. Date each entry; delete when done or rejected.
   passed the approved build's load/call controls but produced two valid probable misses,
   not a positive low-percent witness. Observation 024 then produced a positive actual-stock
   witness for Arron's temporary guaranteed parent route after controlled depletion/reset;
-  the owner kept the multi-item behavior and made no band edits. A positive approved-low%
-  witness, Danthelon/LOW actual stock, and the live rate remain open verification items.
+  observation 025 then proved the remaining Arron necklace chain sufficient at level 7
+  with no Arron all-clothes route in the temporary mod-wins graph. The owner kept the
+  multi-item behavior and made no band edits. A positive approved-low% witness,
+  Danthelon/LOW actual stock, the approved all-clothes contribution, and the live rate
+  remain open verification items.
   Before PR:
   1. Verify actual stock for the two new ring-trader overrides with a fresh authorized
      accessible vendor/save (Arron's mechanism proof does not substitute), and complete
      the intended very-low-chance mob-drop/specific-trader routes, including the unwired
      body/cloak/shoes/boots vendor wrappers.
-  2. Choose the necklace vendor's low-percent roll (currently guaranteed `1,1`)
-     and resolve `DEN_Weaponsmith_Trade`'s duplicate guaranteed vendor-chain plus
-     direct all-clothes routes.
+  2. Choose the necklace vendor's roll (currently guaranteed `1,1`; chain sufficiency
+     is now live-proven by observation 025) and resolve `DEN_Weaponsmith_Trade`'s
+     duplicate guaranteed vendor-chain plus direct all-clothes routes/contribution.
   3. Decide all-clothes coverage in ring-only parents
      `FOR_ThayanCellar_Coffin_First` (no clothes roll) and
      `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Shared parent
