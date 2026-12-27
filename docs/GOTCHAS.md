@@ -1096,3 +1096,36 @@ promote to AGENTS.md if a session could trip over it without looking.
 - The generator needs the live repo's `.git` (baseline legacy check via
   `git show ffdc1a0:<rel>`) and tolerates parked `<Layer>2` dirs — run it from
   the repo, not a git-archive copy.
+
+## 12. Loose stats file loading — verified model (2026-12-26, in-game probes A/B/C)
+
+Verified with XP-key probes on fresh level-1 characters (script:
+`tools/probe-loose-loading.sh` — backs up + restores `Shared/.../XPData.txt`, moves our
+pak aside; game must be closed between steps). Model for stats `.txt` under
+`Data/Public/<Layer>/Stats/`:
+
+1. **Invented-name loose files DO load** (probe C: `ZZZ_PROBE.txt` with
+   `key "Level1","7777"` → fresh character needed 7777 XP for level 2). They are read
+   **first**. The old AGENTS.md landmine ("invented names under Data/Public are NOT
+   loaded") is **wrong for stats .txt** — corrected there.
+2. **Pak-listed files read afterwards, through the VFS**: if a loose file exists at the
+   same path, its content is read *instead of* the pak's — **same-path shadowing,
+   file-level** (probe B: a key-less loose `XPData.txt` → the pak's `Level1=300` was
+   never parsed; the observed 25 came from the invented-name `XPData-FAST/-67.txt`
+   curve variants, the only other `Level1=25` sources in the entire setup).
+3. **Later reads win** per key/entry name in the global registry (probe A: with no loose
+   file shadowing the path, the pak's 300 overrode the invented-name file's 7777).
+4. Mod paks load after the base game (v4.0.2 pak overrode vanilla XP/cap in-game); layer
+   order applies within the base pass (SharedDev > Shared, confirmed via MaxXPLevel).
+
+Consequences:
+- **Deleting entries from a loose file at a vanilla path removes them from the game**
+  (no fallback to the pak). Cleanup = re-sync files to current vanilla + intentional
+  edits, or go pak-only. **Never sparsify loose files by deletion.**
+- Invented-name files can **add** new entries/keys but **lose ties** to pak-listed files
+  (they read first) — they cannot override existing vanilla content. Vanilla-name loose
+  files beat invented-name files (read later, via the pak-listed pass).
+- **Any stray `.txt` in a layer's Stats dir loads.** Keep backups and test curves out of
+  `Data/Public/<Layer>/Stats/` — the `XPData-67/-80/-FAST.txt` curve variants are live in
+  normal play (mostly overridden by the real `XPData.txt`, which reads later; any key
+  unique to a variant still applies).

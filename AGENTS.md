@@ -58,10 +58,12 @@ Where things live:
 
 ## Landmines (details + more in `docs/GOTCHAS.md`)
 
-- ⚠️ Loading is keyed on **file identity**: overrides inside vanilla-defined files apply,
-  but **invented file names under `Data/Public` are NOT loaded**; new names count only
-  inside a `.pak`. The `Data/Public/<Module>/Story/` mount never fires — the live story
-  channel is the `Data/Mods/.../Story/RawFiles/Goals/` mount.
+- ⚠️ Loose stats loading (verified 2026-12-26, GOTCHAS §12): a loose file at a vanilla path
+  **shadows** the pak file — deleting entries from it removes them from the game (re-sync,
+  never delete). **Invented-name `.txt` files DO load** but read first, so they lose ties
+  to pak files (add new content only, no overrides). Any stray `.txt` in a layer Stats dir
+  loads. The `Data/Public/<Module>/Story/` mount never fires — the live story channel is
+  the `Data/Mods/.../Story/RawFiles/Goals/` mount.
 - ⚠️ Pak RootTemplates load as binary **`.lsf` ONLY** (lsx-only = silently ZERO
   templates); `pack_mod.sh` auto-converts staged `.lsx`.
 - ⚠️ Goal files (only if the dormant story channel is revived): a whole-file grammar error
