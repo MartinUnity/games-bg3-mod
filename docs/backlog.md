@@ -12,10 +12,11 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **175 open winning-table treasure
-  decisions** (127 unlisted changed + 48 earlier listed; no absent or set-hidden rows).
+  entries. Entry/key review is verified. Remaining: **165 open winning-table treasure
+  decisions** (123 unlisted changed + 42 earlier listed; no absent or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
-  weapons, then retained vanilla PLA and skipped three active-identical comment overrides.
+  weapons, retained vanilla PLA, skipped three active-identical comment overrides,
+  then skipped ten Shared gold/valuables tables.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -26,10 +27,10 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 25 decisions; remaining:
-  owner review of 175 open winning tables in the remaining Gustav/Shared unlisted
-  changed tables and 48 earlier-listed `extended` rows; append decisions only on winner
-  rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
+  implemented and verified. The owner batches applied 35 decisions; remaining:
+  owner review of 165 open winning tables in the remaining Gustav/Shared unlisted
+  changed tables (123) and 42 earlier-listed `extended` rows; append decisions only
+  on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
   the new gate automatically; it is manual today. `ST_ArmorShield` removal remains the
   proven failure case (2 staged errors), but the owner kept the full route after the

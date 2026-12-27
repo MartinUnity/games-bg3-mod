@@ -4,13 +4,15 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-25 decisions; **175 winning-table decisions remain open** (127 unlisted changed
-+ 48 earlier listed extended; no absent or set-hidden rows). Eagle/Gnoll are skipped;
-the owner kept WLD, the shield route, and all five Equip.lua weapon tables, then chose
-vanilla PLA and skipped the three comment-only overrides. Seven audit findings, the
-owner's ability edits, and eventual source cleanup remain open. Classifier/attribution
-labels remain review aids, not authorship proof. No flags, manifest rows, or source content are changed by
-the diff tool.
+35 decisions; **165 winning-table decisions remain open** (123 unlisted changed
++ 42 earlier listed extended; no absent or set-hidden rows). Current flags +
+manifest have **2,020 rows: 529 extended / 18 dev / 1,473 skip**, zero uncurated.
+Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all five
+Equip.lua weapon tables, chose vanilla PLA, skipped the three comment-only
+overrides, then skipped ten Shared gold/valuables tables. Seven audit findings,
+the owner's ability edits, and eventual source cleanup remain open.
+Classifier/attribution labels remain review aids, not authorship proof. No flags,
+manifest rows, or source content are changed by the diff tool.
 
 ## Regenerate review diffs safely
 
@@ -46,9 +48,9 @@ remains useful evidence and can be regenerated with:
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
 
-The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, and special-case-skip
-batches are also applied. Next are the remaining Gustav/Shared unlisted changed tables
-and the 48 earlier-listed `extended` rows.
+The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
+and Shared gold/valuables skip batches are also applied. Next are the remaining
+Gustav/Shared unlisted changed tables (123) and 42 earlier-listed `extended` rows.
 
 Diff headers and per-table sections mark special cases:
 
@@ -74,7 +76,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 25, leaving **175 open**: 127 unlisted changed and 48 earlier listed
+  resolved 35, leaving **165 open**: 123 unlisted changed and 42 earlier listed
   `extended`; no absent or set-hidden decision remains. The four source diffs contain
   203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
   batch decisions.
@@ -154,6 +156,33 @@ vanilla fallback has the same active refs, so the previous custom finesse keep i
 unaffected. Artifacts: `build/treasure-review/special-batch-mutations.log`,
 `special-skip-*.log`, and `pla-roottemplates/`.
 
+### Shared gold/valuables skip batch (2026-12-27)
+
+The owner chose `skip` for ten Shared winner tables: six gold tables
+(`Gold_Meager`, `Gold_Pocket_Poor`, `Gold_Pocket_Modest`, `Gold_Pocket_Normal`,
+`Gold_Pocket_Wealthy`, `Gold_Pocket_Opulent`) and four baseline-drift tables
+(`ST_Gold_Trader_Part`, `ST_Gold_QuestReward_Part`, `Valuables_MetalBars`,
+`Valuables_Generic`). The six gold edits date to `9eac6a5` (`Added more
+treasure`); the four drift tables match the initial baseline while current
+vanilla moved. `Gold_Meager` merely doubles every weight, leaving its documented
+uniform 1–4 distribution unchanged on paper; Poor/Modest also feed the current
+`GiveLeaderGold` Lua route. The owner chose to skip all ten, so new
+Extended/Dev paks use current-vanilla gold counts, ST_Gold EndLevel 12, and
+current-vanilla valuables content. No source block or legacy subtable row was
+deleted, and no in-game drop test was run.
+
+Flags + manifest are **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
+uncurated; **165 decisions remain open** (123 unlisted + 42 earlier extended).
+Core's full stage is byte-identical. Extended/Dev remove exactly the ten tables
+(**186 → 176**), with zero added tables or common-table edits; the gate is
+**1,073 refs / 0 errors / 2 inherited warnings**. Extended audit is **849 =
+633 new / 213 overridden / 3 identical**, with the same 7 findings; README was
+regenerated at 633 / 213 / 3 and 32 tests pass. Offline paks were built without
+installing; extracted Extended/Dev content differs only in `TreasureTable.txt`
+(**91,501 → 88,214 bytes**) and the three known binary `.lsf` containers, whose
+round-trips are identical. Artifacts: `build/treasure-review/gold-batch-*`,
+`gold-skip-*`, and `current-open-queue.tsv`.
+
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping
 it alone produces 2 staged errors, and removing only the custom trader leaves another
@@ -161,7 +190,8 @@ dangling ref. The full route is explicitly `extended`. The five weapon tables ar
 explicit `extended`; their vanilla fallback made the skip mutation reference-safe, but
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
-itself. The post-special-skip Extended baseline is **186 tables / 1,086 references /
+itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
+after the gold/valuables batch, current Extended is **176 tables / 1,073 references /
 0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
 current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.

@@ -149,3 +149,22 @@ Str/Dex with the nested selector but left Con; `74e8a8d` added clothes/weights; 
 made an intentional secret-chest reward plausible. The owner explicitly kept the whole
 table, so no source cleanup is pending for WLD. Probe artifact:
 `build/treasure-review/ring-probe.log`.
+
+## 8. Shared gold/valuables curation (2026-12-27)
+
+The owner chose `skip` for ten whole-table Shared overrides: `Gold_Meager`,
+`Gold_Pocket_Poor`, `Gold_Pocket_Modest`, `Gold_Pocket_Normal`,
+`Gold_Pocket_Wealthy`, `Gold_Pocket_Opulent`, `ST_Gold_Trader_Part`,
+`ST_Gold_QuestReward_Part`, `Valuables_MetalBars`, and `Valuables_Generic`.
+Newly built Extended/Dev paks therefore use current-vanilla fallback content:
+the vanilla gold-count distributions (including `GiveLeaderGold`'s Poor/Modest
+tables), ST_Gold final-band EndLevel 12 rather than the repo's 20, current-vanilla
+bronze/metal-bar bands, and `Valuables_Generic` metalbars weight 2 rather than 3.
+This is offline package wiring, not a new in-game drop test.
+
+Core is unchanged. Extended/Dev remove exactly those ten tables (**186 → 176**),
+with zero added tables or common-table edits; the staged gate is
+**1,073 T_/I_ refs / 0 errors / 2 inherited warnings**. Source blocks and all 24
+legacy subtable rows remain in place; the winner flags exclude the tables, and the
+legacy rows remain ignored. Ring/clothes tables were not edited. Evidence:
+`build/treasure-review/gold-skip-*` and `docs/attribution-workflow.md`.

@@ -2,6 +2,35 @@
 
 ## Open right now
 
+- **SHARED GOLD/VALUABLES SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 10 overrides removed; 165 decisions open.**
+  Owner chose `skip` for all ten reviewed Shared winner tables: `Gold_Meager`,
+  `Gold_Pocket_Poor`, `Gold_Pocket_Modest`, `Gold_Pocket_Normal`,
+  `Gold_Pocket_Wealthy`, `Gold_Pocket_Opulent`, `ST_Gold_Trader_Part`,
+  `ST_Gold_QuestReward_Part`, `Valuables_MetalBars`, and `Valuables_Generic`.
+  No layer source file was edited; the 24 legacy subtable rows remain untouched
+  and ignored. In newly built Extended/Dev paks, current-vanilla fallback supplies
+  the gold counts (including leader/boss Poor/Modest content), ST_Gold EndLevel 12
+  instead of the repo's 20, and current-vanilla metal-bar/valuables content.
+  This is offline wiring evidence, not a new in-game test.
+  Flags + manifest now have **2,020 rows: 529 extended / 18 dev / 1,473 skip**,
+  zero uncurated. **35 decisions are resolved; 165 remain open** = 123 unlisted
+  changed + 42 earlier-listed `extended`. Core's full stage is byte-identical;
+  Extended/Dev remove exactly the ten approved tables (**186 → 176**), with 0
+  added tables and 0 common-table edits. Current gate: **1,073 T_/I_ refs / 0
+  errors / 2 inherited warnings**; the `ST_ArmorShield` mutation still gives
+  exactly 2 variant-only errors.
+  Audit: Extended **849 = 633 new / 213 overridden / 3 identical**; Dev **867 =
+  633 / 228 / 6**; Core **220 new / 0 findings**. Extended/Dev retain the same
+  **7 findings**. README regenerated deterministically at **633 / 213 / 3**;
+  **32 tests pass**.
+  Offline paks (not installed): **Core 34 entries / 753,997 B; Extended 42 /
+  794,146 B; Dev 42 / 796,643 B**. `TreasureTable.txt` shrank **91,501 → 88,214
+  bytes**. Extracted Extended/Dev paks contain exactly the ten removals and no
+  other text edits; the three known binary `.lsf` files round-trip identically.
+  No install/switch/push. **Next:** the remaining 165 owner-approved decisions;
+  post-relocation in-game and TreasureTable-from-pak validation still need
+  separate authorization.
+
 - **MAIN v4.2 INTEGRATED LOCALLY (2026-12-27, `feat/override-file-probe`, merge `d58908d`) — offline validation green; 175 treasure decisions remain.**
   Merged `origin/main` (`d58908d`, tag `v4.2`, PR #56) into `52cfcd9`; the sole
   conflict was this file. The resolution keeps main's v4.2/HP/despawn entries and

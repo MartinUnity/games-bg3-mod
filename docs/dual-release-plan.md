@@ -301,10 +301,11 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
-   WLD-keep, shield-route-keep, weapon-table-keep, and special-case-skip batches, flags
-   + manifest have **2,016 rows: 535 extended / 18 dev / 1,463 skip**, with **175 open
-   table decisions**. The owner kept WLD, the shield route, and all five weapon tables,
-   then retained vanilla PLA and skipped three active-identical comment overrides.
+   WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
+   gold/valuables batches, flags + manifest have **2,020 rows: 529 extended / 18 dev /
+   1,473 skip**, with **165 open table decisions**. The owner kept WLD, the shield
+   route, and all five weapon tables, retained vanilla PLA, skipped three
+   active-identical comment overrides, then skipped ten Shared gold/valuables tables.
    Evidence: `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence

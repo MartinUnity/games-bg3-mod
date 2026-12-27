@@ -1142,16 +1142,16 @@ Shared/Stats/Generated/Data/XPData.txt :: key Level2 :: extended
 Shared/Stats/Generated/Data/XPData.txt :: key Level3 :: extended
 Shared/Stats/Generated/Data/XPData.txt :: key Level4 :: extended
 Shared/Stats/Generated/Data/XPData.txt :: key Level5 :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Meager :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Meager :: skip
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,2;2,2;3,2;4,2 :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Poor :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Poor :: skip
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,3; 2,2 :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Modest :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Modest :: skip
 Shared/Stats/Generated/TreasureTable.txt :: subtable 3,1 :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Normal :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Wealthy :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Normal :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Wealthy :: skip
 Shared/Stats/Generated/TreasureTable.txt :: subtable 13,1;15,1;17,1;20,1 :: extended
-Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Opulent :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Gold_Pocket_Opulent :: skip
 Shared/Stats/Generated/TreasureTable.txt :: subtable 30,1;37,1;45,1 :: extended
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,1 :: extended
 Shared/Stats/Generated/TreasureTable.txt :: subtable 16,1 :: extended
@@ -2017,3 +2017,7 @@ SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Hyena :: sk
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Worg :: skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Eagle :: skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Gnoll :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_Trader_Part :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Gold_QuestReward_Part :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_MetalBars :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Valuables_Generic :: skip
