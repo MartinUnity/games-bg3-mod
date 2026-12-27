@@ -12,11 +12,11 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **191 open winning-table treasure
-  decisions** (141 unlisted + 49 earlier listed + 1 set-hidden), with Eagle/Gnoll
-  awaiting the owner after the ring probe and WLD queued for Gustav review;
-  8 audit findings (6 incomplete Character overrides + MaxXPLevel + Monster_Gnoll),
-  the owner's ability edits, and eventual source cleanup/migration into a minimal
+  entries. Entry/key review is verified. Remaining: **189 open winning-table treasure
+  decisions** (138 unlisted changed + 1 absent + 49 earlier listed + 1 set-hidden).
+  Eagle/Gnoll are skipped and verified; WLD's direct Con ring is next for Gustav review.
+  Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
+  ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
   regenerates review diffs without touching flags/manifest. Workflow and batch
   safeguards: `docs/attribution-workflow.md`; current evidence: `docs/HANDOVER.md`.
@@ -25,8 +25,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The SharedDev clear batch applied 9 decisions; remaining:
-  owner review of 191 open winning tables, starting with Eagle/Gnoll and then the
+  implemented and verified. The SharedDev batches applied 11 decisions; remaining:
+  owner review of 189 open winning tables, starting with WLD and the other
   Gustav/Shared batches; append decisions only on winner rows; decide separately
   when to remove the 24 ignored legacy subtable
   rows. Measure Core/Dev staged-reference baselines and decide whether

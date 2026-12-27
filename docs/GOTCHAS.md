@@ -1106,12 +1106,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   changes three `"-1"` headers to `"1,1"` but is set-identical). `variant_review.py diffs`
   now uses atomic tables plus ordered active lines and labels comment-only, set-hidden,
   winner, and masked sections; emission is unchanged. The unlisted report excludes listed
-  and set-hidden tables, so it is not the full review inventory (141 unlisted and 191 open
-  decisions after the SharedDev clear batch). Global-vanilla notes use the audit's whole extract (including Honour)
+  and set-hidden tables, so it is not the full review inventory (139 unlisted and 189 open
+  decisions after the SharedDev batches). Global-vanilla notes use the audit's whole extract
+  (including Honour)
   and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla names, not the
   variant; run `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings
   require the same table/ref pair in vanilla; new-table or new-ref collisions are errors.
-  Current Extended: 1,104 refs / 0 variant-only errors / 2 already-vanilla warnings. Removing
+  Current Extended: 1,098 refs / 0 variant-only errors / 2 already-vanilla warnings. Removing
   `ST_ArmorShield` in a stage copy produces 2 errors; the two SharedDev supply tables are
   identical to vanilla Shared and their removal mutations produce 0 errors.
 - ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected

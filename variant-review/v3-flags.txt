@@ -2006,3 +2006,5 @@ SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable ST_Alchemy_Loot_Rar
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Alchemy_Potion_Elixir :: owner-edit-vanilla :: flag=skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Hyena :: owner-edit-vanilla :: flag=skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Worg :: owner-edit-vanilla :: flag=skip
+SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Eagle :: owner-edit-vanilla :: flag=skip
+SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Gnoll :: owner-edit-vanilla :: flag=skip

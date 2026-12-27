@@ -2,7 +2,26 @@
 
 ## Open right now
 
-- **SHAREDDEV CLEAR BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 9 decisions verified; Eagle/Gnoll await owner after ring probe.**
+- **RING SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — Eagle/Gnoll skipped; 189 decisions open, WLD next.**
+  Owner chose `skip` for both direct ring injections after the probe. Flags + manifest
+  now have **2,003 rows: 526 extended / 18 dev / 1,459 skip**, zero uncurated.
+  Extended generated tables went **191 → 189**: exactly `Monster_Eagle` and
+  `Monster_Gnoll` removed, 0 added, 0 common-table edits. WLD, Mindflayer, and
+  `FOR_Random_Ring` are byte-identical. Core output is unchanged; Dev has the same
+  2-table removal. The offline Extended pak has 40 entries / 783,605 bytes; only
+  `TreasureTable.txt` changed in the listing, and all three binary template pairs
+  round-trip to identical LSX. Audit is **861 definitions = 632 new / 223 overridden
+  / 6 identical**, with **7 findings** (6 incomplete Character overrides + `MaxXPLevel`).
+  Staged gate: **1,098 T_/I_ refs / 0 variant-only errors / 2 inherited warnings**.
+  Exactly 4 direct Str/Dex occurrences were removed. **37 ring occurrences remain**,
+  including 24 `T_FOR_Random_Ring` parents and the 12-entry selector; 26 clothes
+  occurrences in 25 parents are unchanged. The only direct external ring item left is
+  `WLD_CRA_RidgeSecretChest`'s guaranteed Con roll. **189 decisions remain open**
+  (138 unlisted changed + 1 absent + 49 earlier listed extended + 1 set-hidden).
+  **Next:** Gustav/Shared review, starting with WLD's direct Con injection. No pak
+  installed or switched; nothing pushed.
+
+- **SHAREDDEV CLEAR BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see ring-skip entry above.**
   Flags + manifest now have **2,001 rows: 526 extended / 18 dev / 1,457 skip**, zero
   uncurated. Applied: both supply tables `skip`; `TUT_Monster_Mindflayer` explicit
   `extended` (double roll retained); six numeric/level tables `skip`
@@ -24,11 +43,9 @@
   level-banded selector remains intact. History: `4c44333` introduced direct ring
   edits, `74e8a8d` added the level/random selector, `75bd7eb` retuned Eagle/Gnoll,
   and `183551c` later lowered the documented bands without touching SharedDev.
-  Gnoll retains old `0,25`; Eagle uses an undocumented band. **Next:** owner decides
-  Eagle/Gnoll from `build/treasure-review/ring-probe.log` and this evidence; review
-  WLD's direct Con injection in the Gustav batch. **191 winner decisions remain open**
-  (141 unlisted + 49 earlier listed extended + 1 set-hidden). No pak installed or
-  switched; nothing pushed.
+  Gnoll retains old `0,25`; Eagle uses an undocumented band. **Historical next:**
+  owner subsequently chose to skip both; see the ring-skip entry above. At this
+  checkpoint 191 decisions were open. No pak was installed/switched or pushed.
 
 - **TREASURE REVIEW TOOLING CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see batch entry above.**
   `variant_review.py diffs` now shares an atomic treasure splitter with the classifier and

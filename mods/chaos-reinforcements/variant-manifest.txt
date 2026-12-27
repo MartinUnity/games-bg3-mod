@@ -2002,3 +2002,5 @@ SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable ST_Alchemy_Loot_Rar
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Alchemy_Potion_Elixir :: skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Hyena :: skip
 SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Worg :: skip
+SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Eagle :: skip
+SharedDev/Stats/Generated/TreasureTable.txt :: treasuretable Monster_Gnoll :: skip

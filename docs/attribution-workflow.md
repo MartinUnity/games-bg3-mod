@@ -1,13 +1,13 @@
 # Owner-driven attribution and re-curation
 
 Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
-The 1,994 flags/manifest rows are valid and curated (527 extended / 18 dev /
-1,449 skip), and offline comparison removed 1,292 entry blocks with zero
-additions. Entry/key curation is verified. The SharedDev clear batch applied nine
-owner decisions; **191 winning-table decisions remain open** (141 unlisted + 49
-earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll await the owner
-after the ring probe; WLD's direct Con-ring injection is queued for Gustav review.
-Eight audit findings, the owner's ability edits, and eventual source cleanup remain
+At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
+18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
+additions. Entry/key curation is verified. The SharedDev batches have since applied
+11 owner decisions; **189 winning-table decisions remain open** (138 unlisted changed
++ 1 absent + 49 earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll are
+skipped and verified; WLD's direct Con-ring injection is next for Gustav review.
+Seven audit findings, the owner's ability edits, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids,
 not authorship proof. No flags, manifest rows, or source content are changed by
 the diff tool.
@@ -46,8 +46,8 @@ remains useful evidence and can be regenerated with:
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
 
-Next are the owner’s Eagle/Gnoll decision from the ring probe, then the remaining
-Gustav/Shared batches.
+The ring-skip batch is also applied. Next are the remaining Gustav/Shared batches,
+starting with WLD's direct Con-ring injection.
 
 Diff headers and per-table sections mark special cases:
 
@@ -70,22 +70,23 @@ Diff headers and per-table sections mark special cases:
 - `generator line-set comparison hides`: order/duplicate counts differ even though
   the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
   omitted unless explicitly listed; review it rather than trusting the unlisted report.
-- The original review inventory was **200 winning tables**. The SharedDev clear
-  batch resolved 9, leaving **191 open**: 141 unlisted changed/absent, 49 earlier
+- The original review inventory was **200 winning tables**. The SharedDev batches
+  resolved 11, leaving **189 open**: 138 unlisted changed + 1 absent, 49 earlier
   listed `extended`, and 1 set-hidden. The four source diffs contain 203 sections
   because 3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
 ### Ring probe (2026-12-27)
 
-The current stage retains **41 ring occurrences in 24 `T_FOR_Random_Ring` parent
+Before the ring-skip batch, all 41 source ring occurrences had staged matches.
+The owner then skipped Eagle/Gnoll, removing exactly 4 direct Str/Dex occurrences.
+The current stage retains **37 ring occurrences in 24 `T_FOR_Random_Ring` parent
 tables**, the 12-entry level-banded selector, and 26 clothes occurrences in 25
-parents; the clear batch changed none of their signatures. Direct external ring
-items occur only in Eagle, Gnoll, and `WLD_CRA_RidgeSecretChest` (guaranteed Con).
+parents. The only direct external ring item left is WLD's guaranteed Con roll.
 History (`4c44333`, `74e8a8d`, `75bd7eb`, `183551c`) shows direct edits and later
-retuning, but the prepare-2 chance cleanup did not touch SharedDev: Gnoll retains
-old `0,25`, and Eagle uses an undocumented band. This is evidence, not proof of
-authorship. Eagle/Gnoll remain unlisted pending the owner; WLD is queued for Gustav
-review. Full artifact: `build/treasure-review/ring-probe.log` (gitignored).
+retuning, but prepare-2 did not touch SharedDev: Gnoll retained old `0,25`, and
+Eagle used an undocumented band. The owner accepted the cleanup evidence and both
+are now `skip`; source blocks remain untouched. WLD is next for Gustav review.
+Full artifact: `build/treasure-review/ring-probe.log` (gitignored).
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` is
 absent from every vanilla layer and referenced twice; skipping it alone leaves
@@ -93,9 +94,10 @@ dangling `T_ST_ArmorShield` references. Five unlisted weapon tables are named in
 `ScriptExtender/Lua/Server/Equip.lua`; skipping those reverts their loot to vanilla
 rather than removing the table. `validate_treasure.py` checks repo ∪ vanilla names,
 so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant itself.
-The post-batch Extended baseline is 1,104 references / 0 variant-only errors / 2
-already-vanilla warnings. Removing `ST_ArmorShield` in a copy produces 2 errors; removing either supply table
-produces 0 because vanilla Shared provides an identical fallback.
+The post-ring-skip Extended baseline is 1,098 references / 0 variant-only errors /
+2 already-vanilla warnings. Removing `ST_ArmorShield` in a copy produces 2 errors;
+removing either supply table produces 0 because vanilla Shared provides an
+identical fallback.
 
 The initial provisional join against `attribution-v1.txt` gave 834
 `unique-payload`, 566 baseline-drift, 373 addition-candidate, and 42
