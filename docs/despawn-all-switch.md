@@ -1,0 +1,148 @@
+# In-game "despawn all our spawned mobs" switch — feasibility investigation (2026-12-27)
+
+Owner ask: a player-facing way to despawn every mob this mod spawned — both not-yet-
+encountered packs and mobs in direct combat — so testing can continue without restarting
+and replaying the tutorial. Must be invocable from the game UI, not the Lua console.
+Status: **investigation only, no code written.** Branch: `feat/despawn-all-switch`
+(off main after PR #53 merged the v4.1 guardrails).
+
+## Short answer
+
+**Yes, it can be invoked directly from the game** — the settings panel pattern is proven
+and documented (CHAOS_Config.txt: *"Adding an option = one shout in CHAOS_Spells.txt + one
+UnlockSpell() in the Boosts"*). A new shout button on the host's action bar, behind the
+existing panel toggle, with a `CastedSpell` listener in Lua. No console needed.
+
+**The despawn itself is proven for out-of-combat spawns** (owner verdicts in
+console-commands.md §3.8: temporary actors despawn clean, gear goes with the actor, no
+stripping needed). **The one unproven piece is instant despawn of mobs that are IN
+COMBAT** — the existing proven pattern (`ScheduleOverlevelDelete`) deliberately defers
+combatant deletion to outside combat. That needs one in-game probe before the feature
+shape is final (see §4).
+
+## 1. Invocation route (proven pattern, no UI code)
+
+The settings panel (v3.91/3.92, Toggle.lua + CHAOS_Config.txt) is exactly the route the
+owner remembered:
+
+- One toggled passive `Passive_CHAOS_Config` on the **host's** action bar (granted by
+  Toggle.lua `grantAll`, host-only, retried after load) applies status `CHAOS_CONFIG_MENU`.
+- That status' `Boosts` are `UnlockSpell(...)` entries — each one makes a shout appear as
+  a button while the panel is open; toggling off removes them. Save-safe, no AddSpell.
+- Lua side: `Ext.Osiris.RegisterListener("CastedSpell", 5, "after", ...)` matches the
+  spell name and runs the action (Toggle.lua `flip()` pattern); feedback via `Announce()`
+  toast + tooltip Description swap + the shout's combat-log entry.
+- Adding the option = 1 shout entry in `CHAOS_Spells.txt` (SpellType Shout, Self target,
+  ImmediateCast) + 1 `UnlockSpell(Shout_CHAOS_...)` in CHAOS_CONFIG_MENU's Boosts +
+  loca handles (DisplayName/Description) + the CastedSpell branch.
+- Console twin as recovery route (repo convention: every panel option has a `!chaos_*`
+  command, e.g. `!chaos_toggle` / `!chaos_menu`): `!chaos_despawn` calling the same Lua
+  function. Console commands work without re-packing; the panel button needs a repack.
+
+## 2. What "all mobs we spawned" enumerates (no world iterator exists)
+
+The vendored SE API has **no world-wide entity iterator** (`Ext.Entity.Get(guid)` is
+per-guid only; no `GetAll`). Enumeration must come from the mod's own registries:
+
+| Source | Where | Covers |
+|---|---|---|
+| `SPAWNED` registry | Common.lua (`markSpawned`/`isSpawned`, in-memory, both guid shapes) | every wave + wild + nemesis spawn this session |
+| `CHAOS_Spawn` tag | `tagAsOurs`/`isOurs` (persists in saves) | spawns from earlier sessions — but no way to *scan* for tagged entities without an iterator; only usable per-guid |
+| wild `groups` table + `ChaosGroups` ledger | Wild.lua (`GROUP_LEDGER_VAR`) | wild pack members, incl. adopted-after-load |
+| nemesis roster | Nemesis.lua `ChaosNemesis` ledger + `NEM_ACTIVE` | nemesis party members |
+| gear ledger owners | Common.lua `ChaosLeakedGear` (`item|owner` entries) | any spawned mob that was equipped (owner guids) |
+
+Design consequence: despawn-all = union of those sources, dedup by raw guid. Limitation
+to note: a spawn whose registry entries were all lost (very old save) but that still
+carries the tag would be missed — acceptable, and the tag check can still be applied
+per-guid for anything the registries do name.
+
+## 3. Despawn mechanics — what is proven
+
+- Our spawns are **`_Temporary` actors** (CreateAtObject arg 3 = 1) and
+  `Osi.RequestDeleteTemporary` is the clean route. Owner verdicts (console-commands.md
+  §3.8, 2026-11-29/30): `temp` — *"despawns, leaves nothing behind. Our delete paths
+  (wild TTL expiry, over-level ladder) are clean; no gear stripping needed"*; `perm` —
+  RequestDeleteTemporary is **ignored for non-temporary** actors (so `_Temporary = 0` is
+  not a cleanup route); `kill` — our own corpse reap takes the loot with it, clean.
+- `reapGroup` (Wild.lua) already implements "despawn a whole group": per member,
+  `RequestDeleteTemporary` + `ReapOwnedGear(guid)` (Common.lua — deletes only items this
+  mod created, per the `ChaosLeakedGear` ledger), dead members' corpses are left
+  (`isDeadGuid` → kept).
+- `ScheduleOverlevelDelete` (Common.lua) is the proven **combatant** pattern: check
+  `Osi.IsInCombat`; if in combat, retry outside combat at 3 s / +10 s / +30 s / +90 s and
+  log a STUCK survivor. Built because *"deleting a fresh char can crash (2026-11-02
+  lesson), and deleting a combatant is worse"* (GOTCHAS / Common.lua comments).
+- Settle guard: a freshly created actor reads HP = -1 until it settles (~1 s, obs #018) —
+  any delete sweep must respect a settle delay for just-spawned mobs.
+
+## 4. The one open technical question: instant despawn of IN-COMBAT mobs
+
+The ladder defers combatant deletion until the mob is out of combat — but a panic button
+mid-fight needs them gone *now*, and as long as they exist and are hostile, the fight
+continues (chicken-and-egg for the ladder). Evidence that in-combat delete is refused:
+the 2026-11-01 lesson behind the ladder — *"the single deferred delete found them already
+in combat (SetFaction(EVIL) had dragged them in) and skipped forever"*. Not fully proven
+for `_Temporary` actors specifically.
+
+**Probe before implementing** (extends the proven `!chaos_leak` pattern): spawn one
+_temporary mob, `SetFaction(EVIL)` + `SetHostileAndEnterCombat` so it is genuinely in
+combat, wait for settle, call `Osi.RequestDeleteTemporary` immediately, then log
+`IsDestroyed` / position / `IsInCombat` after ~1 s. Outcomes and fallbacks:
+
+- **Delete works in combat** → simplest feature: sweep = immediate RequestDeleteTemporary
+  per mob + ReapOwnedGear + registry/ledger cleanup.
+- **Delete refused in combat** → fallback designs, in order of preference:
+  1. **Leave-combat-then-delete**: if an Osiris primitive can pull the mob out of combat
+     first (candidate to probe: `Osi.RemoveFromCombat` / `SetCanJoinCombat(0)` +
+     combat-group removal — existence unverified on this build), then delete immediately.
+  2. **Kill-then-reap**: damage to 0 (the §3.8 `kill` route is proven clean for gear) —
+     but this grants XP/loot and fires death chains; the nemesis phase-3 chain
+     (IsDead poll → Resurrect → flee) must be disarmed first (`NEM_ACTIVE` cleanup), and
+     the owner must accept XP/loot semantics. This is the "kill-all" variant of the ask.
+  3. **Ladder-defer** (current proven pattern): mobs vanish when the fight ends — does
+     NOT solve the mid-fight panic case; only acceptable as a secondary behavior.
+
+## 5. Hygiene requirements (so a load cannot resurrect or double-count)
+
+A despawn-all must clear every structure that remembers the mobs, or the v3.59 lesson
+("every load stacks another 3 packs") repeats:
+
+- `SPAWNED` registry entries (Common.lua) — drop the guids.
+- wild `groups` table + `ChaosGroups` ledger — remove reaped groups (reapGroup callers
+  already do this; the sweep must too).
+- `ChaosLeakedGear` ledger — `ReapOwnedGear(guid)` per mob handles its entries.
+- `ChaosLeaderNames` ledger — leader name entries for despawned leaders.
+- Nemesis: `ChaosNemesis` roster + `NEM_ACTIVE` — and **disarm the phase-3 death chain**
+  (the 500 ms IsDead poll would otherwise try to Resurrect deleted guids; pcall-guarded
+  but noisy).
+- Tags: `SetTag` adds `CHAOS_Spawn`; whether a tag can be removed (RemoveTag existence
+  unverified) — if not, cleared registries are what matters, since `isOurs` checks the
+  registry first and the tag only as fallback... note: `isOurs` falls back to the tag, so
+  a despawned-but-still-tagged guid that somehow persists would still read as ours —
+  verify tag removability or accept it (deleted guids are gone anyway).
+- Corpses: decide explicitly — leave them (current reapGroup behavior) or reap them too
+  (§3.8 kill mode proves corpse reap is clean). Owner call.
+
+## 6. Proposed implementation shape (when the probe answers §4)
+
+1. `DespawnAllSpawned(opts)` global in Common.lua: enumerate per §2, settle-guard,
+   per-mob delete route per §4 outcome, `ReapOwnedGear` per mob, registry/ledger cleanup
+   per §5, summary log + `Announce()` toast ("Chaos: N spawned mobs despawned").
+2. Panel button: `Shout_CHAOS_DespawnAll` in CHAOS_Spells.txt + `UnlockSpell` in
+   CHAOS_CONFIG_MENU Boosts + loca handles + CastedSpell branch (Toggle.lua pattern).
+3. Console twin `!chaos_despawn` (works without repack; also the probe vehicle for §4).
+4. Gates: new sim (sim pattern — drive the real Common.lua against stubbed Osi:
+   enumeration union, dedup, ledger cleanup, in-combat routing) + update
+   docs/console-commands.md §1 table + §2 panel description.
+5. Semantics decision for the owner: **despawn** (no XP/loot, clean — recommended) vs
+   **kill** (XP/loot + death chains — the "kill-all" wording in the ask). The panel
+   button should be despawn; a kill variant only if wanted.
+
+## 7. Risks
+
+- Deleting a fresh char can crash (2026-11-02) → settle guard mandatory.
+- In-combat deletion unproven (§4) — the feature's critical path.
+- Delete vs save: `_Temporary` actors persist in saves (§3.8 persist mode); deleted ones
+  should stay deleted, but a save taken mid-sweep needs an in-game check.
+- Nemesis death-chain disarm must happen before any kill-route despawn.
