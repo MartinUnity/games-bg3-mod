@@ -2,6 +2,18 @@
 
 ## Open right now
 
+- **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12).** Fresh-level-1
+  XP-key probes (`tools/probe-loose-loading.sh`) proved: invented-name loose `.txt` files DO
+  load (read first; add-only, lose ties to pak-listed files); loose files at vanilla paths
+  SHADOW the pak file (deleting entries removes them from the game — cleanup = re-sync or
+  pak-only, never delete); later reads win per name; mod paks load last. Probe C (7777)
+  confirmed invented-name loading after probe B's 25 traced to the live `XPData-FAST/-67`
+  curve variants (only `Level1=25` sources in the setup). AGENTS.md landmine corrected in
+  the same PR. Queued: move `XPData-*` variants out of layer Stats dirs (they load in
+  normal play); attribution list at `variant-review/attribution-v1.txt` (10,274 blocks)
+  feeds the cleanup/re-sync pass. Next up per owner plan: dev variant (flag `dev`,
+  `--variant dev`, pak-switch tool), then on-disk layout for the 3-pak workflow.
+
 - **v4.0.2 RELEASED (2026-12-26) — Extended stats fix confirmed in-game by owner, beta tester next.**
   Owner verified the v2 paks in-game: XP curve applies (level 2 = 26 XP, cap 50)
   and carry weight increased — the own-module stats route works. Released as
