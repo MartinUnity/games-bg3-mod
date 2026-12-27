@@ -2,7 +2,36 @@
 
 ## Open right now
 
-- **EQUIP.LUA WEAPON TABLE KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 107 custom weapons preserved; 179 decisions open.**
+- **SPECIAL-CASE SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — vanilla PLA retained; three redundant overrides removed; 175 decisions open.**
+  Owner chose `skip` for `PLA_ZhentarimTrader_Extra`, `Clothes_Variation_Boots`,
+  `EquipmentTrader_Melee_Finesse`, and `DEN_SecretTunnelCrate`. No layer source file
+  was edited. PLA's three repo `"-1"` → `"1,1"` header edits remain in source but are
+  intentionally omitted: vanilla's forced drops remain. Larian defines `"-1"` as a
+  forced drop ignoring level restrictions and `"1,1"` as a normal guaranteed-one roll
+  subject to them. The three stats chains inherit Level 1 and their root chains show
+  no positive LevelOverride, but no in-game semantics probe was run, so the repo edit
+  is **not** documented as a proven no-op.
+  The other three tables have ordered active lines identical to vanilla; their only
+  differences are comments. Skipping them removes exactly **3 override tables / 12
+  refs**, with 0 added tables and 0 common-table edits. Vanilla fallback supplies the
+  same active tables, and the previous custom finesse-table keep is unaffected.
+  Flags + manifest now have **2,016 rows: 535 extended / 18 dev / 1,463 skip**, zero
+  uncurated; the unlisted report dropped **130 → 127**. Core output is byte-identical;
+  Extended/Dev remove only those three tables, and PLA is absent before and after.
+  Current Extended stage: **186 tables / 1,086 refs / 0 variant-only errors / 2
+  inherited warnings**. Audit: **858 definitions = 632 new / 223 overridden / 3
+  identical**; treasure tables **44 new / 142 overridden / 0 identical**; 7 findings
+  unchanged. README was regenerated at **632 / 223 / 3**.
+  The offline pak has 40 entries; `TreasureTable.txt` shrank **92,456 → 91,501 bytes**.
+  Extracted differences are limited to that text file and the three known binary
+  `.lsf` files, whose round-trips are identical. The current-stage `ST_ArmorShield`
+  removal mutation still produces exactly 2 errors.
+  **175 decisions remain open**: 127 unlisted changed + 48 earlier listed `extended`;
+  no absent or set-hidden decision remains. **Next:** the remaining Gustav/Shared
+  unlisted tables and earlier-listed `extended` rows. Offline builds only; no agent
+  install/switch; nothing pushed.
+
+- **EQUIP.LUA WEAPON TABLE KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see special-case entry above.**
   Owner marked all five level-scaled weapon tables explicit `extended`:
   `ST_SimpleMeleeWeapons_1`, `ST_MartialMeleeWeapons_1`,
   `ST_Finesse_MeleeWeapons_Magic`, `ST_SimpleRangedWeapons_1`, and
@@ -26,10 +55,10 @@
   definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**. The
   offline pak has 40 entries and an identical listing; extracted text is unchanged,
   and all three differing binary `.lsf` pairs round-trip to identical LSX.
-  **179 decisions remain open**: 130 unlisted changed + 48 earlier listed `extended` +
-  1 set-hidden (`PLA_ZhentarimTrader_Extra`). **Next:** the set-hidden table and three
-  comment-only tables, then the remaining Gustav/Shared batches. Offline builds only;
-  no agent install/switch; nothing pushed.
+  **Historical checkpoint:** 179 decisions were open here (130 unlisted changed + 48
+  earlier listed `extended` + 1 set-hidden). **Historical next:** the owner subsequently
+  retained vanilla PLA and skipped all three comment-only overrides; see the special-case
+  entry above. Offline builds only; no agent install/switch; nothing pushed.
 
 - **SHIELD ROUTE KEEP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see weapon-table entry above.**
   Owner chose **Keep shield route** after the item-source review corrected the initial

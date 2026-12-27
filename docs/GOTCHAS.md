@@ -1111,18 +1111,21 @@ promote to AGENTS.md if a session could trip over it without looking.
 - ⚠️ **Treasure line-set comparison is not a complete review oracle (2026-12-27).**
   The generator still compares payload line SETS: comment-only edits can ship as
   changes, while order/duplicate-count edits can be omitted (`PLA_ZhentarimTrader_Extra`
-  changes three `"-1"` headers to `"1,1"` but is set-identical). `variant_review.py diffs`
-  now uses atomic tables plus ordered active lines and labels comment-only, set-hidden,
-  winner, and masked sections; emission is unchanged. The unlisted report excludes listed
-  and set-hidden tables, so it is not the full review inventory (130 unlisted and 179 open
-  decisions after the SharedDev/ring/WLD/shield/weapon batches). Global-vanilla notes use the
-  audit's whole extract (including Honour) and are not load-order proof.
-  `validate_treasure.py` checks repo ∪ vanilla names, not the variant; run
-  `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings
-  require the same table/ref pair in vanilla; new-table or new-ref collisions are errors.
-  Current Extended: 1,098 refs / 0 variant-only errors / 2 already-vanilla warnings. Removing
-  `ST_ArmorShield` in a stage copy produces 2 errors; the two SharedDev supply tables are
-  identical to vanilla Shared and their removal mutations produce 0 errors.
+  changes three `"-1"` headers to `"1,1"` but is set-identical). The owner chose `skip`
+  for PLA: vanilla forced drops remain. Larian semantics are `"-1"` = forced one,
+  ignoring level restrictions; `"1,1"` = normal guaranteed one, subject to restrictions.
+  `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
+  comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
+  unlisted report excludes listed and set-hidden tables, so it is not the full review
+  inventory (127 unlisted and 175 open decisions after the SharedDev/ring/WLD/shield/
+  weapon/special batches). Global-vanilla notes use the audit's whole extract (including
+  Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
+  names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
+  batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
+  collisions are errors. Current Extended: **186 tables / 1,086 refs / 0 variant-only
+  errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a current-stage
+  copy still produces 2 errors; the two SharedDev supply tables are identical to vanilla
+  Shared and their removal mutations produce 0 errors.
 - ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected
   from throughout a source file and re-emitted at the top, so a source line
   without a trailing newline (only possible for a file's final line) fused with

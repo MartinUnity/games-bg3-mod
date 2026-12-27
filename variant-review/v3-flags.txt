@@ -59,6 +59,8 @@ Gustav/Stats/Generated/TreasureTable.txt :: subtable 0,2;1,1 :: owner-edit-vanil
 Gustav/Stats/Generated/TreasureTable.txt :: subtable -1 :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: subtable 1,1;1,2 :: owner-addition :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable WLD_CRA_RidgeSecretChest :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable PLA_ZhentarimTrader_Extra :: review-set-hidden :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_SecretTunnelCrate :: owner-edit-vanilla :: flag=skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_JhannylGloves :: owner-edit-vanilla :: flag=skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_RingOfTwilight :: owner-edit-vanilla :: flag=skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Myrkulites_CircletOfMyrkul_Circlet :: owner-edit-vanilla :: flag=skip
@@ -1185,6 +1187,8 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Cloak ::
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor_Necklace :: owner-addition :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_ClothArmor :: owner-addition :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: subtable 1,2; 2,1 :: vanilla-drift :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Clothes_Variation_Boots :: owner-edit-vanilla :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_Melee_Finesse :: owner-edit-vanilla :: flag=skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_SimpleMeleeWeapons_1 :: owner-edit-vanilla :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_MartialMeleeWeapons_1 :: owner-edit-vanilla :: flag=extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable ST_Finesse_MeleeWeapons_Magic :: owner-edit-vanilla :: flag=extended

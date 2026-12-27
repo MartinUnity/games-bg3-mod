@@ -4,12 +4,12 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-21 decisions; **179 winning-table decisions remain open** (130 unlisted changed
-+ 48 earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll are skipped;
-the owner kept WLD, the full custom shield-vendor route, and all five Equip.lua
-weapon tables. Seven audit findings, the owner's ability edits, and eventual source
-cleanup remain open. Classifier/attribution labels remain review aids,
-not authorship proof. No flags, manifest rows, or source content are changed by
+25 decisions; **175 winning-table decisions remain open** (127 unlisted changed
++ 48 earlier listed extended; no absent or set-hidden rows). Eagle/Gnoll are skipped;
+the owner kept WLD, the shield route, and all five Equip.lua weapon tables, then chose
+vanilla PLA and skipped the three comment-only overrides. Seven audit findings, the
+owner's ability edits, and eventual source cleanup remain open. Classifier/attribution
+labels remain review aids, not authorship proof. No flags, manifest rows, or source content are changed by
 the diff tool.
 
 ## Regenerate review diffs safely
@@ -46,10 +46,9 @@ remains useful evidence and can be regenerated with:
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
 
-The ring-skip, WLD-keep, shield-route-keep, and weapon-table-keep batches are also
-applied. Next are `PLA_ZhentarimTrader_Extra` and the three comment-only tables
-(`Clothes_Variation_Boots`, `EquipmentTrader_Melee_Finesse`, `DEN_SecretTunnelCrate`),
-then the remaining Gustav/Shared batches.
+The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, and special-case-skip
+batches are also applied. Next are the remaining Gustav/Shared unlisted changed tables
+and the 48 earlier-listed `extended` rows.
 
 Diff headers and per-table sections mark special cases:
 
@@ -68,15 +67,17 @@ Diff headers and per-table sections mark special cases:
   two SharedDev supply tables are verified safe-skip candidates because vanilla Shared has
   identical tables and both real removal mutations pass the staged gate.
 - `comment/format-only`: ordered active lines are identical, so these are safe skip
-  candidates. Three current tables carry this note.
+  candidates. The three identified tables were skipped in the special-case batch;
+  vanilla fallback supplies the same active tables.
 - `generator line-set comparison hides`: order/duplicate counts differ even though
-  the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
-  omitted unless explicitly listed; review it rather than trusting the unlisted report.
+  the generator's set payload matches. `PLA_ZhentarimTrader_Extra` was the set-hidden
+  case; the owner chose `skip`, so its omission is now intentional. Always review the
+  ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 21, leaving **179 open**: 130 unlisted changed, 48 earlier listed
-  `extended`, and 1 set-hidden; no absent-table decision remains. The four source diffs
-  contain 203 sections because 3 Gustav copies are masked by GustavDev; flags now record
-  the batch decisions.
+  resolved 25, leaving **175 open**: 127 unlisted changed and 48 earlier listed
+  `extended`; no absent or set-hidden decision remains. The four source diffs contain
+  203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
+  batch decisions.
 
 ### Ring probe (2026-12-27)
 
@@ -133,6 +134,26 @@ have no other known repo/vanilla treasure source; `Dagger_2` remains in
 Artifacts: `build/treasure-review/weapon-batch-probe.log`, `weapon-coverage-check.log`,
 `finesse-removed-sources.log`, and `weapon-keep-*.log`.
 
+### Special-case skip batch (2026-12-27)
+
+The owner chose `skip` for `PLA_ZhentarimTrader_Extra` and the three comment-only
+tables. PLA was already omitted by the legacy set comparison and remains omitted;
+vanilla forced drops therefore remain. Its repo edit changes three `"-1"` headers to
+`"1,1"`: Larian defines the former as forced one ignoring level restrictions and the
+latter as a normal guaranteed-one roll subject to restrictions. The three stats chains
+inherit Level 1 and their root chains show no positive LevelOverride, but no in-game
+semantics probe was run, so the edit is not recorded as a proven no-op. The exact
+`extended` mutation would add one table / 12 refs with 0 errors; `skip` preserves the
+current output.
+
+`Clothes_Variation_Boots`, `EquipmentTrader_Melee_Finesse`, and
+`DEN_SecretTunnelCrate` have ordered active lines identical to vanilla and differ only
+by comments. Skipping them removes exactly 3 override tables / 12 refs, with 0 errors;
+Core is byte-identical and Extended/Dev have no other table edits. The finesse parent’s
+vanilla fallback has the same active refs, so the previous custom finesse keep is
+unaffected. Artifacts: `build/treasure-review/special-batch-mutations.log`,
+`special-skip-*.log`, and `pla-roottemplates/`.
+
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping
 it alone produces 2 staged errors, and removing only the custom trader leaves another
@@ -140,10 +161,10 @@ dangling ref. The full route is explicitly `extended`. The five weapon tables ar
 explicit `extended`; their vanilla fallback made the skip mutation reference-safe, but
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
-itself. The post-weapon-keep Extended baseline is 1,098 references / 0 variant-only
-errors / 2 already-vanilla warnings, byte-identical to the shield/WLD/ring-skip stages.
-Removing either supply table produces 0 errors because vanilla Shared provides an
-identical fallback.
+itself. The post-special-skip Extended baseline is **186 tables / 1,086 references /
+0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
+current-stage copy still produces 2 errors. Removing either supply table produces 0
+errors because vanilla Shared provides an identical fallback.
 
 The initial provisional join against `attribution-v1.txt` gave 834
 `unique-payload`, 566 baseline-drift, 373 addition-candidate, and 42

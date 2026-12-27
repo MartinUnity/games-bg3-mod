@@ -34,12 +34,13 @@ object category "X",F,C,U,R,E,L,D,U // Frequency + 7 rarity-type weights
 
 ## 3. `new subtable "x,y"` — drop-count semantics
 
-The string is a list of weighted pairs `"<count>,<weight>"`. On a roll the engine picks one pair by weight and drops that many items from the subtable.
+Non-negative specs are weighted pairs `"<count>,<weight>"`: on a roll the engine picks one pair by weight and drops that many items from the subtable. A negative `"-N"` is the separate forced-drop form documented in `larian_treasuretables_description.md` §DropCount.
 
 | Spec | Meaning |
 |---|---|
-| `"1,1"` | always 1 item |
-| `"2,1"` | always 2 items |
+| `"-1"` | **forced** exactly 1 item, ignoring level restrictions |
+| `"1,1"` | normal roll: always 1 item, subject to level restrictions |
+| `"2,1"` | normal roll: always 2 items, subject to level restrictions |
 | `"0,25;1,1"` | 25/26 = 96.2% nothing, **1/26 ≈ 3.8% one item** |
 | `"0,5;1,1"` | 1/6 ≈ 16.7% one item |
 | `"0,1;1,1"` | 50% one item |
