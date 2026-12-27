@@ -2108,3 +2108,12 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_Melee_
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_BodyArmor_Light_Magic :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_BodyArmor_Medium_Magic :: extended
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable EquipmentTrader_BodyArmor_Heavy_Magic :: extended
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable GLO_Orin :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable CRE_Expeditioner_Trade :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable CRE_GithQuartermistress_Trade :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable CRE_Temple_Buried_Treasure :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable HAV_Thiefling_Trade :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_SharranInformer_Basic :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_SharessCaress_Bartender_Trade :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_FigaroSister_Trader :: skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_FireworksHouse_BaniteClerk02 :: skip
