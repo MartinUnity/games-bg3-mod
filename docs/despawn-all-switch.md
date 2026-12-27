@@ -57,6 +57,21 @@ to note: a spawn whose registry entries were all lost (very old save) but that s
 carries the tag would be missed — acceptable, and the tag check can still be applied
 per-guid for anything the registries do name.
 
+**Filestore follow-up (owner suggestion, checked 2026-12-27):** the profile
+`Script Extender/` dir holds `ChaosReinforcements.log` (current session only — overwritten
+every session), `ChaosReinforcements.settings` (panel state), `ChaosReinforcements.tune`,
+`Chaos_root_templates.txt` (32k template GUIDs, not spawn instances), `Chaos_gear_dump.txt`
+(one-shot v3.39 probe: item guids + **owner guids** of equipped spawns — probe-scoped),
+`Chaos_leak_persist.txt` (actor+item guids, only while the persist probe runs; currently
+empty), `Chaos_race_dump.txt`, `Chaos_probe.log`. The **ledgers themselves are NOT files** —
+`readLedger`/`writeLedger` (Common.lua) store them as savegame mod variables with a
+user-variable fallback on the host (`ChaosUL_*`), probed at runtime via
+`resolveBackend()`/`storeRead`/`storeWrite`. Conclusion: the filestore gives supplementary
+clues (log lines carry spawn guids within the session; the gear dump proves owner guids
+were recorded for equipped spawns) but is not a spawn registry — the registry union in §2
+remains the enumeration design, and the savegame ledgers are readable at runtime through
+the existing ledger helpers, so no filestore parsing is needed.
+
 ## 3. Despawn mechanics — what is proven
 
 - Our spawns are **`_Temporary` actors** (CreateAtObject arg 3 = 1) and
@@ -146,3 +161,38 @@ A despawn-all must clear every structure that remembers the mobs, or the v3.59 l
 - Delete vs save: `_Temporary` actors persist in saves (§3.8 persist mode); deleted ones
   should stay deleted, but a save taken mid-sweep needs an in-game check.
 - Nemesis death-chain disarm must happen before any kill-route despawn.
+
+## 8. Probe implemented (2026-12-27) — in-game run pending
+
+- `Server/DespawnProbe.lua` (new, required from BootstrapServer.lua after Nemesis.lua):
+  `!chaos_despawnprobe [control|incombat|prims]`. Spawns the E8b-proven wolf template as an
+  untagged/unregistered `_Temporary` actor at the host; `incombat` (default) additionally
+  SetFaction(EVIL) + SetHostileAndEnterCombat, waits 2 s realtime settle, logs IsInCombat,
+  calls `Osi.RequestDeleteTemporary` immediately, readbacks (IsDestroyed/IsInCombat/
+  position/HP) at +1 s and +3 s, logs a RESULT line, and arms `ScheduleOverlevelDelete`
+  cleanup if still alive. `control` = same without combat (proven route). `prims` = dump
+  `type()` of RequestDeleteTemporary/RequestDelete/RemoveFromCombat/SetCanJoinCombat/
+  GetHitPoints (fallback-route reconnaissance). Also dumps primitive existence at the start
+  of every run.
+- Offline gate: `tools/sim_despawn_probe.py` — **17/17 checks** driving the real
+  DespawnProbe.lua + Common.lua against stubbed Osi/timers (call sequence, _Temporary=1
+  arg, combat entry, delete attempt, readbacks, RESULT lines, cleanup ladder on refusal,
+  control mode, BootstrapServer require + parse).
+- Semantics confirmed with owner: **despawn, not kill** (no XP/loot).
+- Pak built + installed from this branch (workspace-only route, no layer stats — matches
+  the currently installed pak's shape); backup of the previous pak kept next to it as
+  `ChaosReinforcements.pak.pre-probe-backup` (non-.pak extension so the game ignores it).
+- **In-game steps for the owner** (game reload picks up the new pak):
+  1. Load a save somewhere safe (the incombat wolf is hostile if the delete is refused).
+  2. Open the SE console (~) and run `!chaos_despawnprobe control` → expect
+     `RESULT: control - DELETED`.
+  3. Run `!chaos_despawnprobe incombat` → read the RESULT line:
+     - `DELETED (in-combat delete works)` → feature shape = immediate sweep (§6 step 1).
+     - `STILL ALIVE` → in-combat delete refused → implement a fallback (§4), and check the
+       `prims:` line for whether RemoveFromCombat exists.
+  4. Also run `!chaos_despawnprobe prims` and note which primitives exist.
+  5. Read the log: `tail -f ".../Baldur's Gate 3/Script Extender/ChaosReinforcements.log"`
+     (all `despawnprobe` lines; the console window itself shows nothing).
+  6. Restore the previous pak afterwards if desired: delete the installed
+     `ChaosReinforcements.pak` and rename `ChaosReinforcements.pak.pre-probe-backup`
+     back to `ChaosReinforcements.pak` (or re-run the normal pack/install route).
