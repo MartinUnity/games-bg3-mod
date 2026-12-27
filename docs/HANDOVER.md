@@ -2,23 +2,19 @@
 
 ## Open right now
 
-- **DEV VARIANT IMPLEMENTED (2026-12-26, branch `feat/dev-variant`) — owner in-game test next.**
-  Third local-only pak: flag `dev` in `variant-review/v3-flags.txt` (19 blocks:
-  18 `ARM_Underwear_*` + `UND_StrengthChair_Leg_Passive`, formerly `skip`);
-  dev pak = extended + dev blocks, same mod UUID, never released; promoting an
-  experiment = re-flag + rebuild. `tools/pak-switch.sh core|extended|dev`
-  rebuilds + swaps the installed pak (removes all three ChaosReinforcements
-  paks from Mods first). Verified at generator/pak level: extended output
-  IDENTICAL pre/post change (no regression); dev pak contains the 18 underwear
-  entries + chair passive (`AbilityOverrideMinimum(Strength,19)`), extended pak
-  has 0 underwear entries; `collect --strict` exit 0 (1975 extended + 19 dev,
-  0 uncurated). Classification/review tools now parked-dir tolerant (`<layer>2`)
-  — tested on a fake parked tree. Layer dirs currently UNPARKED (loose files
-  live). **Owner test:** `tools/pak-switch.sh dev` → new honour char →
-  underwear items have stats; `extended` → underwear absent, XP curve present;
-  `core` → vanilla progression, no overrides. Reload between switches; Enable
-  all if the mod list reset. After dev works: on-disk layout for the 3-pak
-  workflow (what goes where + storage), then the attribution cleanup pass.
+- **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
+  Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):
+  **dev** = underwear stats (18 `ARM_Underwear_*` + chair passive) + XP 26/carry weight;
+  **extended** = XP 26 + carry weight, NO underwear stats; **core** = vanilla (300 XP,
+  no carry weight, no underwear). False start diagnosed first: the mod list had been
+  fully reset (`modsettings.lsx` listed only GustavX) — a pak visible in the Mods menu
+  is NOT necessarily enabled/loaded; verdict via fresh `Script Extender/ChaosReinforcements.log`
+  timestamp + modsettings entry (GOTCHAS §13). Implementation: flag `dev` in
+  `variant-review/v3-flags.txt` (19 blocks, formerly `skip`); dev pak = extended + dev
+  blocks, same mod UUID, local-only, never released; `tools/pak-switch.sh core|extended|dev`
+  rebuilds + swaps the installed pak. Classification/review tools are parked-dir tolerant.
+  Next: on-disk layout for the 3-pak workflow (what goes where + storage), then the
+  attribution cleanup pass.
 
 - **Loose-file loading model VERIFIED (2026-12-26, probes A/B/C — GOTCHAS §12).** Fresh-level-1
   XP-key probes (`tools/probe-loose-loading.sh`) proved: invented-name loose `.txt` files DO

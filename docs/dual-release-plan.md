@@ -272,3 +272,6 @@ resolves the gear-split constraint for the balance-mod split (backlog 2026-12-26
 - Classification/review tools are parked-dir tolerant (`<layer>2`, see
   `tools/local-datamode.sh`): `classify_game_changes.py`,
   `variant_review.py` resolve canonical rel paths either way.
+- **Verified in-game 2026-12-27** (owner, pak-only mode): dev = underwear stats +
+  XP 26/carry weight; extended = XP 26/carry weight, no underwear stats;
+  core = vanilla. All three discriminate correctly.
