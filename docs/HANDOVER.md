@@ -2,6 +2,25 @@
 
 ## Open right now
 
+- **BATCH 084 TUTORIAL LOOT KEEPS (2026-12-27) — seven owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
+  The owner kept `TUT_Imp_Handaxe`, `TUT_Imp_Scimitar`, `TUT_Imp_Crossbow`,
+  `TUT_Imp_Dagger`, `TUT_Mindflayer_Dead`, `TUT_Victim_Generic`, and
+  `TUT_Chest_Potions` as `extended`. Every complete repo block is exactly current
+  vanilla plus its documented additions from owner commit `74e8a8d`: the four imp
+  healing-potion rolls and `0,5;1,1` magic drops, Mindflayer's guaranteed roll,
+  Victim's `0,2;1,1` roll, and the potion chest's `0,5;1,1` roll. No game-data source
+  file changed; only seven winner flag rows were appended. Strict collect is **2,044 =
+  543 extended / 18 dev / 1,483 skip**, zero uncurated; queue **100 resolved / 100 open**,
+  all unlisted changed.
+  A clean clone at `1b8a3c3` supplied the pre-build. Every generated and full-stage file
+  is byte-identical for Core/Extended/Dev, so no pak rebuild is needed. Generator
+  unlisted changed went 107 → 100; staged counts, gates, audits, and ring/clothes reach
+  are unchanged: Extended/Dev **167 tables / 1,038 refs / 0 errors / 2 inherited
+  warnings**, Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**. **32 tests
+  pass** and observation links report 0 problems. Evidence:
+  `build/treasure-review/batch-084-tutorial/` (`comparison.log` ends
+  `BATCH_084_COMPARISON_OK`). Nothing installed; no push/PR/release authorization.
+
 - **BATCH 083 GOBLIN CORPSE KEEPS (2026-12-27) — two owner-approved Extended keeps; content-neutral comparison PASS, no pak rebuild needed.**
   The owner kept `GOB_Goblin_Generic_Common` and `GOB_Goblin_Generic_Rare` as
   `extended`. Each complete repo block is exactly current vanilla plus the documented
@@ -95,7 +114,7 @@
   marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
   DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
   full V5 before calling vendor coverage complete for public release.
-  **Next non-vendor work:** review the 107 unlisted decisions, resolve the seven audit
+  **Next non-vendor work:** review the 100 unlisted decisions, resolve the seven audit
   findings with the owner's exact values, add incremental curation/build gates, and run
   full V5. Current gameplay verification also remains: the beta tester's honour-HP
   reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the

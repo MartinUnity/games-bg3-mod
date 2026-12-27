@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-93 decisions; **107 winning-table decisions remain open**, all unlisted changed
+100 decisions; **100 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,037 rows: 536 extended / 18 dev / 1,483 skip**, zero uncurated. Eagle/Gnoll
+**2,044 rows: 543 extended / 18 dev / 1,483 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -22,7 +22,9 @@ minor exploration pack overrides, rebased `Exploration_Minor` / `Exploration_Maj
 complete current vanilla plus only their documented ring/clothes roll, and kept
 `Exploration_Additional` unchanged. Batch 083 then explicitly kept both
 `GOB_Goblin_Generic_Common` / `GOB_Goblin_Generic_Rare` as `extended`; their only
-current-vanilla diff is the documented `0,65;1,1` ring/clothes roll. Observation 021 proved
+current-vanilla diff is the documented `0,65;1,1` ring/clothes roll. Batch 084 then
+explicitly kept all seven tutorial loot tables as `extended`; each is current vanilla
+plus only its documented owner additions. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -72,9 +74,9 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
-necklace/ring, four-cloth-armor, and batch-081/082/083 supplies, exploration, and
-goblin-corpse batches are also applied. Next are the 107 remaining Gustav/Shared
-unlisted changed tables; no earlier-listed rows remain.
+necklace/ring, four-cloth-armor, and batch-081/082/083/084 supplies, exploration,
+goblin-corpse, and tutorial batches are also applied. Next are the 100 remaining
+Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
 
@@ -102,7 +104,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 93, leaving **107 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 100, leaving **100 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -375,7 +377,7 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 083, current Extended is
+after the subsequent curation batches through batch 084, current Extended is
 **167 tables / 1,038 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
@@ -584,8 +586,8 @@ installed.
 24 recorded before `LOW_JewelTrader` and `WYR_Danthelon_Trader` were added. The historical
 34/35 root-reacher counts are reproduced only with base-layer (`Gustav` + `Shared`)
 vanilla root names. Current base-scope roots remain 34/35; four-normal-layer roots are
-36/36 because the two trader roots are Dev-layer names. Batch 082 and batch 083 changed
-none of these sets. See `graph-reach.log`; do not reuse the earlier 24-parent or 24-error
+36/36 because the two trader roots are Dev-layer names. Batch 082–084 changed none of
+these sets. See `graph-reach.log`; do not reuse the earlier 24-parent or 24-error
 mutation as a current measurement.
 
 ### Batch 083 — goblin corpse keeps (2026-12-27)
@@ -617,6 +619,38 @@ Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**. Ring/clothes reac
 26/26 and 26/25. **32 tests pass** and observation links report 0 problems. Evidence:
 `build/treasure-review/batch-083-goblin/` (`comparison.log` ends
 `BATCH_083_COMPARISON_OK`). Nothing installed.
+
+### Batch 084 — tutorial loot keeps (2026-12-27)
+
+The owner kept all seven tutorial tables as `extended`. Every complete repo block is
+byte-identical to current vanilla plus only its documented additions from `74e8a8d`:
+
+| Table | Addition beyond current vanilla |
+|---|---|
+| `TUT_Imp_Handaxe` | Guaranteed healing potion frequency 4 + `0,5;1,1` ring/clothes frequency 1 each |
+| `TUT_Imp_Scimitar` | Guaranteed healing potion frequency 3 + the same roll |
+| `TUT_Imp_Crossbow` | Guaranteed healing potion frequency 2 + the same roll |
+| `TUT_Imp_Dagger` | Guaranteed healing potion frequency 1 + the same roll |
+| `TUT_Mindflayer_Dead` | Guaranteed `1,1` ring frequency 1 / clothes frequency 2 |
+| `TUT_Victim_Generic` | `0,2;1,1` ring frequency 1 / clothes frequency 2 |
+| `TUT_Chest_Potions` | `0,5;1,1` ring/clothes frequency 1 each |
+
+No game-data source file changed; only seven winner flag rows were appended. Mindflayer's
+only text-table parents are `CRA_MindFlayer` and `GOB_DeadMindFlayer`, identical in repo
+and vanilla; the other six have no text-table referrers. Every individual skip mutation
+and the all-seven mutation were reference-safe, but skipping all seven would reduce ring
+direct parents 26 → 19 and clothes parents 25 → 18, so the keeps were chosen.
+
+Strict collect passed at **2,044 = 543 extended / 18 dev / 1,483 skip**, zero uncurated;
+the queue advanced from 93 resolved / 107 open to **100 resolved / 100 open**, all
+unlisted changed. A clean clone at `1b8a3c3` supplied the pre-build. Every generated and
+full-stage file is byte-identical for Core/Extended/Dev, so **no pak rebuild was needed**.
+Generator unlisted changed went 107 → 100. Staged counts, gates, audits, and reach are
+unchanged: Extended/Dev **167 tables / 1,038 refs / 0 errors / 2 inherited warnings**,
+Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**, ring/clothes 26/26 and
+26/25. **32 tests pass** and observation links report 0 problems. Evidence:
+`build/treasure-review/batch-084-tutorial/` (`comparison.log` ends
+`BATCH_084_COMPARISON_OK`). Nothing installed.
 
 ## Record and apply decisions in small batches
 

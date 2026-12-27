@@ -2043,3 +2043,10 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Major :: o
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Additional :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Common :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Rare :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Handaxe :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Scimitar :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Crossbow :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Dagger :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Mindflayer_Dead :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Victim_Generic :: owner-edit-vanilla :: flag=extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Chest_Potions :: owner-edit-vanilla :: flag=extended

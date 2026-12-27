@@ -350,8 +350,8 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 083: flags + manifest **2,037 = 536 extended / 18 dev /
-1,483 skip**, zero uncurated or stale; queue **93 resolved / 107 open**, all unlisted.
+Current state after batch 084: flags + manifest **2,044 = 543 extended / 18 dev /
+1,483 skip**, zero uncurated or stale; queue **100 resolved / 100 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
@@ -365,7 +365,9 @@ neutral, all 165 non-rebased common blocks (including Additional) are byte-ident
 and ring/clothes reach remains 26/26 and 26/25. Batch 083 then explicitly kept both
 `GOB_Goblin_Generic_Common` / `GOB_Goblin_Generic_Rare` as `extended`; every generated
 and full-stage file was byte-identical, so no pak rebuild was needed and reach did not
-change. Both gates have **0 errors / 2 inherited warnings**. Audits: Core **220
+change. Batch 084 likewise kept all seven tutorial loot overrides as `extended` with
+byte-identical generated and full-stage trees, so it also required no pak rebuild. Both
+gates have **0 errors / 2 inherited warnings**. Audits: Core **220
 new / 0 findings**, Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**, same
 seven findings; **32 tests pass**. README is **633 / 204 / 3**. Offline paks retain **34
 / 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
@@ -376,7 +378,8 @@ installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/arron-necklace-probe/`,
 `build/treasure-review/batch-081-supplies/`,
 `build/treasure-review/batch-082-exploration/`,
-`build/treasure-review/batch-083-goblin/`, and observations 021–025. Observation
+`build/treasure-review/batch-083-goblin/`,
+`build/treasure-review/batch-084-tutorial/`, and observations 021–025. Observation
 022's existing-vanilla override proof used a temporary guaranteed probe; observation
 023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
@@ -386,4 +389,4 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 083.
+are historical; this section is current through batch 084.

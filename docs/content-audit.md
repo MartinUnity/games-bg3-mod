@@ -60,13 +60,13 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 200-table review inventory. After main v4.2 integration and the subsequent curation batches, current
 Extended is **840 definitions: 633 new / 204 overridden / 3 identical**, with
 **7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **858 =
-633 / 219 / 6** with the same seven findings. The generator reports 107 unlisted
-changed tables and **107 open review decisions**, all unlisted, after the
+633 / 219 / 6** with the same seven findings. The generator reports 100 unlisted
+changed tables and **100 open review decisions**, all unlisted, after the
 unique-chest skips, necklace/ring keeps, four cloth-armor keeps, the approved
 LOW_JewelTrader / WYR_Danthelon_Trader ring-stock batch, batch 081's six
 supplies/automaton/book skips, batch 082's two exploration skips plus two
-current-vanilla rebases, and batch 083's two goblin-corpse keeps; see
-`docs/attribution-workflow.md`.
+current-vanilla rebases, batch 083's two goblin-corpse keeps, and batch 084's seven
+tutorial-loot keeps; see `docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. The ring-trader measurements were offline. Observation 021
@@ -94,7 +94,7 @@ is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equ
 and root templates are not evaluated. Gate vanilla scope is the four normal layers;
 review's whole-extract context also includes Honour, so Honour-only definitions fail
 closed in the gate. The post-special-skip Extended baseline was 186 tables / 1,086
-refs; after the subsequent curation batches through batch 083, current Extended is
+refs; after the subsequent curation batches through batch 084, current Extended is
 **167 tables / 1,038 refs / 0 variant-only errors / 2 already-vanilla warnings**. PLA remains
 intentionally omitted; the three active-identical comment overrides, ten
 Shared gold/valuables overrides, batch 081's six supplies/automaton/book overrides,

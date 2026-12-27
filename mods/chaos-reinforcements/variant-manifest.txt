@@ -2038,3 +2038,10 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Major :: e
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Additional :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Common :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable GOB_Goblin_Generic_Rare :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Handaxe :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Scimitar :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Crossbow :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Imp_Dagger :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Mindflayer_Dead :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Victim_Generic :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_Chest_Potions :: extended
