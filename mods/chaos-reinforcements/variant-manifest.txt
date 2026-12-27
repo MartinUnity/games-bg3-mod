@@ -54,6 +54,7 @@ Gustav/Stats/Generated/TreasureTable.txt :: subtable 0,5;1,1 :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: subtable 0,2;1,1 :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: subtable -1 :: extended
 Gustav/Stats/Generated/TreasureTable.txt :: subtable 1,1;1,2 :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable WLD_CRA_RidgeSecretChest :: extended
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_JhannylGloves :: skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Harpers_RingOfTwilight :: skip
 GustavDev/Stats/Generated/Data/Armor.txt :: entry MAG_Myrkulites_CircletOfMyrkul_Circlet :: skip

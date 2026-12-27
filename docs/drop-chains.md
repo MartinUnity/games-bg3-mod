@@ -131,12 +131,20 @@ six SL7+ `_2`). Source blocks remain untouched; the flags exclude Eagle/Gnoll.
 
 The only direct external `I_FOR_Random_Ring_*` injection left is
 `WLD_CRA_RidgeSecretChest`: guaranteed direct Con at `1,1`, plus the nested ring
-and clothes rolls at `0,65;1,1`. It is queued for Gustav review.
+and clothes rolls at `0,65;1,1`. The owner chose **Keep whole override**, so it is
+now explicitly `extended`; the flag change left every variant's generated output
+byte-identical.
 
 History: `4c44333` introduced direct ring edits, `74e8a8d` added the level/random
 selector, `75bd7eb` retuned Eagle/Gnoll and removed extra Mindflayer ring rolls,
 and `183551c` later lowered the documented bands without touching SharedDev.
 Gnoll retained the old `0,25` band; Eagle's band was undocumented. The owner accepted
 the cleanup evidence and both are now `skip`. Skipping them removed only their direct
-Str/Dex injections, not the broader system above. Probe artifact:
+Str/Dex injections, not the broader system above.
+
+For WLD specifically, `4c44333` added guaranteed Con; `8c07e65` replaced direct
+Str/Dex with the nested selector but left Con; `74e8a8d` added clothes/weights; and
+`183551c` lowered the nested chance while again leaving Con. That repeated retention
+made an intentional secret-chest reward plausible. The owner explicitly kept the whole
+table, so no source cleanup is pending for WLD. Probe artifact:
 `build/treasure-review/ring-probe.log`.

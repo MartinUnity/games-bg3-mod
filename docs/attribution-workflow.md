@@ -3,10 +3,10 @@
 Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
-additions. Entry/key curation is verified. The SharedDev batches have since applied
-11 owner decisions; **189 winning-table decisions remain open** (138 unlisted changed
+additions. Entry/key curation is verified. The owner batches have since applied
+12 decisions; **188 winning-table decisions remain open** (137 unlisted changed
 + 1 absent + 49 earlier listed extended + 1 generator-set-hidden). Eagle/Gnoll are
-skipped and verified; WLD's direct Con-ring injection is next for Gustav review.
+skipped and verified; the owner explicitly kept WLD's whole override as `extended`.
 Seven audit findings, the owner's ability edits, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids,
 not authorship proof. No flags, manifest rows, or source content are changed by
@@ -46,8 +46,8 @@ remains useful evidence and can be regenerated with:
 python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
 ```
 
-The ring-skip batch is also applied. Next are the remaining Gustav/Shared batches,
-starting with WLD's direct Con-ring injection.
+The ring-skip and WLD-keep batches are also applied. Next are the remaining
+Gustav/Shared batches; WLD's guaranteed Con and nested rolls are explicitly retained.
 
 Diff headers and per-table sections mark special cases:
 
@@ -70,8 +70,8 @@ Diff headers and per-table sections mark special cases:
 - `generator line-set comparison hides`: order/duplicate counts differ even though
   the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
   omitted unless explicitly listed; review it rather than trusting the unlisted report.
-- The original review inventory was **200 winning tables**. The SharedDev batches
-  resolved 11, leaving **189 open**: 138 unlisted changed + 1 absent, 49 earlier
+- The original review inventory was **200 winning tables**. The owner batches
+  resolved 12, leaving **188 open**: 137 unlisted changed + 1 absent, 49 earlier
   listed `extended`, and 1 set-hidden. The four source diffs contain 203 sections
   because 3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -85,7 +85,11 @@ parents. The only direct external ring item left is WLD's guaranteed Con roll.
 History (`4c44333`, `74e8a8d`, `75bd7eb`, `183551c`) shows direct edits and later
 retuning, but prepare-2 did not touch SharedDev: Gnoll retained old `0,25`, and
 Eagle used an undocumented band. The owner accepted the cleanup evidence and both
-are now `skip`; source blocks remain untouched. WLD is next for Gustav review.
+are now `skip`; source blocks remain untouched. For WLD, `4c44333` added guaranteed
+Con, `8c07e65` replaced direct Str/Dex with the nested selector but left Con, and
+later `74e8a8d` / `183551c` retuning also left it. The owner explicitly chose **Keep
+whole override**, now `extended`; guaranteed Con and nested ring/clothes rolls remain,
+and before/after Core/Extended/Dev generated trees are byte-identical.
 Full artifact: `build/treasure-review/ring-probe.log` (gitignored).
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` is
@@ -94,8 +98,9 @@ dangling `T_ST_ArmorShield` references. Five unlisted weapon tables are named in
 `ScriptExtender/Lua/Server/Equip.lua`; skipping those reverts their loot to vanilla
 rather than removing the table. `validate_treasure.py` checks repo ∪ vanilla names,
 so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant itself.
-The post-ring-skip Extended baseline is 1,098 references / 0 variant-only errors /
-2 already-vanilla warnings. Removing `ST_ArmorShield` in a copy produces 2 errors;
+The post-WLD-keep Extended baseline is 1,098 references / 0 variant-only errors /
+2 already-vanilla warnings, with a stage byte-identical to the post-ring-skip baseline.
+Removing `ST_ArmorShield` in a copy produces 2 errors;
 removing either supply table produces 0 because vanilla Shared provides an
 identical fallback.
 

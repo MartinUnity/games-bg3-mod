@@ -2,7 +2,30 @@
 
 ## Open right now
 
-- **RING SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — Eagle/Gnoll skipped; 189 decisions open, WLD next.**
+- **WLD KEEP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — whole secret-chest override retained; 188 decisions open.**
+  Owner chose **Keep whole override** for `WLD_CRA_RidgeSecretChest`: its guaranteed
+  direct Con roll and nested ring/clothes rolls all remain. History showed Con was added
+  in `4c44333`, survived the same-day direct-Str/Dex cleanup in `8c07e65`, and remained
+  through later retuning in `74e8a8d` / `183551c`; an intentional secret-chest reward was
+  plausible, and the owner explicitly retained it. Flags + manifest now have **2,004 rows:
+  527 extended / 18 dev / 1,459 skip**, zero uncurated. No layer source file was edited.
+  Before/after generator outputs for **Core, Extended, and Dev are byte-identical** (the
+  Core generated overlay remains empty); only listed/unlisted accounting changed. The
+  Extended stage remains **189 tables / 1,098 T_/I_ refs**, byte-identical to the ring-skip
+  baseline, with **0 variant-only reference errors / 2 inherited warnings**. Audit remains
+  **861 definitions = 632 new / 223 overridden / 6 identical**, with **7 findings**.
+  The offline Extended pak has 40 entries and an identical listing; extracted text is
+  unchanged, and all three differing binary `.lsf` pairs round-trip to identical LSX.
+  Container size/hash differed, so those bytes were not treated as a content regression.
+  Ring state is unchanged: **37 ring occurrences / 24 `T_FOR_Random_Ring` parents**, the
+  12-entry selector, and **26 clothes occurrences / 25 parents**. WLD is the only direct
+  external ring-item injection left and is now explicitly `extended`.
+  **188 decisions remain open**: 137 unlisted changed + 1 absent (`ST_ArmorShield`) +
+  49 earlier listed `extended` + 1 set-hidden (`PLA_ZhentarimTrader_Extra`). **Next:**
+  remaining Gustav/Shared batches; review `ST_ArmorShield` with its two referrers and the
+  five weapon tables named by `Equip.lua`. No pak was installed or switched; nothing pushed.
+
+- **RING SKIP BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see WLD-keep entry above.**
   Owner chose `skip` for both direct ring injections after the probe. Flags + manifest
   now have **2,003 rows: 526 extended / 18 dev / 1,459 skip**, zero uncurated.
   Extended generated tables went **191 → 189**: exactly `Monster_Eagle` and
@@ -18,8 +41,8 @@
   occurrences in 25 parents are unchanged. The only direct external ring item left is
   `WLD_CRA_RidgeSecretChest`'s guaranteed Con roll. **189 decisions remain open**
   (138 unlisted changed + 1 absent + 49 earlier listed extended + 1 set-hidden).
-  **Next:** Gustav/Shared review, starting with WLD's direct Con injection. No pak
-  installed or switched; nothing pushed.
+  **Historical next:** owner subsequently chose to keep WLD's whole override; see the
+  WLD-keep entry above. No pak installed or switched; nothing pushed.
 
 - **SHAREDDEV CLEAR BATCH CHECKPOINT (2026-12-27, `feat/override-file-probe`) — historical; see ring-skip entry above.**
   Flags + manifest now have **2,001 rows: 526 extended / 18 dev / 1,457 skip**, zero

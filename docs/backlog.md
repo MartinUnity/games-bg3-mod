@@ -12,9 +12,10 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **189 open winning-table treasure
-  decisions** (138 unlisted changed + 1 absent + 49 earlier listed + 1 set-hidden).
-  Eagle/Gnoll are skipped and verified; WLD's direct Con ring is next for Gustav review.
+  entries. Entry/key review is verified. Remaining: **188 open winning-table treasure
+  decisions** (137 unlisted changed + 1 absent + 49 earlier listed + 1 set-hidden).
+  Eagle/Gnoll are skipped and verified; the owner kept WLD's whole override explicitly
+  `extended`, including guaranteed Con and nested ring/clothes rolls.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -25,9 +26,9 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The SharedDev batches applied 11 decisions; remaining:
-  owner review of 189 open winning tables, starting with WLD and the other
-  Gustav/Shared batches; append decisions only on winner rows; decide separately
+  implemented and verified. The owner batches applied 12 decisions; remaining:
+  owner review of 188 open winning tables in the Gustav/Shared batches; append
+  decisions only on winner rows; decide separately
   when to remove the 24 ignored legacy subtable
   rows. Measure Core/Dev staged-reference baselines and decide whether
   `pack_mod.sh` should enforce the new gate automatically; it is manual today.
