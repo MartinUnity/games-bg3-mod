@@ -174,3 +174,21 @@ drops; their item stats are unchanged. Level-1 inheritance and root chains witho
 positive `LevelOverride` are evidence, not an in-game no-op proof. Current batch
 counts and packaged validation are recorded in `docs/drop-chains.md` §11 and
 `docs/HANDOVER.md`.
+
+## 9. Cloth-armor selector review (2026-12-27)
+
+The owner reaffirmed `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`,
+and `EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`. `ST_ClothArmor` is the
+only readable direct source for all 23 `ARM_Robe_Body_*` items, including when
+current-vanilla fallback is considered. Shoes/boots items have three direct
+references each, but DisplayCase remains a distinct rooted route.
+
+No clean skip is isolated: the minimum closures include prior-kept DisplayCase
+and/or EquipmentTrader_BodyArmor_Magic, and the combined closure strands every
+robe. Exact mutations and counts are in `docs/drop-chains.md` §12.
+
+The kept tables are not certified as final tuning. Their bands overlap on paper:
+shoes/boots share level 8; robes share levels 4, 7, 9, 12, and 22+. `EndLevel` is
+inclusive per Larian's document, but actual boundary rolls are not in-game proven.
+Those boundaries and the guaranteed vendor rolls are now explicit inputs to the
+pre-PR design and verification task in `docs/backlog.md`.

@@ -258,3 +258,33 @@ uncurated. Queue accounting is **75 resolved / 125 open = 121 unlisted changed +
 Extended/Dev. **32 tests pass**. Offline paks retain **34 / 42 / 42 entries**;
 non-LSF extracted changes are limited to `TreasureTable.txt`, and all nine
 `.lsf` round-trips match. Evidence: `build/treasure-review/neck-ring-*`.
+
+## 12. Four cloth-armor routes reaffirmed (2026-12-27)
+
+The owner kept `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+`EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`, with no flag, manifest,
+source, or generated-content diff. All 23 `ARM_Robe_Body_*` items have
+`ST_ClothArmor` as their only readable direct source, even including vanilla
+fallback. Shoes/boots items retain three direct references, but DisplayCase is a
+distinct rooted route in the staged graph, not redundant text.
+
+Removal-only mutations produced 2 / 2 / 2 / 1 errors respectively and 6 errors for
+all four. The minimum clean closures require prior-kept parents: shoes or boots
+each need a 3-table closure including DisplayCase; `ST_ClothArmor` needs four tables
+including DisplayCase and EquipmentTrader_BodyArmor_Magic and strands all 23 robes;
+the plain-cloth wrapper needs two tables including that trader parent. The combined
+8-table closure is reference-clean at **166 tables / 1,025 refs**, audit **839 =
+627 / 209 / 3**, but strands every robe and reverses two prior parent keeps plus
+two resolved wrappers. It was not chosen.
+
+The pre-PR design task now includes on-paper band overlaps: shoes/boots at level 8
+and robes at levels 4, 7, 9, 12, and 22+. `EndLevel` is inclusive per Larian's
+document; actual boundary behavior is not in-game proven. Guaranteed vendor rolls
+and DisplayCase frequency weights remain design inputs.
+
+Flags + manifest remain **2,022 = 529 extended / 18 dev / 1,475 skip**, zero
+uncurated and byte-identical. Queue accounting is **79 resolved / 121 open**, all
+unlisted; no earlier-listed rows remain. All generated stages are byte-identical,
+so no pak rebuild was needed. Gates remain **174 tables / 1,069 refs / 0 errors /
+2 inherited warnings**; audits and **32 tests** are unchanged. Evidence:
+`build/treasure-review/cloth-four-*`.

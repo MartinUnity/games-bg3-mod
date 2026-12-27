@@ -12,14 +12,15 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **125 open winning-table treasure
-  decisions** (121 unlisted changed + 4 earlier listed; no absent or set-hidden rows).
+  entries. Entry/key review is verified. Remaining: **121 open winning-table treasure
+  decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
   skipped ten Shared gold/valuables tables, reaffirmed eight Shared shoes/boots
   tables as extended, resolved 22 clothes alternate/orphan routes as covered while
-  retaining all 22 as `extended`, then skipped two unique UND_Tower chest overrides
-  and reaffirmed six necklace tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`.
+  retaining all 22 as `extended`, skipped two unique UND_Tower chest overrides,
+  reaffirmed six necklace tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`,
+  then reaffirmed the final four cloth-armor tables as `extended`.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -30,9 +31,9 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 75 decisions; remaining:
-  owner review of 125 open winning tables in the remaining Gustav/Shared unlisted
-  changed tables (121) and four earlier-listed `extended` rows; append decisions only
+  implemented and verified. The owner batches applied 79 decisions; remaining:
+  owner review of 121 open winning tables in the remaining Gustav/Shared unlisted
+  changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
   the new gate automatically; it is manual today. `ST_ArmorShield` removal remains the
@@ -41,10 +42,11 @@ when they graduate. Date each entry; delete when done or rejected.
   separate semantics if desired.
 
 - **Pre-PR wearable + custom-ring drop/vendor coverage (owner rulings 2026-12-27)**:
-  the 22 alternate/orphan clothes tables, six necklace vendor tables,
-  `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained `extended`; this is not
-  authorization to delete them. Use `Clothes_Magic_Random` as the canonical pool for
-  all 60 wearables and `FOR_Random_Ring` for the 12 custom rings. The clothes pool
+  the 22 alternate/orphan clothes tables, six necklace vendor tables, four final
+  cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
+  `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
+  as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
+  rings. The clothes pool
   has **60 direct items / 26 occurrences / 25 parents / 35 root reachers**, with
   `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at `0,65;1,1` (about 1.5%).
   The ring selector has **12 items / 24 parents / 34 root reachers** but **zero
@@ -64,10 +66,13 @@ when they graduate. Date each entry; delete when done or rejected.
      `FOR_ThayanCellar_Coffin_First` (no clothes roll) and
      `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Shared parent
      subtables can be weighted alternatives, not independent ring+clothes rolls.
+  5. Review the kept cloth tables' on-paper boundary overlaps and guaranteed vendor
+     rolls: shoes/boots share level 8; robes share levels 4, 7, 9, 12, and 22+.
+     `EndLevel` is inclusive per Larian's document, but actual boundary behavior is
+     not in-game proven. Include DisplayCase's frequency weights in the design.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  The four remaining listed rows (`ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`,
-  `ST_ClothArmor`, `EquipmentTrader_BodyArmor_Cloth_Magic`) are separate decisions.
+  All earlier-listed rows are now resolved; the remaining 121 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

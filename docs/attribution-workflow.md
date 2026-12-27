@@ -4,20 +4,20 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-75 decisions; **125 winning-table decisions remain open** (121 unlisted changed
-+ 4 earlier listed extended; no absent or set-hidden rows). Current flags +
-manifest have **2,022 rows: 529 extended / 18 dev / 1,475 skip**, zero uncurated.
-Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all five
-Equip.lua weapon tables, chose vanilla PLA, skipped the three comment-only
-overrides, skipped ten Shared gold/valuables tables, reaffirmed eight Shared
-shoes/boots tables as extended, resolved 22 body/cloak/orphan-leaf clothes routes
-as covered while retaining every one as `extended`, then skipped the two unique
-UND_Tower chest overrides and reaffirmed six necklace tables plus
-`FOR_Random_Ring` / `Clothes_Magic_Random`. Seven audit findings, the owner's
-ability edits, the expanded pre-PR wearable/ring coverage task, and eventual
-source cleanup remain open. Classifier/attribution labels remain review aids, not
-authorship proof. No flags, manifest rows, or source content are changed by the
-diff tool.
+79 decisions; **121 winning-table decisions remain open**, all unlisted changed
+(no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
+**2,022 rows: 529 extended / 18 dev / 1,475 skip**, zero uncurated. Eagle/Gnoll
+are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
+tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
+Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
+extended, resolved 22 body/cloak/orphan-leaf clothes routes as covered while
+retaining every one as `extended`, skipped the two unique UND_Tower chest
+overrides, reaffirmed six necklace tables plus `FOR_Random_Ring` /
+`Clothes_Magic_Random`, then reaffirmed the final four cloth-armor tables.
+Seven audit findings, the owner's ability edits, the expanded pre-PR
+wearable/ring coverage and boundary task, and eventual source cleanup remain
+open. Classifier/attribution labels remain review aids, not authorship proof. No
+flags, manifest rows, or source content are changed by the diff tool.
 
 ## Regenerate review diffs safely
 
@@ -54,11 +54,11 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 ```
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
-Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage, and
-necklace/ring batches are also applied. Next are the remaining Gustav/Shared
-unlisted changed tables (121) and four earlier-listed `extended` rows. The expanded
-pre-PR wearable/ring drop/trader coverage task is tracked separately in
-`docs/backlog.md`.
+Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
+necklace/ring, and four-cloth-armor batches are also applied. Next are the 121
+remaining Gustav/Shared unlisted changed tables; no earlier-listed rows remain.
+The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
+tracked separately in `docs/backlog.md`.
 
 Diff headers and per-table sections mark special cases:
 
@@ -84,10 +84,9 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 75, leaving **125 open**: 121 unlisted changed and four earlier listed
-  `extended`; no absent or set-hidden decision remains. The four source diffs contain
-  203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
-  batch decisions.
+  resolved 79, leaving **121 open**, all unlisted changed; no earlier-listed, absent,
+  or set-hidden decision remains. The four source diffs contain 203 sections because
+  3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
 ### Ring probe (2026-12-27)
 
@@ -308,6 +307,47 @@ changes are limited to `TreasureTable.txt`, and all nine `.lsf` round-trips
 match. Original `review.tsv` remains SHA256
 `600679bb90688ffbc405b039ab7f2f8b6aefb755e0171226dc656bc691710afe`.
 Artifacts: `build/treasure-review/neck-ring-*` and `neck-ring-resolved.tsv`.
+
+### Four cloth-armor keeps (2026-12-27)
+
+The owner reaffirmed `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`,
+`ST_ClothArmor`, and `EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`, with
+boundary/vendor behavior explicitly left in the pre-PR task. No flag, manifest,
+source, or generated-content diff resulted.
+
+All 23 `ARM_Robe_Body_*` items have `ST_ClothArmor` as their only readable direct
+source, even including current-vanilla fallback. Shoes/boots items retain three
+direct references, but DisplayCase is a distinct rooted route. Removal-only
+mutations produced 2 / 2 / 2 / 1 errors respectively and 6 for all four. Minimum
+clean closures are not isolated:
+
+- Shoes or boots: 3 tables including prior-kept DisplayCase; **171 tables / 1,058
+  refs**, audit **844 = 631 / 210 / 3**. The entire DisplayCase keep is reversed,
+  not only the removed slot.
+- `ST_ClothArmor`: 4 tables including DisplayCase and prior-kept
+  EquipmentTrader_BodyArmor_Magic; **170 / 1,031**, audit **843 = 631 / 209 / 3**.
+  All 23 robes then have zero direct sources.
+- Plain-cloth wrapper: 2 tables including that trader parent; **172 / 1,062**,
+  audit **845 = 632 / 210 / 3**. Robes retain their direct source and DisplayCase
+  route, but the trader-parent route is reverted.
+- Combined: 8 tables including both prior parents and two resolved wrappers;
+  **166 / 1,025**, audit **839 = 627 / 209 / 3**. Every robe is stranded and two
+  prior parent keeps plus two resolved wrappers are reversed. Not chosen.
+
+The design task now records on-paper overlaps: shoes/boots at level 8 and robes at
+levels 4, 7, 9, 12, and 22+. `EndLevel` is inclusive per Larian's document; actual
+boundary behavior is not in-game proven. Guaranteed vendor rolls and DisplayCase
+frequency weights remain design inputs.
+
+Flags + manifest remain **2,022 = 529 extended / 18 dev / 1,475 skip**, zero
+uncurated and byte-identical. Queue accounting is **79 resolved / 121 open**, all
+unlisted; no earlier-listed rows remain. All generated stages are byte-identical,
+so no pak rebuild was needed. Gates remain **174 tables / 1,069 refs / 0 errors /
+2 inherited warnings**. Audits remain Core **220 new / 0 findings**, Extended
+**847 = 633 / 211 / 3**, Dev **865 = 633 / 226 / 6**, with the same seven findings
+in Extended/Dev. **32 tests pass**. Original `review.tsv` remains SHA256
+`600679bb90688ffbc405b039ab7f2f8b6aefb755e0171226dc656bc691710afe`.
+Artifacts: `build/treasure-review/cloth-four-*` and `cloth-four-resolved.tsv`.
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping

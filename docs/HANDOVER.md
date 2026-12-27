@@ -2,6 +2,30 @@
 
 ## Open right now
 
+- **FOUR CLOTH-ARMOR ROUTES REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 4 extended keeps; 121 decisions open, all unlisted.**
+  Owner kept `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
+  `EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`, with boundary/vendor
+  behavior explicitly left in the pre-PR design task. No flags, manifest rows,
+  source files, or generated content changed. All 23 `ARM_Robe_Body_*` items have
+  `ST_ClothArmor` as their only readable direct source, even including vanilla
+  fallback. Shoes/boots items retain three direct references, but removal would
+  lose their DisplayCase route. Every clean removal closure pulls in prior-kept
+  parents; the combined eight-table closure strands all 23 robes and reverses two
+  prior parent keeps plus two resolved wrappers, so it was not chosen.
+  The design task now also records on-paper band overlaps: shoes/boots at level 8
+  and robes at levels 4, 7, 9, 12, and 22+. `EndLevel` is inclusive per Larian's
+  document; actual boundary behavior is not in-game proven. Guaranteed vendor rolls
+  remain design inputs, not certified behavior.
+  Strict collect remains **2,022 rows = 529 extended / 18 dev / 1,475 skip**, zero
+  uncurated, with byte-identical flags + manifest. All Core/Extended/Dev stages are
+  byte-identical, so no pak rebuild was needed. Queue accounting is **79 resolved /
+  121 open = 121 unlisted changed + 0 listed**. Gates remain **174 tables / 1,069
+  refs / 0 errors / 2 inherited warnings**. Audits remain Core **220 new / 0
+  findings**, Extended **847 = 633 / 211 / 3**, Dev **865 = 633 / 226 / 6**, with
+  the same seven findings in Extended/Dev. **32 tests pass**. No install/switch/push.
+  **Next:** the expanded pre-PR design and in-game verification task, then the 121
+  unlisted owner decisions; post-relocation validation needs separate authorization.
+
 - **NECKLACE/RING ROUTES KEPT; UNIQUE CHEST OVERRIDES SKIPPED (2026-12-27, `feat/override-file-probe`) — 2 skips + 8 extended keeps; 125 decisions open.**
   Owner approved skipping `UND_Tower_RingArcana_Chest` and
   `UND_Tower_AmuletDetectThoughts_Chest`, restoring current-vanilla forced `-1`

@@ -62,8 +62,9 @@ ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, an
 Shared gold/valuables, clothes-coverage, and necklace/ring batches, current
 Extended is **847 definitions: 633 new / 211 overridden / 3 identical**, with
 **7 findings** (6 incomplete Character overrides + `MaxXPLevel`). The generator
-reports 121 unlisted changed tables and **125 open review decisions** after the
-unique-chest skips and necklace/ring keeps; see `docs/attribution-workflow.md`.
+reports 121 unlisted changed tables and **121 open review decisions**, all
+unlisted, after the unique-chest skips, necklace/ring keeps, and four cloth-armor
+keeps; see `docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. No pak was installed during these measurements.
