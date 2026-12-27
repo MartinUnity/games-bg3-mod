@@ -2036,3 +2036,8 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Cheap :
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol :: vanilla-drift :: flag=skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Light :: vanilla-drift :: flag=skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supplies_Vendor_Fish :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor_DoublingPack :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor_GuaranteedSinglePack :: vanilla-drift :: flag=skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Major :: owner-edit-vanilla :: flag=extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Additional :: owner-edit-vanilla :: flag=extended

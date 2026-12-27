@@ -350,26 +350,31 @@ Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually prob
 Actual binary encounter drops and other vendor routes remain unverified; Arron's
 vendor route is proven by observation 024.
 
-Current state after batch 081: flags + manifest **2,030 = 531 extended / 18 dev /
-1,481 skip**, zero uncurated or stale; queue **86 resolved / 114 open**, all unlisted.
+Current state after batch 082: flags + manifest **2,035 = 534 extended / 18 dev /
+1,483 skip**, zero uncurated or stale; queue **91 resolved / 109 open**, all unlisted.
 Core stage and package listing are byte-identical. The earlier ring-trader batch changed
 Extended/Dev only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding
 only LOW and changing only Danthelon among common tables; the other 173 common tables
 were byte-identical. Batch 081 then skipped six supplies/automaton/book overrides:
 **175 → 169 tables / 1,075 → 1,043 refs**, exactly the six approved removals and their
-32 refs, no additions, and all 169 common tables byte-identical. Both gates have **0
-errors / 2 inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **842 =
-633 / 206 / 3**, Dev **860 = 633 / 221 / 6**, same seven findings; **32 tests pass**.
-README is **633 / 206 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine
-`.lsf` round-trips match. The profile was restored to the exact pre-probe Core pak; the
-ring-trader and batch-081 paks are NOT installed. Evidence:
-`build/treasure-review/ring-trader-final/`,
+32 refs, no additions, and all 169 common tables byte-identical. Batch 082 skipped two
+minor exploration packs, rebased Minor/Major to complete current vanilla plus only the
+documented ring/clothes roll, and kept Additional byte-identical: **169 → 167 tables /
+1,043 → 1,038 refs**. The removals contain 5 refs, both rebases are reference-count
+neutral, all 165 non-rebased common blocks (including Additional) are byte-identical,
+and ring/clothes reach remains 26/26 and 26/25. Both gates have **0 errors / 2 inherited warnings**. Audits: Core **220
+new / 0 findings**, Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**, same
+seven findings; **32 tests pass**. README is **633 / 204 / 3**. Offline paks retain **34
+/ 42 / 42 entries**, and all nine `.lsf` round-trips match. The profile was restored to
+the exact pre-probe Core pak; the ring-trader, batch-081, and batch-082 paks are NOT
+installed. Evidence: `build/treasure-review/ring-trader-final/`,
 `build/treasure-review/ring-approved-vendor-verification/phase1/`,
 `build/treasure-review/arron-vendor-probe/`,
 `build/treasure-review/arron-necklace-probe/`,
-`build/treasure-review/batch-081-supplies/`, and observations 021–025. Observation 022's
-existing-vanilla override proof used a temporary guaranteed probe; observation 023's
-approved-build smoke test produced two valid probable misses and no positive ring
+`build/treasure-review/batch-081-supplies/`,
+`build/treasure-review/batch-082-exploration/`, and observations 021–025. Observation
+022's existing-vanilla override proof used a temporary guaranteed probe; observation
+023's approved-build smoke test produced two valid probable misses and no positive ring
 witness; observation 024 proved a temporary guaranteed Arron parent route; observation
 025 proved only the remaining necklace chain's sufficiency at level 7. The exact Core
 profile was restored after each probe. Logs:
@@ -377,4 +382,4 @@ profile was restored after each probe. Logs:
 `docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`,
 `docs/disposable-text/024-arron-guaranteed-vendor-probe.log`, and
 `docs/disposable-text/025-arron-necklace-isolation-probe.log`. Older batch counts above
-are historical; this section is current through batch 081.
+are historical; this section is current through batch 082.

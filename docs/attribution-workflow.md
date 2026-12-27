@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-86 decisions; **114 winning-table decisions remain open**, all unlisted changed
+91 decisions; **109 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,030 rows: 531 extended / 18 dev / 1,481 skip**, zero uncurated. Eagle/Gnoll
+**2,035 rows: 534 extended / 18 dev / 1,483 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -17,7 +17,10 @@ overrides, reaffirmed six necklace tables plus `FOR_Random_Ring` /
 `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
 Danthelon's missing current-vanilla RevivifyScrolls subtable. Batch 081 then chose
 current-vanilla fallback for `GEN_AutomatonPart`, `GEN_Book_Alchemy`, the three
-`Supply_Alcohol*` overrides, and `Supplies_Vendor_Fish`. Observation 021 proved
+`Supply_Alcohol*` overrides, and `Supplies_Vendor_Fish`. Batch 082 then skipped the two
+minor exploration pack overrides, rebased `Exploration_Minor` / `Exploration_Major` to
+complete current vanilla plus only their documented ring/clothes roll, and kept
+`Exploration_Additional` unchanged. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -67,8 +70,8 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
-necklace/ring, four-cloth-armor, and batch-081 supplies/automaton/book batches are
-also applied. Next are the 114 remaining Gustav/Shared unlisted changed tables; no
+necklace/ring, four-cloth-armor, and batch-081/082 supplies and exploration batches are
+also applied. Next are the 109 remaining Gustav/Shared unlisted changed tables; no
 earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
@@ -97,7 +100,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 86, leaving **114 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 91, leaving **109 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -370,8 +373,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 081, current Extended is
-**169 tables / 1,043 references / 0 variant-only errors / 2 already-vanilla warnings**.
+after the subsequent curation batches through batch 082, current Extended is
+**167 tables / 1,038 references / 0 variant-only errors / 2 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -539,6 +542,49 @@ Audits are Core **220 new / 0 findings**, Extended **842 = 633 new / 206 overrid
 `comparison.log` ends `BATCH_081_COMPARISON_OK`. Offline paks are Core 754,059 /
 Extended 793,569 / Dev 796,260 bytes; they are **not installed**. Evidence:
 `build/treasure-review/batch-081-supplies/`.
+
+### Batch 082 — exploration pools (2026-12-27)
+
+The owner approved one coupled five-table batch:
+
+| Table | Applied decision |
+|---|---|
+| `Exploration_Minor_DoublingPack` | `skip`; source block untouched; current vanilla restores `T_Exploration_Minor_AdditionalGold` and removes the direct common-alchemy addition. |
+| `Exploration_Minor_GuaranteedSinglePack` | `skip`; source block untouched; current vanilla restores `T_Exploration_Minor_Ingredients`. |
+| `Exploration_Minor` | Complete current-vanilla block plus only the documented `0,200;1,1` ring/clothes roll; `extended`. Restores drop counts `3,3;4,2;5,1;6,1;7,1` and DoublingPack frequency 3. |
+| `Exploration_Major` | Complete current-vanilla block plus only that roll; `extended`. Restores Modest frequency 2, Valuables 3, and `T_Exploration_Major_Ingredients`. |
+| `Exploration_Additional` | Keep byte-identical; `extended`. Its only current-vanilla diff is the documented three-line roll. |
+
+The roll comes from owner commits `74e8a8d` and `183551c`. Current vanilla's
+`Exploration_Minor_AdditionalGold`, `Exploration_Minor_Ingredients`, and
+`Exploration_Major_Ingredients` tables are absent from every repo layer; the approved
+decisions stop the old full-table copies from masking those newer routes. Exact blocks and
+repo→proposal diffs are in `build/treasure-review/batch-082-exploration/rebase-proposals.md`.
+
+Strict collect passed at **2,035 = 534 extended / 18 dev / 1,483 skip**, zero uncurated.
+The queue advanced from 86 resolved / 114 open to **91 resolved / 109 open**, all
+unlisted changed; original `review.tsv` SHA256 is unchanged. A temporary clean clone at
+`da86aa2` supplied the true pre-build; post used the same HEAD with only the approved
+edits. Core stage and package listing are byte-identical. Extended/Dev atomic tables went
+**169 → 167** and refs **1,043 → 1,038**: exactly two removals containing 5 refs, two
+reference-count-neutral rebases, no additions, and all 165 non-rebased common blocks
+(including Additional) byte-identical. Ring reach remains **26 occurrences / 26 parents**
+and clothes **26 / 25**. Package listing size changed only
+`TreasureTable.txt` (86,132 → 85,706 bytes); all nine LSF pairs round-trip identically.
+Gates have **0 errors / 2 inherited warnings**. Audits are Core **220 new / 0 findings**,
+Extended **840 = 633 / 204 / 3**, Dev **858 = 633 / 219 / 6**, same seven findings.
+`comparison.log` ends `BATCH_082_COMPARISON_OK`; 32 tests pass, source treasure
+validation is identical pre/post at 0 errors / 364 warnings, and observation links report
+0 problems. Offline paks are Core 754,059 / Extended 793,696 / Dev 796,387 bytes; none is
+installed.
+
+**Graph-count safeguard:** the current ring selector has **26 direct parents**, not the
+24 recorded before `LOW_JewelTrader` and `WYR_Danthelon_Trader` were added. The historical
+34/35 root-reacher counts are reproduced only with base-layer (`Gustav` + `Shared`)
+vanilla root names. Current base-scope roots remain 34/35; four-normal-layer roots are
+36/36 because the two trader roots are Dev-layer names. Batch 082 changed none of these
+sets. See `graph-reach.log`; do not reuse the earlier 24-parent or 24-error mutation as a
+current measurement.
 
 ## Record and apply decisions in small batches
 

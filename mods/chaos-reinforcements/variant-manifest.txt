@@ -2031,3 +2031,8 @@ Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Cheap :
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol :: skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supply_Alcohol_Light :: skip
 Shared/Stats/Generated/TreasureTable.txt :: treasuretable Supplies_Vendor_Fish :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor_DoublingPack :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor_GuaranteedSinglePack :: skip
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Minor :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Major :: extended
+Shared/Stats/Generated/TreasureTable.txt :: treasuretable Exploration_Additional :: extended

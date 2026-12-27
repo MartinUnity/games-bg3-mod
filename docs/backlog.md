@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **114 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **109 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -34,9 +34,11 @@ when they graduate. Date each entry; delete when done or rejected.
   the approved low-percent Danthelon/LOW routes or their rate. Observation 025 then
   proved Arron's remaining armor-to-necklace chain sufficient at level 7 after isolated
   depletion/persistence/reset; approved-build all-clothes contribution, Danthelon/LOW,
-  and rates remain open. Batch 081 then skipped six supplies/automaton/book overrides;
-  current flags + manifest are **2,030 = 531 extended / 18 dev / 1,481 skip**, with
-  **86 resolved / 114 open** and offline comparison PASS. Nothing was installed.
+  and rates remain open. Batch 081 then skipped six supplies/automaton/book overrides.
+  Batch 082 skipped two minor exploration packs, rebased Minor/Major to current vanilla
+  plus only the documented ring/clothes roll, and kept Additional unchanged. Current
+  flags + manifest are **2,035 = 534 extended / 18 dev / 1,483 skip**, with
+  **91 resolved / 109 open** and clean-HEAD offline comparison PASS. Nothing was installed.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -47,8 +49,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 86 decisions; remaining:
-  owner review of 114 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 91 decisions; remaining:
+  owner review of 109 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -62,13 +64,16 @@ when they graduate. Date each entry; delete when done or rejected.
   cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
   `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
   as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
-  rings. The clothes pool has **60 direct items / 26 occurrences / 25 parents / 35
-  root reachers**, with `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at
-  `0,65;1,1` (about 1.5%). The ring selector has **12 items / 24 parents / 34 root
-  reachers**. Its readable graph formerly had zero trader-like roots; the owner has
-  since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader` and
-  `WYR_Danthelon_Trader`. Observation 024 proved Arron's live vendor route with a
-  separate temporary guaranteed parent probe; the approved Danthelon/LOW routes remain
+  rings. The clothes pool has **60 direct items / 26 occurrences / 25 direct parents /
+  35 base-layer root reachers** (36 with Dev-layer names), with
+  `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at `0,65;1,1` (about 1.5%).
+  The ring selector has **12 items / 26 direct parents / 34 base-layer root reachers**
+  (36 in the four-normal-layer scope). `LOW_JewelTrader` and `WYR_Danthelon_Trader`
+  account for the direct-parent increase from 24 and the four-scope count of 36; the
+  owner approved their offline `0,65;1,1` stock overrides. Scoped graph evidence:
+  `build/treasure-review/batch-082-exploration/graph-reach.log`. Observation 024 proved
+  Arron's live vendor route with a separate temporary guaranteed parent probe; the
+  approved Danthelon/LOW routes remain
   unverified.
   **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
   shoes level 8 and `Clothes_Magic_Random` level 14, and observation 022 proved an
@@ -103,7 +108,7 @@ when they graduate. Date each entry; delete when done or rejected.
      `Clothes_Magic_Random` level 14 are proven and intentionally retained.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  All earlier-listed rows are now resolved; the remaining 114 decisions are unlisted.
+  All earlier-listed rows are now resolved; the remaining 109 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

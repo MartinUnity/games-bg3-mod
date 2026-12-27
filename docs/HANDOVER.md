@@ -2,6 +2,31 @@
 
 ## Open right now
 
+- **BATCH 082 EXPLORATION POOLS (2026-12-27) — five owner-approved decisions applied; clean-HEAD offline comparison PASS, nothing installed.**
+  The owner approved `skip` for `Exploration_Minor_DoublingPack` and
+  `Exploration_Minor_GuaranteedSinglePack` (source blocks untouched), complete
+  current-vanilla rebases plus only the documented `0,200;1,1` ring/clothes roll for
+  `Exploration_Minor` and `Exploration_Major`, and keeping `Exploration_Additional`
+  byte-identical. Together, these decisions restore current-vanilla drop
+  counts/frequencies and the newer `Exploration_Minor_AdditionalGold`,
+  `Exploration_Minor_Ingredients`, and `Exploration_Major_Ingredients` routes while
+  preserving owner commits `74e8a8d` /
+  `183551c`. Strict collect is **2,035 = 534 extended / 18 dev / 1,483 skip**, zero
+  uncurated; queue **91 resolved / 109 open**, all unlisted changed.
+  A temporary clean clone at `da86aa2` supplied the true pre-build; post used the same
+  HEAD with only the approved edits. Core stage/package listing are byte-identical.
+  Extended/Dev tables went **169 → 167** and refs **1,043 → 1,038**: exactly two removals
+  (5 refs) plus two reference-count-neutral rebases. All 165 non-rebased common blocks
+  (including Additional) are byte-identical; ring reach remains **26 occurrences / 26
+  parents**, clothes **26 / 25**. `TreasureTable.txt` is the only package-size change (86,132 → 85,706
+  bytes), and all nine LSF pairs round-trip identically. Gates have 0 errors / 2
+  inherited warnings. Audits: Core **220 new / 0 findings**, Extended **840 = 633 / 204
+  / 3**, Dev **858 = 633 / 219 / 6**, same seven findings. **32 tests pass**; source
+  treasure validation is identical pre/post at 0 errors / 364 warnings; observation
+  links report 0 problems. Offline paks: Core 754,059 / Extended 793,696 / Dev 796,387
+  bytes. Evidence: `build/treasure-review/batch-082-exploration/` (`comparison.log` ends
+  `BATCH_082_COMPARISON_OK`). No push/PR/release authorization.
+
 - **BATCH 081 SUPPLIES/AUTOMATON/BOOK SKIPS (2026-12-27) — six owner-approved vanilla fallbacks applied; offline comparison PASS, nothing installed.**
   The owner chose `skip` for `GEN_AutomatonPart`, `GEN_Book_Alchemy`,
   `Supply_Alcohol_Cheap`, `Supply_Alcohol`, `Supply_Alcohol_Light`, and
@@ -52,7 +77,7 @@
   marked complete**: revisit approved-low% Danthelon/LOW stock/rate, the necklace and
   DEN_Weaponsmith rolls plus all-clothes routes, remaining wearable/drop coverage, and
   full V5 before calling vendor coverage complete for public release.
-  **Next non-vendor work:** review the 114 unlisted decisions, resolve the seven audit
+  **Next non-vendor work:** review the 109 unlisted decisions, resolve the seven audit
   findings with the owner's exact values, add incremental curation/build gates, and run
   full V5. Current gameplay verification also remains: the beta tester's honour-HP
   reports for the shipped v4.1 guardrails, plus despawn-all save+reload and the
