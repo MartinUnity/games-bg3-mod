@@ -247,8 +247,8 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/pak-switch.sh core|extended|dev` rebuilds + swaps the installed pak
   (same mod UUID — only ONE variant loadable at a time; reload game between
   switches). Flag curation: `variant-review/v3-flags.txt`
-  (`both|core|extended|dev|skip`; `dev` = local-only test pak = extended +
-  dev-flagged blocks, never released) → `python3 tools/variant_review.py
+  (`both|core|extended|dev|skip`; actual: core = Core-only, extended = Extended+Dev,
+  dev = Dev-only, both = all three; Dev is local-only, never released) → `python3 tools/variant_review.py
   collect --strict` → manifest `mods/chaos-reinforcements/variant-manifest.txt`
   feeds `tools/build_variant_stats.py`. Review diffs: `python3 tools/variant_review.py
   diffs [FILE ...]` regenerates per-file diffs without touching flags/manifest; manual

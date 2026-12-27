@@ -6,24 +6,19 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## Repo layer-file cleanup (formerly Data/Public; from 2026-12-26)
 
-- **Proper attribution + cleanup pass over the repo layer files (owner, 2026-12-26)**: owner
-  suspects a pre-mods-era "mod" (back when players updated core files directly,
-  before pak mods existed) was installed long ago and accounts for many of the
-  layer-file diffs vs fresh vanilla — owner is certain they did not make all these
-  changes themselves. Curation v1 therefore marked everything except the local test
-  items `extended` — a coarse safe default, not an attribution result. TODO: proper
-  pass over `variant-review/v3-classification.txt` + the per-file diffs in
-  `variant-review/v3-review/`: identify which changes are the owner's own vs
-  inherited from that old core-file mod, remove (or explicitly re-decide) anything
-  the owner did not add, then re-curate the affected flags. **Owner ruling
-  2026-12-27:** do this manually from per-file diffs, not automated authorship
-  labels. `python3 tools/variant_review.py diffs [FILE ...]` regenerates those
-  diffs without touching curated flags/manifest; 155 XP-variant rows are skipped
-  by the generator and 24 subtable rows are ignored. Workflow:
-  `docs/attribution-workflow.md`. Side effect: sharpens
-  the Core/Extended boundary (plan D2) — once attribution is known, real
-  `both`/`core` candidates can be marked instead of everything-extended. Related:
-  the balance-mod split item below.
+- **Attribution + cleanup over the repo layer files (owner, 2026-12-26; pass 1
+  checkpoint 2026-12-27)**: owner suspected many diffs came from a pre-mods-era
+  direct-Data mod or Larian patches, and chose manual per-file review rather than
+  automated authorship labels. Pass 1 is curated and collected: **527 extended /
+  18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
+  **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
+  entries. Entry/key review is verified. Remaining: **148 unlisted treasure tables**,
+  14 audit findings (6 incomplete Character overrides + 8 ambiguous definitions),
+  the owner's ability edits, and eventual source cleanup/migration into a minimal
+  set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
+  regenerates review diffs without touching flags/manifest. Workflow and batch
+  safeguards: `docs/attribution-workflow.md`; current evidence: `docs/HANDOVER.md`.
+  Related: the balance-mod split item below.
 
 - **Review-workflow fix: table-level treasure flags (found in the Phase 3 audit,
   2026-12-26)**: the classifier's flat name-keyed parser makes subtable flag
@@ -35,7 +30,9 @@ when they graduate. Date each entry; delete when done or rejected.
   (hierarchy-aware: header + all subtable/object lines as one unit) and to
   surface legacy entries as their own category. `build_variant_stats.py`
   already computes the table-level changed-set itself, so v1 builds are
-  correct; this fix is for trustworthy future curation.
+  correct; this fix is for trustworthy future curation. **Pass-1 evidence
+  2026-12-27:** 148 unlisted tables still ship through the Extended/Dev default
+  (147 changed + 1 absent from vanilla), so this is the next curation gate.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

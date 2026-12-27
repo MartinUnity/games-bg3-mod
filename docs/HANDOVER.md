@@ -2,18 +2,25 @@
 
 ## Open right now
 
-- **MANUAL ATTRIBUTION REVIEW READY (2026-12-27, `feat/override-file-probe`) — owner reviews per-file diffs; no flags changed.**
-  Owner ruled that manual review is easiest; there is no reliable old-mod reference or
-  comprehensive keep-list, so classifier/attribution labels remain provisional. Added
-  `python3 tools/variant_review.py diffs [FILE ...]`: regenerates current layer-vs-vanilla
-  diffs without reading/changing flags or manifest, with exact/unique file selectors and
-  XP-skip/treasure-scope headers. Six fixtures pass. Real GustavDev `Passive.txt`
-  regeneration exited 0; flags + manifest SHA256 hashes and git diffs stayed unchanged.
-  Provisional flag join: 834 unique-payload + 566 drift + 373 addition + 42 edited-own
-  rows, plus 155 generator-skipped XP keys and 24 ignored subtable rows (1,994 total).
-  Workflow + batch safeguards: `docs/attribution-workflow.md`. **Next:** owner identifies
-  the one old testing exception in the GustavDev Passive diff and the exact drop batch;
-  apply only that explicit batch, then collect/build/compare before the next file.
+- **CURATION PASS 1 CHECKPOINT (2026-12-27, `feat/override-file-probe`) — entry/key flags curated; treasure + 14 findings open.**
+  Owner completed the manual pass. Projection and the chair are intentionally `skip`;
+  the only correction needed was `Target_controlUndead` → `Target_ControlUndead` (also
+  `skip`), after which flags + manifest contain 1,994 valid unique rows: **527 extended /
+  18 dev / 1,449 skip**, no `core` or `both`, zero uncurated. Actual flag meanings are
+  now documented as extended = Extended+Dev, dev = Dev-only, both = all three.
+  `collect --strict` succeeds and the generator reports **zero stale lines**. Offline
+  builds succeed: **Core 32 / Extended 40 / Dev 40 pak entries**; Core audits 219 new
+  workspace definitions with zero findings. Full pre/post comparison removed **1,292
+  entry blocks and added zero**; generated `Spell_Shout.txt` and `Spell_Target.txt`
+  disappear entirely. `Target_ControlUndead` and Projection are absent as intended;
+  the chair is absent from Dev. README regenerated at **871 definitions = 632 new /
+  231 overridden / 8 identical**.
+  **Open:** 148 unlisted treasure tables (147 changed + 1 absent from vanilla) still
+  ship through the Extended/Dev default and need table-level curation. The audit has
+  **14 findings**: 6 incomplete Character overrides + 8 ambiguous vanilla definitions
+  (`MaxXPLevel` + 7 treasure tables). Strict therefore remains opt-in. Owner's smaller
+  ability edits and eventual source-file cleanup/migration are separate next steps.
+  **No pak was installed or switched; nothing was pushed.**
 
 - **PRE-PACK CONTENT AUDIT ADDED (2026-12-27, `feat/override-file-probe`) — additions/overrides detected globally; strict gate is opt-in.**
   `tools/audit_content.py` compares unique `(kind, name)` blocks in the actual staged
@@ -25,7 +32,7 @@
   override strict-fail / complete override strict-pass, missing RootTemplate,
   malformed/unsupported input, ambiguous vanilla, trailing comments, and
   treasure/directive parsing.
-  Real Extended staging (refreshed after parser hardening):
+  Pre-curation Extended baseline (historical; current pass-1 state is above):
   **2,163 definitions = 632 new / 1,510 overridden / 21 identical; 623 findings**
   (560 incomplete legacy overrides + 63 ambiguous vanilla names; one identical
   treasure directive is included in the total). Final builds: Core/Extended/Dev/

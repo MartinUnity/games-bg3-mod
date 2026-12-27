@@ -53,13 +53,15 @@ tools/pack_mod.sh mods/chaos-reinforcements --variant extended --audit-strict
 # Equivalent: AUDIT_STRICT=1 tools/pack_mod.sh ...
 ```
 
-The first real Extended measurement (2026-12-27, refreshed after parser
-hardening) was **2,163 unique definitions: 632 new / 1,510 overridden / 21
-identical** (including one identical treasure directive), with **623 findings**
-(560 incomplete overrides and 63 ambiguous vanilla names). Strict mode is
-therefore opt-in until the inherited blocks are reviewed; the warnings are a
-cleanup queue, not proof of authorship or of an in-game failure in every case.
-No pak was installed while measuring this baseline.
+The pre-curation Extended baseline (2026-12-27, after parser hardening) was
+**2,163 unique definitions: 632 new / 1,510 overridden / 21 identical**, with
+**623 findings**. After the owner's curation pass 1, the verified Extended build
+is **871 definitions: 632 new / 231 overridden / 8 identical**, with **14
+findings** (6 incomplete Character overrides and 8 ambiguous vanilla names).
+Another **148 unlisted treasure tables** still ship through the generator's
+Extended/Dev default and need table-level curation. Strict mode therefore
+remains opt-in; findings are a cleanup queue, not proof of authorship or of an
+in-game failure in every case. No pak was installed during either measurement.
 
 ## Regenerate the README overview
 

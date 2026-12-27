@@ -294,11 +294,14 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    file, so blocks new since curation v1 currently need manually appended flag lines (or
    an incremental-generator enhancement). Owner-driven attribution batches:
    `docs/attribution-workflow.md`.
-3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Values are `both`, `core`,
-   `extended`, `dev`, `skip`; `,1` and legacy `?` mean uncurated. Then run
-   `python3 tools/variant_review.py collect --strict`, which writes
+3. **Curate:** edit tracked `variant-review/v3-flags.txt`. Actual shipping meanings are
+   `core` = Core-only, `extended` = Extended+Dev, `dev` = Dev-only, `both` = all three,
+   and `skip` = none; `,1` and legacy `?` mean uncurated (comma is not a list separator).
+   Then run `python3 tools/variant_review.py collect --strict`, which writes
    `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
-   **This is a manual gate today — `pack_mod.sh` does not enforce it.**
+   **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
+   (2026-12-27) produced 527 extended / 18 dev / 1,449 skip with no core/both rows;
+   148 unlisted treasure tables still ship by default and await table-level review.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own

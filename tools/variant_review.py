@@ -20,11 +20,11 @@ tracked (curation syncs via git); v3-review/ diffs are gitignored + regenerable.
 
 Flag values (last field of each flags line):
   both,1    UNCURATED, tentatively both   <- delete ",1" when you curate
-  both      curated: ship in Core AND Extended
+  both      curated: ship in Core AND Extended AND Dev (all three)
   core      curated: Core only
-  extended  curated: Extended only
-  dev       curated: Dev pak only (local experiments; dev pak = Extended + dev)
-  skip      curated: ship in neither (current vanilla wins)
+  extended  curated: Extended AND Dev (not Core)
+  dev       curated: Dev only (local experiments)
+  skip      curated: ship in none of the variants
   ?         legacy: category default (additions->both, edits/drift->extended), uncurated
 
 Usage:

@@ -1,9 +1,12 @@
 # Owner-driven attribution and re-curation
 
-Status 2026-12-27: the owner chooses **manual review of per-file diffs**. There
-is no reliable old-mod reference or comprehensive own-change keep-list, so the
-labels in `attribution-v1.txt` and `v3-classification.txt` are review aids, not
-authorship proof. No flags or source content are changed by the diff tool.
+Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
+The 1,994 flags/manifest rows are valid and curated (527 extended / 18 dev /
+1,449 skip), and offline comparison removed 1,292 entry blocks with zero
+additions. Entry/key curation is verified; **148 unlisted treasure tables and
+14 audit findings remain open**, as do the owner's ability edits and eventual
+source cleanup. Classifier/attribution labels remain review aids, not authorship
+proof. No flags or source content are changed by the diff tool.
 
 ## Regenerate review diffs safely
 
@@ -31,8 +34,9 @@ operation that writes the manifest after decisions are edited.
 
 ## What to review
 
-Start with ordinary entry/key files; the GustavDev `Passive.txt` diff is the
-first owner-selected example. Diff headers mark special cases:
+Pass 1 covered the ordinary entry/key files, beginning with the GustavDev
+`Passive.txt` example. The next review is table-level treasure curation. Diff
+headers mark special cases:
 
 - `SKIPPED by generator (XPData variant)`: do not spend attribution time here.
   The current flags contain 155 such key rows, and the generator excludes those
@@ -41,13 +45,16 @@ first owner-selected example. Diff headers mark special cases:
   ignored. The current flags contain 24 such rows. Use table-level review before
   re-curating treasure; do not treat a subtable diff as an independent decision.
 - Unlisted changed tables and legacy blocks can be absent from the flat flags
-  file. Check generator/classifier reports rather than assuming the flags are a
-  complete inventory.
+  file. After pass 1, **148 unlisted treasure tables** still ship through the
+  Extended/Dev default (147 changed + 1 absent from vanilla). Check
+  generator/classifier reports rather than assuming the flags are a complete
+  inventory.
 
-The provisional join against `attribution-v1.txt` currently gives 834
+The initial provisional join against `attribution-v1.txt` gave 834
 `unique-payload`, 566 baseline-drift, 373 addition-candidate, and 42
 edited-own-content rows, plus the 155 skipped XP and 24 ignored subtable rows.
-These numbers prioritize review; they do not prove ownership.
+Those numbers prioritized the first review; they did not prove ownership. The
+verified pass-1 decision matrix is recorded in `docs/HANDOVER.md`.
 
 Do not use the retained old unpack as an automatic Larian-drift oracle without
 establishing its provenance. For example, carry multipliers are `70/90/100` in
@@ -59,7 +66,8 @@ that unpack, `7/9/10` in current vanilla, `35/45/50` at the git baseline, and
 For each reviewed block, make two independent decisions:
 
 1. **Attribution:** keep, drop, or undecided.
-2. **Variant, only if kept:** `both`, `core`, `extended`, or `dev`.
+2. **Variant, only if kept:** `both` (all three), `core` (Core-only),
+   `extended` (Extended+Dev), or `dev` (Dev-only).
 
 A confirmed drop becomes `flag=skip` (ships nowhere; current vanilla wins).
 Leave undecided rows at their current flag until reviewed. Do not use
