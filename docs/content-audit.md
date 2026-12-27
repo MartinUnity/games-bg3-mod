@@ -57,10 +57,14 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 **2,163 unique definitions: 632 new / 1,510 overridden / 21 identical**, with
 **623 findings**. At the pass-1 checkpoint, Extended was **871 definitions: 632 new
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
-200-table review inventory. After main v4.2 integration and the subsequent curation batches, current
-Extended is **755 definitions: 633 new / 119 overridden / 3 identical**, with
-**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **773 =
-633 / 134 / 6** with the same seven findings. The generator reports 0 unlisted
+200-table review inventory. After main v4.2 integration, the subsequent curation batches,
+and the 2026-12-27 six-Character completeness fixes, current Extended is
+**755 definitions: 633 new / 117 overridden / 5 identical**, with only **1 finding**:
+`MaxXPLevel` has differing current-vanilla definitions. Dev is **773 = 633 / 132 / 8**
+with the same single finding. The six restored fields were `SoundSize="Huge"` for
+`Companion_GiantSpider_5`, `SpellCastingAbility="Wisdom"` for `Companion_Raven`, and
+`Strength` / `Strength` / `Dexterity` / `Strength` for the Air / Earth / Fire / Water
+Myrmidon wildshapes. The generator reports 0 unlisted
 changed tables and **0 open review decisions**; original queue closed, after the
 unique-chest skips, necklace/ring keeps, four cloth-armor keeps, the approved
 LOW_JewelTrader / WYR_Danthelon_Trader ring-stock batch, batch 081's six

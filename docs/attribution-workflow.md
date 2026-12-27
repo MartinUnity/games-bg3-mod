@@ -49,9 +49,10 @@ Observation 023 loaded the exact approved build and produced two valid probable 
 with guaranteed non-ring output but no custom ring; this is not positive low-percent or
 rate proof. Observation 024 then proved a temporary guaranteed Arron parent override in
 actual vendor stock after controlled depletion/reset; approved Danthelon/LOW stock and
-rate remain unverified. Seven audit findings, the owner's ability edits, remaining
-wearable/ring coverage and live vendor verification, and eventual source cleanup remain
-open. Classifier/attribution labels remain review aids, not authorship proof. No
+rate remain unverified. The six incomplete Character findings were completed on
+2026-12-27; only the ambiguous `MaxXPLevel` current-vanilla definition remains from
+that audit queue. The owner's ability edits, remaining wearable/ring coverage and live
+vendor verification, and eventual source cleanup remain open. Classifier/attribution labels remain review aids, not authorship proof. No
 flags, manifest rows, or source content are changed by the diff tool.
 
 ## Regenerate review diffs safely
