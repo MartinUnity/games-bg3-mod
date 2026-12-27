@@ -2117,3 +2117,9 @@ GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_SharranInformer
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_SharessCaress_Bartender_Trade :: skip
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_FigaroSister_Trader :: skip
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_FireworksHouse_BaniteClerk02 :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable MagicItems :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable TUT_BackupCambion_Reward :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable ST_DEN_Trader_Ranged_Arrows :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_DeadTiefling :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_Stash_Valuables :: extended
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Village_SleepingBugbear :: extended
