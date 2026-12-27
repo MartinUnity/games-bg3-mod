@@ -4,18 +4,22 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-79 decisions; **121 winning-table decisions remain open**, all unlisted changed
+80 decisions; **120 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,022 rows: 529 extended / 18 dev / 1,475 skip**, zero uncurated. Eagle/Gnoll
+**2,024 rows: 531 extended / 18 dev / 1,475 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
 extended, resolved 22 body/cloak/orphan-leaf clothes routes as covered while
 retaining every one as `extended`, skipped the two unique UND_Tower chest
 overrides, reaffirmed six necklace tables plus `FOR_Random_Ring` /
-`Clothes_Magic_Random`, then reaffirmed the final four cloth-armor tables.
-Seven audit findings, the owner's ability edits, the expanded pre-PR
-wearable/ring coverage and boundary task, and eventual source cleanup remain
+`Clothes_Magic_Random`, reaffirmed the final four cloth-armor tables, then approved
+`0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
+Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
+own-module custom pak treasure tables (not existing-vanilla redefinitions) and independent
+guaranteed rolls at shoes level 8 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
+Seven audit findings, the owner's ability edits, remaining wearable/ring coverage and
+live vendor verification, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids, not authorship proof. No
 flags, manifest rows, or source content are changed by the diff tool.
 
@@ -84,7 +88,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 79, leaving **121 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 80, leaving **120 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -357,8 +361,8 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the gold/valuables and unique-chest batches, current Extended is **174 tables /
-1,069 references / 0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
+after the gold/valuables, unique-chest, and ring-trader batches, current Extended is
+**175 tables / 1,075 references / 0 variant-only errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a
 current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
 
@@ -372,6 +376,38 @@ Do not use the retained old unpack as an automatic Larian-drift oracle without
 establishing its provenance. For example, carry multipliers are `70/90/100` in
 that unpack, `7/9/10` in current vanilla, `35/45/50` at the git baseline, and
 `125/140/150` in the repo.
+
+### Ring trader stock + live treasure/boundary probes (2026-12-27)
+
+Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
+`LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was byte-identical
+to current vanilla. Danthelon's whole-table review found only a missing current-vanilla
+guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner explicitly approved
+restoring those two lines. Each table's final diff against current vanilla is only the
+two ring lines. No necklace or clothes-parent route changed. Actual vendor wiring/stock
+remains unverified.
+
+Observation 021 proved own-module loading of new custom treasure tables and explicit
+`GenerateTreasure` treasure levels; existing-vanilla table redefinition remains unproven. `ST_ClothArmor_Shoes` level 8 produced one green/+1
+and one blue/+2 pair; `Clothes_Magic_Random` level 14 produced one SL7+ pool item plus
+one SL14+ blue/+2 necklace. Overlapping guaranteed subtables rolled independently in
+both tables; the owner kept that multi-item behavior for this PR. Boots and robe
+boundaries were not individually probed. The raw-console repeat suppression followed
+the inventory recipient in that probe session; fresh recipients/reloads worked and
+finder reuse was safe. This is not normal loot semantics (GOTCHAS §14).
+
+Strict collect is deterministic at **2,024 = 531 extended / 18 dev / 1,475 skip**, zero
+uncurated or stale. Queue accounting is **80 resolved / 120 open**, all unlisted;
+original `review.tsv` SHA256 is unchanged. Core stage is byte-identical. Extended/Dev
+change only `TreasureTable.txt`: **174 → 175 tables / 1,069 → 1,075 refs**, adding only
+LOW and changing only Danthelon among common tables; the other 173 common tables are
+byte-identical. Both gates have **0 errors / 2 inherited warnings**. Audits: Core **220
+new / 0 findings**, Extended **848 = 633 / 212 / 3**, Dev **866 = 633 / 227 / 6**, same
+seven findings; **32 tests pass**. README regenerated canonically at **633 / 212 / 3**.
+Offline paks retain **34 / 42 / 42 entries**, all nine `.lsf` round-trips match, and the
+exact pre-probe Core pak was restored; the new ring-trader paks are NOT installed.
+Artifacts: `build/treasure-review/ring-trader-final/`, `ring-trader-resolved.tsv`, and
+observation 021. This section supersedes the earlier open boundary/probe task status.
 
 ## Record and apply decisions in small batches
 

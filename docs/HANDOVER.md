@@ -2,6 +2,46 @@
 
 ## Open right now
 
+- **RING TRADER STOCK + TREASURE/BOUNDARY PROBES (2026-12-27, `feat/override-file-probe`) — 2 extended table overrides; 120 decisions open.**
+  Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
+  `LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was identical
+  to current vanilla. Danthelon's whole-table review found only a missing
+  current-vanilla guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner
+  explicitly approved restoring it. The final diff of EACH table against current
+  vanilla is only the two ring lines. No necklace or clothes-parent routes changed.
+  Live observation 021 on Extended proved own-module loading of **new custom**
+  treasure tables (not existing-vanilla redefinitions) and raw-client
+  `Osi.GenerateTreasure`: a custom `FOR_Random_Ring` roll produced a
+  real +1 Strength ring, and argument 3 set the treasure level independently of the
+  level-7 characters. Raw-console repeat suppression followed the inventory recipient
+  in this probe session: a fresh recipient or clean reload was required, while finder
+  reuse worked. That is a probe-harness caveat, not normal chest/corpse/vendor loot
+  semantics. Raw client calls do not appear in the server Chaos log.
+  Boundary results: `ST_ClothArmor_Shoes` level 5 gave one green/+1 pair; level 8 gave
+  **two** pairs (green/+1 and blue/+2). `Clothes_Magic_Random` level 13 gave one
+  green/+1 Charisma necklace; level 14 gave **two** blue/+2 items (Wisdom necklace and
+  Constitution clothes). Overlapping guaranteed subtables therefore rolled
+  independently in both tables. The owner chose **KEEP this multi-item behavior for
+  this PR**; no band edits were made. Boots level 8 and robe levels 4/7/9/12/22+ were
+  not individually probed. Actual binary encounter wiring and vendor stock remain
+  unverified.
+  Strict collect is **2,024 rows = 531 extended / 18 dev / 1,475 skip**, zero
+  uncurated or stale. Queue accounting is **80 resolved / 120 open**, all unlisted.
+  Core stage is byte-identical; Extended/Dev change only `TreasureTable.txt`:
+  **174 → 175 tables / 1,069 → 1,075 refs**, adding only LOW and changing only
+  Danthelon among common tables; the other 173 common tables are byte-identical.
+  Both gates have **0 errors / 2 inherited warnings**. Audits: Core **220 new / 0
+  findings**; Extended **848 = 633 / 212 / 3**; Dev **866 = 633 / 227 / 6**, with the
+  same seven findings. **32 tests pass**; README regenerated at **633 / 212 / 3**.
+  Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf` round-trips match.
+  **The profile was restored to the exact pre-probe Core pak** (753,931 bytes,
+  SHA256 `492da4ba…`); the new ring-trader paks are NOT installed. Evidence:
+  `build/treasure-review/ring-trader-final/` and observation 021. **Next:** an
+  existing-vanilla treasure-table override probe (Danthelon's restored guaranteed
+  RevivifyScrolls roll is the positive witness), a live vendor wiring/stock verification
+  plan, the necklace guaranteed/duplicate route,
+  remaining wrapper/parent coverage, then the 120 unlisted decisions.
+
 - **FOUR CLOTH-ARMOR ROUTES REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 4 extended keeps; 121 decisions open, all unlisted.**
   Owner kept `ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, `ST_ClothArmor`, and
   `EquipmentTrader_BodyArmor_Cloth_Magic` as `extended`, with boundary/vendor

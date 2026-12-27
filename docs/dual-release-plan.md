@@ -208,9 +208,12 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   progression intact, chaos content present; extended: current behavior).
   v2 local test paks built at `build/release/v4.0.2/` (NOT published): owner
   verifies XP curve applies (level 2 at 26 XP, cap 50), then loot tables.
-  ⚠️ Still unproven from a pak: TreasureTable.txt overrides (no shipped mod
-  does it) — V5 validates. Also validates Core mobs whose Equip.lua gear refs
-  resolve to Extended-only entries.
+  ⚠️ Custom/new TreasureTable.txt tables are PROVEN from the own-module Extended pak
+  (observation 021: custom ring and shoes tables generated real items). Redefining an
+  existing vanilla treasure table remains unproven; the approved Danthelon/LOW build is
+  the candidate next probe. Full V5 both-variant validation and actual encounter/vendor
+  wiring also remain open, including Core mobs whose Equip.lua gear refs resolve to
+  Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):
@@ -302,15 +305,17 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables batches, flags + manifest have **2,022 rows: 529 extended / 18 dev /
-   1,475 skip**, with **121 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables batches, flags + manifest have **2,024 rows: 531 extended / 18 dev /
+   1,475 skip**, with **120 open table decisions**, all unlisted. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
    22 clothes alternate/orphan routes as covered while retaining all 22 as
    `extended`, skipped two unique UND_Tower chest overrides, reaffirmed six necklace
-   tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`, then reaffirmed the final
-   four cloth-armor tables (no flag diff for those keeps). Evidence:
+   tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`, reaffirmed the final
+   four cloth-armor tables (no flag diff for those keeps), then approved `0,65;1,1`
+   ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
+   Danthelon's missing current-vanilla RevivifyScrolls subtable. Evidence:
    `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence

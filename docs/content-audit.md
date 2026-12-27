@@ -57,17 +57,19 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 **2,163 unique definitions: 632 new / 1,510 overridden / 21 identical**, with
 **623 findings**. At the pass-1 checkpoint, Extended was **871 definitions: 632 new
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
-200-table review inventory. After main v4.2 integration and the SharedDev clear,
-ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and
-Shared gold/valuables, clothes-coverage, and necklace/ring batches, current
-Extended is **847 definitions: 633 new / 211 overridden / 3 identical**, with
-**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). The generator
-reports 121 unlisted changed tables and **121 open review decisions**, all
-unlisted, after the unique-chest skips, necklace/ring keeps, and four cloth-armor
-keeps; see `docs/attribution-workflow.md`.
+200-table review inventory. After main v4.2 integration and the subsequent curation batches, current
+Extended is **848 definitions: 633 new / 212 overridden / 3 identical**, with
+**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **866 =
+633 / 227 / 6** with the same seven findings. The generator reports 120 unlisted
+changed tables and **120 open review decisions**, all unlisted, after the
+unique-chest skips, necklace/ring keeps, four cloth-armor keeps, and the approved
+LOW_JewelTrader / WYR_Danthelon_Trader ring-stock batch; see
+`docs/attribution-workflow.md`.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
-failure in every case. No pak was installed during these measurements.
+failure in every case. The ring-trader measurements were offline. Observation 021
+used a separately authorized Extended probe pak, and the exact pre-probe Core pak
+was restored afterward.
 
 ## Variant-staged treasure references
 
@@ -90,8 +92,8 @@ is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equ
 and root templates are not evaluated. Gate vanilla scope is the four normal layers;
 review's whole-extract context also includes Honour, so Honour-only definitions fail
 closed in the gate. The post-special-skip Extended baseline was 186 tables / 1,086
-refs; after the Shared gold/valuables skip batch, current Extended is **176 tables /
-1,073 refs / 0 variant-only errors / 2 already-vanilla warnings**. PLA remains
+refs; after the subsequent curation and ring-trader batches, current Extended is
+**175 tables / 1,075 refs / 0 variant-only errors / 2 already-vanilla warnings**. PLA remains
 intentionally omitted; the three active-identical comment overrides and ten
 Shared gold/valuables overrides are removed. In the current-stage copy,
 removing `ST_ArmorShield` still produces 2 errors; removing either SharedDev

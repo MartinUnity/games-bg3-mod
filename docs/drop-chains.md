@@ -113,7 +113,7 @@ Done by editing only `Clothes_Magic_Random`; the entire existing injection surfa
 1. The 6 `_1` necklaces appended to the existing SL 7+ subtable → 30-item pool (max spread, chosen over separate subtables).
 2. New subtable `"1,1"` SL 14+ with the 6 `_2` necklaces.
 
-Because **all eligible subtables roll independently** (see §3 / Example 3 in the Larian doc), at player level 14+ every magic-clothes drop yields **two** items: one from the 30-item SL7+ pool and one guaranteed `_2` necklace. Below 14, the `_1` necklaces simply add to the 30-item pool.
+Larian's documentation says **all eligible subtables roll independently** (see §3 / Example 3). Observation 021 later confirmed this for `GenerateTreasure` at explicit level 14: one item from the 30-item SL7+ pool plus one guaranteed `_2` necklace. The current structure therefore yields **two items per successful GenerateTreasure parent roll at 14+**; actual binary encounter/vendor parent rolls are not individually verified. Below 14, the `_1` necklaces simply add to the 30-item pool. The owner chose to **keep this multi-item behavior for this PR** (current status in §13).
 
 Probability per goblin corpse (level 7–13): 1/66 × 4/9 × 1/30 ≈ 0.00028 per specific necklace, plus the much larger exploration-pool surface at 0.5–1.5% parent roll.
 
@@ -287,4 +287,54 @@ uncurated and byte-identical. Queue accounting is **79 resolved / 121 open**, al
 unlisted; no earlier-listed rows remain. All generated stages are byte-identical,
 so no pak rebuild was needed. Gates remain **174 tables / 1,069 refs / 0 errors /
 2 inherited warnings**; audits and **32 tests** are unchanged. Evidence:
-`build/treasure-review/cloth-four-*`.
+`build/treasure-review/cloth-four-*`. Current boundary/probe status is in §13.
+
+## 13. Ring trader stock and live boundary probes (2026-12-27)
+
+Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
+`LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was byte-identical
+to current vanilla. Danthelon's whole-table review found only a missing current-vanilla
+guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner explicitly approved
+restoring those two lines. The final diff of EACH table against current vanilla is only:
+
+```txt
+new subtable "0,65;1,1"
+object category "T_FOR_Random_Ring",1,0,0,0,0,0,0,0
+```
+
+This is a table-roll chance followed by the existing one-ring level selector, not a
+proven vendor-restock probability. No necklace or clothes-parent route changed. Actual
+vendor wiring/stock remains unverified because the story connection is binary.
+
+Observation 021 used a separately authorized Extended pak and raw client console.
+Custom `FOR_Random_Ring` generated a real +1 Strength ring, proving own-module loading
+of new custom treasure tables after relocation; existing-vanilla table redefinition
+remains unproven. Argument 3 of `Osi.GenerateTreasure`
+set the treasure level independently of the level-7 characters. Repeated raw calls were
+suppressed per inventory recipient in this probe session; fresh recipients or clean
+reloads worked, and finder reuse was safe. This harness behavior is not normal loot
+semantics (GOTCHAS §14).
+
+Boundary results:
+
+- `ST_ClothArmor_Shoes`: explicit level 5 control produced one green/+1 pair; level 8
+  produced **two** pairs, green/+1 and blue/+2.
+- `Clothes_Magic_Random`: explicit level 13 produced one green/+1 Charisma necklace;
+  level 14 produced **two** blue/+2 items, a Wisdom necklace and Constitution clothes.
+
+Overlapping guaranteed subtables therefore rolled independently in both tables. The
+owner chose **KEEP this multi-item behavior for this PR**; no band edits were made.
+Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
+Actual binary encounter drops and vendor stock remain unverified.
+
+Current state after the batch: flags + manifest **2,024 = 531 extended / 18 dev /
+1,475 skip**, zero uncurated or stale; queue **80 resolved / 120 open**, all unlisted.
+Core stage is byte-identical. Extended/Dev change only `TreasureTable.txt`: **174 → 175
+tables / 1,069 → 1,075 refs**, adding only LOW and changing only Danthelon among common
+tables; the other 173 common tables are byte-identical. Both gates have **0 errors / 2
+inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **848 = 633 /
+212 / 3**, Dev **866 = 633 / 227 / 6**, same seven findings; **32 tests pass**. README
+is **633 / 212 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf`
+round-trips match. The profile was restored to the exact pre-probe Core pak; the new
+ring-trader paks are NOT installed. Evidence: `build/treasure-review/ring-trader-final/`
+and observation 021. Older batch counts above are historical; this section is current.

@@ -1089,9 +1089,13 @@ promote to AGENTS.md if a session could trip over it without looking.
 - **Proven routes from the own module folder** (`Public/<Folder>/Stats/Generated/...`):
   entry redefinition with **vanilla OR invented file names** (controlled Greataxe probe
   below), key override (d20initiative ships `key "InitiativeDie","20"` in its own
-  Data.txt over vanilla's 4), and invented names for additions (ManyMoreMonsters'
-  "MMM Character.txt" and our `CHAOS_*.txt`). **Not yet proven from a pak:
-  TreasureTable.txt overrides** (no shipped mod does it) — V5 in-game validation pending.
+  Data.txt over vanilla's 4), invented names for additions (ManyMoreMonsters'
+  "MMM Character.txt" and our `CHAOS_*.txt`), and **custom/new TreasureTable.txt tables
+  from a pak** (observation 021: custom `FOR_Random_Ring` and `ST_ClothArmor_Shoes`
+  generated real items from the Extended pak through raw-console `Osi.GenerateTreasure`
+  after relocation). **Redefining an existing vanilla treasure table remains unproven**;
+  the approved Danthelon/LOW build is the candidate next probe. Binary encounter→table
+  wiring and actual vendor stock are separate routes and remain unverified; see §14.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
   Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
@@ -1129,14 +1133,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
   comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
   unlisted report excludes listed and set-hidden tables, so it is not the full review
-  inventory (121 unlisted and 121 open decisions, all unlisted, after the
+  inventory (120 unlisted and 120 open decisions, all unlisted, after the
   SharedDev/ring/WLD/shield/weapon/special/gold-valuables batches, shoes/boots
-  reaffirmation, clothes coverage, necklace/ring ruling, and four cloth-armor keeps).
+  reaffirmation, clothes coverage, necklace/ring ruling, four cloth-armor keeps, and
+  ring-trader stock).
   Global-vanilla notes use the audit's whole extract
   (including Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
   names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
   batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
-  collisions are errors. Current Extended: **174 tables / 1,069 refs / 0 variant-only
+  collisions are errors. Current Extended: **175 tables / 1,075 refs / 0 variant-only
   errors / 2 already-vanilla warnings**. Removing `ST_ArmorShield` in a current-stage
   copy still produces 2 errors; the two SharedDev supply tables are identical to vanilla
   Shared and their removal mutations produce 0 errors.
@@ -1205,3 +1210,24 @@ Consequences:
 - Same-UUID variant swaps (Core/Extended/Dev paks) are safe file-wise, but after any
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
+
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021, 2026-12-27)
+
+- Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
+  inventoryHolder, tableID, level, finder)` worked there and generated real items from
+  custom own-module pak tables. These were new custom tables, not existing-vanilla
+  redefinitions; the latter remains unproven. Argument 3 is the effective **treasure level**, independent
+  of character level: level-7 characters produced the predicted explicit-level 5/8/13/14
+  bands. Never use `Osi.SetLevel` for this; it historically hard-crashed bg3.exe.
+- Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
+  produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
+  Changing finder alone did not unlock A; a fresh recipient or clean reload did, and
+  reusing the finder worked. This is a raw-probe-route observation, **not** normal
+  chest/corpse/vendor loot semantics. Calls may print no output; the inventory change
+  is the witness. Raw client calls do not appear in the server ChaosReinforcements.log.
+- Overlapping guaranteed subtables rolled independently in two live probes:
+  `ST_ClothArmor_Shoes` at explicit level 8 produced one green/+1 and one blue/+2 pair;
+  `Clothes_Magic_Random` at explicit level 14 produced one SL7+ pool item plus one SL14+
+  blue/+2 necklace. The owner chose to **keep this multi-item behavior for this PR**.
+  Boots level 8 and `ST_ClothArmor` levels 4/7/9/12/22+ were not individually probed.
+  Actual binary encounter wiring and vendor stock remain unverified.

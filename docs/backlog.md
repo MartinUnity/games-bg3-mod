@@ -12,7 +12,7 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **121 open winning-table treasure
+  entries. Entry/key review is verified. Remaining: **120 open winning-table treasure
   decisions**, all unlisted changed (no earlier-listed, absent, or set-hidden rows).
   Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all 107 custom
   weapons, retained vanilla PLA, skipped three active-identical comment overrides,
@@ -20,7 +20,12 @@ when they graduate. Date each entry; delete when done or rejected.
   tables as extended, resolved 22 clothes alternate/orphan routes as covered while
   retaining all 22 as `extended`, skipped two unique UND_Tower chest overrides,
   reaffirmed six necklace tables plus `FOR_Random_Ring` / `Clothes_Magic_Random`,
-  then reaffirmed the final four cloth-armor tables as `extended`.
+  reaffirmed the final four cloth-armor tables as `extended`, then approved
+  `0,65;1,1` ring stock in `LOW_JewelTrader` and `WYR_Danthelon_Trader` and restored
+  Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 proved
+  own-module custom pak treasure tables (not existing-vanilla redefinitions) and the
+  shoes level-8 / clothes level-14 independent rolls; the owner kept that multi-item
+  behavior for this PR.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -31,8 +36,8 @@ when they graduate. Date each entry; delete when done or rejected.
 - **Treasure curation + pack-gate integration (review tooling + standalone
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
-  implemented and verified. The owner batches applied 79 decisions; remaining:
-  owner review of 121 open winning tables in the remaining Gustav/Shared unlisted
+  implemented and verified. The owner batches applied 80 decisions; remaining:
+  owner review of 120 open winning tables in the remaining Gustav/Shared unlisted
   changed tables; no earlier-listed rows remain; append decisions only
   on winner rows; decide separately when to remove the 24 ignored legacy subtable rows. Measure
   Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
@@ -46,33 +51,32 @@ when they graduate. Date each entry; delete when done or rejected.
   cloth-armor tables, `FOR_Random_Ring`, and `Clothes_Magic_Random` are retained
   `extended`; this is not authorization to delete them. Use `Clothes_Magic_Random`
   as the canonical pool for all 60 wearables and `FOR_Random_Ring` for the 12 custom
-  rings. The clothes pool
-  has **60 direct items / 26 occurrences / 25 parents / 35 root reachers**, with
-  `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at `0,65;1,1` (about 1.5%).
-  The ring selector has **12 items / 24 parents / 34 root reachers** but **zero
-  name-based trader-like direct parents or root reachers** in the readable graph.
+  rings. The clothes pool has **60 direct items / 26 occurrences / 25 parents / 35
+  root reachers**, with `DEN_Weaponsmith_Trade` + `ST_DEN_Trader_Ranged_Arrows` at
+  `0,65;1,1` (about 1.5%). The ring selector has **12 items / 24 parents / 34 root
+  reachers**. Its readable graph formerly had zero trader-like roots; the owner has
+  since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader` and
+  `WYR_Danthelon_Trader`. Actual vendor wiring/stock remains unverified.
+  **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
+  shoes level 8 and `Clothes_Magic_Random` level 14. The owner kept the resulting
+  multi-item behavior; no band edits were made.
   Before PR:
-  1. Complete the intended very-low-chance mob-drop and specific-trader routes for
-     both families: decide the unwired body/cloak/shoes/boots vendor wrappers and
-     add custom-ring trader stock, then verify actual stock in-game.
+  1. Verify actual stock for the two new ring-trader overrides and complete the
+     intended very-low-chance mob-drop/specific-trader routes, including the unwired
+     body/cloak/shoes/boots vendor wrappers.
   2. Choose the necklace vendor's low-percent roll (currently guaranteed `1,1`)
      and resolve `DEN_Weaponsmith_Trade`'s duplicate guaranteed vendor-chain plus
      direct all-clothes routes.
-  3. Decide the level-14+ behavior: `Clothes_Magic_Random` has independently
-     eligible SL7+ (30 items) and SL14+ (six tier-2 necklaces) subtables, so one
-     successful parent roll can yield two items; the ring selector has one eligible
-     band and yields one ring.
-  4. Decide all-clothes coverage in ring-only parents
+  3. Decide all-clothes coverage in ring-only parents
      `FOR_ThayanCellar_Coffin_First` (no clothes roll) and
      `FOR_Village_SleepingBugbear` (separate 50% shoes-only roll). Shared parent
      subtables can be weighted alternatives, not independent ring+clothes rolls.
-  5. Review the kept cloth tables' on-paper boundary overlaps and guaranteed vendor
-     rolls: shoes/boots share level 8; robes share levels 4, 7, 9, 12, and 22+.
-     `EndLevel` is inclusive per Larian's document, but actual boundary behavior is
-     not in-game proven. Include DisplayCase's frequency weights in the design.
+  4. Review guaranteed vendor rolls and DisplayCase frequency weights. Boots level 8
+     and robe levels 4/7/9/12/22+ remain individually unprobed; shoes level 8 and
+     `Clothes_Magic_Random` level 14 are proven and intentionally retained.
   Preserve tier level gating, avoid duplicate rolls, run
   `validate_staged_treasure.py`, and verify actual drops/vendor stock in-game.
-  All earlier-listed rows are now resolved; the remaining 121 decisions are unlisted.
+  All earlier-listed rows are now resolved; the remaining 120 decisions are unlisted.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

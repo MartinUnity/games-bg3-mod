@@ -414,6 +414,8 @@ GustavDev/Stats/Generated/Data/Status_BOOST.txt :: entry SHA_NIGHTSONG_GROUNDED 
 GustavDev/Stats/Generated/Data/Status_BOOST.txt :: entry HEALTHBOOST_HARDCORE :: extended
 GustavDev/Stats/Generated/TreasureTable.txt :: subtable 8,1;9,1;10,1 :: extended
 GustavDev/Stats/Generated/TreasureTable.txt :: subtable 9,1 :: extended
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_Danthelon_Trader :: extended
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_JewelTrader :: extended
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_ChainShirt_Body_0 :: extended
 Shared/Stats/Generated/Data/Armor.txt :: entry ARM_HeadbandOfIntellect :: skip
 Shared/Stats/Generated/Data/Armor.txt :: entry _Vanity_Body_Generic_Common :: skip

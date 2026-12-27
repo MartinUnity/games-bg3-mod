@@ -156,16 +156,17 @@ neither in the repo nor (with `--vanilla bg3-vanilla-data`) in the vanilla basel
 The owner kept all six custom necklace vendor tables, `FOR_Random_Ring`, and
 `Clothes_Magic_Random` as `extended`. Each custom necklace retains two direct
 sources (its variation table and the all-clothes pool). The vendor chain has four
-name-based roots and a guaranteed `1,1` parent roll; the pre-PR task must choose
-the low-percent behavior, resolve DEN's duplicate direct all-clothes route, and
-decide whether the level-14+ independent SL7+/SL14+ subtables should continue to
-yield two items per successful parent roll.
+name-based roots and a guaranteed `1,1` parent roll; choosing its low-percent behavior
+and resolving DEN's duplicate direct all-clothes route remain open. Observation 021
+confirmed the independent SL7+/SL14+ rolls at level 14, and the owner chose to **keep
+the resulting two-item behavior for this PR** (see §10).
 
 `FOR_Random_Ring` remains the central source for all 12 custom rings (24 parents /
-34 root reachers), but the readable graph has zero name-based trader-like roots.
-Low-percent custom-ring trader stock is therefore explicit pre-PR work, not an
-already-verified feature. Removing the ring selector alone causes 24 errors;
-removing the all-clothes pool alone causes 26.
+34 root reachers). Its readable graph formerly had zero name-based trader-like roots;
+the owner has since approved offline `0,65;1,1` stock overrides in `LOW_JewelTrader`
+and `WYR_Danthelon_Trader`. Actual vendor wiring/stock is still unverified (see §10).
+Removing the ring selector alone causes 24 errors; removing the all-clothes pool alone
+causes 26.
 
 The unique `UND_Tower_AmuletDetectThoughts` amulet is distinct from the custom
 `ARM_Zeth_*_Necklace_*` family even though both use `_Amulet_Magic`. The owner
@@ -187,8 +188,43 @@ No clean skip is isolated: the minimum closures include prior-kept DisplayCase
 and/or EquipmentTrader_BodyArmor_Magic, and the combined closure strands every
 robe. Exact mutations and counts are in `docs/drop-chains.md` §12.
 
-The kept tables are not certified as final tuning. Their bands overlap on paper:
-shoes/boots share level 8; robes share levels 4, 7, 9, 12, and 22+. `EndLevel` is
-inclusive per Larian's document, but actual boundary rolls are not in-game proven.
-Those boundaries and the guaranteed vendor rolls are now explicit inputs to the
-pre-PR design and verification task in `docs/backlog.md`.
+The kept tables are not certified as final tuning. Observation 021 has since proven
+the shoes level-8 and `Clothes_Magic_Random` level-14 overlaps through live
+`GenerateTreasure`; the owner kept the resulting multi-item behavior for this PR.
+Boots level 8 and robe levels 4/7/9/12/22+ remain individually unprobed. Guaranteed
+vendor rolls and DisplayCase frequency weights remain design inputs in
+`docs/backlog.md`.
+
+## 10. Ring trader stock and live treasure probes (2026-12-27)
+
+Owner approved `0,65;1,1` (about 1.52%) `T_FOR_Random_Ring` stock in
+`LOW_JewelTrader` and `WYR_Danthelon_Trader`, both `extended`. LOW was identical to
+current vanilla. Danthelon's whole-table review found only a missing current-vanilla
+guaranteed `T_EquipmentTrader_RevivifyScrolls` subtable; the owner explicitly approved
+restoring it. Each table's final diff against current vanilla is only the two ring
+lines. This adds a table-roll chance followed by the existing one-ring level selector;
+it is not proof of vendor-restock probability or actual stock, because vendor wiring
+is binary and remains unverified.
+
+Observation 021 proved own-module loading of new custom treasure tables and explicit
+`GenerateTreasure` treasure levels after relocation; existing-vanilla table redefinition
+remains unproven. Custom `FOR_Random_Ring` produced
+a real +1 Strength ring. `ST_ClothArmor_Shoes` level 5 produced one green/+1 pair and
+level 8 produced two (green/+1 and blue/+2). `Clothes_Magic_Random` level 13 produced
+one green/+1 Charisma necklace and level 14 produced two blue/+2 items (Wisdom
+necklace and Constitution clothes). Overlapping guaranteed subtables rolled
+independently in both tables; the owner kept that behavior for this PR. Boots and the
+robe boundaries were not individually probed.
+
+The raw console probe suppressed repeat calls per inventory recipient in that session;
+fresh recipients or clean reloads worked and finder reuse was safe. This is not normal
+chest/corpse/vendor loot semantics (GOTCHAS §14). Raw client calls are not in the
+server Chaos log.
+
+Current batch state: flags + manifest **2,024 = 531 extended / 18 dev / 1,475 skip**;
+queue **80 resolved / 120 open**. Extended/Dev have **175 tables / 1,075 refs / 0
+errors / 2 inherited warnings**. Audits: Extended **848 = 633 / 212 / 3**, Dev **866 =
+633 / 227 / 6**, same seven findings; **32 tests pass**. Offline paks retain **34 / 42 /
+42 entries**, all nine `.lsf` round-trips match, and the exact pre-probe Core pak was
+restored. The new ring-trader paks are NOT installed. Evidence:
+`build/treasure-review/ring-trader-final/` and observation 021.
