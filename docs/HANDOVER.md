@@ -2,6 +2,26 @@
 
 ## Open right now
 
+- **DESPAWN-ALL SWITCH v4.2 MERGED + IN-GAME VERIFIED (2026-12-27, PR #54, branch
+  `feat/despawn-all-switch`).** Panel button **Chaos: Despawn All** (ninth shout on the
+  settings panel) + console twin `!chaos_despawn [nocorpses] [nonemesis]` remove
+  everything the mod spawned: wild packs (tracked + adopted), spawned-registry
+  leftovers, the nemesis party (disarmed + fully reset FIRST so the
+  death→resurrect→flee chain cannot undo the sweep; it re-arms fresh on its next
+  trigger roll — reset ≠ disable), our corpses (loot goes with the body; `nocorpses`
+  keeps them), and dropped gear. One delete path (`RequestDeleteTemporary`,
+  `SetOnStage` fallback), dedup by raw guid, host skipped, registries + ledgers cleared
+  so a save+reload cannot resurrect. **Owner verified in multiple saves: one cast
+  removed both the wild packs and the nemesis party.** Probe result behind it (obs
+  #020): in-combat instant despawn works and ends the combat (GOTCHAS §3). Docs:
+  `docs/despawn-all-switch.md` §1–§9, `docs/console-commands.md` §3.18; sim
+  `tools/sim_despawn_all.py` 52/52 + full suite green; installed pak diff-verified
+  against the branch tip. **Next:** (a) in-game verify the v4.1 HP guardrails (PR #53,
+  merged but not yet tested in-game); (b) one explicit save+reload immediately after a
+  sweep + the `!chaos_despawn` console twin (both unconfirmed; same code path as the
+  verified panel route); (c) option A HP clamp (needs a MaxHp read probe + tiered
+  negative-`IncreaseMaxHP` statuses).
+
 - **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; Dev remains installed.**
   Owner moved the whole repo to `~/src/games/games-bg3-mod`; the game `Data/Public`
   is verified absent and the profile contains `ChaosReinforcements-Dev.pak`
