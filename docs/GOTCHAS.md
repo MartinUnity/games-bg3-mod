@@ -8,11 +8,11 @@ promote to AGENTS.md if a session could trip over it without looking.
 ## 1. Loading & mounts
 
 - **Current stats route (post-relocation 2026-12-27):** repo layer files are build input;
-  only the installed pak loads. Inside a pak, stats belong under the mod's own module folder:
-  vanilla-named files are the proven override route, while invented names are proven for
-  additions (details §11). Equipment/treasure categories remain file-name-keyed. The old loose
-  `Data/Public` file-identity model — including its invented-name correction — is historical
-  (§12), not a current loading route.
+  only the installed pak loads. Inside a pak, stats belong under the mod's own module folder.
+  **Both vanilla and invented filenames are proven for overrides** (Greataxe probe, §11);
+  redefinition blocks must be complete. Equipment/treasure categories remain file-name-keyed.
+  The old loose `Data/Public` file-identity model — including its invented-name correction —
+  is historical (§12), not a current loading route.
 - Story live channel = the **`Data/Mods/<Module>/Story/RawFiles/Goals/`** mount
   (E8b ✅ 2026-10-31: vanilla-named file with appended rules spawned a wolf). The
   `Data/Public/<Module>/Story/` mount **never fires** (E1/E7 nulls). Invented
@@ -1067,13 +1067,21 @@ promote to AGENTS.md if a session could trip over it without looking.
   channel (they overrode per layer) until the repo moved out on 2026-12-27; that channel
   no longer exists locally — see §12 (historical).
 - **Proven routes from the own module folder** (`Public/<Folder>/Stats/Generated/...`):
-  entry redefinition with vanilla file names (UtutsCoreLibrary, EncountersOverhaul,
-  enemies_full_rework all ship Armor.txt/Passive.txt/Spell_*.txt; enemies_full_rework
-  redefines 268 vanilla entries), key override (d20initiative ships
-  `key "InitiativeDie","20"` in its own Data.txt over vanilla's 4), and invented
-  file names also load inside a pak (ManyMoreMonsters' "MMM Character.txt").
-  **Not yet proven from a pak: TreasureTable.txt overrides** (no shipped mod does
-  it) — V5 in-game validation pending.
+  entry redefinition with **vanilla OR invented file names** (controlled Greataxe probe
+  below), key override (d20initiative ships `key "InitiativeDie","20"` in its own
+  Data.txt over vanilla's 4), and invented names for additions (ManyMoreMonsters'
+  "MMM Character.txt" and our `CHAOS_*.txt`). **Not yet proven from a pak:
+  TreasureTable.txt overrides** (no shipped mod does it) — V5 in-game validation pending.
+- ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
+  Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
+  Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
+  the entry, but omitted fields reset: **Bludgeon / Weight 1 / no special actions**. Probe C
+  (same invented filename, complete current-vanilla block, only Damage → 2d12) preserved
+  **Slashing / 3.15 / prepare-lacerate-cleave**. Probe D (original `Weapon.txt`, same
+  complete block) matched C exactly. B (original + minimal) was not run. Fresh mod log and
+  live modsettings UUID were verified after every arm. **Rule:** invented filenames work for
+  overrides, but never rely on omitted fields inheriting from the old entry — copy the complete
+  current-vanilla block and edit it deliberately; clear a field explicitly with `data "K" ""`.
 - **Layer precedence when merging the four repo layer dirs (formerly Data/Public)
   into one module file** (generator v2, `tools/build_variant_stats.py`): later layer wins a
   (kind, name) conflict. `SharedDev > Shared` confirmed in-game (MaxXPLevel

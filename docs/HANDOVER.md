@@ -2,10 +2,31 @@
 
 ## Open right now
 
-- **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; Dev remains installed.**
+- **OVERRIDE ROUTE PROVEN (2026-12-27, `feat/override-file-probe`, obs #019) — invented filenames work; complete entry blocks required. Core restored.**
+  Live baseline on Core, new level-1 Barbarian: pre-equipped **Greataxe = 1d12 / Slashing /
+  Weight 3.15**, matching vanilla `WPN_Greataxe`. Probe paks were workspace-only builds under
+  gitignored `build/override-probe/`; installed bytes were verified and fresh mod log +
+  live modsettings UUID were checked after every arm.
+  **A** (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12): **2d12**, but
+  **Bludgeon / Weight 1 / no special actions**. **C** (same invented filename, complete
+  current-vanilla block, only Damage → 2d12): **2d12 / Slashing / 3.15**, with
+  **prepare / lacerate / cleave**. **D** (original `Weapon.txt`, same complete block)
+  matched C exactly. **B** (original + minimal) was not run and is not part of the claim.
+  **Verdict:** invented-name pak files can override vanilla entries; original filename is
+  not required. Minimal redefinitions reset omitted fields/actions, so every override must
+  carry a **complete current-vanilla entry block** with deliberate edits. TreasureTable-from-
+  pak remains separately unproven. D's log is captured as obs #019; A/C full logs were not
+  captured before overwrite, but their timestamps/results are recorded here.
+  Core was restored after D: only `ChaosReinforcements.pak` remains, its 32-entry listing
+  matches the pre-probe baseline, and no probe `Weapon.txt` is present.
+  **Next:** attribution + incremental-curation/strict-build gate before bulk migration;
+  optional later probe for effects/passives using the same complete-block method. The
+  post-relocation Extended in-game signature pass remains open.
+
+- **REPO RELOCATION DONE + POST-MOVE CLEANUP (2026-12-27, `docs/relocation-plan`) — detached repo verified; historical checkpoint.**
   Owner moved the whole repo to `~/src/games/games-bg3-mod`; the game `Data/Public`
-  is verified absent and the profile contains `ChaosReinforcements-Dev.pak`
-  (owner reports it works in-game). The cleanup audit found real path bugs the
+  is verified absent. At that checkpoint the profile contained `ChaosReinforcements-Dev.pak`
+  (owner reported it worked in-game). The cleanup audit found real path bugs the
   initial inventory missed: repo-parent derivations in the equipment gates and
   dormant story tools now use `BG3_DATA` (default: the real game `Data/`);
   `build_creature_db.py` / `db_report.py` / `pool_types.py` use repo-local
@@ -35,11 +56,11 @@
   trace remains optional.
   **Next:** owner-only Extended install/in-game pass remains (`pak-switch.sh extended`,
   new honour character: XP 26 + carry weight, no underwear, fresh SE log witness).
-  Before migrating owner edits into sparse/new files, do the attribution pass and
+  Before migrating owner edits into small invented-name files, do the attribution pass and
   graduate the incremental-curation + strict/stale-build-gate item from backlog.
-  Current allocation rules and filename limits are documented in
-  `docs/dual-release-plan.md` §8: new additions default to Extended/Dev unless
-  explicitly flagged; invented-name pak overrides of vanilla entries are unproven.
+  Current allocation rules are documented in `docs/dual-release-plan.md` §8: new additions
+  default to Extended/Dev unless explicitly flagged. The filename question was resolved by
+  the override probe above: invented files work when redefinition blocks are complete.
 
 - **DEV VARIANT VERIFIED IN-GAME (2026-12-27, branch `feat/dev-variant`) — all three paks discriminate correctly.**
   Owner tested pak-only (layers parked via `tools/local-datamode.sh disable`, restored after):

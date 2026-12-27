@@ -36,9 +36,10 @@ when they graduate. Date each entry; delete when done or rejected.
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and
   fall to the unlisted Extended/Dev default. The generator also discards the manifest's
   `:: uncurated` marker, and `pack_mod.sh` never runs `collect --strict`. Before a bulk
-  sparse-file migration, add non-destructive incremental review, surface new/unlisted blocks,
-  and fail the build on uncurated or stale manifest state. Current fallback: manually append
-  curated flag lines + run `collect --strict` (workflow: `dual-release-plan.md` §8).
+  small-file migration, add non-destructive incremental review, surface new/unlisted blocks,
+  and fail the build on uncurated or stale manifest state. Overrides must use complete
+  current-vanilla blocks (obs #019). Current fallback: manually append curated flag lines +
+  run `collect --strict` (workflow: `dual-release-plan.md` §8).
 
 ## Owner ideas under discussion (2026-12-26)
 

@@ -107,6 +107,10 @@ stats-category names — GOTCHAS §11):
   ability tokens must be spelled out (`Strength`, NOT `STR` — abbreviations silently
   dropped); `Progressions` refs UCL **TableUUIDs** exactly; LevelOverride+Progressions
   grant real levels on top of the cumulative Vitality curve → set Vitality = level-1 pool.
+- ⚠️ Pak overrides (Greataxe probe 2026-12-27, obs #019): **invented filenames work**, but
+  redefinition blocks must be **complete current-vanilla entries**. A minimal block reset
+  omitted fields and removed weapon actions; complete blocks in invented and original files
+  matched exactly (GOTCHAS §11).
 - ⚠️ Stats **categories are file-name keyed**: `new equipment` packs load ONLY from
   `Stats/Generated/Equipment.txt`, loot only from `Stats/Generated/TreasureTable.txt`; inside a
   new-named file under `Stats/Generated/Data/` they are dead text (that channel parses `new entry`

@@ -306,23 +306,28 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    loca, and guards stats channels + pak entry count. All variants share one UUID;
    `pak-switch.sh core|extended|dev` builds and installs exactly one.
 
-### Consequences for sparse files and new content
+### Consequences for small files and new content
 
-- The generator already emits **sparse blocks, not whole source files**. However, each
-  emitted entry is the **whole entry block verbatim**, not a field-level partial override.
+- The generator emits **selected entry blocks, not whole source files**. Each emitted
+  redefinition must be a **complete entry block**, not a field-level partial override:
+  the 2026-12-27 Greataxe probe showed omitted fields reset and normal actions disappear.
   Treasure tables are atomic whole tables; subtable-level flag lines are ignored.
 - An invented-name `.txt` under a layer's `Stats/Generated/` **is detected and emitted**.
   A new entry absent from both current vanilla and the git baseline defaults to Extended/Dev
   unless it has an explicit curated flag line. Add such a line before `collect --strict` when
   the content should be `core` or `both`.
 - **Additions** can use new entry names and new filenames. **Overrides** still need the exact
-  vanilla entry name and the correct stats category. Vanilla-named files under the mod's own
-  module are the proven pak override route; an invented-name pak file overriding a vanilla
-  entry is not proven. Equipment packs must remain in `Equipment.txt`; loot tables in
-  `TreasureTable.txt`.
+  vanilla entry name and the correct stats category, but **invented filenames are now proven
+  to work** (obs #019): invented + complete and original + complete Greataxe blocks produced
+  identical results. Use a **complete current-vanilla entry block** for every redefinition;
+  the minimal invented-file block reset omitted fields and removed actions. Equipment packs
+  must remain in `Equipment.txt`; loot tables in `TreasureTable.txt`.
 - To escape old full-file copies and Larian patch drift: **attribute first**, then move only
-  intentional owner blocks into minimal source files and re-curate them. Do not delete
-  vanilla entries to express removals — entry deletions cannot be represented as pak overrides.
+  intentional owner changes into small invented-name files. For each override, copy the
+  **complete block from current vanilla** (not an old repo template), apply the intentional
+  edits, and re-curate the block. This avoids both patch drift and omitted-field reset.
+  Do not delete vanilla entries to express removals — entry deletions cannot be represented
+  as pak overrides.
 - Before a large migration, add an incremental flag-review workflow and make the build enforce
   strict/stale manifest state; manual flag append + manual strict collection is the current
   fallback, not a safe bulk-migration interface.
