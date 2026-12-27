@@ -2,6 +2,30 @@
 
 ## Open right now
 
+- **SHOES/BOOTS ROUTE REAFFIRMED (2026-12-27, `feat/override-file-probe`) — 8 extended keeps; 157 decisions open.**
+  Owner reaffirmed `Clothes_Variation_Shoes_Magic`,
+  `Clothes_Variation_Shoes_Magic_2`, `Clothes_Variation_Boots_Magic`,
+  `Clothes_Variation_Boots_Magic_2`, `Clothes_Magic_Shoes_Random`,
+  `Clothes_Magic_Shoes_Random_2`, `Clothes_Magic_Boots_Random`, and
+  `Clothes_Magic_Boots_Random_2` as `extended`. All eight rows were already
+  correct, so flags, manifest, source files, and generated content are unchanged.
+  Skipping only the eight produced 5 errors in three dependents. The valid
+  14-table closure was **not** chosen: it would reverse the earlier
+  `DisplayCase_Weapons_Melee` shield-route keep and remove both 50% injections
+  from `FOR_Village_SleepingBugbear` (ring + shoes). Dependent clothes routes
+  remain for separate holistic review.
+  Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**,
+  zero uncurated, with byte-identical flags + manifest. Queue accounting now
+  has **43 resolved / 157 open = 123 unlisted changed + 34 earlier-listed
+  `extended`**. All Core/Extended/Dev generated trees and full stages are
+  byte-identical; the gate remains **176 tables / 1,073 refs / 0 errors / 2
+  inherited warnings**, and **32 tests pass**. Offline rebuild listings remain
+  **34 / 42 / 42 entries**; extracted non-LSF content is identical and all three
+  `.lsf` round-trips match. Ring state remains **37 occurrences / 24 selector
+  parents**, and clothes remains **26 occurrences / 25 parents**. No
+  install/switch/push. **Next:** the remaining 157 decisions, including the
+  dependent clothes routes; in-game validation still needs separate authorization.
+
 - **SHARED GOLD/VALUABLES SKIP BATCH APPLIED (2026-12-27, `feat/override-file-probe`) — 10 overrides removed; 165 decisions open.**
   Owner chose `skip` for all ten reviewed Shared winner tables: `Gold_Meager`,
   `Gold_Pocket_Poor`, `Gold_Pocket_Modest`, `Gold_Pocket_Normal`,

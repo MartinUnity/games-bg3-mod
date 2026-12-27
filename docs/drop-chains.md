@@ -168,3 +168,25 @@ with zero added tables or common-table edits; the staged gate is
 legacy subtable rows remain in place; the winner flags exclude the tables, and the
 legacy rows remain ignored. Ring/clothes tables were not edited. Evidence:
 `build/treasure-review/gold-skip-*` and `docs/attribution-workflow.md`.
+
+## 9. Shoes/boots route reaffirmation (2026-12-27)
+
+The owner reaffirmed eight custom Shared tables as `extended`:
+`Clothes_Variation_Shoes_Magic`, `Clothes_Variation_Shoes_Magic_2`,
+`Clothes_Variation_Boots_Magic`, `Clothes_Variation_Boots_Magic_2`,
+`Clothes_Magic_Shoes_Random`, `Clothes_Magic_Shoes_Random_2`,
+`Clothes_Magic_Boots_Random`, and `Clothes_Magic_Boots_Random_2`.
+All eight flags were already correct, so there is no flag, manifest, source, or
+generated-content diff. Skipping only these tables produced five errors in
+`ST_ClothArmor_Shoes`, `ST_ClothArmor_Boots`, and `FOR_Village_SleepingBugbear`.
+The valid 14-table removal closure was not chosen: it would also revert
+`DisplayCase_Weapons_Melee` (previously kept for the shield route) and remove the
+bugbear's 50% ring and shoes injections.
+
+Current content therefore remains **176 tables / 1,073 refs / 0 errors / 2
+inherited warnings**. Ring state remains **37 occurrences / 24 selector parents**;
+`Clothes_Magic_Random` remains **26 occurrences / 25 parents**. Each of the 24
+shoes/boots items currently has three direct staged sources: its variation table,
+`Clothes_Magic_Random`, and the corresponding `FOR_Random_Clothes_*` table. The
+latter alternate routes remain open review items. Evidence:
+`build/treasure-review/shoes-boots-*` and `shoes-keep-*`.

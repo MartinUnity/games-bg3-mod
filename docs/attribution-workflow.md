@@ -4,15 +4,16 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-35 decisions; **165 winning-table decisions remain open** (123 unlisted changed
-+ 42 earlier listed extended; no absent or set-hidden rows). Current flags +
+43 decisions; **157 winning-table decisions remain open** (123 unlisted changed
++ 34 earlier listed extended; no absent or set-hidden rows). Current flags +
 manifest have **2,020 rows: 529 extended / 18 dev / 1,473 skip**, zero uncurated.
 Eagle/Gnoll are skipped; the owner kept WLD, the shield route, and all five
 Equip.lua weapon tables, chose vanilla PLA, skipped the three comment-only
-overrides, then skipped ten Shared gold/valuables tables. Seven audit findings,
-the owner's ability edits, and eventual source cleanup remain open.
-Classifier/attribution labels remain review aids, not authorship proof. No flags,
-manifest rows, or source content are changed by the diff tool.
+overrides, skipped ten Shared gold/valuables tables, then reaffirmed eight Shared
+shoes/boots tables as extended. Seven audit findings, the owner's ability edits,
+and eventual source cleanup remain open. Classifier/attribution labels remain
+review aids, not authorship proof. No flags, manifest rows, or source content are
+changed by the diff tool.
 
 ## Regenerate review diffs safely
 
@@ -49,8 +50,9 @@ python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.tx
 ```
 
 The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip,
-and Shared gold/valuables skip batches are also applied. Next are the remaining
-Gustav/Shared unlisted changed tables (123) and 42 earlier-listed `extended` rows.
+Shared gold/valuables skip, and shoes/boots reaffirmation batches are also applied.
+Next are the remaining Gustav/Shared unlisted changed tables (123) and 34
+earlier-listed `extended` rows.
 
 Diff headers and per-table sections mark special cases:
 
@@ -76,7 +78,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 35, leaving **165 open**: 123 unlisted changed and 42 earlier listed
+  resolved 43, leaving **157 open**: 123 unlisted changed and 34 earlier listed
   `extended`; no absent or set-hidden decision remains. The four source diffs contain
   203 sections because 3 Gustav copies are masked by GustavDev; flags now record the
   batch decisions.
@@ -182,6 +184,35 @@ installing; extracted Extended/Dev content differs only in `TreasureTable.txt`
 (**91,501 → 88,214 bytes**) and the three known binary `.lsf` containers, whose
 round-trips are identical. Artifacts: `build/treasure-review/gold-batch-*`,
 `gold-skip-*`, and `current-open-queue.tsv`.
+
+### Shoes/boots route reaffirmation (2026-12-27)
+
+The owner reaffirmed eight Shared custom tables as `extended`:
+`Clothes_Variation_Shoes_Magic`, `Clothes_Variation_Shoes_Magic_2`,
+`Clothes_Variation_Boots_Magic`, `Clothes_Variation_Boots_Magic_2`,
+`Clothes_Magic_Shoes_Random`, `Clothes_Magic_Shoes_Random_2`,
+`Clothes_Magic_Boots_Random`, and `Clothes_Magic_Boots_Random_2`. All eight rows
+were already correct, so this batch has **no flag or manifest diff** and retires
+the decisions through this record and the queue accounting.
+
+Skipping only the eight produced five errors in `ST_ClothArmor_Shoes`,
+`ST_ClothArmor_Boots`, and `FOR_Village_SleepingBugbear`. The valid 14-table
+closure was not chosen: it would reverse the earlier `DisplayCase_Weapons_Melee`
+shield-route keep and remove both 50% injections from `FOR_Village_SleepingBugbear`
+(ring + shoes). The unapplied closure mutation measured 162 tables / 1,026 refs /
+0 errors and audit 835 = 621 / 211 / 3; current content remains 176 tables /
+1,073 refs and audit 849 = 633 / 213 / 3.
+
+Strict collect remains **2,020 rows = 529 extended / 18 dev / 1,473 skip**, zero
+uncurated, with byte-identical flags + manifest. Queue accounting is **43
+resolved / 157 open = 123 unlisted + 34 earlier extended**. All generated trees
+and full stages are byte-identical; offline pak listings remain 34 / 42 / 42,
+extracted non-LSF content is identical, and all `.lsf` round-trips match. Ring
+state remains 37 occurrences / 24 selector parents; clothes remains 26 / 25.
+Each shoes/boots item currently has three direct sources (variation table,
+`Clothes_Magic_Random`, and `FOR_Random_Clothes_*`); those alternate routes stay
+open for holistic review. **32 tests pass**. Artifacts:
+`build/treasure-review/shoes-boots-*` and `shoes-keep-*`.
 
 Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` has
 two direct referrers and one indirect parent through the custom trader table; skipping

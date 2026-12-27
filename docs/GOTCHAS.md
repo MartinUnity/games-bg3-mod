@@ -1129,8 +1129,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   `variant_review.py diffs` now uses atomic tables plus ordered active lines and labels
   comment-only, set-hidden, winner, and masked sections; emission is unchanged. The
   unlisted report excludes listed and set-hidden tables, so it is not the full review
-  inventory (123 unlisted and 165 open decisions after the SharedDev/ring/WLD/shield/
-  weapon/special/gold-valuables batches). Global-vanilla notes use the audit's whole extract (including
+  inventory (123 unlisted and 157 open decisions after the SharedDev/ring/WLD/shield/
+  weapon/special/gold-valuables batches and shoes/boots reaffirmation). Global-vanilla notes use the audit's whole extract (including
   Honour) and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla
   names, not the variant; run `validate_staged_treasure.py <staged-Public>` after skip
   batches. Warnings require the same table/ref pair in vanilla; new-table or new-ref
