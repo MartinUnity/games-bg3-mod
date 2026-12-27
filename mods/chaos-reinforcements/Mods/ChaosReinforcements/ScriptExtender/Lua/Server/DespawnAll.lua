@@ -1,4 +1,4 @@
--- Despawn-all switch (v4.2, owner decision 2026-12-28, docs/despawn-all-switch.md section 8).
+-- Despawn-all switch (v4.2, owner decision 2026-12-27, docs/despawn-all-switch.md section 9).
 -- One button / console command removes EVERYTHING this mod spawned: wild packs (tracked and
 -- adopted), reinforcement-wave leftovers in the spawned registry, nemesis party members
 -- (disarmed + full reset FIRST, so the death->resurrect->flee chain cannot undo the sweep),

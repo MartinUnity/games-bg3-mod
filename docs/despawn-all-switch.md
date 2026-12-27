@@ -214,7 +214,7 @@ A despawn-all must clear every structure that remembers the mobs, or the v3.59 l
 - Live sweep targets seen in the same log: 3 persisted wild groups adopted on load, gear
   ledger with 7 entries, 3 leader names, one dead CHAOST corpse — a real sweep test bed.
 
-## 9. Implemented (v4.2, 2026-12-28) — despawn-all switch
+## 9. Implemented (v4.2, 2026-12-27) — despawn-all switch
 
 Owner decisions implemented: **despawn, not kill**; **reap our corpses too** (vanilla never
 touched); **nemesis sweep + full reset**.
@@ -269,3 +269,13 @@ touched); **nemesis sweep + full reset**.
      gear gone; `!chaos_up` should show 0 packs; the log lists every delete.
   4. Save + reload: nothing may come back (ledgers cleared); new waves/packs spawn normally
      afterwards (the engines themselves are untouched).
+
+### In-game VERIFIED (owner, 2026-12-27)
+
+Owner cast the panel button **Chaos: Despawn All** in multiple saves: both the wild packs
+and the nemesis party were removed in one cast. That exercises the two riskiest paths
+live — the wild-group registry sweep (tracked + adopted groups, ledger clear) and the
+nemesis disarm chain (no resurrect/flee after the delete). Still unconfirmed in-game:
+save+reload immediately after a sweep (ledgers are cleared by design, so nothing should
+come back — worth one explicit check) and the console twin `!chaos_despawn` (panel route
+verified; same `DespawnAllSpawned({})` code path).
