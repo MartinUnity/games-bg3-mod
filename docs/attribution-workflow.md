@@ -4,9 +4,9 @@ Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 At that checkpoint, 1,994 flags/manifest rows were valid and curated (527 extended /
 18 dev / 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
 additions. Entry/key curation is verified. The owner batches have since applied
-183 decisions; **17 winning-table decisions remain open**, all unlisted changed
+184 decisions; **16 winning-table decisions remain open**, all unlisted changed
 (no earlier-listed, absent, or set-hidden rows). Current flags + manifest have
-**2,127 rows: 557 extended / 18 dev / 1,552 skip**, zero uncurated. Eagle/Gnoll
+**2,128 rows: 558 extended / 18 dev / 1,552 skip**, zero uncurated. Eagle/Gnoll
 are skipped; the owner kept WLD, the shield route, and all five Equip.lua weapon
 tables, chose vanilla PLA, skipped the three comment-only overrides, skipped ten
 Shared gold/valuables tables, reaffirmed eight Shared shoes/boots tables as
@@ -40,7 +40,7 @@ while preserving their refs and stats through vanilla. Batch 090 then automatica
 applied the same exact forced-header precedent to nine early-Gustav tables; all had
 identical refs and no outgoing `T_` refs, with vanilla item fallback proven. Batch 091
 then automatically applied that precedent to the remaining eight exact `UND_` tables;
-all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Batch 093 then applied the same graph gate to the remaining 11 `UND_` `T_`-ref tables; all 12 valid item definitions survived. Batch 094 then skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only current-vanilla-supported gains. Batch 095 then explicitly kept six central Shared routes as `extended` after owner diff review; output stayed byte-identical because they previously shipped as unlisted changed. Batch 096 then skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only current-vanilla-supported gains. Batch 097 then explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 then skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 then skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Observation 021 proved
+all 13 valid item definitions were preserved through vanilla. Batch 092 then applied the effective-graph gate to nine early `T_`-ref forced-header tables; every mutation preserved effective ancestry and all nine valid item definitions. Batch 093 then applied the same graph gate to the remaining 11 `UND_` `T_`-ref tables; all 12 valid item definitions survived. Batch 094 then skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only current-vanilla-supported gains. Batch 095 then explicitly kept six central Shared routes as `extended` after owner diff review; output stayed byte-identical because they previously shipped as unlisted changed. Batch 096 then skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only current-vanilla-supported gains. Batch 097 then explicitly kept six repo supersets as `extended` after owner diff review, with byte-identical output. Batch 098 then skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 then skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 then explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Observation 021 proved
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
@@ -92,7 +92,7 @@ The ring-skip, WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip
 Shared gold/valuables skip, shoes/boots reaffirmation, clothes coverage,
 necklace/ring, four-cloth-armor, and batch-081/082/083/084/085 supplies, exploration,
 goblin-corpse, tutorial, guaranteed-drop, Druid-treasure, TrueSoul, Harpy, Myconid,
-early-forced, UND-forced, early-T_, UND-T_, and strict-subset batches are also applied, batch 095 explicitly kept six central Shared routes, batch 096 skipped nine owner-reviewed post-import subsets, batch 097 kept six repo supersets, batch 098 skipped the approved butler-hat route, and batch 099 skipped four mixed ring/clothes tables. Next are the 17
+early-forced, UND-forced, early-T_, UND-T_, and strict-subset batches are also applied, batch 095 explicitly kept six central Shared routes, batch 096 skipped nine owner-reviewed post-import subsets, batch 097 kept six repo supersets, batch 098 skipped the approved butler-hat route, and batch 099 skipped four mixed ring/clothes tables, and batch 100 kept the weaponsmith table Extended. Next are the 16
 remaining Gustav/GustavDev/Shared unlisted changed tables; no earlier-listed rows remain.
 The expanded pre-PR wearable/ring drop/trader coverage and boundary task is
 tracked separately in `docs/backlog.md`.
@@ -121,7 +121,7 @@ Diff headers and per-table sections mark special cases:
   case; the owner chose `skip`, so its omission is now intentional. Always review the
   ordered diff rather than trusting the unlisted report.
 - The original review inventory was **200 winning tables**. The owner batches
-  resolved 183, leaving **17 open**, all unlisted changed; no earlier-listed, absent,
+  resolved 184, leaving **16 open**, all unlisted changed; no earlier-listed, absent,
   or set-hidden decision remains. The four source diffs contain 203 sections because
   3 Gustav copies are masked by GustavDev; flags now record the batch decisions.
 
@@ -395,7 +395,7 @@ explicit `extended`; their vanilla fallback made the skip mutation reference-saf
 item availability drove the keep decisions. `validate_treasure.py` checks repo ∪ vanilla
 names, so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant
 itself. The post-special-skip Extended baseline was 186 tables / 1,086 references;
-after the subsequent curation batches through batch 099, current Extended is
+after the subsequent curation batches through batch 100, current Extended is
 **98 tables / 763 references / 0 variant-only errors / 0 already-vanilla warnings**.
 Removing `ST_ArmorShield` in a current-stage copy still produces 2 errors. Removing either supply table produces 0
 errors because vanilla Shared provides an identical fallback.
@@ -929,6 +929,12 @@ Strict collect passed at **2,123 = 557 extended / 18 dev / 1,548 skip**, zero un
 The owner chose current-vanilla fallback for `DEN_BardChest`, `DEN_GoblinHunt_RewardBag`, `FOR_UnfortunateGnome_MillCellarChest`, and `FOR_Spiders_Cocoon`. Exact active-line checks prove only the reviewed header replacements and ring/clothes object additions differ; every analyzed section is byte-identical to the owner-reviewed report. Every individual and combined mutation passes with zero errors/warnings, and actual post edges/nodes/ancestry/metrics exactly match the reviewed repo-to-vanilla delta with zero gain nodes. Combined effective ring direct/base/four routes change **23/39/48 → 19/36/45**, clothes **22/41/51 → 18/38/48**, and packaged roots **24 → 20**. All 11 common item refs retain valid definitions.
 
 Strict collect passed at **2,127 = 557 extended / 18 dev / 1,552 skip**, zero uncurated; queue **183 resolved / 17 open**. A clean clone at `fd35d36` supplied the pre-build. Core listing/stage are byte-identical. Extended/Dev went **102 → 98 tables / 792 → 763 refs**, four removals with 29 refs, no additions, and all 98 common blocks byte-identical. `TreasureTable.txt` changed **62,843 → 60,807 bytes** only; all nine LSF round-trips match. Gates have zero errors/warnings; audits are Extended **771 = 633 / 135 / 3** and Dev **789 = 633 / 150 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-099-mixed-ring-clothes-skips/` (`BATCH_099_COMPARISON_OK`, `GRAPH_REACH_OK`, `ITEM_SOURCES_OK`). Nothing installed. The remaining 17 mixed rows stay paused in three small owner-review sets.
+
+### Batch 100 — owner diff review keeps DEN_Weaponsmith_Trade Extended (2026-12-27)
+
+Automatic skipping remained paused for actual-diff review. The owner explicitly kept `DEN_Weaponsmith_Trade` as `extended`. Its reviewed repo diff changes the Hunting Shortbow and Safeguard Shield headers from forced `-1` to normal `1,1`, removes vanilla's `new subtable "-5"` plus `I_OBJ_Dye_Remover`, and adds an active `new subtable "0,65;1,1"` plus `T_Clothes_Magic_Random`. The adjacent `0,25`/4% text is only an inactive comment. This records owner intent, not classifier or blame inference.
+
+Only one winner flag row was appended; no game-data source file changed. Strict collect passed at **2,128 = 558 extended / 18 dev / 1,552 skip**, zero uncurated; queue **184 resolved / 16 open**. Every pre/post generated and full-stage file is byte-identical for Core, Extended, and Dev, so no pak rebuild or README change was needed. Unlisted changed went **17 → 16** and the generator's listed Extended count went **533 → 534**; Extended/Dev retain **98 tables / 763 refs**, Core remains zero, gates remain zero errors/warnings, and audits remain Extended **771 = 633 / 135 / 3**, Dev **789 = 633 / 150 / 6**, with the same seven findings. **32 tests pass**. Evidence: `build/treasure-review/batch-100-weaponsmith-keep/` (`BATCH_100_COMPARISON_OK`). Nothing installed. Batch 101 applies the five already approved skips; 11 set-C/D rows then remain paused for owner diff review.
 
 ## Record and apply decisions in small batches
 

@@ -2133,3 +2133,4 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_BardChest :: owner
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_GoblinHunt_RewardBag :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_UnfortunateGnome_MillCellarChest :: owner-edit-vanilla :: flag=skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Spiders_Cocoon :: owner-edit-vanilla :: flag=skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Weaponsmith_Trade :: owner-edit-vanilla :: flag=extended

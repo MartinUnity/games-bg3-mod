@@ -2128,3 +2128,4 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_BardChest :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_GoblinHunt_RewardBag :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_UnfortunateGnome_MillCellarChest :: skip
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Spiders_Cocoon :: skip
+Gustav/Stats/Generated/TreasureTable.txt :: treasuretable DEN_Weaponsmith_Trade :: extended
