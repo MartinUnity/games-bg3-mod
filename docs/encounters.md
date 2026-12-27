@@ -112,9 +112,10 @@ emits the pak-side own-module tree. Use cases:
   pak are also proven** (observation 021): `FOR_Random_Ring` and `ST_ClothArmor_Shoes` generated
   real items from the Extended pak. **Redefining an existing vanilla treasure table is also
   proven** (observation 022: a temporary guaranteed Danthelon roll generated 85 items,
-  including a unique blue/Rare +2 Charisma ring). The approved low-percent build and actual
-  vendor stock remain untested. Binary encounter→table wiring and actual vendor stock are
-  separate, unverified routes.
+  including a unique blue/Rare +2 Charisma ring). Observation 023 loaded the exact approved
+  build and produced two valid probable misses with guaranteed non-ring output but no custom
+  ring; this is not positive low-percent or rate proof. Actual vendor stock remains untested.
+  Binary encounter→table wiring and actual vendor stock are separate, unverified routes.
 
 ## Route 6 — Custom root templates via pak-level template files — ✅ PROVEN MECHANISM (registration), ⚠️ first live spawn pending
 

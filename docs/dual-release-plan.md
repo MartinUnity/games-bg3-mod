@@ -211,9 +211,11 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   ⚠️ Custom/new TreasureTable.txt tables are PROVEN from the own-module Extended pak
   (observation 021), and an existing-vanilla redefinition is PROVEN by observation 022's
   temporary guaranteed Danthelon probe (85 items, including a unique blue/Rare +2
-  Charisma ring). The approved `0,65;1,1` build and actual encounter/vendor wiring remain
-  untested. Full V5 both-variant validation also remains open, including Core mobs whose
-  Equip.lua gear refs resolve to Extended-only entries.
+  Charisma ring). Observation 023 loaded the exact approved `0,65;1,1` build and produced
+  two valid probable misses with guaranteed non-ring output but no custom ring; this is
+  not positive low-percent or rate proof. Actual encounter/vendor wiring remains untested.
+  Full V5 both-variant validation also remains open, including Core mobs whose Equip.lua
+  gear refs resolve to Extended-only entries.
 - [ ] **V6 — UCL permission/license** (only if D1-B): check UtutsCoreLibrary's
   license page / ask Ututs before lifting content.
 - [ ] **V7 — treasure-table split feasibility** (the revisit trigger for D2):

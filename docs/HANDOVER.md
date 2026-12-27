@@ -2,6 +2,28 @@
 
 ## Open right now
 
+- **APPROVED LOW% RING-TRADER SMOKE TEST (observation 023, 2026-12-27) — load/call controls passed; two valid misses; no positive ring/vendor proof; exact Core restored.**
+  The exact approved Extended artifact (793,890 bytes, SHA256 `2d380d91…`) was installed
+  directly without rebuilding. Load gate PASS: fresh Chaos bootstrap and Extender Runtime
+  logs, live `ModuleShortDesc` UUID `d5afd252-…`, and `!chaos_root` logged **1958 REGISTERED**.
+  The console's `Schematic` proxy warning was not the result or a load failure. Vendor phase
+  was not performed because the owner has no Danthelon access; **actual vendor wiring/stock
+  remains unverified**.
+  Host `c7c13742-bacd-460a-8f65-f864fe41f255`, level 7. Danthelon at explicit level 7 produced
+  **85 items including 3 trap-disarm kits**, but no ring; the guaranteed output proves execution,
+  so this is a **valid probable miss**. The uncommon +1 Charisma necklace is a separate clothing
+  route, not a ring witness. After a clean reload, LOW produced normal gold/gems/jewels only and
+  no green/blue items: a second **valid probable miss**. Two misses do not measure or contradict
+  nominal 1/66; neither produced a positive approved-low% ring witness. Later reloads without
+  documented fresh calls/controls are not counted as trials.
+  Owner explicitly confirmed BG3 closed. The exact fresh Core backup was restored (753,931 bytes,
+  SHA256 `492da4ba…`), modsettings matched byte-for-byte, and Extended/Dev are absent. Observation
+  023 and its final log are captured; link check reports zero problems. Load-gate snapshots and
+  verbatim owner results are under `build/treasure-review/ring-approved-vendor-verification/phase1/`.
+  **Next:** choose an accessible vendor/save for actual stock verification; any further probe needs
+  separate authorization. Then the necklace guaranteed/duplicate route, remaining wearable coverage,
+  and the 120 unlisted decisions.
+
 - **EXISTING-VANILLA TREASURE-TABLE OVERRIDE PROVEN (observation 022, 2026-12-27) — temporary guaranteed Danthelon probe; exact Core restored.**
   One raw-client `Osi.GenerateTreasure` roll of `WYR_Danthelon_Trader` at explicit
   level 7 generated **85 items**, including a **blue/Rare +2 Charisma custom ring**

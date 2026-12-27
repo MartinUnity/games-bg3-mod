@@ -19,8 +19,10 @@ Danthelon's missing current-vanilla RevivifyScrolls subtable. Observation 021 pr
 own-module custom pak treasure tables and independent guaranteed rolls at shoes level 8
 and `Clothes_Magic_Random` level 14; the owner kept that multi-item behavior for this PR.
 Observation 022 subsequently proved an existing-vanilla redefinition with a temporary
-guaranteed Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring);
-the approved low-percent build and actual vendor stock remain untested.
+guaranteed Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring).
+Observation 023 loaded the exact approved build and produced two valid probable misses
+with guaranteed non-ring output but no custom ring; this is not positive low-percent or
+rate proof. Actual vendor stock remains untested.
 Seven audit findings, the owner's ability edits, remaining wearable/ring coverage and
 live vendor verification, and eventual source cleanup remain
 open. Classifier/attribution labels remain review aids, not authorship proof. No
@@ -393,8 +395,10 @@ remains unverified.
 Observation 021 proved own-module loading of new custom treasure tables and explicit
 `GenerateTreasure` treasure levels. Observation 022 then proved an existing-vanilla
 redefinition with a temporary guaranteed Danthelon roll (85 items, including a unique
-blue/Rare +2 Charisma ring); the approved low-percent build and actual vendor stock remain
-untested. `ST_ClothArmor_Shoes` level 8 produced one green/+1
+blue/Rare +2 Charisma ring). Observation 023 loaded the exact approved build and produced
+two valid probable misses with guaranteed non-ring output but no custom ring; this is not
+positive low-percent or rate proof. Actual vendor stock remains untested.
+`ST_ClothArmor_Shoes` level 8 produced one green/+1
 and one blue/+2 pair; `Clothes_Magic_Random` level 14 produced one SL7+ pool item plus
 one SL14+ blue/+2 necklace. Overlapping guaranteed subtables rolled independently in
 both tables; the owner kept that multi-item behavior for this PR. Boots and robe

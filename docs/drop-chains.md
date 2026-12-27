@@ -310,9 +310,12 @@ Observation 021 used a separately authorized Extended pak and raw client console
 Custom `FOR_Random_Ring` generated a real +1 Strength ring, proving own-module loading
 of new custom treasure tables after relocation. Observation 022 subsequently proved an
 existing-vanilla redefinition with a temporary guaranteed Danthelon roll: 85 items,
-including a unique blue/Rare +2 Charisma ring. The approved low-percent build and
-actual vendor stock remain untested. Argument 3 of `Osi.GenerateTreasure`
-set the treasure level independently of the level-7 characters. Repeated raw calls were
+including a unique blue/Rare +2 Charisma ring. Observation 023 then loaded the exact
+approved build: Danthelon produced 85 items including 3 trap-disarm kits but no ring;
+after a clean reload, LOW produced normal gold/gems/jewels only. Both had guaranteed
+non-ring output and are **valid probable misses**, not positive low-percent or rate proof.
+Vendor phase was not performed; actual vendor stock remains untested. Argument 3 of
+`Osi.GenerateTreasure` set the treasure level independently of the level-7 characters. Repeated raw calls were
 suppressed per inventory recipient in this probe session; fresh recipients or clean
 reloads worked, and finder reuse was safe. This harness behavior is not normal loot
 semantics (GOTCHAS §14).
@@ -338,8 +341,11 @@ inherited warnings**. Audits: Core **220 new / 0 findings**, Extended **848 = 63
 212 / 3**, Dev **866 = 633 / 227 / 6**, same seven findings; **32 tests pass**. README
 is **633 / 212 / 3**. Offline paks retain **34 / 42 / 42 entries**, and all nine `.lsf`
 round-trips match. The profile was restored to the exact pre-probe Core pak; the new
-ring-trader paks are NOT installed. Evidence: `build/treasure-review/ring-trader-final/`
-and observations 021–022. Observation 022's existing-vanilla override proof used a
-temporary guaranteed probe; the exact Core profile was restored afterward and its log is
-`docs/disposable-text/022-guaranteed-danthelon-override-probe.log`. Older batch counts
-above are historical; this section is current.
+ring-trader paks are NOT installed. Evidence: `build/treasure-review/ring-trader-final/`,
+`build/treasure-review/ring-approved-vendor-verification/phase1/`, and observations
+021–023. Observation 022's existing-vanilla override proof used a temporary guaranteed
+probe; observation 023's approved-build smoke test produced two valid probable misses and
+no positive ring witness. The exact Core profile was restored after each probe; their logs
+are `docs/disposable-text/022-guaranteed-danthelon-override-probe.log` and
+`docs/disposable-text/023-approved-low-percent-ring-trader-smoke-test.log`. Older batch
+counts above are historical; this section is current.

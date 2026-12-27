@@ -26,8 +26,10 @@ when they graduate. Date each entry; delete when done or rejected.
   own-module custom pak treasure tables and the shoes level-8 / clothes level-14
   independent rolls; the owner kept that multi-item behavior for this PR. Observation
   022 then proved an existing-vanilla redefinition with a temporary guaranteed
-  Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring); the approved
-  low-percent build and actual vendor stock remain untested.
+  Danthelon roll (85 items, including a blue/Rare +2 Charisma custom ring). Observation
+  023 loaded the exact approved build and produced two valid probable misses with
+  guaranteed non-ring output but no custom ring; this is not positive low-percent or rate
+  proof. Actual vendor stock remains untested.
   Seven audit findings (6 incomplete Character overrides + MaxXPLevel), the owner's
   ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -61,9 +63,11 @@ when they graduate. Date each entry; delete when done or rejected.
   `WYR_Danthelon_Trader`. Actual vendor wiring/stock remains unverified.
   **Resolved for this PR:** observation 021 proved independent guaranteed rolls at
   shoes level 8 and `Clothes_Magic_Random` level 14, and observation 022 proved an
-  existing-vanilla override with a temporary guaranteed Danthelon probe. The owner kept
-  the multi-item behavior; no band edits were made. The approved low-percent build and
-  actual vendor stock remain open verification items.
+  existing-vanilla override with a temporary guaranteed Danthelon probe. Observation 023
+  passed the approved build's load/call controls but produced two valid probable misses,
+  not a positive low-percent witness. The owner kept the multi-item behavior; no band edits
+  were made. A positive low-percent witness, actual vendor stock, and the live rate remain
+  open verification items.
   Before PR:
   1. Verify actual stock for the two new ring-trader overrides and complete the
      intended very-low-chance mob-drop/specific-trader routes, including the unwired

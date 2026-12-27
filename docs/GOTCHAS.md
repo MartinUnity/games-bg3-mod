@@ -1096,9 +1096,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   after relocation). **Redefining an existing vanilla treasure table is also PROVEN**
   (observation 022: a temporary guaranteed Danthelon probe generated 85 items, including
   a unique blue/Rare +2 Charisma custom ring). That probe changed only Danthelon's roll
-  from `0,65;1,1` to `1,1`; the approved low-percent build and actual vendor stock remain
-  untested. Binary encounter→table wiring and actual vendor stock are separate routes
-  and remain unverified; see §14.
+  from `0,65;1,1` to `1,1`. Observation 023 later loaded the exact approved build and
+  produced two valid probable misses with guaranteed non-ring output but no custom ring;
+  that is not positive low-percent or rate proof. Actual vendor stock remains untested.
+  Binary encounter→table wiring and actual vendor stock are separate routes and remain
+  unverified; see §14.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
   Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
@@ -1214,7 +1216,7 @@ Consequences:
   swap expect the reset above and re-check the witnesses before concluding "the pak
   applies no stats" (cost a false bug report on the dev variant, 2026-12-27).
 
-## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–022, 2026-12-27)
+## 14. GenerateTreasure probe harness & treasure boundaries (obs 021–023, 2026-12-27)
 
 - Raw console Lua without `!` runs in the **client** VM. `Osi.GenerateTreasure(
   inventoryHolder, tableID, level, finder)` worked there and generated real items from
@@ -1228,7 +1230,15 @@ Consequences:
   generated 85 items, including a unique blue/Rare +2 Charisma ring and 3 Revivify scrolls.
   The custom ring is decisive; Revivify is secondary because vanilla fallback has it too.
   Source was restored before installation and the exact Core profile was restored afterward.
-  The approved low-percent build and actual vendor stock remain untested.
+- Observation 023 loaded the exact approved Extended artifact (SHA256 `2d380d91…`) and
+  passed the fresh-log/runtime/modsettings/`!chaos_root` 1958 load gate. At explicit level
+  7, Danthelon produced 85 items including 3 trap-disarm kits but no ring; after a clean
+  reload, LOW produced normal gold/gems/jewels only. **Guaranteed non-ring output is the
+  execution control:** control output + no ring = valid probable miss; zero output =
+  suppressed/failed call, not a trial. Danthelon's +1 Charisma necklace is a separate
+  clothing route. Two misses give no positive low-percent witness or rate measurement;
+  vendor phase was not performed. Later reloads without documented fresh calls/controls
+  were not counted. The exact Core profile was restored afterward.
 - Repeated raw calls in one session were suppressed per **inventory recipient**: A→A
   produced a ring, A→B produced no second ring on A, and B→A produced a ring on B.
   Changing finder alone did not unlock A; a fresh recipient or clean reload did, and
