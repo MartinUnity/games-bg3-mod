@@ -314,8 +314,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    produced 527 extended / 18 dev / 1,449 skip. After the SharedDev clear, ring-skip,
    WLD-keep, shield-route-keep, weapon-table-keep, special-case-skip, and Shared
-   gold/valuables and later batches, flags + manifest have **2,140 rows: 558 extended /
-   18 dev / 1,564 skip**, with **4 open table decisions**, all unlisted. The owner kept WLD,
+   gold/valuables and later batches, flags + manifest have **2,144 rows: 558 extended /
+   18 dev / 1,568 skip**, with **0 open table decisions**; original queue closed. The owner kept WLD,
    the shield route, and all five weapon tables, retained vanilla PLA, skipped three
    active-identical comment overrides, skipped ten Shared gold/valuables tables,
    reaffirmed eight Shared shoes/boots tables as extended (no flag diff), resolved
@@ -342,7 +342,7 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    nine exact early-Gustav forced-header matches with identical refs, no outgoing `T_` refs,
    and proven vanilla item fallback; other content/behavior rows remain open. Batch 091
    automatically skipped the remaining eight exact `UND_` matches, preserving all 13 valid
-   item definitions through vanilla. Batch 092 skipped nine early `T_`-ref exact matches only after every mutation preserved effective packaged+vanilla ancestry and item sources. Batch 093 skipped the remaining 11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Batch 102 skipped all seven owner-approved set-C tables with the same gates. All offline comparisons passed
+   item definitions through vanilla. Batch 092 skipped nine early `T_`-ref exact matches only after every mutation preserved effective packaged+vanilla ancestry and item sources. Batch 093 skipped the remaining 11 `UND_` `T_`-ref exact matches after the same effective-graph proof, preserving all 12 valid item definitions. Batch 094 skipped five unchanged-old-import strict vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 095 explicitly kept six central Shared routes as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 096 skipped nine owner-reviewed post-import vanilla subsets after proving zero route losses and only vanilla-supported gains. Batch 097 explicitly kept six repo supersets as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 098 skipped the owner-approved addition-only butler-hat superset after proving that only its explicit hat route was lost. Batch 099 skipped four mixed ring/clothes tables after proving that every effective graph change exactly matched the reviewed vanilla delta. Batch 100 explicitly kept `DEN_Weaponsmith_Trade` as `extended` after owner diff review; every generated/staged file stayed byte-identical, so no pak rebuild was needed. Batch 101 skipped five owner-approved mixed tables after exact active-line, item-source, and effective-graph delta proof. Batch 102 skipped all seven owner-approved set-C tables with the same gates. Batch 103 skipped the final four set-D tables and closed the original queue. All offline comparisons passed
    and nothing was installed. Evidence:
    `docs/attribution-workflow.md`, `build/treasure-review/batch-081-supplies/`,
    `build/treasure-review/batch-082-exploration/`,
@@ -365,7 +365,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `build/treasure-review/batch-099-mixed-ring-clothes-skips/`,
    `build/treasure-review/batch-100-weaponsmith-keep/`,
    `build/treasure-review/batch-101-owner-approved-skips/`,
-   `build/treasure-review/batch-102-set-c-skips/`, and
+   `build/treasure-review/batch-102-set-c-skips/`,
+   `build/treasure-review/batch-103-set-d-skips/`, and
    `build/treasure-review/remaining-43/`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence

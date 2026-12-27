@@ -2146,3 +2146,7 @@ GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_Bridge_Trader_A
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_SteepsTrader_Armor :: owner-edit-vanilla :: flag=skip
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_DevilsFee_Diabolist_Trade :: owner-edit-vanilla :: flag=skip
 GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_Figaro_Assistant :: owner-edit-vanilla :: flag=skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable MOO_InfernalTrader_Trade :: owner-edit-vanilla :: flag=skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable WYR_Circus_KoboldMerchant :: owner-edit-vanilla :: flag=skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_Hag :: owner-edit-vanilla :: flag=skip
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_SteelwatcherTitan_Extra :: owner-edit-vanilla :: flag=skip

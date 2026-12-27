@@ -58,10 +58,10 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 **623 findings**. At the pass-1 checkpoint, Extended was **871 definitions: 632 new
 / 231 overridden / 8 identical**, with **14 findings**, 148 unlisted tables, and a
 200-table review inventory. After main v4.2 integration and the subsequent curation batches, current
-Extended is **759 definitions: 633 new / 123 overridden / 3 identical**, with
-**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **777 =
-633 / 138 / 6** with the same seven findings. The generator reports 4 unlisted
-changed tables and **4 open review decisions**, all unlisted, after the
+Extended is **755 definitions: 633 new / 119 overridden / 3 identical**, with
+**7 findings** (6 incomplete Character overrides + `MaxXPLevel`). Dev is **773 =
+633 / 134 / 6** with the same seven findings. The generator reports 0 unlisted
+changed tables and **0 open review decisions**; original queue closed, after the
 unique-chest skips, necklace/ring keeps, four cloth-armor keeps, the approved
 LOW_JewelTrader / WYR_Danthelon_Trader ring-stock batch, batch 081's six
 supplies/automaton/book skips, batch 082's two exploration skips plus two
@@ -71,7 +71,7 @@ Druid-treasure skips, batch 087's three TrueSoul-treasure skips, batch 088's Har
 corpse skip plus Nest/HiddenChest Extended keeps, batch 089's two Myconid reward
 skips, batch 090's nine exact early-forced skips, batch 091's eight exact UND-forced
 skips, batch 092's nine graph-proven early-T_ skips, and batch 093's 11 graph-proven UND-T_
-skips, batch 094's five strict vanilla-subset skips, batch 095's six owner-reviewed central-route Extended keeps, batch 096's nine owner-reviewed post-import subset skips, batch 097's six owner-reviewed superset Extended keeps, batch 098's owner-approved butler-hat skip, batch 099's four owner-reviewed mixed ring/clothes skips, batch 100's owner-reviewed weaponsmith Extended keep, batch 101's five owner-approved mixed-table skips, and batch 102's seven owner-approved set-C skips; see `docs/attribution-workflow.md`.
+skips, batch 094's five strict vanilla-subset skips, batch 095's six owner-reviewed central-route Extended keeps, batch 096's nine owner-reviewed post-import subset skips, batch 097's six owner-reviewed superset Extended keeps, batch 098's owner-approved butler-hat skip, batch 099's four owner-reviewed mixed ring/clothes skips, batch 100's owner-reviewed weaponsmith Extended keep, batch 101's five owner-approved mixed-table skips, batch 102's seven owner-approved set-C skips, and batch 103's final four set-D skips; see `docs/attribution-workflow.md`. The original 200-row queue is closed.
 Strict mode therefore remains
 opt-in; findings are a cleanup queue, not proof of authorship or of an in-game
 failure in every case. The ring-trader measurements were offline. Observation 021
@@ -99,8 +99,8 @@ is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equ
 and root templates are not evaluated. Gate vanilla scope is the four normal layers;
 review's whole-extract context also includes Honour, so Honour-only definitions fail
 closed in the gate. The post-special-skip Extended baseline was 186 tables / 1,086
-refs; after the subsequent curation batches through batch 102, current Extended is
-**86 tables / 669 refs / 0 variant-only errors / 0 already-vanilla warnings**. PLA remains
+refs; after the subsequent curation batches through batch 103, current Extended is
+**82 tables / 636 refs / 0 variant-only errors / 0 already-vanilla warnings**. PLA remains
 intentionally omitted; the three active-identical comment overrides, ten
 Shared gold/valuables overrides, batch 081's six supplies/automaton/book overrides,
 batch 082's two minor exploration pack overrides, batch 085's three guaranteed-drop
@@ -113,7 +113,7 @@ TrueSoul-treasure overrides, batch 088's `DEN_Harpy_Corpse` override, and batch 
 `GOB_PriestChanber_Chest` overrides and batch 091's `UND_MushroomHunter_QuestReward`,
 `UND_MycoVillage_BroodingSovereign_QuestReward`, `UND_Bulette`,
 `UND_SeluneOutpost_Paladin_Treasure`, `UND_LoneDuergar_QuestReward`,
-`UND_DuergarBlacksmith_Chest`, `UND_KC_AdamantineGolem`, `UND_KC_Mimic_BardReward`, and batch 092's `FOR_ShadowheartOM_Skeletons`, `FOR_VillageFightReward`, `FOR_Goblin_OverlookChest`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`, `FOR_Spiders_ApprenticeSkeleton`, `FOR_Goblin_WarMapStash`, `PLA_Tavern_Chest_Guest`, `GOB_Minthara_Chest`, and batch 093's `UND_SeluneOutpost_Treasure`, `UND_PetrifiedDrow_Drow_Commander`, `UND_Tower_SecretCellar_RewardChest`, `UND_DeepGnome_Dead_TreasureNearMyco`, `UND_Duergar_Raft_Chest`, `UND_DrowDisguiseBooster`, `UND_KuoToa_MushroomChest`, `UND_KC_Thrinn`, `UND_KC_TrappedChasmChest`, `UND_KC_GargoyleTrap_Chest`, `UND_KC_MerregonTreasure`, and batch 094's `DEN_Volo_Trade`, `DEN_Thieflings_Pickpocket_Trade`, `PLA_ZhentarimTrader_Common`, `UND_KC_Trader_Utility`, `UND_KC_Mimic`, and batch 096's `GLO_Orin`, `CRE_Expeditioner_Trade`, `CRE_GithQuartermistress_Trade`, `CRE_Temple_Buried_Treasure`, `HAV_Thiefling_Trade`, `WYR_SharranInformer_Basic`, `WYR_SharessCaress_Bartender_Trade`, `WYR_FigaroSister_Trader`, `LOW_FireworksHouse_BaniteClerk02`, batch 098's `LOW_DevilsFee_Diabolist_Trade_Magic`, and batch 099's `DEN_BardChest`, `DEN_GoblinHunt_RewardBag`, `FOR_UnfortunateGnome_MillCellarChest`, and `FOR_Spiders_Cocoon`, plus batch 101's `FOR_SchoolOgre_Smart_Corpse`, `FOR_ThayanCellar_Coffin_First`, `HAG_MuderousFrog_Pouch`, `GOB_Festivities_Trader_GoblinWeapons`, and `GOB_Festivities_Trader`, plus batch 102's `HAV_HarperQuarterMaster`, `WYR_BlacksmithCellar_Grease`, `WYR_Circus_FacePainter`, `WYR_Bridge_Trader_Art`, `LOW_SteepsTrader_Armor`, `LOW_DevilsFee_Diabolist_Trade`, and `LOW_Figaro_Assistant` overrides are omitted from the staged variant (their source blocks remain). Batch 088's Nest/HiddenChest keeps remain
+`UND_DuergarBlacksmith_Chest`, `UND_KC_AdamantineGolem`, `UND_KC_Mimic_BardReward`, and batch 092's `FOR_ShadowheartOM_Skeletons`, `FOR_VillageFightReward`, `FOR_Goblin_OverlookChest`, `HAG_WoodWoad_Chest`, `PLA_Cave_BanditChest`, `FOR_Spiders_ApprenticeSkeleton`, `FOR_Goblin_WarMapStash`, `PLA_Tavern_Chest_Guest`, `GOB_Minthara_Chest`, and batch 093's `UND_SeluneOutpost_Treasure`, `UND_PetrifiedDrow_Drow_Commander`, `UND_Tower_SecretCellar_RewardChest`, `UND_DeepGnome_Dead_TreasureNearMyco`, `UND_Duergar_Raft_Chest`, `UND_DrowDisguiseBooster`, `UND_KuoToa_MushroomChest`, `UND_KC_Thrinn`, `UND_KC_TrappedChasmChest`, `UND_KC_GargoyleTrap_Chest`, `UND_KC_MerregonTreasure`, and batch 094's `DEN_Volo_Trade`, `DEN_Thieflings_Pickpocket_Trade`, `PLA_ZhentarimTrader_Common`, `UND_KC_Trader_Utility`, `UND_KC_Mimic`, and batch 096's `GLO_Orin`, `CRE_Expeditioner_Trade`, `CRE_GithQuartermistress_Trade`, `CRE_Temple_Buried_Treasure`, `HAV_Thiefling_Trade`, `WYR_SharranInformer_Basic`, `WYR_SharessCaress_Bartender_Trade`, `WYR_FigaroSister_Trader`, `LOW_FireworksHouse_BaniteClerk02`, batch 098's `LOW_DevilsFee_Diabolist_Trade_Magic`, and batch 099's `DEN_BardChest`, `DEN_GoblinHunt_RewardBag`, `FOR_UnfortunateGnome_MillCellarChest`, and `FOR_Spiders_Cocoon`, plus batch 101's `FOR_SchoolOgre_Smart_Corpse`, `FOR_ThayanCellar_Coffin_First`, `HAG_MuderousFrog_Pouch`, `GOB_Festivities_Trader_GoblinWeapons`, and `GOB_Festivities_Trader`, plus batch 102's `HAV_HarperQuarterMaster`, `WYR_BlacksmithCellar_Grease`, `WYR_Circus_FacePainter`, `WYR_Bridge_Trader_Art`, `LOW_SteepsTrader_Armor`, `LOW_DevilsFee_Diabolist_Trade`, and `LOW_Figaro_Assistant`, plus batch 103's `MOO_InfernalTrader_Trade`, `WYR_Circus_KoboldMerchant`, `LOW_Hag`, and `LOW_SteelwatcherTitan_Extra` overrides are omitted from the staged variant (their source blocks remain). Batch 088's Nest/HiddenChest keeps remain
 byte-identical in the staged variant. Batch 100's `DEN_Weaponsmith_Trade` keep is also
 byte-identical; no pak rebuild was needed. Batch 082 also rebased Minor/Major to complete
 current vanilla plus only the documented ring/clothes roll. In the current-stage copy,
