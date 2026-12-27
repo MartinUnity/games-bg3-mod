@@ -70,10 +70,11 @@ when they graduate. Date each entry; delete when done or rejected.
   reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
   winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
   implemented and verified. The owner batches applied all 200 original decisions; the queue is
-  closed. New/unlisted blocks still need incremental review and enforced build gating;
-  source-block cleanup and the 24 ignored legacy subtable rows need separate authorization. Measure
-  Core/Dev staged-reference baselines and decide whether `pack_mod.sh` should enforce
-  the new gate automatically; it is manual today. `ST_ArmorShield` removal remains the
+  closed. Incremental review and enforced variant build gating are implemented
+  (`59edaba`); source-block cleanup and the 24 ignored legacy subtable rows need
+  separate authorization. Measure Core/Dev staged-reference baselines and decide
+  whether `pack_mod.sh` should also enforce `validate_staged_treasure.py`
+  automatically; that treasure-reference gate remains manual today. `ST_ArmorShield` removal remains the
   proven failure case (2 staged errors), but the owner kept the full route after the
   item-source review. Bare engine categories remain outside the gate's scope and need
   separate semantics if desired.
