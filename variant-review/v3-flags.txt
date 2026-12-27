@@ -2128,3 +2128,4 @@ Gustav/Stats/Generated/TreasureTable.txt :: treasuretable ST_DEN_Trader_Ranged_A
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_DeadTiefling :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_SchoolOgre_Stash_Valuables :: owner-edit-vanilla :: flag=extended
 Gustav/Stats/Generated/TreasureTable.txt :: treasuretable FOR_Village_SleepingBugbear :: owner-edit-vanilla :: flag=extended
+GustavDev/Stats/Generated/TreasureTable.txt :: treasuretable LOW_DevilsFee_Diabolist_Trade_Magic :: owner-edit-vanilla :: flag=skip
