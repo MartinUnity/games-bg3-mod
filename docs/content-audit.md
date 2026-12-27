@@ -59,9 +59,39 @@ The pre-curation Extended baseline (2026-12-27, after parser hardening) was
 is **871 definitions: 632 new / 231 overridden / 8 identical**, with **14
 findings** (6 incomplete Character overrides and 8 ambiguous vanilla names).
 Another **148 unlisted treasure tables** still ship through the generator's
-Extended/Dev default and need table-level curation. Strict mode therefore
+Extended/Dev default and need table-level curation. The full ordered-active review
+inventory is **200 winning tables** when the 51 listed tables and one set-hidden
+table are included; see `docs/attribution-workflow.md`. Strict mode therefore
 remains opt-in; findings are a cleanup queue, not proof of authorship or of an
 in-game failure in every case. No pak was installed during either measurement.
+
+## Variant-staged treasure references
+
+`tools/audit_content.py` classifies content but does not resolve loot references.
+`tools/validate_treasure.py` checks repo source ∪ vanilla, which can hide a custom
+definition removed by variant curation. Use the staged-tree gate after generating
+and merging a variant:
+
+```bash
+python3 tools/validate_staged_treasure.py <staged-Public>
+# Optional: --vanilla /path/to/current-bg3-vanilla-data --quiet
+```
+
+Only definitions in the staged tree plus current vanilla resolve `T_`/`I_` refs.
+Exit 0 means no variant-only dangling references, 1 means errors, and 2 means an
+operational failure (missing roots or no staged stats). Only the same `(table, ref)`
+pair already dangling in vanilla is a warning; new tables or newly introduced refs
+are errors even when the ref string collides with an unrelated vanilla table. Scope
+is staged `TreasureTable.txt` `T_`/`I_` object refs; bare engine categories, equipment,
+and root templates are not evaluated. Gate vanilla scope is the four normal layers;
+review's whole-extract context also includes Honour, so Honour-only definitions fail
+closed in the gate. Current Extended baseline:
+**1,206 refs / 0 variant-only errors / 2 already-vanilla warnings**. In copied
+stages, removing `ST_ArmorShield` produces 2 errors; removing either SharedDev
+`Supply_Alchemy_Potion_Healing` or `Supply_Alchemy_Poison` produces 0 because
+current vanilla Shared provides an identical table. Six fixtures cover the gate,
+including the new-table/ref-collision regression; it is manual today, not yet
+enforced by `pack_mod.sh`.
 
 ## Regenerate the README overview
 

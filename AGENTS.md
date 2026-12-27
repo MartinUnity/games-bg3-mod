@@ -195,7 +195,9 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   fixtures: `python3 tools/test_audit_content.py -v`. Rules + README regeneration:
   `docs/content-audit.md`.
 - Treasure tables: `python3 tools/validate_treasure.py` (exit 1 on duplicate entry
-  names or dangling `I_`/`T_` refs; `--strict` escalates warnings)
+  names or dangling `I_`/`T_` refs; `--strict` escalates warnings); after variant
+  staging also run `python3 tools/validate_staged_treasure.py <staged-Public>`
+  (catches variant-only dangling refs from skipped custom content; manual gate today)
 - Story goals: channel **dormant** — no goal files to validate (removed 2026-12-26).
   Tooling remains for a revival: `tools/check_goal.py` / `tools/compile_goals.py`
   (grammar + per-rule compile gates; both report "no goal files" today),

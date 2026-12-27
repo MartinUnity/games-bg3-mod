@@ -301,7 +301,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
    `mods/chaos-reinforcements/variant-manifest.txt` and exits 1 on uncurated blocks.
    **This is a manual gate today — `pack_mod.sh` does not enforce it.** Pass 1
    (2026-12-27) produced 527 extended / 18 dev / 1,449 skip with no core/both rows;
-   148 unlisted treasure tables still ship by default and await table-level review.
+   148 unlisted treasure tables still ship by default. The full table review has
+   200 winner decisions (148 unlisted + 51 listed + 1 set-hidden); SharedDev's
+   11-table batch is ready in `docs/attribution-workflow.md`.
 4. **Generate:** `tools/build_variant_stats.py` scans layer `Stats/**/*.txt`, groups files
    by path minus the layer, and resolves duplicate `(kind, name)` blocks by layer precedence
    (`Shared < SharedDev < Gustav < GustavDev`). It emits allowed blocks under the mod's own
@@ -311,7 +313,9 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
 5. **Pack/swap:** `pack_mod.sh --variant ...` merges that tree, converts root templates and
    loca, guards stats channels, audits the staged content, and checks pak entry count.
    The audit warns by default; `--audit-strict` / `AUDIT_STRICT=1` aborts before packing
-   (see `docs/content-audit.md`). All variants share one UUID; `pak-switch.sh
+   (see `docs/content-audit.md`). After treasure curation, also run
+   `validate_staged_treasure.py <staged-Public>` (manual gate today). All variants share
+   one UUID; `pak-switch.sh
    core|extended|dev` builds and installs exactly one.
 
 ### Consequences for small files and new content
@@ -320,6 +324,8 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   redefinition must be a **complete entry block**, not a field-level partial override:
   the 2026-12-27 Greataxe probe showed omitted fields reset and normal actions disappear.
   Treasure tables are atomic whole tables; subtable-level flag lines are ignored.
+  Treasure review diffs are per table and label the winning decision row versus
+  masked lower-layer copies.
 - An invented-name `.txt` under a layer's `Stats/Generated/` **is detected and emitted**.
   A new entry absent from both current vanilla and the git baseline defaults to Extended/Dev
   unless it has an explicit curated flag line. Add such a line before `collect --strict` when

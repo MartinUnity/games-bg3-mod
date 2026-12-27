@@ -212,6 +212,17 @@ def _statement(line: str) -> tuple:
     return ("raw", value)
 
 
+def treasure_payload(lines) -> Counter:
+    """Active statement Counter for one atomic table, excluding its header."""
+    statements = []
+    for raw in lines:
+        line = _strip_inline_comment(raw.strip())
+        if not line or C.TREASURETABLE_RE.match(line):
+            continue
+        statements.append(_statement(line))
+    return Counter(statements)
+
+
 def _new_block(kind: str, name: str, source: str, line: int) -> Block:
     return Block(kind, name, source, line, [])
 

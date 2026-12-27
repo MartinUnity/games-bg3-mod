@@ -1100,6 +1100,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   atomic (whole-table verbatim); subtable manifest lines are ignored (names
   repeat up to 699×/file). XPData-67/-80/-FAST.txt are repo-only test curves
   (setXPMode.sh hardlinks) and are skipped by the generator; XPData.txt supplies the curve.
+- ⚠️ **Treasure line-set comparison is not a complete review oracle (2026-12-27).**
+  The generator still compares payload line SETS: comment-only edits can ship as
+  changes, while order/duplicate-count edits can be omitted (`PLA_ZhentarimTrader_Extra`
+  changes three `"-1"` headers to `"1,1"` but is set-identical). `variant_review.py diffs`
+  now uses atomic tables plus ordered active lines and labels comment-only, set-hidden,
+  winner, and masked sections; emission is unchanged. The generator's 148-unlisted report
+  is therefore not the full review inventory (200 winner decisions including listed and
+  set-hidden tables). Global-vanilla notes use the audit's whole extract (including Honour)
+  and are not load-order proof. `validate_treasure.py` checks repo ∪ vanilla names, not the
+  variant; run `validate_staged_treasure.py <staged-Public>` after skip batches. Warnings
+  require the same table/ref pair in vanilla; new-table or new-ref collisions are errors.
+  Current Extended: 1,206 refs / 0 variant-only errors / 2 already-vanilla warnings. Removing
+  `ST_ArmorShield` in a stage copy produces 2 errors; the two SharedDev supply tables are
+  identical to vanilla Shared and their removal mutations produce 0 errors.
 - ⚠️ **Verbatim-fragment gluing bug (fixed in v2)**: preamble lines are collected
   from throughout a source file and re-emitted at the top, so a source line
   without a trailing newline (only possible for a file's final line) fused with

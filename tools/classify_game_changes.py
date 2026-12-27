@@ -11,7 +11,9 @@ vanilla diff mixes both):
 
 Block parsing covers `new entry|treasuretable|subtable|treasurecategory|equipment`
 blocks plus top-level `key "Name","Value"` lines (Data.txt/XPData global balance).
-Payload comparison is line-set based (ordering/formatting tolerant).
+TreasureTable.txt is parsed as atomic whole tables; subtable roll names are not
+identities. Payload comparison retains the generator's legacy line-set view;
+review diffs additionally compare ordered active lines to expose hidden edits.
 
 Categories per block:
   owner-edit-vanilla   payload differs from vanilla (with or without baseline)
@@ -47,6 +49,7 @@ VAN_MAP = {
     "GustavDev": ("Gustav", "GustavDev"),
 }
 BLOCK_RE = re.compile(r'^new (entry|treasuretable|subtable|treasurecategory|equipment) "([^"]+)"')
+TREASURETABLE_RE = re.compile(r'^new treasuretable "([^"]+)"')
 KEY_RE = re.compile(r'^key "([^"]+)",\s*"([^"]*)"')
 
 
@@ -98,6 +101,60 @@ def parse_blocks(text):
     if cur is not None:
         blocks[cur] = (cur_kind, frozenset(cur_lines))
     return blocks
+
+
+def split_treasure_tables(text):
+    """Split treasure files into atomic tables with verbatim ordered lines.
+
+    A table runs from its `new treasuretable` header to the next header. Subtable
+    names are roll specifications, not unique identities, so they must remain
+    inside their parent table. Payload is the generator's legacy line-set view;
+    use active_lines() when order and duplicate counts matter.
+    """
+    preamble, tables, cur = [], [], None
+    for raw in text.splitlines(keepends=True):
+        line = raw.strip()
+        match = TREASURETABLE_RE.match(line)
+        if match:
+            cur = {
+                "kind": "treasuretable",
+                "name": match.group(1),
+                "lines": [raw],
+                "payload": {line},
+            }
+            tables.append(cur)
+            continue
+        if cur is not None:
+            cur["lines"].append(raw)
+            if line:
+                cur["payload"].add(line)
+        else:
+            preamble.append(raw)
+    return preamble, tables
+
+
+def parse_file_blocks(rel, text):
+    """Return name -> (kind, payload), keeping treasure tables atomic."""
+    if pathlib.Path(rel).name != "TreasureTable.txt":
+        return parse_blocks(text)
+    _preamble, tables = split_treasure_tables(text)
+    return {
+        table["name"]: ("treasuretable", frozenset(table["payload"]))
+        for table in tables
+    }
+
+
+def active_lines(lines):
+    """Normalized active lines in order, preserving duplicates and dropping comments."""
+    result = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("//"):
+            continue
+        line = re.sub(r"\s*//.*$", "", line).strip()
+        if line:
+            result.append(line)
+    return result
 
 
 def baseline_text(relpath):
@@ -153,10 +210,10 @@ def main():
         rest = pathlib.Path(*relp.parts[1:])
         pak, van_layer = VAN_MAP[layer]
         van_path = VAN / pak / "Public" / van_layer / rest
-        repo_b = parse_blocks(src_path(rel).read_text(errors="ignore"))
+        repo_b = parse_file_blocks(rel, src_path(rel).read_text(errors="ignore"))
         base_txt = baseline_text(rel)
-        base_b = parse_blocks(base_txt) if base_txt else {}
-        van_b = parse_blocks(van_path.read_text(errors="ignore")) if van_path.exists() else {}
+        base_b = parse_file_blocks(rel, base_txt) if base_txt else {}
+        van_b = parse_file_blocks(rel, van_path.read_text(errors="ignore")) if van_path.exists() else {}
 
         for name, (kind, payload) in repo_b.items():
             b = base_b.get(name)

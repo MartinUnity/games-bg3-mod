@@ -12,7 +12,8 @@ when they graduate. Date each entry; delete when done or rejected.
   automated authorship labels. Pass 1 is curated and collected: **527 extended /
   18 dev / 1,449 skip**, zero uncurated or stale lines. Offline comparison removed
   **1,292 entry blocks and added zero**; Core/Extended/Dev build at 32/40/40 pak
-  entries. Entry/key review is verified. Remaining: **148 unlisted treasure tables**,
+  entries. Entry/key review is verified. Remaining: **200 winning-table treasure
+  decisions** (148 unlisted + 51 listed + 1 set-hidden; SharedDev batch ready),
   14 audit findings (6 incomplete Character overrides + 8 ambiguous definitions),
   the owner's ability edits, and eventual source cleanup/migration into a minimal
   set of clearly named files. `python3 tools/variant_review.py diffs [FILE ...]`
@@ -20,19 +21,16 @@ when they graduate. Date each entry; delete when done or rejected.
   safeguards: `docs/attribution-workflow.md`; current evidence: `docs/HANDOVER.md`.
   Related: the balance-mod split item below.
 
-- **Review-workflow fix: table-level treasure flags (found in the Phase 3 audit,
-  2026-12-26)**: the classifier's flat name-keyed parser makes subtable flag
-  lines ambiguous (subtable names repeat up to 699x per file) and hid 151
-  changed tables + 11 legacy entries from the flags file entirely; it also
-  mislabels repo-blocks-absent-from-current-vanilla as "unchanged". Before the
-  attribution cleanup pass re-curation, rework `tools/classify_game_changes.py`
-  + `tools/variant_review.py` to emit treasure flags at TABLE level
-  (hierarchy-aware: header + all subtable/object lines as one unit) and to
-  surface legacy entries as their own category. `build_variant_stats.py`
-  already computes the table-level changed-set itself, so v1 builds are
-  correct; this fix is for trustworthy future curation. **Pass-1 evidence
-  2026-12-27:** 148 unlisted tables still ship through the Extended/Dev default
-  (147 changed + 1 absent from vanilla), so this is the next curation gate.
+- **Treasure curation + pack-gate integration (review tooling + standalone
+  reference gate done 2026-12-27)**: atomic parsing, ordered per-table diffs,
+  winner/masked/global-vanilla labels, and `validate_staged_treasure.py` are
+  implemented and verified. Remaining: owner keep/skip review of 200 winning
+  tables in explicit batches, starting with SharedDev's 11; append decisions only
+  on winner rows; decide separately when to remove the 24 ignored legacy subtable
+  rows. Measure Core/Dev staged-reference baselines and decide whether
+  `pack_mod.sh` should enforce the new gate automatically; it is manual today.
+  `ST_ArmorShield` removal is the proven failure case (2 staged errors). Bare engine
+  categories remain outside the gate's scope and need separate semantics if desired.
 
 - **Incremental curation + enforced build gate (found 2026-12-27)**: `variant_review.py
   generate` refuses to overwrite curated flags, so new blocks get no automatic flag line and

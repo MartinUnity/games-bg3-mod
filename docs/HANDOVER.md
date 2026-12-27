@@ -2,6 +2,35 @@
 
 ## Open right now
 
+- **TREASURE REVIEW TOOLING READY (2026-12-27, `feat/override-file-probe`) — 200 winner decisions; SharedDev batch awaits owner.**
+  `variant_review.py diffs` now shares an atomic treasure splitter with the classifier and
+  generator, emits preamble + ordered-active-line diffs per table, and labels the winning
+  provider, masked copies, comment-only/set-hidden edits, and global-vanilla disposition or
+  ambiguity (whole extract, including Honour; not engine load-order proof). Generator emission rules
+  are unchanged. Full inventory: **1,538 unique winning tables / 200 review decisions** =
+  148 unlisted changed/absent + 51 listed `extended` + 1 set-hidden
+  (`PLA_ZhentarimTrader_Extra`, currently omitted by the line-set comparison). The four diffs
+  have 203 source sections: 200 winners + 3 masked Gustav copies (`DEN_Entrance_Trade`,
+  `FOR_Spiders_SpiderQueen`, `UND_MycoVillage_AlchemistDwarf_Trade`; GustavDev wins).
+  Three comment-only tables are explicitly marked: `Clothes_Variation_Boots`,
+  `EquipmentTrader_Melee_Finesse`, `DEN_SecretTunnelCrate`. The 24 legacy subtable flag rows
+  remain present and ignored; no flags, manifest rows, or layer source files were changed.
+  Verification: **32 tests pass**; all 5 new review fixtures fail against pre-change `9a12f8e`;
+  real diff regeneration preserved flags/manifest hashes; fresh Extended output is byte-identical.
+  Global review matches the independent audit on the 199 staged tables: **44 new / 150 overridden
+  / 5 identical**, with 7 ambiguous treasure names. New `validate_staged_treasure.py` checks the
+  actual variant stage (warnings require the same table/ref pair in vanilla): **1,206 T_/I_ refs /
+  0 variant-only errors / 2 already-vanilla warnings**.
+  Real removal mutations prove the gate: `ST_ArmorShield` removal produces 2 errors; removing
+  either SharedDev supply table produces 0 because current vanilla Shared carries an identical
+  table (both are verified safe-skip candidates). Baseline `validate_treasure.py --strict` remains
+  0 errors / 364 existing warnings. Reference review found 44/148 unlisted tables referenced by
+  other tables; five unlisted weapon tables are named in the real `ScriptExtender/Lua/Server/Equip.lua`.
+  **Next:** owner reviews the 11 SharedDev tables in
+  `variant-review/v3-review/SharedDev__Stats__Generated__TreasureTable.txt.diff`; apply only
+  explicit keep/skip decisions, then `collect --strict`, offline build/content comparison, and
+  `validate_staged_treasure.py <staged-Public>`. No pak installed/switched; nothing pushed.
+
 - **CURATION PASS 1 CHECKPOINT (2026-12-27, `feat/override-file-probe`) — entry/key flags curated; treasure + 14 findings open.**
   Owner completed the manual pass. Projection and the chair are intentionally `skip`;
   the only correction needed was `Target_controlUndead` → `Target_ControlUndead` (also

@@ -3,10 +3,13 @@
 Status 2026-12-27: the owner completed **manual pass 1** using per-file diffs.
 The 1,994 flags/manifest rows are valid and curated (527 extended / 18 dev /
 1,449 skip), and offline comparison removed 1,292 entry blocks with zero
-additions. Entry/key curation is verified; **148 unlisted treasure tables and
-14 audit findings remain open**, as do the owner's ability edits and eventual
-source cleanup. Classifier/attribution labels remain review aids, not authorship
-proof. No flags or source content are changed by the diff tool.
+additions. Entry/key curation is verified. Treasure review tooling is now ready:
+**200 winning-table decisions** (148 unlisted changed/absent + 51 listed extended
++ 1 generator-set-hidden), with the 11-table SharedDev batch awaiting owner
+decisions. Fourteen audit findings, the owner's ability edits, and eventual
+source cleanup remain open. Classifier/attribution labels remain review aids,
+not authorship proof. No flags, manifest rows, or source content are changed by
+the diff tool.
 
 ## Regenerate review diffs safely
 
@@ -35,20 +38,47 @@ operation that writes the manifest after decisions are edited.
 ## What to review
 
 Pass 1 covered the ordinary entry/key files, beginning with the GustavDev
-`Passive.txt` example. The next review is table-level treasure curation. Diff
-headers mark special cases:
+`Passive.txt` example. Treasure review is next; start with the 11-table SharedDev
+batch:
+
+```bash
+python3 tools/variant_review.py diffs SharedDev/Stats/Generated/TreasureTable.txt
+```
+
+Diff headers and per-table sections mark special cases:
 
 - `SKIPPED by generator (XPData variant)`: do not spend attribution time here.
   The current flags contain 155 such key rows, and the generator excludes those
   files.
-- `whole tables only`: treasure tables are atomic and subtable flag lines are
-  ignored. The current flags contain 24 such rows. Use table-level review before
-  re-curating treasure; do not treat a subtable diff as an independent decision.
-- Unlisted changed tables and legacy blocks can be absent from the flat flags
-  file. After pass 1, **148 unlisted treasure tables** still ship through the
-  Extended/Dev default (147 changed + 1 absent from vanilla). Check
-  generator/classifier reports rather than assuming the flags are a complete
-  inventory.
+- `whole tables only`: treasure tables are atomic. Each `# Table:` section compares
+  ordered active lines, preserving duplicates. `# winner:` identifies the exact row
+  that needs a flag; `# masked:` is lower-layer context and is not emitted. The 24
+  legacy subtable flag rows remain ignored; do not treat subtable names as identities.
+- `# Preamble:`: leading directives/comments are shown separately; the generator emits the
+  highest-precedence non-empty preamble and no table flag controls it.
+- `global-vanilla`: uses the audit's whole current extract, including Honour, and reports
+  addition/override/identical plus `AMBIGUOUS` definitions. This is context, not engine
+  load-order proof; even an identical copy needs fallback and staged-reference review. The
+  two SharedDev supply tables are verified safe-skip candidates because vanilla Shared has
+  identical tables and both real removal mutations pass the staged gate.
+- `comment/format-only`: ordered active lines are identical, so these are safe skip
+  candidates. Three current tables carry this note.
+- `generator line-set comparison hides`: order/duplicate counts differ even though
+  the generator's set payload matches. `PLA_ZhentarimTrader_Extra` is currently
+  omitted unless explicitly listed; review it rather than trusting the unlisted report.
+- The full review inventory is **200 winning tables**: 148 unlisted changed/absent
+  (147 changed + 1 absent), 51 listed `extended`, and 1 set-hidden. The four source
+  diffs contain 203 sections because 3 Gustav copies are masked by GustavDev.
+
+Reference checks are part of the decision, not an afterthought. `ST_ArmorShield` is
+absent from every vanilla layer and referenced twice; skipping it alone leaves
+dangling `T_ST_ArmorShield` references. Five unlisted weapon tables are named in
+`ScriptExtender/Lua/Server/Equip.lua`; skipping those reverts their loot to vanilla
+rather than removing the table. `validate_treasure.py` checks repo ∪ vanilla names,
+so use `python3 tools/validate_staged_treasure.py <staged-Public>` for the variant itself.
+The current Extended baseline is 1,206 references / 0 variant-only errors / 2 already-vanilla
+warnings. Removing `ST_ArmorShield` in a copy produces 2 errors; removing either supply table
+produces 0 because vanilla Shared provides an identical fallback.
 
 The initial provisional join against `attribution-v1.txt` gave 834
 `unique-payload`, 566 baseline-drift, 373 addition-candidate, and 42
@@ -81,15 +111,17 @@ owner identifying its scope and exceptions.
 For each applied batch:
 
 1. Snapshot the current tracked decisions with a local commit.
-2. Edit only the reviewed flag lines; do not delete source blocks during this
-   review phase.
+2. Edit only the reviewed `# winner:` flag lines, appending missing winner rows
+   explicitly; do not delete source blocks or legacy subtable rows during review.
 3. Run `python3 tools/variant_review.py collect --strict` and inspect the flags +
    manifest diff.
 4. Build without installing (`tools/pack_mod.sh ... --variant extended --out
    build/...`). The pre-pack content audit runs automatically.
 5. Compare old/new pak listings and extracted content; confirm that only the
-   reviewed blocks changed. Complete current-vanilla blocks remain mandatory
-   for every retained override.
+   reviewed blocks changed. Run `python3 tools/validate_staged_treasure.py <staged-Public>`
+   and investigate every new variant-only `T_`/`I_` error. Complete current-vanilla blocks
+   remain mandatory for every retained
+   entry override; treasure decisions remain whole-table decisions.
 6. Install or switch variants only with separate owner authorization, then use
    a fresh Script Extender log as the in-game witness.
 
@@ -100,11 +132,16 @@ is a later step, not a prerequisite for manual flag review.
 ## Tool fixtures
 
 ```bash
-python3 tools/test_variant_review.py -v
+python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-The six fixtures cover decision-file preservation, all-files regeneration and
-scope notices, selector errors, and both sides of the original `generate`
-overwrite guard. The key preservation fixture was also run against the
-pre-change tool from `HEAD` in a temporary directory and failed there as
-expected because `regenerate_diffs` did not exist.
+The 11 variant-review fixtures cover decision-file preservation, regeneration and
+scope notices, selectors, the `generate` overwrite guard, atomic CRLF/header-only
+tables, repeated subtables, preambles, comment-only/set-hidden/absent sections,
+target-scoped winner/masked labels, global-vanilla context, and generate→collect→
+load round-trips. Six staged-gate fixtures cover staged/vanilla resolution,
+source-only definitions, same-table/ref vanilla warnings, custom-table removal,
+ref-provenance collisions, and operational errors. All **32 repo tests pass**. The five new review fixtures fail
+against pre-change `9a12f8e` for the intended reasons while the six older fixtures
+pass there; real stage mutations separately prove the reference gate fails when
+`ST_ArmorShield` is removed.

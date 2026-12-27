@@ -50,8 +50,8 @@ Emission rules (owner rulings 2026-12-26):
 - TreasureTable files: tables are ATOMIC (a redefinition replaces the whole
   table). Winners are whole tables, verbatim, deduplicated by table name across
   layers with the same precedence. Subtable-level manifest lines are IGNORED
-  (subtable names repeat up to 699x per file — ambiguous; the hierarchy-aware
-  workflow fix is backlogged).
+  (subtable names repeat up to 699x per file — ambiguous). Classification/review
+  share this atomic splitter; review diffs label winners and masked providers.
 - XPData variant files (XPData-67/-80/-FAST.txt) are SKIPPED: repo-only test
   curves swapped via setXPMode.sh hardlinks (owner ruling 2026-12-26). The active
   curve is XPData.txt's current content, merged across layers with the same
@@ -69,7 +69,10 @@ repo's .git (baseline legacy check via `git show ffdc1a0:<rel>`) — do not run 
 from a git archive copy.
 
 Known limitations: entry deletions cannot be expressed as pak overrides;
-subtable-granular curation is not honored; treasure-table overrides from a pak
+subtable-granular curation is intentionally not honored (tables are atomic). The
+legacy line-set payload comparison can count comment-only edits as changes and
+hide order/duplicate-only edits; review diffs compare ordered active lines and
+label both cases without changing emission. Treasure-table overrides from a pak
 are not yet proven in-game (no shipped mod does it) — V5 validates. Engine
 behavior is confirmed in-game, not here.
 """
@@ -192,24 +195,8 @@ def split_blocks(text):
 
 
 def split_tables(text):
-    """Verbatim treasure-file splitter: a table runs from its `new treasuretable`
-    header to the next header (subtable/object lines included). BLOCK_RE would
-    fragment tables at every `new subtable`, so tables need their own splitter."""
-    preamble, tables, cur = [], [], None
-    for raw in text.splitlines(keepends=True):
-        line = raw.strip()
-        m = TRE_RE.match(line)
-        if m:
-            cur = {"kind": "treasuretable", "name": m.group(1), "lines": [raw], "payload": {line}}
-            tables.append(cur)
-            continue
-        if cur is not None:
-            cur["lines"].append(raw)
-            if line:
-                cur["payload"].add(line)
-        else:
-            preamble.append(raw)
-    return preamble, tables
+    """Verbatim atomic treasure tables; shared with classification/review."""
+    return C.split_treasure_tables(text)
 
 
 def is_treasure(rel):
