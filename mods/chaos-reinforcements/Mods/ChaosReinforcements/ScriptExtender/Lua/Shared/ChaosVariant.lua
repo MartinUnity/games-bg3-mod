@@ -1,0 +1,12 @@
+-- Per-variant runtime marker (v4.4, owner 2026-12-28).
+--
+-- The three release variants (core / extended / dev) share one mod UUID and byte-identical
+-- Lua; they differ only in the packed stats tree. Features that must be variant-gated in
+-- Lua (today: the nemesis party is dev-only, Nemesis.lua nemesisEnabled()) read this global.
+--
+-- THIS workspace copy is the legacy default: "dev" = everything enabled, matching the
+-- pre-v4.4 behavior of unstamped installs (plain `pack_mod.sh --install` without
+-- --variant). tools/pack_mod.sh --variant core|extended|dev OVERWRITES this file in the
+-- staged tree only (never in the workspace), so each packed variant carries its own stamp.
+-- BootstrapServer.lua requires this file first, before any Server module.
+CHAOS_VARIANT = "dev"

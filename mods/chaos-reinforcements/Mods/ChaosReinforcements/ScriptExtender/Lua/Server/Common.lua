@@ -337,6 +337,20 @@ function waveBudgetFor(totalLevels, roll, budgetMul)
     return math.floor(totalLevels * roll * (budgetMul or 1) / PARTY_REF)
 end
 
+-- v4.4 beta feedback (owner 2026-12-28: "11 reinforcements in one fight" at lvl4):
+-- two level-band budget overlays ON TOP of the v4.1 total-levels budget. -25% while
+-- the host is below lvl5 (pre-power-spike) and a further -25% while below lvl8,
+-- multiplicative: host<5 -> x0.5625, host 5-7 -> x0.75, host 8+ -> x1.0. Keys off the
+-- host level (base) - the same signal the no-lvl>=5 mob gate uses. Applied at the
+-- waveBudget call site (Chaos.lua), not inside waveBudgetFor, so the v4.1 formula and
+-- its sims stay untouched.
+function levelBudgetFactor(base)
+    local f = 1.0
+    if base and base < 5 then f = f * 0.75 end   -- overlay 1: until lvl5
+    if base and base < 8 then f = f * 0.75 end   -- overlay 2: until lvl8
+    return f
+end
+
 -- v3.75 honour-only random stat boost. The stats layer cannot split Tactician vs Honour
 -- (DifficultyStatuses keys are only EASY/MEDIUM/NORMAL/HARD), so HEALTHBOOST_HARDCORE carries
 -- the tactician random roll for both; on Honour this adds CHAOS_HONOUR_BOOST (pak stats) on
@@ -584,6 +598,17 @@ function passesGate(e, base)
     -- v4.1 level gate (owner 2026-12-27): no native lvl>=5 mob until the host is lvl5
     if e.lvl and e.lvl >= 5 and base < 5 then return false end
     local g = GATES[base]
+    -- v4.4 (owner 2026-12-28, beta report: a "lvl6" Shadow Mastiff Alpha vs a lvl4
+    -- party): 394/526 CreatureDB entries carry NO lvl tag (the builder computed native
+    -- level 1 for them), so both level checks above skip them and their real level is
+    -- only knowable after spawn. Hold untagged entries to the lvl-3 native-power
+    -- ceiling while the host is below lvl5: at base 1-3 GATES[base] is already stricter
+    -- (no change there), at base 4 this drops the beefy unknowns (Minotaur 84hp, Green
+    -- Hag 82, Cambion 82) while keeping ~299 untagged picks. Tagged entries keep the
+    -- exact GATES[base] row. The post-spawn real-level backstop (Chaos.lua spawnCreature,
+    -- Wild.lua spawnWildMob, Nemesis.lua spawnParty) remains the enforcement for true
+    -- lvl>=5 - pick time cannot know an untagged entry's real level.
+    if not e.lvl and base and base < 5 then g = GATES[math.min(base, 3)] end
     if g then
         if e.hp > g.hp then return false end
         if e.ac and e.ac > g.ac then return false end

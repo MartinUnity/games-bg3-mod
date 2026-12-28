@@ -224,6 +224,29 @@ def main():
     check("passesGate _Player_ template = false",
           lua("passesGate({ id='X_Player_Y', lvl=1, hp=1 }, 3)") is not True)
 
+    # ---- v4.4: untagged entries held to the lvl-3 ceiling while host < 5 --------
+    def gate_untagged(base, hp=10, ea=False, ac=None, str_=None):
+        ea_s = "true" if ea else "false"
+        ac_s = f", ac={ac}" if ac is not None else ""
+        st_s = f", str={str_}" if str_ is not None else ""
+        return lua(f"passesGate({{ id='T', hp={hp}, ea={ea_s}{ac_s}{st_s} }}, {base})")
+    check("v4.4 untagged hp84 @base4 = false (lvl-3 ceiling hp60)",
+          gate_untagged(4, hp=84) is not True)
+    check("v4.4 untagged hp44 @base4 = true (within lvl-3 ceiling)",
+          gate_untagged(4, hp=44) is True)
+    check("v4.4 untagged hp84 @base3 = false (GATES[3] either way)",
+          gate_untagged(3, hp=84) is not True)
+    check("v4.4 untagged hp500 @base5 = true (no GATES row at 5, unchanged)",
+          gate_untagged(5, hp=500) is True)
+    check("v4.4 untagged ea @base4 = false (ea ban still applies)",
+          gate_untagged(4, hp=10, ea=True) is not True)
+    check("v4.4 untagged ac17 @base4 = false (lvl-3 ceiling ac16)",
+          gate_untagged(4, hp=44, ac=17) is not True)
+    check("v4.4 untagged str18 @base4 = false (lvl-3 ceiling stat16)",
+          gate_untagged(4, hp=10, str_=18) is not True)
+    check("v4.4 tagged lvl4 hp84 @base4 = true (tagged keep GATES[4] hp100)",
+          gate(4, 4, hp=84) is True)
+
     # ---- partyLevelTotal / partyScale / waveBudgetFor --------------------------
     gg.simPlayers("p1", "p2", "p3", "p4")
     for p in ("p1", "p2", "p3", "p4"):
@@ -259,6 +282,12 @@ def main():
           lua("waveBudgetFor(1, 2, 1.5)") == 0, f"{lua('waveBudgetFor(1, 2, 1.5)')}")
     check("waveBudgetFor(24, 4, 1.5) = 36 (8x lvl3 honour)",
           lua("waveBudgetFor(24, 4, 1.5)") == 36)
+
+    # ---- v4.4: levelBudgetFactor overlays (host<5 x0.5625, 5-7 x0.75, 8+ x1) -----
+    for base, want in ((1, 0.5625), (4, 0.5625), (5, 0.75), (7, 0.75), (8, 1.0), (12, 1.0)):
+        got = lua(f"levelBudgetFactor({base})")
+        check(f"levelBudgetFactor({base})={want}", abs(got - want) < 1e-9, f"got {got}")
+    check("levelBudgetFactor(nil)=1.0", abs(lua("levelBudgetFactor(nil)") - 1.0) < 1e-9)
 
     # ---- applyHonourBoost guardrail B ------------------------------------------
     # drive the probe to honour: DB row present + clock past the retry window

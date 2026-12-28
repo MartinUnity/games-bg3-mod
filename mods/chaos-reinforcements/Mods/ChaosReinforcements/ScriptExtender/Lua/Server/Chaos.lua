@@ -325,13 +325,17 @@ end
 -- share of it.
 local function waveBudget(base, combatId, P)
     local total, party = partyLevelTotal(base)
-    local budget = waveBudgetFor(total, rand(BUDGET_LO, BUDGET_HI), P.budgetMul)
+    -- v4.4 (owner 2026-12-28, beta feedback): level-band overlays on top of the v4.1
+    -- total-levels budget - see levelBudgetFactor in Common.lua (host<5 x0.5625,
+    -- host 5-7 x0.75, host 8+ x1.0).
+    local bandF = levelBudgetFactor(base)
+    local budget = math.floor(waveBudgetFor(total, rand(BUDGET_LO, BUDGET_HI), P.budgetMul) * bandF)
     -- v3.74 difficulty lever: extra dice - each successful roll adds more budget,
     -- i.e. additional mobs join the SAME wave (tactician +1 die, honour +2).
     -- v3.114: rolls at the profile's ceiling (the old P.reinforce is gone).
     for i = 1, P.extraDice do
         if rand(1, 100) <= (P.ceiling or 30) then
-            local bonus = math.max(1, waveBudgetFor(total, rand(1, 2), 1))
+            local bonus = math.max(1, math.floor(waveBudgetFor(total, rand(1, 2), 1) * bandF))
             budget = budget + bonus
             log("wave: extra die", i, "won - +" .. bonus .. " budget (difficulty " .. P.label .. ")")
         end

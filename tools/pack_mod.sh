@@ -127,6 +127,19 @@ if [ -n "$variant" ]; then
         cp -r "$gen/Public/." "$stage/Public/"
     fi
     rm -rf "$gen"
+    # v4.4: per-variant runtime marker. The workspace ships Shared/ChaosVariant.lua with
+    # the legacy default ("dev"); the STAGED copy is overwritten so each packed variant
+    # carries its own CHAOS_VARIANT for Lua-side variant gates (nemesis is dev-only;
+    # docs/dual-release-plan.md §8). The workspace file is never touched.
+    stamp="$stage/Mods/$folder/ScriptExtender/Lua/Shared/ChaosVariant.lua"
+    if [ -f "$stamp" ]; then
+        printf -- '-- stamped by tools/pack_mod.sh --variant %s - workspace master: mods/chaos-reinforcements/.../Shared/ChaosVariant.lua\nCHAOS_VARIANT = "%s"\n' \
+            "$variant" "$variant" > "$stamp"
+        echo "variant stamp: CHAOS_VARIANT=$variant"
+    else
+        echo "error: variant stamp target missing: $stamp" >&2
+        rm -rf "$stage"; exit 1
+    fi
 fi
 # ⚠️ RootTemplates register from BINARY .lsf only (vanilla ships _merged.lsf;
 # ManyMoreMonsters/EncountersOverhaul/extra_enemies_honour all ship .lsf - our
