@@ -721,11 +721,12 @@ function effective_cost(e)
     return e.cost * t
 end
 
-function pickFrom(typeName, maxCost, base)
-    local pool = gatedPool(typeName, base)
+-- pick one entry from an arbitrary pool ARRAY within the remaining budget
+-- (effective_cost = cost x threat): 20 random picks, then the cheapest entry BY
+-- EFFECTIVE COST. Shared by waves (pickFrom below) and wild groups (Wild.lua,
+-- whose neutral/themed pools are filtered arrays, not type names).
+function pickFromPool(pool, maxCost)
     if not pool or #pool == 0 then return nil end
-    -- try 20 random picks for one within budget (effective_cost = cost x threat);
-    -- fall back to the cheapest entry BY EFFECTIVE COST
     for _ = 1, 20 do
         local e = pool[math.random(1, #pool)]
         if effective_cost(e) <= maxCost then return e end
@@ -735,6 +736,10 @@ function pickFrom(typeName, maxCost, base)
         if effective_cost(e) < effective_cost(cheapest) then cheapest = e end
     end
     return effective_cost(cheapest) <= maxCost and cheapest or nil
+end
+
+function pickFrom(typeName, maxCost, base)
+    return pickFromPool(gatedPool(typeName, base), maxCost)
 end
 
 -- leaders are deliberately OUTSIDE the budget: pick from the beefier half of the gated
