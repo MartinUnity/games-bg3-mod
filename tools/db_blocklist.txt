@@ -30,3 +30,8 @@ TollCollector
 Vampire_Spawn_A
 Vampire_Spawn_Human_Female
 Vampire_Spawn_Human_Male
+# Regen review 2026-12-28 (owner-approved): GustavX-era adds that are story/spell
+# content, not generic chaos mobs - Wake The Dead spell-product ghoul and the
+# END-layer Kuotoa story ally. See build/regen-review/regen-diff.md.
+Undead_Ghoul_WakeTheDead
+|BOOOAL's Bulwark|

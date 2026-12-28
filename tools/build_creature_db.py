@@ -135,42 +135,123 @@ def unmatched_threat(threat, names):
     return sorted(n for n in threat if n not in known)
 
 
-def load_stats():
-    entries = {}
+# Layer priority for stats merging (owner-approved 2026-12-28, regen review;
+# see build/regen-review/regen-diff.md). Base game layers first — their
+# definitions win field conflicts — then dev layers, the GustavX-era base
+# module, and finally difficulty/photo layers. Larian override entries use
+# SELF-`using` ("X using X" = inherit the same-named entry from a lower
+# layer); the merge falls through those instead of reading them as infinite
+# self-loops (the bug that dropped 31 entries when the fresh unpack gained
+# the Honour/GustavX layers). (pak, layer) pairs in priority order; unknown
+# layers sort last by path.
+LAYER_PRIORITY = [
+    ("Shared", "Shared"),
+    ("Gustav", "Gustav"),
+    ("Shared", "SharedDev"),
+    ("Gustav", "GustavDev"),
+    ("GustavX", "GustavX"),
+    ("Gustav", "Honour"),
+    ("GustavX", "HonourX"),
+    ("GustavX", "PhotoMode"),
+]
+
+
+def layer_rank(f):
+    """Priority index of a stats file (lower = processed first = wins)."""
+    try:
+        rel = f.relative_to(VANILLA)
+        key = (rel.parts[0], rel.parts[2]) if len(rel.parts) > 2 else None
+    except ValueError:
+        key = None
+    for i, pair in enumerate(LAYER_PRIORITY):
+        if key == pair:
+            return i
+    return len(LAYER_PRIORITY)
+
+
+STATS_FIELDS = ("Vitality", "Strength", "Dexterity", "Constitution", "Wisdom", "Charisma",
+                "Armor", "Passives", "Level", "Proficiency Group", "UnarmedAttackAbility")
+
+
+def _parse_stats_file(f):
+    """One Character*.txt -> {entry name: {field: value, resist: {type: val}}}."""
+    out = {}
     entry_re = re.compile(r'^new entry "([^"]+)"')
     using_re = re.compile(r'^using "([^"]+)"')
-    # fields captured (first occurrence wins - child entries override parents)
-    fields = {f: re.compile(r'^data "%s" "([^"]*)"' % f) for f in
-              ("Vitality", "Strength", "Dexterity", "Constitution", "Wisdom", "Charisma", "Armor", "Passives", "Level",
-               "Proficiency Group", "UnarmedAttackAbility")}
+    fields = {f: re.compile(r'^data "%s" "([^"]*)"' % f) for f in STATS_FIELDS}
     resist_re = re.compile(r'^data "(\w+)Resistance" "(\w+)"')
-    for f in sorted(VANILLA.rglob("Stats/Generated/Data/Character*.txt")):
-        cur = None
-        for line in f.read_text(errors="replace").splitlines():
-            m = entry_re.match(line)
-            if m:
-                cur = m.group(1)
-                entries.setdefault(cur, {})
+    cur = None
+    for line in f.read_text(errors="replace").splitlines():
+        m = entry_re.match(line)
+        if m:
+            cur = m.group(1)
+            out.setdefault(cur, {})
+            continue
+        m = resist_re.match(line)
+        if m and cur is not None:
+            out[cur].setdefault("resist", {})[m.group(1)] = m.group(2)
+            continue
+        if cur is None:
+            continue
+        if line.startswith("new "):
+            cur = None
+            continue
+        m = using_re.match(line)
+        if m and "using" not in out[cur]:
+            out[cur]["using"] = m.group(1)
+            continue
+        for name, rx in fields.items():
+            if name not in out[cur]:
+                m = rx.match(line)
+                if m:
+                    out[cur][name] = m.group(1)
+                    break
+    return out
+
+
+def load_stats():
+    """Merge every layer's Character*.txt with explicit layer priority.
+
+    Fields: first definition in priority order wins (base layers beat upper
+    overrides; upper-layer-only fields still merge in). `using`: the first
+    NON-SELF using in priority order wins — a self-using override
+    ("X using X") falls through to the same-named entry in a lower layer
+    (Larian's layer-inheritance idiom). Entries whose every definition
+    self-uses keep the self-reference, so resolve_type still refuses them.
+    """
+    files = sorted(VANILLA.rglob("Stats/Generated/Data/Character*.txt"),
+                   key=lambda f: (layer_rank(f), str(f)))
+    per_file = [_parse_stats_file(f) for f in files]
+    names, seen = [], set()
+    for d in per_file:
+        for n in d:
+            if n not in seen:
+                seen.add(n)
+                names.append(n)
+    entries = {}
+    for n in names:
+        merged, using = {}, None
+        for d in per_file:
+            if n not in d:
                 continue
-            m = resist_re.match(line)
-            if m and cur is not None:
-                entries[cur].setdefault("resist", {})[m.group(1)] = m.group(2)
-                continue
-            if cur is None:
-                continue
-            if line.startswith("new "):
-                cur = None
-                continue
-            m = using_re.match(line)
-            if m and "using" not in entries[cur]:
-                entries[cur]["using"] = m.group(1)
-                continue
-            for name, rx in fields.items():
-                if name not in entries[cur]:
-                    m = rx.match(line)
-                    if m:
-                        entries[cur][name] = m.group(1)
-                        break
+            for k, v in d[n].items():
+                if k == "using":
+                    if v != n and using is None:
+                        using = v          # first non-self using wins
+                elif k == "resist":
+                    slot = merged.setdefault("resist", {})
+                    for t, val in v.items():
+                        slot.setdefault(t, val)
+                else:
+                    merged.setdefault(k, v)
+        if using is None:
+            for d in per_file:            # every definition self-uses (or none)
+                if n in d and d[n].get("using") == n:
+                    using = n
+                    break
+        if using is not None:
+            merged["using"] = using
+        entries[n] = merged
     return entries
 
 
