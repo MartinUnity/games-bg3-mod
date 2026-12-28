@@ -4,7 +4,7 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
-## PRIO 1 (owner 2026-12-28 — start prioritizing; these two lead)
+## PRIO 1 (owner 2026-12-28 — start prioritizing; these three lead)
 
 - **P1 — Rework the UCL flat IncreaseMaxHP grants, then re-introduce HEALTHBOOST for
   humanoids** (owner 2026-12-28). v4.4 ships scale 0.00 (humanoids get NO
@@ -17,6 +17,54 @@ when they graduate. Date each entry; delete when done or rejected.
   curve), then re-introduce HEALTHBOOST_HARDCORE for humanoids (guard/remove the v4.4
   strip) to restore random pools. Decision tables: `build/mob-hp-ranges-v4.4.md`
   (regenerate with `python3 tools/mob_hp_ranges.py --variant all --md ...`).
+- **P1 — Non-humanoid composition parity: per-monster threat/budget multiplier**
+  (owner idea 2026-12-28; **design CLOSED 2026-12-28 — ready to implement**).
+  Beta feedback: 1x lvl5 harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful
+  via abilities/damage). **Decided design (owner 2026-12-28):**
+  1. SEPARATE factors: one band-independent threat number per monster in a
+     hand-maintained `tools/db_threat.txt` (name→multiplier, `db_blocklist.txt`
+     pattern — CreatureDB.lua is auto-generated; builder emits `threat = X`,
+     omitted = 1.0 fail-open, neutral at ALL bands). Band overlays stay a
+     global code factor (`levelBudgetFactor`), NOT folded into per-monster
+     values. Fold was rejected: 3x curation matrix, and fail-open default 1.0
+     would make forgotten monsters cheap pre-5 (opposite of the ramp).
+  2. One pre-computed spending function shared by waves and wild:
+     `effective_cost(entry) = base_cost × (threat or 1)`; band stays
+     budget-side initially (zero v4.4 behavior change): budget ×
+     levelBudgetFactor, spend effective_cost until exhausted.
+  3. Wild ambushes convert to FULL budget spending, reusing the wave roll
+     (`waveBudgetFor`) and the SAME band overlays (owner confirmed: overlays
+     apply to wild too — pre-5/pre-8 ambushes shrink as well).
+  Streamlining scope: reinforcements + wild end up on ONE budget pipeline
+  (party levels → waveBudgetFor roll → × band factor → budget; entry →
+  base_cost × threat → effective_cost → spend until exhausted). NEMESIS stays
+  a curated party composition (tank/healer/dps rungs via entryForMember), NOT
+  budget-spent — forcing it onto budget would dissolve the composition; it
+  shares the level gates only (threat-aware rung picking = separate later
+  decision). Verified current mechanics: native pool `cost = max(1, round(hp/10))`
+  (HP-derived; damage/abilities NOT priced); waves spend via `pickFrom`
+  maxCost + `spent += e.cost` (Chaos.lua); humanoid team members use a
+  separate formula (`TEAM_COST = 0.7 × lvl`); leaders outside budget (beefier
+  half by cost sort); wild today = uniform `pool[rand]` pick, head-count
+  group size × partyScale, cap 12, NO cost.
+  Remaining implementation scope (settle in code, not design-blocking):
+  - leaders: re-sort by effective_cost (threat-aware) but stay budget-free
+    (proposed default);
+  - wild conversion details: tier 2/3 bonuses as budget vs leader slots,
+    partyScale redundancy (budget already scales with total party levels),
+    boss +3 lvl bump handling, keep cap 12 as safety; `sim_wild_monitor`
+    (74 checks) needs rework;
+  - humanoid team members keep the TEAM_COST formula; threat applies to the
+    native pool (humanoids all 1.0 → no-op for CHAOST picks);
+  - evidence first: dump the non-humanoid pool by level with hp/cost/ea/str/
+    dex/unarmed/prof before curating 400+ entries (extend `mob_hp_ranges.py`
+    loaders); casters (prof groups) are the hidden damage multiplier.
+  Sequence: (1) threat lever on waves (`tools/db_threat.txt` +
+  `effective_cost()` in Common.lua + wave spending integration) → (2) wild
+  budget conversion (own step; bigger feel change; own playtest) →
+  (3) evidence dump → (4) owner curation passes.
+  Parked complement: per-type budget shares (cap % of wave budget per
+  creature type) for composition control without per-monster curation.
 - **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core
   functionality of the mod). v4.4 dev-only'd the nemesis party as a hotfix
   (`CHAOS_VARIANT` gate, `Nemesis.lua nemesisEnabled()`); the real defect is that it
