@@ -61,7 +61,9 @@ when they graduate. Date each entry; delete when done or rejected.
     loaders); casters (prof groups) are the hidden damage multiplier.
   Sequence: (1) threat lever on waves — DONE 2026-12-28 → (2) wild budget
   conversion — DONE 2026-12-28 → (3) evidence dump → (4) owner curation
-  passes. Both merged to main 2026-12-28 as prep for the curation stage;
+  passes (regeneration gate cleared 2026-12-28: builder layer fix + DB
+  regenerated at 528 with the approved delta — see ⚠️ entry below). Both
+  merged to main 2026-12-28 as prep for the curation stage;
   UNRELEASED (no pak installed, no tag) — in-game playtest of the new wild
   feel still owed. Step 1: `tools/db_threat.txt` ships EMPTY (zero behavior
   change), builder emits `threat = X` + warns on unmatched rows,
@@ -86,7 +88,8 @@ when they graduate. Date each entry; delete when done or rejected.
     overlays 3/6/10 at base 4/6/8, tier roles, neutral/evil, solo floor,
     team mode, failure guard).
   ⚠️ REGENERATION REVIEW (2026-12-28; pre-existing builder bug, NOT caused by
-  the threat work) — root cause FOUND, fix pending owner decision. Naive
+  the threat work) — root cause FOUND + FIXED same day (owner approved all
+  three decisions). Naive
   regeneration gives 499 vs committed 526, but the OLD Oct-3 unpack reproduces
   the committed DB byte-identically (RT extracts + in-game dump stable; no
   builder filter changes since v3.32). Root cause: `load_stats` sorted-path
@@ -102,9 +105,14 @@ when they graduate. Date each entry; delete when done or rejected.
   spell-product, |BOOOAL's Bulwark| END story ally), 7 modified (patch stat
   changes, e.g. Owlbear_Armoured hp 75→105). Full artifact:
   `python3 tools/regen_diff_review.py` → `build/regen-review/regen-diff.md`
-  (+ .json + 3 scratch DBs). DO NOT regenerate or curate `db_threat.txt`
-  until the builder layer fix is decided (owner input needed: live layer
-  order) and the residual delta is reviewed. RT rebuild recipe for the
+  (+ .json + 3 scratch DBs). RESOLVED 2026-12-28: `load_stats` rewritten with
+  explicit LAYER_PRIORITY (Shared → Gustav → SharedDev/GustavDev → GustavX →
+  Honour/HonourX/PhotoMode) + self-`using` fallthrough; blocklist gained
+  Undead_Ghoul_WakeTheDead + |BOOOAL's Bulwark|; CreatureDB.lua regenerated
+  at 528 entries with EXACTLY the approved delta (0 dropped — Orthon_A +
+  ShamblingMound_Dark_A recovered via fallthrough; +Shadow_Hound_A(_Lesser);
+  the 7 accepted stat modifications). Regeneration gate cleared — curation
+  proceeds on the new truth. RT rebuild recipe for the
   tmpfs: `python3 tools/gen_item_name_index.py` then
   `ln -sf Shared.lsx /tmp/opencode/rt/merged.lsx` (the builder expects the
   Shared extract under the old `merged.lsx` name).

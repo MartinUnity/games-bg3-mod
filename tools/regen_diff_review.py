@@ -25,6 +25,11 @@ Findings encoded here (2026-12-28):
      same artifact one layer deeper: no base definition exists), 4 added
      (genuine GustavX-era content), 7 modified (patch stat changes).
 
+Post-fix note (2026-12-28): the load_stats layer fix + self-using fallthrough
+landed (owner-approved), so the naive run now uses the fixed merge. Re-running
+this tool OVERWRITES the pre-fix evidence in build/regen-review/ — the artifact
+referenced by docs/backlog.md is the PRE-FIX run; copy it elsewhere first.
+
 Usage: python3 tools/regen_diff_review.py [--old-vanilla PATH]
 """
 import argparse
