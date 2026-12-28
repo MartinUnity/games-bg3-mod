@@ -85,14 +85,27 @@ when they graduate. Date each entry; delete when done or rejected.
     `tools/sim_wild_budget.py` 24/24 (emergent sizes, threat pricing, band
     overlays 3/6/10 at base 4/6/8, tier roles, neutral/evil, solo floor,
     team mode, failure guard).
-  ⚠️ REGENERATION DRIFT (found 2026-12-28, pre-existing, NOT caused by the
-  threat work): running `tools/build_creature_db.py` today does NOT reproduce
-  the committed CreatureDB.lua (499 vs 526 entries; 37 dropped / 10 added —
-  dropped entries fail `resolve_type` against current inputs; the DB was last
-  regenerated at v3.32 and the builder + `bg3-vanilla-data` evolved since).
-  Do NOT regenerate blindly before curation — review the diff deliberately
-  (it changes spawn pools). RT rebuild recipe for the tmpfs:
-  `python3 tools/gen_item_name_index.py` then
+  ⚠️ REGENERATION REVIEW (2026-12-28; pre-existing builder bug, NOT caused by
+  the threat work) — root cause FOUND, fix pending owner decision. Naive
+  regeneration gives 499 vs committed 526, but the OLD Oct-3 unpack reproduces
+  the committed DB byte-identically (RT extracts + in-game dump stable; no
+  builder filter changes since v3.32). Root cause: `load_stats` sorted-path
+  first-wins lets upper-layer override entries (Honour/GustavX — absent from
+  the old unpack) shadow base definitions; Larian self-`using` overrides
+  ("Automaton using Automaton" = inherit same-named entry from a lower layer)
+  then read as infinite loops → `resolve_type` drops the entry (23 self-using
+  entries parse from the current unpack vs 0 from the old). All 31 naive drops
+  are this artifact. A base-layer-first experiment yields 528 = committed +
+  GENUINE residual delta: 2 dropped (Orthon_A, ShamblingMound_Dark_A —
+  SharedDev/Honour-only entries, need self-using fallthrough), 4 added
+  (GustavX-era content; blocklist candidates: Undead_Ghoul_WakeTheDead
+  spell-product, |BOOOAL's Bulwark| END story ally), 7 modified (patch stat
+  changes, e.g. Owlbear_Armoured hp 75→105). Full artifact:
+  `python3 tools/regen_diff_review.py` → `build/regen-review/regen-diff.md`
+  (+ .json + 3 scratch DBs). DO NOT regenerate or curate `db_threat.txt`
+  until the builder layer fix is decided (owner input needed: live layer
+  order) and the residual delta is reviewed. RT rebuild recipe for the
+  tmpfs: `python3 tools/gen_item_name_index.py` then
   `ln -sf Shared.lsx /tmp/opencode/rt/merged.lsx` (the builder expects the
   Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
