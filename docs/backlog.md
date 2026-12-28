@@ -148,6 +148,49 @@ when they graduate. Date each entry; delete when done or rejected.
   Despawn All — if it recurs, check spawn-path registration and the
   over-level/lvl>=5 backstop logs (STUCK ladder delete vs registration gap).
 
+## Owner proposals 2026-12-28 (design open — from the curation review)
+
+- **Curation source of truth Established.** `curation/pool-evidence.csv` is the
+  owner-curated master sheet (workflow: `curation/README.md`). `tools/csv_to_threat.py`
+  derives multipliers as eff_cost_adjusted ÷ cost (120 rows emitted in dry-run,
+  range 0.5–4.0), `--sync-blocklist` mirrors the CSV blocklist column into
+  `tools/db_blocklist.txt` (44 marks applied 2026-12-28; manual sections kept),
+  `--check-gates` compares CSV first_host intent against the real gates
+  (24 rows differ). DB regeneration (528 → ~484 after the 44 blocklists) is
+  PENDING owner go-ahead; db_threat.txt not yet written.
+- **Type-mixing matrix (owner list, directed "can go with").** Beast→Aberration/
+  Fey/Fiend/Giant/Monstrosity/Ooze/Plant; Construct→Elemental/Undead;
+  Elemental→Construct/Fiend/Fey; Fey→Beast/Elemental/Monstrosity/Plant;
+  Fiend→Beast/Elemental/Monstrosity/Giant; Giant→Beast/Fey/Fiend/Monstrosity;
+  Monstrosity→Beast/Fey/Fiend/Giant/Ooze/Plant; Ooze→Beast/Plant;
+  Plant→Beast/Fey/Monstrosity; Undead→Construct. Motivation: thin type pools +
+  repetition. Capture proposal: hand-maintained `tools/db_typemix.txt`
+  (directed adjacency) → global TYPE_MIX; group composition draws from
+  own-type pool ∪ guest pools, all spending effective_cost from the same
+  budget. OPEN questions: directed as written vs symmetrized; own-vs-guest
+  weighting; waves only / wild only / both (wild themes already mix via
+  terms); fold the existing leader-only AFFINITY map (Chaos.lua) into it?
+  Alternative rejected so far: merging types into super-pools at DB level
+  (loses gate/theme identity).
+- **first_host intent vs production gates.** CSV first_host is owner intent;
+  gates compute their own (24 rows differ, both directions — e.g. Owlbear
+  intent 4 vs gates 5, Imp intent 5 vs gates 1). Proposal: optional
+  min_host/max_host curation columns → builder emits fields → passesGate
+  respects them. Needs owner go-ahead + format preference.
+- **Unique-per-group picking.** pickFromPool can pick the same entry twice in
+  one group (repetition complaint). Proposal: optional no-duplicate-within-
+  group flag for wave/wild composition.
+- **Emit notable passives in CreatureDB.lua + evidence dumps.** Owner intel:
+  drider wounded → 3-attack multiattack; owlbear leap-AoE knockdown →
+  advantaged multiattack + enrage (str/dam up, AC −2, phys dam −50%). The
+  builder already parses the full Passives string (only `ea` is emitted
+  today) — emitting a compact passive list would make hidden abilities
+  visible to the proxy model and the curation CSV.
+- **Host-1 fizzle accepted by owner** (encounter fizzles, budget grows with
+  levels). Current behavior already graceful: waves log "nothing fits
+  budget" and stop; wild counts the roll as a miss and the stack raises
+  future chance. No change needed.
+
 ## Repo layer-file cleanup (formerly Data/Public; from 2026-12-26)
 
 - **Attribution + cleanup over the repo layer files (owner, 2026-12-26; pass 1
