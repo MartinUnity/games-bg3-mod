@@ -28,14 +28,18 @@ when they graduate. Date each entry; delete when done or rejected.
   maxCost + `spent += e.cost` (Chaos.lua); humanoid team members use a separate formula
   (`TEAM_COST = 0.7 × lvl`); leaders are outside the budget (picked from the beefier
   half by cost sort); **wild ambushes use NO cost at all** (uniform `pool[rand]` pick,
-  head-count group size × partyScale) — a cost multiplier does nothing there unless wild
-  picking becomes threat-weighted (∝ 1/threat) or budget-based. Open design questions:
+  head-count group size × partyScale). Owner decision 2026-12-28: wild converts to FULL
+  budget spending as part of this work (not merely threat-weighted picking). Note: the
+  v4.4 band overlays currently apply only to waves (Chaos.lua waveBudget), so budget-based
+  wild would also shrink pre-5/pre-8 ambushes — owner to confirm that is desired. Open design questions:
   (a) keep the <lvl5/<lvl8 band overlays as a separate global factor and pre-compute
   `effective_cost = base_cost × threat × band_factor` at pick time (recommended — keeps
   difficulty ramp and composition parity separately tunable; note budget×0.5625 ≡
   cost×1.78, the reciprocal, if ever folded), or fold everything into one per-monster
-  number (creates a monster×band curation matrix); (b) wild picking: threat-weighted
-  random vs budget conversion; (c) leaders: re-sort by threat but stay budget-free?;
+  number (creates a monster×band curation matrix); (b) wild budget conversion scope: budget formula (reuse waveBudgetFor vs a
+  wild-specific multiplier), tier 2/3 bonuses as budget vs leader slots, partyScale
+  redundancy (budget already scales with total party levels), boss +3 lvl bump and
+  leader-slot handling, keep cap 12 as safety; (c) leaders: re-sort by threat but stay budget-free?;
   (d) data placement: CreatureDB.lua is auto-generated — curation must live in a
   hand-maintained file that survives regeneration (tools/db_blocklist.txt pattern;
   e.g. tools/db_threat.txt name→multiplier, builder emits `threat = X`, omitted = 1.0);
