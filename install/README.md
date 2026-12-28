@@ -1,11 +1,13 @@
-# Chaos Reinforcements — installer (v4.3, Core & Extended)
+# Chaos Reinforcements — installer (v4.4, Core & Extended)
 
 Two variants of the same mod — **pick one** (they share one mod UUID, so never
 install both at the same time):
 
 - **Core** (`ChaosReinforcements.pak`): the chaos engine only — combat
-  reinforcements, wild ambushes, the recurring nemesis party, class-build
-  rosters. Vanilla progression, spells, loot and balance are untouched.
+  reinforcements, wild ambushes, class-build rosters. Vanilla progression,
+  spells, loot and balance are untouched. **The recurring nemesis party is
+  dev-only in v4.4** (it spawned in towns/safe places; the spawn-location fix
+  is prioritized for the next version).
 - **Extended** (`ChaosReinforcements-Extended.pak`): Core + all direct game
   changes — custom gear, reworked loot/treasure tables, and balance edits
   (level cap 50, tuned XP curves, 3 short rests, increased carry weight,
@@ -26,10 +28,10 @@ install both at the same time):
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.3):
+[GitHub release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.4):
 
-- `ChaosReinforcements-Core-v4.3.zip`
-- `ChaosReinforcements-Extended-v4.3.zip`
+- `ChaosReinforcements-Core-v4.4.zip`
+- `ChaosReinforcements-Extended-v4.4.zip`
 
 Extract the zip. Keep the install scripts and the pak in the same folder.
 The install scripts only copy files from that folder; they do not download
@@ -64,34 +66,41 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## Beta notes (v4.3)
+## Beta notes (v4.4)
 
-- **Re-curated Extended content:** old full-file import drift is excluded by the
-  variant manifest, and strict offline content audits pass with zero findings for
-  both release variants. This is offline validation, not full in-game coverage.
-- **Validation still deferred:** full V5 Core/Extended in-game validation waits for
-  beta feedback. Core mobs may lack custom gear because those entries are
-  Extended-only. Vendor coverage is also incomplete: Arron's mechanism and necklace
-  route have positive in-game witnesses, but the approved low-percent
-  Danthelon/LOW routes, other vendor wrappers, and live rates remain unverified.
-- **HP guardrails; no new clamp:** the existing humanoid honour-HP, encounter-level,
-  and party-level wave-budget guardrails remain. Diagnostics now read numeric
-  current/max HP, but v4.3 does **not** add an HP clamp. Boosted-mob before/after
-  measurements, negative-status/removal/save-reload behavior, and a cap formula are
-  still future work. Please report unfair fights or deathballs with the log and save.
-- **Mephit summoning:** the old full-file Character override is no longer shipped.
-  The owner verified level-4 Mephit summoning without a crash on the local
-  investigation build; this does not prove the historical crash's cause. Please
-  report any recurrence on the release variant.
-- **Leggings report still open:** some humanoids/half-elves were reported without
-  leggings. The dress-layer files ship, but that is not a confirmed fix. Please
-  include the variant, installed pak SHA256, full `ChaosReinforcements.log`, live
-  `modsettings.lsx`, and save/party/location/race/sex/pack/template details.
+- **Level-gate holes closed:** untagged creature-pool entries (no native level
+  tag) are now held to a low-level stat ceiling while the party is below
+  level 5, the nemesis roster can no longer pick class rungs above the level
+  cap, and every spawn path re-reads the spawned mob's real level and removes
+  over-level spawns. Level 5+ mobs (the Extra Attack power spike) should no
+  longer appear against a sub-5 party. Please report any recurrence with the
+  log line and the mob name.
+- **Nemesis party is dev-only in v4.4:** it spawned in towns and safe places;
+  until the spawn-location fix lands it only exists in the local Dev build.
+  This is a hotfix, not the fix — the investigation is prioritized.
+- **Smaller waves at low levels:** reinforcement budgets get −25% while the
+  host is below level 5 and a further −25% below level 8 (multiplicative), on
+  top of the existing party-total-levels scaling.
+- **Humanoids get no HEALTHBOOST_HARDCORE in v4.4** (monsters keep it): the
+  difficulty HP boost is stripped at spawn for humanoid mobs. Their health is
+  now the base pool only — still above player health at low levels; reworking
+  the underlying class-grant HP curve and re-introducing random boosts is
+  prioritized for the next version. Note: removing an engine-applied difficulty
+  status is newly exercised behavior — if a humanoid's health looks wrong
+  (too high after the strip, or boosted again after a save/reload), please
+  report it with the log.
+- **Leggings report still open (from v4.3):** some humanoids/half-elves were
+  reported without leggings. The dress-layer files ship, but that is not a
+  confirmed fix. Please include the variant, installed pak SHA256, full
+  `ChaosReinforcements.log`, live `modsettings.lsx`, and
+  save/party/location/race/sex/pack/template details.
 - **Despawn All:** the **Chaos: Despawn All** settings-panel button (or
-  `!chaos_despawn` in the Script Extender console) removes mod-spawned wild packs,
-  reinforcement leftovers, the nemesis party, corpses, and dropped gear. Verified
-  in-game by the owner in multiple saves.
-- Local test items are excluded from both variants.
+  `!chaos_despawn` in the Script Extender console) removes mod-spawned wild
+  packs, reinforcement leftovers, nemesis party members (Dev builds), corpses,
+  and dropped gear. One beta-reported mob survived it; that incident is
+  written off as a one-off — please report any recurrence with the log.
+- Local test items are excluded from both variants; the local Dev variant is
+  not released.
 
 Use a disposable save: SE mods mark saves as modded and disable achievements.
 The mod log is normally at:

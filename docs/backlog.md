@@ -4,6 +4,33 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
+## PRIO 1 (owner 2026-12-28 — start prioritizing; these two lead)
+
+- **P1 — Rework the UCL flat IncreaseMaxHP grants, then re-introduce HEALTHBOOST for
+  humanoids** (owner 2026-12-28). v4.4 ships scale 0.00 (humanoids get NO
+  HEALTHBOOST_HARDCORE, stripped at spawn via `stripHardcoreHealthBoost`) as a hotfix;
+  the owner prefers random health pools for humanoids long-term. The dominant HP term
+  is the base curve, not the boost: CHAOST Vitality + the UCL progressions' flat
+  per-level `IncreaseMaxHP` grants (`tools/ucl_progressions_digest.json`) put lvl4
+  humanoids at 43–63 base vs a player band of 18–45 — even a 100% boost cut cannot
+  reach parity. Plan: lower/reshape the UCL HP grants (and/or the CHAOST Vitality
+  curve), then re-introduce HEALTHBOOST_HARDCORE for humanoids (guard/remove the v4.4
+  strip) to restore random pools. Decision tables: `build/mob-hp-ranges-v4.4.md`
+  (regenerate with `python3 tools/mob_hp_ranges.py --variant all --md ...`).
+- **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core
+  functionality of the mod). v4.4 dev-only'd the nemesis party as a hotfix
+  (`CHAOS_VARIANT` gate, `Nemesis.lua nemesisEnabled()`); the real defect is that it
+  spawns everywhere including towns/safe places. Today's gates are only
+  tutorial/XP/budget/camp/load-grace/pathable-spot — there is NO location or
+  safe-zone check, and the automatic channels (ambush on aggro, crash on combat
+  start) fire anywhere. Investigate location/safe-zone detection (level templates,
+  area tags, Osiris DBs) and re-enable nemesis for core/extended once fixed.
+  Fold in the confirmed-ours Shadow Mastiff Alpha incident (owner 2026-12-28:
+  mastiffs don't spawn before act 3 and this is the only mod that dynamically
+  spawns mobs, so it was ours): it appeared vs a party <lvl5 and survived
+  Despawn All — if it recurs, check spawn-path registration and the
+  over-level/lvl>=5 backstop logs (STUCK ladder delete vs registration gap).
+
 ## Repo layer-file cleanup (formerly Data/Public; from 2026-12-26)
 
 - **Attribution + cleanup over the repo layer files (owner, 2026-12-26; pass 1

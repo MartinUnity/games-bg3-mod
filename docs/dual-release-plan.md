@@ -422,3 +422,22 @@ pak workspace so the old gear bridge disappears; that also helps the balance-mod
   for each small batch. Variant packing enforces the same freshness gate before staging, so
   new, uncurated, or stale blocks cannot silently ship. Source-block deletion and legacy-row
   cleanup remain separate owner-authorized steps.
+
+### Per-variant Lua marker (v4.4, added 2026-12-28)
+
+The three variants share one mod UUID and **byte-identical Lua** — `--variant` only swaps
+the packed stats tree. Features that must be variant-gated inside Lua therefore read a
+build stamp instead:
+
+- `Mods/ChaosReinforcements/ScriptExtender/Lua/Shared/ChaosVariant.lua` sets the global
+  `CHAOS_VARIANT`. The **workspace master defaults to `"dev"`** (legacy/unstamped installs
+  — plain `pack_mod.sh --install` without `--variant` — keep their pre-v4.4 behavior;
+  a nil read fails OPEN to `"dev"` for the same reason).
+- `tools/pack_mod.sh --variant core|extended|dev` **overwrites the staged copy only**
+  (never the workspace) with `CHAOS_VARIANT = "<variant>"` and hard-fails if the stamp
+  target is missing — an unstamped core pak would fail open to dev behavior.
+- `BootstrapServer.lua` requires the file first, before any Server module.
+- First consumer (v4.4): the **nemesis party is dev-only** — `Nemesis.lua`
+  `nemesisEnabled()` gates every spawn route (`nemTriggerGate` + `spawnParty`, so
+  automatic channels, `!chaos_nemesis force` and trigger tests all refuse with a log
+  line on core/extended). Beta feedback 2026-12-28: it spawned in towns/safe places.

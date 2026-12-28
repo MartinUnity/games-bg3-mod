@@ -1311,3 +1311,22 @@ Consequences:
   Actual binary encounter wiring and other vendor routes remain unverified; Arron's
   guaranteed parent route is proven by observation 024 and its remaining necklace chain
   by observation 025.
+- **CreatureDB entries without an `lvl` tag are NOT "unknown level" — they are entries
+  the builder computed as native level 1** (394/526 as of v4.4; `tools/build_creature_db.py`
+  emits `lvl` only when level > 1, from stats `Level` walked through the `using` chain or
+  the root-template `LevelOverride`, whichever is higher). Consequence: pick-time level
+  gates (`passesGate`) cannot see their real level — both the jitter check and the v4.1
+  "no lvl>=5 vs host<5" rule are guarded by `if e.lvl`, so untagged entries bypass them.
+  v4.4 holds untagged entries to the lvl-3 native-power ceiling `GATES[min(host,3)]`
+  while host<5, and the **post-spawn real-level backstop is the actual enforcement**:
+  every production `Osi.CreateAtObject` path must read back `Osi.GetLevel` and
+  ladder-delete (`ScheduleOverlevelDelete`) before registering the mob — Chaos.lua
+  `spawnCreature`, Wild.lua `spawnWildMob`, and (added v4.4) Nemesis.lua `spawnParty`.
+  A beta-reported "lvl6 Shadow Mastiff Alpha vs a lvl4 party" is exactly this class;
+  note it may also simply have been a vanilla act-3 mob (Despawn All only touches
+  registered guids — check the log before blaming the gate).
+- **Variants share byte-identical Lua** — `pack_mod.sh --variant` swaps only the stats
+  tree. Per-variant Lua behavior reads the `CHAOS_VARIANT` global stamped into
+  `Shared/ChaosVariant.lua` (workspace default `"dev"`, nil fails open; the build
+  overwrites the staged copy only and hard-fails without it). First consumer: nemesis
+  is dev-only since v4.4. Details: docs/dual-release-plan.md §8.

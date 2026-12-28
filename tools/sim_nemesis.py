@@ -73,6 +73,7 @@ COMBAT_DB_CALLS = 0
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
+MOB_LEVELS = {}          -- per-guid level overrides (v4.4 backstop test)
 HOST_X, HOST_Y, HOST_Z = 100, 5, 200
 XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0   -- stubbed entity.Experience fields
 function MonotonicMs() return MONOTONIC_MS end
@@ -109,7 +110,7 @@ end
 Osi = {
     GetHostCharacter = function () return "host-guid" end,
     GetPosition = function () return HOST_X, HOST_Y, HOST_Z end,
-    GetLevel = function () return LEVEL_NOW end,
+    GetLevel = function (guid) return (MOB_LEVELS and MOB_LEVELS[guid]) or LEVEL_NOW end,
     -- IN_COMBAT models the PLAYER party's combat state (host-guid and
     -- PLAYERS entries); COMBAT_GUIDS models per-member combat (obs #018-9
     -- engaged-by-others tests) so the two never get conflated.
@@ -209,6 +210,12 @@ function LedgerBackend() return "modvar" end
 TEAM_FILL = { "melee_dps", "ranged", "caster", "healer", "wildcard" }
 function donorRaces() return { "human", "dwarf", "elf" } end
 function teamLevelFor(base) return base end
+LEVEL_JITTER = 2          -- Common.lua globals read by the v4.4 spawnParty backstop
+OVERLEVEL_TOLERANCE = 1
+SCHEDULE_DELETES = {}
+function ScheduleOverlevelDelete(guid, id, tag)
+    SCHEDULE_DELETES[#SCHEDULE_DELETES + 1] = { guid = guid, id = id, tag = tag }
+end
 function pickBuild(slot, lvl)
     local m = { tank = "fighter_brute", melee_dps = "fighter_dual",
                 ranged = "hunter", healer = "cleric" }
@@ -250,6 +257,7 @@ end
 function markSpawned(g) MARKED[#MARKED + 1] = g end
 function tagAsOurs(g) TAGGED[#TAGGED + 1] = g end
 function applyHonourBoost(g) end
+function stripHardcoreHealthBoost(g, h) end   -- v4.4: Common.lua global, stubbed here
 function EquipMob(mob, base, entry)
     EQUIPPED[#EQUIPPED + 1] = { mob = mob, id = entry.id, nm = entry.nm }
 end
@@ -303,6 +311,7 @@ local function resetGlobals()
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
     IN_COMBAT, LEVEL_NOW = false, 5
+    MOB_LEVELS, SCHEDULE_DELETES = {}, {}
     HOST_X, HOST_Y, HOST_Z = 100, 5, 200
     MONOTONIC_MS = 1000000
     LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}   -- fresh() reload re-registers
@@ -390,7 +399,10 @@ check("level tie goes lower (L3 over L5)", e and e.id == "CHAOST_fighter_brute_L
       and not e.subst, e and e.id)
 local pal = { name = "P", build = "paladin", race = "dwarf", gender = "f", role = "tank" }
 e = mod.entryForMember(pal, 2)
-check("L5+-only build resolves to its lowest rung, not nil",
+check("v4.4: L5+-only build SKIPPED vs host<5 (rung above the level cap)", e == nil,
+      e and e.id)
+e = mod.entryForMember(pal, 6)
+check("L5+-only build resolves to its lowest rung at host>=5, not nil",
       e and e.id == "CHAOST_paladin_L5_dwarf_f_x" and not e.subst, e and e.id)
 -- obs #018: a race_gender combo no ladder has now SUBSTITUTES any same-build
 -- template (pre-fix ledger entries must not vanish from spawns)
@@ -453,6 +465,25 @@ check("earlier core names kept after growth", kept)
 -- 11. an oversized request caps at the roster maximum
 res = mod.spawnParty("host-guid", 5, 20)
 check("spawn capped at roster 12", #res == 12 and #mod._getRoster() == 12, tostring(#res))
+
+-- 11b. v4.4: spawnParty real-level backstop (this path previously had NONE) - a mob
+-- reading back lvl>=5 vs a host < 5 is ladder-deleted BEFORE any registry write, so
+-- it can never linger as an unregistered spawn the despawn switch cannot see.
+mod = fresh()
+LISTENERS.LevelLoaded("WLD_Test")
+LEVEL_NOW = 4                        -- host base 4
+MOB_LEVELS = { ["mob-1"] = 6 }       -- the first spawned mob reads back as lvl6
+res = mod.spawnParty("host-guid", 4, 1, true)
+check("v4.4 backstop: lvl6 mob vs base4 ladder-deleted, not registered",
+      #res == 0 and #SCHEDULE_DELETES == 1 and #MARKED == 0 and #TAGGED == 0,
+      string.format("res=%d dels=%d marked=%d tagged=%d",
+        #res, #SCHEDULE_DELETES, #MARKED, #TAGGED))
+MOB_LEVELS = {}
+LEVEL_NOW = 5
+res = mod.spawnParty("host-guid", 5, 1, true)
+check("v4.4 backstop: same situation at base5 spawns normally",
+      #res == 1 and #SCHEDULE_DELETES == 1,
+      string.format("res=%d dels=%d", #res, #SCHEDULE_DELETES))
 
 -- 12. SessionLoaded drops the roster cache so a load re-reads the ledger
 mod = fresh()

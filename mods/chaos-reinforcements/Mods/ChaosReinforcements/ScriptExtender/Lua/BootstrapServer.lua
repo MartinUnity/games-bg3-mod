@@ -59,6 +59,7 @@ for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "Chao
     registerUserVar(name, { Server = true, Client = true, Persistent = true })
 end
 
+Ext.Require("Shared/ChaosVariant.lua")   -- v4.4: per-variant build stamp (CHAOS_VARIANT); must load before every Server module
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Server/Common.lua")
 Ext.Require("Server/Rounds.lua")

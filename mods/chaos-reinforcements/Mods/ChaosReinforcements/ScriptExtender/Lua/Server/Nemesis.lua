@@ -208,13 +208,23 @@ end
 -- pick the member's template: CHAOS_TEAMS[build][*] filtered to race_gender, at the
 -- level CLOSEST to the party-level pick (ties go lower — never over-level a small
 -- party). Builds whose ladder starts higher (paladin/monk L5+) resolve to their
--- lowest available rung instead of vanishing from the roster.
+-- lowest available rung instead of vanishing from the roster — v4.4: but never above
+-- the level cap while the host is below lvl5 (such members are skipped, logged).
 local function entryForMember(m, base)
     local byLevel = CHAOS_TEAMS and CHAOS_TEAMS[m.build]
     if not byLevel then return nil end
     local desired = teamLevelFor and teamLevelFor(base) or base
+    -- v4.4 (owner 2026-12-28, beta report: lvl6 humanoids with Extra Attack vs a party
+    -- < lvl5): the old closest-rung pick could land ABOVE the capped desired level when
+    -- no lower rung exists (paladin/monk ladders start at L5+) — and lvl5 is where UCL
+    -- grants ExtraAttack, the exact thing the v4.1 gate exists to prevent.
+    local capLvl = nil
+    if base and base < 5 then
+        capLvl = levelGateCap and levelGateCap(base, desired) or desired
+    end
     local bestLvl, bestId, subst = nil, nil, false
     local function consider(lvl, id)
+        if capLvl and lvl > capLvl then return end   -- v4.4: rung above the host<5 cap
         local dNew = math.abs(lvl - desired)
         local dBest = bestLvl and math.abs(bestLvl - desired) or 999
         if not bestLvl or dNew < dBest or (dNew == dBest and lvl < bestLvl) then
@@ -260,6 +270,19 @@ local function tutorialBlocked()
         return true
     end
     return false
+end
+
+-- v4.4 (owner 2026-12-28, beta feedback: the nemesis party spawned in towns and safe
+-- places): nemesis is DEV-ONLY. CHAOS_VARIANT comes from Shared/ChaosVariant.lua -
+-- stamped per variant by tools/pack_mod.sh --variant into the staged tree; the
+-- workspace master defaults to "dev" so legacy/unstamped installs keep their old
+-- behavior. Gate lives here so every spawn route (automatic channels, console force,
+-- trigger tests) is covered through spawnParty + nemTriggerGate.
+local function nemesisEnabled()
+    -- nil (marker file absent/unreadable, e.g. a sim harness) fails OPEN to the legacy
+    -- default "dev": better a surprise nemesis on an unstamped build than a silently
+    -- dead feature. Real paks always carry the stamp (pack_mod.sh errors without it).
+    return CHAOS_VARIANT == nil or CHAOS_VARIANT == "dev"
 end
 
 -- players only, pets excluded (DB_Players never contains summons)
@@ -518,6 +541,10 @@ end
 -- Optional centre (cx, cy, cz): the ambush channel spawns 30-40 m out instead
 -- of on top of the host. Returns the spawned guids plus the actual centre used.
 local function spawnParty(host, base, count, force, cx, cy, cz)
+    if not nemesisEnabled() then   -- v4.4: dev-only (see nemesisEnabled)
+        log("nemesis: spawn refused - dev-only build (variant", tostring(CHAOS_VARIANT) .. ")")
+        return {}
+    end
     if not force and tutorialBlocked() then return {} end
     if force and currentLevel:find("^TUT_") then
         log("nemesis: FORCE spawn on tutorial level", currentLevel,
@@ -605,22 +632,45 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                         "target", string.format("(%.1f, %.1f, %.1f)", ax, ay, az),
                         "appear", okA and "sent" or ("threw: " .. tostring(errA)))
                     FlavorNameFix(mob, m.name)   -- retry-ladder name + both name ledgers
-                    markSpawned(mob)
-                    tagAsOurs(mob)           -- CHAOS_Spawn: patrol guard suppresses waves
-                    applyHonourBoost(mob)
-                    if EquipMob then pcall(EquipMob, mob, base, entry) end
-                    NEM_ACTIVE[mob] = m.name
-                    -- phase 3: every real member carries the MMM death chain
-                    -- (IsDead poll -> Resurrect -> Invulnerable -> flee sprint
-                    -- -> despawn). Flee point fixed at arm time from the host
-                    -- position (never GetPosition on a dead/reaped actor).
-                    if armFleeOnDeath then
-                        armFleeOnDeath(mob, m.name, px + FLEE_DIST, py, pz)
+                    -- v4.4: real-level backstop - this spawn path had NONE (mirror of
+                    -- the Wild.lua spawnWildMob / Chaos.lua spawnCreature checks). A
+                    -- fixedLevel template above the cap (e.g. a L5+ ladder rung vs a
+                    -- host < 5) used to stay alive here; now read the REAL level and
+                    -- ladder-delete before anything registers the mob as ours.
+                    local blocked = false
+                    do
+                        local okG, lvlNowG = pcall(Osi.GetLevel, mob)
+                        local nG = okG and tonumber(lvlNowG) or nil
+                        if nG and base and ((nG >= 5 and base < 5)
+                                or nG > base + LEVEL_JITTER + OVERLEVEL_TOLERANCE) then
+                            log("nemesis: level gate despawn:", entry.id, "lvl", nG, "vs base", base)
+                            ScheduleOverlevelDelete(mob, entry.id, "nemesis:")
+                            blocked = true
+                        end
                     end
-                    spawned[#spawned + 1] = mob
-                    log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
-                        m.race, "_", m.gender, ") ->", entry.id, "@", mob)
-                    nemVerifyPlacement(mob, m.name, ax, ay, az)
+                    if not blocked then
+                        markSpawned(mob)
+                        tagAsOurs(mob)           -- CHAOS_Spawn: patrol guard suppresses waves
+                        -- v4.1 guardrail B: CHAOST members are humanoids and skip the
+                        -- honour boost (explicit flag - the live race read can fail on
+                        -- fresh spawns); this call used to pass no flag at all.
+                        applyHonourBoost(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+                        -- v4.4: humanoids also get NO HEALTHBOOST_HARDCORE (stripped)
+                        stripHardcoreHealthBoost(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+                        if EquipMob then pcall(EquipMob, mob, base, entry) end
+                        NEM_ACTIVE[mob] = m.name
+                        -- phase 3: every real member carries the MMM death chain
+                        -- (IsDead poll -> Resurrect -> Invulnerable -> flee sprint
+                        -- -> despawn). Flee point fixed at arm time from the host
+                        -- position (never GetPosition on a dead/reaped actor).
+                        if armFleeOnDeath then
+                            armFleeOnDeath(mob, m.name, px + FLEE_DIST, py, pz)
+                        end
+                        spawned[#spawned + 1] = mob
+                        log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
+                            m.race, "_", m.gender, ") ->", entry.id, "@", mob)
+                        nemVerifyPlacement(mob, m.name, ax, ay, az)
+                    end
                 end
             end
         end
@@ -1041,6 +1091,10 @@ end
 
 -- gate for one channel; returns true, host on success. Logs the reason.
 local function nemTriggerGate(channel)
+    if not nemesisEnabled() then   -- v4.4: dev-only (see nemesisEnabled)
+        log("nemesis:", channel, "gate: dev-only build (variant", tostring(CHAOS_VARIANT) .. ")")
+        return false
+    end
     if currentLevel:find("^TUT_") then
         log("nemesis:", channel, "gate: tutorial level", currentLevel) return false
     end

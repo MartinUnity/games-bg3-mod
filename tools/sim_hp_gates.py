@@ -32,7 +32,7 @@ LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
 
 PRELUDE = r"""
 rec = { files = {}, timers = {}, events = { all = {} }, osiris = {}, modvars = {}, deleted = {},
-        commands = {}, reads = 0, clock = 1000, applied = {}, statusreads = 0 }
+        commands = {}, reads = 0, clock = 1000, applied = {}, statusreads = 0, removed = {} }
 ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
 
 local function proxy()
@@ -103,6 +103,10 @@ Osi.ApplyStatus = function (guid, status, ...)
     rec.applied[#rec.applied + 1] = { guid = guid, status = status }
     return true
 end
+Osi.RemoveStatus = function (guid, status, cause)
+    rec.removed[#rec.removed + 1] = { guid = guid, status = status }
+    return true
+end
 
 function simPlayers(...) SIM.players = { ... } end
 function simHonour(v) SIM.honour = v end
@@ -116,6 +120,13 @@ function simLastAppliedStatus()
     local a = rec.applied[#rec.applied]
     return a and a.status or nil
 end
+function simRemovedCount() return #rec.removed end
+function simLastRemovedStatus()
+    local r = rec.removed[#rec.removed]
+    return r and r.status or nil
+end
+function simResetRemoved() rec.removed = {} end
+function simTimerCount() return #rec.timers end
 """
 
 LUA.execute(PRELUDE)
@@ -139,6 +150,7 @@ def boot():
     g.rec.commands = LUA.eval("{}")
     g.rec.events = LUA.eval("{ all = {} }")
     g.rec.applied = LUA.eval("{}")
+    g.rec.removed = LUA.eval("{}")
     g.rec.reads = 0
     src = open(TARGET, encoding="utf-8").read()
     fn = LOAD(src, "Common.lua")
@@ -224,6 +236,29 @@ def main():
     check("passesGate _Player_ template = false",
           lua("passesGate({ id='X_Player_Y', lvl=1, hp=1 }, 3)") is not True)
 
+    # ---- v4.4: untagged entries held to the lvl-3 ceiling while host < 5 --------
+    def gate_untagged(base, hp=10, ea=False, ac=None, str_=None):
+        ea_s = "true" if ea else "false"
+        ac_s = f", ac={ac}" if ac is not None else ""
+        st_s = f", str={str_}" if str_ is not None else ""
+        return lua(f"passesGate({{ id='T', hp={hp}, ea={ea_s}{ac_s}{st_s} }}, {base})")
+    check("v4.4 untagged hp84 @base4 = false (lvl-3 ceiling hp60)",
+          gate_untagged(4, hp=84) is not True)
+    check("v4.4 untagged hp44 @base4 = true (within lvl-3 ceiling)",
+          gate_untagged(4, hp=44) is True)
+    check("v4.4 untagged hp84 @base3 = false (GATES[3] either way)",
+          gate_untagged(3, hp=84) is not True)
+    check("v4.4 untagged hp500 @base5 = true (no GATES row at 5, unchanged)",
+          gate_untagged(5, hp=500) is True)
+    check("v4.4 untagged ea @base4 = false (ea ban still applies)",
+          gate_untagged(4, hp=10, ea=True) is not True)
+    check("v4.4 untagged ac17 @base4 = false (lvl-3 ceiling ac16)",
+          gate_untagged(4, hp=44, ac=17) is not True)
+    check("v4.4 untagged str18 @base4 = false (lvl-3 ceiling stat16)",
+          gate_untagged(4, hp=10, str_=18) is not True)
+    check("v4.4 tagged lvl4 hp84 @base4 = true (tagged keep GATES[4] hp100)",
+          gate(4, 4, hp=84) is True)
+
     # ---- partyLevelTotal / partyScale / waveBudgetFor --------------------------
     gg.simPlayers("p1", "p2", "p3", "p4")
     for p in ("p1", "p2", "p3", "p4"):
@@ -259,6 +294,12 @@ def main():
           lua("waveBudgetFor(1, 2, 1.5)") == 0, f"{lua('waveBudgetFor(1, 2, 1.5)')}")
     check("waveBudgetFor(24, 4, 1.5) = 36 (8x lvl3 honour)",
           lua("waveBudgetFor(24, 4, 1.5)") == 36)
+
+    # ---- v4.4: levelBudgetFactor overlays (host<5 x0.5625, 5-7 x0.75, 8+ x1) -----
+    for base, want in ((1, 0.5625), (4, 0.5625), (5, 0.75), (7, 0.75), (8, 1.0), (12, 1.0)):
+        got = lua(f"levelBudgetFactor({base})")
+        check(f"levelBudgetFactor({base})={want}", abs(got - want) < 1e-9, f"got {got}")
+    check("levelBudgetFactor(nil)=1.0", abs(lua("levelBudgetFactor(nil)") - 1.0) < 1e-9)
 
     # ---- applyHonourBoost guardrail B ------------------------------------------
     # drive the probe to honour: DB row present + clock past the retry window
@@ -300,6 +341,74 @@ def main():
     gg.simResetApplied()
     lua("applyHonourBoost('wolf1')")
     check("baseline tier never applies the honour boost", gg.simAppliedCount() == 0)
+
+    # ---- v4.4: mobIsHumanoid / stripHardcoreHealthBoost (humanoids: NO HEALTHBOOST) ----
+    check("mobIsHumanoid hint=true", lua("mobIsHumanoid('x', true)") is True)
+    gg.simRace("h1", "Human")
+    check("mobIsHumanoid race Human", lua("mobIsHumanoid('h1')") is True)
+    gg.simRace("w1", "Wolf")
+    check("mobIsHumanoid race Wolf = false", lua("mobIsHumanoid('w1')") is not True)
+    check("mobIsHumanoid unknown race fails open = false",
+          lua("mobIsHumanoid('nobody')") is not True)
+
+    # back to honour tier for the strip tests
+    gg.simHonour("row")
+    lua("ResetDifficultyProbe('sim')")
+    gg.simTick(20000)
+    check("tier honour again for strip tests", lua("difficultyTier()") == "honour")
+
+    gg.simRace("hum1", "Human")
+    gg.simRace("wolf9", "Wolf")
+    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)
+    gg.simHas("wolf9", "HEALTHBOOST_HARDCORE", True)
+    gg.simResetRemoved()
+    lua("stripHardcoreHealthBoost('hum1')")
+    check("v4.4 strip: humanoid with status -> RemoveStatus",
+          lua("simRemovedCount()") == 1
+          and lua("simLastRemovedStatus()") == "HEALTHBOOST_HARDCORE",
+          f"n={lua('simRemovedCount()')}")
+    gg.simResetRemoved()
+    lua("stripHardcoreHealthBoost('wolf9')")
+    check("v4.4 strip: monster keeps the boost", lua("simRemovedCount()") == 0)
+    gg.simResetRemoved()
+    lua("stripHardcoreHealthBoost('wolf9', true)")
+    check("v4.4 strip: explicit hint strips even a monster race",
+          lua("simRemovedCount()") == 1)
+    gg.simResetRemoved()
+    lua("stripHardcoreHealthBoost('nobody')")   # GetRace throws -> fail open
+    check("v4.4 strip: unknown race fails open (kept)", lua("simRemovedCount()") == 0)
+
+    # status absent at spawn on a hard tier -> deferred +500ms re-check armed,
+    # and it strips when the status lands late
+    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", False)
+    gg.simResetRemoved()
+    t0 = lua("simTimerCount()")
+    lua("stripHardcoreHealthBoost('hum1')")
+    check("v4.4 strip: absent at spawn arms the +500ms re-check",
+          lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t0 + 1,
+          f"n={lua('simRemovedCount()')} timers={lua('simTimerCount()') - t0}")
+    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)   # status lands late
+    lua("rec.timers[#rec.timers].fn()")
+    check("v4.4 strip: late-applied status removed by the re-check",
+          lua("simRemovedCount()") == 1)
+
+    # baseline tier: a PRESENT status is still stripped (HasActiveStatus is ground
+    # truth); absent + baseline = silent no-op (no timer armed)
+    gg.simHonour("empty")
+    lua("ResetDifficultyProbe('sim')")
+    gg.simTick(20000)
+    check("tier baseline for strip tests", lua("difficultyTier()") == "baseline")
+    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)
+    gg.simResetRemoved()
+    lua("stripHardcoreHealthBoost('hum1')")
+    check("v4.4 strip: present status stripped even on a baseline reading",
+          lua("simRemovedCount()") == 1)
+    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", False)
+    gg.simResetRemoved()
+    t1 = lua("simTimerCount()")
+    lua("stripHardcoreHealthBoost('hum1')")
+    check("v4.4 strip: baseline + absent = silent no-op (no timer)",
+          lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t1)
 
     # ---- summary ---------------------------------------------------------------
     failed = [r for r in results if not r[1]]

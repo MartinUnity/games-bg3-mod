@@ -2,9 +2,15 @@
 """Deterministic mob HP range report for ChaosReinforcements (owner ask 2026-12-27).
 
 Prints health-pool ranges for lvl 1-12 in two categories -- HUMANOIDS (CHAOST
-class-team templates) and MONSTERS (native CreatureDB pool) -- showing base HP
-and each Honour-mode modifier progressively (min/avg/max at every step), plus a
-vanilla PLAYER reference band and the current spawn-level gates.
+class-team templates) and MONSTERS (native CreatureDB pool) -- plus a vanilla
+PLAYER reference band, the current spawn-level gates, and (v4.4) humanoid
+HEALTHBOOST-cut scenario tables.
+
+v4.1 guardrail B is modeled: humanoids SKIP CHAOS_HONOUR_BOOST (live humanoid
+stack = base + HEALTHBOOST, leaders add CHAOS_VIT_3); monsters keep the full
+honour stack. The gate mirror (first_host_level) reflects passesGate as of
+v4.4: native lvl>=5 needs host>=5, and untagged entries are held to the lvl-3
+ceiling GATES[min(host,3)] while host<5.
 
 Run from the repo root:  python3 tools/mob_hp_ranges.py [--variant core|extended|all]
                                                 [--md REPORT.md] [--level N]
@@ -57,6 +63,12 @@ PLAYER_CLASSES = {
     "Barbarian (d12)": (12, 7),
 }
 CON_STEPS = (10, 14, 16)          # CON scores sampled for the reference band
+
+# v4.4 ships "remove HEALTHBOOST for humanoids entirely" (owner pick 2026-12-28):
+# stripHardcoreHealthBoost (Common.lua) RemoveStatus-es the whole HEALTHBOOST_HARDCORE
+# instance at spawn for humanoids -- percentage AND rolled dice gone. Live humanoid
+# stack is therefore pure base (+ CHAOS_VIT_3 for leaders). 0.0 = full removal.
+SHIPPED_HUMANOID_HB_SCALE = 0.0
 
 
 def conmod(con):
@@ -323,19 +335,33 @@ def load_monsters(root):
     return out
 
 
+def gate_cap(host, lvl):
+    """Mirror of Common.lua levelGateCap (v4.1): no lvl>=5 while the host is < 5."""
+    if host is not None and host < 5 and lvl is not None and lvl > 4:
+        return 4
+    return lvl
+
+
 def first_host_level(e, gates, heavy_level, jitter):
     """Smallest host level whose pick gates (passesGate/gatedPool) allow this entry.
 
-    Mirrors Common.lua passesGate: native lvl <= host+jitter; at host levels with a
-    GATES row also hp/ac/stat caps and an ExtraAttack ban; heavy types need
-    HEAVY_LEVEL. Untagged (lvl None) entries pass the level gate at any host level.
+    Mirrors Common.lua passesGate as of v4.4: native lvl <= host+jitter; native
+    lvl>=5 needs host>=5 (v4.1); at host levels with a GATES row also hp/ac/stat
+    caps and an ExtraAttack ban; UNTAGGED entries (no lvl tag) are held to the
+    lvl-3 ceiling GATES[min(host,3)] while host<5 (v4.4); heavy types need
+    HEAVY_LEVEL. Untagged entries have no parsed native level, so the level gates
+    never stop them -- only the ceiling and the post-spawn real-level backstop do.
     """
     for h in range(1, 13):
         if e["lvl"] is not None and e["lvl"] > h + jitter:
             continue
+        if e["lvl"] is not None and e["lvl"] >= 5 and h < 5:
+            continue
         if e["type"] in HEAVY_TYPES and h < heavy_level:
             continue
         g = gates.get(h)
+        if e["lvl"] is None and h < 5:
+            g = gates.get(min(h, 3))   # v4.4: untagged held to the lvl-3 ceiling
         if g:
             if e["hp"] > g["hp"]:
                 continue
@@ -436,13 +462,22 @@ def build_report(root, variants, max_level=12, only_level=None):
     # ---- humanoids (CHAOST)
     w("## Humanoids (CHAOST class teams)")
     w("")
+    w("v4.1 guardrail B: humanoids SKIP CHAOS_HONOUR_BOOST. v4.4 (owner pick"
+      f" 2026-12-28): humanoids get NO HEALTHBOOST_HARDCORE either - stripHardcoreHealthBoost"
+      f" RemoveStatus-es the whole instance at spawn (scale {SHIPPED_HUMANOID_HB_SCALE:.2f},"
+      " percentage AND dice). Live humanoid stack = base (+ CHAOS_VIT_3 for leaders);"
+      " the +HEALTHBOOST column applies the shipped scale and therefore equals base."
+      " Monsters below keep both boosts.")
+    w("")
     for v in variants:
         src, boosts = hb[v]
         hb_pct, hb_dice = parse_increase_max_hp(boosts)
-        w(f"### Variant {v} (HEALTHBOOST: {src}) -- honour mode, progressive min/avg/max")
+        live_pct = hb_pct * SHIPPED_HUMANOID_HB_SCALE
+        live_dice = hb_dice if SHIPPED_HUMANOID_HB_SCALE > 0 else []
+        w(f"### Variant {v} (HEALTHBOOST: {src}) -- live stack, min/avg/max")
         w("")
-        w("| lvl | builds | base | +HEALTHBOOST | +HONOUR_BOOST | +leader VIT3 |")
-        w("|---|---|---|---|---|---|")
+        w(f"| lvl | builds | base | +HEALTHBOOST x{SHIPPED_HUMANOID_HB_SCALE:.2f} (shipped) | +leader VIT3 (base+VIT3) |")
+        w("|---|---|---|---|---|")
         for lvl in levels:
             bases = []
             for (build, l), (vit, progs) in entries.items():
@@ -451,20 +486,59 @@ def build_report(root, variants, max_level=12, only_level=None):
             if not bases:
                 continue
             b = tri_minmax(bases)
-            st1, st2, st3 = progressive(b, [(hb_pct, hb_dice),
-                                             (honour_pct, honour_dice),
-                                             (vit3_pct, vit3_dice)])
-            w(f"| {lvl} | {len(bases)} | {fmt(b)} | {fmt(st1)} | {fmt(st2)} | {fmt(st3)} |")
+            st1, st2 = progressive(b, [(live_pct, live_dice),
+                                        (vit3_pct, vit3_dice)])
+            w(f"| {lvl} | {len(bases)} | {fmt(b)} | {fmt(st1)} | {fmt(st2)} |")
+        w("")
+
+    # ---- humanoid HEALTHBOOST cut scenarios (v4.4 exploration, owner pick)
+    w("## Humanoid HEALTHBOOST cut scenarios (v4.4 exploration)")
+    w("")
+    w("Owner pick 2026-12-28: a humanoid-specific HEALTHBOOST cut. Model: humanoids")
+    w("receive `scale` x the HEALTHBOOST percentage (dice unscaled -- a Lua-side trim")
+    w("status can only offset % cleanly). Live stack otherwise unchanged (no honour")
+    w("boost for humanoids since v4.1; leaders add VIT3 on top, not shown here).")
+    w("Cells are min/avg/max across the level's CHAOST builds.")
+    w(f"NOTE: v4.4 ships scale {SHIPPED_HUMANOID_HB_SCALE:.2f} via RemoveStatus (whole")
+    w("instance incl. dice), so live humanoids sit at pure base -- the live tables")
+    w("above are the authority; these cells model a %-only trim for comparison.")
+    w("")
+    SCALES = (1.0, 0.75, 0.5, 0.25, 0.0)
+    for v in variants:
+        src, boosts = hb[v]
+        hb_pct, hb_dice = parse_increase_max_hp(boosts)
+        w(f"### Variant {v} (HEALTHBOOST {src}: `{boosts}`)")
+        w("")
+        w("| lvl | player band | " + " | ".join(f"scale {s:.2f}" for s in SCALES) + " |")
+        w("|" + "---|" * (len(SCALES) + 2))
+        for lvl in levels:
+            bases = [chaost_base(vit, progs, grants, lvl)
+                     for (build, l), (vit, progs) in entries.items() if l == lvl]
+            if not bases:
+                continue
+            b = tri_minmax(bases)
+            band = [player_hp(bh, hl, con, lvl)
+                    for (bh, hl) in PLAYER_CLASSES.values() for con in CON_STEPS]
+            cells = []
+            for s in SCALES:
+                lo = b[0] * (1 + hb_pct * s) + dice_min(hb_dice)
+                av = b[1] * (1 + hb_pct * s) + dice_avg(hb_dice)
+                hi = b[2] * (1 + hb_pct * s) + dice_max(hb_dice)
+                cells.append(f"{lo:5.0f}/{av:5.0f}/{hi:5.0f}")
+            w(f"| {lvl} | {min(band)}-{max(band)} | " + " | ".join(cells) + " |")
         w("")
 
     # ---- monsters (native pool)
     w("## Monsters (native CreatureDB pool, by native level tag)")
     w("")
     w("Native mobs display their native level. 'first host lvl' mirrors the live pick "
-      "gates (Common.lua passesGate/gatedPool): native lvl <= host+"
-      f"{jitter}, GATES hp/ac/stat caps and the ExtraAttack ban at host levels "
-      f"{sorted(gates_table)}, heavy types (Dragon/Giant/Celestial) need host >= {heavy_level}. "
-      "Untagged entries have no parsed native level, so the level gate never stops them.")
+      "gates (Common.lua passesGate/gatedPool, as of v4.4): native lvl <= host+"
+      f"{jitter}, native lvl>=5 needs host>=5 (v4.1), GATES hp/ac/stat caps and the "
+      f"ExtraAttack ban at host levels {sorted(gates_table)}, untagged entries held to "
+      f"the lvl-3 ceiling GATES[min(host,3)] while host<5 (v4.4), heavy types "
+      f"(Dragon/Giant/Celestial) need host >= {heavy_level}. "
+      "Untagged entries have no parsed native level, so the level gates never stop "
+      "them -- only the ceiling and the post-spawn real-level backstop do.")
     w("")
     for v in variants:
         src, boosts = hb[v]
@@ -502,14 +576,15 @@ def build_report(root, variants, max_level=12, only_level=None):
 
     # ---- worst case per host level (the guardrail decision table)
     if not only_level:
-        w("## Worst case per host (player) level -- honour, extended variant")
+        w("## Worst case per host (player) level -- extended variant")
         w("")
         w("For each host level: the beefiest native pool mob the live pick gates allow "
-          "(first_host_level <= host), the highest CHAOST team level teamLevelFor can roll "
-          "and its honour-stacked maximum, and the player HP band for comparison. "
-          "Leader column assumes the VIT3 tier (+50%).")
+          "(first_host_level <= host) with its honour-stacked maximum (monsters keep the "
+          "honour boost), the highest CHAOST team level teamLevelFor can roll and its "
+          "LIVE maximum (v4.4: humanoids get no HEALTHBOOST_HARDCORE - pure base; "
+          "leaders add VIT3), and the player HP band for comparison.")
         w("")
-        w("| host | player band | worst native (base) | native honour max | worst ea native honour max | max team lvl | team honour max | leader honour max |")
+        w("| host | player band | worst native (base) | native honour max | worst ea native honour max | max team lvl | team max (base, v4.4) | leader max (base+VIT3) |")
         w("|---|---|---|---|---|---|---|---|")
         ext_pct, ext_dice = parse_increase_max_hp(hb.get("extended", ("", ""))[1])
         team_min = gates.get("TEAM_MIN_LEVEL", 3)
@@ -537,17 +612,23 @@ def build_report(root, variants, max_level=12, only_level=None):
                 team_max = host
             else:
                 team_max = min(12, host + jitter)
+            team_max = gate_cap(host, team_max)   # v4.1: no lvl>=5 vs host<5
             team_bases = [chaost_base(vit, progs, grants, team_max)
                           for (build, l), (vit, progs) in entries.items() if l == team_max]
             if team_bases:
                 tbase = max(team_bases)
-                team_hmax = stack(tbase, ext_pct + honour_pct, ext_dice + honour_dice)[2]
+                # v4.4 shipped: humanoids get no HEALTHBOOST_HARDCORE (whole instance
+                # removed) -> pure base; leaders add VIT3
+                live_ext_pct = ext_pct * SHIPPED_HUMANOID_HB_SCALE
+                live_ext_dice = ext_dice if SHIPPED_HUMANOID_HB_SCALE > 0 else []
+                team_hmax = stack(tbase, live_ext_pct, live_ext_dice)[2]
                 leader_lvl = min(12, host + jitter + gates.get("OVERLEVEL_TOLERANCE", 1))
+                leader_lvl = gate_cap(host, leader_lvl)
                 leader_bases = [chaost_base(vit, progs, grants, leader_lvl)
                                 for (build, l), (vit, progs) in entries.items() if l == leader_lvl]
                 lbase = max(leader_bases) if leader_bases else tbase
-                leader_hmax = stack(lbase, ext_pct + honour_pct + vit3_pct,
-                                    ext_dice + honour_dice + vit3_dice)[2]
+                leader_hmax = stack(lbase, live_ext_pct + vit3_pct,
+                                    live_ext_dice + vit3_dice)[2]
                 w(f"| {host} | {min(band)}-{max(band)} | {wnative} | {native_max:.0f} "
                   f"| {ea_max:.0f} | {team_max} | {team_hmax:.0f} | {leader_hmax:.0f} |")
             else:
@@ -575,6 +656,10 @@ def build_report(root, variants, max_level=12, only_level=None):
                 team_max = min(12, host + j)
             leader_max = min(12, host + j + t)
             native_max = host + j
+            # v4.1 levelGateCap mirror: no lvl>=5 while host<5 (team, leader, native pick)
+            team_max = gate_cap(host, team_max)
+            leader_max = gate_cap(host, leader_max)
+            native_max = gate_cap(host, native_max)
             w(f"| {host} | {team_max} | {leader_max} | {native_max} | {host} |")
         w("")
     return "\n".join(L)
