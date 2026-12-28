@@ -4,7 +4,7 @@ Small parking lot for observations and half-ideas that are NOT worth fixing righ
 so they don't get lost. Move items to HANDOVER "Open right now" (or resolve them)
 when they graduate. Date each entry; delete when done or rejected.
 
-## PRIO 1 (owner 2026-12-28 — start prioritizing; these two lead)
+## PRIO 1 (owner 2026-12-28 — start prioritizing; these three lead)
 
 - **P1 — Rework the UCL flat IncreaseMaxHP grants, then re-introduce HEALTHBOOST for
   humanoids** (owner 2026-12-28). v4.4 ships scale 0.00 (humanoids get NO
@@ -17,6 +17,33 @@ when they graduate. Date each entry; delete when done or rejected.
   curve), then re-introduce HEALTHBOOST_HARDCORE for humanoids (guard/remove the v4.4
   strip) to restore random pools. Decision tables: `build/mob-hp-ranges-v4.4.md`
   (regenerate with `python3 tools/mob_hp_ranges.py --variant all --md ...`).
+- **P1 — Non-humanoid composition parity: per-monster threat/budget multiplier**
+  (owner idea 2026-12-28, design OPEN — no implementation yet). Beta feedback: 1x lvl5
+  harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful via abilities/damage). Proposal:
+  a curated per-monster multiplier on budget cost, default 1.0 (fail-open: uncurated
+  monsters keep current 1:1 behavior), possibly universal (humanoids stay 1.0), with the
+  effective multiplier pre-computed before budget is spent. Current mechanics (verified
+  in code): native pool `cost = max(1, round(hp/10))` (HP-derived — HP is already
+  partially priced; damage/abilities are NOT); waves spend `e.cost` via `pickFrom`
+  maxCost + `spent += e.cost` (Chaos.lua); humanoid team members use a separate formula
+  (`TEAM_COST = 0.7 × lvl`); leaders are outside the budget (picked from the beefier
+  half by cost sort); **wild ambushes use NO cost at all** (uniform `pool[rand]` pick,
+  head-count group size × partyScale) — a cost multiplier does nothing there unless wild
+  picking becomes threat-weighted (∝ 1/threat) or budget-based. Open design questions:
+  (a) keep the <lvl5/<lvl8 band overlays as a separate global factor and pre-compute
+  `effective_cost = base_cost × threat × band_factor` at pick time (recommended — keeps
+  difficulty ramp and composition parity separately tunable; note budget×0.5625 ≡
+  cost×1.78, the reciprocal, if ever folded), or fold everything into one per-monster
+  number (creates a monster×band curation matrix); (b) wild picking: threat-weighted
+  random vs budget conversion; (c) leaders: re-sort by threat but stay budget-free?;
+  (d) data placement: CreatureDB.lua is auto-generated — curation must live in a
+  hand-maintained file that survives regeneration (tools/db_blocklist.txt pattern;
+  e.g. tools/db_threat.txt name→multiplier, builder emits `threat = X`, omitted = 1.0);
+  (e) evidence first: dump the non-humanoid pool by level with hp/cost/ea/str/dex/
+  unarmed/prof before curating 400+ entries — damage is not in the DB, closest proxies
+  are str/dex/ea/unarmed/prof, and casters (prof groups) are the hidden multiplier.
+  Possible complement: per-type budget shares (cap % of wave budget per creature type)
+  for composition control without per-monster curation.
 - **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core
   functionality of the mod). v4.4 dev-only'd the nemesis party as a hotfix
   (`CHAOS_VARIANT` gate, `Nemesis.lua nemesisEnabled()`); the real defect is that it
