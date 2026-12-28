@@ -18,7 +18,8 @@ when they graduate. Date each entry; delete when done or rejected.
   strip) to restore random pools. Decision tables: `build/mob-hp-ranges-v4.4.md`
   (regenerate with `python3 tools/mob_hp_ranges.py --variant all --md ...`).
 - **P1 — Non-humanoid composition parity: per-monster threat/budget multiplier**
-  (owner idea 2026-12-28; **design CLOSED 2026-12-28 — ready to implement**).
+  (owner idea 2026-12-28; **design CLOSED 2026-12-28; mechanism + owner curation
+  APPLIED 2026-12-29 — UNRELEASED, playtest owed; see HANDOVER top entry**).
   Beta feedback: 1x lvl5 harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful
   via abilities/damage). **Decided design (owner 2026-12-28):**
   1. SEPARATE factors: one band-independent threat number per monster in a
@@ -148,44 +149,64 @@ when they graduate. Date each entry; delete when done or rejected.
   Despawn All — if it recurs, check spawn-path registration and the
   over-level/lvl>=5 backstop logs (STUCK ladder delete vs registration gap).
 
-## Owner proposals 2026-12-28 (design open — from the curation review)
+## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
-- **Curation source of truth Established.** `curation/pool-evidence.csv` is the
-  owner-curated master sheet (workflow: `curation/README.md`). `tools/csv_to_threat.py`
-  derives multipliers as eff_cost_adjusted ÷ cost (120 rows emitted in dry-run,
-  range 0.5–4.0), `--sync-blocklist` mirrors the CSV blocklist column into
-  `tools/db_blocklist.txt` (44 marks applied 2026-12-28; manual sections kept),
-  `--check-gates` compares CSV first_host intent against the real gates
-  (24 rows differ). DB regeneration (528 → ~484 after the 44 blocklists) is
-  PENDING owner go-ahead; db_threat.txt not yet written.
-- **Type-mixing matrix (owner list, directed "can go with").** Beast→Aberration/
-  Fey/Fiend/Giant/Monstrosity/Ooze/Plant; Construct→Elemental/Undead;
-  Elemental→Construct/Fiend/Fey; Fey→Beast/Elemental/Monstrosity/Plant;
-  Fiend→Beast/Elemental/Monstrosity/Giant; Giant→Beast/Fey/Fiend/Monstrosity;
-  Monstrosity→Beast/Fey/Fiend/Giant/Ooze/Plant; Ooze→Beast/Plant;
-  Plant→Beast/Fey/Monstrosity; Undead→Construct. Motivation: thin type pools +
-  repetition. Capture proposal: hand-maintained `tools/db_typemix.txt`
-  (directed adjacency) → global TYPE_MIX; group composition draws from
-  own-type pool ∪ guest pools, all spending effective_cost from the same
-  budget. OPEN questions: directed as written vs symmetrized; own-vs-guest
-  weighting; waves only / wild only / both (wild themes already mix via
-  terms); fold the existing leader-only AFFINITY map (Chaos.lua) into it?
-  Alternative rejected so far: merging types into super-pools at DB level
-  (loses gate/theme identity).
-- **first_host intent vs production gates.** CSV first_host is owner intent;
-  gates compute their own (24 rows differ, both directions — e.g. Owlbear
-  intent 4 vs gates 5, Imp intent 5 vs gates 1). Proposal: optional
-  min_host/max_host curation columns → builder emits fields → passesGate
-  respects them. Needs owner go-ahead + format preference.
-- **Unique-per-group picking.** pickFromPool can pick the same entry twice in
-  one group (repetition complaint). Proposal: optional no-duplicate-within-
-  group flag for wave/wild composition.
-- **Emit notable passives in CreatureDB.lua + evidence dumps.** Owner intel:
-  drider wounded → 3-attack multiattack; owlbear leap-AoE knockdown →
-  advantaged multiattack + enrage (str/dam up, AC −2, phys dam −50%). The
-  builder already parses the full Passives string (only `ea` is emitted
-  today) — emitting a compact passive list would make hidden abilities
-  visible to the proxy model and the curation CSV.
+- **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
+  rejected unique-per-group picking (repeats can be the only way to fill a
+  roster) but wants a soft deterrent: picking the exact same mob again within
+  one group incurs a rolling cost penalty (+15% / +20% / +25% per repeat), so at
+  some point a pricier monster becomes the better buy (same group or a bonus
+  group). Isolated change in `pickFromPool`/spending bookkeeping; owner: "park
+  this as prio 2; it's fairly isolated and we can test this separately."
+
+## Owner proposals 2026-12-28/29 (from the curation review — status after owner answers)
+
+- **Curation source of truth — APPLIED 2026-12-29.** `curation/pool-evidence.csv`
+  is the owner-curated master sheet (workflow: `curation/README.md`).
+  `tools/csv_to_threat.py --write` (lupa venv) wrote `tools/db_threat.txt`
+  (120 multipliers = eff_cost_adjusted ÷ cost, range 0.5–4.0) and the NEW
+  `tools/db_hosts.txt` (21 first-host overrides); `--sync-blocklist` mirrors the
+  CSV blocklist column into `tools/db_blocklist.txt` (70 entries; re-run = zero
+  drift). CreatureDB.lua regenerated 528 → 484 (exactly the 44 blocklisted
+  removed, 0 unexpected field drift — verified programmatically). UNRELEASED.
+- **first_host intent → min_host gate overrides — DONE 2026-12-29.** CSV
+  `first_host` is owner intent; where it differs from the NATIVE gates (computed
+  by booting real Common.lua with min_host stripped — idempotent re-runs), the
+  converter emits a `min_host` row; the builder emits `min_host = N`;
+  `passesGate(e, base, typeName)` replaces the stat GATES table + heavy-type
+  floor for that entry in BOTH directions. NOT replaced: tagged-level rules
+  (v4.1 stays absolute) and post-spawn backstops. Exact pre-GUID name matching
+  (old prefix matching produced phantom diffs). 3 rows warned INEFFECTIVE below
+  host 5 (Bird_Eagle, SPIDER_Sword_A, Undead_Hound_A — tagged lvl 5, intent 4);
+  untagged entries curated below host 5 rely on the post-spawn backstop for real
+  level (watch spawn logs in playtest). Owner vetoes any row by editing the CSV
+  and re-running the converter + builder.
+- **Type-mixing matrix — DESIGN DECIDED 2026-12-29, implementation NOT started.**
+  Owner's directed "can go with" lists (Beast→Aberration/Fey/Fiend/Giant/
+  Monstrosity/Ooze/Plant; Construct→Elemental/Undead; Elemental→Construct/
+  Fiend/Fey; Fey→Beast/Elemental/Monstrosity/Plant; Fiend→Beast/Elemental/
+  Monstrosity/Giant; Giant→Beast/Fey/Fiend/Monstrosity; Monstrosity→Beast/Fey/
+  Fiend/Giant/Ooze/Plant; Ooze→Beast/Plant; Plant→Beast/Fey/Monstrosity;
+  Undead→Construct). Owner answers: (1) SYMMETRIZE (he missed some reverse
+  edges); (2) NORMAL weighting all around — a guest mob pays its normal
+  effective_cost ("a Minotaur could have tamed 2 wolves at normal budget");
+  (3) BOTH waves and wild, UNIFIED through one lookup table — the wave's type is
+  the anchor/primary; strive to include ≥1 own-type member when the budget
+  allows, then pick freely among the mixed set; (4) leader AFFINITY jackpot
+  stays separate (owner: "whatever is easiest"). Future lever parked: picks
+  OUTSIDE the main type table could cost 1.5×/2.0× (owner may refine as we go).
+  Capture: hand-maintained `tools/db_typemix.txt` (symmetrized adjacency) →
+  global TYPE_MIX; composition draws own-type ∪ guest pools, all spending
+  effective_cost from the same budget. Schedule AFTER the curation playtest so
+  the curated threat values are tested on the current composition logic first.
+- **Unique-per-group picking — REJECTED by owner 2026-12-29** (repeats can be
+  the only way to fill a roster); replaced by the PRIO 2 stacking-penalty item
+  above.
+- **Passive emission — DONE 2026-12-29.** Builder emits the resolved `passives`
+  string per entry; `pool_evidence.py` dumps a `passives` column; the tracked
+  CSV gained the column (raw-line append, zero cell drift verified). Owner's
+  ability intel lands in `my_notes` (free text) as he fights — the passives
+  column shows what the stats know, his notes explain the why.
 - **Host-1 fizzle accepted by owner** (encounter fizzles, budget grows with
   levels). Current behavior already graceful: waves log "nothing fits
   budget" and stop; wild counts the roll as a miss and the stack raises
