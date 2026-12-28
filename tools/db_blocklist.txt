@@ -35,3 +35,51 @@ Vampire_Spawn_Human_Male
 # END-layer Kuotoa story ally. See build/regen-review/regen-diff.md.
 Undead_Ghoul_WakeTheDead
 |BOOOAL's Bulwark|
+
+# Curation CSV 2026-12-28 (owner row-by-row review; mirrors the
+# `add_to_db_blocklist.txt` column in curation/pool-evidence.csv —
+# edit the CSV and re-run --sync-blocklist, not this section):
+BASE_Mindflayer_NPC
+Intellect_Detonator
+Raven_Dire_ShadowCursed
+BASE_Quadruped_Beast_Boar
+BASE_Quadruped_Beast_Spider
+BASE_Quadruped_Beast_Bear
+BASE_Quadruped_Beast_Wolf
+BASE_Dilophosaurus
+BASE_Dilophosaurus_NPC
+BASE_Bipedal_Beast_Bat
+BASE_Hollyphant
+BASE_ScryingEye
+BASE_Flesh_Golem
+ZOM_OGRE_F
+Mephit_Grease
+Elemental_Grease
+Imp_Weak
+Imp_Weak_NoXP
+BASE_Bipedal_Fiend_Cambion
+BASE_Merregon
+BASE_Monstrosity_Harpy
+Monstrosity_Harpy_Melee
+BASE_Monstrosity_Minotaur
+Fey_Dog_A
+Shadow_Hound_A
+Shadow_Hound_A_Lesser
+Ooze_Gelatinous_Cube_Toxic
+Ooze_Grease
+Ooze_Jelly_Phasm
+Myconid
+VINE_Tentacle_Dark_Giant_A
+VINE_Tentacle_Dark_Giant_B
+VINE_Tentacle_Dark_Giant_D
+VINE_Tentacle_Dark_Giant_E
+SHA_Skeleton_Caster
+Undead_TadpoledSkeleton_Caster
+UndeadFace
+SHA_Skeleton_Melee
+Undead_TadpoledSkeleton_Melee
+SHA_Skeleton_Ranger
+Undead_TadpoledSkeleton_Ranger
+SHA_Skeleton_Giant
+Undead_Skeleton_Giant_Myrkul
+Undead_Skeleton_Blood
