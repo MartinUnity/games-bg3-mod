@@ -135,6 +135,14 @@ class PackGateFixtures(unittest.TestCase):
             TOOLS.parent / "mods/chaos-reinforcements/Mods/ChaosReinforcements/meta.lsx",
             meta,
         )
+        # v4.4: variant builds hard-require the per-variant runtime stamp target
+        # (pack_mod.sh --variant overwrites it in the staged tree; an unstamped
+        # pak would fail OPEN to the legacy "dev" default). The fixture workspace
+        # must therefore ship Shared/ChaosVariant.lua like the real one does.
+        stamp = (self.workspace / "Mods/ChaosReinforcements/ScriptExtender/Lua/Shared"
+                 / "ChaosVariant.lua")
+        stamp.parent.mkdir(parents=True)
+        stamp.write_text('CHAOS_VARIANT = "dev"\n', encoding="utf-8")
         flags = self.root / "variant-review/v3-flags.txt"
         flags.parent.mkdir()
         flags.write_text("# deliberately empty fixture\n", encoding="utf-8")
@@ -233,6 +241,8 @@ esac
         self.assertIn("create-package", self.divine_log.read_text(encoding="utf-8"))
         self.assertTrue((out / "ChaosReinforcements-Extended.pak").is_file())
         self.assertIn("ALLOW-UNLISTED", result.stdout)
+        # v4.4: the variant build must stamp CHAOS_VARIANT into the staged tree
+        self.assertIn("variant stamp: CHAOS_VARIANT=extended", result.stdout)
 
     def test_workspace_only_pack_skips_curation_gate(self):
         out = self.root / "out-workspace"
