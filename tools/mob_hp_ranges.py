@@ -64,6 +64,12 @@ PLAYER_CLASSES = {
 }
 CON_STEPS = (10, 14, 16)          # CON scores sampled for the reference band
 
+# v4.4 ships "remove HEALTHBOOST for humanoids entirely" (owner pick 2026-12-28):
+# stripHardcoreHealthBoost (Common.lua) RemoveStatus-es the whole HEALTHBOOST_HARDCORE
+# instance at spawn for humanoids -- percentage AND rolled dice gone. Live humanoid
+# stack is therefore pure base (+ CHAOS_VIT_3 for leaders). 0.0 = full removal.
+SHIPPED_HUMANOID_HB_SCALE = 0.0
+
 
 def conmod(con):
     return (con - 10) // 2
@@ -456,16 +462,21 @@ def build_report(root, variants, max_level=12, only_level=None):
     # ---- humanoids (CHAOST)
     w("## Humanoids (CHAOST class teams)")
     w("")
-    w("v4.1 guardrail B: humanoids SKIP CHAOS_HONOUR_BOOST, so the live stack is")
-    w("base + HEALTHBOOST (+ CHAOS_VIT_3 for leaders). No honour column here on")
-    w("purpose; monsters below keep it.")
+    w("v4.1 guardrail B: humanoids SKIP CHAOS_HONOUR_BOOST. v4.4 (owner pick"
+      f" 2026-12-28): humanoids get NO HEALTHBOOST_HARDCORE either - stripHardcoreHealthBoost"
+      f" RemoveStatus-es the whole instance at spawn (scale {SHIPPED_HUMANOID_HB_SCALE:.2f},"
+      " percentage AND dice). Live humanoid stack = base (+ CHAOS_VIT_3 for leaders);"
+      " the +HEALTHBOOST column applies the shipped scale and therefore equals base."
+      " Monsters below keep both boosts.")
     w("")
     for v in variants:
         src, boosts = hb[v]
         hb_pct, hb_dice = parse_increase_max_hp(boosts)
+        live_pct = hb_pct * SHIPPED_HUMANOID_HB_SCALE
+        live_dice = hb_dice if SHIPPED_HUMANOID_HB_SCALE > 0 else []
         w(f"### Variant {v} (HEALTHBOOST: {src}) -- live stack, min/avg/max")
         w("")
-        w("| lvl | builds | base | +HEALTHBOOST | +leader VIT3 (HB+VIT3) |")
+        w(f"| lvl | builds | base | +HEALTHBOOST x{SHIPPED_HUMANOID_HB_SCALE:.2f} (shipped) | +leader VIT3 (base+VIT3) |")
         w("|---|---|---|---|---|")
         for lvl in levels:
             bases = []
@@ -475,7 +486,7 @@ def build_report(root, variants, max_level=12, only_level=None):
             if not bases:
                 continue
             b = tri_minmax(bases)
-            st1, st2 = progressive(b, [(hb_pct, hb_dice),
+            st1, st2 = progressive(b, [(live_pct, live_dice),
                                         (vit3_pct, vit3_dice)])
             w(f"| {lvl} | {len(bases)} | {fmt(b)} | {fmt(st1)} | {fmt(st2)} |")
         w("")
@@ -488,6 +499,9 @@ def build_report(root, variants, max_level=12, only_level=None):
     w("status can only offset % cleanly). Live stack otherwise unchanged (no honour")
     w("boost for humanoids since v4.1; leaders add VIT3 on top, not shown here).")
     w("Cells are min/avg/max across the level's CHAOST builds.")
+    w(f"NOTE: v4.4 ships scale {SHIPPED_HUMANOID_HB_SCALE:.2f} via RemoveStatus (whole")
+    w("instance incl. dice), so live humanoids sit at pure base -- the live tables")
+    w("above are the authority; these cells model a %-only trim for comparison.")
     w("")
     SCALES = (1.0, 0.75, 0.5, 0.25, 0.0)
     for v in variants:
@@ -567,11 +581,10 @@ def build_report(root, variants, max_level=12, only_level=None):
         w("For each host level: the beefiest native pool mob the live pick gates allow "
           "(first_host_level <= host) with its honour-stacked maximum (monsters keep the "
           "honour boost), the highest CHAOST team level teamLevelFor can roll and its "
-          "LIVE maximum (humanoids skip the honour boost since v4.1: HEALTHBOOST only), "
-          "and the player HP band for comparison. Leader column = HEALTHBOOST + VIT3 "
-          "(+50%), no honour.") 
+          "LIVE maximum (v4.4: humanoids get no HEALTHBOOST_HARDCORE - pure base; "
+          "leaders add VIT3), and the player HP band for comparison.")
         w("")
-        w("| host | player band | worst native (base) | native honour max | worst ea native honour max | max team lvl | team max (HB only) | leader max (HB+VIT3) |")
+        w("| host | player band | worst native (base) | native honour max | worst ea native honour max | max team lvl | team max (base, v4.4) | leader max (base+VIT3) |")
         w("|---|---|---|---|---|---|---|---|")
         ext_pct, ext_dice = parse_increase_max_hp(hb.get("extended", ("", ""))[1])
         team_min = gates.get("TEAM_MIN_LEVEL", 3)
@@ -604,15 +617,18 @@ def build_report(root, variants, max_level=12, only_level=None):
                           for (build, l), (vit, progs) in entries.items() if l == team_max]
             if team_bases:
                 tbase = max(team_bases)
-                # v4.1: humanoids skip the honour boost -> HEALTHBOOST only
-                team_hmax = stack(tbase, ext_pct, ext_dice)[2]
+                # v4.4 shipped: humanoids get no HEALTHBOOST_HARDCORE (whole instance
+                # removed) -> pure base; leaders add VIT3
+                live_ext_pct = ext_pct * SHIPPED_HUMANOID_HB_SCALE
+                live_ext_dice = ext_dice if SHIPPED_HUMANOID_HB_SCALE > 0 else []
+                team_hmax = stack(tbase, live_ext_pct, live_ext_dice)[2]
                 leader_lvl = min(12, host + jitter + gates.get("OVERLEVEL_TOLERANCE", 1))
                 leader_lvl = gate_cap(host, leader_lvl)
                 leader_bases = [chaost_base(vit, progs, grants, leader_lvl)
                                 for (build, l), (vit, progs) in entries.items() if l == leader_lvl]
                 lbase = max(leader_bases) if leader_bases else tbase
-                leader_hmax = stack(lbase, ext_pct + vit3_pct,
-                                    ext_dice + vit3_dice)[2]
+                leader_hmax = stack(lbase, live_ext_pct + vit3_pct,
+                                    live_ext_dice + vit3_dice)[2]
                 w(f"| {host} | {min(band)}-{max(band)} | {wnative} | {native_max:.0f} "
                   f"| {ea_max:.0f} | {team_max} | {team_hmax:.0f} | {leader_hmax:.0f} |")
             else:

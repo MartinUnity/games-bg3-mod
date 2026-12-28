@@ -357,19 +357,22 @@ end
 -- top. Dice/range boosts roll once per character at application and the rolled status instance
 -- is saved with the character, so a mob's roll is stable across saves. Guarded by
 -- HasActiveStatus so re-application never re-rolls an existing instance.
+-- Shared humanoid test (v4.1 guardrail B / v4.4 HP strip): an explicit hint wins
+-- (CHAOST_ prefix at team spawn sites, t == "Humanoid" for typed world enemies),
+-- otherwise the race is read live. Unknown or unreadable races fail OPEN (treated
+-- as NOT humanoid) to preserve current behavior for unmapped mobs.
+function mobIsHumanoid(guid, hint)
+    if hint == true then return true end
+    local okR, race = pcall(Osi.GetRace, guid, 0)
+    if okR and race ~= nil and isHumanoidRace(race) then return true end
+    return false
+end
+
 function applyHonourBoost(guid, skipHumanoid)
     if difficultyTier() ~= "honour" then return end
     if not guid or guid == "" then return end
     -- v4.1 guardrail B (owner 2026-12-27): humanoids do NOT get the honour HP boost.
-    -- Callers that know the target is a humanoid (CHAOST team spawns, typed world
-    -- enemies) pass skipHumanoid=true; otherwise the race is read live. Unknown or
-    -- unreadable races fail OPEN (boost applied) to preserve current behavior.
-    local skip = skipHumanoid == true
-    if not skip then
-        local okR, race = pcall(Osi.GetRace, guid, 0)
-        if okR and race ~= nil and isHumanoidRace(race) then skip = true end
-    end
-    if skip then
+    if mobIsHumanoid(guid, skipHumanoid) then
         log("honour boost skipped (humanoid guardrail):", guid)
         return
     end
@@ -381,6 +384,46 @@ function applyHonourBoost(guid, skipHumanoid)
             log("honour boost applied (CHAOS_HONOUR_BOOST):", guid)
         else
             log("honour boost threw for", guid, "-", tostring(err))
+        end
+    end)
+end
+
+-- v4.4 (owner 2026-12-28, beta feedback "humanoids still have way too much health";
+-- approach pick: remove HEALTHBOOST for humanoids entirely - scale 0.00). The engine
+-- applies HEALTHBOOST_HARDCORE to every non-player character via _Base
+-- DifficultyStatuses ("STATUS_HARD: HEALTHBOOST_HARDCORE"); _Hero REPLACES that field
+-- for players, so only mobs carry it. Stats cannot split humanoid/monster (same _Base
+-- chain), so strip it Lua-side at spawn: RemoveStatus removes the WHOLE status
+-- instance - the percentage AND the rolled dice (extended's 1d20 included), which a
+-- %-trim status cannot do. Monsters keep the boost; unknown races fail OPEN (kept),
+-- same policy as applyHonourBoost. Ground truth is HasActiveStatus, not the tier
+-- probe: if the status is present it is stripped even when the tier reads baseline.
+-- ⚠ Engine semantics UNPROVEN in-game (deferred-clamp evidence rule, HANDOVER v4.3):
+-- MaxHP recalculation on removal, late application timing, save/reload
+-- re-application. Verify with a measured boosted humanoid before shipping; every
+-- strip (and every miss) is logged.
+function stripHardcoreHealthBoost(guid, humanoidHint)
+    if not guid or guid == "" then return end
+    if not mobIsHumanoid(guid, humanoidHint) then return end
+    local okH, has = pcall(Osi.HasActiveStatus, guid, HARD_STATUS)
+    if okH and (has == 1 or has == true) then
+        local ok, err = pcall(Osi.RemoveStatus, guid, HARD_STATUS, guid)
+        log("hardcore HP boost stripped (humanoid, v4.4):", guid,
+            ok and "ok" or ("threw: " .. tostring(err)))
+        return
+    end
+    if difficultyTier() == "baseline" then return end   -- STATUS_HARD never fires
+    -- not active at spawn on a hard tier: the difficulty status may land a frame
+    -- after CreateAtObject - re-check once, acting only if it is present by then
+    log("hardcore HP boost strip:", guid, "not active at spawn - deferred re-check armed")
+    pcall(Ext.Timer.WaitFor, 500, function ()
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and (dead == 1 or dead == true) then return end
+        local okH2, has2 = pcall(Osi.HasActiveStatus, guid, HARD_STATUS)
+        if okH2 and (has2 == 1 or has2 == true) then
+            local ok2, err2 = pcall(Osi.RemoveStatus, guid, HARD_STATUS, guid)
+            log("hardcore HP boost stripped (humanoid, v4.4, +500ms):", guid,
+                ok2 and "ok" or ("threw: " .. tostring(err2)))
         end
     end)
 end

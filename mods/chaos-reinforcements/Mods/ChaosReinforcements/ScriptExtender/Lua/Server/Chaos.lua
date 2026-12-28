@@ -208,6 +208,8 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
             applyHonourBoost(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
             -- v3.75: honour-only random buff on our spawns too; v4.1: CHAOST team
             -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
+            -- v4.4: humanoids also get NO HEALTHBOOST_HARDCORE (stripped at spawn)
+            stripHardcoreHealthBoost(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
