@@ -59,10 +59,42 @@ when they graduate. Date each entry; delete when done or rejected.
   - evidence first: dump the non-humanoid pool by level with hp/cost/ea/str/
     dex/unarmed/prof before curating 400+ entries (extend `mob_hp_ranges.py`
     loaders); casters (prof groups) are the hidden damage multiplier.
-  Sequence: (1) threat lever on waves (`tools/db_threat.txt` +
-  `effective_cost()` in Common.lua + wave spending integration) → (2) wild
-  budget conversion (own step; bigger feel change; own playtest) →
-  (3) evidence dump → (4) owner curation passes.
+  Sequence: (1) threat lever on waves — DONE 2026-12-28 → (2) wild budget
+  conversion — DONE 2026-12-28 → (3) evidence dump → (4) owner curation
+  passes. Both merged to main 2026-12-28 as prep for the curation stage;
+  UNRELEASED (no pak installed, no tag) — in-game playtest of the new wild
+  feel still owed. Step 1: `tools/db_threat.txt` ships EMPTY (zero behavior
+  change), builder emits `threat = X` + warns on unmatched rows,
+  `effective_cost()` / `pickFromPool()` in Common.lua, both Chaos.lua
+  spending sites + threat-aware leader sort, `tools/sim_threat.py` 35/35.
+  Step 2 design settlements (owner-tunable, Wild.lua tunables block):
+  - budget = `waveBudgetFor(total, rand(2-4), P.budgetMul) ×
+    levelBudgetFactor(base) × WILD_TIER_BUDGET[tier]` {1.0, 1.5, 2.0},
+    floored, min 1 (solo/duo parties still get a small group);
+    WILD_BUDGET_LO/HI and WILD_TEAM_COST mirror the Chaos.lua constants
+    (keep in sync manually).
+  - pool mode buys members with `effective_cost` via `pickFromPool` until
+    spent; WILD_GROUP_CAP = 12 kept; 3-failed-spawns guard (mirrors waves);
+    partyScale removed from wild (redundant with the total-levels budget).
+  - team mode: slots = floor(budget / flat WILD_TEAM_COST), ≥2 else pool
+    mode (same approximation as Chaos.lua wave team mode).
+  - boss/leader roles attach to the first successful spawns (old slot
+    indices 1/2/3 preserved; a role carries over a failed spawn instead of
+    vanishing with it).
+  - spawn log now carries budget + spent. New harness:
+    `tools/sim_wild_budget.py` 24/24 (emergent sizes, threat pricing, band
+    overlays 3/6/10 at base 4/6/8, tier roles, neutral/evil, solo floor,
+    team mode, failure guard).
+  ⚠️ REGENERATION DRIFT (found 2026-12-28, pre-existing, NOT caused by the
+  threat work): running `tools/build_creature_db.py` today does NOT reproduce
+  the committed CreatureDB.lua (499 vs 526 entries; 37 dropped / 10 added —
+  dropped entries fail `resolve_type` against current inputs; the DB was last
+  regenerated at v3.32 and the builder + `bg3-vanilla-data` evolved since).
+  Do NOT regenerate blindly before curation — review the diff deliberately
+  (it changes spawn pools). RT rebuild recipe for the tmpfs:
+  `python3 tools/gen_item_name_index.py` then
+  `ln -sf Shared.lsx /tmp/opencode/rt/merged.lsx` (the builder expects the
+  Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
   creature type) for composition control without per-monster curation.
 - **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core

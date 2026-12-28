@@ -705,26 +705,52 @@ function ScheduleOverlevelDelete(guid, id, tag)
     attempt()
 end
 
-function pickFrom(typeName, maxCost, base)
-    local pool = gatedPool(typeName, base)
-    if not pool or #pool == 0 then return nil end
-    -- try 20 random picks for one within budget; fall back to cheapest entry
-    for _ = 1, 20 do
-        local e = pool[math.random(1, #pool)]
-        if e.cost <= maxCost then return e end
-    end
-    local cheapest = pool[1]
-    for _, e in ipairs(pool) do if e.cost < cheapest.cost then cheapest = e end end
-    return cheapest.cost <= maxCost and cheapest or nil
+-- v4.5 P1 #3 (owner design 2026-12-28, SEPARATE factors): per-monster THREAT multiplier
+-- on budget cost - composition parity (beta: 1x lvl5 harpy != 1x lvl5 owlbear). Curated
+-- in tools/db_threat.txt; the builder emits `threat = X` into CreatureDB.lua (omitted =
+-- 1.0 fail-open, neutral at EVERY band - a missing row is never cheap). Band overlays
+-- stay budget-side (levelBudgetFactor above); do NOT fold band into threat. This is the
+-- ONE number all spending compares against the remaining budget (waves: pickFrom below
+-- + Chaos.lua spent bookkeeping; leaders sort by it but stay outside the budget; wild
+-- ambushes convert to the same spending in P1 #3 step 2). Humanoids stay 1.0 (CHAOST
+-- team cost is the separate TEAM_COST formula). No rounding: fractional costs accumulate
+-- in `spent` and compare against the integer budget directly.
+function effective_cost(e)
+    local t = e and e.threat
+    if not t or t == 1 then return e.cost end
+    return e.cost * t
 end
 
--- leaders are deliberately OUTSIDE the budget: pick from the beefier half of the gated pool
+-- pick one entry from an arbitrary pool ARRAY within the remaining budget
+-- (effective_cost = cost x threat): 20 random picks, then the cheapest entry BY
+-- EFFECTIVE COST. Shared by waves (pickFrom below) and wild groups (Wild.lua,
+-- whose neutral/themed pools are filtered arrays, not type names).
+function pickFromPool(pool, maxCost)
+    if not pool or #pool == 0 then return nil end
+    for _ = 1, 20 do
+        local e = pool[math.random(1, #pool)]
+        if effective_cost(e) <= maxCost then return e end
+    end
+    local cheapest = pool[1]
+    for _, e in ipairs(pool) do
+        if effective_cost(e) < effective_cost(cheapest) then cheapest = e end
+    end
+    return effective_cost(cheapest) <= maxCost and cheapest or nil
+end
+
+function pickFrom(typeName, maxCost, base)
+    return pickFromPool(gatedPool(typeName, base), maxCost)
+end
+
+-- leaders are deliberately OUTSIDE the budget: pick from the beefier half of the gated
+-- pool. v4.5 P1 #3: "beefier" = highest EFFECTIVE cost (threat-aware), so a high-threat
+-- monster leads its pack even when its hp/10 base cost is modest. Still budget-free.
 function pickLeaderFrom(typeName, base)
     local pool = gatedPool(typeName, base)
     if not pool or #pool == 0 then return nil end
     local sorted = {}
     for _, e in ipairs(pool) do sorted[#sorted + 1] = e end
-    table.sort(sorted, function (a, b) return a.cost < b.cost end)
+    table.sort(sorted, function (a, b) return effective_cost(a) < effective_cost(b) end)
     local from = math.max(1, math.floor(#sorted / 2) + 1)
     return sorted[math.random(from, #sorted)]
 end

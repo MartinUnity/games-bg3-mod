@@ -63,6 +63,17 @@ local WILD_HEARTBEAT_MS = 90000      -- spawn roll interval while exploring (own
 -- diffProfile()) - this is the BASELINE value; tactician/honour roll more often
 local WILD_CHANCE = 25               -- % per heartbeat, BASELINE (see stacking below)
 local WILD_STACK_MIN, WILD_STACK_MAX = 2, 8
+-- v4.5 P1 #3 step 2 (owner 2026-12-28): wild groups spend a rolled BUDGET like
+-- reinforcement waves instead of a head-count roll - same wave roll range (mirrored
+-- from Chaos.lua BUDGET_LO/BUDGET_HI, keep in sync), same total-party-levels formula
+-- (waveBudgetFor), same difficulty budgetMul, same v4.4 band overlays
+-- (levelBudgetFactor), same per-monster threat costs (effective_cost/pickFromPool).
+-- Group size EMERGES from spending; the old rand(2-6)+tier head-count x partyScale is
+-- gone (partyScale was redundant - the budget already scales with total party levels).
+local WILD_BUDGET_LO, WILD_BUDGET_HI = 2, 4   -- mirrors Chaos.lua BUDGET_LO/BUDGET_HI
+local WILD_TIER_BUDGET = { 1.0, 1.5, 2.0 }    -- tier 1/2/3 budget multipliers (tunable)
+local WILD_GROUP_CAP = 12                     -- member cap (was the head-count cap)
+local WILD_TEAM_COST = 0.7                    -- mirrors Chaos.lua TEAM_COST (CHAOST slots)
 -- current profile values, resolved per heartbeat (difficulty is fixed per save, so the
 -- probe caches; cheap either way)
 local function wildHeartbeatMs() return diffProfile().heartbeatMs or WILD_HEARTBEAT_MS end
@@ -751,17 +762,21 @@ local function spawnWildGroup(host, base)
             neutralPool = nil   -- no player races available at this level - stay evil
         end
     end
-    local count = rand(2, 6)
     local leaderSlots = {}
     local boss = false   -- ⚠️ must stay local + reset per group: a leaked global kept
                          -- the "+3 lvl bump / BOSS prefix" alive for every later group
-    if tier == 2 then count = count + rand(1, 4); leaderSlots = { 2 } end
-    if tier == 3 then count = count + rand(2, 8); leaderSlots = { 2, 3 }; boss = true end
-    -- v4.1 (owner 2026-12-27): group size scales with the party's TOTAL levels
-    -- (partyScale = 1.0 for a 4-person party at the host's level; no lower boundary,
-    -- so solo/duo parties get small groups and 8-10 player parties get large ones)
-    count = math.max(1, math.floor(count * partyScale(base) + 0.5))
-    count = math.min(count, 12)
+    if tier == 2 then leaderSlots = { 2 } end
+    if tier == 3 then leaderSlots = { 2, 3 }; boss = true end
+    -- v4.5 P1 #3 step 2 (owner 2026-12-28): BUDGET, not head-count. Same pipeline as
+    -- reinforcement waves: wave roll x total party levels x difficulty budgetMul
+    -- (waveBudgetFor) x v4.4 band overlays (levelBudgetFactor) x tier multiplier;
+    -- members are then bought with effective_cost until the budget is spent. Floor of
+    -- 1 keeps solo/duo parties getting a small group instead of none (the old
+    -- partyScale floor); the cap stays as a safety bound.
+    local total = partyLevelTotal(base)
+    local budget = math.floor(waveBudgetFor(total, rand(WILD_BUDGET_LO, WILD_BUDGET_HI), P.budgetMul)
+                              * levelBudgetFactor(base) * WILD_TIER_BUDGET[tier])
+    budget = math.max(1, budget)
     local slotMap = {}
     for _, s in ipairs(leaderSlots) do slotMap[s] = true end
 
@@ -783,70 +798,113 @@ local function spawnWildGroup(host, base)
                     faction = groupFaction, cx = x, cy = y, cz = z,
                     ttlMs = rand(WILD_EXPIRE_MIN, WILD_EXPIRE_MAX) * 60000,
                     settleMs = WILD_SETTLE_MS }   -- v3.34: no aggro/expiry until placed
-    -- team mode: compose class-teams for humanoid evil packs (iteration 3)
+    -- team mode: compose class-teams for humanoid evil packs (iteration 3).
+    -- v4.5: the slot count derives from the BUDGET (same flat-slot-cost approximation
+    -- as Chaos.lua wave team mode); too small a budget -> pool spending loop.
     local teamMode = WILD_TEAMS and etype == "Humanoid" and groupFaction
                      and not themedPool and not neutralPool
                      and CHAOS_TEAMS ~= nil
     local teamSlotList
     local teamRaceKey   -- v3.29 race coherence: ONE donor race for the whole squad
+    local teamCost = 0
     if teamMode then
-        teamSlotList = teamSlots(count)
-        local races = donorRaces()
-        teamRaceKey = #races > 0 and races[rand(1, #races)] or nil
-        log("wild: team mode -", table.concat(teamSlotList, "/"),
-            "race", teamRaceKey or "?")
+        teamCost = math.max(2, math.ceil(teamLevelFor(base) * WILD_TEAM_COST))
+        local size = math.min(WILD_GROUP_CAP, math.floor(budget / teamCost))
+        if size >= 2 then
+            teamSlotList = teamSlots(size)
+            local races = donorRaces()
+            teamRaceKey = #races > 0 and races[rand(1, #races)] or nil
+            log("wild: team mode -", table.concat(teamSlotList, "/"),
+                "race", teamRaceKey or "?", "budget", budget, "slot cost", teamCost)
+        else
+            teamMode = false
+            log("wild: team budget", budget, "buys < 2 slots at", teamCost, "- pool mode")
+        end
     end
-    for i = 1, count do
-        local entry
-        if teamMode then
-            local role = teamSlotList[i]
-            -- leader/boss slots are rolled a couple of levels up (still baked templates)
-            local bump = (boss and i == 1) and 3 or (slotMap[i] and 2 or nil)
-            entry = teamEntry(role, teamLevelFor(base, bump), teamRaceKey)
-            if not entry then
-                log("wild: team template missing for", role, "- falling back to pool")
-            end
-        end
-        if not entry then
-            if neutralPool then
-                entry = neutralPool[rand(1, #neutralPool)]
-            elseif themedPool then
-                entry = themedPool[rand(1, #themedPool)]
-            else
-                local pool = gatedPool(etype, base) or gatedPool(DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)], base)
-                if not pool then break end
-                entry = pool[rand(1, #pool)]
-            end
-        end
+
+    local spawned, spent, fails = 0, 0, 0
+    local bossPending, leadersPending = boss, #leaderSlots
+
+    -- one member spawn + registration (jitter/equip/flags shared by both modes)
+    local function spawnMember(entry, isBoss, isLeader)
         -- per-member jitter around the validated group center (WILD_CLUSTER/2 each way)
         local jitter = rand(-WILD_CLUSTER, WILD_CLUSTER) * 0.5
         local jitterZ = rand(-WILD_CLUSTER, WILD_CLUSTER) * 0.5
         -- equipment goes to anyone with a proficiency group (innate attackers get
-        -- nothing from EquipMob anyway); themed pools would have broken the old
-        -- etype == "Humanoid" check (goblin warband is not a type name)
+        -- nothing from EquipMob anyway)
         local doEquip = (entry.prof ~= nil and entry.prof ~= "")
         local guid = spawnWildMob(entry, host, x + jitter, y, z + jitterZ, base, doEquip,
-                                  groupFaction, tier, boss and i == 1, slotMap[i] ~= nil)
-        -- failed team slot (CHAOST template unregistered/broken) must never leave an
-        -- empty group (owner 2026-11-01: "group spawn FAILED (no members)" x5 after a
-        -- root-template registration failure) - retry the slot with a plain pool mob.
-        if not guid and teamMode and entry.fixedLevel then
-            local pool = gatedPool(etype, base)
-            if pool then
-                pool = poolForRace(pool, teamRaceKey) or pool   -- keep the squad coherent
-                entry = pool[rand(1, #pool)]
-                doEquip = (entry.prof ~= nil and entry.prof ~= "")
-                log("wild: team slot failed - pool retry:", entry.id)
-                guid = spawnWildMob(entry, host, x + jitter, y, z + jitterZ, base, doEquip,
-                                    groupFaction, tier, boss and i == 1, slotMap[i] ~= nil)
-            end
-        end
+                                  groupFaction, tier, isBoss, isLeader)
         if guid then
             group.members[#group.members + 1] = guid
-            if boss and i == 1 then
+            spawned = spawned + 1
+            if isBoss then
                 log("wild: boss spawned:", FlavorLeaderCommon(guid, true))
-            elseif slotMap[i] then
+            elseif isLeader then
                 log("wild: leader", FlavorLeaderCommon(guid, false))
+            end
+        end
+        return guid
+    end
+
+    if teamMode then
+        for i = 1, #teamSlotList do
+            local role = teamSlotList[i]
+            -- leader/boss slots are rolled a couple of levels up (still baked templates)
+            local bump = (boss and i == 1) and 3 or (slotMap[i] and 2 or nil)
+            local entry = teamEntry(role, teamLevelFor(base, bump), teamRaceKey)
+            if not entry then
+                log("wild: team template missing for", role, "- falling back to pool")
+                local pool = gatedPool(etype, base)
+                            or gatedPool(DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)], base)
+                if not pool then log("wild: no pool for slot", role); break end
+                entry = pool[rand(1, #pool)]
+            end
+            local isBoss = boss and i == 1
+            local isLeader = slotMap[i] ~= nil
+            local guid = spawnMember(entry, isBoss, isLeader)
+            -- failed team slot (CHAOST template unregistered/broken) must never leave an
+            -- empty group (owner 2026-11-01) - retry the slot with a plain pool mob.
+            if not guid and entry.fixedLevel then
+                local pool = gatedPool(etype, base)
+                if pool then
+                    pool = poolForRace(pool, teamRaceKey) or pool   -- keep the squad coherent
+                    entry = pool[rand(1, #pool)]
+                    log("wild: team slot failed - pool retry:", entry.id)
+                    guid = spawnMember(entry, isBoss, isLeader)
+                end
+            end
+        end
+        spent = spawned * teamCost   -- flat slot cost (same approximation as waves)
+    else
+        -- pool mode: BUY members with effective_cost until the budget is spent.
+        -- Boss/leader roles attach to the first successful spawns (old slot indices
+        -- 1/2/3); a role carries over a failed spawn instead of vanishing with it.
+        while spawned < WILD_GROUP_CAP and budget - spent > 0 do
+            local entry
+            if neutralPool then
+                entry = pickFromPool(neutralPool, budget - spent)
+            elseif themedPool then
+                entry = pickFromPool(themedPool, budget - spent)
+            else
+                local pool = gatedPool(etype, base)
+                            or gatedPool(DEFAULT_TYPES[rand(1, #DEFAULT_TYPES)], base)
+                entry = pickFromPool(pool, budget - spent)
+            end
+            if not entry then
+                log("wild: nothing fits budget", budget - spent, "at level", base)
+                break
+            end
+            local isBoss = bossPending
+            local isLeader = (not isBoss) and leadersPending > 0 and spawned >= 1
+            local guid = spawnMember(entry, isBoss, isLeader)
+            if guid then
+                spent = spent + effective_cost(entry)
+                if isBoss then bossPending = false
+                elseif isLeader then leadersPending = leadersPending - 1 end
+            else
+                fails = fails + 1   -- spawn failure: re-pick (waves use the same guard)
+                if fails >= 3 then log("wild: giving up after 3 failed spawns"); break end
             end
         end
     end
@@ -860,6 +918,7 @@ local function spawnWildGroup(host, base)
     -- BG3's horizontal plane is x/z (y = height); the minimap readout uses the same
     -- x/z pair, so "(mapX, mapZ)" can be compared to the player's own readout directly.
     log("wild: spawned group", nextGroupId, "tier", tier, "(roll", roll .. ")", #group.members, "mobs,",
+        "budget", budget, "spent", spent,
         groupFaction and "(evil pack)" or "(neutral travelers)",
         "type", etype, "at ~", radius .. "m",
         string.format("map (%.0f, %.0f) h %.0f", x, z, y))
