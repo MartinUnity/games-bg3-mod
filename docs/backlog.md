@@ -60,9 +60,19 @@ when they graduate. Date each entry; delete when done or rejected.
     dex/unarmed/prof before curating 400+ entries (extend `mob_hp_ranges.py`
     loaders); casters (prof groups) are the hidden damage multiplier.
   Sequence: (1) threat lever on waves — DONE 2026-12-28 → (2) wild budget
-  conversion — DONE 2026-12-28 → (3) evidence dump → (4) owner curation
-  passes (regeneration gate cleared 2026-12-28: builder layer fix + DB
-  regenerated at 528 with the approved delta — see ⚠️ entry below). Both
+  conversion — DONE 2026-12-28 → (3) evidence dump — DONE 2026-12-28 →
+  (4) owner curation passes (regeneration gate cleared 2026-12-28: builder
+  layer fix + DB regenerated at 528 with the approved delta — see ⚠️ entry
+  below). Step 3 artifact: `tools/pool_evidence.py` → `build/pool-evidence.csv`
+  (164 non-humanoid rows, blank `threat` curation column) + `.md` report;
+  first-host levels computed by the REAL gatedPool via lupa. Curation notes
+  from the dump: 40/164 are casters (prof groups = hidden damage multiplier),
+  host-4 band has only 2 non-humanoid entries vs 76 at host 5 (pre-5 pool is
+  thin; the power spike is visible in the data), ZOM_OGRE_F is typed Construct
+  with Flesh Golem's exact stats + nm (using-chain inheritance — blocklist
+  candidate), `Djinni_PlanarAlly ` has a trailing space in its template name
+  (db_threat.txt key must match exactly; the builder's unmatched-row warning
+  catches typos). Both
   merged to main 2026-12-28 as prep for the curation stage;
   UNRELEASED (no pak installed, no tag) — in-game playtest of the new wild
   feel still owed. Step 1: `tools/db_threat.txt` ships EMPTY (zero behavior
