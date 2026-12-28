@@ -259,6 +259,52 @@ def main():
     check("v4.4 tagged lvl4 hp84 @base4 = true (tagged keep GATES[4] hp100)",
           gate(4, 4, hp=84) is True)
 
+    # ---- v4.5 P1 #3: min_host curated first-host overrides ---------------------
+    def gate_mh(min_host, base, lvl=None, hp=10, ea=False, str_=None, type_name=None):
+        fields = f"id='T', hp={hp}, ea={'true' if ea else 'false'}, min_host={min_host}"
+        if lvl is not None:
+            fields += f", lvl={lvl}"
+        if str_ is not None:
+            fields += f", str={str_}"
+        t = f", '{type_name}'" if type_name else ""
+        return lua(f"passesGate({{{fields}}}, {base}{t})")
+    check("min_host=4 blocks base3 (curated delay)",
+          gate_mh(4, 3) is not True)
+    check("min_host=4 allows base4 despite str20 (stat gate replaced)",
+          gate_mh(4, 4, str_=20) is True)
+    check("min_host=2 allows base2 despite hp500 (curated earlier)",
+          gate_mh(2, 2, hp=500) is True)
+    check("min_host=4 + ea @base4 = true (stat ea ban replaced by intent)",
+          gate_mh(4, 4, ea=True) is True)
+    check("min_host=4 + tagged lvl5 @base4 = false (v4.1 stays absolute)",
+          gate_mh(4, 4, lvl=5) is not True)
+    check("min_host=4 + tagged lvl5 @base5 = true",
+          gate_mh(4, 5, lvl=5) is True)
+    check("min_host=4 + tagged lvl6 @base4 = false (jitter rule stays)",
+          gate_mh(4, 4, lvl=6) is not True)
+    check("min_host=3 bypasses heavy floor (Giant @base3)",
+          gate_mh(3, 3, type_name="Giant") is True)
+    check("min_host entry still refused for _Player_ ids",
+          lua("passesGate({ id='X_Player_Y', hp=1, min_host=1 }, 1)") is not True)
+    check("no min_host: heavy floor holds in passesGate (Giant @base3)",
+          lua("passesGate({ id='T', hp=10 }, 3, 'Giant')") is not True)
+    check("no min_host: heavy floor lifts at host5 (Giant @base5)",
+          lua("passesGate({ id='T', hp=10 }, 5, 'Giant')") is True)
+    check("no min_host: 2-arg callers unaffected (no heavy check)",
+          lua("passesGate({ id='T', hp=10 }, 3)") is True)
+    # gatedPool nil contract for heavy types below HEAVY_LEVEL
+    LUA.execute("CHAOS_DB = { Giant = { { id='G_00000000-0000-0000-0000-000000000000', hp=10 } } }")
+    check("gatedPool Giant @base3 = nil (heavy floor, no curated entry)",
+          lua("gatedPool('Giant', 3)") is None)
+    LUA.execute("CHAOS_DB.Giant[2] = { id='G2_00000000-0000-0000-0000-000000000000', hp=10, min_host=4 }")
+    check("gatedPool Giant @base3 = nil (curated min_host=4 not reached)",
+          lua("gatedPool('Giant', 3)") is None)
+    check("gatedPool Giant @base4 lists only the curated entry",
+          lua("#gatedPool('Giant', 4)") == 1)
+    check("gatedPool Giant @base5 lists both (floor lifts at HEAVY_LEVEL)",
+          lua("#gatedPool('Giant', 5)") == 2)
+    LUA.execute("CHAOS_DB = nil")
+
     # ---- partyLevelTotal / partyScale / waveBudgetFor --------------------------
     gg.simPlayers("p1", "p2", "p3", "p4")
     for p in ("p1", "p2", "p3", "p4"):

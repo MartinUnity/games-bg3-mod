@@ -154,9 +154,20 @@ def main():
           "pickFrom(etype, budget - spent, base)" in src)
     check("Chaos.lua parses", H.LOAD(src, "Chaos.lua") is not None)
 
-    # ---- builder: shipped table is empty (zero behavior change) --------------
-    check("shipped tools/db_threat.txt has no active rows (all fail-open 1.0)",
-          B.load_threat() == {}, f"got {B.load_threat()}")
+    # ---- builder: shipped tables carry the applied curation (2026-12-29) ------
+    # (non-empty = curation applied; exact counts are verified at regen time by
+    # the converter output + the programmatic DB diff, not here — the owner
+    # re-runs the converter during playtest curation and counts change)
+    shipped_threat = B.load_threat()
+    check("shipped tools/db_threat.txt has active rows (curation applied)",
+          len(shipped_threat) > 0, f"got {len(shipped_threat)}")
+    check("shipped threat values in the curated range 0.5..4.0",
+          all(0.5 <= v <= 4.0 for v in shipped_threat.values()))
+    shipped_hosts = B.load_hosts()
+    check("shipped tools/db_hosts.txt has active first-host overrides",
+          len(shipped_hosts) > 0, f"got {len(shipped_hosts)}")
+    check("shipped min_host values in 1..12",
+          all(1 <= v <= 12 for v in shipped_hosts.values()))
 
     # ---- builder: load_threat parsing ----------------------------------------
     tmp = Path(tempfile.mkdtemp(prefix="sim-threat-"))
@@ -169,18 +180,48 @@ def main():
         "OwlBear 2.5\n"
         "wolf 2\n"
         "V 0.5\n"
-        "BadLine\n"
-        "X 1 2\n"
-        "Y abc\n"
-        "Z 0\n"
-        "W -1\n", encoding="utf-8")
+        "X 1 2\n"                     # name with an internal space (last-space split)
+        "Djinni_PlanarAlly  4\n"      # trailing-space name round-trips exactly
+        "BadLine\n"                   # no separator -> malformed
+        "NoValue \n"                  # empty value -> malformed
+        "Y abc\n"                     # bad multiplier
+        "Z 0\n"                       # <= 0
+        "W -1\n", encoding="utf-8")   # <= 0
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         got = B.load_threat()
-    check("load_threat: parses valid rows, case-insensitive keys",
-          got == {"owlbear": 2.5, "wolf": 2.0, "v": 0.5}, f"got {got}")
+    check("load_threat: parses valid rows, case-insensitive keys, space names",
+          got == {"owlbear": 2.5, "wolf": 2.0, "v": 0.5, "x 1": 2.0,
+                  "djinni_planarally ": 4.0}, f"got {got}")
     check("load_threat: 5 malformed/<=0 lines skipped with warnings",
           buf.getvalue().count("skipped") == 5, f"got {buf.getvalue()!r}")
+
+    # ---- builder: load_hosts parsing (db_hosts.txt) ---------------------------
+    B.HOSTS_FILE = tmp / "missing.txt"
+    check("load_hosts: missing file -> {}", B.load_hosts() == {})
+    B.HOSTS_FILE = tmp / "db_hosts.txt"
+    B.HOSTS_FILE.write_text(
+        "# comment\n"
+        "Owlbear 4\n"
+        "beholder 6\n"
+        "Djinni_PlanarAlly  2\n"      # trailing-space name round-trips
+        "BadLine\n"
+        "X abc\n"
+        "Y 0\n"
+        "Z 13\n", encoding="utf-8")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        got = B.load_hosts()
+    check("load_hosts: parses valid rows, case-insensitive, space names",
+          got == {"owlbear": 4, "beholder": 6, "djinni_planarally ": 2}, f"got {got}")
+    check("load_hosts: 4 malformed/out-of-range lines skipped with warnings",
+          buf.getvalue().count("skipped") == 4, f"got {buf.getvalue()!r}")
+    check("host_extra: min_host emitted",
+          B.host_extra("Owlbear", {"owlbear": 4}) == ", min_host = 4")
+    check("host_extra: missing row -> '' (native gates apply)",
+          B.host_extra("Harpy", {"owlbear": 4}) == "")
+    check("unmatched_hosts: lists rows matching no DB creature",
+          B.unmatched_hosts({"owlbear": 4, "nosuch": 3}, ["Owlbear", "Wolf"]) == ["nosuch"])
 
     # ---- builder: threat_extra emission fragments -----------------------------
     check("threat_extra: multiplier emitted (:g formatting)",

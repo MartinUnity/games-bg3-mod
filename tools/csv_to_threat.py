@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the curation CSV (source of truth) into tools/db_threat.txt entries.
+"""Convert the curation CSV (source of truth) into tools/db_threat.txt + tools/db_hosts.txt.
 
 The owner curates ABSOLUTE budget cost in `eff_cost_adjusted`; production
 computes eff = cost x threat, so the emitted multiplier is derived:
@@ -8,16 +8,24 @@ computes eff = cost x threat, so the emitted multiplier is derived:
   multiplier = threat                     (else, when the threat column is set)
   omitted                                  (else — fail-open 1.0)
 
-Rows marked in `add_to_db_blocklist.txt` are skipped (they belong to
-tools/db_blocklist.txt and must not get threat rows). Names are emitted
-exactly as in the CSV (trailing spaces matter — the builder matches template
-names case-insensitively but exactly otherwise).
+First-host curation: the CSV `first_host` column is owner INTENT. Where it
+differs from the NATIVE production gates (computed by booting the real
+Common.lua + current CreatureDB.lua via lupa, with min_host stripped so
+re-runs are idempotent), a `min_host` row is emitted into tools/db_hosts.txt.
+Common.lua passesGate then replaces the stat GATES table + heavy-type floor
+for that entry (both directions); the tagged-level rules (v4.1 no-lvl>=5
+before host 5) and the post-spawn backstops stay absolute. Rows whose intent
+matches the native gates get NO row (they keep following the live gates).
 
---check-gates additionally boots the REAL Common.lua + CreatureDB.lua via lupa
-and reports rows whose CSV `first_host` differs from the production gate
-result. The CSV column is owner intent; production gates today compute their
-own first host and ignore the CSV (a min_host/max_host curation feature would
-change that — design open, see docs/backlog.md).
+Rows marked in `add_to_db_blocklist.txt` are skipped (they belong to
+tools/db_blocklist.txt and must not get threat/host rows). Names are emitted
+exactly as in the CSV (trailing spaces matter — the builder splits name from
+value on the LAST space, so trailing-space names round-trip).
+
+--check-gates boots the same real gates and reports rows whose CSV `first_host`
+intent differs from CURRENT production (i.e. after overrides are applied —
+remaining diffs are intents the hard rules still refuse, e.g. tagged lvl>=5
+entries curated below host 5).
 
 --sync-blocklist rewrites the "Curation CSV" section of tools/db_blocklist.txt
 so it mirrors the CSV's `add_to_db_blocklist.txt` column exactly (the CSV stays
@@ -27,20 +35,63 @@ entries blocklisted outside the CSV — earlier manual sections — are kept).
 Usage:
   python3 tools/csv_to_threat.py [--csv PATH] [--write] [--check-gates]
                                  [--sync-blocklist]
-Default (dry-run): prints a summary + writes build/db_threat.from-csv.txt.
---write: replaces the entry lines of tools/db_threat.txt (comment header kept).
---check-gates needs the lupa venv: /tmp/opencode/luachk/bin/python3 ...
+Default (dry-run): prints a summary + writes build/db_threat.from-csv.txt and
+build/db_hosts.from-csv.txt.
+--write: replaces the entry lines of tools/db_threat.txt AND tools/db_hosts.txt
+(comment headers kept). REQUIRES the lupa venv (native-gate computation):
+  /tmp/opencode/luachk/bin/python3 tools/csv_to_threat.py --sync-blocklist --write
+--check-gates needs the lupa venv too.
 """
 import argparse
 import csv
 import os
 import pathlib
+import re
 import sys
+from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_CSV = ROOT / "curation" / "pool-evidence.csv"
 DEFAULT_OUT = ROOT / "tools" / "db_threat.txt"
+HOSTS_OUT = ROOT / "tools" / "db_hosts.txt"
 DRY_OUT = ROOT / "build" / "db_threat.from-csv.txt"
+DRY_HOSTS_OUT = ROOT / "build" / "db_hosts.from-csv.txt"
+DB_PATH = (ROOT / "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
+           "ScriptExtender/Lua/Server/CreatureDB.lua")
+HEAVY_TYPES = {"Dragon", "Giant", "Celestial"}   # mirrors Common.lua
+
+LUA_HELPERS = r"""
+-- exact pre-GUID name match (case-insensitive), mirroring the builder:
+-- the id is '<name>_<guid>' and the guid is 36 hex/dash chars with no underscore
+function _preGuid(id)
+    return id:match("^(.*)_[0-9a-fA-F%-]+$")
+end
+
+function _firstHostForName(name, stripMh)
+    local want = name:lower()
+    local best = nil
+    for t, pool in pairs(CHAOS_DB) do
+        for _, e in ipairs(pool) do
+            local pre = _preGuid(e.id)
+            if pre and pre:lower() == want then
+                local mh = e.min_host
+                if stripMh then e.min_host = nil end   -- NATIVE gates (idempotent re-runs)
+                for base = 1, 12 do
+                    if passesGate(e, base, t) then
+                        if not best or base < best then best = base end
+                        break
+                    end
+                end
+                if stripMh then e.min_host = mh end
+            end
+        end
+    end
+    return best
+end
+
+function nativeFirstHost(name) return _firstHostForName(name, true) end
+function prodFirstHost(name)   return _firstHostForName(name, false) end
+"""
 
 
 def fmt(v):
@@ -75,8 +126,9 @@ def render_lines(emitted):
     return [f"{name} {fmt(mult)}" for name, mult in emitted]
 
 
-def check_gates(csv_path, rows):
-    """Compare CSV first_host intent against the REAL production gates."""
+def boot_gates():
+    """Boot the REAL Common.lua + current CreatureDB.lua via lupa; return globals
+    with nativeFirstHost / prodFirstHost installed. Raises ImportError without lupa."""
     argv_backup = sys.argv[:]
     sys.argv = [sys.argv[0]]          # sim_hp_gates reads argv[1] at import
     sys.path.insert(0, str(ROOT / "tools"))
@@ -85,36 +137,97 @@ def check_gates(csv_path, rows):
     finally:
         sys.argv = argv_backup
     H.boot()
-    db_path = (ROOT / "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
-               "ScriptExtender/Lua/Server/CreatureDB.lua")
-    fn = H.LOAD(open(db_path, encoding="utf-8").read(), "CreatureDB.lua")
-    assert fn is not None
+    fn = H.LOAD(open(DB_PATH, encoding="utf-8").read(), "CreatureDB.lua")
+    assert fn is not None, "CreatureDB.lua does not parse"
     fn()
-    H.LUA.execute(r"""
-function firstHostByName(typeName, name)
-    for base = 1, 12 do
-        local pool = gatedPool(typeName, base)
-        if pool then
-            for _, e in ipairs(pool) do
-                if e.id:sub(1, #name) == name and e.id:sub(#name + 1, #name + 1) == "_" then
-                    return base
-                end
-            end
-        end
-    end
-    return nil
-end
-""")
+    H.LUA.execute(LUA_HELPERS)
+    return H.LUA.globals()
+
+
+def db_info():
+    """pre-GUID name (lower) -> [(type, lvl_or_None, ea)] from the current
+    CreatureDB.lua text (for warning classification only — gates stay in Lua)."""
+    info = defaultdict(list)
+    cur_type = None
+    for line in open(DB_PATH, encoding="utf-8"):
+        m = re.match(r"^  (\w+) = \{$", line)
+        if m:
+            cur_type = m.group(1)
+            continue
+        m = re.search(r'\{ id = "([^"]+)"(.*)\},\s*$', line)
+        if m and cur_type:
+            eid, body = m.group(1), m.group(2)
+            pre, _, tail = eid.rpartition("_")
+            if not re.fullmatch(r"[0-9a-fA-F-]{36}", tail):
+                pre = eid
+            lvl = re.search(r"\blvl = (\d+)", body)
+            info[pre.lower()].append((cur_type,
+                                      int(lvl.group(1)) if lvl else None,
+                                      "ea = true" in body))
+    return info
+
+
+def intent_of(r):
+    """CSV first_host as int, or None (blank / non-integer)."""
+    raw = (r.get("first_host") or "").strip()
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+
+def compute_hosts(rows, g, info):
+    """Emit min_host rows where CSV intent differs from the NATIVE gates.
+    Returns (host_rows, warnings, notes)."""
+    host_rows, warnings, notes = [], [], []
+    for r in rows:
+        if r.get("add_to_db_blocklist.txt", "").strip():
+            continue
+        intent = intent_of(r)
+        if intent is None:
+            continue
+        name = r["name"]
+        native = g.nativeFirstHost(name)
+        native = int(native) if native else None
+        entries = info.get(name.lower(), [])
+        if native is None and not entries:
+            warnings.append(f"{name}: intent {intent} but matches no DB entry - NO effect")
+            continue
+        if native is not None and intent == native:
+            continue                      # gates already honor the intent - no row
+        host_rows.append((name, intent, native))
+        direction = "earlier" if (native is None or intent < native) else "delay"
+        tagged5 = [lvl for _, lvl, _ in entries if lvl and lvl >= 5]
+        ineffective = bool(tagged5) and intent < 5
+        if ineffective:
+            warnings.append(
+                f"{name}: intent {intent} (native {native}) but tagged lvl>={max(tagged5)} - "
+                f"the v4.1 gate keeps it at host >=5; override INEFFECTIVE below host 5")
+        elif entries and all(lvl is None for _, lvl, _ in entries) and intent < 5:
+            notes.append(
+                f"{name}: intent {intent} (native {native}, {direction}) - UNTAGGED: real "
+                f"level is enforced only by the post-spawn backstop; watch the spawn log")
+        if not ineffective and any(ea for _, _, ea in entries) and intent < 5:
+            notes.append(f"{name}: ExtraAttack below host 5 (stat ea ban replaced by intent)")
+        if not ineffective and any(t in HEAVY_TYPES for t, _, _ in entries) and intent < 5:
+            notes.append(f"{name}: heavy-type floor bypassed by the override (intended)")
+    return host_rows, warnings, notes
+
+
+def check_gates(rows, g):
+    """Compare CSV first_host intent against CURRENT production gates (exact
+    pre-GUID name matching; overrides already applied count as honored)."""
     diffs = []
     for r in rows:
         if r.get("add_to_db_blocklist.txt", "").strip():
             continue
-        real = H.LUA.eval(f"firstHostByName('{r['type']}', '{r['name'].replace(chr(39), chr(39)+chr(39))}')")
+        intent = intent_of(r)
+        if intent is None:
+            continue
+        real = g.prodFirstHost(r["name"])
         real = int(real) if real else None
-        try:
-            intent = int(r["first_host"]) if r["first_host"].strip() else None
-        except ValueError:
-            intent = r["first_host"]
         if intent != real:
             diffs.append((r["name"], r["type"], intent, real))
     return diffs
@@ -141,6 +254,25 @@ def sync_blocklist(csv_path):
     print(f"synced blocklist section: {len(marked)} entries from {csv_path}")
 
 
+def write_generated(path, lines, csv_path, label):
+    """Replace the entry lines of a hand-maintained file, keeping its comment
+    header, and mark the generated section."""
+    existing = path.read_text(encoding="utf-8") if path.exists() else ""
+    header = []
+    for line in existing.splitlines():
+        if line.startswith("#") or not line.strip():
+            header.append(line)
+        else:
+            break
+    while header and not header[-1].strip():
+        header.pop()
+    header.append(f"# Entries below generated by tools/csv_to_threat.py from")
+    header.append(f"# {os.path.relpath(csv_path, ROOT)} — edit the CSV, not this file.")
+    path.write_text("\n".join(header) + "\n" + "\n".join(lines) + "\n",
+                    encoding="utf-8")
+    print(f"wrote {path} ({len(lines)} {label})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default=str(DEFAULT_CSV))
@@ -163,31 +295,48 @@ def main():
         for name, mult, src in sorted(derived, key=lambda x: -x[1])[:10]:
             print(f"  {name:<34} {fmt(mult):>6}  (from {src})")
 
+    # ---- first-host overrides (needs the real gates via lupa) -------------------
+    g = None
+    try:
+        g = boot_gates()
+    except ImportError as e:
+        if args.write or args.check_gates:
+            print(f"ERROR: {e}\n--write/--check-gates need the lupa venv: "
+                  f"/tmp/opencode/luachk/bin/python3 tools/csv_to_threat.py ...",
+                  file=sys.stderr)
+            sys.exit(2)
+        print("WARNING: lupa unavailable - first-host overrides NOT computed "
+              "(dry-run threat output only)")
+    host_lines = []
+    if g is not None:
+        info = db_info()
+        host_rows, warnings, notes = compute_hosts(rows, g, info)
+        host_lines = [f"{name} {intent}" for name, intent, _ in host_rows]
+        print(f"\nfirst-host overrides: {len(host_rows)} rows "
+              f"(CSV intent differs from native gates)")
+        for name, intent, native in host_rows:
+            print(f"  {name:<34} native={native} -> intent={intent}")
+        for w in warnings:
+            print(f"  WARNING: {w}")
+        for n in notes:
+            print(f"  note: {n}")
+
     DRY_OUT.parent.mkdir(parents=True, exist_ok=True)
     DRY_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"dry-run output: {DRY_OUT}")
+    if g is not None:
+        DRY_HOSTS_OUT.write_text("\n".join(host_lines) + "\n", encoding="utf-8")
+        print(f"dry-run output: {DRY_HOSTS_OUT}")
 
     if args.check_gates:
-        diffs = check_gates(args.csv, rows)
-        print(f"\nfirst_host intent vs production gates: {len(diffs)} rows differ")
+        diffs = check_gates(rows, g)
+        print(f"\nfirst_host intent vs CURRENT production gates: {len(diffs)} rows differ")
         for name, t, intent, real in diffs:
             print(f"  {name:<34} ({t}) csv={intent} gates={real}")
 
     if args.write:
-        existing = DEFAULT_OUT.read_text(encoding="utf-8") if DEFAULT_OUT.exists() else ""
-        header = []
-        for line in existing.splitlines():
-            if line.startswith("#") or not line.strip():
-                header.append(line)
-            else:
-                break
-        while header and not header[-1].strip():
-            header.pop()
-        header.append("# Entries below generated by tools/csv_to_threat.py from")
-        header.append(f"# {os.path.relpath(args.csv, ROOT)} — edit the CSV, not this file.")
-        DEFAULT_OUT.write_text("\n".join(header) + "\n" + "\n".join(lines) + "\n",
-                               encoding="utf-8")
-        print(f"wrote {DEFAULT_OUT} ({len(lines)} entries)")
+        write_generated(DEFAULT_OUT, lines, args.csv, "entries")
+        write_generated(HOSTS_OUT, host_lines, args.csv, "host overrides")
         print("next: python3 tools/build_creature_db.py  (owner-triggered regeneration)")
 
 

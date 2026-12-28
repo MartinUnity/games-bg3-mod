@@ -630,11 +630,30 @@ function factGuids(dbName, ncols)
 end
 
 -- native-stat gate for the player's level: nil = entry is fine
-function passesGate(e, base)
+-- typeName (optional 3rd arg) enables the heavy-type floor check HERE so a curated
+-- min_host entry can override it per-entry (gatedPool passes it; 2-arg callers keep
+-- the old behavior - the floor used to live only in gatedPool).
+function passesGate(e, base, typeName)
     -- v3.48.3 (obs #003): never spawn from *_Player_* root templates - they create
     -- player-flagged characters (a lvl1 "Dwarf Commoner" joined the party mid
     -- recruit-dialog) and carry LevelOverride 1 regardless of party level.
     if e.id and e.id:find("_Player_", 1, true) then return false end
+    -- v4.5 P1 #3 curation (owner 2026-12-28/29): min_host = curated FIRST HOST from
+    -- tools/db_hosts.txt (CSV first_host intent where it differs from the native
+    -- gates). Owner intent REPLACES the native-stat GATES table (incl. the v4.4
+    -- untagged ceiling and the ea ban) and the heavy-type floor for this entry, in
+    -- BOTH directions (earlier or later). NOT replaced: the tagged-level rules
+    -- below (the v4.1 "no lvl>=5 before host 5" beta fix stays absolute - a tagged
+    -- lvl>=5 entry can never be curated below host 5) and the post-spawn backstops
+    -- (Chaos.lua spawnCreature / Wild.lua spawnWildMob / Nemesis.lua spawnParty),
+    -- which remain the only real-level enforcement for UNTAGGED entries.
+    if e.min_host then
+        if not base or base < e.min_host then return false end
+        if e.lvl and e.lvl > base + LEVEL_JITTER then return false end
+        if e.lvl and e.lvl >= 5 and base < 5 then return false end
+        return true
+    end
+    if typeName and HEAVY_TYPES[typeName] and base < HEAVY_LEVEL then return false end
     -- native level gate: a stat block that is natively several levels above the party
     -- (Floating_Head etc.) is out-of-depth even when its hp/ac pass (lvl-7 vs lvl-2 party)
     if e.lvl and e.lvl > base + LEVEL_JITTER then return false end
@@ -665,11 +684,13 @@ end
 function gatedPool(typeName, base)
     local pool = CHAOS_DB and CHAOS_DB[typeName]
     if not pool or #pool == 0 then return nil end
-    if HEAVY_TYPES[typeName] and base < HEAVY_LEVEL then return nil end
     local out = {}
     for _, e in ipairs(pool) do
-        if passesGate(e, base) then out[#out + 1] = e end
+        if passesGate(e, base, typeName) then out[#out + 1] = e end
     end
+    -- keep the old nil contract for heavy types below HEAVY_LEVEL when no curated
+    -- min_host entry passes (callers test truthiness, e.g. Wild.lua theme options)
+    if #out == 0 and HEAVY_TYPES[typeName] and base < HEAVY_LEVEL then return nil end
     return out
 end
 
