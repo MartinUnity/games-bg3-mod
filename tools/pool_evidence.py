@@ -173,6 +173,7 @@ def main():
                 "unarmed": bool(e["unarmed"]), "pr": bool(e["pr"]),
                 "caster": bool(f.get("prof")) and f.get("prof") != "None",
                 "prof": f.get("prof", ""), "nm": f.get("nm", ""),
+                "passives": e["passives"] or "",
             })
 
     nonhum = [r for r in rows if r["type"] != "Humanoid"]
@@ -198,7 +199,7 @@ def main():
     # ---- CSV (curation input: fill the blank `threat` column) ------------------
     cols = ["name", "type", "route", "heavy", "first_host", "native_lvl", "hp", "cost",
             "ac", "str", "dex", "con", "wis", "cha", "ea", "imm", "unarmed", "caster",
-            "pr", "prof", "nm", "threat", "eff_cost", "notes"]
+            "pr", "prof", "nm", "passives", "threat", "eff_cost", "notes"]
     with open(OUT_CSV, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()

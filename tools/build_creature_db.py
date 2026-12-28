@@ -93,22 +93,33 @@ def load_blocklist():
 # per line, # comments - survives regeneration (unlike editing CreatureDB.lua).
 # P1 #3 (owner design 2026-12-28): SEPARATE factors - one band-INDEPENDENT number per
 # monster; the <lvl5/<lvl8 overlays stay budget-side (Common.lua levelBudgetFactor).
+# Names are split from the value on the LAST space, so a name may itself contain
+# spaces (incl. a trailing one - 'Djinni_PlanarAlly ' - exact match matters).
 THREAT_FILE = pathlib.Path(__file__).parent / "db_threat.txt"
+
+
+def _parse_name_value(raw_line, fname, lineno, what):
+    """Split '<name> <value>' on the LAST space (names may contain spaces).
+    Returns (name, raw_value) or None after printing a malformed-line warning."""
+    head, sep, raw = raw_line.rpartition(" ")
+    if not sep or not head.strip() or not raw.strip():
+        print(f"{fname}:{lineno}: expected '<name> <{what}>', got {raw_line!r} - skipped")
+        return None
+    return head.lstrip(), raw.strip()
+
 
 def load_threat():
     """name.lower() -> multiplier (> 0). Missing file / malformed lines fail open."""
     if not THREAT_FILE.exists():
         return {}
     out = {}
-    for lineno, line in enumerate(THREAT_FILE.read_text().splitlines(), 1):
-        line = line.strip()
-        if not line or line.startswith("#"):
+    for lineno, raw_line in enumerate(THREAT_FILE.read_text().splitlines(), 1):
+        if not raw_line.strip() or raw_line.strip().startswith("#"):
             continue
-        parts = line.split()
-        if len(parts) != 2:
-            print(f"db_threat.txt:{lineno}: expected '<name> <multiplier>', got {line!r} - skipped")
+        parsed = _parse_name_value(raw_line.rstrip(), "db_threat.txt", lineno, "multiplier")
+        if not parsed:
             continue
-        name, raw = parts
+        name, raw = parsed
         try:
             val = float(raw)
         except ValueError:
@@ -133,6 +144,54 @@ def unmatched_threat(threat, names):
     """Threat rows matching no DB creature (typo / filtered / blocklisted) - NO effect."""
     known = {n.lower() for n in names}
     return sorted(n for n in threat if n not in known)
+
+
+# hand-maintained owner first-host overrides (tools/db_hosts.txt): '<TemplateName> <min_host>'
+# per line, # comments, same last-space name parsing as db_threat.txt.
+# P1 #3 curation (owner 2026-12-28/29): the CSV first_host intent where it differs from
+# the native gates. Common.lua passesGate replaces the stat GATES table (incl. the v4.4
+# untagged ceiling + ea ban) and the heavy-type floor for these entries, in BOTH
+# directions; the tagged-level rules (v4.1 no-lvl>=5-before-host-5) and the post-spawn
+# backstops stay absolute.
+HOSTS_FILE = pathlib.Path(__file__).parent / "db_hosts.txt"
+
+
+def load_hosts():
+    """name.lower() -> min_host (int 1..12). Missing file / malformed lines fail open."""
+    if not HOSTS_FILE.exists():
+        return {}
+    out = {}
+    for lineno, raw_line in enumerate(HOSTS_FILE.read_text().splitlines(), 1):
+        if not raw_line.strip() or raw_line.strip().startswith("#"):
+            continue
+        parsed = _parse_name_value(raw_line.rstrip(), "db_hosts.txt", lineno, "min_host")
+        if not parsed:
+            continue
+        name, raw = parsed
+        try:
+            val = int(raw)
+        except ValueError:
+            print(f"db_hosts.txt:{lineno}: bad min_host {raw!r} - skipped")
+            continue
+        if not 1 <= val <= 12:
+            print(f"db_hosts.txt:{lineno}: min_host must be 1..12, got {raw!r} - skipped")
+            continue
+        out[name.lower()] = val
+    return out
+
+
+def host_extra(name, hosts):
+    """CreatureDB.lua field fragment ('' = no override, native gates apply)."""
+    val = hosts.get(name.lower())
+    if val is None:
+        return ""
+    return f", min_host = {val}"
+
+
+def unmatched_hosts(hosts, names):
+    """Host rows matching no DB creature (typo / filtered / blocklisted) - NO effect."""
+    known = {n.lower() for n in names}
+    return sorted(n for n in hosts if n not in known)
 
 
 # Layer priority for stats merging (owner-approved 2026-12-28, regen review;
@@ -407,6 +466,9 @@ def main():
     threat = load_threat()
     if threat:
         print(f"owner threat table: {len(threat)} entries")
+    hosts = load_hosts()
+    if hosts:
+        print(f"owner first-host overrides: {len(hosts)} entries")
     print(f"stats entries: {len(stats)}; root templates (character): {len(templates)}; dump keys: {len(dump_keys)}")
 
     rows = {}
@@ -458,7 +520,8 @@ def main():
             level = tpl_lvl   # template LevelOverride (Orthon_A lvl 10 lives ONLY here)
         pr = bool(PLAYER_RACE.match(name))
         rows[name] = (guid, t, hp, cost, statsname, level, len(immunes),
-                      ac, strength, dex, con, wis, cha, ea, prof, unarmed != "", pr)
+                      ac, strength, dex, con, wis, cha, ea, prof, unarmed != "", pr,
+                      passives)
 
     if artless:
         print(f"artless (empty VisualTemplate override, no own CVRID - invisible bodies): "
@@ -469,9 +532,13 @@ def main():
     if unmatched:
         print(f"WARNING: {len(unmatched)} db_threat.txt entries match no DB creature "
               f"(typo, filtered or blocklisted) - they have NO effect: {', '.join(unmatched)}")
+    unmatched_h = unmatched_hosts(hosts, rows)
+    if unmatched_h:
+        print(f"WARNING: {len(unmatched_h)} db_hosts.txt entries match no DB creature "
+              f"(typo, filtered or blocklisted) - they have NO effect: {', '.join(unmatched_h)}")
     bytype = {}
-    for name, (guid, t, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr) in rows.items():
-        bytype.setdefault(t, []).append((name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr))
+    for name, (guid, t, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv) in rows.items():
+        bytype.setdefault(t, []).append((name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv))
     for t in sorted(bytype):
         print(f"  {t}: {len(bytype[t])}")
 
@@ -493,6 +560,10 @@ def main():
              "-- grouped by creature type. {id, hp, cost = hp/10, ac (Armor), str, dex, con,",
              "-- ea = ExtraAttack passive, prof = Proficiency Group, unarmed = UnarmedAttackAbility,",
              "-- threat = budget-cost multiplier from tools/db_threat.txt (P1 #3; omitted = 1.0),",
+             "-- min_host = curated first host from tools/db_hosts.txt (P1 #3 curation;",
+             "--     omitted = native gates apply; replaces the stat GATES table + heavy",
+             "--     floor, NOT the tagged-level rules or the post-spawn backstops),",
+             "-- passives = resolved Passives string (curation reference for ability intel),",
              "-- lvl = native level: stats Level OR root-template LevelOverride (v3.30 -",
              "--     the real one for most monsters; gated at pick time vs player level),",
              "-- nm = pretty stats name, the fallback display name for blank-named mobs",
@@ -504,7 +575,7 @@ def main():
              "CHAOS_DB = {"]
     for t in sorted(bytype):
         lines.append(f"  {t} = {{")
-        for name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr in sorted(bytype[t]):
+        for name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv in sorted(bytype[t]):
             extra = f", nm = \"{pretty(sn)}\"" if pretty(sn) else ""
             extra += f", lvl = {level}" if level > 1 else ""
             extra += f", imm = {imm}" if imm > 0 else ""
@@ -522,6 +593,10 @@ def main():
             if prof and prof != "None":
                 extra += f', prof = "{prof}"'
             extra += threat_extra(name, threat)
+            extra += host_extra(name, hosts)
+            if pv:
+                esc = pv.replace("\\", "\\\\").replace('"', '\\"')
+                extra += f', passives = "{esc}"'
             lines.append(f'    {{ id = "{name}_{guid}", hp = {hp}, cost = {cost}{extra} }},')
         lines.append("  },")
     lines.append("}")
