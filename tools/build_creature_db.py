@@ -89,6 +89,52 @@ def load_blocklist():
 
 
 
+# hand-maintained owner threat table (tools/db_threat.txt): '<TemplateName> <multiplier>'
+# per line, # comments - survives regeneration (unlike editing CreatureDB.lua).
+# P1 #3 (owner design 2026-12-28): SEPARATE factors - one band-INDEPENDENT number per
+# monster; the <lvl5/<lvl8 overlays stay budget-side (Common.lua levelBudgetFactor).
+THREAT_FILE = pathlib.Path(__file__).parent / "db_threat.txt"
+
+def load_threat():
+    """name.lower() -> multiplier (> 0). Missing file / malformed lines fail open."""
+    if not THREAT_FILE.exists():
+        return {}
+    out = {}
+    for lineno, line in enumerate(THREAT_FILE.read_text().splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) != 2:
+            print(f"db_threat.txt:{lineno}: expected '<name> <multiplier>', got {line!r} - skipped")
+            continue
+        name, raw = parts
+        try:
+            val = float(raw)
+        except ValueError:
+            print(f"db_threat.txt:{lineno}: bad multiplier {raw!r} - skipped")
+            continue
+        if val <= 0:
+            print(f"db_threat.txt:{lineno}: multiplier must be > 0, got {raw!r} - skipped")
+            continue
+        out[name.lower()] = val
+    return out
+
+
+def threat_extra(name, threat):
+    """CreatureDB.lua field fragment for one template ('' = fail-open 1.0, no field)."""
+    val = threat.get(name.lower())
+    if val is None or val == 1.0:
+        return ""
+    return f", threat = {val:g}"
+
+
+def unmatched_threat(threat, names):
+    """Threat rows matching no DB creature (typo / filtered / blocklisted) - NO effect."""
+    known = {n.lower() for n in names}
+    return sorted(n for n in threat if n not in known)
+
+
 def load_stats():
     entries = {}
     entry_re = re.compile(r'^new entry "([^"]+)"')
@@ -277,6 +323,9 @@ def main():
     blocklist = load_blocklist()
     if blocklist:
         print(f"owner blocklist: {len(blocklist)} names")
+    threat = load_threat()
+    if threat:
+        print(f"owner threat table: {len(threat)} entries")
     print(f"stats entries: {len(stats)}; root templates (character): {len(templates)}; dump keys: {len(dump_keys)}")
 
     rows = {}
@@ -335,6 +384,10 @@ def main():
               f"{len(artless)}")
         print("  " + ", ".join(sorted(artless)))
     print(f"generic spawnable creatures: {len(rows)}")
+    unmatched = unmatched_threat(threat, rows)
+    if unmatched:
+        print(f"WARNING: {len(unmatched)} db_threat.txt entries match no DB creature "
+              f"(typo, filtered or blocklisted) - they have NO effect: {', '.join(unmatched)}")
     bytype = {}
     for name, (guid, t, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr) in rows.items():
         bytype.setdefault(t, []).append((name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr))
@@ -358,6 +411,7 @@ def main():
              "-- ChaosReinforcements creature DB: generic spawnable root templates,",
              "-- grouped by creature type. {id, hp, cost = hp/10, ac (Armor), str, dex, con,",
              "-- ea = ExtraAttack passive, prof = Proficiency Group, unarmed = UnarmedAttackAbility,",
+             "-- threat = budget-cost multiplier from tools/db_threat.txt (P1 #3; omitted = 1.0),",
              "-- lvl = native level: stats Level OR root-template LevelOverride (v3.30 -",
              "--     the real one for most monsters; gated at pick time vs player level),",
              "-- nm = pretty stats name, the fallback display name for blank-named mobs",
@@ -386,6 +440,7 @@ def main():
                 extra += ", pr = true"
             if prof and prof != "None":
                 extra += f', prof = "{prof}"'
+            extra += threat_extra(name, threat)
             lines.append(f'    {{ id = "{name}_{guid}", hp = {hp}, cost = {cost}{extra} }},')
         lines.append("  },")
     lines.append("}")

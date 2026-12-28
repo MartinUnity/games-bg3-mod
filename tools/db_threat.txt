@@ -1,0 +1,31 @@
+# Hand-maintained threat multipliers for tools/build_creature_db.py
+# (P1 #3 non-humanoid composition parity, owner design 2026-12-28 - SEPARATE factors).
+#
+# One entry per line:  <TemplateName> <multiplier>
+#   - TemplateName = the part before the GUID in a CreatureDB.lua id
+#     (e.g. "Owlbear" for id "Owlbear_3f69fca-..."), exact match, case-insensitive.
+#   - multiplier > 0: how much budget one unit of that monster costs relative to its
+#     hp/10 base cost. 2.5 = 2.5x (an owlbear buys 2.5 baseline monsters' worth of
+#     threat); 0.5 = half. 1.0 or omitted = baseline.
+#   - FAIL-OPEN: any monster without a row keeps 1.0 at EVERY party level - a missing
+#     row is neutral, never cheap. Lines starting with # are comments; blank lines OK.
+#   - Band-INDEPENDENT: the <lvl5 / <lvl8 budget overlays stay a separate global factor
+#     (Common.lua levelBudgetFactor, budget-side). Do NOT fold band values in here
+#     (owner decision 2026-12-28: fold rejected - 3x curation matrix + unsafe fail-open).
+#
+# After editing: python3 tools/build_creature_db.py regenerates CreatureDB.lua
+# (emits `threat = X` on matched entries; warns about rows matching no DB creature).
+# Requires /tmp/opencode/rt/*.lsx (rebuild: python3 tools/gen_item_name_index.py).
+# Spending side: Common.lua effective_cost(e) = e.cost * (e.threat or 1); waves compare
+# effective_cost against the remaining budget (Chaos.lua), leaders sort by it but stay
+# outside the budget. Humanoids stay 1.0 (CHAOST team cost is the separate TEAM_COST
+# formula). Wild ambushes convert to the same budget spending in step 2 of P1 #3.
+#
+# Curation guidance: price DAMAGE/abilities, not HP (hp/10 already prices HP).
+# Proxies in CreatureDB.lua: str/dex (unarmed damage), ea (ExtraAttack), prof groups
+# (casters are the hidden multiplier), imm (immunities). Evidence dump first:
+# tools/mob_hp_ranges.py loaders + the P1 #3 backlog entry.
+#
+# Examples (commented out - uncomment and adjust when curating):
+# Owlbear 2.5
+# Harpy 1.0

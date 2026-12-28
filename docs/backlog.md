@@ -59,10 +59,23 @@ when they graduate. Date each entry; delete when done or rejected.
   - evidence first: dump the non-humanoid pool by level with hp/cost/ea/str/
     dex/unarmed/prof before curating 400+ entries (extend `mob_hp_ranges.py`
     loaders); casters (prof groups) are the hidden damage multiplier.
-  Sequence: (1) threat lever on waves (`tools/db_threat.txt` +
-  `effective_cost()` in Common.lua + wave spending integration) → (2) wild
-  budget conversion (own step; bigger feel change; own playtest) →
-  (3) evidence dump → (4) owner curation passes.
+  Sequence: (1) threat lever on waves — IMPLEMENTED 2026-12-28 on
+  `feat-threat-multiplier` (local, unmerged): `tools/db_threat.txt` (ships
+  EMPTY = zero behavior change), builder emits `threat = X` + warns on
+  unmatched rows, `effective_cost()` in Common.lua, both Chaos.lua spending
+  sites + threat-aware leader sort, `tools/sim_threat.py` 35/35 + full suite
+  green → (2) wild budget conversion (own step; bigger feel change; own
+  playtest) → (3) evidence dump → (4) owner curation passes.
+  ⚠️ REGENERATION DRIFT (found 2026-12-28, pre-existing, NOT caused by the
+  threat work): running `tools/build_creature_db.py` today does NOT reproduce
+  the committed CreatureDB.lua (499 vs 526 entries; 37 dropped / 10 added —
+  dropped entries fail `resolve_type` against current inputs; the DB was last
+  regenerated at v3.32 and the builder + `bg3-vanilla-data` evolved since).
+  Do NOT regenerate blindly before curation — review the diff deliberately
+  (it changes spawn pools). RT rebuild recipe for the tmpfs:
+  `python3 tools/gen_item_name_index.py` then
+  `ln -sf Shared.lsx /tmp/opencode/rt/merged.lsx` (the builder expects the
+  Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
   creature type) for composition control without per-monster curation.
 - **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core

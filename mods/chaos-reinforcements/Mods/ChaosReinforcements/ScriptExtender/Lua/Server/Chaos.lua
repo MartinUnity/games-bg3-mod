@@ -27,7 +27,7 @@
 --     only a fallback when the fight could not be classified.
 
 -- Tunables ------------------------------------------------------------------
-local BUDGET_LO, BUDGET_HI = 2, 4   -- budget roll range; budget = partyTotalLevels * rand(LO,HI) * profileMul / PARTY_REF (Common.lua), costs hp/10
+local BUDGET_LO, BUDGET_HI = 2, 4   -- budget roll range; budget = partyTotalLevels * rand(LO,HI) * profileMul / PARTY_REF (Common.lua), costs hp/10 x threat (effective_cost)
 local SAME_TYPE_LEADER = 90         -- % of leaders drawn from the pack's own type
 local WAVE_DELAY_MS = 1500         -- let enemies enter combat before we classify the fight
 -- Save-load quiet window (owner 2026-11-01: loading a save into an ONGOING fight
@@ -447,7 +447,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                     local e = pool[rand(1, #pool)]
                     if e then
                         created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
-                        if created then spent = spent + e.cost end
+                        if created then spent = spent + effective_cost(e) end
                     end
                 end
             end
@@ -466,7 +466,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
         end
         local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
         if created then
-            spawned, spent = spawned + 1, spent + e.cost
+            spawned, spent = spawned + 1, spent + effective_cost(e)
         else
             fails = fails + 1   -- over-level despawn or spawn failure: re-pick
             if fails >= 3 then log("pack: giving up after 3 failed spawns"); break end
