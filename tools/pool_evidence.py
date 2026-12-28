@@ -18,13 +18,22 @@ Outputs (build/, gitignored):
                       power-spike table (the harpy-vs-owlbear comparisons),
                       full per-type tables, curation workflow
 
-Run from the repo root:  /tmp/opencode/luachk/bin/python3 tools/pool_evidence.py
+--draft also fills the CSV `threat` column with a FIRST-PASS proxy model
+(quarter-step values, factor breakdown in `notes`, eff_cost + budget-reach
+warning). The model prices only what cost (hp/10) does NOT: damage (str/dex
+modifier, EA, caster DC), survivability (ac, immunities) and a native-level
+ability proxy. It is a draft for owner review, not a balance verdict —
+multiattack/legendary actions/spell lists/equipment are NOT in the DB.
+
+Run from the repo root:  /tmp/opencode/luachk/bin/python3 tools/pool_evidence.py [--draft]
 """
 import csv
 import os
 import sys
 from collections import Counter, defaultdict
 
+DRAFT = "--draft" in sys.argv
+sys.argv = [sys.argv[0]]   # sim_hp_gates reads argv[1] as a Lua path at import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sim_hp_gates as H   # stubbed Ext/Osi world + LuaRuntime + boot() (real Common.lua)
 
@@ -61,7 +70,76 @@ def lua(expr):
     return H.LUA.eval(expr)
 
 
+def draft_threat(r, budget_at_first_host):
+    """First-pass threat multiplier + factor breakdown note.
+
+    threat = damage x survivability x ability, rounded to 0.25, clamped
+    [0.75, 4.0]. Only what cost (hp/10) does not already price is modeled.
+    """
+    try:
+        best = max(int(r["str"]) if r["str"] != "" else 10,
+                   int(r["dex"]) if r["dex"] != "" else 10)
+    except (TypeError, ValueError):
+        best = 10
+    mod = max(0, (best - 10) // 2)
+    dmg = 1.0 + 0.15 * mod
+    dnote = f"dmg {dmg:.2f} (best stat {best})"
+    if r["ea"]:
+        dmg *= 1.8
+        dnote += " x1.8 EA"
+    if r["unarmed"]:
+        dmg *= 1.1
+        dnote += " x1.1 una"
+    if r["caster"]:
+        dc = 1.5
+        try:
+            wc = max(int(r["wis"]) if r["wis"] != "" else 10,
+                     int(r["cha"]) if r["cha"] != "" else 10)
+        except (TypeError, ValueError):
+            wc = 10
+        if wc >= 16:
+            dc += 0.25
+        if wc >= 18:
+            dc += 0.25
+        if dc > dmg:
+            dmg = dc
+            dnote = f"dmg {dmg:.2f} (caster DC wis/cha {wc})"
+        else:
+            dnote += f" (caster DC {dc:.2f} lower)"
+    extra = ""
+    if not r["ea"] and not r["unarmed"] and not r["caster"]:
+        extra = " | no attack flags in DB - verify damage in-game"
+
+    ac = r["ac"]
+    try:
+        acf = min(1.5, max(0.85, 1.0 + 0.05 * (int(ac) - 12))) if ac != "" else 1.0
+    except (TypeError, ValueError):
+        acf = 1.0
+    imf = 1.0 + 0.15 * r["imm"]
+    surv = acf * imf
+    snote = f"surv {surv:.2f} (ac {ac or '?'} x{acf:.2f}, imm {r['imm']} x{imf:.2f})"
+
+    lvl = r["native_lvl"]
+    abil = 1.0 if lvl <= 2 else 1.1 if lvl <= 4 else 1.25 if lvl <= 6 else 1.4 if lvl <= 8 else 1.6
+    anote = f"abil {abil:.2f} (native lvl {lvl})"
+
+    raw = dmg * surv * abil
+    threat = min(4.0, max(0.75, round(raw * 4) / 4))
+    note = f"{dnote} | {snote} | {anote} | raw {raw:.2f} -> {threat:.2f}" + extra
+    eff = r["cost"] * threat
+    if r["first_host"] != "" and budget_at_first_host and eff > budget_at_first_host:
+        note += (f" | REACH: eff cost {eff:.1f} > MAX-roll wave budget "
+                 f"{budget_at_first_host} at host {r['first_host']} - cannot spawn there at all; "
+                 f"practical first host is higher")
+    if r["name"] == "ZOM_OGRE_F":
+        note += " | blocklist candidate (Flesh Golem stats duplicate)"
+    if r["name"].endswith(" "):
+        note += " | template name has trailing space - key must match exactly"
+    return threat, note, eff
+
+
 def main():
+    draft = DRAFT
     H.boot()
     fn = H.LOAD(open(DB, encoding="utf-8").read(), "CreatureDB.lua")
     assert fn is not None, "CreatureDB.lua does not parse"
@@ -101,10 +179,26 @@ def main():
     hum = [r for r in rows if r["type"] == "Humanoid"]
     os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
 
+    budget_cache = {}
+    def budget_at(base, roll):
+        """Wave budget at a host level: real waveBudgetFor x band, 4-person
+        same-level party. roll 4 = the MAX of the 2-4 wave roll (used for the
+        REACH flag: above this, an entry cannot spawn at that host at all)."""
+        key = (base, roll)
+        if key not in budget_cache:
+            budget_cache[key] = int(lua(
+                f"math.floor(waveBudgetFor(4*{base}, {roll}, 1.0) * levelBudgetFactor({base}))"))
+        return budget_cache[key]
+
+    if draft:
+        for r in nonhum:
+            b = budget_at(r["first_host"], 4) if r["first_host"] != "" else None
+            r["threat"], r["notes"], r["eff_cost"] = draft_threat(r, b)
+
     # ---- CSV (curation input: fill the blank `threat` column) ------------------
     cols = ["name", "type", "route", "heavy", "first_host", "native_lvl", "hp", "cost",
             "ac", "str", "dex", "con", "wis", "cha", "ea", "imm", "unarmed", "caster",
-            "pr", "prof", "nm", "threat", "notes"]
+            "pr", "prof", "nm", "threat", "eff_cost", "notes"]
     with open(OUT_CSV, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
@@ -115,8 +209,9 @@ def main():
             out["unarmed"] = "una" if r["unarmed"] else ""
             out["caster"] = "CAS" if r["caster"] else ""
             out["pr"] = "pr" if r["pr"] else ""
-            out["threat"] = ""
-            out["notes"] = ""
+            out["threat"] = r.get("threat", "")
+            out["eff_cost"] = f"{r['eff_cost']:.2f}" if "eff_cost" in r else ""
+            out["notes"] = r.get("notes", "")
             w.writerow(out)
 
     # ---- markdown report ---------------------------------------------------------
@@ -193,6 +288,33 @@ def main():
               f"{'una' if r['unarmed'] else ''} | {r['imm'] or ''} | {r['nm']} |")
         A("")
 
+    if draft:
+        A("## First-pass draft model (--draft)\n")
+        A("threat = damage x survivability x ability, rounded to 0.25, clamped "
+          "[0.75, 4.0]. **damage**: 1.0 + 0.15 x ability modifier of the best "
+          "str/dex (x1.8 EA, x1.1 unarmed; casters use max(melee, 1.5 + 0.25 per "
+          "wis/cha tier >=16/>=18)). **survivability**: ac factor 1.0 + 0.05 x "
+          "(ac-12) clamped [0.85, 1.5], x (1.0 + 0.15 x imm). **ability**: native "
+          "lvl proxy 1.0 (<=2) / 1.1 (3-4) / 1.25 (5-6) / 1.4 (7-8) / 1.6 (9+). "
+          "Every row's `notes` column carries the full factor breakdown; "
+          "`eff_cost` = cost x threat; REACH flags rows whose eff_cost exceeds the "
+          "MAX-roll (4) wave budget at their first host level (4-person party, "
+          "real waveBudgetFor x levelBudgetFactor) — those cannot spawn at that "
+          "host level at all, so their practical first host is higher.\n")
+        A("**Caveats:** multiattack, legendary actions, spell lists and equipment "
+          "are NOT in the DB — the native-lvl and flag proxies only approximate "
+          "them. Rows flagged 'no attack flags in DB' need in-game verification. "
+          "This is a draft for owner review, not a balance verdict.\n")
+        top = sorted(nonhum, key=lambda r: -r.get("threat", 0))[:10]
+        A("Highest draft threats: " + "; ".join(
+            f"{r['name']} {r['threat']:.2f} (eff {r['eff_cost']:.1f})" for r in top) + "\n")
+        low = sorted(nonhum, key=lambda r: r.get("threat", 0))[:5]
+        A("Lowest draft threats: " + "; ".join(
+            f"{r['name']} {r['threat']:.2f}" for r in low) + "\n")
+        reach = [r for r in nonhum if "REACH:" in r.get("notes", "")]
+        A(f"REACH-flagged rows (eff cost beyond typical budget at first host): "
+          f"{len(reach)} — " + "; ".join(f"{r['name']} {r['threat']:.2f}" for r in reach[:12]) +
+          (" ..." if len(reach) > 12 else "") + "\n")
     A("## Curation workflow\n")
     A("1. Open `build/pool-evidence.csv` in a spreadsheet; sort/filter by type, first host, "
       "cost, flags. Fill the blank **threat** column (default 1.0 = leave blank; >1 = costs "

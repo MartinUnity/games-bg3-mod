@@ -72,7 +72,13 @@ when they graduate. Date each entry; delete when done or rejected.
   with Flesh Golem's exact stats + nm (using-chain inheritance — blocklist
   candidate), `Djinni_PlanarAlly ` has a trailing space in its template name
   (db_threat.txt key must match exactly; the builder's unmatched-row warning
-  catches typos). Both
+  catches typos). First-pass DRAFT generated 2026-12-28 (`pool_evidence.py
+  --draft`): proxy model threat = damage x survivability x ability (0.25
+  steps, clamp [0.75, 4.0]), factor breakdown per row in the CSV `notes`
+  column, eff_cost column, and REACH-hard flags where eff_cost exceeds the
+  MAX-roll wave budget at the entry's first host (40/164 flagged — includes
+  the entire host-4 band being priced out and big mobs becoming late/rare;
+  owner reviews row by row before anything lands in db_threat.txt). Both
   merged to main 2026-12-28 as prep for the curation stage;
   UNRELEASED (no pak installed, no tag) — in-game playtest of the new wild
   feel still owed. Step 1: `tools/db_threat.txt` ships EMPTY (zero behavior
