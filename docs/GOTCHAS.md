@@ -1563,3 +1563,21 @@ Consequences:
   `Shared/ChaosVariant.lua` (workspace default `"dev"`, nil fails open; the build
   overwrites the staged copy only and hard-fails without it). First consumer: nemesis
   is dev-only since v4.4. Details: docs/dual-release-plan.md §8.
+- **Visual evidence has two scopes (visual chain audit, 2026-12-29):** `root <MapKey>`
+  observations apply to THAT exact root only; `cvrid <visual-id>` records are
+  donor-level — they can explain an offline index gap (`index-gap-explained`) but never
+  prove composition on another root/race/gender or promote a probe.
+  `unresolved-offline-cvrid` means ABSENT FROM THE SUPPLIED INDEXES, not confirmed
+  broken; expand/verify the current CharacterVisuals extraction before treating those
+  rows as defects. Tool: `tools/visual_chain_audit.py` (read-only, reports only),
+  evidence `tools/visual_evidence.txt`, rules + baseline `docs/visual-chain-audit.md`.
+- **Inherited `VisualTemplate=""` does NOT sever deeper CVRID art (2026-12-29):** only
+  an OWN empty VisualTemplate + no own CVRID is the proven invisible/artless drop rule.
+  Vanilla female-Guild roots (`Humans_Female_Guild_Melee` `827aae38-…`,
+  `Humans_Female_Guild_Ranger` `d3378977-…`, `Elves_Female_High_Guild_Caster`
+  `0f2f33d3-…`, `Dwarves_Female_Hill_Guild_Melee` `aeae5751-…`,
+  `HalfElves_Female_High_Guild_Melee` `03f29f32-…`) clear VisualTemplate at
+  `BASE_*_Female_Guild` (e.g. `d384171e-…`) yet render body art from the deeper generic
+  `BASE_Humans_Female` CVRID `08bd8ca8-…` — the same generic ID obs031 observed as a
+  NAKED BUT VISIBLE female. Do not flag inherited-clear roots as invisible; they belong
+  to composition review and tie directly into the obs030 female-clothing investigation.

@@ -223,6 +223,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
+- Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`;
+  fixtures `python3 tools/test_visual_chain_audit.py -v` (opt-in real-input smoke:
+  `BG3_VISUAL_AUDIT_REAL=1`); curated evidence `tools/visual_evidence.txt` (root vs
+  cvrid scope matters; unused records warn); rules + real-data baseline
+  `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
   (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor

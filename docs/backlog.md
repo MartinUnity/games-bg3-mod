@@ -217,6 +217,23 @@ when they graduate. Date each entry; delete when done or rejected.
   group). Isolated change in `pickFromPool`/spending bookkeeping; owner: "park
   this as prio 2; it's fairly isolated and we can test this separately."
 
+## Visual chain audit follow-ups (2026-12-29)
+
+- **Expand/verify the complete current CharacterVisuals index** (needs owner-approved
+  extraction/conversion; the existing converted inputs are partial). This is the route
+  to resolve the 63 `index-gap` + 6 `index-gap-explained` rows; until then
+  `unresolved-offline-cvrid` is an index gap, not a defect. Re-run
+  `python3 tools/visual_chain_audit.py --check` after any new index and update the
+  baseline in `docs/visual-chain-audit.md`.
+- **Curate the 107 review rows** (63 index-gap, 42 composition-review,
+  2 confirmed-visual) into `tools/visual_evidence.txt` as playtests/probes produce
+  evidence; root-vs-cvrid scope rules are in `docs/visual-chain-audit.md`. `--strict`
+  is expected to exit 1 until this is done — do not hide queues to make it pass.
+- **Bold cross-race/CVRID probes and the direct no-`EquipMob` Human/Dwarf controls**
+  (roots `7201328a-…`, `9d69a887-…`) remain separate owner-approved actions; record
+  outcomes as root evidence + screenshots, then re-run fixtures + real audit. The
+  auditor intentionally has no automatic fix.
+
 ## Owner proposals 2026-12-28/29 (from the curation review — status after owner answers)
 
 - **Curation source of truth — APPLIED 2026-12-29.** `curation/pool-evidence.csv`
