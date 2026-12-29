@@ -849,11 +849,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   (already present in 029-2). Before the Icon probe, `tools/gen_look_templates.py::mint` emitted no `Icon`
   or `GeneratePortrait` override; it now accepts those fields as a pair and supports tagged look filters.
   **Do not fix portraits with another parent override** — that reintroduces the level/race/stat inheritance
-  confound. Icon-only probes are prepared **code-only** as filter 23 `H2IconFemale` on the original parent:
+  confound. Icon-only probes are **installed in Extended** as filter 23 `H2IconFemale` on the original parent:
   civilian uses its exact female donor; refugee uses the generic female candidate because the only vanilla
-  carrier of CVRID `e9363efc-…` has no valid direct Icon. They are not installed or eye-tested yet. Evidence:
-  `docs/disposable-text/030-1-visual-review.md`, `screenshots/030-1/manifest.md`,
-  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, and `icon-probe-review.md` (**67/67**).
+  carrier of CVRID `e9363efc-…` has no valid direct Icon. Candidate/install verification passed **98/98 /
+  112/112**, including exact LSF→LSX round-trips at 40/75/1,958; in-game mechanics and portrait acceptance
+  remain pending. Evidence: `docs/disposable-text/030-1-visual-review.md`, `screenshots/030-1/manifest.md`,
+  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, `icon-probe-review.md` (**67/67**), and
+  `icon-installed-verification-98fdbd1.md` (**112/112**).
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
