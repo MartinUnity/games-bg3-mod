@@ -561,8 +561,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   instance without any RemoveStatus call and kept hardcore absent through +10 s (MaxHP 112 → 99,
   hardcore HP/attack/DC boost entities gone). `HasAppliedStatus` can be `1` while
   `HasActiveStatus` is still `0` during settling; dedupe on applied and verify active later.
-  Vanilla monsters/players must not receive this guard. Difficulty detection must not depend
-  solely on the guarded status: live queries proved
+  Vanilla monsters/players must not receive this guard. Installed-pak production obs 027-12
+  then confirmed 11/11 fresh Honour CHAOST humanoids at guard active/applied `1/1` and hardcore
+  `0/0`; fighter/sorcerer entity readbacks kept the same guard handle, zero hardcore instances,
+  stable HP and identical boost entities through +500 ms and +10 s. Controls held: our Fiend and
+  a vanilla Myconid kept hardcore `1` with guard `0`, while the host read `0/0`. This proves the
+  fresh-spawn route, not save/reload persistence; that still needs its own approved test.
+  Difficulty detection must not depend solely on the guarded status: live queries proved
   `Osi.GetRulesetModifierString("CHARACTER_STATS_DIFFICULTY_7d788f28-1df5-474b-b106-4f8d0b6de928")`
   → `STATUS_HARD`, `Osi.CheckRulesetModifierString(..., "STATUS_HARD")` → `1`, and
   `Osi.CheckRulesetModifierBool("HONOUR_STATS_ef0506df-da9f-40e2-903a-1349523c1ae4", 1)` → `1`.
