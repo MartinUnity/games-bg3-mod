@@ -655,8 +655,8 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                         -- honour boost (explicit flag - the live race read can fail on
                         -- fresh spawns); this call used to pass no flag at all.
                         applyHonourBoost(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
-                        -- v4.4: humanoids also get NO HEALTHBOOST_HARDCORE (stripped)
-                        stripHardcoreHealthBoost(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+                        -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
+                        applyHumanoidHpGuard(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
                         if EquipMob then pcall(EquipMob, mob, base, entry) end
                         NEM_ACTIVE[mob] = m.name
                         -- phase 3: every real member carries the MMM death chain

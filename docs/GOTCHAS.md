@@ -549,6 +549,27 @@ promote to AGENTS.md if a session could trip over it without looking.
   `ApplyStatus`, e.g. CHAOS_HONOUR_BOOST). Dice/range boosts roll once per character at
   application and the rolled status instance is saved with the character → per-mob random
   that is stable across saves.
+- **Difficulty statuses can REAPPLY after a successful RemoveStatus — never loop removal**
+  (obs 027-9/027-10, 2026-12-29). On a production Honour CHAOST fighter, explicit null-GUID
+  `RemoveStatus(..., "HEALTHBOOST_HARDCORE", "00000000-0000-0000-0000-000000000000")` immediately
+  read count/active/applied `0/0/0`; +500 ms later the difficulty route had created a **new**
+  `StatusHandle`, `SyncEntity` and boost entities and rerolled MaxHP 104 → 112. The new instance
+  then remained stable at +10 s. Therefore `pcall` success, an `ok` log, or one immediate
+  `HasActiveStatus=0` is not proof of a durable strip; compare handle/count/boost readbacks over
+  time. The proven fix for OUR humanoids is a permanent hidden `CHAOS_HUMANOID_HP_GUARD` status
+  with `Boosts "StatusImmunity(HEALTHBOOST_HARDCORE)"`: live obs 027-10b cleared the existing
+  instance without any RemoveStatus call and kept hardcore absent through +10 s (MaxHP 112 → 99,
+  hardcore HP/attack/DC boost entities gone). `HasAppliedStatus` can be `1` while
+  `HasActiveStatus` is still `0` during settling; dedupe on applied and verify active later.
+  Vanilla monsters/players must not receive this guard. Difficulty detection must not depend
+  solely on the guarded status: live queries proved
+  `Osi.GetRulesetModifierString("CHARACTER_STATS_DIFFICULTY_7d788f28-1df5-474b-b106-4f8d0b6de928")`
+  → `STATUS_HARD`, `Osi.CheckRulesetModifierString(..., "STATUS_HARD")` → `1`, and
+  `Osi.CheckRulesetModifierBool("HONOUR_STATS_ef0506df-da9f-40e2-903a-1349523c1ae4", 1)` → `1`.
+  Use these as authoritative evidence when available, with the old DB/mob probe only as fallback.
+  Runtime `Ext.Stats.Create(..., "StatusData", "DIFFICULTY")` works after ModuleLoad only with
+  `stat:Sync()`, but this SE build refuses to WRITE `StatusPropertyFlags` through `Ext.Stats`;
+  inherit DIFFICULTY's hidden flags in the packed entry/probe instead of assigning that property.
 
 - **Progression tables grant ability score boosts themselves — and they stack with ours.**
   UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific

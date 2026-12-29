@@ -63,6 +63,20 @@ data "StatusType" "BOOST"
 data "Boosts" "IncreaseMaxHP(15%);IncreaseMaxHP(2d20)"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
 
+// v4.4 obs 027-9/027-10: RemoveStatus alone is undone by the difficulty route within 500 ms
+// (new status handle + new boost entities + a fresh HP roll). This permanent hidden guard was
+// proven in the live 027-10b A/B: StatusImmunity cleared the existing hardcore instance as the
+// guard settled and prevented reapplication through +10 s, without any RemoveStatus call.
+// Applied by Common.lua applyHumanoidHpGuard ONLY to our humanoid spawns/restored spawns;
+// vanilla monsters and players never receive it. DIFFICULTY supplies the hidden status flags,
+// matching the runtime probe (which could not write StatusPropertyFlags through Ext.Stats).
+new entry "CHAOS_HUMANOID_HP_GUARD"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_HUMANOID_HP_GUARD"
+data "StatusType" "BOOST"
+data "Boosts" "StatusImmunity(HEALTHBOOST_HARDCORE)"
+
 // ==================================== Overhead speech (flee lines) =========
 // Pattern lifted from MMM (MMM Utility.txt): overhead text needs an Icon,
 // and ForceOverhead in StatusPropertyFlags; the visible text is the

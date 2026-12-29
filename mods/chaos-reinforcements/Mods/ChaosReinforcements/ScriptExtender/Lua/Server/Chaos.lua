@@ -214,8 +214,8 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
             applyHonourBoost(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
             -- v3.75: honour-only random buff on our spawns too; v4.1: CHAOST team
             -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
-            -- v4.4: humanoids also get NO HEALTHBOOST_HARDCORE (stripped at spawn)
-            stripHardcoreHealthBoost(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+            -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
+            applyHumanoidHpGuard(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
@@ -290,6 +290,9 @@ local function discover(combatId, players)
                 local t = RACE_TO_TYPE[tostring(race)] or "?"
                 log("enemy:", g, "lvl", lvl, "race", race, "type", t, "faction", fac)
                 applyHonourBoost(g, t == "Humanoid")   -- v3.75: honour random buff on world enemies; v4.1: humanoids skip (guardrail B)
+                -- v4.4 obs 027-10: migrate OUR restored/tagged humanoids missed by the load
+                -- ledger. The ownership check is essential: vanilla enemies keep their status.
+                if isOurs(g) then applyHumanoidHpGuard(g, t == "Humanoid") end
                 enemies[#enemies + 1] = { guid = g, level = tonumber(lvl), race = tostring(race),
                                            type = t, fac = tostring(fac) }
             end

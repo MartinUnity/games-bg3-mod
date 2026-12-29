@@ -9,6 +9,10 @@ Drives the REAL Server/Common.lua against a stubbed Ext/Osi world and checks:
     no lower boundary; PARTY_REF=4 keeps a 4-person same-level party on the old formula)
   - applyHonourBoost guardrail B: humanoids skip CHAOS_HONOUR_BOOST, monsters keep it,
     non-honour tiers never apply, HasActiveStatus guard still prevents re-rolls
+  - obs 027-10 applyHumanoidHpGuard: permanent StatusImmunity guard on humanoids only,
+    HasApplied settling dedup, bounded transient race-read retries, bounded read-only
+    verification (never RemoveStatus), and the SpawnNames + probed-ledger load sweep;
+    packed guard wiring and ownership-gated discovery checks
   - parse check of the modified Chaos.lua / Wild.lua / Nemesis.lua (load() only)
 
 Usage: /tmp/opencode/luachk/bin/python3 tools/sim_hp_gates.py [Common.lua path]
@@ -71,7 +75,8 @@ Ext.Entity.Get = function () return nil end
 Ext.RegisterConsoleCommand = function (name, fn) rec.commands[name] = fn end
 
 -- mock world: SIM drives what the engine reports
-SIM = { honour = "row", players = {}, levels = {}, races = {}, has = {} }
+SIM = { honour = "row", players = {}, levels = {}, races = {}, has = {},
+        appliedStatus = {}, dead = {} }
 
 Osi = proxy()
 Osi.GetHostCharacter = function () return "host-guid" end
@@ -100,8 +105,17 @@ Osi.HasActiveStatus = function (guid, status)
     rec.statusreads = rec.statusreads + 1
     return SIM.has[guid .. "|" .. status] and 1 or 0
 end
-Osi.ApplyStatus = function (guid, status, ...)
-    rec.applied[#rec.applied + 1] = { guid = guid, status = status }
+Osi.HasAppliedStatus = function (guid, status)
+    return SIM.appliedStatus[guid .. "|" .. status] and 1 or 0
+end
+Osi.IsDead = function (guid)
+    return SIM.dead[guid] and 1 or 0
+end
+Osi.ApplyStatus = function (guid, status, duration, force, cause)
+    rec.applied[#rec.applied + 1] = { guid = guid, status = status,
+        duration = duration, force = force, cause = cause }
+    -- Live 027-10b: HasAppliedStatus becomes 1 before HasActiveStatus settles.
+    SIM.appliedStatus[guid .. "|" .. status] = true
     return true
 end
 Osi.RemoveStatus = function (guid, status, cause)
@@ -114,6 +128,8 @@ function simHonour(v) SIM.honour = v end
 function simLevel(guid, l) SIM.levels[guid] = l end
 function simRace(guid, r) SIM.races[guid] = r end
 function simHas(guid, status, v) SIM.has[guid .. "|" .. status] = v end
+function simApplied(guid, status, v) SIM.appliedStatus[guid .. "|" .. status] = v end
+function simDead(guid, v) SIM.dead[guid] = v end
 function simTick(ms) rec.clock = rec.clock + ms end
 function simResetApplied() rec.applied = {} end
 function simAppliedCount() return #rec.applied end
@@ -165,6 +181,11 @@ def g():
 
 def lua(expr):
     return LUA.eval(expr)
+
+
+def logtext():
+    value = g().rec.files["ChaosReinforcements.log"]
+    return "" if value is None else str(value)
 
 
 def main():
@@ -413,7 +434,7 @@ def main():
     lua("applyHonourBoost('wolf1')")
     check("baseline tier never applies the honour boost", gg.simAppliedCount() == 0)
 
-    # ---- v4.4: mobIsHumanoid / stripHardcoreHealthBoost (humanoids: NO HEALTHBOOST) ----
+    # ---- v4.4 obs 027-10: mobIsHumanoid / permanent immunity guard -------------------
     check("mobIsHumanoid hint=true", lua("mobIsHumanoid('x', true)") is True)
     gg.simRace("h1", "Human")
     check("mobIsHumanoid race Human", lua("mobIsHumanoid('h1')") is True)
@@ -422,72 +443,178 @@ def main():
     check("mobIsHumanoid unknown race fails open = false",
           lua("mobIsHumanoid('nobody')") is not True)
 
-    # back to honour tier for the strip tests
-    gg.simHonour("row")
-    lua("ResetDifficultyProbe('sim')")
-    gg.simTick(20000)
-    check("tier honour again for strip tests", lua("difficultyTier()") == "honour")
+    guard_available = lua("type(applyHumanoidHpGuard)") == "function"
+    sweep_available = lua("type(SweepHumanoidHpGuards)") == "function"
+    check("applyHumanoidHpGuard exists (pre-fix discriminator)", guard_available)
+    check("SweepHumanoidHpGuards exists (pre-fix discriminator)", sweep_available)
+    common_src = open(TARGET, encoding="utf-8").read()
+    check("load work migrates remembered humanoids",
+          "pcall(SweepHumanoidHpGuards, \"load\")" in common_src)
+    check("combat discovery guards ONLY our tagged spawns",
+          "if isOurs(g) then applyHumanoidHpGuard(g, t == \"Humanoid\") end" in chaos_src)
+    boosts_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "mods/chaos-reinforcements/Public/ChaosReinforcements/Stats/Generated/Data/CHAOS_Boosts.txt")
+    boosts_src = open(boosts_path, encoding="utf-8").read()
+    check("packed guard uses the proven StatusImmunity boost",
+          re.search(r'new entry "CHAOS_HUMANOID_HP_GUARD".*?using "DIFFICULTY".*?'
+                    r'data "Boosts" "StatusImmunity\(HEALTHBOOST_HARDCORE\)"',
+                    boosts_src, re.S) is not None)
 
-    gg.simRace("hum1", "Human")
-    gg.simRace("wolf9", "Wolf")
-    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)
-    gg.simHas("wolf9", "HEALTHBOOST_HARDCORE", True)
-    gg.simResetRemoved()
-    lua("stripHardcoreHealthBoost('hum1')")
-    check("v4.4 strip: humanoid with status -> RemoveStatus",
-          lua("simRemovedCount()") == 1
-          and lua("simLastRemovedStatus()") == "HEALTHBOOST_HARDCORE",
-          f"n={lua('simRemovedCount()')}")
-    gg.simResetRemoved()
-    gg.simRace("he1", "HalfElf_High")
-    gg.simHas("he1", "HEALTHBOOST_HARDCORE", True)
-    lua("stripHardcoreHealthBoost('he1')")
-    check("v4.4 strip: live HalfElf_High alias is humanoid",
-          lua("simRemovedCount()") == 1
-          and lua("simLastRemovedStatus()") == "HEALTHBOOST_HARDCORE",
-          f"n={lua('simRemovedCount()')}")
-    gg.simResetRemoved()
-    lua("stripHardcoreHealthBoost('wolf9')")
-    check("v4.4 strip: monster keeps the boost", lua("simRemovedCount()") == 0)
-    gg.simResetRemoved()
-    lua("stripHardcoreHealthBoost('wolf9', true)")
-    check("v4.4 strip: explicit hint strips even a monster race",
-          lua("simRemovedCount()") == 1)
-    gg.simResetRemoved()
-    lua("stripHardcoreHealthBoost('nobody')")   # GetRace throws -> fail open
-    check("v4.4 strip: unknown race fails open (kept)", lua("simRemovedCount()") == 0)
+    if not guard_available:
+        check("pre-fix discriminator: humanoid receives guard instead of RemoveStatus", False)
+        check("pre-fix discriminator: bounded readback verification exists", False)
+    else:
+        # Humanoid with hardcore present: one permanent guard application, no removal,
+        # and one realtime readback. The stub models live HasApplied before HasActive.
+        gg.simRace("guardhum", "Human")
+        gg.simHas("guardhum", "HEALTHBOOST_HARDCORE", True)
+        gg.simResetApplied()
+        gg.simResetRemoved()
+        t0 = lua("simTimerCount()")
+        lua("applyHumanoidHpGuard('guardhum')")
+        check("humanoid receives CHAOS_HUMANOID_HP_GUARD",
+              gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD",
+              f"applied={gg.simAppliedCount()} status={gg.simLastAppliedStatus()}")
+        check("guard application is permanent and self-caused",
+              lua("rec.applied[#rec.applied].duration") == -1
+              and lua("rec.applied[#rec.applied].force") == 1
+              and lua("rec.applied[#rec.applied].cause") == "guardhum")
+        check("guard never calls RemoveStatus and arms one +500ms readback",
+              lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t0 + 1
+              and lua("rec.timers[#rec.timers].kind") == "realtime"
+              and lua("rec.timers[#rec.timers].ms") == 500)
 
-    # status absent at spawn on a hard tier -> deferred +500ms re-check armed,
-    # and it strips when the status lands late
-    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", False)
-    gg.simResetRemoved()
-    t0 = lua("simTimerCount()")
-    lua("stripHardcoreHealthBoost('hum1')")
-    check("v4.4 strip: absent at spawn arms the +500ms re-check",
-          lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t0 + 1,
-          f"n={lua('simRemovedCount()')} timers={lua('simTimerCount()') - t0}")
-    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)   # status lands late
-    lua("rec.timers[#rec.timers].fn()")
-    check("v4.4 strip: late-applied status removed by the re-check",
-          lua("simRemovedCount()") == 1)
+        # A second call while the first is settling must not stack another guard.
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardhum')")
+        check("HasAppliedStatus prevents duplicate application while settling",
+              gg.simAppliedCount() == 0)
+        gg.simHas("guardhum", "CHAOS_HUMANOID_HP_GUARD", True)
+        gg.simHas("guardhum", "HEALTHBOOST_HARDCORE", False)
+        gg.simApplied("guardhum", "HEALTHBOOST_HARDCORE", False)
+        lua("rec.timers[#rec.timers].fn()")
+        check("readback verifies guard active + hardcore absent",
+              "humanoid HP guard verified:" in logtext()
+              and "guardhum" in logtext())
+        check("successful verification still performs zero removals",
+              lua("simRemovedCount()") == 0)
 
-    # baseline tier: a PRESENT status is still stripped (HasActiveStatus is ground
-    # truth); absent + baseline = silent no-op (no timer armed)
-    gg.simHonour("empty")
-    lua("ResetDifficultyProbe('sim')")
-    gg.simTick(20000)
-    check("tier baseline for strip tests", lua("difficultyTier()") == "baseline")
-    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", True)
-    gg.simResetRemoved()
-    lua("stripHardcoreHealthBoost('hum1')")
-    check("v4.4 strip: present status stripped even on a baseline reading",
-          lua("simRemovedCount()") == 1)
-    gg.simHas("hum1", "HEALTHBOOST_HARDCORE", False)
-    gg.simResetRemoved()
-    t1 = lua("simTimerCount()")
-    lua("stripHardcoreHealthBoost('hum1')")
-    check("v4.4 strip: baseline + absent = silent no-op (no timer)",
-          lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t1)
+        # Live race alias and explicit CHAOST hint both route through the same guard.
+        gg.simRace("guardhalfelf", "HalfElf_High")
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardhalfelf')")
+        check("HalfElf_High alias receives the guard",
+              gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD")
+        gg.simRace("guardhint", "Wolf")
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardhint', true)")
+        check("explicit CHAOST humanoid hint wins over race read",
+              gg.simAppliedCount() == 1)
+
+        # Monsters and unknown races retain the old fail-open behavior.
+        gg.simRace("guardwolf", "Wolf")
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardwolf')")
+        check("monster receives no guard", gg.simAppliedCount() == 0)
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardunknown')")
+        check("unknown race fails open without an immediate guard", gg.simAppliedCount() == 0)
+
+        # A transient fresh-spawn GetRace failure gets two bounded retries; a readable
+        # non-humanoid/unmapped race does not enter the retry path at all.
+        gg.simRace("guardunmapped", "UnmappedRace")
+        gg.simResetApplied()
+        t_unmapped = lua("simTimerCount()")
+        lua("applyHumanoidHpGuard('guardunmapped')")
+        check("readable unmapped race fails open without retry",
+              gg.simAppliedCount() == 0 and lua("simTimerCount()") == t_unmapped)
+        gg.simResetApplied()
+        t_transient = lua("simTimerCount()")
+        lua("applyHumanoidHpGuard('guardtransient')")   # GetRace throws: unknown
+        check("transient race failure arms +500ms retry without ApplyStatus",
+              gg.simAppliedCount() == 0 and lua("simTimerCount()") == t_transient + 1
+              and lua("rec.timers[#rec.timers].ms") == 500)
+        gg.simRace("guardtransient", "Human")
+        lua("rec.timers[#rec.timers].fn()")
+        check("transient race failure applies the guard once race becomes readable",
+              gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD")
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardnever')")
+        lua("rec.timers[#rec.timers].fn()")           # first retry, still unknown
+        t_never = lua("simTimerCount()")
+        check("persistent race failure arms exactly one +2s second retry",
+              gg.simAppliedCount() == 0
+              and lua("rec.timers[#rec.timers].ms") == 2000)
+        lua("rec.timers[#rec.timers].fn()")           # second retry, still unknown
+        check("persistent race failure stops and logs fail-open",
+              gg.simAppliedCount() == 0 and lua("simTimerCount()") == t_never
+              and "race still unreadable after two retries" in logtext())
+
+        # Difficulty is irrelevant: baseline/absent still gets the cheap permanent guard.
+        gg.simHonour("empty")
+        lua("ResetDifficultyProbe('sim')")
+        gg.simTick(20000)
+        gg.simRace("guardbaseline", "Human")
+        gg.simHas("guardbaseline", "HEALTHBOOST_HARDCORE", False)
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardbaseline')")
+        check("baseline + absent still receives the guard",
+              gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD")
+
+        # Failed readbacks retry once only, then warn. No removal loop is hidden here.
+        gg.simRace("guardlate", "Human")
+        gg.simResetApplied()
+        gg.simResetRemoved()
+        lua("applyHumanoidHpGuard('guardlate')")
+        gg.simHas("guardlate", "CHAOS_HUMANOID_HP_GUARD", True)
+        gg.simHas("guardlate", "HEALTHBOOST_HARDCORE", True)
+        gg.simApplied("guardlate", "HEALTHBOOST_HARDCORE", True)
+        t1 = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")
+        check("failed first readback arms exactly one +2s retry",
+              lua("simTimerCount()") == t1 + 1
+              and lua("rec.timers[#rec.timers].ms") == 2000)
+        t2 = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")
+        check("second failed readback warns and stops",
+              lua("simTimerCount()") == t2
+              and "humanoid HP guard WARNING: not verified after two readbacks:" in logtext())
+        check("bounded verification never removes the status",
+              lua("simRemovedCount()") == 0)
+
+    if sweep_available:
+        LUA.execute("""rec.modvars.SpawnNames = {
+            sweephum = 'Human Fighter', sweepwolf = 'Wolf', sweepdead = 'Dead Human' }
+        LedgerRead = function (name)
+            if name == "ChaosLeakedGear" then
+                return true, { "item-1|sweephum", "item-2|gearhum", "item-3|sweepwolf" }
+            elseif name == "ChaosLeaderNames" then
+                return true, { "leaderhum|Leader Name" }
+            elseif name == "ChaosGroups" then
+                return true, { "1|1|0|0,0,0|grouphum,sweephum,sweepwolf" }
+            end
+            return true, {}
+        end""")
+        for guid in ("sweephum", "gearhum", "leaderhum", "grouphum", "sweepdead"):
+            gg.simRace(guid, "Human")
+        gg.simRace("sweepwolf", "Wolf")
+        gg.simDead("sweepdead", True)
+        gg.simResetApplied()
+        lua("SweepHumanoidHpGuards('sim')")
+        applied_guids = {lua(f"rec.applied[{i}].guid")
+                         for i in range(1, gg.simAppliedCount() + 1)}
+        check("load sweep unions all ledgers and guards each live humanoid once",
+              applied_guids == {"sweephum", "gearhum", "leaderhum", "grouphum"}
+              and gg.simAppliedCount() == 4, f"guids={sorted(applied_guids)}")
+        check("load sweep excludes monsters, corpses and duplicate ledger rows",
+              "sweepwolf" not in applied_guids and "sweepdead" not in applied_guids
+              and lua("simRemovedCount()") == 0)
+    else:
+        check("pre-fix discriminator: load sweep behavior", False)
 
     # ---- summary ---------------------------------------------------------------
     failed = [r for r in results if not r[1]]

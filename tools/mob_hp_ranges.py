@@ -68,10 +68,12 @@ PLAYER_CLASSES = {
 }
 CON_STEPS = (10, 14, 16)          # CON scores sampled for the reference band
 
-# v4.4 ships "remove HEALTHBOOST for humanoids entirely" (owner pick 2026-12-28):
-# stripHardcoreHealthBoost (Common.lua) RemoveStatus-es the whole HEALTHBOOST_HARDCORE
-# instance at spawn for humanoids -- percentage AND rolled dice gone. Live humanoid
-# stack is therefore pure base (+ CHAOS_VIT_3 for leaders). 0.0 = full removal.
+# v4.4 ships "no HEALTHBOOST for humanoids" (owner pick 2026-12-28). Obs 027-9 proved
+# RemoveStatus alone is undone by difficulty reapplication; obs 027-10b proved the shipped
+# CHAOS_HUMANOID_HP_GUARD StatusImmunity status clears/prevents the whole instance instead
+# (percentage AND rolled dice, plus its attack/DC boosts). Live humanoid stack is therefore
+# pure base (+ CHAOS_VIT_3 for leaders). 0.0 = full removal. Production readback is still
+# required after the next pak install; the runtime probe is not a packed-build witness.
 SHIPPED_HUMANOID_HB_SCALE = 0.0
 
 
@@ -466,12 +468,13 @@ def build_report(root, variants, max_level=12, only_level=None):
     # ---- humanoids (CHAOST)
     w("## Humanoids (CHAOST class teams)")
     w("")
-    w("v4.1 guardrail B: humanoids SKIP CHAOS_HONOUR_BOOST. v4.4 (owner pick"
-      f" 2026-12-28): humanoids get NO HEALTHBOOST_HARDCORE either - stripHardcoreHealthBoost"
-      f" RemoveStatus-es the whole instance at spawn (scale {SHIPPED_HUMANOID_HB_SCALE:.2f},"
-      " percentage AND dice). Live humanoid stack = base (+ CHAOS_VIT_3 for leaders);"
-      " the +HEALTHBOOST column applies the shipped scale and therefore equals base."
-      " Monsters below keep both boosts.")
+    w("v4.1 guardrail B: humanoids SKIP CHAOS_HONOUR_BOOST. v4.4 obs 027-10"
+      " CHAOS_HUMANOID_HP_GUARD uses StatusImmunity to clear/prevent the whole"
+      f" HEALTHBOOST_HARDCORE instance (scale {SHIPPED_HUMANOID_HB_SCALE:.2f}, percentage"
+      " AND dice; obs 027-9 disproved RemoveStatus-only). Live humanoid stack = base"
+      " (+ CHAOS_VIT_3 for leaders); the +HEALTHBOOST column applies the shipped scale"
+      " and therefore equals base. Monsters below keep both boosts. Packed-production"
+      " readback remains a separate acceptance gate.")
     w("")
     for v in variants:
         src, boosts = hb[v]
