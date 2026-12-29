@@ -816,6 +816,17 @@ promote to AGENTS.md if a session could trip over it without looking.
   L8 male halfling/CVRID/pack matrix, not a universal prohibition. Evidence:
   `docs/disposable-text/029-2-equipment-investigation.log`, `029-2-log-analysis.md`, and
   `screenshots/029-2/`.
+- ⚠️ **Obs029-2 appearance review (2026-12-29): changing `ParentTemplateId` is NOT mechanics-neutral;
+  isolate CVRID-only donor tests.** Four male CVRID-only variants on the original CHAOST bard parent
+  rendered complete, distinct outfits and consistent L8 / 85 HP / AC 13 bard panels (gear still pending).
+  Their portraits stayed the same older male despite bald/hair/cap differences. In contrast, F-CIVILIAN
+  changed both parent and CVRID: its vanilla parent chain carries `Halfling_Commoner` and
+  **`LevelOverride=1`**, and the panel read **Level 1 Lightfoot Halfling / 26 HP / WIS 16**, not the
+  intended L8 cleric. F-REFUGEE read L8 / 86 HP / WIS 20 but has one bare thigh/knee front+back.
+  **Do not promote those female parent+CVRID variants as-is.** Next test female CVRIDs on the original
+  `CHAOST_cleric_L8` parent with no parent override; run `!chaos_gear` on both current female actors and
+  compare the refugee’s bare leg with vanilla before judging the donor. Evidence:
+  `docs/disposable-text/029-2-visual-review.md` and `screenshots/029-2/SHA256SUMS.txt`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST

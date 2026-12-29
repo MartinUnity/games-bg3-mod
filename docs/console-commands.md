@@ -520,8 +520,12 @@ under `build/obs029-h2-probe/pre-install-08e48aa/`. Strict installed audit is 0 
 **029-2 update: H2Brute is complete—do not repeat its armor captures.** REFUGEE/ROBE/LIGHT/MEDIUM/HEAVY
 looked identical and only BARE differed. Gear readback proved real Breast items/default sets and AC
 10/11/14/17 respectively (REFUGEE 14), but HEAVY still showed the refugee outfit at AC 17. The packs work
-mechanically, not as visual composition on this CVRID. Continue with **H2Male/H2Female**, then the five
-role-reach filters; see `docs/disposable-text/029-2-log-analysis.md` and GOTCHAS §5.
+mechanically, not as visual composition on this CVRID. The four male CVRID-only donors are complete and distinct with
+consistent L8 bard panels; portraits still mismatch body hair/caps. **F-CIVILIAN is not promotion-ready**:
+its parent chain imported Level 1 Lightfoot / 26 HP mechanics instead of L8 cleric, and F-REFUGEE has one
+bare thigh/knee. Continue the **five role-reach filters** now; run gear on both female GUIDs and then test
+CVRID-only female variants on the original CHAOST parent. See `029-2-log-analysis.md`,
+`029-2-visual-review.md`, and GOTCHAS §5.
 
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
 029-2 confirmed **1958 among 34076** (exactly +17 total). Front/back visuals are the acceptance test;
