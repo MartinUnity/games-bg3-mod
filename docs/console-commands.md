@@ -31,7 +31,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head, and say whether that entry is live in the pool or probe-only (4 ladders since v3.100: vampire + the human stems Commoner/Guard/Harper); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (14 entries: 13 live pool mappings + the obs028 Halfling Team probe); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -371,32 +371,38 @@ Three numbers/objects on one line: census size, a vanilla pack, one of ours.
 honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
 `./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
 
-### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101)
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101; obs028 CHAOST probe)
 
 Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
 puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
 offset parameter, so the actors pile up on one tile until the engine settles them (that overlap made
-the v3.96 pair report unreadable). Since v3.98 the ladder holds only the proven variant, so the
-command is also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
-Since v3.100 an entry can be **probe-only** (minted templates with no `pool` key in
-`tools/gen_look_templates.py`): it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and
-the command says so — `the pool spawns <id>` vs `PROBE ONLY: the pool still spawns BARE`.
+the v3.96 pair report unreadable). Live pool ladders hold their proven variant, so the command is
+also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**. Since v3.100 an
+entry can be **probe-only** (minted templates with no `pool` key in `tools/gen_look_templates.py`):
+it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and the command says so —
+`the pool spawns <id>` vs `PROBE ONLY: not live yet`. Every row now logs the template's CVRID,
+VisualTemplate and spawn-time Equipment. A post-spawn `PACK` argument is only a regression check:
+obs028 proved that equipped slots/AC can change while the body art stays identical.
 
 ```
-!chaos_look                  → every entry (4 since v3.100: Commoner 3 + Vampire 2 + Guard 3 +
-                                Harper 3 actors — all on the host tile, so prefer a fragment)
-!chaos_look guard            → one entry by fragment (commoner / guard / harper / vampire, or idx)
-!chaos_look 1 EQP_Leather    → same, and give every actor a pack afterwards
+!chaos_look                  → refused when more than 3 entries match (14 entries now)
+!chaos_look guard            → matching entries by fragment (or use the listed idx)
+!chaos_look Halfling         → obs028 only: BARE + EQ-UNDERWEAR + PARENT-BODY (3 actors)
+!chaos_look 1 EQP_Leather    → entry 1, and give every actor a pack afterwards (regression only)
 ```
+
+Use the one-word `Halfling` filter for the obs028 entry; quoted multi-word console arguments are not
+proven. The three actors are labelled `LOOK BARE`, `LOOK EQ-UNDERWEAR` and `LOOK PARENT-BODY`.
 
 ```
 chaos_look: Vampire - the pool spawns CHAOSDRESSED_Vampire_9b57719f…
 chaos_look: Vampire BARE -> <guid> | BASE_Undead_Vampire_d9f878df…
-chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | Equipment - | what the engine spawns today
 chaos_look: Vampire DRESSED -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
-chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | proven live obs #011 #4 …
-chaos_look: Guard - PROBE ONLY: the pool still spawns BARE until a variant is promoted in
-chaos_look:   tools/gen_look_templates.py (give it a "pool" label)
+chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | Equipment - | proven live obs #011 #4 …
+chaos_look: Halfling Team - PROBE ONLY: not live yet - promote the winning variant
+chaos_look:   (a "pool" label in tools/gen_look_templates.py for pool entries;
+chaos_look:    the CHAOST generator tools/gen_teams.py for team templates)
 ```
 
 **Verdicts (owner's runs, obs #011 #4 — the labelled ladder, all unambiguous):**
@@ -442,12 +448,38 @@ That closes the hunt: **13 `CHAOS_DRESSED` rewrites** (the vampire + all 12 huma
 `!chaos_look guard` = 5 actors (BARE×2 for Guard Melee + Guard Ranger, CITIZEN from the melee ladder
 only, GUARDA×2), and the extra BARE rows are the pre-fix templates, never what the live pool spawns.
 
-Promotion is one line: give the variant a `pool` label in `tools/gen_look_templates.py`, re-run it,
-rebuild + install. The load log then counts them: `chaos: pool dressed - 12 entries swapped to a
-CHAOSDRESSED template` (only 1 while the human ladders were probes).
-**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 13 ladders would drop
-~27 actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass a
-fragment or the entry index.
+For a pool entry, promotion is one line: give the variant a `pool` label in
+`tools/gen_look_templates.py`, re-run it, rebuild + install. The load log then counts them:
+`chaos: pool dressed - 12 entries swapped to a CHAOSDRESSED template` (only 1 while the human
+ladders were probes).
+**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 14 entries would drop
+dozens of actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass
+a fragment or the entry index. Numeric indices are generated command-list positions, not persistent
+ids; inserting a sorted entry can shift them without changing any live mapping.
+
+**Obs028 CHAOST visual probe — generated and reviewed offline, not yet built, installed or
+eye-tested.** One probe-only `Halfling Team` entry tests two template-side routes on the same
+`CHAOST_fighter_dual_L8` stats and parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both
+inherit VisualTemplate and neither joins `CHAOS_DRESSED`:
+
+| label | generated template id | CVRID | spawn-time Equipment | question |
+|---|---|---|---|---|
+| `EQ-UNDERWEAR` | `CHAOSDRESSED_HalflingTeamEqUnderwear_1ed488c8-a1e6-5607-93cd-c7ab53555121` | `e682cca7-…` (unchanged) | `EQ_Underwear_Halflings` | can spawn-time composition add the missing layer on the current body? |
+| `PARENT-BODY` | `CHAOSDRESSED_HalflingTeamParentBody_7d4e7518-a43d-5c44-9955-8dea247d842a` | `41332b02-…` (refugee candidate) | none | is that historical-unpack donor a complete clothed body? |
+
+After **separate owner approval** for a build/install with BG3 closed, run `!chaos_look Halfling`,
+let the three actors settle, then use `!chaos_gear <guid>` for each and compare front/back visuals
+and AC in-world and in the inspect panel. `!chaos_root` still expects **1958** because these are
+`CHAOSDRESSED_*`, not `CHAOST_*`. A template/log/pack line is not visual proof; the parent CVRID is
+still only a historical-unpack candidate until the eye test. Offline artifact review is in
+`build/obs028-visual-probe/review.md` (30/30 checks); all 17 old nodes and all 13 live mappings are
+unchanged.
+
+Promotion is deliberately separate. If `EQ-UNDERWEAR` wins, `tools/gen_teams.py` needs spawn-time
+Equipment support and **one complete pack per template** containing every required layer—sequential
+post-spawn gives do not stack. If `PARENT-BODY` wins, curate the proven donor and review a
+regeneration diff. Do not mass-regenerate the 1,958 CHAOST templates or change production `EquipMob`
+timing/AC behavior as part of this probe.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 

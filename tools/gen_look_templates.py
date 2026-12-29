@@ -48,9 +48,11 @@ face-in-shadow portrait because none of these vanilla donors carries a `Portrait
 there is nothing to copy.
 
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
-ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
-children. The parent is the pool entry's OWN template, so physics, race and display name all stay
-the monster's; only the body resource (and v3.97 the VisualTemplate) changes.
+ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] [/ Equipment] /
+CharacterVisualResourceID - no children. The parent is the pool entry's OWN template, so physics,
+race and display name all stay the monster's; only the body resource, VisualTemplate and (for the
+obs028 probe) spawn-time Equipment change. Probe-only entries have no `pool` key and never join a
+live spawn table.
 
 Outputs:
   mods/.../Public/ChaosReinforcements/RootTemplates/ChaosDressed.lsx  (pack_mod converts to .lsf)
@@ -81,6 +83,30 @@ TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/dressed")
 # a probe-only entry (template in the pak, listed by !chaos_look, but NOT in the live pool) - use
 # that for donors nobody has eyeballed yet, so an unproven body resource cannot reach a real spawn.
 DRESSED = {
+    # obs028 (2026-12-29) - ONE CHAOST template, probe-only. Post-spawn pack gives equipped
+    # slots but did not recompose this body, so test the two template-side routes instead:
+    # spawn-time Equipment on the SAME body, and the refugee parent's candidate CVRID. No
+    # `pool` key: nothing here rewrites CHAOS_DB, CHAOS_TEAMS, EquipMob timing or AC behavior.
+    "CHAOST_fighter_dual_L8_halfling_m_7c8aaae0-2ebd-5096-9029-8010a34b7522": {
+        "nm": "Halfling Team",
+        "variants": [
+            {
+                "label": "EQ-UNDERWEAR",
+                "short": "HalflingTeamEqUnderwear",
+                "stats": "CHAOST_fighter_dual_L8",
+                "cvrid": "e682cca7-3c57-475a-66a2-e7e4d1726afe",  # current Guard melee body
+                "equipment": "EQ_Underwear_Halflings",
+                "note": "obs028 probe only: same CHAOST body/stats + spawn-time underwear Equipment",
+            },
+            {
+                "label": "PARENT-BODY",
+                "short": "HalflingTeamParentBody",
+                "stats": "CHAOST_fighter_dual_L8",
+                "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",  # BASE_Halflings_Male_Crowd_Refugee_A
+                "note": "obs028 probe only: refugee parent CVRID candidate from the historical unpack; eye test required",
+            },
+        ],
+    },
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
         "nm": "Vampire",                                # label for !chaos_look
         "pool": "DRESSED",
@@ -330,7 +356,7 @@ NODE_CLOSE = '\t\t\t\t\t</node>'
 
 
 def mint(name, parent, spec):
-    """One override node: the CHAOST shape proven in gen_teams.py, plus optional VisualTemplate."""
+    """One override node: the CHAOST shape, plus optional VisualTemplate and spawn-time Equipment."""
     mapkey = str(uuid.uuid5(TEMPLATE_NS, name))
     attrs = [("Name", "LSString", name),
              ("MapKey", "FixedString", mapkey),
@@ -340,6 +366,8 @@ def mint(name, parent, spec):
              ("Type", "FixedString", "character")]
     if "visual" in spec:            # "" = clear the inherited VisualTemplate (vanilla NPC shape)
         attrs.append(("VisualTemplate", "FixedString", spec["visual"]))
+    if "equipment" in spec:         # spawn-time pack composition (obs028 probe); NOT a post-spawn give
+        attrs.append(("Equipment", "FixedString", spec["equipment"]))
     attrs.append(("CharacterVisualResourceID", "FixedString", spec["cvrid"]))
     node = NODE_OPEN + "".join(ATTR.format(*a) for a in attrs) + NODE_CLOSE
     return node, f"{name}_{mapkey}", mapkey
@@ -352,6 +380,9 @@ def main() -> int:
             print(f"FAIL: pool variant '{entry['pool']}' is not in the ladder {labels}")
             return 1
         for var in entry["variants"]:
+            if "equipment" in var and not var["equipment"]:
+                print(f"FAIL: variant {var['label']} has an empty Equipment pack name")
+                return 1
             if var["cvrid"] in BAD_DONORS:
                 print(f"FAIL: variant {var['label']} uses a known-bad donor: "
                       f"{BAD_DONORS[var['cvrid']]}")
@@ -381,7 +412,8 @@ def main() -> int:
                 chosen = dressed_id
                 lua.append(f'  ["{pool_id}"] = "{dressed_id}",')
             variants.append((var["label"], dressed_id, var["cvrid"],
-                             'cleared' if "visual" in var else "inherited", var["note"]))
+                             'cleared' if "visual" in var else "inherited",
+                             var.get("equipment", ""), var["note"]))
         pairs.append((entry["nm"], pool_id, chosen, variants))
 
     lua.append("}")
@@ -390,9 +422,9 @@ def main() -> int:
         lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", '
                    f'dressed = "{chosen or ""}",')
         lua.append("    variants = {")
-        for label, dressed_id, cvrid, vis, note in variants:
+        for label, dressed_id, cvrid, vis, equipment, note in variants:
             lua.append(f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
-                       f'visual = "{vis}", note = "{note}" }},')
+                       f'visual = "{vis}", equipment = "{equipment}", note = "{note}" }},')
         lua.append("    } },")
     lua.append("}")
 
@@ -401,11 +433,13 @@ def main() -> int:
            'revision="9" build="0" />\r\n\t<region id="Templates">\r\n\t\t<node id="Templates">\r\n'
            '\t\t\t<children>\r\n' + "\r\n".join(nodes) +
            '\r\n\t\t\t</children>\r\n\t\t</node>\r\n\t</region>\r\n</save>\r\n')
-    open(OUT_TPL, "w", encoding="utf-8", newline="").write(lsx)
+    with open(OUT_TPL, "w", encoding="utf-8", newline="") as handle:
+        handle.write(lsx)
     ET.parse(OUT_TPL)   # a malformed .lsx ships as ZERO templates - fail here instead
 
     os.makedirs(os.path.dirname(OUT_LUA), exist_ok=True)
-    open(OUT_LUA, "w", encoding="utf-8").write("\n".join(lua) + "\n")
+    with open(OUT_LUA, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lua) + "\n")
 
     print(f"{sum(len(e['variants']) for e in DRESSED.values())} dressed template(s) "
           f"for {len(DRESSED)} pool entry(ies) -> {os.path.relpath(OUT_TPL, REPO)}")

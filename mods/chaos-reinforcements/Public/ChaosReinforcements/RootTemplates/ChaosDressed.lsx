@@ -45,6 +45,25 @@
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="13f69fca-ea86-3bb8-c416-079eda253230" />
 					</node>
 					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HalflingTeamEqUnderwear" />
+						<attribute id="MapKey" type="FixedString" value="1ed488c8-a1e6-5607-93cd-c7ab53555121" />
+						<attribute id="ParentTemplateId" type="FixedString" value="7c8aaae0-2ebd-5096-9029-8010a34b7522" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="Equipment" type="FixedString" value="EQ_Underwear_Halflings" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HalflingTeamParentBody" />
+						<attribute id="MapKey" type="FixedString" value="7d4e7518-a43d-5c44-9955-8dea247d842a" />
+						<attribute id="ParentTemplateId" type="FixedString" value="7c8aaae0-2ebd-5096-9029-8010a34b7522" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_FlamingFistMeleeGuardA" />
 						<attribute id="MapKey" type="FixedString" value="3b90fa87-b2df-5433-a6ab-cd6ff9977602" />
 						<attribute id="ParentTemplateId" type="FixedString" value="e135793f-301a-47a6-9880-c9d766e17df7" />

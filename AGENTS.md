@@ -225,8 +225,11 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
-  (parent = the pool template, only the CVRID changes; it refuses known-bad donor CVRIDs and the
-  uuid5 namespace is frozen). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
+  (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor
+  CVRIDs and empty pack names are refused; the uuid5 namespace is frozen). An entry with no `pool`
+  key is **probe-only**: `!chaos_look` can spawn it, but it never joins `CHAOS_DRESSED` or a live
+  spawn table. Fixtures: `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`.
+  Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
