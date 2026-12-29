@@ -831,31 +831,35 @@ promote to AGENTS.md if a session could trip over it without looking.
   F-REFUGEE gear confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare thigh/knee still needs
   vanilla-donor comparison and is not settled by the male verdict. **Do not promote the current female
   parent+CVRID variants as-is.** The follow-up CVRID-only pair is installed and **obs030 mechanics pass
-  (37/37); body pairs are reviewed, portrait acceptance is pending**. Both new variants retain the
+  (37/37); body pairs match and the obs030-2 Icon-only portrait follow-up is accepted**. Both new variants retain the
   original `CHAOST_cleric_L8` parent/stats and read **level 8 / Halfling**, so changing only CVRID fixes the civilian effective
   level/race confound; old F-CIVILIAN still reads level 1/Lightfoot as the known-bad control. Registration
   was **1,958 CHAOST among 34,078** with 13 mappings. Empty default sets/slots are expected for direct
   look and are not visual proof. Candidate/install verification passed **68/68 / 59/59**; owner front/back
-  screenshots and the vanilla female-leg comparison remain required. Evidence:
+  screenshots are complete; the separate vanilla female-leg comparison remains open. Evidence:
   `docs/disposable-text/029-4-equipment-investigation.log`, `029-4-log-analysis.md`,
   `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**),
   `screenshots/029-2/SHA256SUMS.txt`, and `docs/disposable-text/030-log-analysis.md` (**37/37**).
-- ⚠️ **Obs030-1: portrait `Icon` inheritance is independent of body `CharacterVisualResourceID`.**
+- ⚠️ **Obs030-1/030-2: portrait `Icon` inheritance is independent of body `CharacterVisualResourceID`; paired Icon overrides are the isolated fix.**
   Old/new refugee and civilian front/back captures show no visible body/outfit change within each pair,
   but both NEW CVRID-only variants inherited the original male CHAOST parent's Icon
-  `91d0c768-02d0-054d-ed11-231ddb33292e-_(Icon_Halfling_Male)` and show that older male portrait. Old
-  civilian inherited `8d56822f-…-(Icon_Halfling_Female)` and keeps its bald female portrait; old refugee
-  inherited **`Portrait_Unknown`** from `BASE_Halflings_Female_Crowd`, explaining its dark placeholder
-  (already present in 029-2). Before the Icon probe, `tools/gen_look_templates.py::mint` emitted no `Icon`
-  or `GeneratePortrait` override; it now accepts those fields as a pair and supports tagged look filters.
-  **Do not fix portraits with another parent override** — that reintroduces the level/race/stat inheritance
-  confound. Icon-only probes are **installed in Extended** as filter 23 `H2IconFemale` on the original parent:
-  civilian uses its exact female donor; refugee uses the generic female candidate because the only vanilla
-  carrier of CVRID `e9363efc-…` has no valid direct Icon. Candidate/install verification passed **98/98 /
-  112/112**, including exact LSF→LSX round-trips at 40/75/1,958; in-game mechanics and portrait acceptance
-  remain pending. Evidence: `docs/disposable-text/030-1-visual-review.md`, `screenshots/030-1/manifest.md`,
-  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, `icon-probe-review.md` (**67/67**), and
-  `icon-installed-verification-98fdbd1.md` (**112/112**).
+  `91d0c768-02d0-054d-ed11-231ddb33292e-_(Icon_Halfling_Male)` and showed that older male portrait. Old
+  civilian inherited `8d56822f-…-(Icon_Halfling_Female)` and kept its bald female portrait; old refugee
+  inherited **`Portrait_Unknown`** from `BASE_Halflings_Female_Crowd`, explaining its dark placeholder.
+  `tools/gen_look_templates.py` now emits paired `GeneratePortrait`/`Icon` overrides and supports tagged
+  look filters. **Do not fix portraits with another parent override** — that reintroduces the
+  level/race/stat inheritance confound. Obs030-2 live acceptance passed **33/33**: **1,958 CHAOST among
+  34,080**, 13 dress mappings and exactly three `H2IconFemale` actors. BARE `58331d79-112a-da90-62f2-4c0170bdf731`,
+  F-REFUGEE-ICON `4438a82e-c7df-02c7-d73e-463813eee7d2` and F-CIVILIAN-ICON
+  `95d93707-c466-4623-95a9-57bc61e87d14` all read **`CHAOST_cleric_L8 / level 8 / Halfling`**. Six front/back
+  captures retain the CVRID-only bodies/L8 panels; BARE's male portrait is the expected control, while the
+  generic refugee female portrait and exact civilian female portrait were accepted by the owner. Installed
+  Extended remains **822,872 bytes / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**,
+  **112/112** installed checks. The old `H2Female` filter was not re-run in 030-2; offline isolation review
+  passed **67/67**, but that is not a live old-filter pass. Evidence: `docs/disposable-text/030-2-icon-acceptance.md`,
+  `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, `030-1-visual-review.md`,
+  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, `icon-probe-review.md`, and
+  `icon-installed-verification-98fdbd1.md`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST

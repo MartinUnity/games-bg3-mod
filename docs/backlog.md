@@ -856,9 +856,12 @@ when they graduate. Date each entry; delete when done or rejected.
   `tools/gen_look_templates.py` (one `variants` line per candidate donor, and NO `pool` key while
   probing) and re-run it — `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled;
   give the winner a `pool` label to make it live.
-- **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
-  `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
-  turn bar shows), one attribute if the owner wants it fixed.
+- **Production dressed spawns still need portrait curation (2026-12-29)** — obs030-2 proved that paired `Icon` +
+  `GeneratePortrait` overrides on the original parent fix the probe portraits without changing body art
+  or L8 mechanics, and `tools/gen_look_templates.py` now supports those fields. The **13 live mappings
+  remain unchanged** and still need owner-selected donors/promotion; do not use parent overrides. The
+  generic female refugee and exact female civilian probe donors were accepted, but production scope
+  beyond those probes is not curated.
 - Now that a dressed vampire's look is baked into its body resource, the garment **pack** give on such
   races is a visual no-op but may still fill equipment slots (loot). Worth a look if a dressed mob
   starts carrying gear nobody asked for: `Equip.lua`'s `CLOTHED_RACES` route vs `CHAOS_DRESSED` entries.

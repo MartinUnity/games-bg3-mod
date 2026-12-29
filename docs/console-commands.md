@@ -491,10 +491,12 @@ CVRID-only pair is now installed in the Extended probe pak; **mechanics pass, bo
 - `H2Male`: BARE plus refugee/civilian/Harper/crowd-pattern-A/crowd-pattern-D appearance candidates.
 - `H2Female`: the male cleric BARE control plus the original female refugee/civilian parent+CVRID pairs
   and two new CVRID-only variants on the original CHAOST parent, all with `CHAOST_cleric_L8` stats.
+- `H2IconFemale`: a separate three-actor Icon-only probe (BARE + refugee/civilian), accepted in obs030-2;
+  it remains probe-only and does not match the `H2Female` fragment.
 
 The previous H2 pak had **17 new probe-only templates** and **36 total `ChaosDressed.lsx` nodes**.
-The current installed Extended pak adds two more probe-only templates: **19 H2 variants / 38 total
-nodes**, while `CHAOS_LOOK` stays at **22 entries**. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**;
+The current installed Extended probe pak has **21 H2 variants / 40 total nodes / 23 `CHAOS_LOOK` entries**
+after the CVRID-only and Icon-only pairs. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**;
 `ChaosTeams.lsx`, production spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a
 time: `H2Brute` and `H2Male` spawn six actors including BARE; `H2Female` now spawns five. The distinct review is
 `build/obs029-donor-review/probe2-review.md` (**40/40 checks**), with generated IDs in
@@ -553,8 +555,8 @@ show no visible body/outfit difference within old/new pairs. Both new variants i
 portrait issue: they inherit the original male parent's Icon, while old refugee inherits `Portrait_Unknown`
 and old civilian a female Icon. See `docs/disposable-text/030-1-visual-review.md`.
 
-**Icon probes installed; in-game acceptance pending.** Filter **23 `H2IconFemale`** is appended without changing
-entries 1–22 or the 13 live mappings. `F-REFUGEE-ICON` uses template
+**Icon probes installed and obs030-2 accepted; no more Icon screenshots are needed.** Filter **23 `H2IconFemale`**
+is appended without changing entries 1–22 or the 13 live mappings. `F-REFUGEE-ICON` uses template
 `CHAOSDRESSED_H2IconFemaleRefugee_360b5d5e-b9cc-5b40-9bde-86783eedee38` and the generic female Icon;
 `F-CIVILIAN-ICON` uses `CHAOSDRESSED_H2IconFemaleCivilian_4ec5c0d9-8edf-59a4-8c26-6253c673fb27`
 and the exact female civilian Icon. Both retain the original parent, L8 stats and current body CVRIDs;
@@ -562,15 +564,20 @@ only GeneratePortrait + Icon are added. Installed totals are **40 nodes / 23 fil
 nodes and 22 old filter definitions unchanged. Source review passed **67/67**, strict candidate **98/98**,
 and installed verification **112/112**. Installed Extended is **822,872 bytes**, SHA256
 **`2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**; all non-LSF content matches the
-candidate and all three LSF→LSX round-trips match at **40/75/1,958**. Start BG3 and run
-`!chaos_look H2IconFemale` (3 actors including BARE), then `!chaos_gear <guid>` and portrait screenshots. The existing `!chaos_look H2Female` fragment does **not** match the new filter. Install evidence:
-`build/obs029-h2-probe/female-cvrid-installation-addendum-3aed50a.md`.
+candidate and all three LSF→LSX round-trips match at **40/75/1,958**.
 
-`!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
-029-2 confirmed **1958 among 34076** (exactly +17 total). Obs030 then observed the new install at
-**1958 among 34078** (exactly +2), with 13 mappings and five H2Female actors. The new Icon install is
-expected at **1958 among 34080** on the next load; confirm that in-game, as it has not yet been observed.
-Front/back visuals and portraits remain the acceptance tests; actual equipped items alone are not visual proof.
+Obs030-2 observed **`!chaos_root` = 1,958 CHAOST among 34,080**, 13 mappings and exactly three
+`H2IconFemale` actors. BARE `58331d79-112a-da90-62f2-4c0170bdf731`, F-REFUGEE-ICON
+`4438a82e-c7df-02c7-d73e-463813eee7d2` and F-CIVILIAN-ICON `95d93707-c466-4623-95a9-57bc61e87d14`
+all read **`CHAOST_cleric_L8 / level 8 / Halfling`**. Six front/back screenshots retain the CVRID-only
+bodies and L8 panels; BARE keeps its expected male control portrait, and the owner accepted both new
+female portraits (**“Portraits looks good btw”**). Evidence: `docs/disposable-text/030-2-icon-acceptance.md`
+(**33/33**), `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, and
+`build/obs029-h2-probe/verify_030_icon.py`. The older `!chaos_look H2Female` filter was not re-run in
+this capture; its fragment does not match `H2IconFemale` by construction and offline isolation passed
+67/67, but no live old-filter isolation pass is claimed. Install evidence:
+`build/obs029-h2-probe/icon-installation-addendum-98fdbd1.md`. The vanilla female-refugee
+natural-equipment leg control remains separate.
 
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
