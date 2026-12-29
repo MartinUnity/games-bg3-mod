@@ -517,8 +517,15 @@ under `build/obs029-h2-probe/pre-install-08e48aa/`. Strict installed audit is 0 
 !chaos_gear <guid>
 ```
 
-`!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`.
-Front/back visuals are the acceptance test; actual equipped items alone are not visual proof.
+**029-2 update: H2Brute is complete—do not repeat its armor captures.** REFUGEE/ROBE/LIGHT/MEDIUM/HEAVY
+looked identical and only BARE differed. Gear readback proved real Breast items/default sets and AC
+10/11/14/17 respectively (REFUGEE 14), but HEAVY still showed the refugee outfit at AC 17. The packs work
+mechanically, not as visual composition on this CVRID. Continue with **H2Male/H2Female**, then the five
+role-reach filters; see `docs/disposable-text/029-2-log-analysis.md` and GOTCHAS §5.
+
+`!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
+029-2 confirmed **1958 among 34076** (exactly +17 total). Front/back visuals are the acceptance test;
+actual equipped items alone are not visual proof.
 
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a

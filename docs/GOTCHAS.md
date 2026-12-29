@@ -802,6 +802,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   the older spawn-time-composition verdict below: it can be true for a vanilla NPC and still fail
   on a CHAOST body. Evidence: `docs/disposable-text/029-equipment-investigation.log`,
   `029-log-analysis.md`, and the no-apply donor review `build/obs029-donor-review/review.md`.
+- ⚠️⚠️ **Obs029-2 H2Brute (2026-12-29): spawn-time armor packs can equip real items and change AC
+  without changing the baked body art.** On L8 male halfling `CHAOST_fighter_brute_L8`, all five children
+  carrying refugee CVRID `41332b02-4b5a-6d4b-ccc7-d9109ce3b12e` looked identical; only BARE differed.
+  `!chaos_gear` proved `EQP_Robe` → `ARM_Robe_…` / AC 10, `EQP_Leather` → `ARM_Leather_…` / AC 11,
+  `EQP_ScaleMail` → `ARM_ScaleMail_…` / AC 14, and `EQP_Splint` → `ARM_Splint_…` / AC 17; REFUGEE had
+  no default set/slots and AC 14. HEAVY front/back screenshots still show the refugee outfit at AC 17.
+  The current visual-resource row also says `ShowEquipmentVisuals=False` (corroboration, not the proof).
+  **Consequence:** on this body, packs are a mechanics/AC lever, not an outfit-variety lever; use
+  distinct complete CVRIDs for visual variety. The same complete CVRID did render clothed on
+  fighter_brute, but other roles/races/sexes remain separate eye tests. Log registration was **1958
+  CHAOST among 34076** (exactly +17 total) with the original 13 dress mappings. Scope is this one
+  L8 male halfling/CVRID/pack matrix, not a universal prohibition. Evidence:
+  `docs/disposable-text/029-2-equipment-investigation.log`, `029-2-log-analysis.md`, and
+  `screenshots/029-2/`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
