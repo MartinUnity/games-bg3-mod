@@ -480,7 +480,7 @@ on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. 
 **Owner decision: more probes before any promotion.** The earlier no-apply review at
 `build/obs029-donor-review/review.md` passed **28/28 checks** and remains available, but its selective
 103-node melee candidate is **not applied and is not the current next step**. The follow-up H2 probe is
-generated and reviewed, with no pak build/install:
+generated, installed, and verified; visual acceptance is still pending:
 
 - `H2Brute`: BARE plus `REFUGEE`/`ROBE`/`LIGHT`/`MEDIUM`/`HEAVY` on the proven `41332b02-…` body;
   the four armed variants test one spawn-time pack each (`EQP_Robe`, `EQP_Leather`, `EQP_ScaleMail`,
@@ -497,8 +497,12 @@ spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a time: `
 spawn six actors including BARE, the other H2 filters spawn two or three. The distinct review is
 `build/obs029-donor-review/probe2-review.md` (**40/40 checks**), with generated IDs in
 `probe2-generation.log`; validation is 5/5 generator tests, 58 pytest + 9 subtests, 25/25 Lua harnesses,
-and 20 Lua files / 0 syntax errors. The installed Extended pak is still the obs028 `bf6ecb8a…` build.
-After a separately approved H2 install, use:
+and 20 Lua files / 0 syntax errors. After owner approval, the strict preserved candidate passed **48/48**
+checks and the installed pak passed **50/50**. The installed H2 Extended pak is **821,784 bytes**, SHA256
+**`ec86e03192a04e47fd8f9400963b6ba6270599d5f56a0aa6e4200a5b4ff428d3`**; the previous obs028 pak is backed up
+under `build/obs029-h2-probe/pre-install-08e48aa/`. Strict installed audit is 0 findings, staged treasure is
+0/0, and modsettings plus all 390 save-metadata rows are unchanged. Evidence:
+`build/obs029-h2-probe/installation-addendum-08e48aa.md`. Run one filter at a time:
 
 ```text
 !chaos_root
@@ -520,8 +524,8 @@ Front/back visuals are the acceptance test; actual equipped items alone are not 
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
 **duplicate set of all 144 team names**. Both are independent of the donor mapping and of H2. Fixing
 loca marker handling and choosing spell re-rolls are separate PRIO-2 work. No production promotion,
-mass regeneration, H2 pak build/install or `EquipMob`/AC change has been made; any later promotion
-needs its own owner decision and representative eye tests.
+mass regeneration or `EquipMob`/AC change has been made; the approved H2 pak build/install was probe-only
+and content-verified. Any later promotion needs its own owner decision and representative eye tests.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 
