@@ -1,0 +1,246 @@
+{
+ "namespace": "c5055672-e30a-454d-8734-6142e3ddf41c",
+ "scale_file": "tools/ucl_hp_scale.txt",
+ "source": "UCL Progressions.lsx (profile Mods/UtutsCoreLibrary.pak)",
+ "tables": {
+  "ActionSurge_Melee": {
+   "name": "UCL_Fighter_ActionSurge_Melee",
+   "old_uuid": "e6be4ef3-c002-425e-903e-8595df5c5049",
+   "new_uuid": "dd2df212-8052-55af-9551-4f7f155196e1",
+   "nodes": 1,
+   "cloned": true
+  },
+  "Ancients": {
+   "name": "UCL_Ancients",
+   "old_uuid": "ba5b3a18-3c5f-4fd0-977c-701653edfd36",
+   "new_uuid": "db7beed3-990b-5214-a6d0-122f03feb0e4",
+   "nodes": 3,
+   "cloned": true
+  },
+  "Barbarian": {
+   "name": "UCL_Barbarian",
+   "old_uuid": "ae343448-6fce-40b2-8eb7-b5e4316dff58",
+   "new_uuid": "0bbfc784-602e-5ac2-be81-3cd2e45bc4d0",
+   "nodes": 8,
+   "cloned": true
+  },
+  "Bard": {
+   "name": "UCL_Bard",
+   "old_uuid": "ef851978-e229-4b50-afd2-8a4e80c5b4a1",
+   "new_uuid": "9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0",
+   "nodes": 8,
+   "cloned": true
+  },
+  "Berserker": {
+   "name": "UCL_Berserker",
+   "old_uuid": "5be7823a-4611-4bb5-a2ba-cc60be806378",
+   "new_uuid": "724f9191-e7a2-5ee8-90b1-cf5561570bd5",
+   "nodes": 2,
+   "cloned": true
+  },
+  "CircleOfTheMoon": {
+   "name": "UCL_CircleOfTheMoon",
+   "old_uuid": "ac4510fc-ceee-4a0a-873d-b0f7b8808d94",
+   "new_uuid": "44cd5ec2-7500-5797-a5bd-ffdb42d3ee06",
+   "nodes": 3,
+   "cloned": true
+  },
+  "CircleOfTheSpores": {
+   "name": "UCL_CircleOfTheSpores",
+   "old_uuid": "a3842d6e-15ba-4ca9-8ea9-6334daa8e566",
+   "new_uuid": "1edc597f-c789-5ccb-8f17-4c2ac78dbb8b",
+   "nodes": 8,
+   "cloned": true
+  },
+  "Cleric": {
+   "name": "UCL_Cleric",
+   "old_uuid": "4577e872-7f55-448b-a6c4-bb3f5a3738b6",
+   "new_uuid": "7bffea82-d3bc-5a3e-82ef-91ad14f723cb",
+   "nodes": 12,
+   "cloned": true
+  },
+  "Druid": {
+   "name": "UCL_Druid",
+   "old_uuid": "d3af8a04-c768-487d-bf32-13828fd51f09",
+   "new_uuid": "27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7",
+   "nodes": 9,
+   "cloned": true
+  },
+  "EvocationSchool": {
+   "name": "UCL_EvocationSchool",
+   "old_uuid": "35539b35-76aa-4da1-8b56-cb124497eca1",
+   "new_uuid": "1cb4a5bc-5e5d-5d49-8aa9-3dc05c3c14a7",
+   "nodes": 2,
+   "cloned": true
+  },
+  "Fighter": {
+   "name": "UCL_Fighter",
+   "old_uuid": "1c4c6006-0b49-4dac-954a-5a83b815a695",
+   "new_uuid": "c5f8221c-22e6-5dae-8c11-af73ddac72b5",
+   "nodes": 8,
+   "cloned": true
+  },
+  "FourElementsThief": {
+   "name": "UCL_FourElements_Thief",
+   "old_uuid": "3c756b75-579d-4a6e-9248-4a660261c524",
+   "new_uuid": "045b6eb3-3b86-5029-926c-11a405d3e2ef",
+   "nodes": 13,
+   "cloned": true
+  },
+  "GloomStalker": {
+   "name": "UCL_GloomStalker",
+   "old_uuid": "7dcf10d4-1137-4642-a623-c450c06ab1a9",
+   "new_uuid": "d2fde2da-7e1f-5073-96cd-27c36c4f5375",
+   "nodes": 2,
+   "cloned": true
+  },
+  "GreatOldOne": {
+   "name": "UCL_GreatOldOne",
+   "old_uuid": "ffa87dcf-3390-437c-8075-74c2ad37e3e2",
+   "new_uuid": "94f4ec19-197f-5706-9278-e953546fb24f",
+   "nodes": 2,
+   "cloned": true
+  },
+  "Hunter": {
+   "name": "UCL_Hunter",
+   "old_uuid": "7839dbea-69da-441f-9668-f91a904ee6b5",
+   "new_uuid": "cd66b8f6-6b88-5b13-b541-db36563870c3",
+   "nodes": 1,
+   "cloned": true
+  },
+  "LightDomain": {
+   "name": "UCL_LightDomain",
+   "old_uuid": "55d4818d-3191-42ef-9719-a66b4ff29811",
+   "new_uuid": "c7064cd4-388a-5259-833a-4ae7749fc6b3",
+   "nodes": 4,
+   "cloned": true
+  },
+  "OtherworldlyFiend": {
+   "name": "UCL_Fiend",
+   "old_uuid": "9c4763f3-c485-4572-9991-b0f5385d61ce",
+   "new_uuid": "02b2168b-308a-55ac-bb2b-408268610a60",
+   "nodes": 6,
+   "cloned": true
+  },
+  "Paladin": {
+   "name": "UCL_Paladin",
+   "old_uuid": "14599945-cb3d-461a-9937-8691ac8923ed",
+   "new_uuid": "397e43f9-9dbd-54f4-a91c-8ba94b0b4f26",
+   "nodes": 8,
+   "cloned": true
+  },
+  "Ranger": {
+   "name": "UCL_Ranger",
+   "old_uuid": "06762adc-24d9-4689-8d09-8dfa9182dd4b",
+   "new_uuid": "474831e9-ff80-5800-a4f2-efd1cd28a9ce",
+   "nodes": 8,
+   "cloned": true
+  },
+  "Rogue": {
+   "name": "UCL_Rogue",
+   "old_uuid": "4356e226-3b97-46c6-9e16-2b8f302ab42f",
+   "new_uuid": "684247b9-08b8-58a3-9e80-1a82cd734c5d",
+   "nodes": 6,
+   "cloned": true
+  },
+  "Sorcerer": {
+   "name": "UCL_Sorcerer",
+   "old_uuid": "e93883b2-b593-4101-9c97-d6b8c454c053",
+   "new_uuid": "bebfd34f-095d-5e92-a687-0187b175c298",
+   "nodes": 8,
+   "cloned": true
+  },
+  "SwordsCollege": {
+   "name": "UCL_SwordsCollege",
+   "old_uuid": "2375ac5d-f13b-4a8b-8f1d-da0141cc9b79",
+   "new_uuid": "5854f4a8-6af7-5d22-83bc-99ffde045456",
+   "nodes": 2,
+   "cloned": true
+  },
+  "Warlock": {
+   "name": "UCL_Warlock",
+   "old_uuid": "f34419b6-a50a-46c2-9eb9-28264fd71c55",
+   "new_uuid": "34cbb1fb-6595-5cba-9dce-a746ef4a585b",
+   "nodes": 10,
+   "cloned": true
+  },
+  "WildMagic": {
+   "name": "UCL_WildMagic",
+   "old_uuid": "a84b7bc9-88f4-4861-9bcb-77a2fd17cd12",
+   "new_uuid": "c4fc4e88-0fb6-5c5c-a159-dac4d5b562ff",
+   "nodes": 2,
+   "cloned": true
+  },
+  "Wizard": {
+   "name": "UCL_Wizard",
+   "old_uuid": "7eefd2dd-5aab-4349-9c22-7c38afe133c4",
+   "new_uuid": "fec0250d-1975-504e-8f80-c2cbc1adb205",
+   "nodes": 9,
+   "cloned": true
+  },
+  "asi_cha": {
+   "name": "UCL_Generic_Cha_Asi",
+   "old_uuid": "b40ab293-676f-41d4-919e-bf1f36643548",
+   "new_uuid": "918f61b7-75b8-515e-a9b0-d61e7972659c",
+   "nodes": 2,
+   "cloned": true
+  },
+  "asi_dex": {
+   "name": "UCL_Generic_Dex_Asi",
+   "old_uuid": "defed003-fb89-41b8-b59f-a57dae9e50de",
+   "new_uuid": "216d26be-54b3-5afa-b214-d6362c4503ca",
+   "nodes": 2,
+   "cloned": true
+  },
+  "asi_int": {
+   "name": "UCL_Generic_Int_Asi",
+   "old_uuid": "38416c1a-9b9c-4d62-a2a2-1a9853fcb592",
+   "new_uuid": "e304b9bf-4a0c-5906-bb14-cebc11c09b84",
+   "nodes": 2,
+   "cloned": true
+  },
+  "asi_str": {
+   "name": "UCL_Generic_Str_Asi",
+   "old_uuid": "4f22dd35-542c-4aa0-a790-b6c93c3e252f",
+   "new_uuid": "863da459-5f6e-51a1-a987-45c38710f71e",
+   "nodes": 2,
+   "cloned": true
+  },
+  "asi_wis": {
+   "name": "UCL_Generic_Wis_Asi",
+   "old_uuid": "181bb485-b676-4e66-8a46-3f7aa1e31415",
+   "new_uuid": "a52a9e84-3bda-5a41-bb79-e77058e49e6d",
+   "nodes": 2,
+   "cloned": true
+  },
+  "prog_twohander": {
+   "name": "UCL_Fighter_TwoHander",
+   "old_uuid": "b01ff88f-ca24-4d55-b9ba-1b8b835cc2b6",
+   "new_uuid": "55ea5f68-4d13-541e-9b11-bfb2d3a244c1",
+   "nodes": 3,
+   "cloned": true
+  },
+  "style1_archery": {
+   "name": "UCL_1_FightingStyle_Archery",
+   "old_uuid": "0ed759fc-4856-4568-9405-929d731899dd",
+   "new_uuid": "8f0f2200-23be-568b-b4eb-1d1fc940f37d",
+   "nodes": 1,
+   "cloned": true
+  },
+  "style2_gwf": {
+   "name": "UCL_2_FightingStyle_GreatWeaponFighting",
+   "old_uuid": "69eae9b0-d17e-429c-9b61-03145d645d0b",
+   "new_uuid": "ff837d58-d6df-53ff-b8a0-a3860b1f0420",
+   "nodes": 1,
+   "cloned": true
+  },
+  "style2_twf": {
+   "name": "UCL_2_FightingStyle_TwoWeaponFighting",
+   "old_uuid": "5b91e529-a3bb-4fcd-bd59-de914b46f2fa",
+   "new_uuid": "e49bffbd-3f9b-551a-be36-900263db1ae5",
+   "nodes": 1,
+   "cloned": true
+  }
+ },
+ "skipped": {}
+}

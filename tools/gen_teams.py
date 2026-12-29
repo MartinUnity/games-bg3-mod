@@ -77,53 +77,53 @@ def loca_handle(key):
 # vanilla Shared pak tables for monk (UCL has no monk). Contents forensics:
 # /tmp/opencode/v344_prog_notes.md (subagent dump).
 UCL = {
-    "Fighter": "1c4c6006-0b49-4dac-954a-5a83b815a695",
-    "Barbarian": "ae343448-6fce-40b2-8eb7-b5e4316dff58",
-    "Ranger": "06762adc-24d9-4689-8d09-8dfa9182dd4b",
-    "Wizard": "7eefd2dd-5aab-4349-9c22-7c38afe133c4",
-    "Cleric": "4577e872-7f55-448b-a6c4-bb3f5a3738b6",
-    "Bard": "ef851978-e229-4b50-afd2-8a4e80c5b4a1",
+    "Fighter": "c5f8221c-22e6-5dae-8c11-af73ddac72b5",
+    "Barbarian": "0bbfc784-602e-5ac2-be81-3cd2e45bc4d0",
+    "Ranger": "474831e9-ff80-5800-a4f2-efd1cd28a9ce",
+    "Wizard": "fec0250d-1975-504e-8f80-c2cbc1adb205",
+    "Cleric": "7bffea82-d3bc-5a3e-82ef-91ad14f723cb",
+    "Bard": "9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0",
     "Champion": "658e5cdc-c04a-47df-9edd-8c1eec8a7ec2",
-    "Berserker": "5be7823a-4611-4bb5-a2ba-cc60be806378",
-    "Hunter": "7839dbea-69da-441f-9668-f91a904ee6b5",
-    "EvocationSchool": "35539b35-76aa-4da1-8b56-cb124497eca1",
-    "LightDomain": "55d4818d-3191-42ef-9719-a66b4ff29811",
-    "SwordsCollege": "2375ac5d-f13b-4a8b-8f1d-da0141cc9b79",
+    "Berserker": "724f9191-e7a2-5ee8-90b1-cf5561570bd5",
+    "Hunter": "cd66b8f6-6b88-5b13-b541-db36563870c3",
+    "EvocationSchool": "1cb4a5bc-5e5d-5d49-8aa9-3dc05c3c14a7",
+    "LightDomain": "c7064cd4-388a-5259-833a-4ae7749fc6b3",
+    "SwordsCollege": "5854f4a8-6af7-5d22-83bc-99ffde045456",
     "style2_defence": "a9b4a6ab-736c-4727-99f7-9ee4444fb8e1",
-    "style1_archery": "0ed759fc-4856-4568-9405-929d731899dd",
-    "ActionSurge_Melee": "e6be4ef3-c002-425e-903e-8595df5c5049",
+    "style1_archery": "8f0f2200-23be-568b-b4eb-1d1fc940f37d",
+    "ActionSurge_Melee": "dd2df212-8052-55af-9551-4f7f155196e1",
     "feat_sharpshooter": "85ffe605-411e-4f1b-b40b-ebbf2a5372f3",
-    "asi_str": "4f22dd35-542c-4aa0-a790-b6c93c3e252f",
-    "asi_dex": "defed003-fb89-41b8-b59f-a57dae9e50de",
-    "asi_int": "38416c1a-9b9c-4d62-a2a2-1a9853fcb592",
-    "asi_wis": "181bb485-b676-4e66-8a46-3f7aa1e31415",
-    "asi_cha": "b40ab293-676f-41d4-919e-bf1f36643548",
+    "asi_str": "863da459-5f6e-51a1-a987-45c38710f71e",
+    "asi_dex": "216d26be-54b3-5afa-b214-d6362c4503ca",
+    "asi_int": "e304b9bf-4a0c-5906-bb14-cebc11c09b84",
+    "asi_wis": "a52a9e84-3bda-5a41-bb79-e77058e49e6d",
+    "asi_cha": "918f61b7-75b8-515e-a9b0-d61e7972659c",
     # ---- v3.44 new class chains (UCL unless noted) ----
-    "Druid": "d3af8a04-c768-487d-bf32-13828fd51f09",
-    "CircleOfTheMoon": "ac4510fc-ceee-4a0a-873d-b0f7b8808d94",
-    "CircleOfTheSpores": "a3842d6e-15ba-4ca9-8ea9-6334daa8e566",
-    "Warlock": "f34419b6-a50a-46c2-9eb9-28264fd71c55",
-    "OtherworldlyFiend": "9c4763f3-c485-4572-9991-b0f5385d61ce",
-    "GreatOldOne": "ffa87dcf-3390-437c-8075-74c2ad37e3e2",
+    "Druid": "27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7",
+    "CircleOfTheMoon": "44cd5ec2-7500-5797-a5bd-ffdb42d3ee06",
+    "CircleOfTheSpores": "1edc597f-c789-5ccb-8f17-4c2ac78dbb8b",
+    "Warlock": "34cbb1fb-6595-5cba-9dce-a746ef4a585b",
+    "OtherworldlyFiend": "02b2168b-308a-55ac-bb2b-408268610a60",
+    "GreatOldOne": "94f4ec19-197f-5706-9278-e953546fb24f",
     "Archfey": "a80c1ba4-e6a7-46fe-9bc8-d8fbfdf0866b",
-    "Sorcerer": "e93883b2-b593-4101-9c97-d6b8c454c053",
-    "WildMagic": "a84b7bc9-88f4-4861-9bcb-77a2fd17cd12",
-    "Paladin": "14599945-cb3d-461a-9937-8691ac8923ed",
-    "Ancients": "ba5b3a18-3c5f-4fd0-977c-701653edfd36",
-    "Rogue": "4356e226-3b97-46c6-9e16-2b8f302ab42f",
-    "GloomStalker": "7dcf10d4-1137-4642-a623-c450c06ab1a9",
+    "Sorcerer": "bebfd34f-095d-5e92-a687-0187b175c298",
+    "WildMagic": "c4fc4e88-0fb6-5c5c-a159-dac4d5b562ff",
+    "Paladin": "397e43f9-9dbd-54f4-a91c-8ba94b0b4f26",
+    "Ancients": "db7beed3-990b-5214-a6d0-122f03feb0e4",
+    "Rogue": "684247b9-08b8-58a3-9e80-1a82cd734c5d",
+    "GloomStalker": "d2fde2da-7e1f-5073-96cd-27c36c4f5375",
     "EldritchBlaster1": "2919cea5-a0c1-46e8-9774-4c9f03ba3d5f",
     "EldritchBlaster2": "4b87365a-69a3-4863-8d2f-4f30f630cbeb",
-    "style2_gwf": "69eae9b0-d17e-429c-9b61-03145d645d0b",      # GreatWeaponFighting (lvl2)
+    "style2_gwf": "ff837d58-d6df-53ff-b8a0-a3860b1f0420",      # GreatWeaponFighting (lvl2)
     # v3.45 VERDICT (owner: Duelist had NO Two Weapon Fighting): UCL_Generic_DualWielder
     # only grants BonusAC@4 + Dex+2@8 - the TWF passive lives in these style tables.
-    "style2_twf": "5b91e529-a3bb-4fcd-bd59-de914b46f2fa",      # TwoWeaponFighting (lvl2)
-    "prog_twohander": "b01ff88f-ca24-4d55-b9ba-1b8b835cc2b6",  # GWM BonusDamage+BonusAttack
+    "style2_twf": "e49bffbd-3f9b-551a-be36-900263db1ae5",      # TwoWeaponFighting (lvl2)
+    "prog_twohander": "55ea5f68-4d13-541e-9b11-bfb2d3a244c1",  # GWM BonusDamage+BonusAttack
     "feat_dualwielder": "13abbf29-3a70-4854-805d-c9ede2147adb",# DualWielder feat + TWF @2/3
     # UCL has no plain Monk; UCL_FourElements_Thief is an NPC-safe full monk build
     # (Ki, UnarmoredDefense_Monk, MartialArts, Flurry unlock, DeflectMissiles,
     # ExtraAttack, Evasion) with a Thief garnish at 7-9 (notes file forensics).
-    "FourElementsThief": "3c756b75-579d-4a6e-9248-4a660261c524",
+    "FourElementsThief": "045b6eb3-3b86-5029-926c-11a405d3e2ef",
 }
 
 PROF_MARTIAL = ("SimpleWeapons;MartialWeapons;LightArmor;MediumArmor;HeavyArmor;"

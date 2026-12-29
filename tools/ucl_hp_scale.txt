@@ -1,0 +1,31 @@
+# Per-level scale factor for the flat IncreaseMaxHP(n) grants inside the LIFTED
+# progression tables (tools/lift_ucl_progressions.py -> ChaosProgressions.lsx).
+# Hand-maintained; the lift tool re-emits the cloned tables from UCL's
+# Progressions.lsx + this file, so edit here and re-run the tool.
+#
+# Format:  <level> <factor>   (one per line; unlisted levels default to 1.0)
+#   factor 1.0 = the original UCL grant, byte-identical (zero behavior change).
+#   factor 0.5 = half the flat HP grant at that level (rounded half-up).
+# Only flat IncreaseMaxHP(n) tokens are scaled; every other boost token and
+# attribute is copied verbatim.
+#
+# Band-shaped like Common.lua levelBudgetFactor (owner direction 2026-12-29):
+# roughly half the UCL HP grants below lvl5, ramping back to full at 8+ where
+# the owner likes the current tuning. Target: lvl3-4 CHAOST members land at
+# player-band +10-20 hp (beta report 2026-12-29: his lvl4 chars 24-32 hp vs
+# 70-85 hp goblins). CALIBRATION PENDING the beta's log + !chaos_kit reading
+# (the v4.4 HEALTHBOOST strip's in-game semantics are unverified and may
+# explain part of the gap) — until then everything stays at 1.0.
+#
+1 1.0
+2 1.0
+3 1.0
+4 1.0
+5 1.0
+6 1.0
+7 1.0
+8 1.0
+9 1.0
+10 1.0
+11 1.0
+12 1.0

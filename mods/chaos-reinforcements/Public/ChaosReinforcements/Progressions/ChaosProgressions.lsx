@@ -1,0 +1,1455 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="5" revision="0" build="0"/>
+    <region id="Progressions">
+        <node id="root">
+            <children>
+                /// lifted from UCL table "UCL_Fighter_ActionSurge_Melee" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter_ActionSurge_Melee"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(039829bd-983d-4c0c-a759-3883fad21016)"/>
+                    <attribute id="TableUUID" type="guid" value="dd2df212-8052-55af-9551-4f7f155196e1"/>
+                    <attribute id="UUID" type="guid" value="a0a910cf-0af0-5372-8855-f9f38ab5f4e2"/>
+                </node>
+                /// lifted from UCL table "UCL_Ancients" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(PALADIN_ANCIENTS)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ancients"/>
+                    <attribute id="PassivesAdded" type="LSString" value="Oath_Ancients_Tenents"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(0e6482f8-91b3-41bb-8cca-9ba379e69294,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="db7beed3-990b-5214-a6d0-122f03feb0e4"/>
+                    <attribute id="UUID" type="guid" value="1e8349d8-e797-5ce6-ae3e-f8f316b15ec7"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ancients"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(3902a6b6-b1f8-4d4e-b08b-467b3da9331d,OathSpells,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="db7beed3-990b-5214-a6d0-122f03feb0e4"/>
+                    <attribute id="UUID" type="guid" value="496e39bf-3675-589e-a0fb-748615ca1f80"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ancients"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_AuraOfWarding"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(f6e69adb-d2d3-4d38-aca1-639fb38cf0fd,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="db7beed3-990b-5214-a6d0-122f03feb0e4"/>
+                    <attribute id="UUID" type="guid" value="c558e6cf-58c3-5679-88fc-bd12bc7ff49d"/>
+                </node>
+                /// lifted from UCL table "UCL_Barbarian" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(15);Tag(BARBARIAN);ActionResource(Rage,2,0);ProficiencyBonus(SavingThrow,Strength);ProficiencyBonus(SavingThrow,Constitution);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Perception);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(Shields);Proficiency(SimpleWeapons);Proficiency(MartialWeapons)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="PassivesAdded" type="LSString" value="RageUnlock;UnarmouredDefence_Barbarian;Rage_Armour_Message;Rage_NoHeavyArmour_VFX"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="ac87c6a8-990c-5a62-a9c3-502daed95a08"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="PassivesAdded" type="LSString" value="DangerSense;RecklessAttack"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="7eeb5aea-73f5-5320-8bc0-45b7293d00de"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);ActionResource(Rage,1,0)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="fc3a57f1-f085-5460-8526-3f435091fb03"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="e575c591-6d08-5b76-bed9-7b31a132fe73"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ExtraAttack;FastMovement"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="19f2a09b-8205-5b82-a206-c1310c43c37d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(Rage,1,0)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="2af182d8-a85e-56b9-ad88-7305d56b52df"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FeralInstinct"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="3107730a-c509-50a2-9f48-9fb890813e7c"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Barbarian"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="0bbfc784-602e-5ac2-be81-3cd2e45bc4d0"/>
+                    <attribute id="UUID" type="guid" value="97b5c687-ead6-5ff1-9c3b-bb0b274038aa"/>
+                </node>
+                /// lifted from UCL table "UCL_Bard" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(BARD);ActionResource(BardicInspiration,3,0);ActionResource(SpellSlot,2,1);ProficiencyBonus(Skill,Acrobatics);ProficiencyBonus(Skill,Performance);ProficiencyBonus(Skill,Persuasion);ProficiencyBonus(SavingThrow,Dexterity);ProficiencyBonus(SavingThrow,Charisma);Proficiency(LightArmor);Proficiency(SimpleWeapons);Proficiency(HandCrossbows);Proficiency(Longswords);Proficiency(Rapiers);Proficiency(Shortswords);Proficiency(MusicalInstrument);Attribute(UseMusicalInstrumentForCasting)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_Longstrider;UCL_UnlockedSpellSlotLevel1;UCL_FullCaster;UCL_BardicInspiration_1;UCL_BardicInspiration;BardSpellcasting;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="0573b226-925e-5ab1-be68-4f4a7b49c95f"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="JackOfAllTrades"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(80225e21-5acd-4122-b779-488dae33a31c)"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="f18cefc5-f2b0-5430-b9b3-edbb66f384fb"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ExpertiseBonus(Acrobatics);ExpertiseBonus(Performance);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="9b60c1cb-9ecf-52ba-921d-fe0715290ad0"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="aaffd558-9607-5d86-ae2a-6bea86590399"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(BardicInspiration,1,0);ActionResource(SpellSlot,2,3)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel3;UCL_BardicInspiration_2;UCL_BardicInspiration_d8;FontOfInspiration;UnlockedSpellSlotLevel3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="422e697b-dcd9-5423-9c8f-e91e075392ca"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,3)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_Countercharm"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="40803b1b-a518-5036-a09b-9ce83b96a1e1"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_FreedomOfMovement;UCL_UnlockedSpellSlotLevel4"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="7869053c-dee6-5181-b675-18ceb98fcc31"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,4);ActionResource(BardicInspiration,1,0)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Bard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="9ebc0e72-1014-5c3a-aacb-b5f4cdc237d0"/>
+                    <attribute id="UUID" type="guid" value="db64f171-afba-51b0-aa5a-ebdb0f795187"/>
+                </node>
+                /// lifted from UCL table "UCL_Berserker" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(BERSERKER)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Berserker"/>
+                    <attribute id="PassivesAdded" type="LSString" value="RageFrenzyUnlock"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="RageUnlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(eb21997e-ffc4-44d1-a270-a14d38f6f1d6)"/>
+                    <attribute id="TableUUID" type="guid" value="724f9191-e7a2-5ee8-90b1-cf5561570bd5"/>
+                    <attribute id="UUID" type="guid" value="038677ca-652d-5c3f-ba4f-346e76051d55"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Berserker"/>
+                    <attribute id="PassivesAdded" type="LSString" value="MindlessRage"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="724f9191-e7a2-5ee8-90b1-cf5561570bd5"/>
+                    <attribute id="UUID" type="guid" value="1d436a9d-0679-59eb-a62a-d4aa98dbf51f"/>
+                </node>
+                /// lifted from UCL table "UCL_CircleOfTheMoon" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(DRUID_CIRCLE_OF_MOON)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheMoon"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_HasLunarMend;UCL_IsWildshapeTier_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="44cd5ec2-7500-5797-a5bd-ffdb42d3ee06"/>
+                    <attribute id="UUID" type="guid" value="31e1c3aa-1625-5d44-8cd9-cec7774c0141"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheMoon"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsWildshapeTier_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="44cd5ec2-7500-5797-a5bd-ffdb42d3ee06"/>
+                    <attribute id="UUID" type="guid" value="44b85a5c-1bbf-5a95-a90a-136331536f55"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheMoon"/>
+                    <attribute id="PassivesAdded" type="LSString" value="PrimalStrike;UCL_IsWildshapeTier_3"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="44cd5ec2-7500-5797-a5bd-ffdb42d3ee06"/>
+                    <attribute id="UUID" type="guid" value="15c95b1d-b04e-59fa-83a1-8b1aa7fd95c2"/>
+                </node>
+                /// lifted from UCL table "UCL_CircleOfTheSpores" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(DRUID_CIRCLE_OF_SPORES)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SymbioticEntity;UCL_IsSporeDruidLevel_2;UCL_HasHaloOfSpores_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(2823c8cd-1450-4d79-beed-11707acf4860,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="b3793369-4e7e-583b-bbab-d2fe2349f445"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_3"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="0595aa48-5cf6-50f7-81a8-a7f3a218bad4"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_4;UCL_HasFungalResurgence_1"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_3"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="00f59657-1eab-5347-ac50-50d6a3c76b0e"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_5"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_4"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="81e94422-2d8d-56ba-99f6-baca1060a491"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="ActionResource(FungalInfestationCharge,4,0)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_6;UCL_HasHaloOfSpores_2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_5;UCL_HasHaloOfSpores_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="919d0fdd-3695-5618-9ccc-10ff71339e45"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_7"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_6"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="5e24a52d-4555-5cea-899c-a27887d01135"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_8"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_7"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="59fb0736-ec80-5df9-b5a2-9796d76fd80f"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_CircleOfTheSpores"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsSporeDruidLevel_9;UCL_HasFungalResurgence_2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsSporeDruidLevel_8;UCL_HasFungalResurgence_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1edc597f-c789-5ccb-8f17-4c2ac78dbb8b"/>
+                    <attribute id="UUID" type="guid" value="4bc4362f-e45a-5edb-8c15-d85317ad326e"/>
+                </node>
+                /// lifted from UCL table "UCL_Cleric" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(CLERIC);ProficiencyBonus(Skill,Insight);ProficiencyBonus(Skill,Medicine);ActionResource(SpellSlot,2,1);ProficiencyBonus(SavingThrow,Wisdom);ProficiencyBonus(SavingThrow,Charisma);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(Shields);Proficiency(SimpleWeapons)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel1;UCL_FullCaster;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="c73a2e70-f6ff-5907-8878-9800122feb1f"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,1);ActionResource(ChannelDivinity,1,0)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="62b11f67-ea2f-53b9-9276-1794d0a2edc0"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="96cd0692-4245-5942-b43f-144d8a1a3de1"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="1549c141-f38c-5d7b-87b3-b7cc1ebaf797"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,2,3)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel3;DestroyUndead;UnlockedSpellSlotLevel3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="7e708b49-be6a-5460-b45d-0ad5cd9c09d8"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,3);ActionResource(ChannelDivinity,1,0)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="c0b4db18-0dc9-53d9-92c6-84aea475f6ed"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel4;UCL_FreedomOfMovement"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="0e870baa-a42b-59d4-bc07-2172ec9513fa"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="ccfe466b-86a1-58cb-9f44-188e2ded5942"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,4);ActionResource(SpellSlot,1,5)"/>
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel5"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="aaf3362e-1f6b-5f33-8b6f-e42bed5fa3b5"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,5)"/>
+                    <attribute id="Level" type="uint8" value="10"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="38847090-fdee-584f-b500-1a80b5068980"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,6)"/>
+                    <attribute id="Level" type="uint8" value="11"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel6;UCL_HeroesFeast"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="a8d7cea7-377d-5b84-bfba-748a36ced3ec"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="12"/>
+                    <attribute id="Name" type="LSString" value="UCL_Cleric"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="7bffea82-d3bc-5a3e-82ef-91ad14f723cb"/>
+                    <attribute id="UUID" type="guid" value="74ae8897-db69-563e-bf3a-5a768ecfe31d"/>
+                </node>
+                /// lifted from UCL table "UCL_Druid" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(DRUID);ActionResource(SpellSlot,2,1);ProficiencyBonus(Skill,Nature);ProficiencyBonus(Skill,Medicine);ProficiencyBonus(SavingThrow,Wisdom);ProficiencyBonus(SavingThrow,Intelligence);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(Shields);Proficiency(Clubs);Proficiency(Daggers);Proficiency(Javelins);Proficiency(Maces);Proficiency(Quarterstaffs);Proficiency(Scimitars);Proficiency(Sickles);Proficiency(Spears)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel1;UCL_FullCaster;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="0f512c9f-95d5-5a14-8c55-4529b679be78"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(WildShape,2,0);ActionResource(SpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="261f041a-dcaa-59ae-aa31-0c49a5425371"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="4d77c3c7-fb04-5c8c-bc86-d1fef09c96cf"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="6a0c8074-a0dc-50e5-a84e-70926299d6da"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,2,3)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel3;UnlockedSpellSlotLevel3;WildStrike"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="8a256ec4-4890-5f82-b09c-ac6133d591dd"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,3)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="6055e4d4-b2d3-519d-9dd7-9387f487a990"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel4;UCL_FreedomOfMovement"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="91e09809-be62-5122-89e1-731827c6d106"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="16acb14a-a482-5d9f-94b6-0a52cb4126fd"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,4);ActionResource(SpellSlot,1,5)"/>
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_Druid"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel5"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="27fb7d0b-5f9b-58dc-ad9b-66fa6f9d2ec7"/>
+                    <attribute id="UUID" type="guid" value="ec280b50-eb54-51a8-bdfc-2e74970f4a38"/>
+                </node>
+                /// lifted from UCL table "UCL_EvocationSchool" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(WIZARD_EVOCATION);Savant(Evocation)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_EvocationSchool"/>
+                    <attribute id="PassivesAdded" type="LSString" value="SculptSpells"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1cb4a5bc-5e5d-5d49-8aa9-3dc05c3c14a7"/>
+                    <attribute id="UUID" type="guid" value="5408a650-dc67-5d17-bb7f-84000b605ad0"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_EvocationSchool"/>
+                    <attribute id="PassivesAdded" type="LSString" value="PotentCantrip"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="1cb4a5bc-5e5d-5d49-8aa9-3dc05c3c14a7"/>
+                    <attribute id="UUID" type="guid" value="42a74303-fafd-5dc5-b350-d6863572506e"/>
+                </node>
+                /// lifted from UCL table "UCL_Fighter" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(13);Tag(FIGHTER);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Acrobatics);ProficiencyBonus(SavingThrow,Strength);ProficiencyBonus(SavingThrow,Constitution);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(HeavyArmor);Proficiency(Shields);Proficiency(SimpleWeapons);Proficiency(MartialWeapons)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="3a81333f-6699-53c9-bb7e-4f75d4246d57"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="0b2b1d13-5255-548b-8d14-8406ed88668e"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="d4f5dbfd-fa16-50e1-958b-09ca1389b643"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="1acfbdb7-4bd4-51c5-9486-1c3c96d228d6"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ExtraAttack"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="2f963ccd-52da-552e-8ae6-9456d9689985"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="b4743fa2-472c-5c70-b36e-3f9d40e72813"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="7c617bf7-42a2-5474-bc19-308328db2c62"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="c5f8221c-22e6-5dae-8c11-af73ddac72b5"/>
+                    <attribute id="UUID" type="guid" value="8a3019ba-b92a-5855-af15-71d191908ba0"/>
+                </node>
+                /// lifted from UCL table "UCL_FourElements_Thief" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(MONK);ProficiencyBonus(Skill,Insight);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(SavingThrow,Strength);ProficiencyBonus(SavingThrow,Dexterity);Proficiency(SimpleWeapons);Proficiency(Shortswords);ActionResource(KiPoint,2,0)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UnarmoredDefense_Monk;MartialArts_DextrousUnarmedAttacks;MartialArts_UnarmedDamage;MartialArts_BonusUnarmedStrike;Monk_SoundSwitch;UCL_FlurryOfBlowsUnlock_NoUnlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="77dfa854-58e7-5020-afb3-27b8944e5a9d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UnarmoredMovement_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="8b7d4852-545e-54a7-9961-8a40882e68a5"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);Tag(MONK_FOUR_ELEMENTS);ActionResource(KiPoint,1,0);ActionResource(DeflectMissiles_Charge,1,0)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="DeflectMissiles"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(de3d347b-69f4-43ac-915d-26e7cbb912bc)"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="a819893d-dcb5-5cd2-816c-38313278e287"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);Ability(Strength,1,20);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_Slowfall_NPC;TavernBrawler"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="072bb622-920d-5d8b-bb36-6a49bc0156a4"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ExtraAttack"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="dab50a2f-0379-5e12-9409-04c098e6bf8d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UnarmoredMovement_2;KiEmpoweredStrikes"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UnarmoredMovement_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="d9e93ebd-f695-5dd6-8b5a-b30f83ae07c7"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);Tag(ROGUE);ActionResource(SneakAttack_Charge,1,0);ExpertiseBonus(Acrobatics);ExpertiseBonus(Athletics);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Acrobatics);ProficiencyBonus(Skill,Stealth);ProficiencyBonus(SavingThrow,Dexterity);ProficiencyBonus(SavingThrow,Intelligence);Proficiency(LightArmor);Proficiency(HandCrossbows);Proficiency(Longswords);Proficiency(Rapiers)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SneakAttack_1;UCL_SneakAttack_Unlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(d84379aa-8bd1-41e5-a21c-242669151fae)"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="f97a62a0-9607-5b94-b0d8-4f76f861b42e"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(b666cd83-c4e3-4944-bbda-8c574d56c711)"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="b403bd1e-9560-50f4-bde6-b76b421fd304"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);Tag(ROGUE_THIEF)"/>
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SneakAttack_2;FastHands;SecondStoryWork"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_SneakAttack_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="07856db5-2a2f-5530-af85-7f95f876f814"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="10"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="Evasion;StillnessOfMind"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="b814026a-5c8b-5cac-b1b8-3033a1529049"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);Ability(Strength,2,20);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="11"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="ba137c40-47e0-5df3-a65c-5d50dbc8a146"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="12"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ImprovedElementalCasting;UnarmoredMovement_DifficultTerrain"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="c60279ca-4370-5120-baa1-410c5e5efb3d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(KiPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="13"/>
+                    <attribute id="Name" type="LSString" value="UCL_FourElements_Thief"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UnarmoredMovement_3;PurityOfBody"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UnarmoredMovement_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="045b6eb3-3b86-5029-926c-11a405d3e2ef"/>
+                    <attribute id="UUID" type="guid" value="5e4bf255-d529-5716-bd63-13cae52c5f71"/>
+                </node>
+                /// lifted from UCL table "UCL_GloomStalker" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(RANGER_GLOOM_STALKER)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_GloomStalker"/>
+                    <attribute id="PassivesAdded" type="LSString" value="DreadAmbusher;SuperiorDarkvision"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(3f6369e0-2971-4fa6-af7e-7dd212e72fbd,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="d2fde2da-7e1f-5073-96cd-27c36c4f5375"/>
+                    <attribute id="UUID" type="guid" value="aa19c5ef-ae81-5b11-a9b9-931bfde77aff"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_GloomStalker"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(5bb07252-9a62-465a-936f-0ee475b586d1,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="d2fde2da-7e1f-5073-96cd-27c36c4f5375"/>
+                    <attribute id="UUID" type="guid" value="0ad4dcde-ee4e-53bf-b872-f788ea69a012"/>
+                </node>
+                /// lifted from UCL table "UCL_GreatOldOne" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(WARLOCK_GREAT_OLD_ONE)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_GreatOldOne"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ClarifiedMortality"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="94f4ec19-197f-5706-9278-e953546fb24f"/>
+                    <attribute id="UUID" type="guid" value="032fccae-2416-55df-8a63-80d1cb6c578b"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_GreatOldOne"/>
+                    <attribute id="PassivesAdded" type="LSString" value="EntropicWard"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="94f4ec19-197f-5706-9278-e953546fb24f"/>
+                    <attribute id="UUID" type="guid" value="cff6670a-22ae-55fc-bea4-95724542d212"/>
+                </node>
+                /// lifted from UCL table "UCL_Hunter" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Hunter"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ColossusSlayer"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="cd66b8f6-6b88-5b13-b541-db36563870c3"/>
+                    <attribute id="UUID" type="guid" value="221caf7c-076b-51cb-81cc-e3d141c530fa"/>
+                </node>
+                /// lifted from UCL table "UCL_LightDomain" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(CLERIC_LIGHT)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_LightDomain"/>
+                    <attribute id="PassivesAdded" type="LSString" value="WardingFlare;DomainSpells"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c7064cd4-388a-5259-833a-4ae7749fc6b3"/>
+                    <attribute id="UUID" type="guid" value="b7c8242d-50f1-5eab-93d5-8de3e23f303d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_LightDomain"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_HasRadianceOfDawn"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c7064cd4-388a-5259-833a-4ae7749fc6b3"/>
+                    <attribute id="UUID" type="guid" value="3e166f02-3a04-5f5f-a7f7-0d32a20e9ab4"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_LightDomain"/>
+                    <attribute id="PassivesAdded" type="LSString" value="WardingFlare_Improved"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="WardingFlare"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c7064cd4-388a-5259-833a-4ae7749fc6b3"/>
+                    <attribute id="UUID" type="guid" value="bbac81dd-01b5-57b8-a9fd-ed4270e3e4d8"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_LightDomain"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_PotentSpellcasting_NPC"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c7064cd4-388a-5259-833a-4ae7749fc6b3"/>
+                    <attribute id="UUID" type="guid" value="8d823e68-acd1-55f6-9739-b03539dfb8ae"/>
+                </node>
+                /// lifted from UCL table "UCL_Fiend" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(WARLOCK_FIEND)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_DarkOnesBlessing"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="dfe7288b-0622-5f07-adc7-76e43076cde7"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_DarkOnesBlessing_2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_DarkOnesBlessing"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="592fddf2-977e-563e-ad0d-c90dce81294c"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_DarkOnesBlessing_3"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_DarkOnesBlessing_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="978d54be-f66a-5bc1-be73-8913572a1937"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_DarkOnesBlessing_4"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_DarkOnesBlessing_3"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="fb73f2ab-92b5-540a-acc8-e7d65e503e8f"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_DarkOnesBlessing_5"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_DarkOnesBlessing_4"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="b97e4502-54c2-58e4-ab11-4f9f2e12bc4b"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fiend"/>
+                    <attribute id="PassivesAdded" type="LSString" value="DarkOnesOwnLuck;UCL_DarkOnesBlessing_6"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_DarkOnesBlessing_5"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="02b2168b-308a-55ac-bb2b-408268610a60"/>
+                    <attribute id="UUID" type="guid" value="37120ece-ff43-5a7a-90d4-2afb168e38ec"/>
+                </node>
+                /// lifted from UCL table "UCL_Paladin" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(13);Tag(PALADIN);ProficiencyBonus(Skill,Religion);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(SavingThrow,Wisdom);ProficiencyBonus(SavingThrow,Charisma);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(HeavyArmor);Proficiency(Shields);Proficiency(SimpleWeapons);Proficiency(MartialWeapons);ActionResource(LayOnHandsCharge,3,0);ActionResource(ChannelOath,1,0)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsPaladinLevel_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(7e4f8473-5155-4195-8f75-6860980d9316,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="1a71437e-80d2-5a34-8e69-55b2c716b803"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(SpellSlot,2,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel1;UCL_HalfCaster;UCL_IsPaladinLevel_2;UnlockedSpellSlotLevel1"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="99abf9b6-0af9-5f40-aaea-de3b22b0669d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsPaladinLevel_3;DivineHealth"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="a2cbb67f-1449-578f-876a-701f2503e1dc"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(LayOnHandsCharge,1,0)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsPaladinLevel_4"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="05386273-4d7a-5c15-b9b1-446ddff092e6"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UCL_IsPaladinLevel_5;ExtraAttack;UnlockedSpellSlotLevel2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_4"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="1ece3cde-c30e-5032-873a-e8faa7396c89"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_AuraOfProtection;UCL_IsPaladinLevel_6"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_5"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(94db914d-95d0-484e-8a02-c0faa9d575a7,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="4acf2498-7891-51ae-8ea8-8372197b4f38"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsPaladinLevel_7"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_6"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="6e58f410-7956-5586-9f45-65314cd92923"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Paladin"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_IsPaladinLevel_8"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_IsPaladinLevel_7"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="397e43f9-9dbd-54f4-a91c-8ba94b0b4f26"/>
+                    <attribute id="UUID" type="guid" value="3561ffaa-e04f-5f43-aa22-de5f54d15919"/>
+                </node>
+                /// lifted from UCL table "UCL_Ranger" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(13);Tag(RANGER);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Stealth);ProficiencyBonus(Skill,AnimalHandling);ProficiencyBonus(SavingThrow,Strength);ProficiencyBonus(SavingThrow,Dexterity);Proficiency(LightArmor);Proficiency(MediumArmor);Proficiency(Shields);Proficiency(SimpleWeapons);Proficiency(MartialWeapons)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FavoredEnemy_BountyHunter;NaturalExplorer_WastelandWander_Fire"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="ab854401-283f-5852-9640-c851644e0464"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(SpellSlot,2,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_HalfCaster;UCL_UnlockedSpellSlotLevel1;UCL_Longstrider;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="b2ae3cf9-2c20-522e-93fa-c9a1aae5b281"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(SpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="94de7cdf-2806-53b6-82ee-76d3f36ab522"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="d0117f88-7407-5437-8231-6d67b97e1faa"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;ExtraAttack;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="63960527-247c-5d60-9d36-77152a4bf017"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FavoredEnemy_KeeperOfTheVeil;NaturalExplorer_WastelandWander_Poison"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="647b19e1-eef8-589c-8244-6a8b8c3d9237"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(10);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="3520c395-fab4-57bf-a02e-d73c97b7498f"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Ranger"/>
+                    <attribute id="PassivesAdded" type="LSString" value="LandsStride_DifficultTerrain;LandsStride_Surfaces"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="474831e9-ff80-5800-a4f2-efd1cd28a9ce"/>
+                    <attribute id="UUID" type="guid" value="ad90879b-61ee-5db9-b030-08de48761f3b"/>
+                </node>
+                /// lifted from UCL table "UCL_Rogue" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(ROGUE);ActionResource(SneakAttack_Charge,1,0);ExpertiseBonus(Acrobatics);ExpertiseBonus(Stealth);ProficiencyBonus(Skill,SleightOfHand);ProficiencyBonus(Skill,Athletics);ProficiencyBonus(Skill,Acrobatics);ProficiencyBonus(Skill,Stealth);ProficiencyBonus(SavingThrow,Dexterity);ProficiencyBonus(SavingThrow,Intelligence);Proficiency(LightArmor);Proficiency(SimpleWeapons);Proficiency(HandCrossbows);Proficiency(Longswords);Proficiency(Rapiers);Proficiency(Shortswords)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SneakAttack_Unlock;UCL_SneakAttack_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(d84379aa-8bd1-41e5-a21c-242669151fae)"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="89d7c79c-cfc3-56e6-ac04-29ec6c6c0d1c"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(b666cd83-c4e3-4944-bbda-8c574d56c711)"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="383716f8-ec59-5590-b0fb-43fc7a69927d"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SneakAttack_2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_SneakAttack_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="a38eb03e-339e-5eb5-962c-e8617b0be776"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="2b81255a-685e-516d-8805-19ff995df903"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_SneakAttack_3;UncannyDodge"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_SneakAttack_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="0b13473f-1cf4-5eb2-b417-d7353ac17704"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ExpertiseBonus(Acrobatics);ExpertiseBonus(Stealth);ProficiencyBonus(Skill,Stealth)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Rogue"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="684247b9-08b8-58a3-9e80-1a82cd734c5d"/>
+                    <attribute id="UUID" type="guid" value="743bc1af-c403-5ea0-a892-2e67fb8f1a07"/>
+                </node>
+                /// lifted from UCL table "UCL_Sorcerer" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);Tag(SORCERER);ActionResource(RAW_BonusActionSpellPoint,1,0);ProficiencyBonus(Skill,Deception);ProficiencyBonus(Skill,Arcana);ActionResource(SpellSlot,2,1);ProficiencyBonus(SavingThrow,Constitution);ProficiencyBonus(SavingThrow,Charisma);Proficiency(Daggers);Proficiency(Quarterstaffs);Proficiency(LightCrossbows)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel1;UCL_FullCaster;UCL_MageArmor;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="3d88ba52-2641-56f1-af5d-6d81ecef0f57"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,1);ActionResource(SorceryPoint,2,0);Tag(SORCERER_METAMAGIC)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="accda7d7-3031-58be-8923-1ade78a8dbb8"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="b09476b9-6ac9-5ba2-bc58-208339101ca1"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,2);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="185ce0a1-9d30-5dd7-ab0d-e8fb809df8b6"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,2,3);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel3;UnlockedSpellSlotLevel3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="56b6df1e-9e40-5507-8add-e4415f14cd98"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,3);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_FullCasterPts_6"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_FullCasterPts_5"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="a51023d1-c558-5151-8e19-54b0e08b3aae"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,1,4);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel4"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="da2dd62b-5c63-513b-b785-d47f3260a338"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="ActionResource(SpellSlot,1,4);ActionResource(SorceryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Sorcerer"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="bebfd34f-095d-5e92-a687-0187b175c298"/>
+                    <attribute id="UUID" type="guid" value="a4244ba0-8725-5ea5-ab66-0706ab756b2a"/>
+                </node>
+                /// lifted from UCL table "UCL_SwordsCollege" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(BARD_SWORDS);Proficiency(MediumArmor);Proficiency(Scimitars);Proficiency(Rapiers)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_SwordsCollege"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_CanUseFlourish"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="5854f4a8-6af7-5d22-83bc-99ffde045456"/>
+                    <attribute id="UUID" type="guid" value="bcd1999b-2950-52a5-829a-bdfe56ff67c1"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_SwordsCollege"/>
+                    <attribute id="PassivesAdded" type="LSString" value="ExtraAttack"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="5854f4a8-6af7-5d22-83bc-99ffde045456"/>
+                    <attribute id="UUID" type="guid" value="b330723d-8468-5967-9ffd-73dbc746e9eb"/>
+                </node>
+                /// lifted from UCL table "UCL_Warlock" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(11);Tag(WARLOCK);ProficiencyBonus(Skill,Deception);ProficiencyBonus(Skill,History);ActionResource(WarlockSpellSlot,1,1);ProficiencyBonus(SavingThrow,Wisdom);ProficiencyBonus(SavingThrow,Charisma);Proficiency(LightArmor);Proficiency(SimpleWeapons)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_CanEldritchBlast_1;UCL_FullCaster;UCL_UnlockedWarlockSpellSlotLevel1;UCL_ArmorOfAgathys;UnlockedWarlockSpellSlotLevel1;UCL_CanArmorOfAgathys_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="ddceaf01-0e02-5273-9ff5-bd2061be8576"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(WarlockSpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="5badf57d-f9a5-5306-b455-ed807eb869c0"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(WarlockSpellSlot,2,2);ActionResourceOverride(WarlockSpellSlot,0,1)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel2;UnlockedWarlockSpellSlotLevel2;UCL_CanArmorOfAgathys_2"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel1;UCL_CanArmorOfAgathys_1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="310ab0bf-753d-5443-8225-3d715fb83aec"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="c0f79610-8224-53c7-8972-60491cbe047b"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(WarlockSpellSlot,2,3);ActionResourceOverride(WarlockSpellSlot,0,2)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_CanEldritchBlast_2;UCL_UnlockedWarlockSpellSlotLevel3;UCL_CanArmorOfAgathys_3;ThirstingBlade_Check;ThirstingBlade_Blade;ThirstingBlade_Tome;UnlockedWarlockSpellSlotLevel3"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_CanEldritchBlast_1;UCL_UnlockedWarlockSpellSlotLevel2;UCL_CanArmorOfAgathys_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="3f8523af-a8a3-5d81-8d1d-40f9ca838d47"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="b1bf03cc-1568-5138-b2cf-f4be52410c63"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(WarlockSpellSlot,2,4);ActionResourceOverride(WarlockSpellSlot,0,3)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel4;UCL_CanArmorOfAgathys_4"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel3;UCL_CanArmorOfAgathys_3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="371b9e4a-c783-55b7-8d1b-38608b9d1027"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="0617a3c1-e0e7-59cc-b686-4564e10e6d2a"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);ActionResource(WarlockSpellSlot,2,5);ActionResourceOverride(WarlockSpellSlot,0,4)"/>
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel5;UCL_CanArmorOfAgathys_5"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_UnlockedWarlockSpellSlotLevel4;UCL_CanArmorOfAgathys_4"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="b966964a-5dfa-56f1-a094-f5a9b9cc8d29"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8)"/>
+                    <attribute id="Level" type="uint8" value="10"/>
+                    <attribute id="Name" type="LSString" value="UCL_Warlock"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_CanEldritchBlast_3"/>
+                    <attribute id="PassivesRemoved" type="LSString" value="UCL_CanEldritchBlast_2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="34cbb1fb-6595-5cba-9dce-a746ef4a585b"/>
+                    <attribute id="UUID" type="guid" value="5f1d090f-64e5-5f12-a384-fd6d5e4d773a"/>
+                </node>
+                /// lifted from UCL table "UCL_WildMagic" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Tag(SORCERER_WILDMAGIC);ActionResource(TidesOfChaos,1,0)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_WildMagic"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_TidesOfChaos;TidesOfChaos_Unlock;UCL_WildMagic"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c4fc4e88-0fb6-5c5c-a159-dac4d5b562ff"/>
+                    <attribute id="UUID" type="guid" value="71cc089f-b130-5dcc-9aff-49ca2abb6973"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_WildMagic"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_BendLuck"/>
+                    <attribute id="ProgressionType" type="uint8" value="1"/>
+                    <attribute id="TableUUID" type="guid" value="c4fc4e88-0fb6-5c5c-a159-dac4d5b562ff"/>
+                    <attribute id="UUID" type="guid" value="b6cd6744-f6ef-50aa-937e-61085332a1df"/>
+                </node>
+                /// lifted from UCL table "UCL_Wizard" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(9);Tag(WIZARD);ProficiencyBonus(Skill,Arcana);ProficiencyBonus(Skill,Investigation);ActionResource(SpellSlot,2,1);ProficiencyBonus(SavingThrow,Intelligence);ProficiencyBonus(SavingThrow,Wisdom);Proficiency(Daggers);Proficiency(Quarterstaffs);Proficiency(LightCrossbows);ActionResource(ArcaneRecoveryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel1;UCL_FullCaster;UCL_MageArmor;UnlockedSpellSlotLevel1"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="Selectors" type="LSString" value="AddSpells(34c3321d-75ab-4b50-a44d-cbac8705a360,,,,AlwaysPrepared)"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="b3c20f81-388f-566e-8cae-5384f73e2b62"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,1)"/>
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="f9dddb0b-612c-5808-90bf-d0c50fc30824"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,1,1);ActionResource(SpellSlot,2,2);ActionResource(ArcaneRecoveryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="3"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel2;UnlockedSpellSlotLevel2"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="da11f431-3ce6-53e1-9111-d466ee02cc0c"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,2)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="1a8baa22-423a-55f0-a49c-6c6b8cad5103"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,2,3);ActionResource(ArcaneRecoveryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="5"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel3;UnlockedSpellSlotLevel3"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="b57386be-3c26-568d-80a3-8b526d51bb85"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,3)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="471f3ef2-9f82-5fda-88d5-a828ba783737"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,1,4);ActionResource(ArcaneRecoveryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="7"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel4"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="d43c78e5-9566-5b7f-b9c1-f40eac6ead1e"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(8);ActionResource(SpellSlot,1,4)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="4036d426-1823-503c-86d6-9fd5e938a074"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="IncreaseMaxHP(7);ActionResource(SpellSlot,1,4);ActionResource(SpellSlot,1,5);ActionResource(ArcaneRecoveryPoint,1,0)"/>
+                    <attribute id="Level" type="uint8" value="9"/>
+                    <attribute id="Name" type="LSString" value="UCL_Wizard"/>
+                    <attribute id="PassivesAdded" type="LSString" value="UCL_UnlockedSpellSlotLevel5"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="fec0250d-1975-504e-8f80-c2cbc1adb205"/>
+                    <attribute id="UUID" type="guid" value="9fce8dc4-184b-5041-8eb7-f0a431ee9ef1"/>
+                </node>
+                /// lifted from UCL table "UCL_Generic_Cha_Asi" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Charisma,2,20)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Cha_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="918f61b7-75b8-515e-a9b0-d61e7972659c"/>
+                    <attribute id="UUID" type="guid" value="a2353e66-e345-5e56-934a-c7e5e609b013"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Charisma,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Cha_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="918f61b7-75b8-515e-a9b0-d61e7972659c"/>
+                    <attribute id="UUID" type="guid" value="2e7bbde2-34a9-5b20-9dfb-fd442432554d"/>
+                </node>
+                /// lifted from UCL table "UCL_Generic_Dex_Asi" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Dexterity,2,20)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Dex_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="216d26be-54b3-5afa-b214-d6362c4503ca"/>
+                    <attribute id="UUID" type="guid" value="53a504c7-1285-5d46-b0d4-7483de505b2c"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Dexterity,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Dex_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="216d26be-54b3-5afa-b214-d6362c4503ca"/>
+                    <attribute id="UUID" type="guid" value="4722c9e7-2070-51b8-85f5-f0ebd86d0a5d"/>
+                </node>
+                /// lifted from UCL table "UCL_Generic_Int_Asi" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Intelligence,2,20)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Int_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="e304b9bf-4a0c-5906-bb14-cebc11c09b84"/>
+                    <attribute id="UUID" type="guid" value="e4a4e768-1d03-52c3-98e4-c339a4bff3d2"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Intelligence,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Int_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="e304b9bf-4a0c-5906-bb14-cebc11c09b84"/>
+                    <attribute id="UUID" type="guid" value="d3410168-29e8-536a-ab0f-f79b7a975680"/>
+                </node>
+                /// lifted from UCL table "UCL_Generic_Str_Asi" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Strength,2,20)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Str_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="863da459-5f6e-51a1-a987-45c38710f71e"/>
+                    <attribute id="UUID" type="guid" value="839cd2b7-0f69-5ff0-acfb-efbb0dc1e4f5"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Strength,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Str_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="863da459-5f6e-51a1-a987-45c38710f71e"/>
+                    <attribute id="UUID" type="guid" value="cf5948f2-0c7e-5dbd-9034-3cb79ab8958b"/>
+                </node>
+                /// lifted from UCL table "UCL_Generic_Wis_Asi" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Wisdom,2,20)"/>
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Wis_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="a52a9e84-3bda-5a41-bb79-e77058e49e6d"/>
+                    <attribute id="UUID" type="guid" value="df8be147-4faf-54b0-8d8a-929fe8269bbe"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Wisdom,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Generic_Wis_Asi"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="a52a9e84-3bda-5a41-bb79-e77058e49e6d"/>
+                    <attribute id="UUID" type="guid" value="5e099a0f-3720-5dff-b851-138e60eab884"/>
+                </node>
+                /// lifted from UCL table "UCL_Fighter_TwoHander" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="4"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter_TwoHander"/>
+                    <attribute id="PassivesAdded" type="LSString" value="GreatWeaponMaster_BonusDamage;GreatWeaponMaster_BonusAttack"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="55ea5f68-4d13-541e-9b11-bfb2d3a244c1"/>
+                    <attribute id="UUID" type="guid" value="2e2d05fe-9a2e-5ece-a3be-97cb0bb99fb3"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Strength,2,20)"/>
+                    <attribute id="Level" type="uint8" value="6"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter_TwoHander"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="55ea5f68-4d13-541e-9b11-bfb2d3a244c1"/>
+                    <attribute id="UUID" type="guid" value="85a4a6c1-a4eb-5b20-8e2e-e8f11abe22e6"/>
+                </node>
+                <node id="Progression">
+                    <attribute id="Boosts" type="LSString" value="Ability(Strength,2,20)"/>
+                    <attribute id="Level" type="uint8" value="8"/>
+                    <attribute id="Name" type="LSString" value="UCL_Fighter_TwoHander"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="55ea5f68-4d13-541e-9b11-bfb2d3a244c1"/>
+                    <attribute id="UUID" type="guid" value="57f8e8c0-f6a9-5b8d-8484-17f810ecdb25"/>
+                </node>
+                /// lifted from UCL table "UCL_1_FightingStyle_Archery" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="1"/>
+                    <attribute id="Name" type="LSString" value="UCL_1_FightingStyle_Archery"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FightingStyle_Archery"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="8f0f2200-23be-568b-b4eb-1d1fc940f37d"/>
+                    <attribute id="UUID" type="guid" value="e92787a3-8993-597a-8c32-4fa5d9ee964f"/>
+                </node>
+                /// lifted from UCL table "UCL_2_FightingStyle_GreatWeaponFighting" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_2_FightingStyle_GreatWeaponFighting"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FightingStyle_GreatWeaponFighting"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="ff837d58-d6df-53ff-b8a0-a3860b1f0420"/>
+                    <attribute id="UUID" type="guid" value="a3a415e4-de5a-580b-b94c-104fa5ed4ebd"/>
+                </node>
+                /// lifted from UCL table "UCL_2_FightingStyle_TwoWeaponFighting" (tools/lift_ucl_progressions.py; HP scale tools/ucl_hp_scale.txt)
+                <node id="Progression">
+                    <attribute id="Level" type="uint8" value="2"/>
+                    <attribute id="Name" type="LSString" value="UCL_2_FightingStyle_TwoWeaponFighting"/>
+                    <attribute id="PassivesAdded" type="LSString" value="FightingStyle_TwoWeaponFighting"/>
+                    <attribute id="ProgressionType" type="uint8" value="0"/>
+                    <attribute id="TableUUID" type="guid" value="e49bffbd-3f9b-551a-be36-900263db1ae5"/>
+                    <attribute id="UUID" type="guid" value="503ec18f-04e1-5b1b-8fa9-9c962d12ab51"/>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

@@ -29,7 +29,11 @@ Data sources (all repo-local, read-only):
   - CHAOST base HP .... mods/chaos-reinforcements/Public/ChaosReinforcements/
                          Stats/Generated/Data/CHAOS_Teams.txt (Vitality +
                          Progressions per entry) + tools/ucl_progressions_digest.json
-                         (flat per-level IncreaseMaxHP grants of the UCL tables)
+                         (flat per-level IncreaseMaxHP grants of the referenced
+                         tables — regenerated from our LIFTED
+                         Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
+                         by tools/lift_ucl_progressions.py's pipeline; originally
+                         UCL's tables, see tools/ucl_lift_map.json)
   - Monster base HP ... mods/.../ScriptExtender/Lua/Server/CreatureDB.lua (hp/lvl tags)
   - HEALTHBOOST_HARDCORE
       vanilla ......... bg3-vanilla-data/Shared/.../Status_BOOST.txt
