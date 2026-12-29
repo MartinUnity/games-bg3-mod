@@ -522,15 +522,17 @@ looked identical and only BARE differed. Gear readback proved real Breast items/
 10/11/14/17 respectively (REFUGEE 14), but HEAVY still showed the refugee outfit at AC 17. The packs work
 mechanically, not as visual composition on this CVRID.
 
-**029-3 update:** the latest five role BARE+REFUGEE pairs all gear-confirmed their intended stat / L8 /
-Halfling with empty default sets and zero occupied slots; earlier duplicate Barb/Rogue pairs have no gear,
-and no new role screenshots were added, so visual role acceptance is still open. **All six H2Male gear
-readbacks are missing**; the four priority commands are in `029-3-log-analysis.md`. F-REFUGEE gear confirms
-`CHAOST_cleric_L8 / L8 / Halfling`, while F-CIVILIAN confirms **`stat CHAOST_cleric_L8` but level 1 /
-`Halfling_Lightfoot`**—the stat entry survived; level/race inheritance is wrong. Next: male gear + role
-visual verdicts + vanilla refugee-leg comparison, then CVRID-only female variants on the original CHAOST
-parent. The completed capture is `029-3-equipment-investigation.log`; coverage verification passed 44/44.
-See `029-3-log-analysis.md` and GOTCHAS §5.
+**029-4 update: male/role probes are complete.** The four priority male donors now gear-confirm
+`CHAOST_bard_L8 / L8 / Halfling` with empty default sets and zero occupied slots; with their distinct
+screenshots, they have visual + mechanical evidence. The owner reports every **male REFUGEE** variant
+identical to the blue-ish fully clothed H2Brute HEAVY front/back reference. **Do not take duplicate
+screenshots**: those images are a shared reference, not per-role captures; the owner’s verdict plus 029-3’s
+per-role gear closes the male role visual check. Optional H2Male BARE/REFUGEE and H2Female BARE controls
+remain unread. F-CIVILIAN still confirms **`stat CHAOST_cleric_L8` but level 1 / `Halfling_Lightfoot`**;
+F-REFUGEE confirms `CHAOST_cleric_L8 / L8 / Halfling` but still needs its bare-leg compared with vanilla.
+Next: that female leg comparison, then CVRID-only female variants on the original CHAOST parent. The new
+capture is `029-4-equipment-investigation.log`; coverage verification passed **16/16**. See
+`029-4-log-analysis.md` and GOTCHAS §5.
 
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
 029-2 confirmed **1958 among 34076** (exactly +17 total). Front/back visuals are the acceptance test;
