@@ -12,11 +12,11 @@ and ignored; deliberate residuals are allowlisted).
 
 Progression data source: committed digest tools/ucl_progressions_digest.json
 (table -> levels -> boosts/passives), regenerated from our LIFTED
-Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx after the
+Public/ChaosReinforcements/Progressions/Progressions.lsx after the
 2026-12-29 UCL lift (tools/lift_ucl_progressions.py; originally UCL's tables —
 see tools/ucl_lift_map.json). Rebuild with --refresh <path-to-lsx> after
 changing the lifted tables or the HP scale, e.g.:
-  tools/audit_boost_overlap.py --refresh mods/chaos-reinforcements/Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
+  tools/audit_boost_overlap.py --refresh mods/chaos-reinforcements/Public/ChaosReinforcements/Progressions/Progressions.lsx
 
 Exit 1 on any overlap (or if the digest is missing and no --refresh given).
 """
