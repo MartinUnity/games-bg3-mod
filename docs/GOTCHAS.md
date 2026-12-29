@@ -628,6 +628,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   from the root-template `SpellSet` attribute. Custom spells/slots go via per-level
   `DefaultBoosts`: `ActionResource(SpellSlot,n,lvl)` curves + level-gated
   `UnlockSpell(id,,,,ability)` kits (vanilla precedent, v3.38).
+- ⚠️ **Obs031 (2026-12-29): spell-slot resources do NOT prove that caster spells were
+  granted, and `SpellBook` UUID output is not a spell name.** The exact live level-1
+  `HalfElf_Caster` (`HalfElves_Male_High_Zhentarim_Caster`) inherited only
+  `CommonNPCActions`; its six `SpellBook.Spells` prototypes were Jump/Shove/Dash/Throw,
+  MainHandAttack and Topple — zero caster spells. One `d136c5d9-…` action-resource pool
+  read `Level=1, Amount=2, MaxAmount=2`, matching `NPC_Wizard` level 1's
+  `ActionResource(SpellSlot,2,1)`; there was no level-2+ pool. The old `!chaos_kit`
+  repeatedly printed that resource UUID as `SpellUUID`, so use `spell.Id.Prototype` /
+  `OriginatorPrototype` / `SourceType`, not `SpellUUID`, for identity. All eight offline
+  `Tiefling_Caster` candidates had the same relevant chain; the owner's earlier
+  level-2-spell report remains unreproduced and needs an actual spell/combat-log name,
+  not an inference from HP or the level panel. Evidence:
+  `docs/disposable-text/031-3-console.txt`, `031-3-review.md`.
 - Eldritch Blast comes from `UCL_CanEldritchBlast` passives at levels 1/5/10 — NOT a
   spell row.
 - The `DualWielder` feature table does NOT grant Two-Weapon Fighting (only
@@ -840,6 +853,26 @@ promote to AGENTS.md if a session could trip over it without looking.
   `docs/disposable-text/029-4-equipment-investigation.log`, `029-4-log-analysis.md`,
   `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**),
   `screenshots/029-2/SHA256SUMS.txt`, and `docs/disposable-text/030-log-analysis.md` (**37/37**).
+- ⚠️⚠️ **Obs031 native neutral group (2026-12-29): exact root template + visual resource
+  must be read before diagnosing nakedness; equipment success and body composition are
+  independent.** Raw `OriginalTemplate` readbacks identified all six level-1 actors.
+  The naked female Dwarf Ranger (`Dwarves_Female_Hill_Guard_Ranger`) had a REAL equipped
+  `ARM_Breastplate_4814825e-…` and hand crossbow, yet its inherited visual resource has
+  `ShowEquipmentVisuals=False` and only a `Head` slot. The naked female Tiefling Ranger
+  was exactly `Tieflings_Female_Asmodeus_Zhentarim_Ranger`, CVRID `0d301a8e-…`, with
+  `ShowEquipmentVisuals=False` and only `Head/Private Parts/ModestyLeaf/Horns` slots.
+  Conversely, the Gnome Ranger was visibly clothed with empty clothing slots (baked body
+  art), and the Elf Melee was clothed with real hide armor/battleaxe/shield; its live
+  MaxHP 24 matches stats, clearing the apparent panel mismatch. Garment-role weapons landed
+  but Underwear/Boots stayed empty after `LOOK` lines, while medium-armor Dwarf/Elf breast
+  items landed through `TemplateAddTo`/auto-equip. **Do not generalize obs028 into “all
+  EquipMob calls no-op”: the immediate garment-pack route remains suspect, but weapons and
+  some armor do land, and native visual resources independently prevent or preserve the
+  look.** `LOOK` is not equipped-item proof; `LOOK-SKIPPED` is not nakedness proof (the
+  skipped Elf was clothed). A settled pack A/B is still only a diagnostic and needs owner
+  approval because it replaces equipment/changes AC. Evidence: `031-3-review.md`,
+  `031-3-console.txt`, `screenshots/031-2/manifest.md`; verifier **171/171** in
+  `build/obs031-verify.txt`.
 - ⚠️ **Obs030-1/030-2: portrait `Icon` inheritance is independent of body `CharacterVisualResourceID`; paired Icon overrides are the isolated fix.**
   Old/new refugee and civilian front/back captures show no visible body/outfit change within each pair,
   but both NEW CVRID-only variants inherited the original male CHAOST parent's Icon
@@ -860,11 +893,23 @@ promote to AGENTS.md if a session could trip over it without looking.
   `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, `030-1-visual-review.md`,
   `build/obs029-h2-probe/030-portrait-template-evidence.txt`, `icon-probe-review.md`, and
   `icon-installed-verification-98fdbd1.md`.
-- **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
-  template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
-  armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
-  node from RACE_VISUALS — vanilla Guard_Melee/Ranger/Caster bodies per donor race;
-  HalfOrc bodies live in SharedDev/_merged root templates).
+- ✅ **Obs030-3 vanilla control closed (2026-12-29):** the unmodified
+  `BASE_Halflings_Female_Crowd_Refugee_A_770d7241-…` actor (CVRID `e9363efc-…`, level 1,
+  empty default set/all 17 slots) reproduced the same single bare thigh/knee on the same
+  leg as our probe. The bare leg is vanilla donor body-art fidelity for this tested
+  root/no-pack control, not our parent/CVRID override or a missing mod pack; do not try to
+  fix it with another pack. The same capture also live-closed old-filter isolation:
+  `!chaos_look H2Female` spawned exactly its original five actors, separate from the three
+  `H2IconFemale` actors. Evidence: `docs/disposable-text/030-3-vanilla-refugee-review.md`
+  (**9/9**), `screenshots/030-3/manifest.md` + `SHA256SUMS.txt`.
+- ⚠️ **Historical v3.41 shorthand — “BG3 does NOT attach body-armor art to NPC bodies /
+  only hand props attach” is TOO BROAD; do not apply it without the obs028/029/031
+  bullets above and the spawn-time-pack evidence below.** Body art is often BAKED into
+  each template's `CharacterVisualResourceID`, but actual items, AC and some pack
+  composition are real and template-dependent. A mob's appearance therefore needs its
+  exact root/CVRID/visual slots plus slot readback and an eye test (v3.41: gen_teams
+  stamps CVRID per CHAOST node from RACE_VISUALS — vanilla Guard_Melee/Ranger/Caster
+  bodies per donor race; HalfOrc bodies live in SharedDev/_merged root templates).
 - ⚠️ Those generic `<Race>_..._Guard_*` CharacterVisualBank bodies are HALF-COMPOSED:
   one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
   NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
@@ -940,6 +985,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   `RACE_LABEL` team races, otherwise `teamEntry` falls back to a mixed squad.
   Unknown monster races still fail open; every new donor needs an in-game art
   eye test because pack resolution does not prove the garments fit the body.
+  **Obs031 adds three currently missing live aliases:** `Dwarf_GoldHill`,
+  `Elf_HighElf`, and `Halfling_Lightfoot`. The first two produced `LOOK-SKIPPED` and no
+  humanoid HP-guard apply/verify lines in natural group 16; mapped Half-Elf/Tiefling/Gnome
+  controls verified guard `1/1`, hardcore `0/0`. A readable but unmapped race returns
+  `other` from `mobHumanoidState` (fail-open for the Honour boost) and can be typed `?`
+  during combat discovery. Actual `CHAOS_HONOUR_BOOST` application on those two actors was
+  not read back, so do not claim it landed without a status snapshot. Evidence:
+  `docs/disposable-text/031-3-review.md`, `build/obs031-verify.txt`.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
@@ -1183,6 +1236,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   XP-paced triggers read these directly — no XPData curve parsing needed at
   runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
+- ⚠️ **Obs031 exact entity read paths (2026-12-29):** for a runtime character GUID,
+  `Ext.Entity.Get(guid):GetComponent("OriginalTemplate").OriginalTemplate` is the exact
+  root-template MapKey (with `TemplateType="RootTemplate"`); `Data.StatsId` and
+  `EocLevel.Level` independently identify the stats entry and entity level. Actual
+  spell identity is under `GetComponent("SpellBook").Spells` → `spell.Id.Prototype`;
+  `GetComponent("ActionResources").Resources` maps resource UUIDs to entry arrays whose
+  `Level`, `Amount` and `MaxAmount` are readable. Wrap component/entry reads in `pcall`,
+  use `type(x)`/truthiness rather than SE-object `== nil`, and do not retain entity or
+  component references beyond the console call. Use this entity component for character
+  roots; the existing `Osi.GetTemplate` gear helper is an item-template query. This
+  removed the offline candidate ambiguity. Probe/evidence:
+  `docs/disposable-text/031-2-readback.lua`, `031-3-console.txt`.
 
 ## 9. Agent sandbox filesystem (2026-12-26)
 
