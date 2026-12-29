@@ -9,7 +9,7 @@ reference by where it is defined: UCL-custom (the D1-B lift payload), vanilla
 
 Repo layer dirs and our own mods/ workspace count as definition sources, so
 after the phase-1 lift (tools/lift_ucl_progressions.py) the map keeps working:
-used table UUIDs resolve into OUR ChaosProgressions.lsx, and names/UUIDs we
+used table UUIDs resolve into OUR Progressions.lsx, and names/UUIDs we
 have lifted into our workspace classify as "ours" (checked first) — the
 phase-2 acceptance criterion is zero UCL/UNKNOWN classifications.
 
@@ -31,7 +31,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 UCL = pathlib.Path("/tmp/ucl_extract")
 VAN = REPO / "bg3-vanilla-data"
 OURS = REPO / "mods/chaos-reinforcements/Public"
-OUR_LSX = OURS / "ChaosReinforcements/Progressions/ChaosProgressions.lsx"
+OUR_LSX = OURS / "ChaosReinforcements/Progressions/Progressions.lsx"
 OUT = REPO / "variant-review" / "ucl-closure-map.txt"
 UUIDRE = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 ENTRY_FNS = {"UnlockSpell", "AddSpell", "ApplyStatus"}
@@ -53,7 +53,7 @@ def used_ucl_tables():
 
 def collect_references(used):
     """All entry names + UUIDs referenced by the used tables' progression nodes.
-    Parses BOTH UCL's Progressions.lsx and our lifted ChaosProgressions.lsx
+    Parses BOTH UCL's Progressions.lsx and our lifted Progressions.lsx
     (post-repoint the used UUIDs live in ours; pre-repoint in UCL's)."""
     by_table = {}
     for lsx in (UCL / "Public/UtutsCoreLibrary/Progressions/Progressions.lsx", OUR_LSX):

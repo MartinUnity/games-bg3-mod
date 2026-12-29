@@ -83,6 +83,8 @@ def boot():
     fn = LOAD(src)
     assert fn is not None, "Common.lua does not parse"
     fn()
+    # This suite tests trigger wiring, not backend timing (covered in sim_hp_gates).
+    LUA.execute('LedgerBackend = function () return "modvar" end')
 
 
 def g():

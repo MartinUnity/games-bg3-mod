@@ -9,15 +9,18 @@ for the whole session. The fallback half was wrong too: it tested HEALTHBOOST_HA
 and `_Hero` (every player character) replaces `_Base`'s DifficultyStatuses, so players never carry it.
 
 This drives the real Common.lua against a mock world: a refused read, an honour fact that only
-appears with the level, a hard status that only sits on mobs, and a host that carries the status
-anyway (must NOT read as tactician).
+appears with the level, a hard status that only sits on mobs, a host that carries the status
+anyway (must NOT read as tactician), and (obs 027-10) authoritative ruleset evidence when every
+CHAOST humanoid is immunity-guarded and no mob carries the hard status. Legacy fallback sections
+remain unchanged.
 
-Usage: /tmp/luachk/bin/python tools/sim_difficulty_probe.py
+Usage: /tmp/opencode/luachk/bin/python3 tools/sim_difficulty_probe.py [Common.lua path]
 """
 import sys
 import lupa
 
-TARGET = ("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
+TARGET = (sys.argv[1] if len(sys.argv) > 1 else
+          "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
           "ScriptExtender/Lua/Server/Common.lua")
 
 LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
@@ -63,7 +66,8 @@ Ext.RegisterConsoleCommand = function (name, fn) rec.commands[name] = fn end
 
 -- mock world: SIM drives what the engine reports; `rec.reads` counts Osiris DB reads so the
 -- "never read at SessionLoaded" rule is checkable, not just asserted in a comment.
-SIM = { honour = "throw", players = {}, combat = {}, hard = {} }
+SIM = { honour = "throw", players = {}, combat = {}, hard = {},
+        ruleset = { available = false, raw = "STATUS_EASY", hard = 0, honour = 0 } }
 
 Osi = proxy()
 Osi.GetHostCharacter = function () return "host-guid" end
@@ -82,6 +86,20 @@ Osi.DB_HonorMode_Enabled = {
         return {}
     end,
 }
+Osi.GetRulesetModifierString = function ()
+    if not SIM.ruleset.available then return nil end
+    return SIM.ruleset.raw
+end
+Osi.CheckRulesetModifierString = function (_, value)
+    if not SIM.ruleset.available then return nil end
+    if value == "STATUS_HARD" and SIM.ruleset.hard == 1 then return 1 end
+    return 0
+end
+Osi.CheckRulesetModifierBool = function (_, value)
+    if not SIM.ruleset.available then return nil end
+    if value == 1 and SIM.ruleset.honour == 1 then return 1 end
+    return 0
+end
 Osi.DB_Players = { Get = function () return SIM.players end }
 Osi.DB_Is_InCombat = { Get = function () return SIM.combat end }
 Osi.HasActiveStatus = function (guid, status)
@@ -93,6 +111,12 @@ end
 
 -- helpers the python side drives
 function simHonour(v) SIM.honour = v end
+function simRuleset(available, raw, hard, honour)
+    SIM.ruleset.available = available
+    SIM.ruleset.raw = raw
+    SIM.ruleset.hard = hard
+    SIM.ruleset.honour = honour
+end
 function simList(slot, ...) SIM[slot] = { ... } end
 function simTick(ms) rec.clock = rec.clock + ms end
 function simFireSessionLoaded()
@@ -185,6 +209,7 @@ def main():
     print("\n== B. SessionLoaded must not touch Osiris (the obs #013 bug) ==")
     simHonour = g().simHonour
     simList = g().simList
+    simRuleset = g().simRuleset
     simTick = g().simTick
     g().rec.reads = 0
     session_loaded()
@@ -270,6 +295,33 @@ def main():
     simHonour("row")
     simTick(20000)
     check("and the probe then answers for itself", tier() == "honour", tier())
+
+    print("\n== H. ruleset evidence survives an all-guarded CHAOST fight ==")
+    simRuleset(False, "STATUS_EASY", 0, 0)   # legacy sections above use the fallback
+    reset()
+    simHonour("throw")                        # any fallback DB read would be refused
+    simList("combat", "chaos-humanoid-1", "chaos-humanoid-2")
+    simList("hard")                           # every CHAOST humanoid is immunity-guarded
+    simRuleset(True, "STATUS_HARD", 1, 0)
+    g().rec.reads = 0
+    check("STATUS_HARD ruleset reads tactician with ZERO hard-status mobs",
+          tier() == "tactician", tier() + " | " + evidence())
+    check("the tactical evidence names the ruleset, not a mob",
+          "ruleset CHARACTER_STATS=STATUS_HARD" in evidence(), evidence())
+    check("the authoritative ruleset path performs no fallback DB read",
+          g().rec.reads == 0, g().rec.reads)
+
+    reset()
+    simRuleset(True, "STATUS_HARD", 1, 1)
+    check("HONOUR ruleset wins even when the legacy honour DB read is refused",
+          tier() == "honour", tier() + " | " + evidence())
+
+    reset()
+    simRuleset(True, "STATUS_EASY", 0, 0)
+    simList("hard", "chaos-humanoid-1")       # stale/foreign status must not override ruleset
+    check("available ruleset is authoritative for a baseline reading too",
+          tier() == "baseline", tier() + " | " + evidence())
+    simRuleset(False, "STATUS_EASY", 0, 0)
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]

@@ -171,7 +171,14 @@ local lastLoggedTier = nil
 local lastProbeMs = nil
 local PROBE_RETRY_MS = 15000  -- a provisional "baseline" is re-probed at most this often
 local HARD_STATUS = "HEALTHBOOST_HARDCORE"
+local HP_GUARD_STATUS = "CHAOS_HUMANOID_HP_GUARD"
+local RULESET_CHARACTER_STATS = "CHARACTER_STATS_DIFFICULTY_7d788f28-1df5-474b-b106-4f8d0b6de928"
+local RULESET_HONOUR = "HONOUR_STATS_ef0506df-da9f-40e2-903a-1349523c1ae4"
 local PROBE_SUBJECTS = 8      -- status checks per probe (any fight fits, no per-frame cost)
+
+local function statusOn(value)
+    return value == 1 or value == true
+end
 
 -- v3.103 (obs #013): the old probe ran INSIDE the SessionLoaded handler (+4 s) and cached its
 -- answer for the whole session. Two things made that always read "baseline", so every honour
@@ -220,14 +227,43 @@ local function hardEvidence()
     return false, HARD_STATUS .. " absent on " .. tested .. " mob(s) tested"
 end
 
+-- v4.4 obs 027-10: the ruleset itself is the independent difficulty witness. The old
+-- hard-status probe stops working when every mob in an all-CHAOST fight carries the new
+-- humanoid immunity guard. Live Honour readback: GetRulesetModifierString -> STATUS_HARD,
+-- CheckRulesetModifierString(..., "STATUS_HARD") -> 1, CheckRulesetModifierBool(HONOUR, 1) -> 1.
+-- Returns available, honour, hard, honourEvidence, hardEvidence. Unavailable means the
+-- caller should use the legacy DB/mob fallback below (including restricted-context reads).
+local function rulesetEvidence()
+    local okRaw, raw = pcall(Osi.GetRulesetModifierString, RULESET_CHARACTER_STATS)
+    local okHard, hard = pcall(Osi.CheckRulesetModifierString, RULESET_CHARACTER_STATS, "STATUS_HARD")
+    local okHon, hon = pcall(Osi.CheckRulesetModifierBool, RULESET_HONOUR, 1)
+    if not okHard or not okHon or type(hard) == "nil" or type(hon) == "nil" then
+        local why = "ruleset queries unavailable (hard " .. tostring(okHard) .. "/" .. tostring(hard) ..
+                    ", honour " .. tostring(okHon) .. "/" .. tostring(hon) .. ")"
+        return false, false, false, why, why
+    end
+    local rawText = okRaw and tostring(raw) or "raw query unavailable"
+    return true, statusOn(hon), statusOn(hard),
+        "ruleset HONOUR=" .. tostring(hon),
+        "ruleset CHARACTER_STATS=" .. rawText .. " / STATUS_HARD=" .. tostring(hard)
+end
+
 function difficultyEvidence() return tierEvidence end
 
 -- Runs a probe. A positive tier is cached for the session (difficulty is fixed per savegame);
 -- "baseline" is kept PROVISIONAL so the next roll point tries again. Logs on change or when
 -- forced from a hook / the console.
 function ProbeDifficulty(origin)
-    local hon, evH = honourEvidence()
-    local hard, evHard = hardEvidence()
+    local rsOk, rsHon, rsHard, rsEvH, rsEvHard = rulesetEvidence()
+    local hon, hard, evH, evHard
+    if rsOk then
+        hon, hard, evH, evHard = rsHon, rsHard, rsEvH, rsEvHard
+    else
+        hon, evH = honourEvidence()
+        hard, evHard = hardEvidence()
+        evH = evH .. " | " .. rsEvH
+        evHard = evHard .. " | " .. rsEvHard
+    end
     if hard then hardSeen = true end
     local tier, how = forcedTier, "override"
     if not tier then
@@ -291,6 +327,13 @@ HUMANOID_RACES = {
     Dwarf = true, Human = true, HalfOrc = true, Githyanki = true, Gith = true,
     Tiefling = true, DrowElf = true, ElfHigh = true, Elf = true, HalfElf = true,
     Halfling = true, Bugbear = true, Gnoll = true, Meazel = true,
+    -- Live Osi.GetRace subrace strings (obs 027 + earlier discovery logs). These
+    -- must stay aligned with RACE_TO_TYPE and RACE_TO_DONOR below: without them
+    -- wild humanoids miss both the HP guardrails and their garment pack.
+    Elf_WoodElf = true, Drow_LolthSworn = true,
+    HalfElf_High = true, HalfElf_Drow = true,
+    Gnome_Deep = true, Gnome_Rock = true, Dragonborn_Gold = true,
+    Tiefling_Asmodeus = true, Tiefling_Mephistopeles = true,
 }
 function isHumanoidRace(race)
     return race ~= nil and HUMANOID_RACES[tostring(race)] == true
@@ -361,11 +404,16 @@ end
 -- (CHAOST_ prefix at team spawn sites, t == "Humanoid" for typed world enemies),
 -- otherwise the race is read live. Unknown or unreadable races fail OPEN (treated
 -- as NOT humanoid) to preserve current behavior for unmapped mobs.
-function mobIsHumanoid(guid, hint)
-    if hint == true then return true end
+local function mobHumanoidState(guid, hint)
+    if hint == true then return "humanoid" end
     local okR, race = pcall(Osi.GetRace, guid, 0)
-    if okR and race ~= nil and isHumanoidRace(race) then return true end
-    return false
+    if not okR or type(race) == "nil" or tostring(race) == "" then return "unknown" end
+    if isHumanoidRace(race) then return "humanoid" end
+    return "other"   -- readable non-humanoid OR unmapped race: preserve fail-open, no retry
+end
+
+function mobIsHumanoid(guid, hint)
+    return mobHumanoidState(guid, hint) == "humanoid"
 end
 
 function applyHonourBoost(guid, skipHumanoid)
@@ -388,44 +436,119 @@ function applyHonourBoost(guid, skipHumanoid)
     end)
 end
 
--- v4.4 (owner 2026-12-28, beta feedback "humanoids still have way too much health";
--- approach pick: remove HEALTHBOOST for humanoids entirely - scale 0.00). The engine
--- applies HEALTHBOOST_HARDCORE to every non-player character via _Base
--- DifficultyStatuses ("STATUS_HARD: HEALTHBOOST_HARDCORE"); _Hero REPLACES that field
--- for players, so only mobs carry it. Stats cannot split humanoid/monster (same _Base
--- chain), so strip it Lua-side at spawn: RemoveStatus removes the WHOLE status
--- instance - the percentage AND the rolled dice (extended's 1d20 included), which a
--- %-trim status cannot do. Monsters keep the boost; unknown races fail OPEN (kept),
--- same policy as applyHonourBoost. Ground truth is HasActiveStatus, not the tier
--- probe: if the status is present it is stripped even when the tier reads baseline.
--- ⚠ Engine semantics UNPROVEN in-game (deferred-clamp evidence rule, HANDOVER v4.3):
--- MaxHP recalculation on removal, late application timing, save/reload
--- re-application. Verify with a measured boosted humanoid before shipping; every
--- strip (and every miss) is logged.
-function stripHardcoreHealthBoost(guid, humanoidHint)
-    if not guid or guid == "" then return end
-    if not mobIsHumanoid(guid, humanoidHint) then return end
-    local okH, has = pcall(Osi.HasActiveStatus, guid, HARD_STATUS)
-    if okH and (has == 1 or has == true) then
-        local ok, err = pcall(Osi.RemoveStatus, guid, HARD_STATUS, guid)
-        log("hardcore HP boost stripped (humanoid, v4.4):", guid,
-            ok and "ok" or ("threw: " .. tostring(err)))
-        return
+-- v4.4 obs 027-9/027-10: removing HEALTHBOOST_HARDCORE cannot work on its own. A live
+-- explicit-null removal immediately read count/active/applied = 0/0/0, then the difficulty
+-- route created a NEW handle, sync entity and boost entities within 500 ms and rerolled HP.
+-- The proven fix is a permanent hidden CHAOS_HUMANOID_HP_GUARD status whose only boost is
+-- StatusImmunity(HEALTHBOOST_HARDCORE). In the live A/B its application cleared the existing
+-- instance without any RemoveStatus call and kept hardcore absent through +10 s (MaxHP
+-- 112 -> 99, hardcore's HP/attack/DC boost entities gone). Monsters and players are untouched;
+-- unknown races keep the existing fail-OPEN policy, with two bounded retries only for a
+-- transient GetRace error/empty read. Apply on every tier: the guard is cheap, and waiting
+-- for a difficulty reading previously missed late application.
+--
+-- Returns true only when ApplyStatus was SENT, never when removal/verification succeeded.
+-- Verification is read-only and bounded to two readbacks; there is deliberately no removal loop.
+local HP_GUARD_PENDING = {}
+local HP_GUARD_RETRY_LEASE_MS = 10000
+local function retryHumanoidRaceRead(guid)
+    local pending = HP_GUARD_PENDING[guid]
+    if pending then
+        local now = MonotonicMs()
+        if now and now - pending.at < HP_GUARD_RETRY_LEASE_MS then return false end
+        -- A lost callback must not suppress this guid for the rest of the session.
+        HP_GUARD_PENDING[guid] = nil
+        log("humanoid HP guard: race-retry lease expired; re-arming:", guid)
     end
-    if difficultyTier() == "baseline" then return end   -- STATUS_HARD never fires
-    -- not active at spawn on a hard tier: the difficulty status may land a frame
-    -- after CreateAtObject - re-check once, acting only if it is present by then
-    log("hardcore HP boost strip:", guid, "not active at spawn - deferred re-check armed")
-    pcall(Ext.Timer.WaitFor, 500, function ()
+    local token = { at = MonotonicMs() or 0 }
+    HP_GUARD_PENDING[guid] = token
+    local function clearPending()
+        if HP_GUARD_PENDING[guid] == token then HP_GUARD_PENDING[guid] = nil end
+    end
+    log("humanoid HP guard: race unreadable; bounded retry armed:", guid)
+    local attempts = 0
+    local function retry()
+        if HP_GUARD_PENDING[guid] ~= token then return end   -- stale callback after lease re-arm
+        attempts = attempts + 1
         local okD, dead = pcall(Osi.IsDead, guid)
-        if okD and (dead == 1 or dead == true) then return end
-        local okH2, has2 = pcall(Osi.HasActiveStatus, guid, HARD_STATUS)
-        if okH2 and (has2 == 1 or has2 == true) then
-            local ok2, err2 = pcall(Osi.RemoveStatus, guid, HARD_STATUS, guid)
-            log("hardcore HP boost stripped (humanoid, v4.4, +500ms):", guid,
-                ok2 and "ok" or ("threw: " .. tostring(err2)))
+        if okD and statusOn(dead) then
+            clearPending()
+            return
         end
-    end)
+        local state = mobHumanoidState(guid)
+        if state == "humanoid" then
+            clearPending()
+            applyHumanoidHpGuard(guid, true)   -- race is now proven; use the explicit hint
+            return
+        end
+        if state == "other" or attempts >= 2 then
+            clearPending()
+            if state == "unknown" then
+                log("humanoid HP guard: race still unreadable after two retries;",
+                    "fail open without guard:", guid)
+            end
+            return
+        end
+        pcall(Ext.Timer.WaitForRealtime, 2000, retry)
+    end
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, retry)
+    if not okT then
+        clearPending()
+        log("humanoid HP guard race-retry timer threw for", guid, "-", tostring(errT))
+    end
+    return true
+end
+
+function applyHumanoidHpGuard(guid, humanoidHint)
+    if not guid or guid == "" then return false end
+    local state = mobHumanoidState(guid, humanoidHint)
+    if state == "other" then return false end
+    if state == "unknown" then
+        retryHumanoidRaceRead(guid)
+        return false   -- no ApplyStatus sent yet; the bounded retry may still prove humanoid
+    end
+    local okG, applied = pcall(Osi.HasAppliedStatus, guid, HP_GUARD_STATUS)
+    if not okG then
+        okG, applied = pcall(Osi.HasActiveStatus, guid, HP_GUARD_STATUS)
+    end
+    if okG and statusOn(applied) then return false end   -- already active or settling
+
+    local okA, err = pcall(Osi.ApplyStatus, guid, HP_GUARD_STATUS, -1, 1, guid)
+    if not okA then
+        log("humanoid HP guard apply threw for", guid, "-", tostring(err))
+        return false
+    end
+    log("humanoid HP guard apply sent (", HP_GUARD_STATUS, "):", guid)
+
+    local attempts = 0
+    local function verify()
+        attempts = attempts + 1
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and statusOn(dead) then return end
+        local okGA, guardActive = pcall(Osi.HasActiveStatus, guid, HP_GUARD_STATUS)
+        local okGP, guardApplied = pcall(Osi.HasAppliedStatus, guid, HP_GUARD_STATUS)
+        local okHA, hardActive = pcall(Osi.HasActiveStatus, guid, HARD_STATUS)
+        local okHP, hardApplied = pcall(Osi.HasAppliedStatus, guid, HARD_STATUS)
+        local guardOn = okGA and statusOn(guardActive)
+        if not okGA then guardOn = okGP and statusOn(guardApplied) end
+        local hardOn = (okHA and statusOn(hardActive)) or (okHP and statusOn(hardApplied))
+        if guardOn and not hardOn then
+            log("humanoid HP guard verified:", guid,
+                "guard active/applied", tostring(guardActive), "/", tostring(guardApplied),
+                "hardcore active/applied", tostring(hardActive), "/", tostring(hardApplied))
+            return
+        end
+        if attempts < 2 then
+            pcall(Ext.Timer.WaitForRealtime, 2000, verify)
+        else
+            log("humanoid HP guard WARNING: not verified after two readbacks:", guid,
+                "guard active/applied", tostring(guardActive), "/", tostring(guardApplied),
+                "hardcore active/applied", tostring(hardActive), "/", tostring(hardApplied))
+        end
+    end
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, verify)
+    if not okT then log("humanoid HP guard verify timer threw for", guid, "-", tostring(errT)) end
+    return true
 end
 
 -- registry of every character THIS MOD spawned (wave reinforcements + wild groups):
@@ -577,6 +700,85 @@ function RebuildSpawnRegistry()
         end
         if n > 0 then log("registry:", n, "spawn(s) re-registered from the SpawnNames ledger") end
     end)
+end
+
+-- Migrate humanoids restored from an older save. SpawnNames is modvar-only, so union it with
+-- the PROBED ledger backend (gear owners, leader names and wild-group members) instead of
+-- assuming that one store worked. Every source is already mod-written; vanilla actors are not
+-- enumerated. Combat discovery is the final safety net for a tagged spawn missing from all
+-- ledgers. Returns the number of ApplyStatus calls sent (race retries are not counted).
+function SweepHumanoidHpGuards(tag, attempt)
+    attempt = tonumber(attempt) or 1
+    local sent, candidates = 0, 0
+    local backendPending = false
+    local seen = {}
+    local function add(guid)
+        if not guid or guid == "" then return end
+        guid = tostring(guid)
+        if seen[guid] then return end
+        seen[guid] = true
+        -- Missing/stale ledger rows must not arm per-guid race retries or spam the log.
+        local okE, ent = pcall(Ext.Entity.Get, guid)
+        if not okE or not ent then return end
+        candidates = candidates + 1
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and not statusOn(dead) then
+            if applyHumanoidHpGuard(guid) then sent = sent + 1 end
+        end
+    end
+    pcall(function ()
+        local vars = Ext.Vars.GetModVariables(CHAOS_MODULE_UUID)
+        local names = type(vars) == "table" and vars.SpawnNames or nil
+        if type(names) == "table" then
+            for guid in pairs(names) do add(guid) end
+        end
+        if LedgerBackend then
+            local backend = LedgerBackend()
+            if type(backend) == "nil" then backendPending = true end
+        end
+        if not backendPending and type(LedgerRead) == "function" then
+            local function entries(name)
+                local ok, available, list = pcall(LedgerRead, name)
+                if ok and available and type(list) == "table" then return list end
+                return {}
+            end
+            for _, entry in ipairs(entries("ChaosLeakedGear")) do
+                local owner = tostring(entry):match("^[^|]+|(.+)$")
+                if owner then add(owner) end
+            end
+            for _, entry in ipairs(entries("ChaosLeaderNames")) do
+                local guid = tostring(entry):match("^([^|]+)|")
+                if guid then add(guid) end
+            end
+            for _, entry in ipairs(entries("ChaosGroups")) do
+                local members = tostring(entry):match("^%d+|%d+|%d+|[^|]*|(.+)$")
+                if members then
+                    for guid in members:gmatch("[^,]+") do add(guid) end
+                end
+            end
+        end
+    end)
+    if candidates > 0 then
+        log(tostring(tag or "sweep") .. ": humanoid HP guard scanned", candidates,
+            "remembered spawn(s); apply sent", sent)
+    end
+    if backendPending then
+        if attempt <= 3 then
+            log(tostring(tag or "sweep") .. ": ledger backend not ready - HP guard sweep retry",
+                attempt, "of 3 in 3s")
+            local okT, errT = pcall(Ext.Timer.WaitForRealtime, 3000, function ()
+                pcall(SweepHumanoidHpGuards, tag, attempt + 1)
+            end)
+            if not okT then
+                log(tostring(tag or "sweep") .. ": HP guard sweep retry timer threw -",
+                    tostring(errT), "; combat discovery remains the fallback")
+            end
+        else
+            log(tostring(tag or "sweep") ..
+                ": ledger backend still undecided; probed ledgers skipped - combat discovery remains")
+        end
+    end
+    return sent
 end
 
 -- "is this ours?" used to live here; v3.104 moved it next to the tag constant above so the
@@ -871,13 +1073,23 @@ RACE_TO_DONOR = {
     Tiefling = "tiefling", Githyanki = "gith",
     Goblin = "goblin", Goblinoid = "goblin", Hobgoblin = "goblin",
     HalfOrc = "halforc",
+    -- Same live subrace strings as HUMANOID_RACES (obs 027). Donor packs are
+    -- existing vanilla sets; unknown monster races still get no outfit.
+    Elf_WoodElf = "elf", Drow_LolthSworn = "elf",
+    HalfElf_High = "halfelf", HalfElf_Drow = "halfelf",
+    Gnome_Deep = "gnome", Gnome_Rock = "gnome", Dragonborn_Gold = "dragonborn",
+    Tiefling_Asmodeus = "tiefling", Tiefling_Mephistopeles = "tiefling",
 }
 
 function dominantRaceKey(enemies)
     local counts = {}
     for _, e in ipairs(enemies) do
         local k = RACE_TO_DONOR[e.race]
-        if k then counts[k] = (counts[k] or 0) + 1 end
+        -- Clothing donors can be finer than the CHAOST team roster (gnome and
+        -- dragonborn have underwear packs but no team templates). Do not let
+        -- those keys win here: teamEntry would then fall back to ALL races and
+        -- break the existing race-coherence behavior.
+        if k and RACE_LABEL[k] then counts[k] = (counts[k] or 0) + 1 end
     end
     local best, n = nil, 0
     for k, c in pairs(counts) do if c > n then best, n = k, c end end
@@ -1668,6 +1880,7 @@ function RunLoadWork(origin)
     pcall(ReportStorePersistence)   -- v3.61: did the backend survive the save at all?
     pcall(ReportLedgerSizes)
     pcall(RebuildSpawnRegistry)     -- v3.104: survivors of a save are "ours" again before any sweep
+    pcall(SweepHumanoidHpGuards, "load")  -- v4.4 obs 027-10: migrate restored humanoids
     pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
     pcall(ReportProbeSpawns)
 end

@@ -503,8 +503,8 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
         applyHonourBoost(mob, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
         -- v3.75: honour-only random buff on our wild spawns too; v4.1: CHAOST team
         -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
-        -- v4.4: humanoids also get NO HEALTHBOOST_HARDCORE (stripped at spawn)
-        stripHardcoreHealthBoost(mob, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+        -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
+        applyHumanoidHpGuard(mob, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
         -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)

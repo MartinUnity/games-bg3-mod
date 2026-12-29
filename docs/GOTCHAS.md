@@ -549,6 +549,36 @@ promote to AGENTS.md if a session could trip over it without looking.
   `ApplyStatus`, e.g. CHAOS_HONOUR_BOOST). Dice/range boosts roll once per character at
   application and the rolled status instance is saved with the character → per-mob random
   that is stable across saves.
+- **Difficulty statuses can REAPPLY after a successful RemoveStatus — never loop removal**
+  (obs 027-9/027-10, 2026-12-29). On a production Honour CHAOST fighter, explicit null-GUID
+  `RemoveStatus(..., "HEALTHBOOST_HARDCORE", "00000000-0000-0000-0000-000000000000")` immediately
+  read count/active/applied `0/0/0`; +500 ms later the difficulty route had created a **new**
+  `StatusHandle`, `SyncEntity` and boost entities and rerolled MaxHP 104 → 112. The new instance
+  then remained stable at +10 s. Therefore `pcall` success, an `ok` log, or one immediate
+  `HasActiveStatus=0` is not proof of a durable strip; compare handle/count/boost readbacks over
+  time. The proven fix for OUR humanoids is a permanent hidden `CHAOS_HUMANOID_HP_GUARD` status
+  with `Boosts "StatusImmunity(HEALTHBOOST_HARDCORE)"`: live obs 027-10b cleared the existing
+  instance without any RemoveStatus call and kept hardcore absent through +10 s (MaxHP 112 → 99,
+  hardcore HP/attack/DC boost entities gone). `HasAppliedStatus` can be `1` while
+  `HasActiveStatus` is still `0` during settling; dedupe on applied and verify active later.
+  Vanilla monsters/players must not receive this guard. Installed-pak production obs 027-12
+  then confirmed 11/11 fresh Honour CHAOST humanoids at guard active/applied `1/1` and hardcore
+  `0/0`; fighter/sorcerer entity readbacks kept the same guard handle, zero hardcore instances,
+  stable HP and identical boost entities through +500 ms and +10 s. Controls held: our Fiend and
+  a vanilla Myconid kept hardcore `1` with guard `0`, while the host read `0/0`. This proves the
+  fresh-spawn route. Owner-approved obs 027-13 then proved save/reload persistence: all 11 same
+  GUIDs returned with identical HP and guard `1/1` / hardcore `0/0`, stable post-load handles
+  and boosts through +10 s; post-load host read `0/0` and the vanilla Myconid `1/0`. The load
+  sweep sent zero applies because the persisted guards deduplicated, so production repair of a
+  *missing* guard during load remains a separate untested path.
+  Difficulty detection must not depend solely on the guarded status: live queries proved
+  `Osi.GetRulesetModifierString("CHARACTER_STATS_DIFFICULTY_7d788f28-1df5-474b-b106-4f8d0b6de928")`
+  → `STATUS_HARD`, `Osi.CheckRulesetModifierString(..., "STATUS_HARD")` → `1`, and
+  `Osi.CheckRulesetModifierBool("HONOUR_STATS_ef0506df-da9f-40e2-903a-1349523c1ae4", 1)` → `1`.
+  Use these as authoritative evidence when available, with the old DB/mob probe only as fallback.
+  Runtime `Ext.Stats.Create(..., "StatusData", "DIFFICULTY")` works after ModuleLoad only with
+  `stat:Sync()`, but this SE build refuses to WRITE `StatusPropertyFlags` through `Ext.Stats`;
+  inherit DIFFICULTY's hidden flags in the packed entry/probe instead of assigning that property.
 
 - **Progression tables grant ability score boosts themselves — and they stack with ours.**
   UCL/vanilla `Progressions.lsx` entries carry `Boosts="Ability(Dexterity,2,20)"` at specific
@@ -582,6 +612,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   pending-buffer since LevelOverride sorts before the MapKey opening the node).
 - Ability tokens: abbreviations are silently DROPPED — `data "STR"` is a no-op,
   `data "Strength"` works (all CHAOST mobs ran on base 10s until v3.37).
+- ⚠️ **Progression resource basenames are engine-fixed**: ship
+  `Public/<Module>/Progressions/Progressions.lsx` (plain `.lsx` is sufficient;
+  unlike RootTemplates it does not need `.lsf`). `bg3.exe` lists that fixed
+  resource path; in the live 2026-12-29 test an invented `ChaosProgressions.lsx`
+  was present in the pak while its tables were not applied — a CHAOST L4 fighter
+  spawned at Vitality-only 19/19 with no progression kit instead of the expected
+  61 HP. The fixed-name rename was verified in obs 027-2: a fresh baseline
+  packtest read 61/61 and the screenshot showed the progression passives.
+  Check the pak listing and respawn for future A/Bs; do not assume an already-created
+  actor retroactively gains the tables (save/reload semantics are still unproven).
 - `Progressions` refs UCL progression **TableUUIDs** — a 1-char typo silently yields
   no class (Fighter entry `1c4c6006-0b49…`).
 - Vanilla Characters NEVER carry spell-list tokens in stats; generic mobs' spells come
@@ -790,6 +830,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
   resolve to named entities offline — art-content questions are in-game only.
+- ⚠️ **Live `Osi.GetRace` strings are not necessarily template-name stems.** Obs 027
+  returned `HalfElf_High`, `Elf_WoodElf`, `Gnome_Rock`, `Dragonborn_Gold` and
+  `Tiefling_Mephistopeles`; these were absent from the race maps, so garment
+  selection logged `LOOK-SKIPPED` and the humanoid HP guardrail could miss too.
+  Keep `HUMANOID_RACES`, `RACE_TO_TYPE` and `RACE_TO_DONOR` aligned from live
+  logs, not guesses. Clothing-only donors (gnome/dragonborn have packs but no
+  CHAOST team templates) must not win `dominantRaceKey`: it counts only
+  `RACE_LABEL` team races, otherwise `teamEntry` falls back to a mixed squad.
+  Unknown monster races still fail open; every new donor needs an in-game art
+  eye test because pack resolution does not prove the garments fit the body.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
@@ -1104,6 +1154,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   that vendor parent route and temporary guaranteed override, not Danthelon/LOW wiring
   or the approved rate. Binary encounter wiring and other vendor routes remain
   unverified; see §14.
+- **Build-only pak preservation requires `--out`** (2026-12-29). `tools/pack_mod.sh`
+  without `--out` creates the pak in a temporary stage and deletes that stage on exit;
+  it does NOT refresh `build/paks/` and does not install unless `--install` is given.
+  Preserve a candidate with `--out build/<evidence-dir>` and extract/hash that exact
+  artifact — an older same-named file in `build/paks/` or the profile is not the build
+  you just made. `pak-switch.sh` remains the separate install/swap route.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
   Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
