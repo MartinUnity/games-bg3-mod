@@ -291,6 +291,13 @@ HUMANOID_RACES = {
     Dwarf = true, Human = true, HalfOrc = true, Githyanki = true, Gith = true,
     Tiefling = true, DrowElf = true, ElfHigh = true, Elf = true, HalfElf = true,
     Halfling = true, Bugbear = true, Gnoll = true, Meazel = true,
+    -- Live Osi.GetRace subrace strings (obs 027 + earlier discovery logs). These
+    -- must stay aligned with RACE_TO_TYPE and RACE_TO_DONOR below: without them
+    -- wild humanoids miss both the HP guardrails and their garment pack.
+    Elf_WoodElf = true, Drow_LolthSworn = true,
+    HalfElf_High = true, HalfElf_Drow = true,
+    Gnome_Deep = true, Gnome_Rock = true, Dragonborn_Gold = true,
+    Tiefling_Asmodeus = true, Tiefling_Mephistopeles = true,
 }
 function isHumanoidRace(race)
     return race ~= nil and HUMANOID_RACES[tostring(race)] == true
@@ -871,13 +878,23 @@ RACE_TO_DONOR = {
     Tiefling = "tiefling", Githyanki = "gith",
     Goblin = "goblin", Goblinoid = "goblin", Hobgoblin = "goblin",
     HalfOrc = "halforc",
+    -- Same live subrace strings as HUMANOID_RACES (obs 027). Donor packs are
+    -- existing vanilla sets; unknown monster races still get no outfit.
+    Elf_WoodElf = "elf", Drow_LolthSworn = "elf",
+    HalfElf_High = "halfelf", HalfElf_Drow = "halfelf",
+    Gnome_Deep = "gnome", Gnome_Rock = "gnome", Dragonborn_Gold = "dragonborn",
+    Tiefling_Asmodeus = "tiefling", Tiefling_Mephistopeles = "tiefling",
 }
 
 function dominantRaceKey(enemies)
     local counts = {}
     for _, e in ipairs(enemies) do
         local k = RACE_TO_DONOR[e.race]
-        if k then counts[k] = (counts[k] or 0) + 1 end
+        -- Clothing donors can be finer than the CHAOST team roster (gnome and
+        -- dragonborn have underwear packs but no team templates). Do not let
+        -- those keys win here: teamEntry would then fall back to ALL races and
+        -- break the existing race-coherence behavior.
+        if k and RACE_LABEL[k] then counts[k] = (counts[k] or 0) + 1 end
     end
     local best, n = nil, 0
     for k, c in pairs(counts) do if c > n then best, n = k, c end end

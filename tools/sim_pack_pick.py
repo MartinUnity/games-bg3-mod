@@ -31,6 +31,8 @@ GAME = os.environ.get(
 )
 EQUIP = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
                      "ScriptExtender", "Lua", "Server", "Equip.lua")
+COMMON = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                      "ScriptExtender", "Lua", "Server", "Common.lua")
 OUR_PACKS = os.path.join(REPO, "mods", "chaos-reinforcements", "Public", "ChaosReinforcements",
                          "Stats", "Generated", "Equipment.txt")
 VANILLA_PAK = os.path.join(GAME, "Shared.pak")
@@ -48,11 +50,8 @@ Ext = {
 function Ext.RegisterConsoleCommand(name, fn) end
 Osi = setmetatable({}, { __index = function () return function () return nil end end })
 ModuleUUID = "test-uuid"
--- Common.lua normally supplies this (enemy race string -> donor race key); stub the verified keys
-RACE_TO_DONOR = { Human = "human", ElfHigh = "elf", DrowElf = "elf", HalfElf = "halfelf",
-                  Dwarf = "dwarf", DwarfHill = "dwarf", Duergar = "dwarf", Halfling = "halfling",
-                  Tiefling = "tiefling", Githyanki = "gith", Goblin = "goblin",
-                  Goblinoid = "goblin", Hobgoblin = "goblin", HalfOrc = "halforc" }
+-- RACE_TO_DONOR is loaded from the real Common.lua by run_lua() below;
+-- do not maintain a second, drifting copy of the production race map here.
 
 PASSED, FAILED, FAILS = 0, 0, {}
 function check(name, cond, detail)
@@ -194,6 +193,24 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     local cand, label = mod.creatureOutfit("Human")
     check(scenario.name .. ": Human -> underwear route",
         cand ~= nil and cand[1] == "EQ_Underwear_Humans", tostring(label))
+    -- Live subrace aliases from obs 027 + earlier logs. This exercises the
+    -- real Common.lua map loaded by run_lua(), not a test-only copy.
+    local aliasCases = {
+        { "Elf_WoodElf", "EQ_Underwear_Elves" },
+        { "Drow_LolthSworn", "EQ_Underwear_Elves" },
+        { "HalfElf_High", "EQ_Underwear_HalfElves" },
+        { "HalfElf_Drow", "EQ_Underwear_HalfElves" },
+        { "Gnome_Deep", "EQ_Underwear_Gnomes" },
+        { "Gnome_Rock", "EQ_Underwear_Gnomes" },
+        { "Dragonborn_Gold", "EQ_Underwear_Dragonborn" },
+        { "Tiefling_Asmodeus", "EQ_Underwear_Tieflings" },
+        { "Tiefling_Mephistopeles", "EQ_Underwear_Tieflings" },
+    }
+    for _, case in ipairs(aliasCases) do
+        cand, label = mod.creatureOutfit(case[1])
+        check(scenario.name .. ": " .. case[1] .. " -> " .. case[2],
+            cand ~= nil and cand[1] == case[2], tostring(label))
+    end
     -- a clothed creature race gets our outfit ladder; every candidate must be a known pack
     cand, label = mod.creatureOutfit("Vampire")
     check(scenario.name .. ": Vampire -> outfit ladder", cand ~= nil and #cand == #mod.OUTFIT_PACKS,
@@ -293,10 +310,20 @@ end
 """
 
 
+def real_race_donor():
+    """Load the production map, so alias regressions cannot hide in a stub."""
+    src = open(COMMON, encoding="utf-8").read()
+    match = re.search(r"RACE_TO_DONOR = \{(.*?)\n\}", src, re.S)
+    if not match:
+        raise RuntimeError(f"RACE_TO_DONOR not found in {COMMON}")
+    return "RACE_TO_DONOR = {" + match.group(1) + "\n}"
+
+
 def run_lua(src):
     from lupa import LuaRuntime
     rt = LuaRuntime(unpack_returned_tuples=True)
     rt.execute(STUBS)
+    rt.execute(real_race_donor())
     g = rt.globals()
     g["__SRC"] = src
     g["__EXPORT"] = EXPORT

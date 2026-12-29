@@ -68,6 +68,12 @@ local RACE_TO_TYPE = {
     DwarfHill = "Humanoid", Human = "Humanoid", HalfOrc = "Humanoid", Githyanki = "Humanoid",
     Tiefling = "Humanoid", DrowElf = "Humanoid", ElfHigh = "Humanoid", HalfElf = "Humanoid",
     Halfling = "Humanoid", Bugbear = "Humanoid", Gnoll = "Humanoid", Meazel = "Humanoid",
+    -- Live subrace strings from obs 027 + earlier discovery logs; keep in sync
+    -- with Common.lua HUMANOID_RACES / RACE_TO_DONOR.
+    Elf_WoodElf = "Humanoid", Drow_LolthSworn = "Humanoid",
+    HalfElf_High = "Humanoid", HalfElf_Drow = "Humanoid",
+    Gnome_Deep = "Humanoid", Gnome_Rock = "Humanoid", Dragonborn_Gold = "Humanoid",
+    Tiefling_Asmodeus = "Humanoid", Tiefling_Mephistopeles = "Humanoid",
     Imp = "Fiend", Devil = "Fiend", Demon = "Fiend",
     Skeleton = "Undead", Zombie = "Undead", Ghoul = "Undead",
     -- v3.93: live-verified in the owner's log ("enemy: BASE_Undead_Vampire_… lvl 1 race Vampire

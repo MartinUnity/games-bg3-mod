@@ -15,6 +15,7 @@ Usage: /tmp/opencode/luachk/bin/python3 tools/sim_hp_gates.py [Common.lua path]
        (default: the repo working-tree copy; pass a path to test a branch copy)
 """
 import os
+import re
 import sys
 
 import lupa
@@ -189,6 +190,30 @@ def main():
     check("isHumanoidRace Ogre = false", lua("isHumanoidRace('Ogre')") is not True)
     check("isHumanoidRace Vampire = false", lua("isHumanoidRace('Vampire')") is not True)
     check("isHumanoidRace nil = false", lua("isHumanoidRace(nil)") is not True)
+
+    # Live subrace strings from obs 027 + earlier discovery logs. Besides the
+    # clothing donor map, these keys control the v4.4 humanoid HP strip.
+    race_aliases = (
+        "Elf_WoodElf", "Drow_LolthSworn", "HalfElf_High", "HalfElf_Drow",
+        "Gnome_Deep", "Gnome_Rock", "Dragonborn_Gold",
+        "Tiefling_Asmodeus", "Tiefling_Mephistopeles",
+    )
+    for race in race_aliases:
+        check(f"isHumanoidRace {race}", lua(f"isHumanoidRace('{race}')") is True)
+    # RACE_TO_TYPE is file-local in Chaos.lua, so guard its keys textually;
+    # the corresponding Common.lua behavior is exercised above and below.
+    chaos_path = os.path.join(os.path.dirname(TARGET) if os.path.isabs(TARGET) else LUA_DIR,
+                              "Chaos.lua")
+    chaos_src = open(chaos_path, encoding="utf-8").read() if os.path.isfile(chaos_path) else ""
+    for race in race_aliases:
+        check(f"RACE_TO_TYPE {race} = Humanoid",
+              re.search(r"\b" + re.escape(race) + r'\s*=\s*"Humanoid"', chaos_src) is not None)
+
+    # Clothing-only donors must not change the existing CHAOST team-race choice.
+    check("dominantRaceKey keeps Human over clothing-only Gnome_Rock",
+          lua("dominantRaceKey({{race='Gnome_Rock'},{race='Gnome_Rock'},{race='Human'}})") == "human")
+    check("dominantRaceKey uses HalfElf_High but not clothing-only Dragonborn_Gold",
+          lua("dominantRaceKey({{race='Dragonborn_Gold'},{race='HalfElf_High'}})") == "halfelf")
 
     # ---- levelGateCap ----------------------------------------------------------
     for base, lvl, want in ((3, 5, 4), (3, 6, 4), (4, 7, 4), (5, 7, 7), (2, 3, 3),
@@ -410,6 +435,14 @@ def main():
     gg.simResetRemoved()
     lua("stripHardcoreHealthBoost('hum1')")
     check("v4.4 strip: humanoid with status -> RemoveStatus",
+          lua("simRemovedCount()") == 1
+          and lua("simLastRemovedStatus()") == "HEALTHBOOST_HARDCORE",
+          f"n={lua('simRemovedCount()')}")
+    gg.simResetRemoved()
+    gg.simRace("he1", "HalfElf_High")
+    gg.simHas("he1", "HEALTHBOOST_HARDCORE", True)
+    lua("stripHardcoreHealthBoost('he1')")
+    check("v4.4 strip: live HalfElf_High alias is humanoid",
           lua("simRemovedCount()") == 1
           and lua("simLastRemovedStatus()") == "HEALTHBOOST_HARDCORE",
           f"n={lua('simRemovedCount()')}")
