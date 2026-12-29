@@ -520,12 +520,17 @@ under `build/obs029-h2-probe/pre-install-08e48aa/`. Strict installed audit is 0 
 **029-2 update: H2Brute is complete—do not repeat its armor captures.** REFUGEE/ROBE/LIGHT/MEDIUM/HEAVY
 looked identical and only BARE differed. Gear readback proved real Breast items/default sets and AC
 10/11/14/17 respectively (REFUGEE 14), but HEAVY still showed the refugee outfit at AC 17. The packs work
-mechanically, not as visual composition on this CVRID. The four male CVRID-only donors are complete and distinct with
-consistent L8 bard panels; portraits still mismatch body hair/caps. **F-CIVILIAN is not promotion-ready**:
-its parent chain imported Level 1 Lightfoot / 26 HP mechanics instead of L8 cleric, and F-REFUGEE has one
-bare thigh/knee. Continue the **five role-reach filters** now; run gear on both female GUIDs and then test
-CVRID-only female variants on the original CHAOST parent. See `029-2-log-analysis.md`,
-`029-2-visual-review.md`, and GOTCHAS §5.
+mechanically, not as visual composition on this CVRID.
+
+**029-3 update:** the latest five role BARE+REFUGEE pairs all gear-confirmed their intended stat / L8 /
+Halfling with empty default sets and zero occupied slots; earlier duplicate Barb/Rogue pairs have no gear,
+and no new role screenshots were added, so visual role acceptance is still open. **All six H2Male gear
+readbacks are missing**; the four priority commands are in `029-3-log-analysis.md`. F-REFUGEE gear confirms
+`CHAOST_cleric_L8 / L8 / Halfling`, while F-CIVILIAN confirms **`stat CHAOST_cleric_L8` but level 1 /
+`Halfling_Lightfoot`**—the stat entry survived; level/race inheritance is wrong. Next: male gear + role
+visual verdicts + vanilla refugee-leg comparison, then CVRID-only female variants on the original CHAOST
+parent. The completed capture is `029-3-equipment-investigation.log`; coverage verification passed 44/44.
+See `029-3-log-analysis.md` and GOTCHAS §5.
 
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
 029-2 confirmed **1958 among 34076** (exactly +17 total). Front/back visuals are the acceptance test;

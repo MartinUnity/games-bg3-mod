@@ -816,17 +816,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   L8 male halfling/CVRID/pack matrix, not a universal prohibition. Evidence:
   `docs/disposable-text/029-2-equipment-investigation.log`, `029-2-log-analysis.md`, and
   `screenshots/029-2/`.
-- ⚠️ **Obs029-2 appearance review (2026-12-29): changing `ParentTemplateId` is NOT mechanics-neutral;
-  isolate CVRID-only donor tests.** Four male CVRID-only variants on the original CHAOST bard parent
-  rendered complete, distinct outfits and consistent L8 / 85 HP / AC 13 bard panels (gear still pending).
-  Their portraits stayed the same older male despite bald/hair/cap differences. In contrast, F-CIVILIAN
-  changed both parent and CVRID: its vanilla parent chain carries `Halfling_Commoner` and
-  **`LevelOverride=1`**, and the panel read **Level 1 Lightfoot Halfling / 26 HP / WIS 16**, not the
-  intended L8 cleric. F-REFUGEE read L8 / 86 HP / WIS 20 but has one bare thigh/knee front+back.
-  **Do not promote those female parent+CVRID variants as-is.** Next test female CVRIDs on the original
-  `CHAOST_cleric_L8` parent with no parent override; run `!chaos_gear` on both current female actors and
-  compare the refugee’s bare leg with vanilla before judging the donor. Evidence:
-  `docs/disposable-text/029-2-visual-review.md` and `screenshots/029-2/SHA256SUMS.txt`.
+- ⚠️ **Obs029-2/029-3 appearance review (2026-12-29): changing `ParentTemplateId` is NOT
+  mechanics-neutral; isolate CVRID-only donor tests.** Four male CVRID-only variants on the original
+  CHAOST bard parent rendered complete, distinct outfits and consistent L8 / 85 HP / AC 13 bard panels;
+  their portraits stayed the same older male despite bald/hair/cap differences. **All six H2Male gear
+  readbacks are still missing in 029-3**, so do not call them gear-verified. F-CIVILIAN changed both
+  parent and CVRID: its vanilla parent chain carries `Halfling_Commoner` and **`LevelOverride=1`**.
+  The panel read Level 1 Lightfoot / 26 HP / WIS 16; 029-3 gear then confirmed **`stat
+  CHAOST_cleric_L8` but effective level 1 / race `Halfling_Lightfoot`**. Thus the stat entry survived;
+  effective **level/race inheritance**, not a changed stat entry, is the proven mismatch. F-REFUGEE gear
+  confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its bare thigh/knee still needs vanilla-donor comparison.
+  The latest five role BARE+REFUGEE pairs also gear-confirmed their intended stat / L8 / Halfling with
+  empty default sets and zero occupied slots (expected for direct look); earlier duplicate Barb/Rogue
+  pairs have no gear, and no new role screenshots were added, so visual role acceptance remains open.
+  **Do not promote the current female parent+CVRID variants as-is.** Next: male gear + role visual
+  verdicts + vanilla refugee-leg comparison, then female CVRIDs on the original `CHAOST_cleric_L8`
+  parent with no parent override. Evidence: `docs/disposable-text/029-3-equipment-investigation.log`,
+  `029-3-log-analysis.md`, `build/obs029-h2-probe/029-3-coverage.log` (**44/44**), and
+  `screenshots/029-2/SHA256SUMS.txt`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
