@@ -566,7 +566,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   `0/0`; fighter/sorcerer entity readbacks kept the same guard handle, zero hardcore instances,
   stable HP and identical boost entities through +500 ms and +10 s. Controls held: our Fiend and
   a vanilla Myconid kept hardcore `1` with guard `0`, while the host read `0/0`. This proves the
-  fresh-spawn route, not save/reload persistence; that still needs its own approved test.
+  fresh-spawn route. Owner-approved obs 027-13 then proved save/reload persistence: all 11 same
+  GUIDs returned with identical HP and guard `1/1` / hardcore `0/0`, stable post-load handles
+  and boosts through +10 s; post-load host read `0/0` and the vanilla Myconid `1/0`. The load
+  sweep sent zero applies because the persisted guards deduplicated, so production repair of a
+  *missing* guard during load remains a separate untested path.
   Difficulty detection must not depend solely on the guarded status: live queries proved
   `Osi.GetRulesetModifierString("CHARACTER_STATS_DIFFICULTY_7d788f28-1df5-474b-b106-4f8d0b6de928")`
   → `STATUS_HARD`, `Osi.CheckRulesetModifierString(..., "STATUS_HARD")` → `1`, and
