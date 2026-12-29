@@ -830,11 +830,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   level 1 / race `Halfling_Lightfoot`**, so the stat entry survived while level/race inheritance is wrong.
   F-REFUGEE gear confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare thigh/knee still needs
   vanilla-donor comparison and is not settled by the male verdict. **Do not promote the current female
-  parent+CVRID variants as-is.** The follow-up CVRID-only female pair is now generated **code-only, not
-  installed**: both retain the original `CHAOST_cleric_L8` parent/stats and change only CVRID, with no
-  Equipment or VisualTemplate override. This isolates the inheritance confound but is not visual or
-  mechanical proof until a separately approved install, eye test and gear readback; compare the female
-  leg with vanilla then. Evidence:
+  parent+CVRID variants as-is.** The follow-up CVRID-only female pair is now **installed in the Extended
+  probe pak, with in-game acceptance pending**: both retain the original `CHAOST_cleric_L8` parent/stats
+  and change only CVRID, with no Equipment or VisualTemplate override. Candidate/install verification
+  passed **68/68 / 59/59**, including exact LSF→LSX round-trips, but this is still not visual or mechanical
+  proof until the owner eye test and gear readback; compare the female leg with vanilla then. Evidence:
   `docs/disposable-text/029-4-equipment-investigation.log`, `029-4-log-analysis.md`,
   `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**), and
   `screenshots/029-2/SHA256SUMS.txt`.
