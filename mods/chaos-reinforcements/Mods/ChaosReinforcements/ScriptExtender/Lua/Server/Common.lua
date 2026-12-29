@@ -450,26 +450,39 @@ end
 -- Returns true only when ApplyStatus was SENT, never when removal/verification succeeded.
 -- Verification is read-only and bounded to two readbacks; there is deliberately no removal loop.
 local HP_GUARD_PENDING = {}
+local HP_GUARD_RETRY_LEASE_MS = 10000
 local function retryHumanoidRaceRead(guid)
-    if HP_GUARD_PENDING[guid] then return false end
-    HP_GUARD_PENDING[guid] = true
+    local pending = HP_GUARD_PENDING[guid]
+    if pending then
+        local now = MonotonicMs()
+        if now and now - pending.at < HP_GUARD_RETRY_LEASE_MS then return false end
+        -- A lost callback must not suppress this guid for the rest of the session.
+        HP_GUARD_PENDING[guid] = nil
+        log("humanoid HP guard: race-retry lease expired; re-arming:", guid)
+    end
+    local token = { at = MonotonicMs() or 0 }
+    HP_GUARD_PENDING[guid] = token
+    local function clearPending()
+        if HP_GUARD_PENDING[guid] == token then HP_GUARD_PENDING[guid] = nil end
+    end
     log("humanoid HP guard: race unreadable; bounded retry armed:", guid)
     local attempts = 0
     local function retry()
+        if HP_GUARD_PENDING[guid] ~= token then return end   -- stale callback after lease re-arm
         attempts = attempts + 1
         local okD, dead = pcall(Osi.IsDead, guid)
         if okD and statusOn(dead) then
-            HP_GUARD_PENDING[guid] = nil
+            clearPending()
             return
         end
         local state = mobHumanoidState(guid)
         if state == "humanoid" then
-            HP_GUARD_PENDING[guid] = nil
+            clearPending()
             applyHumanoidHpGuard(guid, true)   -- race is now proven; use the explicit hint
             return
         end
         if state == "other" or attempts >= 2 then
-            HP_GUARD_PENDING[guid] = nil
+            clearPending()
             if state == "unknown" then
                 log("humanoid HP guard: race still unreadable after two retries;",
                     "fail open without guard:", guid)
@@ -480,7 +493,7 @@ local function retryHumanoidRaceRead(guid)
     end
     local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, retry)
     if not okT then
-        HP_GUARD_PENDING[guid] = nil
+        clearPending()
         log("humanoid HP guard race-retry timer threw for", guid, "-", tostring(errT))
     end
     return true
@@ -694,14 +707,19 @@ end
 -- assuming that one store worked. Every source is already mod-written; vanilla actors are not
 -- enumerated. Combat discovery is the final safety net for a tagged spawn missing from all
 -- ledgers. Returns the number of ApplyStatus calls sent (race retries are not counted).
-function SweepHumanoidHpGuards(tag)
+function SweepHumanoidHpGuards(tag, attempt)
+    attempt = tonumber(attempt) or 1
     local sent, candidates = 0, 0
+    local backendPending = false
     local seen = {}
     local function add(guid)
         if not guid or guid == "" then return end
         guid = tostring(guid)
         if seen[guid] then return end
         seen[guid] = true
+        -- Missing/stale ledger rows must not arm per-guid race retries or spam the log.
+        local okE, ent = pcall(Ext.Entity.Get, guid)
+        if not okE or not ent then return end
         candidates = candidates + 1
         local okD, dead = pcall(Osi.IsDead, guid)
         if okD and not statusOn(dead) then
@@ -714,30 +732,51 @@ function SweepHumanoidHpGuards(tag)
         if type(names) == "table" then
             for guid in pairs(names) do add(guid) end
         end
-        if type(LedgerRead) ~= "function" then return end
-        local function entries(name)
-            local ok, available, list = pcall(LedgerRead, name)
-            if ok and available and type(list) == "table" then return list end
-            return {}
+        if LedgerBackend then
+            local backend = LedgerBackend()
+            if type(backend) == "nil" then backendPending = true end
         end
-        for _, entry in ipairs(entries("ChaosLeakedGear")) do
-            local owner = tostring(entry):match("^[^|]+|(.+)$")
-            if owner then add(owner) end
-        end
-        for _, entry in ipairs(entries("ChaosLeaderNames")) do
-            local guid = tostring(entry):match("^([^|]+)|")
-            if guid then add(guid) end
-        end
-        for _, entry in ipairs(entries("ChaosGroups")) do
-            local members = tostring(entry):match("^%d+|%d+|%d+|[^|]*|(.+)$")
-            if members then
-                for guid in members:gmatch("[^,]+") do add(guid) end
+        if not backendPending and type(LedgerRead) == "function" then
+            local function entries(name)
+                local ok, available, list = pcall(LedgerRead, name)
+                if ok and available and type(list) == "table" then return list end
+                return {}
+            end
+            for _, entry in ipairs(entries("ChaosLeakedGear")) do
+                local owner = tostring(entry):match("^[^|]+|(.+)$")
+                if owner then add(owner) end
+            end
+            for _, entry in ipairs(entries("ChaosLeaderNames")) do
+                local guid = tostring(entry):match("^([^|]+)|")
+                if guid then add(guid) end
+            end
+            for _, entry in ipairs(entries("ChaosGroups")) do
+                local members = tostring(entry):match("^%d+|%d+|%d+|[^|]*|(.+)$")
+                if members then
+                    for guid in members:gmatch("[^,]+") do add(guid) end
+                end
             end
         end
     end)
     if candidates > 0 then
         log(tostring(tag or "sweep") .. ": humanoid HP guard scanned", candidates,
             "remembered spawn(s); apply sent", sent)
+    end
+    if backendPending then
+        if attempt <= 3 then
+            log(tostring(tag or "sweep") .. ": ledger backend not ready - HP guard sweep retry",
+                attempt, "of 3 in 3s")
+            local okT, errT = pcall(Ext.Timer.WaitForRealtime, 3000, function ()
+                pcall(SweepHumanoidHpGuards, tag, attempt + 1)
+            end)
+            if not okT then
+                log(tostring(tag or "sweep") .. ": HP guard sweep retry timer threw -",
+                    tostring(errT), "; combat discovery remains the fallback")
+            end
+        else
+            log(tostring(tag or "sweep") ..
+                ": ledger backend still undecided; probed ledgers skipped - combat discovery remains")
+        end
     end
     return sent
 end

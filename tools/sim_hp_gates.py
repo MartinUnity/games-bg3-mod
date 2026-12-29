@@ -10,8 +10,9 @@ Drives the REAL Server/Common.lua against a stubbed Ext/Osi world and checks:
   - applyHonourBoost guardrail B: humanoids skip CHAOS_HONOUR_BOOST, monsters keep it,
     non-honour tiers never apply, HasActiveStatus guard still prevents re-rolls
   - obs 027-10 applyHumanoidHpGuard: permanent StatusImmunity guard on humanoids only,
-    HasApplied settling dedup, bounded transient race-read retries, bounded read-only
-    verification (never RemoveStatus), and the SpawnNames + probed-ledger load sweep;
+    HasApplied settling dedup, leased transient race-read retries with stale-callback
+    rejection, bounded read-only verification (never RemoveStatus), and the SpawnNames +
+    probed-ledger load sweep with realtime backend retries and stale-entity filtering;
     packed guard wiring and ownership-gated discovery checks
   - parse check of the modified Chaos.lua / Wild.lua / Nemesis.lua (load() only)
 
@@ -71,12 +72,12 @@ end
 Ext.Vars = proxy()
 Ext.Vars.GetModVariables = function () return rec.modvars end
 Ext.Entity = proxy()
-Ext.Entity.Get = function () return nil end
+Ext.Entity.Get = function (guid) return SIM.entities[guid] end
 Ext.RegisterConsoleCommand = function (name, fn) rec.commands[name] = fn end
 
 -- mock world: SIM drives what the engine reports
 SIM = { honour = "row", players = {}, levels = {}, races = {}, has = {},
-        appliedStatus = {}, dead = {} }
+        appliedStatus = {}, dead = {}, entities = {}, backend = "modvar" }
 
 Osi = proxy()
 Osi.GetHostCharacter = function () return "host-guid" end
@@ -130,6 +131,8 @@ function simRace(guid, r) SIM.races[guid] = r end
 function simHas(guid, status, v) SIM.has[guid .. "|" .. status] = v end
 function simApplied(guid, status, v) SIM.appliedStatus[guid .. "|" .. status] = v end
 function simDead(guid, v) SIM.dead[guid] = v end
+function simEntity(guid, present) SIM.entities[guid] = present and { guid = guid } or nil end
+function simBackend(v) SIM.backend = v end
 function simTick(ms) rec.clock = rec.clock + ms end
 function simResetApplied() rec.applied = {} end
 function simAppliedCount() return #rec.applied end
@@ -553,6 +556,30 @@ def main():
               gg.simAppliedCount() == 0 and lua("simTimerCount()") == t_never
               and "race still unreadable after two retries" in logtext())
 
+        # A lost callback must not suppress the guid forever. The lease also rejects the
+        # stale callback after a newer retry has been armed (no extra +2s timer).
+        gg.simResetApplied()
+        lua("applyHumanoidHpGuard('guardlease')")
+        old_retry = lua("rec.timers[#rec.timers].fn")
+        t_lease = lua("simTimerCount()")
+        lua("applyHumanoidHpGuard('guardlease')")   # same lease: no duplicate timer
+        check("pending race retry dedupes within its lease",
+              lua("simTimerCount()") == t_lease)
+        gg.simTick(11000)
+        lua("applyHumanoidHpGuard('guardlease')")   # expired lease: re-arm
+        check("lost race callback gets a fresh lease after 10s",
+              lua("simTimerCount()") == t_lease + 1
+              and "race-retry lease expired; re-arming" in logtext())
+        t_stale = lua("simTimerCount()")
+        old_retry()                                   # stale token: must be a no-op
+        check("stale race callback cannot arm another retry",
+              lua("simTimerCount()") == t_stale)
+        gg.simRace("guardlease", "Human")
+        lua("rec.timers[#rec.timers].fn()")           # current token: apply now
+        check("current race retry applies after lease recovery",
+              gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD")
+
         # Difficulty is irrelevant: baseline/absent still gets the cheap permanent guard.
         gg.simHonour("empty")
         lua("ResetDifficultyProbe('sim')")
@@ -589,9 +616,11 @@ def main():
     if sweep_available:
         LUA.execute("""rec.modvars.SpawnNames = {
             sweephum = 'Human Fighter', sweepwolf = 'Wolf', sweepdead = 'Dead Human' }
+        LedgerBackend = function () return SIM.backend end
         LedgerRead = function (name)
             if name == "ChaosLeakedGear" then
-                return true, { "item-1|sweephum", "item-2|gearhum", "item-3|sweepwolf" }
+                return true, { "item-1|sweephum", "item-2|gearhum", "item-3|sweepwolf",
+                    "item-stale|staleguid" }
             elseif name == "ChaosLeaderNames" then
                 return true, { "leaderhum|Leader Name" }
             elseif name == "ChaosGroups" then
@@ -599,20 +628,59 @@ def main():
             end
             return true, {}
         end""")
-        for guid in ("sweephum", "gearhum", "leaderhum", "grouphum", "sweepdead"):
+        for guid in ("sweephum", "gearhum", "leaderhum", "grouphum", "sweepdead", "staleguid"):
             gg.simRace(guid, "Human")
         gg.simRace("sweepwolf", "Wolf")
+        for guid in ("sweephum", "gearhum", "leaderhum", "grouphum", "sweepwolf", "sweepdead"):
+            gg.simEntity(guid, True)   # staleguid deliberately has no entity
         gg.simDead("sweepdead", True)
         gg.simResetApplied()
+        t_sweep = lua("simTimerCount()")
         lua("SweepHumanoidHpGuards('sim')")
         applied_guids = {lua(f"rec.applied[{i}].guid")
                          for i in range(1, gg.simAppliedCount() + 1)}
         check("load sweep unions all ledgers and guards each live humanoid once",
               applied_guids == {"sweephum", "gearhum", "leaderhum", "grouphum"}
               and gg.simAppliedCount() == 4, f"guids={sorted(applied_guids)}")
-        check("load sweep excludes monsters, corpses and duplicate ledger rows",
+        check("load sweep excludes monsters, corpses, stale rows and duplicates",
               "sweepwolf" not in applied_guids and "sweepdead" not in applied_guids
+              and "staleguid" not in applied_guids
+              and lua("simTimerCount()") == t_sweep + 4   # only four verification timers
               and lua("simRemovedCount()") == 0)
+
+        # Backend recovery happens on a REALTIME retry, not a lost game-clock timer.
+        LUA.execute("""rec.modvars.SpawnNames = {}
+        SIM.backend = nil
+        LedgerRead = function (name)
+            if name == "ChaosLeakedGear" then return true, { "item|recoveryhum" } end
+            return true, {}
+        end""")
+        gg.simRace("recoveryhum", "Human")
+        gg.simEntity("recoveryhum", True)
+        gg.simResetApplied()
+        lua("SweepHumanoidHpGuards('backend-recovery', 1)")
+        check("undecided backend arms a 3s realtime sweep retry",
+              lua("rec.timers[#rec.timers].kind") == "realtime"
+              and lua("rec.timers[#rec.timers].ms") == 3000
+              and gg.simAppliedCount() == 0)
+        gg.simBackend("modvar")
+        lua("rec.timers[#rec.timers].fn()")
+        check("backend recovery applies the guard on the retry",
+              gg.simAppliedCount() == 1
+              and lua("rec.applied[#rec.applied].guid") == "recoveryhum")
+
+        # Persistent undecided backend: three retries, then an explicit fallback log.
+        LUA.execute("""SIM.backend = nil
+        LedgerRead = function () return true, {} end""")
+        t_backend = lua("simTimerCount()")
+        lua("SweepHumanoidHpGuards('backend-stuck', 1)")
+        lua("rec.timers[#rec.timers].fn()")   # attempt 2 -> retry 2
+        lua("rec.timers[#rec.timers].fn()")   # attempt 3 -> retry 3
+        lua("rec.timers[#rec.timers].fn()")   # attempt 4 -> stop
+        check("persistent backend failure stops after three realtime retries",
+              lua("simTimerCount()") == t_backend + 3
+              and "ledger backend still undecided; probed ledgers skipped" in logtext()
+              and gg.simAppliedCount() == 1)   # only the earlier recovery application
     else:
         check("pre-fix discriminator: load sweep behavior", False)
 
