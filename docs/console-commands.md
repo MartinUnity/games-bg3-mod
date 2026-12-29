@@ -42,6 +42,7 @@ game restart, nothing persisted).
 | `!chaos_despawn [nocorpses\|nonemesis]` | **Despawn everything this mod spawned** (v4.2, docs/despawn-all-switch.md §9): wild packs (tracked + adopted), reinforcement leftovers in the spawned registry, nemesis party members (disarmed + fully reset FIRST so the death→resurrect→flee chain cannot undo the sweep), our corpses (body takes its loot), and loose gear our mobs dropped. One delete path (`RequestDeleteTemporary`, `SetOnStage` fallback), dedup by raw guid, host skipped; registries + ledgers cleared so a save/load cannot resurrect or double-count. Toast + log summary. `nocorpses` keeps our bodies (lootable), `nonemesis` leaves the nemesis party alone. Vanilla actors are never touched — every guid comes from our own registries/ledgers. Also on the settings panel as **Chaos: Despawn All** (§2) | n/a (direct delete) |
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 | `!chaos_kit [guid]` | Live kit inspector (v3.73) — what the **engine** thinks a mob is: level/HP, post-progression abilities, the shipped kit from the stat's `DefaultBoosts`, then the live spellbook + action resources (§3.10) | nothing, read-only |
+| `!chaos_gear [guid]` | Read-only actual-equipment witness (obs028): host by default or a specific GUID; logs identity + default equipment set, every weapon/armor slot as item GUID + `Osi.GetTemplate` template, EMPTY vs ERROR, and independent weapon/shield API controls (§3.10d) | nothing, read-only |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -256,9 +257,11 @@ donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `g
 (default `EQP_Duergar_ScaleMail`). v3.81 use: probe our randomized look-set packs
 (`CHAOS_EQ_*`, see `Stats/Generated/Equipment.txt`) per race before judging
 a full squad, e.g. `!chaos_packtest CHAOS_EQ_Plate halfling_m`. Output goes to BOTH
-`ChaosReinforcements.log` and `Chaos_probe.log`. Historical verdict (v3.80): packs DO
-compose body art post-spawn — shipped as the bare-legs fix (EquipMob gives one pack
-per CHAOST humanoid spawn, band-random since v3.81).
+`ChaosReinforcements.log` and `Chaos_probe.log`. **Historical verdict (v3.80), superseded by
+obs028 (2026-12-29):** packs were believed to compose body art post-spawn. Controlled slot
+readbacks now prove that a give can equip items while the tested CHAOST body art stays
+unchanged, and that immediate-post-CreateAtObject gives no-op while settled gives work. Use
+`!chaos_gear` (§3.10d) for actual slots and your eyes for visuals; see GOTCHAS §5.
 **v3.89 (obs #009):** the command prints the decisive line FIRST —
 
 ```
@@ -445,6 +448,43 @@ CHAOSDRESSED template` (only 1 while the human ladders were probes).
 **Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 13 ladders would drop
 ~27 actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass a
 fragment or the entry index.
+
+### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
+
+Answers the question the pack-give log cannot: which item GUIDs occupy the live slots, and
+what root template each item resolves to through `Osi.GetTemplate`. No argument inspects the
+**host**; `!chaos_gear <guid>` inspects that character. It logs stat/level/race and the
+template's `default set`, then one row per slot:
+
+- weapon slots: `Melee Main Weapon`, `Melee Offhand Weapon`, `Ranged Main Weapon`,
+  `Ranged Offhand Weapon`;
+- body slots: `Breast`, `Underwear`, `Boots`, `VanityBody`, `VanityBoots`, `Helmet`,
+  `Cloak`, `Gloves`, `Amulet`, `Ring`, `Ring2`;
+- independent `api weapon` (`GetEquippedWeapon`) and `api shield` (`GetEquippedShield`)
+  cross-checks.
+
+```text
+chaos_gear: <guid> | stat CHAOST_fighter_dual_L8 | level 8 | race Halfling
+chaos_gear: default set <template default>
+chaos_gear: Melee Main Weapon item <guid> template WPN_HUM_...
+chaos_gear: Melee Offhand Weapon item <guid> template WPN_HUM_...
+chaos_gear: Breast empty
+chaos_gear: Boots item <guid> template ARM_Shoes_...
+chaos_gear: api shield empty
+```
+
+`empty` means the query succeeded and returned no item; `ERROR` means the query threw and the
+remaining rows still run. A template-read failure keeps the item GUID visible and logs a
+separate error. The command calls **read APIs only**. Offline gate:
+`/tmp/opencode/luachk/bin/python3 tools/sim_gear_command.py` (29 checks; the same sim fails
+against the pre-command Equip.lua).
+
+⚠️ This is an **equipment-slot witness, not a visual-composition witness**. Obs028 proved that
+slots, weapons and AC can change while the CHAOST body art stays identical. It also proved
+that packs given immediately after `CreateAtObject` no-op while the same packs work on settled
+mobs, so run this after the spawn has settled when investigating that timing bug. Each
+`CharacterGiveEquipmentSet` call replaces the previous set; do not infer additive layers from
+two successive gives.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```

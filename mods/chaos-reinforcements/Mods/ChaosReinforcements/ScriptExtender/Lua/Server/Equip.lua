@@ -1213,3 +1213,92 @@ local ok, err = pcall(function ()
     end)
 end)
 if ok then log("Equip.lua loaded") else log("Equip listener threw:", err) end
+
+-- !chaos_gear [guid] -- obs028 read-only equipment witness (2026-12-29).
+-- CharacterGiveEquipmentSet and the EquipmentSet stats census cannot prove what a mob
+-- actually wears. These are the same Osi.GetEquippedItem queries that passed the live
+-- host/NPC controls in obs028. No arg inspects the host; pass a mob guid to inspect it.
+-- Every row distinguishes EMPTY from a query ERROR, and resolves the item's template with
+-- Osi.GetTemplate when available. This function is exposed for the offline command sim.
+local GEAR_SLOTS = {
+    "Melee Main Weapon", "Melee Offhand Weapon",
+    "Ranged Main Weapon", "Ranged Offhand Weapon",
+    "Breast", "Underwear", "Boots", "VanityBody", "VanityBoots",
+    "Helmet", "Cloak", "Gloves", "Amulet", "Ring", "Ring2",
+}
+
+local function gearRow(target, label, reader, slotArg)
+    local row = { slot = label }
+    local ok, item
+    if slotArg then
+        ok, item = pcall(reader, target, slotArg)
+    else
+        ok, item = pcall(reader, target)
+    end
+    if not ok then
+        row.error = tostring(item)
+        return row
+    end
+    if not item or tostring(item) == "" then
+        row.empty = true
+        return row
+    end
+    row.item = tostring(item)
+    local okT, template = pcall(Osi.GetTemplate, item)
+    if okT and template and tostring(template) ~= "" then
+        row.template = tostring(template)
+    else
+        row.templateError = tostring(template)
+    end
+    return row
+end
+
+function GearSnapshot(target)
+    local rows = {}
+    for _, slot in ipairs(GEAR_SLOTS) do
+        rows[#rows + 1] = gearRow(target, slot, Osi.GetEquippedItem, slot)
+    end
+    -- Independent API cross-checks: the dual-wield/ranged slot names above are the primary
+    -- witness; these two catch a shield or main weapon that a slot-name mismatch would hide.
+    rows[#rows + 1] = gearRow(target, "api weapon", Osi.GetEquippedWeapon)
+    rows[#rows + 1] = gearRow(target, "api shield", Osi.GetEquippedShield)
+    return rows
+end
+
+Ext.RegisterConsoleCommand("chaos_gear", function (_, arg)
+    local target = tostring(arg or "")
+    if target == "" then
+        local okH, host = pcall(Osi.GetHostCharacter)
+        if not okH or not host or tostring(host) == "" then
+            log("chaos_gear: no host character")
+            return
+        end
+        target = tostring(host)
+    end
+    local okS, stat = pcall(Osi.GetStatString, target)
+    local okL, level = pcall(Osi.GetLevel, target)
+    local okR, race = pcall(Osi.GetRace, target, 0)
+    log("chaos_gear:", target, "| stat", (okS and tostring(stat) or ("ERROR " .. tostring(stat))),
+        "| level", (okL and tostring(level) or ("ERROR " .. tostring(level))),
+        "| race", (okR and tostring(race) or ("ERROR " .. tostring(race))))
+    local okD, defaultSet = pcall(Osi.GetDefaultEquipmentSet, target)
+    log("chaos_gear: default set", okD and tostring(defaultSet) or ("ERROR " .. tostring(defaultSet)))
+    local ok, rows = pcall(GearSnapshot, target)
+    if not ok then
+        log("chaos_gear: snapshot FAILED -", tostring(rows))
+        return
+    end
+    for _, row in ipairs(rows) do
+        if row.error then
+            log("chaos_gear:", row.slot, "ERROR", row.error)
+        elseif row.empty then
+            log("chaos_gear:", row.slot, "empty")
+        else
+            log("chaos_gear:", row.slot, "item", row.item, "template", row.template or "?")
+            if row.templateError then
+                log("chaos_gear:", row.slot, "template readback ERROR", row.templateError)
+            end
+        end
+    end
+    log("chaos_gear: done")
+end)

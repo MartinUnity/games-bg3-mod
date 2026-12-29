@@ -216,6 +216,8 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
   round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),
   `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file),
+  `tools/sim_gear_command.py` (read-only `!chaos_gear` slot/template witness + read-API-only gate;
+  optional pre-fix Equip.lua path as first arg),
   `tools/sim_reach_gate.py` (v3.113 wild-spawn reachability gate: accept/reject/fail-open +
   pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg)
   and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
