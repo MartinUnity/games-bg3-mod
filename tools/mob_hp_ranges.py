@@ -31,7 +31,7 @@ Data sources (all repo-local, read-only):
                          Progressions per entry) + tools/ucl_progressions_digest.json
                          (flat per-level IncreaseMaxHP grants of the referenced
                          tables — regenerated from our LIFTED
-                         Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
+                         Public/ChaosReinforcements/Progressions/Progressions.lsx
                          by tools/lift_ucl_progressions.py's pipeline; originally
                          UCL's tables, see tools/ucl_lift_map.json)
   - Monster base HP ... mods/.../ScriptExtender/Lua/Server/CreatureDB.lua (hp/lvl tags)

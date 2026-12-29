@@ -1,5 +1,5 @@
 # Per-level scale factor for the flat IncreaseMaxHP(n) grants inside the LIFTED
-# progression tables (tools/lift_ucl_progressions.py -> ChaosProgressions.lsx).
+# progression tables (tools/lift_ucl_progressions.py -> Progressions.lsx).
 # Hand-maintained; the lift tool re-emits the cloned tables from UCL's
 # Progressions.lsx + this file, so edit here and re-run the tool.
 #

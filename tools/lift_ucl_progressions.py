@@ -5,7 +5,7 @@ Phase 1 of the UCL dependency lift (owner-approved 2026-12-29): clone every
 progression table referenced by CHAOS_Teams.txt that lives in UCL's
 Progressions.lsx into
 
-  mods/chaos-reinforcements/Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
+  mods/chaos-reinforcements/Public/ChaosReinforcements/Progressions/Progressions.lsx
 
 with NEW TableUUIDs / node UUIDs (frozen uuid5 namespace below — DO NOT
 CHANGE, or every ref breaks), optionally scaling the flat IncreaseMaxHP(n)
@@ -24,7 +24,11 @@ records old->new for reference/rollback. Tables not found in UCL's lsx
 (vanilla-sourced, e.g. the monk tables) are left untouched and reported.
 Progressions ship as plain .lsx (UCL proves the route — unlike RootTemplates
 they do NOT need binary .lsf), and pack_mod.sh stages the whole Public tree,
-so no pack-script changes are needed.
+so no pack-script changes are needed.  The basename is ENGINE-FIXED:
+bg3.exe's resource list contains `Progressions/Progressions.lsx`; an invented
+name such as ChaosProgressions.lsx was present in the pak while its tables were
+not applied (live 2026-12-29 packtest: L4 fighter stayed at Vitality 19/19).
+The fixed-name rename is the leading fix, with live A/B confirmation pending.
 
 Usage:
   python3 tools/lift_ucl_progressions.py            # dry-run: mapping + checks
@@ -42,7 +46,7 @@ import xml.etree.ElementTree as ET
 REPO = pathlib.Path(__file__).resolve().parent.parent
 UCL_LSX = pathlib.Path("/tmp/ucl_extract/Public/UtutsCoreLibrary/Progressions/Progressions.lsx")
 OUT_LSX = (REPO / "mods/chaos-reinforcements/Public/ChaosReinforcements/"
-           "Progressions/ChaosProgressions.lsx")
+           "Progressions/Progressions.lsx")
 MAP_JSON = REPO / "tools/ucl_lift_map.json"
 SCALE_FILE = REPO / "tools/ucl_hp_scale.txt"
 GEN_TEAMS = REPO / "tools/gen_teams.py"
@@ -89,23 +93,59 @@ def scale_boosts(boosts, level, scale):
     return HP_RE.sub(sub, boosts)
 
 
+def load_applied_map():
+    """Return the previously applied key -> old/new UUID record, if any.
+
+    The map is the bridge between the two states of gen_teams.py: before the
+    first apply its UCL dict contains source UUIDs; afterwards it contains our
+    clone UUIDs.  Always clone from the source side, never from the clone side.
+    """
+    if not MAP_JSON.exists():
+        return {}
+    data = json.loads(MAP_JSON.read_text())
+    tables = data.get("tables", {})
+    if not isinstance(tables, dict):
+        raise ValueError(f"{MAP_JSON}: 'tables' must be an object")
+    return tables
+
+
 def gen_teams_dict():
-    """key -> old UUID from gen_teams.py's UCL = {...} block (same regex the
-    closure-map tool uses)."""
+    """key -> current UUID from gen_teams.py's UCL = {...} block (same regex
+    the closure-map tool uses).  Current means source before the first apply,
+    clone afterwards."""
     src = GEN_TEAMS.read_text()
     m = re.search(r"UCL = \{(.*?)\n\}", src, re.S)
     return dict(re.findall(r'"([^"]+)":\s*"([0-9a-f-]{36})"', m.group(1)))
 
 
 def used_keys():
-    """gen_teams keys whose UUID is actually referenced by CHAOS_Teams.txt."""
+    """Return used gen_teams keys mapped to their *source* UCL UUIDs.
+
+    On a repeat run the current dict and CHAOS_Teams.txt contain new clone
+    UUIDs.  Reverse the recorded old->new map so build() still reads UCL's
+    original nodes; this is what makes --apply idempotent and lets a later HP
+    scale change regenerate the clones instead of emitting an empty bank.
+    """
     d = gen_teams_dict()
     teams = TEAMS_TXT.read_text()
     used_uuids = set()
     for line in teams.splitlines():
         if "Progressions" in line:
             used_uuids.update(re.findall(UUIDRE, line))
-    return {k: v for k, v in d.items() if v in used_uuids}, d
+    previous = load_applied_map()
+    by_new = {m.get("new_uuid"): m for m in previous.values()
+              if isinstance(m, dict) and m.get("new_uuid")}
+    used = {}
+    for key, current in d.items():
+        prior = previous.get(key)
+        source = current
+        if isinstance(prior, dict) and current in {prior.get("old_uuid"), prior.get("new_uuid")}:
+            source = prior["old_uuid"]
+        elif current in by_new:
+            source = by_new[current]["old_uuid"]
+        if current in used_uuids or source in used_uuids:
+            used[key] = source
+    return used, d
 
 
 def parse_ucl_nodes():
@@ -292,6 +332,9 @@ def main():
         print(f"  SKIP {key:<22} {s['old_uuid']}  {s['reason']}")
 
     problems = content_identity(tables, by_table, mapping, scale)
+    if load_applied_map() and not mapping:
+        problems.append("an applied lift map exists but no clone tables resolved; "
+                        "check the source UUIDs and ucl_lift_map.json before applying")
     if problems:
         print(f"\nCONTENT-IDENTITY PROBLEMS ({len(problems)}):")
         for p in problems[:20]:
@@ -302,7 +345,7 @@ def main():
 
     if args.check:
         if not OUT_LSX.exists():
-            sys.exit("--check: no applied lift found (ChaosProgressions.lsx missing)")
+            sys.exit("--check: no applied lift found (Progressions.lsx missing)")
         # re-parse the emitted file and compare against a fresh build
         tree = ET.parse(OUT_LSX)
         emitted = {}
@@ -312,10 +355,14 @@ def main():
             a = {x.get("id"): x.get("value") for x in n.findall("attribute")}
             emitted.setdefault(a.get("TableUUID"), []).append(a)
         bad = 0
+        def canonical(nodes):
+            # Attribute order in the source LSX is not semantic, and dict
+            # insertion order must not make an identical node look changed.
+            return sorted(tuple(sorted(a.items())) for a in nodes)
         for name, new_t, nodes in tables:
             got = emitted.get(new_t, [])
             want = [{k: v for k, v in a.items()} for a in nodes]
-            if sorted(map(str, got)) != sorted(map(str, want)):
+            if canonical(got) != canonical(want):
                 bad += 1
                 print(f"  EMITTED MISMATCH: {name} ({len(got)} vs {len(want)} nodes)")
         print(f"--check: emitted file vs fresh build: {'OK' if not bad else str(bad) + ' mismatches'}")
@@ -328,7 +375,7 @@ def main():
 
     if not args.apply:
         print("\ndry-run — nothing written. Re-run with --apply to write "
-              "ChaosProgressions.lsx + ucl_lift_map.json and repoint gen_teams.py.")
+              "Progressions.lsx + ucl_lift_map.json and repoint gen_teams.py.")
         sys.exit(1 if problems else 0)
 
     if problems:
