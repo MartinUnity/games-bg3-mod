@@ -1145,6 +1145,12 @@ promote to AGENTS.md if a session could trip over it without looking.
   that vendor parent route and temporary guaranteed override, not Danthelon/LOW wiring
   or the approved rate. Binary encounter wiring and other vendor routes remain
   unverified; see §14.
+- **Build-only pak preservation requires `--out`** (2026-12-29). `tools/pack_mod.sh`
+  without `--out` creates the pak in a temporary stage and deletes that stage on exit;
+  it does NOT refresh `build/paks/` and does not install unless `--install` is given.
+  Preserve a candidate with `--out build/<evidence-dir>` and extract/hash that exact
+  artifact — an older same-named file in `build/paks/` or the profile is not the build
+  you just made. `pak-switch.sh` remains the separate install/swap route.
 - ⚠️ **Redefinition blocks must be complete — Greataxe A/C/D probe, 2026-12-27 (obs #019).**
   Core baseline on a new Barbarian: `WPN_Greataxe` = **1d12 / Slashing / Weight 3.15**.
   Probe A (invented `ZZ_OverrideProbe.txt`, minimal block, Damage → 2d12) **did override**
