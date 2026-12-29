@@ -985,14 +985,18 @@ promote to AGENTS.md if a session could trip over it without looking.
   `RACE_LABEL` team races, otherwise `teamEntry` falls back to a mixed squad.
   Unknown monster races still fail open; every new donor needs an in-game art
   eye test because pack resolution does not prove the garments fit the body.
-  **Obs031 adds three currently missing live aliases:** `Dwarf_GoldHill`,
+  **Obs031 identified three more missing live aliases:** `Dwarf_GoldHill`,
   `Elf_HighElf`, and `Halfling_Lightfoot`. The first two produced `LOOK-SKIPPED` and no
   humanoid HP-guard apply/verify lines in natural group 16; mapped Half-Elf/Tiefling/Gnome
   controls verified guard `1/1`, hardcore `0/0`. A readable but unmapped race returns
   `other` from `mobHumanoidState` (fail-open for the Honour boost) and can be typed `?`
   during combat discovery. Actual `CHAOS_HONOUR_BOOST` application on those two actors was
-  not read back, so do not claim it landed without a status snapshot. Evidence:
-  `docs/disposable-text/031-3-review.md`, `build/obs031-verify.txt`.
+  not read back in the old capture. **Local fix `38ab17a` now maps all three consistently**
+  (`dwarf`/`elf`/`halfling` donors); preserved pre-fix source fails exactly 15 HP/alias + 9
+  pack checks, while the fixed tree passes 157/157 + 748/748 and all 25 sims. This is
+  offline-only until a natural-roll in-game test; it does not prove naked body art will
+  recompose. Evidence: `docs/disposable-text/031-3-review.md`,
+  `031-alias-fix-review.md`, `build/obs031-alias-prefix/`, `build/obs031-verify.txt`.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
