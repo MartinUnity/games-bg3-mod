@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression fixtures for tools/gen_look_templates.py, including the obs028 CHAOST probe.
+"""Regression fixtures for tools/gen_look_templates.py, including obs028/029 CHAOST probes.
 
 Hermetic: generation is redirected to a temporary directory; repo outputs are never touched.
 Run directly or through pytest:
@@ -74,10 +74,10 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(parent["stats"], "CHAOST_fighter_dual_L8")
         self.assertEqual(parent["cvrid"], PARENT_CVRID)
         self.assertNotIn("equipment", parent)
-        self.assertEqual(len(G.DRESSED), 14)
-        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 19)
+        self.assertEqual(len(G.DRESSED), 22)
+        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 36)
         self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 13)
-        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 1)
+        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 9)
 
     def test_base_id_matches_the_real_chaost_parent(self):
         source = Path(G.WS) / "Public" / "ChaosReinforcements" / "RootTemplates" / "ChaosTeams.lsx"
@@ -88,6 +88,65 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(nodes[base_name]["Stats"], "CHAOST_fighter_dual_L8")
         self.assertEqual(nodes[base_name]["CharacterVisualResourceID"], CURRENT_CVRID)
         self.assertTrue(BASE_ID.endswith(BASE_MAPKEY))
+
+    def test_obs029_matrix_has_exact_scope_and_real_chaost_parents(self):
+        expected = {
+            "H2Brute": ("CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6",
+                        "CHAOST_fighter_brute_L8", ["REFUGEE", "ROBE", "LIGHT", "MEDIUM", "HEAVY"]),
+            "H2Barb": ("CHAOST_barb_brute_L8_halfling_m_9e07c02a-adb4-5c72-ac8f-3621465f59bb",
+                       "CHAOST_barb_brute_L8", ["REFUGEE"]),
+            "H2Rogue": ("CHAOST_rogue_L8_halfling_m_0ce98f0b-7ee4-539c-b048-579b6f298e86",
+                        "CHAOST_rogue_L8", ["REFUGEE"]),
+            "H2Monk": ("CHAOST_monk_L8_halfling_m_f1f89f37-83b0-5f65-89ce-60f80d26cde9",
+                       "CHAOST_monk_L8", ["REFUGEE"]),
+            "H2Ranger": ("CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2",
+                         "CHAOST_ranger_L8", ["REFUGEE"]),
+            "H2Wizard": ("CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3",
+                         "CHAOST_wizard_L8", ["REFUGEE"]),
+            "H2Male": ("CHAOST_bard_L8_halfling_m_21d55332-d161-5e0f-a9a1-1aa2ca942f34",
+                       "CHAOST_bard_L8", ["REFUGEE", "M-CIVILIAN", "M-HARPER", "M-PATTERN-A", "M-PATTERN-D"]),
+            "H2Female": ("CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834",
+                         "CHAOST_cleric_L8", ["F-REFUGEE", "F-CIVILIAN"]),
+        }
+        entries = {entry["nm"]: (pool_id, entry) for pool_id, entry in G.DRESSED.items()
+                   if entry["nm"].startswith("H2")}
+        self.assertEqual(set(entries), set(expected))
+        self.assertEqual(sum(len(entry["variants"]) for _, entry in entries.values()), 17)
+        source = Path(G.WS) / "Public" / "ChaosReinforcements" / "RootTemplates" / "ChaosTeams.lsx"
+        nodes = generated_nodes(source)
+        for nm, (base_id, stats, labels) in expected.items():
+            pool_id, entry = entries[nm]
+            self.assertEqual(pool_id, base_id)
+            self.assertNotIn("pool", entry)
+            self.assertEqual([v["label"] for v in entry["variants"]], labels)
+            self.assertTrue(all(v["stats"] == stats for v in entry["variants"]))
+            base_name, mapkey = base_id.rsplit("_", 1)
+            self.assertIn(base_name, nodes)
+            self.assertEqual(nodes[base_name]["MapKey"], mapkey)
+            self.assertEqual(nodes[base_name]["Stats"], stats)
+
+        brute = entries["H2Brute"][1]["variants"]
+        self.assertEqual([v.get("equipment") for v in brute],
+                         [None, "EQP_Robe", "EQP_Leather", "EQP_ScaleMail", "EQP_Splint"])
+        self.assertTrue(all(v["cvrid"] == PARENT_CVRID for v in brute))
+        for nm in ("H2Barb", "H2Rogue", "H2Monk", "H2Ranger", "H2Wizard"):
+            variant = entries[nm][1]["variants"][0]
+            self.assertEqual(variant["cvrid"], PARENT_CVRID)
+            self.assertNotIn("equipment", variant)
+        male = entries["H2Male"][1]["variants"]
+        self.assertEqual([v["cvrid"] for v in male], [
+            PARENT_CVRID,
+            "c202056e-b640-2de7-7a0d-208fa6ff7512",
+            "a682a222-2d89-ccd5-569a-6c20fc482565",
+            "809d492d-a13e-4841-da73-47890fbdcf4c",
+            "2f70975f-7e69-0dab-e6ad-ba056e513de7",
+        ])
+        female = entries["H2Female"][1]["variants"]
+        self.assertEqual([(v["parent"], v["cvrid"]) for v in female], [
+            ("770d7241-6cd1-47c2-940f-d2066aef4d49", "e9363efc-422b-0db2-ef1c-ba9aa20e448a"),
+            ("0b7e7718-c1f4-4df8-8685-a770fe6e3de1", "8d56822f-32da-9857-548d-fa4ffa8054ba"),
+        ])
+        self.assertTrue(all("equipment" not in v for v in female))
 
     def test_generation_is_deterministic_and_never_promotes_the_probe(self):
         old_out_tpl, old_out_lua = G.OUT_TPL, G.OUT_LUA
@@ -105,7 +164,13 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 19)
+                self.assertEqual(len(nodes), 36)
+                heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
+                self.assertEqual(heavy["Equipment"], "EQP_Splint")
+                self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
+                female = nodes["CHAOSDRESSED_H2FemaleRefugee"]
+                self.assertEqual(female["ParentTemplateId"], "770d7241-6cd1-47c2-940f-d2066aef4d49")
+                self.assertEqual(female["CharacterVisualResourceID"], "e9363efc-422b-0db2-ef1c-ba9aa20e448a")
                 eq_name = "CHAOSDRESSED_HalflingTeamEqUnderwear"
                 parent_name = "CHAOSDRESSED_HalflingTeamParentBody"
                 self.assertIn(eq_name, nodes)
@@ -129,6 +194,10 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertNotIn(BASE_ID, live_section)
                 mapping_lines = [line for line in live_section.splitlines() if line.lstrip().startswith('["')]
                 self.assertEqual(len(mapping_lines), 13)
+                probe_ids = {pool_id for pool_id, entry in G.DRESSED.items() if "pool" not in entry}
+                self.assertEqual(len(probe_ids), 9)
+                for probe_id in sorted(probe_ids):
+                    self.assertNotIn(probe_id, live_section)
                 for pool_id, entry in G.DRESSED.items():
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)

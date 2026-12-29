@@ -45,6 +45,127 @@
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="13f69fca-ea86-3bb8-c416-079eda253230" />
 					</node>
 					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BarbRefugee" />
+						<attribute id="MapKey" type="FixedString" value="0641e915-09fc-504f-be93-98a5f066cccc" />
+						<attribute id="ParentTemplateId" type="FixedString" value="9e07c02a-adb4-5c72-ac8f-3621465f59bb" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_barb_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleRefugee" />
+						<attribute id="MapKey" type="FixedString" value="aeb852f6-2bd8-5805-9c4b-7bfac719aff0" />
+						<attribute id="ParentTemplateId" type="FixedString" value="21d55332-d161-5e0f-a9a1-1aa2ca942f34" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_bard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleCivilian" />
+						<attribute id="MapKey" type="FixedString" value="a7473d87-91ae-5f4f-9a76-945fd1d480bf" />
+						<attribute id="ParentTemplateId" type="FixedString" value="21d55332-d161-5e0f-a9a1-1aa2ca942f34" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_bard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c202056e-b640-2de7-7a0d-208fa6ff7512" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleHarper" />
+						<attribute id="MapKey" type="FixedString" value="c80e782f-515d-5d2d-95f9-7de8c1b9edef" />
+						<attribute id="ParentTemplateId" type="FixedString" value="21d55332-d161-5e0f-a9a1-1aa2ca942f34" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_bard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MalePatternA" />
+						<attribute id="MapKey" type="FixedString" value="f4356048-1e97-5a07-8b1b-2488be151d96" />
+						<attribute id="ParentTemplateId" type="FixedString" value="21d55332-d161-5e0f-a9a1-1aa2ca942f34" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_bard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="809d492d-a13e-4841-da73-47890fbdcf4c" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MalePatternD" />
+						<attribute id="MapKey" type="FixedString" value="a297f24a-5c2b-5f35-9620-1f78e7f42248" />
+						<attribute id="ParentTemplateId" type="FixedString" value="21d55332-d161-5e0f-a9a1-1aa2ca942f34" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_bard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f70975f-7e69-0dab-e6ad-ba056e513de7" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleRefugee" />
+						<attribute id="MapKey" type="FixedString" value="acec5c63-b517-57ac-8b12-618346c7c8d0" />
+						<attribute id="ParentTemplateId" type="FixedString" value="770d7241-6cd1-47c2-940f-d2066aef4d49" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_cleric_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="e9363efc-422b-0db2-ef1c-ba9aa20e448a" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleCivilian" />
+						<attribute id="MapKey" type="FixedString" value="7baead1b-c83f-57e8-9dd5-31d08ece5124" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0b7e7718-c1f4-4df8-8685-a770fe6e3de1" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_cleric_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteRefugee" />
+						<attribute id="MapKey" type="FixedString" value="7f6e3607-dc7c-59e6-acbe-e6c9724e0b53" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteRobe" />
+						<attribute id="MapKey" type="FixedString" value="d964a7e0-d72f-5577-a057-3b74028f143e" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="Equipment" type="FixedString" value="EQP_Robe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteLight" />
+						<attribute id="MapKey" type="FixedString" value="b6381d73-acf5-5167-becd-68876fc3dcfb" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="Equipment" type="FixedString" value="EQP_Leather" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteMedium" />
+						<attribute id="MapKey" type="FixedString" value="f9809d25-f9cb-53a3-b48a-cb55d46d5007" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="Equipment" type="FixedString" value="EQP_ScaleMail" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteHeavy" />
+						<attribute id="MapKey" type="FixedString" value="f88f06bc-a5dd-5be8-9c50-3d5d8571579c" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="Equipment" type="FixedString" value="EQP_Splint" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HalflingTeamEqUnderwear" />
 						<attribute id="MapKey" type="FixedString" value="1ed488c8-a1e6-5607-93cd-c7ab53555121" />
 						<attribute id="ParentTemplateId" type="FixedString" value="7c8aaae0-2ebd-5096-9029-8010a34b7522" />
@@ -59,6 +180,42 @@
 						<attribute id="MapKey" type="FixedString" value="7d4e7518-a43d-5c44-9955-8dea247d842a" />
 						<attribute id="ParentTemplateId" type="FixedString" value="7c8aaae0-2ebd-5096-9029-8010a34b7522" />
 						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MonkRefugee" />
+						<attribute id="MapKey" type="FixedString" value="2d85ed20-f894-53ae-ae28-b8e3e0d618b3" />
+						<attribute id="ParentTemplateId" type="FixedString" value="f1f89f37-83b0-5f65-89ce-60f80d26cde9" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_monk_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2RangerRefugee" />
+						<attribute id="MapKey" type="FixedString" value="3356a791-8e1d-5d82-b55e-c9301f29eec7" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2RogueRefugee" />
+						<attribute id="MapKey" type="FixedString" value="aaf19ddd-1d50-578c-9da4-d6a87b65390c" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0ce98f0b-7ee4-539c-b048-579b6f298e86" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_rogue_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2WizardRefugee" />
+						<attribute id="MapKey" type="FixedString" value="fc01f6fc-d3cf-57f1-a38c-9aaa358b782b" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />

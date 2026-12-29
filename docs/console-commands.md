@@ -31,7 +31,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (14 entries: 13 live pool mappings + the obs028 Halfling Team probe); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (22 entries: 13 live pool mappings + 9 probe-only entries: obs028 Halfling Team plus H2Brute/H2Barb/H2Rogue/H2Monk/H2Ranger/H2Wizard/H2Male/H2Female); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -385,7 +385,7 @@ VisualTemplate and spawn-time Equipment. A post-spawn `PACK` argument is only a 
 obs028 proved that equipped slots/AC can change while the body art stays identical.
 
 ```
-!chaos_look                  → refused when more than 3 entries match (14 entries now)
+!chaos_look                  → refused when more than 3 entries match (22 entries now)
 !chaos_look guard            → matching entries by fragment (or use the listed idx)
 !chaos_look Halfling         → obs028 only: BARE + EQ-UNDERWEAR + PARENT-BODY (3 actors)
 !chaos_look 1 EQP_Leather    → entry 1, and give every actor a pack afterwards (regression only)
@@ -452,12 +452,12 @@ For a pool entry, promotion is one line: give the variant a `pool` label in
 `tools/gen_look_templates.py`, re-run it, rebuild + install. The load log then counts them:
 `chaos: pool dressed - 12 entries swapped to a CHAOSDRESSED template` (only 1 while the human
 ladders were probes).
-**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 14 entries would drop
+**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 22 entries would drop
 dozens of actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass
 a fragment or the entry index. Numeric indices are generated command-list positions, not persistent
 ids; inserting a sorted entry can shift them without changing any live mapping.
 
-**Obs028/029 CHAOST visual probe — verdict complete; promotion review pending.** One probe-only
+**Obs028/029 CHAOST visual probes — obs029 verdict complete; owner selected H2 before promotion.** The original probe-only
 `Halfling Team` entry tested two template-side routes on the same `CHAOST_fighter_dual_L8` stats and
 parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both inherited VisualTemplate and neither
 joined `CHAOS_DRESSED`:
@@ -477,22 +477,51 @@ on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. 
 `docs/disposable-text/029-equipment-investigation.log`, `029-log-analysis.md`, and
 `build/obs028-visual-probe/installation-addendum-e6260d1.md`.
 
-**Promotion is still separate and unapplied.** The no-apply review at
-`build/obs029-donor-review/review.md` passed **28/28 checks**. Its minimal candidate changes only
-`RACE_VISUALS[halfling_m][melee]` to the proven `41332b02-…` donor: **103 nodes across 10 melee
-builds**, with only `CharacterVisualResourceID` changed. All 1,958 MapKeys, parents, stats, levels,
-display names and portrait Icons stay identical; all **12 ranged + 63 caster** halfling templates
-stay untouched and unproven. See `mapping.diff`, `ChaosTeams.donor-only.diff`,
-`changed-templates.txt` and `scope-by-build.txt`.
+**Owner decision: more probes before any promotion.** The earlier no-apply review at
+`build/obs029-donor-review/review.md` passed **28/28 checks** and remains available, but its selective
+103-node melee candidate is **not applied and is not the current next step**. The follow-up H2 probe is
+generated and reviewed, with no pak build/install:
+
+- `H2Brute`: BARE plus `REFUGEE`/`ROBE`/`LIGHT`/`MEDIUM`/`HEAVY` on the proven `41332b02-…` body;
+  the four armed variants test one spawn-time pack each (`EQP_Robe`, `EQP_Leather`, `EQP_ScaleMail`,
+  `EQP_Splint`). This is a composition probe, not a production equipment set.
+- `H2Barb`, `H2Rogue`, `H2Monk`, `H2Ranger`, `H2Wizard`: BARE plus one `REFUGEE` variant to test
+  whether the proven body reaches those roles.
+- `H2Male`: BARE plus refugee/civilian/Harper/crowd-pattern-A/crowd-pattern-D appearance candidates.
+- `H2Female`: the male cleric BARE control plus female refugee/civilian parent+CVRID pairs with the
+  same `CHAOST_cleric_L8` stats.
+
+That is **17 new probe-only templates**, **36 total `ChaosDressed.lsx` nodes**, and **22 `CHAOS_LOOK`
+entries**. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**; `ChaosTeams.lsx`, production
+spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a time: `H2Brute` and `H2Male`
+spawn six actors including BARE, the other H2 filters spawn two or three. The distinct review is
+`build/obs029-donor-review/probe2-review.md` (**40/40 checks**), with generated IDs in
+`probe2-generation.log`; validation is 5/5 generator tests, 58 pytest + 9 subtests, 25/25 Lua harnesses,
+and 20 Lua files / 0 syntax errors. The installed Extended pak is still the obs028 `bf6ecb8a…` build.
+After a separately approved H2 install, use:
+
+```text
+!chaos_root
+!chaos_look H2Brute
+!chaos_look H2Barb
+!chaos_look H2Rogue
+!chaos_look H2Monk
+!chaos_look H2Ranger
+!chaos_look H2Wizard
+!chaos_look H2Male
+!chaos_look H2Female
+!chaos_gear <guid>
+```
+
+`!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`.
+Front/back visuals are the acceptance test; actual equipped items alone are not visual proof.
 
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
-**duplicate set of all 144 team names**. Both are independent of the donor mapping. The recommended
-promotion, after owner review, is the one-line mapping plus **selective generated `ChaosTeams.lsx`
-only**, leaving stats, loca and `TeamTemplates.lua` untouched. Fixing loca marker handling and
-choosing spell re-rolls are separate work. No production promotion, mass regeneration, pak
-build/install or `EquipMob`/AC change has been made; representative melee roles/levels still need
-eye tests after any approved promotion.
+**duplicate set of all 144 team names**. Both are independent of the donor mapping and of H2. Fixing
+loca marker handling and choosing spell re-rolls are separate PRIO-2 work. No production promotion,
+mass regeneration, H2 pak build/install or `EquipMob`/AC change has been made; any later promotion
+needs its own owner decision and representative eye tests.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 

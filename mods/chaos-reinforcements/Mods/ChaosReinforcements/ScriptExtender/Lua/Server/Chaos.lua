@@ -981,7 +981,7 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
     log("chaos_look: cvrid / VisualTemplate / Equipment describe the template; a post-spawn PACK")
     log("chaos_look: argument is only a regression check, not visual proof (obs028).")
     log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed /")
-    log("chaos_look: halfling ...) - an unfiltered call is refused when many entries match.")
+    log("chaos_look: halfling / H2Brute ...) - an unfiltered call is refused when many entries match.")
 end)
 
 -- !chaos_pathprobe [distance] -- v3.112: FULL reachability witness, source-proven pattern.

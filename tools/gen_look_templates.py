@@ -107,6 +107,104 @@ DRESSED = {
             },
         ],
     },
+    # obs029 follow-up (owner selected more probes before promotion): eight filtered ladders,
+    # seventeen probe-only variants. Role reach, armor composition on the PROVEN complete body,
+    # and appearance/gender candidates. No `pool` keys: production CHAOS_DB/CHAOS_TEAMS and
+    # RACE_VISUALS stay untouched. Candidate parents/CVRIDs were read from the current vanilla
+    # Shared/SharedDev/Gustav root templates on 2026-12-29; every unproven donor needs an eye test.
+    "CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6": {
+        "nm": "H2Brute",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2BruteRefugee", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: heavy/melee role control on the proven complete refugee body"},
+            {"label": "ROBE", "short": "H2BruteRobe", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Robe",
+             "note": "obs029 H2: can spawn-time robe compose on the proven complete body?"},
+            {"label": "LIGHT", "short": "H2BruteLight", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Leather",
+             "note": "obs029 H2: can spawn-time light armor compose on the proven complete body?"},
+            {"label": "MEDIUM", "short": "H2BruteMedium", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_ScaleMail",
+             "note": "obs029 H2: can spawn-time medium armor compose on the proven complete body?"},
+            {"label": "HEAVY", "short": "H2BruteHeavy", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Splint",
+             "note": "obs029 H2: can spawn-time heavy armor compose on the proven complete body?"},
+        ],
+    },
+    "CHAOST_barb_brute_L8_halfling_m_9e07c02a-adb4-5c72-ac8f-3621465f59bb": {
+        "nm": "H2Barb",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2BarbRefugee", "stats": "CHAOST_barb_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: medium/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_rogue_L8_halfling_m_0ce98f0b-7ee4-539c-b048-579b6f298e86": {
+        "nm": "H2Rogue",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2RogueRefugee", "stats": "CHAOST_rogue_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: light/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_monk_L8_halfling_m_f1f89f37-83b0-5f65-89ce-60f80d26cde9": {
+        "nm": "H2Monk",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2MonkRefugee", "stats": "CHAOST_monk_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: unarmored/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2": {
+        "nm": "H2Ranger",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2RangerRefugee", "stats": "CHAOST_ranger_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: ranged/medium role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3": {
+        "nm": "H2Wizard",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2WizardRefugee", "stats": "CHAOST_wizard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: cloth/caster role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_bard_L8_halfling_m_21d55332-d161-5e0f-a9a1-1aa2ca942f34": {
+        "nm": "H2Male",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2MaleRefugee", "stats": "CHAOST_bard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: same-base control with the proven complete male refugee body"},
+            {"label": "M-CIVILIAN", "short": "H2MaleCivilian", "stats": "CHAOST_bard_L8",
+             "cvrid": "c202056e-b640-2de7-7a0d-208fa6ff7512",
+             "note": "obs029 H2: current vanilla Halflings_Male_Civilian CVRID; appearance unproven"},
+            {"label": "M-HARPER", "short": "H2MaleHarper", "stats": "CHAOST_bard_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs029 H2: current vanilla Halflings_Male_Harper_Melee CVRID; outfit/hair unproven"},
+            {"label": "M-PATTERN-A", "short": "H2MalePatternA", "stats": "CHAOST_bard_L8",
+             "cvrid": "809d492d-a13e-4841-da73-47890fbdcf4c",
+             "note": "obs029 H2: current male crowd citizen pattern A CVRID; appearance unproven"},
+            {"label": "M-PATTERN-D", "short": "H2MalePatternD", "stats": "CHAOST_bard_L8",
+             "cvrid": "2f70975f-7e69-0dab-e6ad-ba056e513de7",
+             "note": "obs029 H2: current male crowd citizen pattern D CVRID; appearance unproven"},
+        ],
+    },
+    "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834": {
+        "nm": "H2Female",
+        "variants": [
+            {"label": "F-REFUGEE", "short": "H2FemaleRefugee", "stats": "CHAOST_cleric_L8",
+             "parent": "770d7241-6cd1-47c2-940f-d2066aef4d49",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "note": "obs029 H2: female refugee parent + CVRID from current vanilla; eye test required"},
+            {"label": "F-CIVILIAN", "short": "H2FemaleCivilian", "stats": "CHAOST_cleric_L8",
+             "parent": "0b7e7718-c1f4-4df8-8685-a770fe6e3de1",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "note": "obs029 H2: female civilian parent + CVRID from current vanilla; eye test required"},
+        ],
+    },
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
         "nm": "Vampire",                                # label for !chaos_look
         "pool": "DRESSED",
