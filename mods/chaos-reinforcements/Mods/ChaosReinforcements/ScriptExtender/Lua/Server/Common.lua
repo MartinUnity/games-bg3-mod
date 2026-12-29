@@ -334,6 +334,8 @@ HUMANOID_RACES = {
     HalfElf_High = true, HalfElf_Drow = true,
     Gnome_Deep = true, Gnome_Rock = true, Dragonborn_Gold = true,
     Tiefling_Asmodeus = true, Tiefling_Mephistopeles = true,
+    -- Obs031 natural neutral-pool aliases (live Osi.GetRace strings).
+    Dwarf_GoldHill = true, Elf_HighElf = true, Halfling_Lightfoot = true,
 }
 function isHumanoidRace(race)
     return race ~= nil and HUMANOID_RACES[tostring(race)] == true
@@ -1079,6 +1081,8 @@ RACE_TO_DONOR = {
     HalfElf_High = "halfelf", HalfElf_Drow = "halfelf",
     Gnome_Deep = "gnome", Gnome_Rock = "gnome", Dragonborn_Gold = "dragonborn",
     Tiefling_Asmodeus = "tiefling", Tiefling_Mephistopeles = "tiefling",
+    -- Obs031: use the existing team/donor races; do not invent coherence-breaking keys.
+    Dwarf_GoldHill = "dwarf", Elf_HighElf = "elf", Halfling_Lightfoot = "halfling",
 }
 
 function dominantRaceKey(enemies)

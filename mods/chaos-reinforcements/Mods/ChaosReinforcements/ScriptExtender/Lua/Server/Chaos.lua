@@ -74,6 +74,8 @@ local RACE_TO_TYPE = {
     HalfElf_High = "Humanoid", HalfElf_Drow = "Humanoid",
     Gnome_Deep = "Humanoid", Gnome_Rock = "Humanoid", Dragonborn_Gold = "Humanoid",
     Tiefling_Asmodeus = "Humanoid", Tiefling_Mephistopeles = "Humanoid",
+    -- Obs031 natural neutral-pool aliases; keep in sync with Common.lua.
+    Dwarf_GoldHill = "Humanoid", Elf_HighElf = "Humanoid", Halfling_Lightfoot = "Humanoid",
     Imp = "Fiend", Devil = "Fiend", Demon = "Fiend",
     Skeleton = "Undead", Zombie = "Undead", Ghoul = "Undead",
     -- v3.93: live-verified in the owner's log ("enemy: BASE_Undead_Vampire_… lvl 1 race Vampire

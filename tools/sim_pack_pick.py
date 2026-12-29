@@ -205,6 +205,10 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
         { "Dragonborn_Gold", "EQ_Underwear_Dragonborn" },
         { "Tiefling_Asmodeus", "EQ_Underwear_Tieflings" },
         { "Tiefling_Mephistopeles", "EQ_Underwear_Tieflings" },
+        -- Obs031 natural neutral-pool aliases; dwarf follows the existing donor convention.
+        { "Dwarf_GoldHill", "EQ_Underwear_Duergar" },
+        { "Elf_HighElf", "EQ_Underwear_Elves" },
+        { "Halfling_Lightfoot", "EQ_Underwear_Halflings" },
     }
     for _, case in ipairs(aliasCases) do
         cand, label = mod.creatureOutfit(case[1])
