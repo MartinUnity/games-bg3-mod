@@ -588,8 +588,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   resource path; in the live 2026-12-29 test an invented `ChaosProgressions.lsx`
   was present in the pak while its tables were not applied — a CHAOST L4 fighter
   spawned at Vitality-only 19/19 with no progression kit instead of the expected
-  61 HP. The fixed-name rename is the leading fix; its live A/B is still pending.
-  Check the pak listing and respawn for the A/B; do not assume an already-created
+  61 HP. The fixed-name rename was verified in obs 027-2: a fresh baseline
+  packtest read 61/61 and the screenshot showed the progression passives.
+  Check the pak listing and respawn for future A/Bs; do not assume an already-created
   actor retroactively gains the tables (save/reload semantics are still unproven).
 - `Progressions` refs UCL progression **TableUUIDs** — a 1-char typo silently yields
   no class (Fighter entry `1c4c6006-0b49…`).

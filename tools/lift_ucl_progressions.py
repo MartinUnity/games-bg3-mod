@@ -28,7 +28,8 @@ so no pack-script changes are needed.  The basename is ENGINE-FIXED:
 bg3.exe's resource list contains `Progressions/Progressions.lsx`; an invented
 name such as ChaosProgressions.lsx was present in the pak while its tables were
 not applied (live 2026-12-29 packtest: L4 fighter stayed at Vitality 19/19).
-The fixed-name rename is the leading fix, with live A/B confirmation pending.
+The fixed-name rename was verified in obs 027-2 (fresh baseline L4 fighter:
+61/61 HP plus progression passives); production strip/calibration is separate.
 
 Usage:
   python3 tools/lift_ucl_progressions.py            # dry-run: mapping + checks
