@@ -412,11 +412,12 @@ when they graduate. Date each entry; delete when done or rejected.
   implementing a clamp, require a measured boosted mob's current/max HP before and after,
   negative-status semantics, status-removal behavior, save+reload behavior, an
   owner-selected cap formula, and mutation coverage. No clamp shipped in v4.3.
-- **Beta leggings report — open**: current paks contain the dress-layer files, but that
-  is not reproduction or fix evidence. Capture build/variant, actual installed pak or
-  SHA256, live `modsettings.lsx`, full `ChaosReinforcements.log`, and
-  save/party/location/race/sex/pack/template ID plus the dress/equip log lines. Local
-  request: `build/v4.3-investigations/leggings-evidence-request.md`.
+- **Beta leggings report — GRADUATED to the obs028 investigation (2026-12-29)**: current paks
+  contain the dress-layer files, but that was not reproduction or fix evidence. Obs028 has now
+  reproduced the bare-leg/seat visuals and isolated immediate-spawn pack timing, equipment-set
+  replacement and baked body art with controlled slot readbacks and screenshots. Current fix
+  direction and evidence are in the newest HANDOVER entry and GOTCHAS §5; the original evidence
+  request remains at `build/v4.3-investigations/leggings-evidence-request.md`.
 
 ## Owner ideas under discussion (2026-12-26)
 
@@ -1151,15 +1152,14 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   created goblins have pants. Since body appearance is baked into the template's
   `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
   pak rebuild. Low priority cosmetic investigation; no code change made.
-  **RELEASE BLOCKER per owner (2026-12-05) — FIX SHIPPED v3.80, PENDING VERDICT**:
-  culprit PROVEN (missing spawn-time EQP pack composition; bank art fine) and A/B #2
-  proved `Osi.CharacterGiveEquipmentSet` composes art POST-spawn → fix = Lua-only, no
-  template regen needed. `EquipMob` now gives CHAOST humanoids vanilla armor-only packs
-  (light=EQP_Leather / medium=EQP_ScaleMail / heavy=EQP_Splint) instead of the old
-  TemplateAddTo armor roll (kept as fallback), plus `EQ_Underwear_<race>` packs for
-  no-armor humanoids. Verify in normal play (legs/boots on dwarf/halfling/gnome/tiefling
-  spawns; `equip: PACK …` log lines). Chain + design notes:
-  `docs/disposable-text/007-bare-legs-investigation.md`.
+  **HISTORICAL — v3.80 release-blocker fix, SUPERSEDED by obs028 (2026-12-29)**: the old A/B
+  was read as proof that `Osi.CharacterGiveEquipmentSet` composes art POST-spawn, so
+  `EquipMob` gave armor/underwear packs and no template regen was done. Obs028's controlled
+  slot readbacks now prove that a give can equip items while the tested CHAOST body art stays
+  unchanged; immediate-post-CreateAtObject gives also no-op while settled gives work. Treat
+  the old verdict as historical, not current guidance. Chain + design notes:
+  `docs/disposable-text/007-bare-legs-investigation.md`; current evidence and fix options are
+  in the newest HANDOVER entry and GOTCHAS §5.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:
@@ -1211,10 +1211,15 @@ need owner references / in-game verdicts before tuning:
 - EQUIPMENT PACKS / MOB LOOKS (v3.89, obs #009; HISTORICAL): the old advice to try a
   LAYER-level `Data/Public/Equipment.txt` override is **superseded** — the packs now ship in
   the own-module pak's `Stats/Generated/Equipment.txt`, and loose `Data/Public` is gone.
-  Other untried levers: (a) stamp `Equipment="CHAOS_EQ_*"` into the CHAOST root templates via
-  gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
-  per template, no per-spawn variety); (b) does pack composition also fix the enemy
-  PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
+  Obs028 (2026-12-29) answered the coexistence question: sequential post-spawn `EQ_Underwear_*`
+  + armour gives DO NOT coexist—each give replaces the prior set. Immediate-spawn gives no-op;
+  settled gives equip slots but did not recompose the tested CHAOST body. Remaining untried
+  levers: (a) stamp ONE complete `Equipment="CHAOS_EQ_*"` pack into each CHAOST root template
+  via gen_teams so BG3 composes at spawn natively (cost: one pack per template, no per-spawn
+  variety, and every needed layer must be in that one pack); (b) use a complete donor CVRID
+  with the leg/seat layer already baked; (c) if actual armor/boot items are wanted, defer the
+  WHOLE EquipMob sequence and recalibrate AC—this does not by itself fix the baked visuals.
+  Whether any route also fixes enemy PORTRAIT art remains an in-game question.
 
 ## Spawn reachability gate — GRADUATED 2026-12-18 (v3.113 shipped, see HANDOVER)
 

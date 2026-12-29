@@ -763,6 +763,29 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 5. Templates / visuals
 
+- ⚠️⚠️ **Obs028 controlled A/B (2026-12-29): equipment-pack gives are settled-state/timing
+  sensitive, REPLACE the current equipment set, and did NOT recompose the tested CHAOST body
+  art.** A production halfling team received its custom packs immediately after
+  `CreateAtObject`; the fighter had a weapon but Breast/Underwear/Boots were all empty (host
+  and weapon controls proved the reads work). On a settled fighter, vanilla `EQP_Leather`
+  equipped Breast and cleared the weapon; vanilla `EQ_Underwear_Halflings` then equipped
+  Underwear `1eb368f4-…` despite having NO `add initialweaponset`, and cleared Breast. The
+  original `CHAOS_EQ_Leather` then equipped Breast `6a1716a7-…` + Boots `e9f597f1-…` and
+  cleared Underwear. The same custom pack on the previously untouched settled berserker
+  independently equipped Breast `11d75357-…` + Boots `35559120-…` and cleared its weapon,
+  ruling out the earlier-vanilla-initialization confound. **Every give replaced the prior
+  set; sequential armor + underwear calls do not stack.** `initialweaponset` is not required
+  by this API. Front/back screenshots kept identical body art while weapons disappeared and
+  controlled AC changed, so post-spawn slot mutation is not visual-composition proof on this
+  body. Consequences: (1) any actual-equipment fix must defer the WHOLE `EquipMob` sequence,
+  not just the pack call, preserving pack-before-weapons order; the exact delay and a fresh
+  production verification are still pending; (2) real armor equip changes AC, so that fix is
+  a balance decision; (3) the clothing fix needs template/spawn-time `Equipment` composition
+  or a complete donor CVRID, not post-spawn pack stacking. Scope: proven on the halfling
+  CHAOST inspect panel; other bodies/monsters still need their own eye tests. This supersedes
+  the general v3.80 post-spawn-composition verdict below; the older spawn-time composition
+  evidence remains valid. Evidence: `docs/disposable-text/028-2-readback.md`,
+  `028-3-ab-results.md`, `screenshots/028-2/` and `screenshots/028-3/`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
@@ -781,8 +804,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   `add initialweaponset` + repeated `add equipmentgroup` / `add equipment entry "ARM_…"`
   (Shared.pak copy has 485; armor-only race packs exist: `EQP_Duergar_ScaleMail`,
   `EQP_Chainmail`, `EQP_Leather`…). The root template only carries `Equipment="EQP_X"`.
-  **VERDICT (v3.80, owner A/B 2026-12-05): `Osi.CharacterGiveEquipmentSet` applied
-  POST-SPAWN DOES compose the body (legs/boots) — unlike raw TemplateAddTo+auto-equip.**
+  **HISTORICAL VERDICT (v3.80, owner A/B 2026-12-05): post-spawn `CharacterGiveEquipmentSet`
+  was believed to compose the body. OBS028 ABOVE SUPERSEDES this as a general claim: controlled
+  slot readbacks proved equip success while the tested CHAOST body art stayed unchanged.**
   ⚠️⚠️ **v3.89 obs #009: that category is keyed on the FILE NAME.** `new equipment` blocks
   register only from a file named `Equipment.txt` directly under `Stats/Generated/` (vanilla ships
   one per layer; ManyMoreMonsters and FlareCommonerClass in our Mods/ do exactly that). In a
@@ -810,9 +834,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Equipment` attribute at all** (verified in `Public/Shared/RootTemplates/_merged.lsf`:
   `BASE_Undead_Vampire` MapKey `d9f878df-…`, Stats `Vampire`, no Equipment, no own CVRID — the
   clothed vanilla vampires are separate story templates `Vampire_Spawn_Human_Male` etc., which
-  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body, and the only
-  post-spawn route that composes art is a pack give; the old armour-ITEM fallback cannot compose
-  and just replaces what the template was born with (none). Monsters also fight in their NATIVE
+  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body. The old
+  hypothesis was that a post-spawn pack give would compose art; OBS028 ABOVE DISPROVED that
+  generalization on CHAOST, so this monster route still needs its own in-game eye test rather
+  than trusting the pack log. The old armour-ITEM fallback cannot compose and just replaces
+  what the template was born with (none). Monsters also fight in their NATIVE
   AC — the Vampire sheet is `data "Armor" "12"` + `data "ArmorType" "Cloth"`, i.e. designed to wear
   clothes, not plate. Fix shipped (v3.93): non-CHAOST spawns get a GARMENT pack
   (`CHAOS_EQ_Outfit_*` in our `Stats/Generated/Equipment.txt`, entries = vanilla `ARM_Vanity_Body_*`
