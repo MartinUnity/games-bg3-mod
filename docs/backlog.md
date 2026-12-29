@@ -7,7 +7,9 @@ when they graduate. Date each entry; delete when done or rejected.
 ## PRIO 1 (owner 2026-12-28 — start prioritizing; these three lead)
 
 - **P1 — Rework the UCL flat IncreaseMaxHP grants, then re-introduce HEALTHBOOST for
-  humanoids** (owner 2026-12-28). v4.4 ships scale 0.00 (humanoids get NO
+  humanoids** (owner 2026-12-28; **beta report 2026-12-29 promotes this:
+  lvl3-4 humanoid groups near-impossible — his lvl4 chars 24-32 hp vs
+  70-85 hp goblins; he'd accept player +10-20**). v4.4 ships scale 0.00 (humanoids get NO
   HEALTHBOOST_HARDCORE, stripped at spawn via `stripHardcoreHealthBoost`) as a hotfix;
   the owner prefers random health pools for humanoids long-term. The dominant HP term
   is the base curve, not the boost: CHAOST Vitality + the UCL progressions' flat
@@ -17,6 +19,19 @@ when they graduate. Date each entry; delete when done or rejected.
   curve), then re-introduce HEALTHBOOST_HARDCORE for humanoids (guard/remove the v4.4
   strip) to restore random pools. Decision tables: `build/mob-hp-ranges-v4.4.md`
   (regenerate with `python3 tools/mob_hp_ranges.py --variant all --md ...`).
+  **2026-12-29 decomposition (validated model, honour-hp-guardrails §3):** L4
+  members = Vitality (flat 14–19) + UCL flat grants (cum. 36–46) = 51–63 —
+  the UCL grants are ~70% of base at L4 (42 of 61 fighter); leaders add
+  CHAOS_VIT +20/35/50% → up to 94. **Gap:** the beta's 70–85 EACH exceeds the
+  model's L4 member max (63) — consistent with the v4.4 strip NOT removing
+  HEALTHBOOST in-game (core +30% → 66–82; extended 15%+1d20 → ~60–92), higher-
+  rung templates despite the backstop (L5 50–74 / L6 58–84), or an unmodeled
+  engine term (anchors say unlikely). Every strip/miss is logged and
+  `!chaos_kit <guid>` gives a numeric MaxHP read (obs #026) — one beta log
+  settles it and calibrates the scale factor. Execution route: the UCL lift
+  (item below) — phase 1 clones the tables with a per-level HP-grant factor
+  knob (tools/ucl_hp_scale.txt, all 1.0 now); ~0.5 below lvl5 lands L4
+  members ≈ 33–42 = his target band.
 - **P1 — Non-humanoid composition parity: per-monster threat/budget multiplier**
   (owner idea 2026-12-28; **design CLOSED 2026-12-28; mechanism + owner curation
   APPLIED 2026-12-29 — UNRELEASED, playtest owed; see HANDOVER top entry**).
@@ -135,6 +150,37 @@ when they graduate. Date each entry; delete when done or rejected.
   Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
   creature type) for composition control without per-monster curation.
+- **P1 — Lift the UCL dependency closure into our own pak (owner-approved
+  2026-12-29, "phase 0 + 1 now")** — self-host the CHAOST content so UCL
+  releases can't impact us in hidden ways, and control every aspect.
+  Closure (variant-review/ucl-closure-map.txt, refreshed 2026-12-29 —
+  byte-identical classifications to Dec 27; UCL pak unchanged since Jul 2024):
+  34 referenced progression tables / 161 nodes; referenced names 70 vanilla
+  (no lift needed) / 76 UCL-custom / 1 UNKNOWN (UCL_FullCasterPts_6); 15
+  UCL spell-list UUIDs. **Phase 0 DONE:** UCL re-extracted
+  (/tmp/ucl_extract, recipe in tools/map_ucl_closure.py), closure map
+  refreshed, map tool extended to parse our lifted file + definition-based
+  UUID classification ("ours" category). **Phase 1 DONE (factor 1.0 = zero
+  behavior change):** tools/lift_ucl_progressions.py clones the 34 tables
+  into mods/.../Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
+  (frozen uuid5 namespace c5055672-…; content-identity verified node-by-node;
+  Progressions ship as plain .lsx like UCL — no binary needed), repoints
+  gen_teams.py's UCL dict (34 values) + CHAOS_Teams.txt mechanically (530
+  UUID substitutions on 178 Progressions lines, CRLF preserved, 0 other diff
+  lines — NOT a regen, which re-rolls kits by design), ref check 34/34.
+  tools/ucl_hp_scale.txt is the per-level HP-grant factor knob (all 1.0
+  now); tools/ucl_progressions_digest.json regenerated from the lifted file
+  (34/34 content-identical to the old UCL-keyed digest; mob_hp_ranges +
+  audit_boost_overlap verified identical output). **Phase 2 (remaining):**
+  lift/replace the 76 UCL-custom passives + 15 spell-list UUIDs (vanilla
+  equivalents exist for some; our own DefaultBoosts curves can replace the
+  slot/caster-tier markers), loca handles for lifted content, then acceptance
+  = closure map with zero UCL/UNKNOWN + the old open V2 UCL-removal in-game
+  test. Also open: 7 unused gen_teams.py UCL-dict keys still point at
+  UCL/vanilla UUIDs (latent dependency if a future build uses them).
+  **HP calibration pending** the beta's log + !chaos_kit reading (see P1 #1) —
+  then set the band-shaped factors in tools/ucl_hp_scale.txt (~0.5 below
+  lvl5 → 1.0 at 8+) and re-run the lift tool.
 - **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core
   functionality of the mod). v4.4 dev-only'd the nemesis party as a hotfix
   (`CHAOS_VARIANT` gate, `Nemesis.lua nemesisEnabled()`); the real defect is that it

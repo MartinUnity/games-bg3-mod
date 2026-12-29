@@ -10,10 +10,13 @@ references (via `data "Progressions"`), and fails if a STACKABLE token appears
 on both sides (UnlockSpell/UnlockPassive/Tag/Proficiency etc. are idempotent
 and ignored; deliberate residuals are allowlisted).
 
-UCL data source: committed digest tools/ucl_progressions_digest.json (table ->
-levels -> boosts/passives). Rebuild with --refresh <path-to-extracted-lsx> after
-updating the UtutsCoreLibrary mod, e.g.:
-  tools/audit_boost_overlap.py --refresh /tmp/opencode/othermods/UtutsCoreLibrary/Public/UtutsCoreLibrary/Progressions/Progressions.lsx
+Progression data source: committed digest tools/ucl_progressions_digest.json
+(table -> levels -> boosts/passives), regenerated from our LIFTED
+Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx after the
+2026-12-29 UCL lift (tools/lift_ucl_progressions.py; originally UCL's tables —
+see tools/ucl_lift_map.json). Rebuild with --refresh <path-to-lsx> after
+changing the lifted tables or the HP scale, e.g.:
+  tools/audit_boost_overlap.py --refresh mods/chaos-reinforcements/Public/ChaosReinforcements/Progressions/ChaosProgressions.lsx
 
 Exit 1 on any overlap (or if the digest is missing and no --refresh given).
 """
