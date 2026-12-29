@@ -203,6 +203,12 @@ DRESSED = {
              "parent": "0b7e7718-c1f4-4df8-8685-a770fe6e3de1",
              "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
              "note": "obs029 H2: female civilian parent + CVRID from current vanilla; eye test required"},
+            {"label": "F-REFUGEE-CVRID", "short": "H2FemaleCvridRefugee", "stats": "CHAOST_cleric_L8",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "note": "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override"},
+            {"label": "F-CIVILIAN-CVRID", "short": "H2FemaleCvridCivilian", "stats": "CHAOST_cleric_L8",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "note": "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override"},
         ],
     },
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {

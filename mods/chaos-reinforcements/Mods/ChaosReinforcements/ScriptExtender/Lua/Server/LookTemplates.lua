@@ -46,6 +46,8 @@ CHAOS_LOOK = {
     variants = {
       { label = "F-REFUGEE", id = "CHAOSDRESSED_H2FemaleRefugee_acec5c63-b517-57ac-8b12-618346c7c8d0", cvrid = "e9363efc-422b-0db2-ef1c-ba9aa20e448a", visual = "inherited", equipment = "", note = "obs029 H2: female refugee parent + CVRID from current vanilla; eye test required" },
       { label = "F-CIVILIAN", id = "CHAOSDRESSED_H2FemaleCivilian_7baead1b-c83f-57e8-9dd5-31d08ece5124", cvrid = "8d56822f-32da-9857-548d-fa4ffa8054ba", visual = "inherited", equipment = "", note = "obs029 H2: female civilian parent + CVRID from current vanilla; eye test required" },
+      { label = "F-REFUGEE-CVRID", id = "CHAOSDRESSED_H2FemaleCvridRefugee_ce3e6277-4ef0-5029-8e26-c3cee468d6e4", cvrid = "e9363efc-422b-0db2-ef1c-ba9aa20e448a", visual = "inherited", equipment = "", note = "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override" },
+      { label = "F-CIVILIAN-CVRID", id = "CHAOSDRESSED_H2FemaleCvridCivilian_1a0035cd-df84-5059-ad79-b0e06f1a07cd", cvrid = "8d56822f-32da-9857-548d-fa4ffa8054ba", visual = "inherited", equipment = "", note = "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override" },
     } },
   { idx = 7, nm = "H2Brute", base = "CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6", dressed = "",
     variants = {

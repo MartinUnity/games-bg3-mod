@@ -479,8 +479,9 @@ on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. 
 
 **Owner decision: more probes before any promotion.** The earlier no-apply review at
 `build/obs029-donor-review/review.md` passed **28/28 checks** and remains available, but its selective
-103-node melee candidate is **not applied and is not the current next step**. The follow-up H2 probe is
-generated, installed, and verified; visual acceptance is still pending:
+103-node melee candidate is **not applied and is not the current next step**. The initial follow-up H2
+probe is generated, installed, and verified; male/role visual acceptance is complete. A second female
+CVRID-only pair is generated in the workspace only and is **not installed**:
 
 - `H2Brute`: BARE plus `REFUGEE`/`ROBE`/`LIGHT`/`MEDIUM`/`HEAVY` on the proven `41332b02-…` body;
   the four armed variants test one spawn-time pack each (`EQP_Robe`, `EQP_Leather`, `EQP_ScaleMail`,
@@ -488,13 +489,15 @@ generated, installed, and verified; visual acceptance is still pending:
 - `H2Barb`, `H2Rogue`, `H2Monk`, `H2Ranger`, `H2Wizard`: BARE plus one `REFUGEE` variant to test
   whether the proven body reaches those roles.
 - `H2Male`: BARE plus refugee/civilian/Harper/crowd-pattern-A/crowd-pattern-D appearance candidates.
-- `H2Female`: the male cleric BARE control plus female refugee/civilian parent+CVRID pairs with the
-  same `CHAOST_cleric_L8` stats.
+- `H2Female`: the male cleric BARE control plus the original female refugee/civilian parent+CVRID pairs
+  and two new CVRID-only variants on the original CHAOST parent, all with `CHAOST_cleric_L8` stats.
 
-That is **17 new probe-only templates**, **36 total `ChaosDressed.lsx` nodes**, and **22 `CHAOS_LOOK`
-entries**. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**; `ChaosTeams.lsx`, production
-spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a time: `H2Brute` and `H2Male`
-spawn six actors including BARE, the other H2 filters spawn two or three. The distinct review is
+The installed H2 pak has **17 new probe-only templates** and **36 total `ChaosDressed.lsx` nodes**.
+The current workspace adds two more probe-only templates: **19 H2 variants / 38 total nodes**, while
+`CHAOS_LOOK` stays at **22 entries**. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**;
+`ChaosTeams.lsx`, production spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a
+time: `H2Brute` and `H2Male` spawn six actors including BARE. After a separately approved install of the
+current workspace, `H2Female` would spawn five; the currently installed pak still spawns three. The distinct review is
 `build/obs029-donor-review/probe2-review.md` (**40/40 checks**), with generated IDs in
 `probe2-generation.log`; validation is 5/5 generator tests, 58 pytest + 9 subtests, 25/25 Lua harnesses,
 and 20 Lua files / 0 syntax errors. After owner approval, the strict preserved candidate passed **48/48**
@@ -530,13 +533,25 @@ screenshots**: those images are a shared reference, not per-role captures; the o
 per-role gear closes the male role visual check. Optional H2Male BARE/REFUGEE and H2Female BARE controls
 remain unread. F-CIVILIAN still confirms **`stat CHAOST_cleric_L8` but level 1 / `Halfling_Lightfoot`**;
 F-REFUGEE confirms `CHAOST_cleric_L8 / L8 / Halfling` but still needs its bare-leg compared with vanilla.
-Next: that female leg comparison, then CVRID-only female variants on the original CHAOST parent. The new
-capture is `029-4-equipment-investigation.log`; coverage verification passed **16/16**. See
+Next: that female leg comparison during the separately approved eye test; the CVRID-only pair is prepared
+code-only below. The new capture is `029-4-equipment-investigation.log`; coverage verification passed
+**16/16**. See
 `029-4-log-analysis.md` and GOTCHAS §5.
 
+**029 follow-up: female CVRID-only pair prepared, code only.** `F-REFUGEE-CVRID` uses template
+`CHAOSDRESSED_H2FemaleCvridRefugee_ce3e6277-4ef0-5029-8e26-c3cee468d6e4`; `F-CIVILIAN-CVRID` uses
+`CHAOSDRESSED_H2FemaleCvridCivilian_1a0035cd-df84-5059-ad79-b0e06f1a07cd`. Both retain parent
+`5cf6b0ec-c576-5a29-8885-eb4f5a9a8834` and stats `CHAOST_cleric_L8`, with no parent override and no
+Equipment or VisualTemplate override. The older parent+CVRID rows are unchanged for comparison. Exact-delta review
+passed **54/54** (`build/obs029-h2-probe/female-cvrid-review.md`); current fixtures, pytest, Lua lint and
+all 25 sims pass. **No pak was built or installed**, so these two labels do not exist in the current
+in-game pak and no visual/mechanical acceptance is claimed. A future install needs separate approval;
+then run `!chaos_look H2Female`, capture front/back visuals and run `!chaos_gear` on each old/new variant.
+
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
-029-2 confirmed **1958 among 34076** (exactly +17 total). Front/back visuals are the acceptance test;
-actual equipped items alone are not visual proof.
+029-2 confirmed **1958 among 34076** (exactly +17 total). A future approved install of the two additional
+templates would be expected to report **34078** total roots; that has not been observed. Front/back
+visuals are the acceptance test; actual equipped items alone are not visual proof.
 
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
