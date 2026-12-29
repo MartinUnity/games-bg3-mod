@@ -31,7 +31,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (22 entries: 13 live pool mappings + 9 probe-only entries: obs028 Halfling Team plus H2Brute/H2Barb/H2Rogue/H2Monk/H2Ranger/H2Wizard/H2Male/H2Female); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (22 installed filters: 13 live pool mappings + 9 probe-only; code-only workspace appends `H2IconFemale` as filter 23, not installed); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -551,14 +551,25 @@ known level-1/Lightfoot parent confound. Empty default sets/slots are expected f
 matrix and capture hash are in `docs/disposable-text/030-log-analysis.md`. Obs030-1 front/back captures
 show no visible body/outfit difference within old/new pairs. Both new variants instead expose a separate
 portrait issue: they inherit the original male parent's Icon, while old refugee inherits `Portrait_Unknown`
-and old civilian a female Icon. See `docs/disposable-text/030-1-visual-review.md`; an Icon-only probe
-needs owner/donor approval. Install evidence:
+and old civilian a female Icon. See `docs/disposable-text/030-1-visual-review.md`.
+
+**Code-only Icon probes prepared; not installed.** Filter **23 `H2IconFemale`** is appended without changing
+entries 1–22 or the 13 live mappings. `F-REFUGEE-ICON` uses template
+`CHAOSDRESSED_H2IconFemaleRefugee_360b5d5e-b9cc-5b40-9bde-86783eedee38` and the generic female Icon;
+`F-CIVILIAN-ICON` uses `CHAOSDRESSED_H2IconFemaleCivilian_4ec5c0d9-8edf-59a4-8c26-6253c673fb27`
+and the exact female civilian Icon. Both retain the original parent, L8 stats and current body CVRIDs;
+only GeneratePortrait + Icon are added. Workspace totals are **40 nodes / 23 filters**, with all 38 old
+nodes and 22 old filter definitions unchanged. Review passed **67/67** (`build/obs029-h2-probe/icon-probe-review.md`);
+fixtures 6/6, pytest 59 + 9 subtests, sims 25/25 and Lua lint 20/0 pass. After separate build/install
+approval, run `!chaos_look H2IconFemale` (3 actors including BARE), then `!chaos_gear <guid>` and portrait
+screenshots. The existing `!chaos_look H2Female` fragment does **not** match the new filter. Install evidence:
 `build/obs029-h2-probe/female-cvrid-installation-addendum-3aed50a.md`.
 
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
 029-2 confirmed **1958 among 34076** (exactly +17 total). Obs030 then observed the new install at
-**1958 among 34078** (exactly +2), with 13 mappings and five H2Female actors. Front/back visuals remain
-the acceptance test; actual equipped items alone are not visual proof.
+**1958 among 34078** (exactly +2), with 13 mappings and five H2Female actors. The code-only Icon pair would
+be expected at **34080** after a separate future install; that is not observed. Front/back visuals and
+portraits remain the acceptance tests; actual equipped items alone are not visual proof.
 
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a

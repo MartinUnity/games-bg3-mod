@@ -831,8 +831,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   F-REFUGEE gear confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare thigh/knee still needs
   vanilla-donor comparison and is not settled by the male verdict. **Do not promote the current female
   parent+CVRID variants as-is.** The follow-up CVRID-only pair is installed and **obs030 mechanics pass
-  (37/37); body pairs are reviewed, portrait acceptance is pending**. Both new variants retain the original `CHAOST_cleric_L8`
-  parent/stats and read **level 8 / Halfling**, so changing only CVRID fixes the civilian effective
+  (37/37); body pairs are reviewed, portrait acceptance is pending**. Both new variants retain the
+  original `CHAOST_cleric_L8` parent/stats and read **level 8 / Halfling**, so changing only CVRID fixes the civilian effective
   level/race confound; old F-CIVILIAN still reads level 1/Lightfoot as the known-bad control. Registration
   was **1,958 CHAOST among 34,078** with 13 mappings. Empty default sets/slots are expected for direct
   look and are not visual proof. Candidate/install verification passed **68/68 / 59/59**; owner front/back
@@ -846,13 +846,14 @@ promote to AGENTS.md if a session could trip over it without looking.
   `91d0c768-02d0-054d-ed11-231ddb33292e-_(Icon_Halfling_Male)` and show that older male portrait. Old
   civilian inherited `8d56822f-…-(Icon_Halfling_Female)` and keeps its bald female portrait; old refugee
   inherited **`Portrait_Unknown`** from `BASE_Halflings_Female_Crowd`, explaining its dark placeholder
-  (already present in 029-2). `tools/gen_look_templates.py::mint` currently emits no `Icon` or
-  `GeneratePortrait` override. **Do not fix portraits with another parent override** — that reintroduces
-  the level/race/stat inheritance confound. Use Icon-only probes on the original parent. Civilian has an
-  exact valid female donor; the only vanilla carrier of refugee CVRID `e9363efc-…` has no valid direct
-  Icon, so refugee needs a separately curated female portrait donor. Evidence:
-  `docs/disposable-text/030-1-visual-review.md`, `screenshots/030-1/manifest.md`, and
-  `build/obs029-h2-probe/030-portrait-template-evidence.txt`.
+  (already present in 029-2). Before the Icon probe, `tools/gen_look_templates.py::mint` emitted no `Icon`
+  or `GeneratePortrait` override; it now accepts those fields as a pair and supports tagged look filters.
+  **Do not fix portraits with another parent override** — that reintroduces the level/race/stat inheritance
+  confound. Icon-only probes are prepared **code-only** as filter 23 `H2IconFemale` on the original parent:
+  civilian uses its exact female donor; refugee uses the generic female candidate because the only vanilla
+  carrier of CVRID `e9363efc-…` has no valid direct Icon. They are not installed or eye-tested yet. Evidence:
+  `docs/disposable-text/030-1-visual-review.md`, `screenshots/030-1/manifest.md`,
+  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, and `icon-probe-review.md` (**67/67**).
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST

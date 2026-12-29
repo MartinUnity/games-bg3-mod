@@ -135,6 +135,28 @@
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
 					</node>
 					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2IconFemaleRefugee" />
+						<attribute id="MapKey" type="FixedString" value="360b5d5e-b9cc-5b40-9bde-86783eedee38" />
+						<attribute id="ParentTemplateId" type="FixedString" value="5cf6b0ec-c576-5a29-8885-eb4f5a9a8834" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_cleric_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="e9363efc-422b-0db2-ef1c-ba9aa20e448a" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Female" />
+						<attribute id="Icon" type="FixedString" value="91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)" />
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2IconFemaleCivilian" />
+						<attribute id="MapKey" type="FixedString" value="4ec5c0d9-8edf-59a4-8c26-6253c673fb27" />
+						<attribute id="ParentTemplateId" type="FixedString" value="5cf6b0ec-c576-5a29-8885-eb4f5a9a8834" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_cleric_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Female" />
+						<attribute id="Icon" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)" />
+					</node>
+					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteRefugee" />
 						<attribute id="MapKey" type="FixedString" value="7f6e3607-dc7c-59e6-acbe-e6c9724e0b53" />
 						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />

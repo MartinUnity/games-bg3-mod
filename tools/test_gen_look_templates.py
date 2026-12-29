@@ -10,6 +10,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -33,8 +34,12 @@ BASE_MAPKEY = "7c8aaae0-2ebd-5096-9029-8010a34b7522"
 CURRENT_CVRID = "e682cca7-3c57-475a-66a2-e7e4d1726afe"
 PARENT_CVRID = "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e"
 FEMALE_BASE_MAPKEY = "5cf6b0ec-c576-5a29-8885-eb4f5a9a8834"
-FEMALE_REFUGE_CVRID = "e9363efc-422b-0db2-ef1c-ba9aa20e448a"
-FEMALE_CIVILIAN_CVRID = "8d56822f-32da-9857-548d-fa4ffa8054ba"
+REFUGEE_CVRID = "e9363efc-422b-0db2-ef1c-ba9aa20e448a"
+CIVILIAN_CVRID = "8d56822f-32da-9857-548d-fa4ffa8054ba"
+REFUGEE_ICON = "91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)"
+CIVILIAN_ICON = "8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)"
+FEMALE_PORTRAIT = "Icon_Halfling_Female"
+ICON_FILTER = "H2IconFemale"
 
 
 def attributes(node):
@@ -78,7 +83,7 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(parent["cvrid"], PARENT_CVRID)
         self.assertNotIn("equipment", parent)
         self.assertEqual(len(G.DRESSED), 22)
-        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 38)
+        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 40)
         self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 13)
         self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 9)
 
@@ -110,12 +115,13 @@ class LookTemplateTests(unittest.TestCase):
                        "CHAOST_bard_L8", ["REFUGEE", "M-CIVILIAN", "M-HARPER", "M-PATTERN-A", "M-PATTERN-D"]),
             "H2Female": ("CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834",
                          "CHAOST_cleric_L8",
-                         ["F-REFUGEE", "F-CIVILIAN", "F-REFUGEE-CVRID", "F-CIVILIAN-CVRID"]),
+                         ["F-REFUGEE", "F-CIVILIAN", "F-REFUGEE-CVRID", "F-CIVILIAN-CVRID",
+                          "F-REFUGEE-ICON", "F-CIVILIAN-ICON"]),
         }
         entries = {entry["nm"]: (pool_id, entry) for pool_id, entry in G.DRESSED.items()
                    if entry["nm"].startswith("H2")}
         self.assertEqual(set(entries), set(expected))
-        self.assertEqual(sum(len(entry["variants"]) for _, entry in entries.values()), 19)
+        self.assertEqual(sum(len(entry["variants"]) for _, entry in entries.values()), 21)
         source = Path(G.WS) / "Public" / "ChaosReinforcements" / "RootTemplates" / "ChaosTeams.lsx"
         nodes = generated_nodes(source)
         for nm, (base_id, stats, labels) in expected.items():
@@ -146,15 +152,33 @@ class LookTemplateTests(unittest.TestCase):
             "2f70975f-7e69-0dab-e6ad-ba056e513de7",
         ])
         female = entries["H2Female"][1]["variants"]
-        parented, cvrid_only = female[:2], female[2:]
+        parented, cvrid_only, icon_only = female[:2], female[2:4], female[4:]
         self.assertEqual([(v["parent"], v["cvrid"]) for v in parented], [
-            ("770d7241-6cd1-47c2-940f-d2066aef4d49", FEMALE_REFUGE_CVRID),
-            ("0b7e7718-c1f4-4df8-8685-a770fe6e3de1", FEMALE_CIVILIAN_CVRID),
+            ("770d7241-6cd1-47c2-940f-d2066aef4d49", REFUGEE_CVRID),
+            ("0b7e7718-c1f4-4df8-8685-a770fe6e3de1", CIVILIAN_CVRID),
         ])
         self.assertEqual([v["label"] for v in cvrid_only], ["F-REFUGEE-CVRID", "F-CIVILIAN-CVRID"])
-        self.assertEqual([v["cvrid"] for v in cvrid_only], [FEMALE_REFUGE_CVRID, FEMALE_CIVILIAN_CVRID])
+        self.assertEqual([v["cvrid"] for v in cvrid_only], [REFUGEE_CVRID, CIVILIAN_CVRID])
         self.assertTrue(all("parent" not in v for v in cvrid_only))
+        self.assertEqual([v["label"] for v in icon_only], ["F-REFUGEE-ICON", "F-CIVILIAN-ICON"])
+        self.assertTrue(all(v.get("look") == ICON_FILTER for v in icon_only))
         self.assertTrue(all("equipment" not in v for v in female))
+
+    def test_obs030_icon_probes_have_exact_isolated_donors(self):
+        female = next(e for e in G.DRESSED.values() if e["nm"] == "H2Female")
+        variants = [v for v in female["variants"] if v.get("look") == ICON_FILTER]
+        self.assertEqual(len(variants), 2)
+        self.assertEqual([v["cvrid"] for v in variants], [REFUGEE_CVRID, CIVILIAN_CVRID])
+        self.assertEqual([v["icon"] for v in variants], [REFUGEE_ICON, CIVILIAN_ICON])
+        self.assertTrue(all(v["generate_portrait"] == FEMALE_PORTRAIT for v in variants))
+        self.assertTrue(all(v["stats"] == "CHAOST_cleric_L8" for v in variants))
+        for variant in variants:
+            self.assertNotIn("parent", variant)
+            self.assertNotIn("equipment", variant)
+            self.assertNotIn("visual", variant)
+        tagged = [(e["nm"], v["label"]) for e in G.DRESSED.values() for v in e["variants"] if "look" in v]
+        self.assertEqual(tagged, [("H2Female", "F-REFUGEE-ICON"), ("H2Female", "F-CIVILIAN-ICON")])
+        self.assertNotIn("h2female", ICON_FILTER.lower())  # existing !chaos_look H2Female fragment stays unique
 
     def test_generation_is_deterministic_and_never_promotes_the_probe(self):
         old_out_tpl, old_out_lua = G.OUT_TPL, G.OUT_LUA
@@ -172,16 +196,16 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 38)
+                self.assertEqual(len(nodes), 40)
                 heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
                 self.assertEqual(heavy["Equipment"], "EQP_Splint")
                 self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
                 female = nodes["CHAOSDRESSED_H2FemaleRefugee"]
                 self.assertEqual(female["ParentTemplateId"], "770d7241-6cd1-47c2-940f-d2066aef4d49")
-                self.assertEqual(female["CharacterVisualResourceID"], FEMALE_REFUGE_CVRID)
+                self.assertEqual(female["CharacterVisualResourceID"], REFUGEE_CVRID)
                 for name, cvrid in (
-                    ("CHAOSDRESSED_H2FemaleCvridRefugee", FEMALE_REFUGE_CVRID),
-                    ("CHAOSDRESSED_H2FemaleCvridCivilian", FEMALE_CIVILIAN_CVRID),
+                    ("CHAOSDRESSED_H2FemaleCvridRefugee", REFUGEE_CVRID),
+                    ("CHAOSDRESSED_H2FemaleCvridCivilian", CIVILIAN_CVRID),
                 ):
                     node = nodes[name]
                     self.assertEqual(node["ParentTemplateId"], FEMALE_BASE_MAPKEY)
@@ -189,6 +213,23 @@ class LookTemplateTests(unittest.TestCase):
                     self.assertEqual(node["CharacterVisualResourceID"], cvrid)
                     self.assertNotIn("Equipment", node)
                     self.assertNotIn("VisualTemplate", node)
+                    self.assertNotIn("LevelOverride", node)
+                    self.assertNotIn("Icon", node)
+                    self.assertNotIn("GeneratePortrait", node)
+                    self.assertEqual(node["MapKey"], str(uuid.uuid5(G.TEMPLATE_NS, name)))
+                for name, cvrid, icon in (
+                    ("CHAOSDRESSED_H2IconFemaleRefugee", REFUGEE_CVRID, REFUGEE_ICON),
+                    ("CHAOSDRESSED_H2IconFemaleCivilian", CIVILIAN_CVRID, CIVILIAN_ICON),
+                ):
+                    node = nodes[name]
+                    self.assertEqual(node["ParentTemplateId"], FEMALE_BASE_MAPKEY)
+                    self.assertEqual(node["Stats"], "CHAOST_cleric_L8")
+                    self.assertEqual(node["CharacterVisualResourceID"], cvrid)
+                    self.assertEqual(node["Icon"], icon)
+                    self.assertEqual(node["GeneratePortrait"], FEMALE_PORTRAIT)
+                    self.assertNotIn("Equipment", node)
+                    self.assertNotIn("VisualTemplate", node)
+                    self.assertNotIn("LevelOverride", node)
                     self.assertEqual(node["MapKey"], str(uuid.uuid5(G.TEMPLATE_NS, name)))
                 eq_name = "CHAOSDRESSED_HalflingTeamEqUnderwear"
                 parent_name = "CHAOSDRESSED_HalflingTeamParentBody"
@@ -220,6 +261,21 @@ class LookTemplateTests(unittest.TestCase):
                 for pool_id, entry in G.DRESSED.items():
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)
+                look_entries = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "', lua, re.M)
+                self.assertEqual(len(look_entries), 23)
+                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 24)))
+                self.assertEqual(sum(row[1].startswith("H2") for row in look_entries), 9)
+                self.assertEqual(look_entries[-1][1], ICON_FILTER)
+                self.assertEqual(look_entries[-1][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
+                female_block = lua.split('nm = "H2Female"', 1)[1].split("} },", 1)[0]
+                self.assertEqual(len(re.findall(r"\{ label = ", female_block)), 4)
+                icon_block = lua.split(f'nm = "{ICON_FILTER}"', 1)[1].split("} },", 1)[0]
+                self.assertEqual(len(re.findall(r"\{ label = ", icon_block)), 2)
+                self.assertIn('label = "F-REFUGEE-ICON"', icon_block)
+                self.assertIn('label = "F-CIVILIAN-ICON"', icon_block)
+                self.assertIn(f'icon = "{REFUGEE_ICON}"', icon_block)
+                self.assertIn(f'icon = "{CIVILIAN_ICON}"', icon_block)
+                self.assertEqual(icon_block.count(f'generatePortrait = "{FEMALE_PORTRAIT}"'), 2)
                 self.assertIn('nm = "Halfling Team"', lua)
                 self.assertIn(f'base = "{BASE_ID}"', lua)
                 self.assertIn('label = "EQ-UNDERWEAR"', lua)

@@ -121,4 +121,9 @@ CHAOS_LOOK = {
       { label = "GUARDA", id = "CHAOSDRESSED_StoneCursedGuardA_ac6fff7d-9494-5290-baa8-9acf95a6e983", cvrid = "d1f4b7e5-4f38-478e-0416-b269639e2184", visual = "cleared", equipment = "", note = "armoured body - fits the Oathbound flavour" },
       { label = "CROWD", id = "CHAOSDRESSED_StoneCursedCrowd_3d8a487f-b82e-57b0-888c-8c1372df4149", cvrid = "4047c801-a7df-3040-9d96-6e2484ee8f94", visual = "cleared", equipment = "", note = "civilian body, for contrast" },
     } },
+  { idx = 23, nm = "H2IconFemale", base = "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834", dressed = "",
+    variants = {
+      { label = "F-REFUGEE-ICON", id = "CHAOSDRESSED_H2IconFemaleRefugee_360b5d5e-b9cc-5b40-9bde-86783eedee38", cvrid = "e9363efc-422b-0db2-ef1c-ba9aa20e448a", visual = "inherited", equipment = "", note = "obs030-1 Icon-only probe: original CHAOST parent + generic BASE_Halflings_Female portrait donor; eye test required", icon = "91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)", generatePortrait = "Icon_Halfling_Female" },
+      { label = "F-CIVILIAN-ICON", id = "CHAOSDRESSED_H2IconFemaleCivilian_4ec5c0d9-8edf-59a4-8c26-6253c673fb27", cvrid = "8d56822f-32da-9857-548d-fa4ffa8054ba", visual = "inherited", equipment = "", note = "obs030-1 Icon-only probe: original CHAOST parent + exact Halflings_Female_Civilian portrait donor; eye test required", icon = "8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)", generatePortrait = "Icon_Halfling_Female" },
+    } },
 }

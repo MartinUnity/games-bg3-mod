@@ -209,6 +209,18 @@ DRESSED = {
             {"label": "F-CIVILIAN-CVRID", "short": "H2FemaleCvridCivilian", "stats": "CHAOST_cleric_L8",
              "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
              "note": "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override"},
+            {"label": "F-REFUGEE-ICON", "short": "H2IconFemaleRefugee", "stats": "CHAOST_cleric_L8",
+             "look": "H2IconFemale",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "icon": "91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)",
+             "generate_portrait": "Icon_Halfling_Female",
+             "note": "obs030-1 Icon-only probe: original CHAOST parent + generic BASE_Halflings_Female portrait donor; eye test required"},
+            {"label": "F-CIVILIAN-ICON", "short": "H2IconFemaleCivilian", "stats": "CHAOST_cleric_L8",
+             "look": "H2IconFemale",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "icon": "8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)",
+             "generate_portrait": "Icon_Halfling_Female",
+             "note": "obs030-1 Icon-only probe: original CHAOST parent + exact Halflings_Female_Civilian portrait donor; eye test required"},
         ],
     },
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
@@ -460,7 +472,7 @@ NODE_CLOSE = '\t\t\t\t\t</node>'
 
 
 def mint(name, parent, spec):
-    """One override node: the CHAOST shape, plus optional VisualTemplate and spawn-time Equipment."""
+    """One override node: CHAOST shape plus optional visual, equipment and portrait fields."""
     mapkey = str(uuid.uuid5(TEMPLATE_NS, name))
     attrs = [("Name", "LSString", name),
              ("MapKey", "FixedString", mapkey),
@@ -473,6 +485,10 @@ def mint(name, parent, spec):
     if "equipment" in spec:         # spawn-time pack composition (obs028 probe); NOT a post-spawn give
         attrs.append(("Equipment", "FixedString", spec["equipment"]))
     attrs.append(("CharacterVisualResourceID", "FixedString", spec["cvrid"]))
+    if "generate_portrait" in spec:  # portrait generation is independent of the body CVRID (obs030-1)
+        attrs.append(("GeneratePortrait", "LSString", spec["generate_portrait"]))
+    if "icon" in spec:               # explicit portrait donor; otherwise the parent chain's Icon wins
+        attrs.append(("Icon", "FixedString", spec["icon"]))
     node = NODE_OPEN + "".join(ATTR.format(*a) for a in attrs) + NODE_CLOSE
     return node, f"{name}_{mapkey}", mapkey
 
@@ -486,6 +502,12 @@ def main() -> int:
         for var in entry["variants"]:
             if "equipment" in var and not var["equipment"]:
                 print(f"FAIL: variant {var['label']} has an empty Equipment pack name")
+                return 1
+            if ("icon" in var) != ("generate_portrait" in var):
+                print(f"FAIL: variant {var['label']} must specify Icon and GeneratePortrait together")
+                return 1
+            if "look" in var and (entry.get("pool") or not var["look"] or var["look"] == entry["nm"]):
+                print(f"FAIL: variant {var['label']} needs a distinct look filter on a probe-only entry")
                 return 1
             if var["cvrid"] in BAD_DONORS:
                 print(f"FAIL: variant {var['label']} uses a known-bad donor: "
@@ -504,10 +526,11 @@ def main() -> int:
                       "-- pool entries whose body cannot compose gear (obs #010/#011).",
                       "-- CHAOS_DRESSED rewrites CHAOS_DB ids at load; CHAOS_LOOK feeds !chaos_look.",
                       "CHAOS_DRESSED = {"]
-    pairs = []
+    pairs, extra_pairs = [], []
     for pool_id, entry in sorted(DRESSED.items()):
         pool_parent = pool_id.split("_")[-1]            # the MapKey tail of the pool id
         chosen, variants = None, []
+        extra_variants = {}
         for var in entry["variants"]:
             name = f"CHAOSDRESSED_{var['short']}"
             node, dressed_id, _ = mint(name, var.get("parent", pool_parent), var)
@@ -515,20 +538,35 @@ def main() -> int:
             if var["label"] == entry.get("pool"):
                 chosen = dressed_id
                 lua.append(f'  ["{pool_id}"] = "{dressed_id}",')
-            variants.append((var["label"], dressed_id, var["cvrid"],
-                             'cleared' if "visual" in var else "inherited",
-                             var.get("equipment", ""), var["note"]))
+            row = (var["label"], dressed_id, var["cvrid"],
+                   'cleared' if "visual" in var else "inherited",
+                   var.get("equipment", ""), var["note"],
+                   var.get("icon", ""), var.get("generate_portrait", ""))
+            if "look" in var:
+                extra_variants.setdefault(var["look"], []).append(row)
+            else:
+                variants.append(row)
         pairs.append((entry["nm"], pool_id, chosen, variants))
+        for look_nm, look_rows in extra_variants.items():
+            extra_pairs.append((look_nm, pool_id, None, look_rows))
 
+    # Additional probe filters share a real base template without replacing its DRESSED dict key.
+    # Append them after the original filters so every existing CHAOS_LOOK idx/row stays byte-identical.
+    pairs.extend(sorted(extra_pairs, key=lambda pair: (pair[0], pair[1])))
     lua.append("}")
     lua.append("CHAOS_LOOK = {")
     for i, (short, base_id, chosen, variants) in enumerate(pairs, 1):
         lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", '
                    f'dressed = "{chosen or ""}",')
         lua.append("    variants = {")
-        for label, dressed_id, cvrid, vis, equipment, note in variants:
-            lua.append(f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
-                       f'visual = "{vis}", equipment = "{equipment}", note = "{note}" }},')
+        for label, dressed_id, cvrid, vis, equipment, note, icon, generate_portrait in variants:
+            row = (f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
+                   f'visual = "{vis}", equipment = "{equipment}", note = "{note}"')
+            if icon:
+                row += f', icon = "{icon}"'
+            if generate_portrait:
+                row += f', generatePortrait = "{generate_portrait}"'
+            lua.append(row + " },")
         lua.append("    } },")
     lua.append("}")
 
