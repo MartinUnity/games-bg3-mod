@@ -780,12 +780,28 @@ promote to AGENTS.md if a session could trip over it without looking.
   body. Consequences: (1) any actual-equipment fix must defer the WHOLE `EquipMob` sequence,
   not just the pack call, preserving pack-before-weapons order; the exact delay and a fresh
   production verification are still pending; (2) real armor equip changes AC, so that fix is
-  a balance decision; (3) the clothing fix needs template/spawn-time `Equipment` composition
-  or a complete donor CVRID, not post-spawn pack stacking. Scope: proven on the halfling
+  a balance decision; (3) the clothing fix needs template-level visual work, not post-spawn
+  pack stacking; obs029 below proves spawn-time `Equipment` alone can still fail and a complete
+  donor CVRID can win. Scope: proven on the halfling
   CHAOST inspect panel; other bodies/monsters still need their own eye tests. This supersedes
   the general v3.80 post-spawn-composition verdict below; the older spawn-time composition
   evidence remains valid. Evidence: `docs/disposable-text/028-2-readback.md`,
   `028-3-ab-results.md`, `screenshots/028-2/` and `screenshots/028-3/`.
+- ⚠️⚠️ **Obs029 (2026-12-29): actual equipment—even spawn-time equipment—is NOT visual-composition
+  proof; a complete donor CVRID won on the tested CHAOST halfling.** On the same L8 male halfling
+  `CHAOST_fighter_dual_L8` child of `BASE_Halflings_Male_Crowd_Refugee_A`, BARE had no default set
+  or slots. The `EQ-UNDERWEAR` child honored root-template `Equipment="EQ_Underwear_Halflings"`:
+  `!chaos_gear` read default set `EQ_Underwear_Halflings` and real item
+  `8d26d2c9-…` / template `Underwear_Halflings_A_78063154-…`, yet the owner saw **no visual change**
+  from BARE. The `PARENT-BODY` child explicitly stamped CVRID
+  `41332b02-4b5a-6d4b-ccc7-d9109ce3b12e` (the refugee parent's resource), inherited VisualTemplate,
+  had no Equipment override/slots, and rendered **fully clothed**. Empty slots therefore do not prove
+  nakedness when clothing is baked into a CVRID. Direct `!chaos_look` bypasses production `EquipMob`,
+  so empty weapons on all three actors are expected, not a regression. **Scope:** one L8 male
+  halfling duelist; promotion and other roles/races/sexes still need review/eye tests. This scopes
+  the older spawn-time-composition verdict below: it can be true for a vanilla NPC and still fail
+  on a CHAOST body. Evidence: `docs/disposable-text/029-equipment-investigation.log`,
+  `029-log-analysis.md`, and the no-apply donor review `build/obs029-donor-review/review.md`.
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST

@@ -457,33 +457,42 @@ dozens of actors on the host tile, and overlapping actors make the answer unread
 a fragment or the entry index. Numeric indices are generated command-list positions, not persistent
 ids; inserting a sorted entry can shift them without changing any live mapping.
 
-**Obs028 CHAOST visual probe — installed on Extended, in-game eye test pending.** One probe-only
-`Halfling Team` entry tests two template-side routes on the same
-`CHAOST_fighter_dual_L8` stats and parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both
-inherit VisualTemplate and neither joins `CHAOS_DRESSED`:
+**Obs028/029 CHAOST visual probe — verdict complete; promotion review pending.** One probe-only
+`Halfling Team` entry tested two template-side routes on the same `CHAOST_fighter_dual_L8` stats and
+parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both inherited VisualTemplate and neither
+joined `CHAOS_DRESSED`:
 
-| label | generated template id | CVRID | spawn-time Equipment | question |
+| label | generated template id | CVRID | spawn-time Equipment | obs029 result |
 |---|---|---|---|---|
-| `EQ-UNDERWEAR` | `CHAOSDRESSED_HalflingTeamEqUnderwear_1ed488c8-a1e6-5607-93cd-c7ab53555121` | `e682cca7-…` (unchanged) | `EQ_Underwear_Halflings` | can spawn-time composition add the missing layer on the current body? |
-| `PARENT-BODY` | `CHAOSDRESSED_HalflingTeamParentBody_7d4e7518-a43d-5c44-9955-8dea247d842a` | `41332b02-…` (refugee candidate) | none | is that historical-unpack donor a complete clothed body? |
+| `EQ-UNDERWEAR` | `CHAOSDRESSED_HalflingTeamEqUnderwear_1ed488c8-a1e6-5607-93cd-c7ab53555121` | `e682cca7-…` (unchanged) | `EQ_Underwear_Halflings` | real underwear item equipped, **no visual change**; rejected for this body |
+| `PARENT-BODY` | `CHAOSDRESSED_HalflingTeamParentBody_7d4e7518-a43d-5c44-9955-8dea247d842a` | `41332b02-…` (refugee donor) | none | **fully clothed**; winner on this template |
 
-With owner approval and BG3 confirmed closed, the Extended pak was built from commit `e6260d1` and
-installed: **816,413 bytes**, SHA256 **`bf6ecb8aa81c55e2d4428c4fa1ffd6f3ba455d153087dbee389e02253cbbecac`**.
-Candidate verification passed 27/27 and installed-content verification 19/19; strict installed audit
-found 0 issues and staged treasure was 0/0. Start BG3 and run `!chaos_root` (still **1958**, because
-these are `CHAOSDRESSED_*`, not `CHAOST_*`), then `!chaos_look Halfling`. Let the three actors settle,
-use `!chaos_gear <guid>` for each, and compare front/back visuals and AC in-world and in the inspect
-panel. A template/log/pack line is not visual proof; the parent CVRID is still only a
-historical-unpack candidate until the eye test. Evidence: `build/obs028-visual-probe/review.md`
-(30/30), `candidate-verification-e6260d1.md` (27/27), `installed-verification-e6260d1.md` (19/19)
-and `installation-addendum-e6260d1.md`. All 17 old nodes and all 13 live mappings are unchanged;
-`modsettings.lsx` and all 390 save-file metadata rows are unchanged.
+The installed Extended probe pak was built from commit `e6260d1`: **816,413 bytes**, SHA256
+**`bf6ecb8aa81c55e2d4428c4fa1ffd6f3ba455d153087dbee389e02253cbbecac`**. In obs029, `!chaos_root`
+reported **1958 among 34059**, all three actors were level-8 Halflings with the intended stats, and
+`!chaos_gear` proved the EQ variant's default set plus item
+`8d26d2c9-579a-f363-f438-8d84f6299049` / `Underwear_Halflings_A_78063154-288f-41aa-a99f-e56cbf601129`.
+Empty weapons were expected because direct `!chaos_look` bypasses production `EquipMob`. Empty slots
+on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. Evidence:
+`docs/disposable-text/029-equipment-investigation.log`, `029-log-analysis.md`, and
+`build/obs028-visual-probe/installation-addendum-e6260d1.md`.
 
-Promotion is deliberately separate. If `EQ-UNDERWEAR` wins, `tools/gen_teams.py` needs spawn-time
-Equipment support and **one complete pack per template** containing every required layer—sequential
-post-spawn gives do not stack. If `PARENT-BODY` wins, curate the proven donor and review a
-regeneration diff. Do not mass-regenerate the 1,958 CHAOST templates or change production `EquipMob`
-timing/AC behavior as part of this probe.
+**Promotion is still separate and unapplied.** The no-apply review at
+`build/obs029-donor-review/review.md` passed **28/28 checks**. Its minimal candidate changes only
+`RACE_VISUALS[halfling_m][melee]` to the proven `41332b02-…` donor: **103 nodes across 10 melee
+builds**, with only `CharacterVisualResourceID` changed. All 1,958 MapKeys, parents, stats, levels,
+display names and portrait Icons stay identical; all **12 ranged + 63 caster** halfling templates
+stay untouched and unproven. See `mapping.diff`, `ChaosTeams.donor-only.diff`,
+`changed-templates.txt` and `scope-by-build.txt`.
+
+**Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
+`DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
+**duplicate set of all 144 team names**. Both are independent of the donor mapping. The recommended
+promotion, after owner review, is the one-line mapping plus **selective generated `ChaosTeams.lsx`
+only**, leaving stats, loca and `TeamTemplates.lua` untouched. Fixing loca marker handling and
+choosing spell re-rolls are separate work. No production promotion, mass regeneration, pak
+build/install or `EquipMob`/AC change has been made; representative melee roles/levels still need
+eye tests after any approved promotion.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 

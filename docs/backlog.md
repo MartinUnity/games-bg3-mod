@@ -199,6 +199,15 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
+- **Make full `gen_teams.py` regeneration safe before choosing it (obs029 review,
+  2026-12-29; suggested PRIO 2, owner to prioritize).** Isolated baseline review in
+  `build/obs029-donor-review/` reproduced two unrelated hazards: 46 `DefaultBoosts`
+  entries re-roll by design, and the current loca BEGIN marker is unindented while
+  `LOCA_BEGIN` expects a tab, so `write_loca_names()` appends a duplicate set of all
+  144 team names instead of replacing the existing block. Fix marker matching with a
+  failing-pre-fix fixture and decide spell-roll policy separately. The halfling donor
+  promotion does not need to wait for this if the owner approves the reviewed selective
+  `ChaosTeams.lsx`-only route; do not run the full generator accidentally.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within
