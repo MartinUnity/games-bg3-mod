@@ -830,14 +830,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   level 1 / race `Halfling_Lightfoot`**, so the stat entry survived while level/race inheritance is wrong.
   F-REFUGEE gear confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare thigh/knee still needs
   vanilla-donor comparison and is not settled by the male verdict. **Do not promote the current female
-  parent+CVRID variants as-is.** The follow-up CVRID-only female pair is now **installed in the Extended
-  probe pak, with in-game acceptance pending**: both retain the original `CHAOST_cleric_L8` parent/stats
-  and change only CVRID, with no Equipment or VisualTemplate override. Candidate/install verification
-  passed **68/68 / 59/59**, including exact LSF→LSX round-trips, but this is still not visual or mechanical
-  proof until the owner eye test and gear readback; compare the female leg with vanilla then. Evidence:
+  parent+CVRID variants as-is.** The follow-up CVRID-only pair is installed and **obs030 mechanics pass
+  (37/37); visual acceptance is pending**. Both new variants retain the original `CHAOST_cleric_L8`
+  parent/stats and read **level 8 / Halfling**, so changing only CVRID fixes the civilian effective
+  level/race confound; old F-CIVILIAN still reads level 1/Lightfoot as the known-bad control. Registration
+  was **1,958 CHAOST among 34,078** with 13 mappings. Empty default sets/slots are expected for direct
+  look and are not visual proof. Candidate/install verification passed **68/68 / 59/59**; owner front/back
+  screenshots and the vanilla female-leg comparison remain required. Evidence:
   `docs/disposable-text/029-4-equipment-investigation.log`, `029-4-log-analysis.md`,
-  `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**), and
-  `screenshots/029-2/SHA256SUMS.txt`.
+  `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**),
+  `screenshots/029-2/SHA256SUMS.txt`, and `docs/disposable-text/030-log-analysis.md` (**37/37**).
 - **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
   template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
   armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
