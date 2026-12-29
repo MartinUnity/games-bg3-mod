@@ -1,0 +1,25 @@
+# Curated evidence for tools/visual_chain_audit.py.
+#
+# Format (one entry per line):
+#   root  <root-template-MAPKEY>  <status>  <source-token>  <note>
+#   cvrid <CharacterVisualResourceID>       <status>  <source-token>  <note>
+#
+# Statuses: live-clothed, live-naked, live-partial, live-verified, accepted,
+# needs-probe, probe-only. Structural hard errors and layer conflicts still win
+# over "accepted". Root evidence applies to THAT root only. CVRID evidence is
+# donor-level: it can explain an offline index gap, but cannot promote a probe or
+# prove composition on another root/race/gender. Derived CHAOS_DRESSED live/probe
+# state comes from LookTemplates.lua; curated root evidence overrides it in reports.
+#
+# Keep notes factual and include the observation/log reference. This file is
+# intentionally incomplete until the owner curates the audit queues.
+
+root 7201328a-c191-4347-a00e-b909ca32e270 live-naked obs031-4 Humans_Female_Zhentarim_Ranger: native EQP_Longbow_Leather and matching equipped ARM_Leather_Body, but naked body; no-EquipMob control pending
+root bdf4f7c8-a385-4af0-8fb9-b02805250ca3 live-clothed obs031-4 Elves_Female_High_Guard_Caster: front/back screenshots clothed despite empty garment slots
+root 9d69a887-606c-4d33-b510-cc0dbeed425f live-naked obs031-4 Dwarves_Male_Hill_FlamingFist_Ranger: naked with real heavy crossbow; generic Dwarf Male equipment-race visual and no native Equipment
+root cc99709f-fdf5-42cc-9876-c6b33b34e8a4 live-clothed obs031-4 Halflings_Male_Zhentarim_Caster: front/back screenshots clothed despite empty garment slots
+
+# Donor-level evidence only. These IDs also occur in derived live dress mappings;
+# their presence here must not be read as proof for every root that reuses them.
+cvrid d1f4b7e5-4f38-478e-0416-b269639e2184 live-clothed obs028-029 human-male-Guard-A donor resource proven in earlier live dressed probes; root-specific composition still needs its own evidence
+cvrid 4047c801-a7df-3040-9d96-6e2484ee8f94 live-clothed obs028-029 human-male-crowd donor resource proven in earlier live dressed probes; root-specific composition still needs its own evidence
