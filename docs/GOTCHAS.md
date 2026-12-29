@@ -800,6 +800,16 @@ promote to AGENTS.md if a session could trip over it without looking.
   bodies stack multiple `Body` parts / an `Underwear` slot (story S_/GUS_, cult-robe,
   Sergeant_* variants); goblin/robe art is full-body by design. Bank slot-art GUIDs do not
   resolve to named entities offline — art-content questions are in-game only.
+- ⚠️ **Live `Osi.GetRace` strings are not necessarily template-name stems.** Obs 027
+  returned `HalfElf_High`, `Elf_WoodElf`, `Gnome_Rock`, `Dragonborn_Gold` and
+  `Tiefling_Mephistopeles`; these were absent from the race maps, so garment
+  selection logged `LOOK-SKIPPED` and the humanoid HP guardrail could miss too.
+  Keep `HUMANOID_RACES`, `RACE_TO_TYPE` and `RACE_TO_DONOR` aligned from live
+  logs, not guesses. Clothing-only donors (gnome/dragonborn have packs but no
+  CHAOST team templates) must not win `dominantRaceKey`: it counts only
+  `RACE_LABEL` team races, otherwise `teamEntry` falls back to a mixed squad.
+  Unknown monster races still fail open; every new donor needs an in-game art
+  eye test because pack resolution does not prove the garments fit the body.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
