@@ -873,6 +873,7 @@ promote to AGENTS.md if a session could trip over it without looking.
   approval because it replaces equipment/changes AC. Evidence: `031-3-review.md`,
   `031-3-console.txt`, `screenshots/031-2/manifest.md`; verifier **171/171** in
   `build/obs031-verify.txt`.
+- ⚠️⚠️ **Obs031-4 natural alias roots (2026-12-29): generic equipment-race visual IDs and ordinary `Visuals-*` resources are different reference shapes; native-pack item evidence does not settle body composition.** Raw roots resolved uniquely: Human `Humans_Female_Zhentarim_Ranger`, Elf `Elves_Female_High_Guard_Caster`, Dwarf `Dwarves_Male_Hill_FlamingFist_Ranger`, Halfling `Halflings_Male_Zhentarim_Caster`; all are entity/Osiris level 1 with `CHAOS_HONOUR_BOOST=0`, guard `1`, hardcore `0`. Elf CVRID `24bcc44f-…` resolves in `Visuals-Shared.lsx` with `Head,Body,Footwear,Hair,Body`; Halfling `97da69f1-…` resolves with `Head,Hair,Body,Footwear`; both have no native Equipment and are visibly clothed despite empty garment slots. Human CVRID `08bd8ca8-…` and Dwarf `5763e87c-…` instead inherit generic `BASE_Humans_Female` / `BASE_Dwarves_Male` IDs mapped as **Human Female** / **Dwarf Male** in `EquipmentSettings/EquipmentRaces.lsx`; their absence from ordinary `Visuals-*.lsx` is expected reference shape, not a missing root. Dwarf has no native Equipment and is naked with a real heavy crossbow. **Human is the unresolved anomaly:** his exact root directly declares `Equipment="EQP_Longbow_Leather"`; that pack's `ARM_Leather_Body` RootTemplate `02ae5d88-…` exactly matches his equipped leather, while the mod `ST_MartialRangedWeapons` table contains weapons only and matches his hand crossbow. He is still naked. This ties item sources but does NOT prove when native items arrived or why composition failed; immediate post-`CreateAtObject` `EquipMob` interference is only a hypothesis. Require a direct temporary no-`EquipMob` root control before donor/pack changes. Real combat-discovery `enemy: … type Humanoid` lines remain pending because this neutral group produced none. Evidence: `docs/disposable-text/031-4-review.md`, `031-4-console.txt`, `screenshots/031-4/manifest.md`; verifiers `build/obs031-4-verify.txt` (**101/101**) and `build/obs031-4-console-template-verify.txt` (**91/91**).
 - ⚠️ **Obs030-1/030-2: portrait `Icon` inheritance is independent of body `CharacterVisualResourceID`; paired Icon overrides are the isolated fix.**
   Old/new refugee and civilian front/back captures show no visible body/outfit change within each pair,
   but both NEW CVRID-only variants inherited the original male CHAOST parent's Icon
@@ -994,10 +995,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   not read back in the old capture. **Local fix `38ab17a` now maps all three consistently**
   (`dwarf`/`elf`/`halfling` donors); preserved pre-fix source fails exactly 15 HP/alias + 9
   pack checks, while the fixed tree passes 157/157 + 748/748 and all 25 sims. Extended
-  `c169f248` is now installed (**88/88**) but still awaits the natural-roll in-game test;
-  it does not prove naked body art will recompose. Evidence:
-  `docs/disposable-text/031-3-review.md`, `031-alias-fix-review.md`, `031-alias-install.md`,
-  `build/obs031-alias-prefix/`, `build/obs031-alias-install/`, `build/obs031-verify.txt`.
+  `c169f248` is installed (**88/88**). Natural obs031-4/031-5 now proves all three intended
+  pack routes plus raw level 1 / `CHAOS_HONOUR_BOOST=0` / guard `1` / hardcore `0` for each
+  and the Human control; exact roots are resolved. Real combat-discovery `enemy: … type
+  Humanoid` lines remain pending because that neutral group produced none. This mechanical
+  pass does NOT prove naked body art will recompose: Gold Dwarf and Human remain naked while
+  the new Elf/Halfling are clothed. Evidence: `docs/disposable-text/031-3-review.md`,
+  `031-alias-fix-review.md`, `031-alias-install.md`, `031-4-review.md`, `031-4-console.txt`,
+  `build/obs031-alias-prefix/`, `build/obs031-alias-install/`, `build/obs031-verify.txt`,
+  `build/obs031-4-verify.txt`, `build/obs031-4-console-template-verify.txt`.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
@@ -1252,7 +1258,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   component references beyond the console call. Use this entity component for character
   roots; the existing `Osi.GetTemplate` gear helper is an item-template query. This
   removed the offline candidate ambiguity. Probe/evidence:
-  `docs/disposable-text/031-2-readback.lua`, `031-3-console.txt`.
+  `docs/disposable-text/031-2-readback.lua`, `031-3-console.txt`,
+  `031-4-readback.lua`, `031-4-console.txt`.
 
 ## 9. Agent sandbox filesystem (2026-12-26)
 
