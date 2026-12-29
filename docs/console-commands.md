@@ -457,8 +457,8 @@ dozens of actors on the host tile, and overlapping actors make the answer unread
 a fragment or the entry index. Numeric indices are generated command-list positions, not persistent
 ids; inserting a sorted entry can shift them without changing any live mapping.
 
-**Obs028 CHAOST visual probe — generated and reviewed offline, not yet built, installed or
-eye-tested.** One probe-only `Halfling Team` entry tests two template-side routes on the same
+**Obs028 CHAOST visual probe — installed on Extended, in-game eye test pending.** One probe-only
+`Halfling Team` entry tests two template-side routes on the same
 `CHAOST_fighter_dual_L8` stats and parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both
 inherit VisualTemplate and neither joins `CHAOS_DRESSED`:
 
@@ -467,13 +467,17 @@ inherit VisualTemplate and neither joins `CHAOS_DRESSED`:
 | `EQ-UNDERWEAR` | `CHAOSDRESSED_HalflingTeamEqUnderwear_1ed488c8-a1e6-5607-93cd-c7ab53555121` | `e682cca7-…` (unchanged) | `EQ_Underwear_Halflings` | can spawn-time composition add the missing layer on the current body? |
 | `PARENT-BODY` | `CHAOSDRESSED_HalflingTeamParentBody_7d4e7518-a43d-5c44-9955-8dea247d842a` | `41332b02-…` (refugee candidate) | none | is that historical-unpack donor a complete clothed body? |
 
-After **separate owner approval** for a build/install with BG3 closed, run `!chaos_look Halfling`,
-let the three actors settle, then use `!chaos_gear <guid>` for each and compare front/back visuals
-and AC in-world and in the inspect panel. `!chaos_root` still expects **1958** because these are
-`CHAOSDRESSED_*`, not `CHAOST_*`. A template/log/pack line is not visual proof; the parent CVRID is
-still only a historical-unpack candidate until the eye test. Offline artifact review is in
-`build/obs028-visual-probe/review.md` (30/30 checks); all 17 old nodes and all 13 live mappings are
-unchanged.
+With owner approval and BG3 confirmed closed, the Extended pak was built from commit `e6260d1` and
+installed: **816,413 bytes**, SHA256 **`bf6ecb8aa81c55e2d4428c4fa1ffd6f3ba455d153087dbee389e02253cbbecac`**.
+Candidate verification passed 27/27 and installed-content verification 19/19; strict installed audit
+found 0 issues and staged treasure was 0/0. Start BG3 and run `!chaos_root` (still **1958**, because
+these are `CHAOSDRESSED_*`, not `CHAOST_*`), then `!chaos_look Halfling`. Let the three actors settle,
+use `!chaos_gear <guid>` for each, and compare front/back visuals and AC in-world and in the inspect
+panel. A template/log/pack line is not visual proof; the parent CVRID is still only a
+historical-unpack candidate until the eye test. Evidence: `build/obs028-visual-probe/review.md`
+(30/30), `candidate-verification-e6260d1.md` (27/27), `installed-verification-e6260d1.md` (19/19)
+and `installation-addendum-e6260d1.md`. All 17 old nodes and all 13 live mappings are unchanged;
+`modsettings.lsx` and all 390 save-file metadata rows are unchanged.
 
 Promotion is deliberately separate. If `EQ-UNDERWEAR` wins, `tools/gen_teams.py` needs spawn-time
 Equipment support and **one complete pack per template** containing every required layer—sequential
