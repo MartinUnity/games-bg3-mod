@@ -481,7 +481,7 @@ on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. 
 `build/obs029-donor-review/review.md` passed **28/28 checks** and remains available, but its selective
 103-node melee candidate is **not applied and is not the current next step**. The initial follow-up H2
 probe is generated, installed, and verified; male/role visual acceptance is complete. A second female
-CVRID-only pair is now installed in the Extended probe pak; **mechanics pass, visual acceptance is pending**:
+CVRID-only pair is now installed in the Extended probe pak; **mechanics pass, body pairs match in captures, portrait issue isolated**:
 
 - `H2Brute`: BARE plus `REFUGEE`/`ROBE`/`LIGHT`/`MEDIUM`/`HEAVY` on the proven `41332b02-…` body;
   the four armed variants test one spawn-time pack each (`EQP_Robe`, `EQP_Leather`, `EQP_ScaleMail`,
@@ -537,7 +537,7 @@ below. The new capture is `029-4-equipment-investigation.log`; coverage verifica
 **16/16**. See
 `029-4-log-analysis.md` and GOTCHAS §5.
 
-**029/030 follow-up: female CVRID-only pair installed; mechanics pass, visual acceptance pending.** `F-REFUGEE-CVRID` uses
+**029/030 follow-up: female CVRID-only pair installed; mechanics pass, portrait issue isolated.** `F-REFUGEE-CVRID` uses
 template `CHAOSDRESSED_H2FemaleCvridRefugee_ce3e6277-4ef0-5029-8e26-c3cee468d6e4`; `F-CIVILIAN-CVRID` uses
 `CHAOSDRESSED_H2FemaleCvridCivilian_1a0035cd-df84-5059-ad79-b0e06f1a07cd`. Both retain parent
 `5cf6b0ec-c576-5a29-8885-eb4f5a9a8834` and stats `CHAOST_cleric_L8`, with no parent override and no
@@ -548,8 +548,11 @@ All non-LSF content matches the candidate and all three LSF→LSX round-trips ma
 Obs030 has now loaded all five labels and completed all five gear blocks (**37/37 checks**). Both new
 CVRID-only variants read **`CHAOST_cleric_L8 / level 8 / Halfling`**; old F-CIVILIAN still reproduces the
 known level-1/Lightfoot parent confound. Empty default sets/slots are expected for direct look. The GUID
-matrix and capture hash are in `docs/disposable-text/030-log-analysis.md`. Front/back visual acceptance is
-still pending; compare old/new pairs sharing each CVRID. Install evidence:
+matrix and capture hash are in `docs/disposable-text/030-log-analysis.md`. Obs030-1 front/back captures
+show no visible body/outfit difference within old/new pairs. Both new variants instead expose a separate
+portrait issue: they inherit the original male parent's Icon, while old refugee inherits `Portrait_Unknown`
+and old civilian a female Icon. See `docs/disposable-text/030-1-visual-review.md`; an Icon-only probe
+needs owner/donor approval. Install evidence:
 `build/obs029-h2-probe/female-cvrid-installation-addendum-3aed50a.md`.
 
 `!chaos_root` must still report **1958** because the new names are `CHAOSDRESSED_*`, not `CHAOST_*`;
