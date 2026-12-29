@@ -993,10 +993,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   during combat discovery. Actual `CHAOS_HONOUR_BOOST` application on those two actors was
   not read back in the old capture. **Local fix `38ab17a` now maps all three consistently**
   (`dwarf`/`elf`/`halfling` donors); preserved pre-fix source fails exactly 15 HP/alias + 9
-  pack checks, while the fixed tree passes 157/157 + 748/748 and all 25 sims. This is
-  offline-only until a natural-roll in-game test; it does not prove naked body art will
-  recompose. Evidence: `docs/disposable-text/031-3-review.md`,
-  `031-alias-fix-review.md`, `build/obs031-alias-prefix/`, `build/obs031-verify.txt`.
+  pack checks, while the fixed tree passes 157/157 + 748/748 and all 25 sims. Extended
+  `c169f248` is now installed (**88/88**) but still awaits the natural-roll in-game test;
+  it does not prove naked body art will recompose. Evidence:
+  `docs/disposable-text/031-3-review.md`, `031-alias-fix-review.md`, `031-alias-install.md`,
+  `build/obs031-alias-prefix/`, `build/obs031-alias-install/`, `build/obs031-verify.txt`.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
