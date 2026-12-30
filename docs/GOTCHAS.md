@@ -1786,3 +1786,38 @@ Consequences:
   live-verified donor CVRID (`tools/gen_look_templates.py`, probe-only via `!chaos_look`
   first). Never infer nakedness/invisibility from equipment slots or `equip: LOOK` lines
   (obs031) — eyes + the audit are the witnesses.
+
+## 16. The vanilla "Ambushing" state and its SE-Lua port (2026-12-30, feat-nemesis-ambush-status)
+
+- **Vanilla's ambush system is `Shared/Story/RawFiles/Goals/_Global_Ambush.txt`** (readable in
+  the Steam install `Data/Mods/*/Story/RawFiles/` — NOT in `bg3-vanilla-data/`, which is a
+  stats-only extract). Idiom: ambushers get `ApplyStatus(_A,"AMBUSHING",-1.0,1,NULL)` +
+  optionally `"INVISIBLE"` (`DB_AmbushTrigger_Ambusher(...,_ManageInvisibility=1)`) +
+  `SetCanJoinCombat(_A,0)`; detection = a larger detect trigger registered via
+  `DB_KnowledgeCheckTrigger(uuid,_DetectTrigger,"Perception",_DetectDC)` (party rolls
+  Perception on entry; success removes INVISIBLE but keeps AMBUSHING + grants surprise
+  immunity); launch (non-sneaking player enters the ambush trigger) removes both statuses,
+  re-enables CanJoinCombat and SURPRISEs party within 15 m. Concrete example: the Act 1
+  wilderness goblin ambush, `Gustav/.../Act1_FOR_Boosters.txt` (5 goblins, DC_Legacy_15).
+- **`AMBUSHING` status** = `Shared/.../Status_BOOST.txt:448` (StackId `AMBUSH`, sneaking
+  still-animation; per vanilla's own comment in `Act1_UND_Bulette.txt:7` it hides the
+  minimap icon + outline). The actual unseeability comes from **INVISIBLE**, not AMBUSHING.
+- **`SetAmbushing(_Entity,1)`** (engine call, `story_header.div:1129`) is a DIFFERENT
+  mechanism — vanilla uses it to hide helper/dummy entities (bulette burrow helper,
+  petrified drow, circus statue dummies), not as part of the _Global_Ambush idiom.
+- **SE-Lua port primitives (all `Osi.*` engine calls):** `Osi.ApplyStatus(guid,status,-1,1,guid)`
+  / `Osi.RemoveStatus(guid,status,cause)` (3 args — story_header.div:823-824),
+  `Osi.SetCanJoinCombat(guid,0|1)`, and a REAL skill check via
+  `Osi.RequestPassiveRoll(roller,subject,"SkillCheck","Perception",DC_GUID,0,eventName)`
+  (story_header.div:1049; idiom from `Act3b_LOW_PhilgravesMansion.txt:838`). The result
+  arrives as the **`RollResult` event, arity 6** — `(EventName, Roller, RollSubject,
+  ResultType, IsActiveRoll, Criticality)` (story_header.div:1191) — register with
+  `Ext.Osiris.RegisterListener("RollResult",6,"after",fn)` and filter on EventName.
+  **ResultType 1 = success** (every vanilla handler branches `_Result != 1` = failure).
+  DC_Legacy_15 GUID = `bddbb9b8-a242-4c3e-a2eb-3fd274c0c539`.
+- ⚠️ **Live-proven 2026-12-30 (owner playtest, INSTALL-9 Dev pak):** `RequestPassiveRoll`
+  accepts the DC GUID string from SE Lua and `RollResult` (arity 6) reaches the Lua
+  listener — the nemesis ambush detect worked end-to-end in-game (party untargetable
+  until a Perception success; first two chars failed DC 15). When adding new `Osi.*`
+  calls, remember: key existence cannot be probed (any key returns an object — vendored
+  API doc) — call under `pcall` and witness via log lines.

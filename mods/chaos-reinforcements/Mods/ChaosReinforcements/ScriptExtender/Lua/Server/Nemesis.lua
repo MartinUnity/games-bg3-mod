@@ -994,12 +994,35 @@ end
 -- in-game verification: the XP field semantics (CurrentLevelExperience =
 -- progress in level, NextLevelExperience = the requirement - obs #018-2 read
 -- 20/26 at level 1->2) and the load-grace length (wild uses 210 s; here 60 s).
+--
+-- Ambush state (owner 2026-12-30: vanilla "Ambushing", Shared/.../_Global_Ambush.txt):
+-- waiting ambushers carry the AMBUSHING status (Status_BOOST.txt:448, StackId AMBUSH -
+-- hides minimap icon/outline, sneaking still) + INVISIBLE (the ManageInvisibility=1
+-- idiom) and SetCanJoinCombat 0, so the party must spot them. Detection mirrors
+-- vanilla's DB_KnowledgeCheckTrigger: a passive Perception SkillCheck vs DC_Legacy_15
+-- (the Act1_FOR_Boosters goblin-ambush DC) requested via RequestPassiveRoll when the
+-- host enters NEM_DETECT_RANGE of the centre; the RollResult event (arity 6,
+-- ResultType 1 = success) reveals on success - INVISIBLE dropped, AMBUSHING kept
+-- (vanilla PROC_RequestRevealAmbush). Launch (proximity aggro or engagement by
+-- others) drops BOTH statuses (vanilla PROC_RequestLaunchAmbush); the CanJoinCombat
+-- re-enable stays in nemAggroMembers (018-24: never re-issue join requests for a
+-- member already fighting). Host-only roll (the mod is host-centric); leaving the
+-- detect band re-arms the roll (vanilla trigger re-entry idiom). UNTESTED in-game:
+-- RequestPassiveRoll / RollResult delivery from SE Lua are the verification items.
 
 local NEM_BUDGET_MIN, NEM_BUDGET_MAX = 1, 2
 local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
 local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
 local NEM_AMBUSH_SPOT_TRIES = 8   -- WildFindSpot angle attempts for the centre
 local NEM_AGGRO_RANGE = 12
+-- ambush detect band (see header note): passive Perception roll inside this radius
+local NEM_DETECT_RANGE = 20
+local NEM_DETECT_REARM_M = 5      -- leave the band by this much to re-arm the roll
+local NEM_DETECT_POLL_MS = 1000   -- 1 s poll: the 15 s heartbeat is too coarse for a walk-through
+local NEM_DETECT_DC = "bddbb9b8-a242-4c3e-a2eb-3fd274c0c539"  -- DC_Legacy_15 (Act1_FOR_Boosters.txt:23)
+local NEM_DETECT_EVENT = "CHAOS_NEM_AMBUSH_DETECT"            -- RollResult _EventName filter
+local NEM_AMBUSH_STATUS = "AMBUSHING"   -- Status_BOOST.txt:448
+local NEM_AMBUSH_INVIS = "INVISIBLE"     -- _Global_Ambush.txt ManageInvisibility=1 idiom
 local NEM_HEARTBEAT_MS = 15000
 local NEM_CAMP_QUIET_MS = 30000
 local NEM_LOAD_QUIET_MS = 60000
@@ -1009,7 +1032,8 @@ local NEM_PARTY_TTL_MS = 20 * 60 * 1000
 
 local NEM_TRIG = { level = 0, budget = 0, spent = 0,
                    ambushUsed = false, crashUsed = false }
-local nemAmbush = nil          -- { members, cx, cy, cz, forced } awaiting aggro
+local nemAmbush = nil          -- { members, cx, cy, cz, forced, revealed, inDetect } awaiting aggro
+local nemDetectPolling, nemDetectGen = false, 0   -- 1 s detect-poll chain (generation-guarded)
 local nemCampQuietUntil = 0
 local nemSessionMs = 0
 local nemRawBearingWarned = false
@@ -1155,6 +1179,100 @@ local function nemCrash(combatId, forced)
     spawnParty(host, hostLevel(host), nil, false)
 end
 
+-- Ambush state helpers (vanilla _Global_Ambush.txt idiom, ported to SE Lua) ------
+-- Hide: AMBUSHING + INVISIBLE statuses (duration -1 = permanent, force 1) and
+-- CanJoinCombat 0, so a waiting party is unseeable and cannot be dragged into
+-- unrelated fights. Applied at spawn to every living member.
+local function nemAmbushHide(members)
+    for _, guid in ipairs(members) do
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not (okD and (dead == 1 or dead == true)) then
+            local okA, errA = pcall(Osi.ApplyStatus, guid, NEM_AMBUSH_STATUS, -1, 1, guid)
+            local okI, errI = pcall(Osi.ApplyStatus, guid, NEM_AMBUSH_INVIS, -1, 1, guid)
+            local okC, errC = pcall(Osi.SetCanJoinCombat, guid, 0)
+            log("nemesis: ambush hide", guid, "AMBUSHING", okA and "sent" or ("threw: " .. tostring(errA)),
+                "INVISIBLE", okI and "sent" or ("threw: " .. tostring(errI)),
+                "canJoin0", okC and "sent" or ("threw: " .. tostring(errC)))
+        end
+    end
+end
+
+-- Drop the ambush statuses. keepAmbushing=true mirrors vanilla's perception
+-- reveal (PROC_RequestRevealAmbush): INVISIBLE off, AMBUSHING kept - spotted but
+-- still waiting. false mirrors launch/cancel (PROC_RequestLaunchAmbush /
+-- scene-interrupt): both off. CanJoinCombat is NOT touched here: the re-enable
+-- belongs to nemAggroMembers (018-24: never re-issue join requests for a member
+-- already fighting), and a blown ambush whose host is not in combat keeps the
+-- survivors out of unrelated fights.
+local function nemAmbushDrop(members, keepAmbushing)
+    for _, guid in ipairs(members) do
+        pcall(Osi.RemoveStatus, guid, NEM_AMBUSH_INVIS, guid)
+        if not keepAmbushing then
+            pcall(Osi.RemoveStatus, guid, NEM_AMBUSH_STATUS, guid)
+        end
+    end
+end
+
+-- RollResult handler (registered at the bottom): passive Perception detect roll.
+local function nemRollResult(eventName, roller, subject, resultType, isActiveRoll, criticality)
+    if tostring(eventName) ~= NEM_DETECT_EVENT then return end
+    if not nemAmbush then
+        log("nemesis: detect RollResult with no waiting ambush - ignored")
+        return
+    end
+    if nemAmbush.revealed then return end   -- a second in-flight roll result: already spotted
+    local success = tonumber(resultType) == 1   -- vanilla handlers all branch _Result != 1 = failure
+    log("nemesis: ambush detect roll", success and "SUCCESS" or "FAILED",
+        "(resultType", tostring(resultType) .. ")", "roller", tostring(roller))
+    if success then
+        nemAmbush.revealed = true
+        nemAmbushDrop(nemAmbush.members, true)
+        log("nemesis: ambush SPOTTED - perception success; ambushers visible, still waiting")
+    end
+end
+
+-- 1 s detect poll: the 15 s heartbeat is too coarse - a walking host crosses the
+-- whole detect band between ticks. Requests the passive Perception roll once per
+-- band entry (vanilla trigger-enter idiom); leaving the band by NEM_DETECT_REARM_M
+-- re-arms it. No rolls mid-combat. Self-disarms when no ambush is waiting.
+local function nemDetectTick(gen)
+    if gen ~= nemDetectGen then return end   -- stale chain
+    if not nemAmbush then nemDetectPolling = false return end
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if host and host ~= "" and not nemAmbush.revealed then
+        local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
+        if okP and type(hx) == "number" then
+            local dx, dz = hx - nemAmbush.cx, hz - nemAmbush.cz
+            local d2 = dx * dx + dz * dz
+            if d2 <= NEM_DETECT_RANGE * NEM_DETECT_RANGE then
+                if not nemAmbush.inDetect then
+                    local okI, inC = pcall(Osi.IsInCombat, host)
+                    if not (okI and (inC == 1 or inC == true)) then
+                        nemAmbush.inDetect = true
+                        -- vanilla idiom: RequestPassiveRoll(roller, subject, "SkillCheck",
+                        -- "Perception", DC, advantage, event) - Act3b_LOW_PhilgravesMansion.txt:838
+                        local okR, errR = pcall(Osi.RequestPassiveRoll, host, host,
+                            "SkillCheck", "Perception", NEM_DETECT_DC, 0, NEM_DETECT_EVENT)
+                        log("nemesis: ambush detect roll requested (host within",
+                            NEM_DETECT_RANGE, "m)", okR and "sent" or ("threw: " .. tostring(errR)))
+                    end
+                end
+            elseif d2 > (NEM_DETECT_RANGE + NEM_DETECT_REARM_M) * (NEM_DETECT_RANGE + NEM_DETECT_REARM_M) then
+                nemAmbush.inDetect = false   -- left the band: re-entry rolls again
+            end
+        end
+    end
+    pcall(Ext.Timer.WaitForRealtime, NEM_DETECT_POLL_MS, function () nemDetectTick(gen) end)
+end
+
+local function nemDetectEnsure()
+    if nemDetectPolling then return end
+    nemDetectPolling = true
+    nemDetectGen = nemDetectGen + 1
+    local gen = nemDetectGen
+    pcall(Ext.Timer.WaitForRealtime, NEM_DETECT_POLL_MS, function () nemDetectTick(gen) end)
+end
+
 -- spawn the party 30-40 m out; they stay put until the host comes within
 -- NEM_AGGRO_RANGE (aggro handled by the heartbeat). The centre comes from
 -- Wild.lua's exported WildFindSpot: WALKABLE *and* REACHABLE from the host
@@ -1200,10 +1318,14 @@ local function nemAmbushSpawnAt(host, forced)
         spawnParty(host, hostLevel(host), nil, forced, cx, cy, cz)
     if #spawned > 0 then
         nemAmbush = { members = spawned, cx = actualX or cx,
-                      cy = actualY or cy, cz = actualZ or cz, forced = forced }
+                      cy = actualY or cy, cz = actualZ or cz, forced = forced,
+                      revealed = false, inDetect = false }
+        nemAmbushHide(spawned)   -- AMBUSHING + INVISIBLE + CanJoinCombat 0 (vanilla idiom)
+        nemDetectEnsure()
         log("nemesis: AMBUSH spawned", #spawned, "at (",
             string.format("%.0f", actualX or cx), ",", string.format("%.0f", actualZ or cz),
-            ") - aggro at", NEM_AGGRO_RANGE, "m; budget spends on aggro")
+            ") - hidden; detect roll at", NEM_DETECT_RANGE, "m, aggro at", NEM_AGGRO_RANGE,
+            "m; budget spends on aggro")
     end
 end
 
@@ -1282,6 +1404,7 @@ local function nemAmbushHeartbeat()
                     -- (aggro = our combat-start detection), not at spawn; a
                     -- party that times out unengaged leaves the budget intact
                     if not nemAmbush.forced then nemTriggerSpend("ambush") end
+                    nemAmbushDrop(nemAmbush.members, false)   -- launch: drop both statuses
                     nemAggroMembers(host, nemAmbush.members)
                     log("nemesis: ambush AGGRO - host within", NEM_AGGRO_RANGE, "m")
                     nemAmbush = nil
@@ -1307,6 +1430,8 @@ local function nemAmbushHeartbeat()
                 local okI, inC = pcall(Osi.IsInCombat, guid)
                 if okI and (inC == 1 or inC == true) then
                     if not nemAmbush.forced then nemTriggerSpend("ambush") end
+                    -- ambush blown (vanilla scene-interrupt: everyone set visible)
+                    nemAmbushDrop(nemAmbush.members, false)
                     if host and host ~= "" then
                         local okH, hostInC = pcall(Osi.IsInCombat, host)
                         if okH and (hostInC == 1 or hostInC == true) then
@@ -1591,6 +1716,13 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
             "crashUsed", tostring(NEM_TRIG.crashUsed),
             "xp", tostring(cur), "/", tostring(nxt),
             "progress", prog and string.format("%.0f%%", prog * 100) or "unreadable")
+        if nemAmbush then
+            log("nemesis: waiting ambush -", #nemAmbush.members, "member(s), revealed",
+                tostring(nemAmbush.revealed), "inDetect", tostring(nemAmbush.inDetect),
+                "forced", tostring(nemAmbush.forced))
+        else
+            log("nemesis: no waiting ambush")
+        end
         return
     end
     if sub == "reset" then nemesisReset() return end
@@ -1632,6 +1764,8 @@ pcall(function ()
         fleePolling = false
         fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
         nemAmbush = nil     -- previous session's ambush guids are invalid
+        nemDetectPolling = false   -- invalidate the detect-poll chain with it
+        nemDetectGen = nemDetectGen + 1
         nemSessionMs = MonotonicMs()
         -- disengage poll: invalidate the old chain; restart through a short
         -- realtime timer so the first DB_Players read happens OUTSIDE the
@@ -1651,6 +1785,16 @@ local okEnterFailed, errEnterFailed = pcall(Ext.Osiris.RegisterListener,
     end)
 log("nemesis: EnterCombatFailed listener",
     okEnterFailed and "registered" or ("threw: " .. tostring(errEnterFailed)))
+
+-- Ambush detect: passive Perception roll results. RollResult arity 6
+-- (story_header.div:1191): (EventName, Roller, RollSubject, ResultType,
+-- IsActiveRoll, Criticality). Isolated pcall like EnterCombatFailed above.
+local okRollResult, errRollResult = pcall(Ext.Osiris.RegisterListener, "RollResult", 6, "after",
+    function (eventName, roller, subject, resultType, isActiveRoll, criticality)
+        nemRollResult(eventName, roller, subject, resultType, isActiveRoll, criticality)
+    end)
+log("nemesis: RollResult listener",
+    okRollResult and "registered" or ("threw: " .. tostring(errRollResult)))
 
 log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)")
 
