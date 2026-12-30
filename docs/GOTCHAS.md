@@ -1651,17 +1651,29 @@ Consequences:
   `NAME_GUID` and raw-UUID forms; valid negative controls return 0. Vanilla root-template
   `Tags` are `type="guid"`, while our current `CHAOS_TAG = "CHAOS_Spawn"` has no GUID suffix.
   A raw client-console `SetTag` of GUID-suffixed candidate
-  `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` had no effect, but that write is
-  **inconclusive** because raw console is the client VM and combat/context was not isolated.
-  Local `bd841a2` adds a supervised registered-server `!chaos_tagprobe <guid>` (report before
-  write, living/registered/non-host gate, synchronous ClearTag before timers, bounded retry);
-  it is offline-green and **not installed**. Earlier statements that this tag works or survives
-  saves are superseded. Do not build tag-based despawn/metadata until live server proof.
+  `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` had no effect (client VM, inconclusive).
+  **Live server proof (OBS035, 2026-12-30, installed `bd841a2`):** on a living, registered,
+  non-host, out-of-combat spawn, `Osi.SetTag(guid, candidate)` executed with no Lua error
+  (nil returns = normal Osiris CALL shape) but the `TagComponent` was identical at four
+  readbacks (post-set immediate, post-clear immediate, +500ms, +2s): same 12 raw-UUID tags,
+  candidate absent → `set=no`. This rules out combat/context and async settle lag.
+  `IsTagged` returned **nil** (not 0) for the candidate in both full and raw forms at every
+  phase; combined with the OBS034 controls (vanilla GUARD = 1, valid negatives = 0) the
+  working semantics are **nil = tag name unknown to the engine, 0 = known-but-absent,
+  1 = present**. Leading hypothesis: tags must be defined in content and runtime `SetTag`
+  cannot mint unknown names (alternatives: Osiris-side store split, or `Osi.SetTag` absent and
+  resolving to a no-op object — the vendored API warns any `Osi` key returns an object and
+  resolution happens at call time by arity). A distinguishing probe (same-actor IsTagged
+  controls, SetTag arity discrimination, known-tag write) is proposed, not yet approved.
+  Earlier statements that this tag works or survives saves are superseded. Do not build
+  tag-based despawn/metadata on this channel.
 - **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
   `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
   stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits
   `NOT_APPLICABLE:character-stat`, and adds `statReadErrors` to the summary; fixed harness
-  72/72 + 10/10 exporters, preserved pre-fix fails five intended checks. **Not installed.**
+  72/72 + 10/10 exporters, preserved pre-fix fails five intended checks. **Live-verified
+  OBS035 (install-2):** `!chaos_log` shows `NOT_APPLICABLE:character-stat`, zero `Boosts`
+  native warnings (old pak: ten per run), summary `warnings=0 statReadErrors=0`.
 - **Diagnostic ledger reads must not initialize the storage backend (2026-12-30, `e0fd58f`).**
   `resolveBackend()` proves modvar/host storage with a write/read marker, so calling ordinary
   `readLedger()` from a supposedly read-only report can mutate a variable on first use. New

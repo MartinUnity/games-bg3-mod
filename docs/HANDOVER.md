@@ -2,6 +2,38 @@
 
 ## Open right now
 
+- **OBS035 LIVE: `0734878` VERIFIED; TAG PROBE `set=no` — SERVER `SetTag` NO-OP ON UNKNOWN TAG;
+  DISTINGUISHING PROBE PROPOSED, NEEDS OWNER APPROVAL (2026-12-30, branch
+  `feat/visual-chain-audit`; installed Extended `da6c4b82…`; owner-driven session; no production
+  change, no save/reload, no push/PR/release).** Forced Humanoid tier-2 group spawned four living
+  members (barb_brute_L9, paladin_L9 "Dwarf Paladin [L9]", ranger_L6, druid_healer_L7
+  "Dwarf Druid [L7]"); overrides cleared. **`0734878` live PASS:** `!chaos_log` summary
+  `records=26 … warnings=0 statReadErrors=0`, 5× `NOT_APPLICABLE:character-stat`, zero `Boosts`
+  native warnings (old pak: ten per run). Mod log confirms the extended stamp live
+  ("nemesis: ambush gate: dev-only build (variant extended)"). **`bd841a2` live result
+  `set=no`, `clear=CLEARED` (trivial):** target `fc977d75…` (Dwarf Druid [L7]), living,
+  registered, non-host, combat=0 at every phase. `Osi.SetTag(guid, candidate)` executed with no
+  Lua error but the `TagComponent` was identical at four readbacks (post-set immediate,
+  post-clear immediate, +500ms, +2s): same 12 raw-UUID tags, candidate absent. `IsTagged` nil
+  (not 0) for the candidate in both full and raw forms at every phase. This rules out
+  combat/context and async settle lag — the two escape hatches from the inconclusive raw
+  client-console test. Working `IsTagged` semantics (with OBS034 controls): **nil = unknown tag
+  name, 0 = known-absent, 1 = present**. Leading hypothesis H1: tags must be defined in content;
+  runtime `SetTag` cannot mint unknown names (→ production ownership tag would need content
+  minting, e.g. `Tags` on our CHAOST root templates). Alternatives H2 store-split (weakened:
+  `IsTagged` also stayed nil) and H3 silent no-op (`Osi.SetTag` absent; vendored API warns any
+  `Osi` key returns an object, resolution at call time by arity). **Proposed next probe (mutating,
+  needs fresh owner approval):** on a fresh living registered spawn — (1) same-actor `IsTagged`
+  controls (own existing UUID tag expect 1; known-valid absent tag expect 0); (2) `SetTag`
+  arity discrimination (1-arg/3-arg error vs ok); (3) known-tag write + component readback
+  (changes for known tags only → H1; no change even for known → H2/H3); (4) separately,
+  content-minted tag via a CHAOST template `Tags` entry (production change, NOT approved).
+  Decision tree honored: `set=no` → evidence preserved, diagnosis only, no production change,
+  no raw client-write retry. Captures (gitignored `docs/disposable-text/`): `035-tag-probe-report.txt`,
+  `035-spawn-log.txt`, `035-mod-log.log`, `035-client-log.log`, `035-analysis.md`; section
+  `# 035` in `observations_playing.md`; `link-log.py --check` 0 problems. GOTCHAS tag + Boosts
+  entries updated. The two entries below remain the install record and the OBS034 live-evidence
+  record; their "live proof pending" status lines are superseded by this entry.
 - **OBS034 INSTALL-2 DONE — `0734878` + `bd841a2` NOW INSTALLED IN EXTENDED; LIVE OBS 035 PENDING
   (2026-12-30, branch `feat/visual-chain-audit`; source `21c8ac1`; owner-approved strict install
   with BG3 closed; no save/reload, Dev swap, push, PR, merge, or release).** Fresh offline gates at
