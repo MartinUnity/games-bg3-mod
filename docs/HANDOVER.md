@@ -2,6 +2,41 @@
 
 ## Open right now
 
+- **OBS040 — MALE CAMBION INVISIBLE: root cause found (dangling body CVRID), fix PREPPED
+  + committed locally, NOT yet built/installed (2026-12-30, branch `feat/visual-chain-audit`;
+  install-5 pak `d1e12fd8…` still loads; build+install needs fresh owner approval with BG3
+  closed).** Forced type Fiend rolled L1 male cambion 710e66fc-… INVISIBLE (no body,
+  fallback portrait). Live-proven root cause: `BASE_Cambion_Male`'s own
+  CharacterVisualResourceID `152169a5-f19c-16b9-9bfa-ef05ed4e4740` resolves in NO
+  Visuals-*.lsx (current index or old pre-patch unpack) — the entity instantiates fine
+  (stats, combat, our tag, equipped battleaxe all work → NOT the outfit lookup, NOT our
+  equip path) but no body builds; his Icon references the same dead CVRID → fallback
+  portrait. The visual-chain audit had already flagged it (review=yes/index-gap); the
+  owner's CSV miss is confirmed (only parent BASE_Bipedal_Fiend_Cambion marked; both
+  BASE_Cambion_* children unmarked). Female BASE_Cambion_Female resolves
+  (Visuals-Shared.lsx) and is literally Mizora's body (GeneratePortrait=Icon_Mizora_Cambion)
+  — KEPT per owner. Audit join (484 DB ids × 2469-row audit): **11 entries have dangling
+  body visuals** — BASE_Aberration_Beholder, BASE_Aberration_VampireSquid,
+  BASE_Aberration_VampireSquid_Tentacle, VampireSquid, BASE_Unique_Snake, BASE_Cambion_Male
+  (live-confirmed), Dwarves_Male_Duergar_StoneGuard_Melee, Githyanki_Female_Gish_Strong,
+  Gnomes_Male_Regular_Guard_Ranger, DarkVine_Tentacle_Giant, PLANT_CorpseFlower (other 10
+  offline-flagged only). 52 BASE_* remain but 47 resolve fine (Raven rendered live) — no
+  blanket purge. **Fix (owner chose blocklist-all-11); gates green (GATE_SUITE_DONE fail=0;
+  pytest 123 passed / 1 skipped / 26 subtests).** CreatureDB.lua + tools/CreatureDB.review.lua
+  surgically 484→473 (full regen blocked: /tmp/opencode/rt wiped — re-run
+  build_creature_db.py after re-extraction; the blocklist keeps them out); pool-evidence.csv
+  marks the 8 non-humanoid rows yes + `csv_to_threat.py --sync-blocklist` run (managed
+  section +8, db_threat/db_hosts untouched); db_blocklist.txt hand section carries the
+  3 Humanoid names (absent from the non-humanoid CSV) + obs040 comment; sim_pack_pick.py
+  dropped the BASE_Cambion_Male_ assertions (female covers the cambion EquipMob case).
+  Captures `docs/disposable-text/040-*` + analysis 040-6-analysis.md (gitignored). **Live
+  byproducts:** our tag additive on both cambions (male = ours + 7 vanilla tags, female =
+  ours + 6 — different templates, no stripping); second cambion 6ea107ea-… (group 8)
+  spawned — owner eye-balling it, ping → capture logs immediately. Donor bodies if male
+  cambions are ever re-added via the dress layer (probe-only `!chaos_look` first):
+  10fca4b2-… (plain Cambion_Male db4e657f… body, resolves; that template is LevelOverride=8)
+  and 04ee7c95-… (PlanarAlly body). Beta "male naked" report predates this install — here
+  he is fully invisible (worse).
 - **OBS038 COMPLETE — install-5's changes all verified live; the CHAOS_Spawn ownership
   channel is fully operational (2026-12-30, branch `feat/visual-chain-audit`; pak
   `d1e12fd8…` installed; docs commit pending at time of writing).** Live results (captures

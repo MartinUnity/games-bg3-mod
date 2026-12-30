@@ -1765,3 +1765,24 @@ Consequences:
   merged/partial results. `!chaos_log` uses this for gear/name/group/persistence-probe ledgers;
   it never clears or migrates them. Mutable HP/abilities/statuses/gear are live reads at dump
   time; `ChaosLeaderNames` is ordinary rename evidence, not leader/boss role proof.
+
+## 15. Invisible spawns: dangling CharacterVisualResourceID (obs040, 2026-12-30)
+
+- **A pool entry whose root template's CharacterVisualResourceID resolves in no
+  Visuals-*.lsx spawns an INVISIBLE entity (live-proven).** The entity instantiates
+  normally — stats, combat, tags, equipped weapons all work and gear slots read fine — but
+  no body is built, and the portrait falls back to a default (the template's Icon
+  references the same dead CVRID). Live proof: `BASE_Cambion_Male` (CVRID
+  `152169a5-f19c-16b9-9bfa-ef05ed4e4740`, present in no Visuals file of the current index
+  or the old pre-patch unpack); his L10 children (PlanarAlly/WildMagic) carry their own
+  working CVRID — vanilla never spawns the broken BASE_ directly. Contrast:
+  `BASE_Cambion_Female` resolves (Visuals-Shared.lsx) and is Mizora's body
+  (`GeneratePortrait=Icon_Mizora_Cambion`), rendered clothed via baked art. **Detect
+  offline:** join CreatureDB ids against `build/visual-index-expansion/audit-final/
+  audit.csv` — empty `visual_file` = dangling (11 of 484 entries at obs040;
+  `tools/visual_chain_audit.py --check` review=yes / queue=index-gap rows are this class).
+  **Fix:** blocklist (`tools/db_blocklist.txt` + the CSV `add_to_db_blocklist.txt` column,
+  synced via `csv_to_threat.py --sync-blocklist`) or mint a dressed child with a
+  live-verified donor CVRID (`tools/gen_look_templates.py`, probe-only via `!chaos_look`
+  first). Never infer nakedness/invisibility from equipment slots or `equip: LOOK` lines
+  (obs031) — eyes + the audit are the witnesses.

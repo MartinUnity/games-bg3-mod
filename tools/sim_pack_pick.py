@@ -254,7 +254,9 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
 
     -- Obs032: live cambions report GetRace = "Fiend", so the exact pool entry must
     -- identify the template family instead of relying on that broad race string.
-    for _, prefix in ipairs({ "BASE_Cambion_Female_", "BASE_Cambion_Male_",
+    -- obs040: BASE_Cambion_Male_ was blocklisted (dangling body CVRID -> invisible
+    -- spawn, live-proven); it is no longer in the DB, so it is not asserted here.
+    for _, prefix in ipairs({ "BASE_Cambion_Female_",
                               "Cambion_Male_PlanarAlly_", "Cambion_Male_WildMagic_" }) do
         local entry = dbEntry(prefix)
         check(scenario.name .. ": real DB entry " .. prefix, entry ~= nil, prefix)
@@ -374,7 +376,9 @@ local function captureEquipMob(entry)
     return calls
 end
 
-for _, prefix in ipairs({ "BASE_Cambion_Male_", "Cambion_Male_WildMagic_" }) do
+-- obs040: BASE_Cambion_Male_ blocklisted (dangling body CVRID); the female covers
+-- the same cambion EquipMob path.
+for _, prefix in ipairs({ "BASE_Cambion_Female_", "Cambion_Male_WildMagic_" }) do
     local entry = dbEntry(prefix)
     Ext.Stats = nil          -- trust pack names; the call capture is the witness here
     local mod = assert(load(__SRC .. "\n" .. __EXPORT))()

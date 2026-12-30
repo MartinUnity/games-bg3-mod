@@ -358,5 +358,11 @@ CharacterVisualBank definition. They remain gaps, not confirmed defects.
   26 subtests**. The opt-in real-default smoke also passes all 29 auditor tests.
 - `lint_lua`: 20 files, 0 errors. `git diff --check`: clean.
 
+- obs040 (2026-12-30) live-confirmed the index-gap class end-to-end: `BASE_Cambion_Male`
+  (CVRID `152169a5-…`, empty `visual_file`) spawns INVISIBLE in-game; joining all 484
+  CreatureDB ids against `audit-final/audit.csv` gives 11 dangling-visual pool entries,
+  all blocklisted per owner decision (HANDOVER obs040, GOTCHAS §15). No index change —
+  the counts above still hold.
+
 Treat these counts as the drift anchor: after intentional template/evidence/index
 changes, regenerate and compare against this section and update it in the same commit.

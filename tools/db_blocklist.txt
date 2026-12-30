@@ -36,9 +36,24 @@ Vampire_Spawn_Human_Male
 Undead_Ghoul_WakeTheDead
 |BOOOAL's Bulwark|
 
+# obs040 (2026-12-30): body CharacterVisualResourceID dangling in the shipped
+# data (resolves in no Visuals-*.lsx) - the spawn is INVISIBLE, live-proven on
+# BASE_Cambion_Male (female BASE_Cambion_Female resolves = Mizora's body, KEPT).
+# Owner decision: blocklist all 11 dangling-visual pool entries. The 8
+# non-humanoid ones are marked in curation/pool-evidence.csv (managed section
+# below); these 3 are Humanoid, absent from that non-humanoid sheet, so they
+# live here:
+Dwarves_Male_Duergar_StoneGuard_Melee
+Githyanki_Female_Gish_Strong
+Gnomes_Male_Regular_Guard_Ranger
+
 # Curation CSV 2026-12-28 (owner row-by-row review; mirrors the
 # `add_to_db_blocklist.txt` column in curation/pool-evidence.csv —
 # edit the CSV and re-run --sync-blocklist, not this section):
+BASE_Aberration_VampireSquid_Tentacle
+BASE_Aberration_Beholder
+BASE_Aberration_VampireSquid
+VampireSquid
 BASE_Mindflayer_NPC
 Intellect_Detonator
 Raven_Dire_ShadowCursed
@@ -46,6 +61,7 @@ BASE_Quadruped_Beast_Boar
 BASE_Quadruped_Beast_Spider
 BASE_Quadruped_Beast_Bear
 BASE_Quadruped_Beast_Wolf
+BASE_Unique_Snake
 BASE_Dilophosaurus
 BASE_Dilophosaurus_NPC
 BASE_Bipedal_Beast_Bat
@@ -58,6 +74,7 @@ Elemental_Grease
 Imp_Weak
 Imp_Weak_NoXP
 BASE_Bipedal_Fiend_Cambion
+BASE_Cambion_Male
 BASE_Merregon
 BASE_Monstrosity_Harpy
 Monstrosity_Harpy_Melee
@@ -69,6 +86,8 @@ Ooze_Gelatinous_Cube_Toxic
 Ooze_Grease
 Ooze_Jelly_Phasm
 Myconid
+PLANT_CorpseFlower
+DarkVine_Tentacle_Giant
 VINE_Tentacle_Dark_Giant_A
 VINE_Tentacle_Dark_Giant_B
 VINE_Tentacle_Dark_Giant_D
