@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **BETA REPORT ROOT-CAUSED + LOOT BAND REDESIGN SPEC AGREED (2026-12-30, branch
+  `docs-loot-redesign`, NO code changed yet).** Tester (host lvl6) looted 14x wyvern poison
+  + 12x lightning arrows off a humanoid group (1x lvl8, 1x lvl4, 8x lvl1). Root cause:
+  `supportSlot`'s pool band follows GROUP TIER, not member level — at host lvl6 the
+  equip-tier floor (base>=6 → tier>=3) pushes every wild tier-2/3 member to band 3
+  (melee = wyvern pool, ranged = lightning pool); sim of the real `Equip.lua` proves
+  mlvl 1 and mlvl 8 get identical distributions. Donor channel ruled out (wyvern in 5
+  vanilla tables, none wired to donors; lightning in NO vanilla table). Owner agreed spec
+  in **`docs/loot-redesign.md`**: D1 cumulative bands uniform-over-union, D2 member-level
+  clamp kept (ceiling = min(group band, member band)), D3 casters 0–1 scrolls, D4 pool
+  curation (basic poison → band 1, serpent+drow → band 2, malice up, lightning band 3
+  only), D5 `pickFromPool` best-of-K so lvl1 mobs become filler only. Engine `ValueLevel`
+  data (local in `bg3-vanilla-data`) confirms the curation calls (serpent VL4, malice VL7
+  Rare); lightning is VL2 but owner ruled it band 3 on dangerousness. Next: owner's wiki
+  dumps (Coatings/Arrows/Elixirs/Potions/Scrolls → `docs/wiki-dumps/`), then implement
+  D1–D5 + sim tests per loot-redesign §7. Phase-2 loot-budget idea parked in backlog.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's

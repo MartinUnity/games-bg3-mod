@@ -170,6 +170,9 @@ wired — they are the project's memory.
   Treasures channel); `donor-treasures.md` — generated list of spawn donors rolling
   template treasure tables (regenerate: `tools/scan_donor_treasures.py`); `item-chains.md` —
   vendor-side (trust drop-chains §5/§6); `larian_treasuretables_description.md` — format ref.
+- `loot-redesign.md` — agreed support-slot/consumable band redesign spec (2026-12-30 beta
+  report: lvl1 mobs rolling wyvern poison); implementation pending, read before touching
+  `Equip.lua` pools.
 - `encounters.md` — every route to add mobs/encounter pressure; read before designing.
 - `spawn-chains.md` — Osiris goal channel (dormant); §1/§3 verdicts predate E8/E8b — read
   §3.1.2 first.
