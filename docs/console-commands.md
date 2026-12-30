@@ -921,10 +921,12 @@ installed. Any new build/install needs fresh closed-game owner approval.**
 
 ### 3.20 `!chaos_tagprobe <guid>` — MUTATING server tag diagnostic (OBS034)
 
-**Status: local commit `bd841a2`, offline-reviewed, NOT installed.** This command exists to
-settle why the current `CHAOS_Spawn` ownership tag is absent from real `TagComponent`s. It is
-not a read-only command and not a production fix. Raw client-console `SetTag` was inconclusive
-because raw Lua is client-side; this registered command runs on the server VM.
+**Status: commit `bd841a2`, installed since install-2; live OBS035 result `set=no`
+(server `SetTag` executed without error but never changed `Tag.Tags`; see §3.21 and
+`docs/OBS034-RESUME.md`).** This command exists to settle why the current `CHAOS_Spawn`
+ownership tag is absent from real `TagComponent`s. It is not a read-only command and not a
+production fix. Raw client-console `SetTag` was inconclusive because raw Lua is client-side;
+this registered command runs on the server VM.
 
 - **Target gate:** one explicit raw or named GUID, canonicalized with `RawGuid`. It refuses an
   invalid GUID, unavailable host, the host itself, a dead/unreadable-dead target, a target not
@@ -958,7 +960,8 @@ because raw Lua is client-side; this registered command runs on the server VM.
 
 ### 3.21 `!chaos_tagprobe2 <guid>` — MUTATING discriminating tag diagnostic (OBS035)
 
-**Status: local commit, offline-green, independent review addressed, NOT installed.** Follow-up
+**Status: commit `e5483bc`, INSTALLED in install-3 (pak `64fef1c8…`); offline-green,
+independent review addressed; live obs 036 run pending.** Follow-up
 to §3.20 after the live OBS035 result `set=no`: the v1 server `SetTag` executed without error
 but never changed `Tag.Tags`. v2 discriminates the hypotheses in one supervised run —
 H1 (engine refuses unknown tag names; tags must be content-defined), H2 (Osiris-side store

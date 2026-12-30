@@ -11,12 +11,12 @@ Purpose: continue after a session wipe without relying on chat history or scratc
    Code checkpoints through **`bd841a2`** were complete before this resume document was
    written; later commits may be documentation-only. Do not assume the worktree is clean.
 3. Re-check the installed artifact rather than trusting this document. At the latest checkpoint
-   (install-2, 2026-12-30; full record `build/obs034-install-2/verification.md`) it was:
+   (install-3, 2026-12-30; full record `build/obs036-install-3/verification.md`) it was:
 
    ```text
    Mods/ChaosReinforcements-Extended.pak
-   size   842660 bytes
-   SHA256 da6c4b827889aa14c3fdeab5baf9f7378c24636c486de448a2e179b8db872096
+   size   850039 bytes
+   SHA256 64fef1c84d7e372d0fcd644ab0fe876323c47c2318177c934ef0fc786f602319
    ```
 
    `PlayerProfiles/Public/modsettings.lsx` was
@@ -28,13 +28,14 @@ Purpose: continue after a session wipe without relying on chat history or scratc
    /home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3
    ```
 
-4. **Installed code now INCLUDES local commits `0734878` and `bd841a2`** (install-2: owner-approved
-   strict Extended build/install on 2026-12-30, BG3 closed; offline + post-install verification
-   PASS in `build/obs034-install-2/verification.md`). The installed pak contains `3f1ed93`,
-   `1734a16`, `e0fd58f`, `0734878`, and `bd841a2`. **Live proof is still pending**: do not claim
-   either fix works in-game until the obs 035 live report proves it. The previous pak (838,222
-   bytes / `e4d7a816…`) and modsettings are preserved under
-   `build/obs034-install-2/pre-install/`.
+4. **Installed code now INCLUDES `0734878` + `bd841a2` (install-2) and the tag probe v2
+   `e5483bc` (install-3, owner-approved strict Extended, 2026-12-30; verification
+   `build/obs036-install-3/verification.md`).** The installed pak contains `3f1ed93`,
+   `1734a16`, `e0fd58f`, `0734878`, `bd841a2`, `e5483bc`. Live status: `0734878` live-verified
+   (OBS035); v1 tag probe live result `set=no` (OBS035); **v2 (`!chaos_tagprobe2`) awaits its
+   obs 036 live run** — do not claim it works in-game until that report exists. Previous paks
+   preserved under `build/obs034-install-2/pre-install/` (838,222 / `e4d7a816…`) and
+   `build/obs036-install-3/pre-install/` (842,660 / `da6c4b82…`).
 5. The owner was closing the computer at this checkpoint. Current BG3/process/save state is
    unknown; never infer it from `ps` alone. The owner drives BG3. Any build/install requires a
    **fresh explicit owner approval with BG3 fully closed**. No push, PR, merge, release, Dev
@@ -43,6 +44,8 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ## 2. Checkpoints and verification already done
 
 ```text
+INSTALL-3  strict Extended install of probe v2 (owner-approved)  INSTALLED, OBS 036 LIVE PENDING
+e5483bc feat: add discriminating server tag probe v2   INSTALLED (install-3)
 OBS035   live tag probe + stat-log re-run on install-2   DONE: set=no; 0734878 live PASS
 INSTALL-2  strict Extended build/install (owner-approved)  INSTALLED, LIVE-TESTED (OBS035)
 bd841a2 feat: add supervised server tag probe       INSTALLED (install-2), live result set=no
@@ -220,7 +223,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — OBS035 DONE (set=no); distinguishing probe PROPOSED, needs fresh owner approval
+## 5. Next gate — obs 036 live run of the installed probe v2 (OBS035 DONE: set=no; install-3 DONE)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -231,7 +234,8 @@ evidence. `0734878` expectations confirmed live (`statReadErrors=0`, no `Boosts`
 Per the decision tree: evidence preserved, diagnosis only, **no production change, no raw
 client-write retry**.
 
-**Probe v2 IMPLEMENTED (local commit, offline-green, review-addressed, NOT installed):** owner
+**Probe v2 IMPLEMENTED and INSTALLED (commit `e5483bc`, install-3; offline-green,
+review-addressed; live run pending as obs 036):** owner
 approved the design on 2026-12-30. `!chaos_tagprobe2 <guid>` (`Server/TagProbe2.lua`, report
 `Script Extender/Chaos_tag_probe2.txt`) keeps all v1 gates and adds: same-actor `IsTagged`
 controls (own component tag + engine-proven GUARD/AVATAR names, dynamic selection with a
@@ -244,13 +248,22 @@ sims, pytest 104/1 skipped/26 subtests, lint 24/0; independent read-only review 
 install-blocker (9 findings addressed; record `build/obs035-tagprobe2/review.md`). Full command
 reference: `docs/console-commands.md` §3.21.
 
-**Next gate: fresh explicit owner approval for a strict Extended install (BG3 fully closed,
-same procedure as install-2), then spawn a fresh group and run `!chaos_tagprobe2 <guid>` as obs
-036** (preserve `Chaos_tag_probe2.txt` + logs before any second run). Reading the result:
-known-set=yes + unknown-set=no → H1 confirmed; known-set=no + arity errors → H3; IsTagged=1
-but component absent → H2. Only if H1 is confirmed: content-minted ownership tag via a `Tags`
-entry on our own CHAOST root templates (production change, separate approval, with
-regressions).
+**Next gate: obs 036 live run of the INSTALLED probe v2 (install-3 DONE 2026-12-30,
+owner-approved, BG3 closed, source `e5483bc`).** Strict Extended pak `64fef1c8…` (850,039
+bytes, 48 files, +TagProbe2.lua) is installed; verification
+`build/obs036-install-3/verification.md`. **Do not build/install again without fresh explicit
+owner approval.** Owner steps: start/load BG3; spawn a fresh group (`!chaos_force spawn on` /
+`!chaos_force type Humanoid` / `!chaos_force tier 2`, wait, then `!chaos_force off`; if none
+arrives capture `!chaos_status`); run `!chaos_log`; pick a currently living registered
+non-host GUID; run `!chaos_tagprobe2 <guid>`; wait ~3 s; preserve
+`Script Extender/Chaos_tag_probe2.txt` + mod/spawn logs BEFORE any second run (fixed filename
+overwritten each run; the `runEpoch=` header detects stale files); tell the agent so captures
+are preserved as obs 036 via `link-log.py`. Reading the result: known-set=yes + unknown-set=no
+→ H1 confirmed; known-set=no + arity errors → H3; IsTagged=1 but component absent → H2. Any
+final RESIDUAL fires a loud mod-log WARNING. Only if H1 is confirmed: content-minted ownership
+tag via a `Tags` entry on our own CHAOST root templates (production change, separate approval,
+with regressions). Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
+`build/obs035-tagprobe2/` (sim 82/82, review record `review.md`).
 
 Original step list (kept for the record):
 

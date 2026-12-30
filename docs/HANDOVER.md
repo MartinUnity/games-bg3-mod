@@ -3,7 +3,7 @@
 ## Open right now
 
 - **OBS035 LIVE: `0734878` VERIFIED; TAG PROBE `set=no` — SERVER `SetTag` NO-OP ON UNKNOWN TAG;
-  DISCRIMINATING PROBE v2 BUILT + REVIEWED, INSTALL APPROVAL PENDING (2026-12-30, branch
+  DISCRIMINATING PROBE v2 INSTALLED (install-3); OBS 036 LIVE RUN PENDING (2026-12-30, branch
   `feat/visual-chain-audit`; installed Extended `da6c4b82…`; owner-driven session; no production
   change, no save/reload, no push/PR/release).** Forced Humanoid tier-2 group spawned four living
   members (barb_brute_L9, paladin_L9 "Dwarf Paladin [L9]", ranger_L6, druid_healer_L7
@@ -23,7 +23,7 @@
   minting, e.g. `Tags` on our CHAOST root templates). Alternatives H2 store-split (weakened:
   `IsTagged` also stayed nil) and H3 silent no-op (`Osi.SetTag` absent; vendored API warns any
   `Osi` key returns an object, resolution at call time by arity). **Probe v2 (`!chaos_tagprobe2`,
-  local commit, NOT installed):** owner approved the design; implemented with all v1 gates plus
+  commit `e5483bc`, INSTALLED in install-3):** owner approved the design; implemented with all v1 gates plus
   same-actor `IsTagged` controls (own component tag + engine-proven GUARD/AVATAR names, dynamic
   per-target selection, truncation guard), `SetTag` arity discrimination aimed only at the
   nonexistent GUID `00000000-…`, unknown-candidate repeat write, and a known-valid-absent tag
@@ -32,9 +32,18 @@
   never removed. Offline: sim **82/82** (H1/H2/H3 worlds, fault injection, truncation world,
   3 mutation regressions), all **30/30** sims, pytest **104/1 skipped/26 subtests**, lint
   **24/0**. Independent read-only review: **no install-blocker**, 9 findings addressed (review
-  record `build/obs035-tagprobe2/review.md`; gates `build/obs035-tagprobe2/`). **Next: fresh
-  explicit owner approval for a strict Extended install (BG3 closed), then spawn a fresh group
-  and run `!chaos_tagprobe2 <guid>` as obs 036.** Reading the result: known-set=yes +
+  record `build/obs035-tagprobe2/review.md`; gates `build/obs035-tagprobe2/`). **Install-3 DONE
+  (owner-approved, BG3 closed, source `e5483bc`):** strict Extended pak **850,039 bytes /
+  `64fef1c84d7e372d0fcd644ab0fe876323c47c2318177c934ef0fc786f602319`**, 48 files
+  (+TagProbe2.lua); built = installed byte-identical; modsettings unchanged; variant gate
+  2,144 rows / 0 missing / 0 stale / fresh; strict build + extracted audits 0 findings;
+  treasure 0/0; delta exactly BootstrapServer.lua (+1 require) + added TagProbe2.lua; .lsf
+  round-trips identical; previous pak `da6c4b82…` preserved in
+  `build/obs036-install-3/pre-install/`; record `build/obs036-install-3/verification.md`.
+  **Next: owner starts/loads BG3, spawns a fresh group (`!chaos_force spawn on` / type
+  Humanoid / tier 2, then off), runs `!chaos_log`, picks a living registered non-host GUID,
+  runs `!chaos_tagprobe2 <guid>` as obs 036, and preserves `Chaos_tag_probe2.txt` + mod/spawn
+  logs before any second run.** Reading the result: known-set=yes +
   unknown-set=no → H1 confirmed (production tag must be content-minted, e.g. `Tags` on CHAOST
   root templates — separate approval); known-set=no + arity errors → H3; IsTagged=1 but
   component absent → H2. Any final RESIDUAL fires a loud mod-log WARNING; residual bound is one
