@@ -960,8 +960,16 @@ this registered command runs on the server VM.
 
 ### 3.21 `!chaos_tagprobe2 <guid>` — MUTATING discriminating tag diagnostic (OBS035)
 
-**Status: commit `e5483bc`, INSTALLED in install-3 (pak `64fef1c8…`); offline-green,
-independent review addressed; live obs 036 run pending.** Follow-up
+**Status: commit `e5483bc`, INSTALLED in install-3 (pak `64fef1c8…`); live obs 036 DONE —
+tag channel fully characterized (see GOTCHAS tag entry and `docs/disposable-text/036-analysis.md`):**
+`SetTag` exists with a 2-param overload (wrong arities error explicitly); engine-known names
+are accepted (AVATAR: IsTagged 0→1 immediately) while unknown names are refused (candidate nil
+throughout); **the TagComponent syncs asynchronously** (gained the raw UUID by +500ms, cleared
+by +2s) so immediate component readbacks are unreliable witnesses; the `knownTouched` gate +
+bounded retry left the target clean (known-clear=CLEARED, no residual). Note: the RESULT
+line's `known-set` is computed from immediate readbacks only — in obs 036 it read `no` while
+the delayed watchers proved the write took (conservative false negative; raw report
+conclusive). Follow-up
 to §3.20 after the live OBS035 result `set=no`: the v1 server `SetTag` executed without error
 but never changed `Tag.Tags`. v2 discriminates the hypotheses in one supervised run —
 H1 (engine refuses unknown tag names; tags must be content-defined), H2 (Osiris-side store

@@ -1,6 +1,6 @@
 # OBS034 resume — identity, spawn log, and tag probe
 
-Checkpoint: 2026-12-30 (UTC), updated after OBS035 live results. Branch: `feat/visual-chain-audit`.
+Checkpoint: 2026-12-30 (UTC), updated after OBS036 live results. Branch: `feat/visual-chain-audit`.
 Purpose: continue after a session wipe without relying on chat history or scratchpad files.
 
 ## 1. Start here
@@ -32,8 +32,8 @@ Purpose: continue after a session wipe without relying on chat history or scratc
    `e5483bc` (install-3, owner-approved strict Extended, 2026-12-30; verification
    `build/obs036-install-3/verification.md`).** The installed pak contains `3f1ed93`,
    `1734a16`, `e0fd58f`, `0734878`, `bd841a2`, `e5483bc`. Live status: `0734878` live-verified
-   (OBS035); v1 tag probe live result `set=no` (OBS035); **v2 (`!chaos_tagprobe2`) awaits its
-   obs 036 live run** — do not claim it works in-game until that report exists. Previous paks
+   (OBS035); v1 tag probe live result `set=no` (OBS035); **v2 (`!chaos_tagprobe2`) live-tested
+   (OBS036) — tag channel fully characterized** (see §3 OBS036 subsection). Previous paks
    preserved under `build/obs034-install-2/pre-install/` (838,222 / `e4d7a816…`) and
    `build/obs036-install-3/pre-install/` (842,660 / `da6c4b82…`).
 5. The owner was closing the computer at this checkpoint. Current BG3/process/save state is
@@ -44,8 +44,10 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ## 2. Checkpoints and verification already done
 
 ```text
-INSTALL-3  strict Extended install of probe v2 (owner-approved)  INSTALLED, OBS 036 LIVE PENDING
-e5483bc feat: add discriminating server tag probe v2   INSTALLED (install-3)
+OBS036   live tag probe v2 on install-3   DONE: channel characterized (SetTag exists; known
+         names accepted; unknown refused; component syncs async; safety gates held)
+INSTALL-3  strict Extended install of probe v2 (owner-approved)  INSTALLED, LIVE-TESTED (OBS036)
+e5483bc feat: add discriminating server tag probe v2   INSTALLED (install-3), live-tested
 OBS035   live tag probe + stat-log re-run on install-2   DONE: set=no; 0734878 live PASS
 INSTALL-2  strict Extended build/install (owner-approved)  INSTALLED, LIVE-TESTED (OBS035)
 bd841a2 feat: add supervised server tag probe       INSTALLED (install-2), live result set=no
@@ -160,6 +162,38 @@ away solely to change the test condition.
 - Probe harness itself verified live: target gates, report-before-write, all phase saves
   (+07:45→+07:47, timers fired), fixed report file preserved before any second run.
 
+### OBS036 live results (install-3 pak `64fef1c8…`, 2026-12-30) — tag channel FULLY CHARACTERIZED
+
+Probe v2 (`!chaos_tagprobe2`) ran clean on a living registered out-of-combat **Tiefling Cleric
+[L6]** (`d830092d-60ca-2c14-c9e8-34ff9fafac49`) from a fresh forced group. Controls all as
+designed (own tag=1, GUARD=1/1 present, AVATAR=0/0 absent→selected). Proven semantics:
+
+1. **H3 dead — `Osi.SetTag` exists with exactly a 2-parameter overload.** 1-arg/3-arg calls
+   error explicitly ("No function named 'SetTag' exists that can be called with N
+   parameters."); every 2-arg call executes.
+2. **H1 confirmed for unknown names, refined — engine-known names ARE accepted.** The
+   candidate was refused (IsTagged nil at every phase; component never gained it even at
+   +2s), while AVATAR flipped IsTagged 0→1 IMMEDIATELY after `write-known-set-full`.
+3. **NEW — the TagComponent syncs ASYNCHRONOUSLY from the Osiris tag DB.** The component
+   gained the AVATAR raw UUID only between the immediate readback and +500ms (scan 10→11,
+   shape=raw; storage normalizes to raw UUID even when the full NAME_GUID form was written);
+   ClearTag removed it by +2s with the same lag. **Immediate component readbacks are
+   unreliable witnesses for tag writes** — use delayed readbacks or IsTagged.
+4. **Safety design proven live:** `knownTouched` skipped the initial known clears (tag not yet
+   observed), the +500ms watcher caught the late-landing tag, the bounded retry cleared it,
+   final `known-clear=CLEARED`, no residual, no WARNING.
+5. **Caveat:** the RESULT line's `known-set=no` is computed from immediate readbacks only —
+   a conservative false negative; the full report shows the known write took (async) and was
+   cleaned up. Optional summary-line patch needs its own build/install approval.
+6. **IsTagged semantics re-confirmed:** nil=unknown name, 0=known-absent, 1=present; full and
+   raw forms both work.
+
+**Production implication:** runtime `Osi.SetTag` CAN be the ownership-tag mechanism but ONLY
+for engine-known names → mint the tag in content first (GUARD/AVATAR `NAME_UUID` shape suggests
+content-defined names+UUIDs; which content channel defines tag names = open research question).
+Any tag-based logic must tolerate the async component sync. Full analysis:
+`docs/disposable-text/036-analysis.md` (gitignored).
+
 ## 4. The two fixes — design record (both INSTALLED in install-2; live results in §3)
 
 ### `0734878` — invalid character-stat `Boosts` read
@@ -223,7 +257,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — obs 036 live run of the installed probe v2 (OBS035 DONE: set=no; install-3 DONE)
+## 5. Next gate — OWNER DECISION: content-minting research/design (OBS036 DONE; tag channel characterized)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -234,8 +268,8 @@ evidence. `0734878` expectations confirmed live (`statReadErrors=0`, no `Boosts`
 Per the decision tree: evidence preserved, diagnosis only, **no production change, no raw
 client-write retry**.
 
-**Probe v2 IMPLEMENTED and INSTALLED (commit `e5483bc`, install-3; offline-green,
-review-addressed; live run pending as obs 036):** owner
+**Probe v2 IMPLEMENTED, INSTALLED, and LIVE-TESTED (commit `e5483bc`, install-3; obs 036
+DONE 2026-12-30):** owner
 approved the design on 2026-12-30. `!chaos_tagprobe2 <guid>` (`Server/TagProbe2.lua`, report
 `Script Extender/Chaos_tag_probe2.txt`) keeps all v1 gates and adds: same-actor `IsTagged`
 controls (own component tag + engine-proven GUARD/AVATAR names, dynamic selection with a
@@ -248,22 +282,34 @@ sims, pytest 104/1 skipped/26 subtests, lint 24/0; independent read-only review 
 install-blocker (9 findings addressed; record `build/obs035-tagprobe2/review.md`). Full command
 reference: `docs/console-commands.md` §3.21.
 
-**Next gate: obs 036 live run of the INSTALLED probe v2 (install-3 DONE 2026-12-30,
-owner-approved, BG3 closed, source `e5483bc`).** Strict Extended pak `64fef1c8…` (850,039
-bytes, 48 files, +TagProbe2.lua) is installed; verification
-`build/obs036-install-3/verification.md`. **Do not build/install again without fresh explicit
-owner approval.** Owner steps: start/load BG3; spawn a fresh group (`!chaos_force spawn on` /
-`!chaos_force type Humanoid` / `!chaos_force tier 2`, wait, then `!chaos_force off`; if none
-arrives capture `!chaos_status`); run `!chaos_log`; pick a currently living registered
-non-host GUID; run `!chaos_tagprobe2 <guid>`; wait ~3 s; preserve
-`Script Extender/Chaos_tag_probe2.txt` + mod/spawn logs BEFORE any second run (fixed filename
-overwritten each run; the `runEpoch=` header detects stale files); tell the agent so captures
-are preserved as obs 036 via `link-log.py`. Reading the result: known-set=yes + unknown-set=no
-→ H1 confirmed; known-set=no + arity errors → H3; IsTagged=1 but component absent → H2. Any
-final RESIDUAL fires a loud mod-log WARNING. Only if H1 is confirmed: content-minted ownership
-tag via a `Tags` entry on our own CHAOST root templates (production change, separate approval,
-with regressions). Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
-`build/obs035-tagprobe2/` (sim 82/82, review record `review.md`).
+**OBS036 DONE (2026-12-30):** install-3 verified; owner spawned a fresh group (Tiefling
+Hunter [L9], Paladin [L7], Cleric [L6]), ran `!chaos_log`, then `!chaos_tagprobe2
+d830092d-60ca-2c14-c9e8-34ff9fafac49` (Tiefling Cleric [L6]). All captures preserved before
+any second probe (`docs/disposable-text/036-*`, gitignored; `link-log.py --check` 0 problems).
+Result: **tag channel fully characterized** — see §3 OBS036 subsection. `SetTag` exists
+(2-param overload; wrong arities error explicitly); engine-known names accepted (AVATAR:
+IsTagged 0→1 immediately); unknown names refused (candidate nil throughout); **component syncs
+asynchronously** (gained raw UUID by +500ms, cleared by +2s); safety gates held (knownTouched
+skip + bounded retry → known-clear=CLEARED, no residual). Spawn log still `warnings=0
+statReadErrors=0`.
+
+**Next gate — OWNER DECISION (no build/install without fresh explicit approval):**
+1. **Content-minting research (recommended next):** investigate how vanilla content defines
+   tag names (GUARD_0b52f35e-…, AVATAR_306b9b05-… `NAME_UUID` shape) — which stats/template/
+   other channel mints an engine-known tag — then design a content-minted `CHAOS_Spawn` tag
+   with regressions. This is the production route now that runtime SetTag is proven to work
+   for engine-known names. Research is read-only; any design/build/install needs separate
+   approval.
+2. **Optional probe patch:** compute the v2 RESULT `known-set` from ANY post-write observation
+   (including delayed watchers) instead of immediate readbacks only — the obs 036 report shows
+   the immediate-only summary is a conservative false negative. Small code change + sim update
+   + separate install approval.
+3. **Hold:** leave the tag channel documented as characterized; no production tag work.
+
+Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
+`build/obs035-tagprobe2/` (sim 82/82, review record `review.md`); install-3 record:
+`build/obs036-install-3/verification.md`; obs 036 analysis:
+`docs/disposable-text/036-analysis.md` (gitignored).
 
 Original step list (kept for the record):
 
@@ -394,6 +440,11 @@ Gitignored live captures under `docs/disposable-text/`:
 035-mod-log.log                    OBS035 server log capture
 035-client-log.log                 OBS035 client log capture
 035-analysis.md                    OBS035 full analysis + hypotheses + proposed next probe
+036-tag-probe2-report.txt         OBS036 !chaos_tagprobe2 report (channel characterized)
+036-spawn-log.txt                 OBS036 !chaos_log (0734878 still clean on install-3)
+036-mod-log.log                   OBS036 server log capture
+036-client-log.log                OBS036 client log capture
+036-analysis.md                   OBS036 full analysis: proven tag semantics + production route
 ```
 
 Note: `034-2-live-group-analysis.md` predates the later tag controls; its “open anomaly 1” is

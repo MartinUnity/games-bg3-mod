@@ -2,6 +2,43 @@
 
 ## Open right now
 
+- **OBS036 LIVE: TAG CHANNEL FULLY CHARACTERIZED — `SetTag` EXISTS (2-param), KNOWN NAMES
+  ACCEPTED, UNKNOWN NAMES REFUSED, COMPONENT SYNCS ASYNC; CONTENT-MINTING IS THE PRODUCTION
+  ROUTE (2026-12-30, branch `feat/visual-chain-audit`; installed Extended `64fef1c8…`
+  install-3; owner-driven session; no production change, no save/reload, no push/PR/release).**
+  Probe v2 ran clean on a living registered out-of-combat **Tiefling Cleric [L6]**
+  (`d830092d-…`) from a fresh forced group (Tiefling Hunter [L9], Paladin [L7], Cleric [L6]);
+  spawn log `records=26 warnings=0 statReadErrors=0` (`0734878` still clean). Controls all as
+  designed: own component tag → IsTagged=1; GUARD full/raw=1/1 present (not selected); AVATAR
+  full/raw=0/0 absent (selected). **H3 dead:** 1-arg/3-arg `SetTag` error explicitly ("No
+  function named 'SetTag' exists that can be called with N parameters.") while every 2-arg
+  call executes → a 2-param overload exists. **H1 confirmed for unknown names, refined:** the
+  `CHAOS_Spawn_7dbec34c-…` candidate was refused (IsTagged nil at every phase, component never
+  gained it even at +2s), while engine-known **AVATAR was accepted — IsTagged flipped 0→1
+  IMMEDIATELY** (full and raw). **NEW: the TagComponent syncs ASYNCHRONOUSLY from the Osiris
+  tag DB** — the component gained the AVATAR raw UUID only between the immediate readback and
+  +500ms (scan 10→11, shape=raw; storage normalizes to raw UUID even when the full NAME_GUID
+  form was written), and ClearTag removed it by +2s with the same lag. **Immediate component
+  readbacks are unreliable witnesses for tag writes** — use delayed readbacks or IsTagged.
+  Safety design proven live: `knownTouched` skipped the initial known clears (tag not yet
+  observed), the +500ms watcher caught the late-landing tag, the bounded retry cleared it,
+  final `known-clear=CLEARED`, no residual, no WARNING. Caveat: the RESULT line's
+  `known-set=no` is computed from immediate readbacks only (conservative false negative; the
+  full report shows the known write took async and was cleaned up) — an optional summary-line
+  patch needs its own build/install approval. **Production implication:** runtime `Osi.SetTag`
+  CAN be the ownership-tag mechanism but ONLY for engine-known names → **mint the tag in
+  content first** (GUARD/AVATAR `NAME_UUID` shape suggests content-defined names+UUIDs; which
+  content channel defines tag names = open research question, separate approval); any
+  tag-based logic must tolerate the async component sync. `IsTagged` semantics re-confirmed:
+  nil=unknown name, 0=known-absent, 1=present; full+raw forms both work. Captures (gitignored
+  `docs/disposable-text/`): `036-tag-probe2-report.txt`, `036-spawn-log.txt`,
+  `036-mod-log.log`, `036-client-log.log`, `036-analysis.md`; section `# 036` in
+  `observations_playing.md`; `link-log.py --check` 0 problems; GOTCHAS tag entry rewritten
+  with the proven semantics. **Next (owner decision):** research how vanilla content defines
+  tag names (GUARD/AVATAR) to design a content-minted `CHAOS_Spawn` tag — design + regressions
+  + separate install approval; optionally patch the v2 RESULT summary line. The entries below
+  remain the install-3 record and the OBS035 live-evidence record; their "obs 036 pending"
+  status lines are superseded by this entry.
 - **OBS035 LIVE: `0734878` VERIFIED; TAG PROBE `set=no` — SERVER `SetTag` NO-OP ON UNKNOWN TAG;
   DISCRIMINATING PROBE v2 INSTALLED (install-3); OBS 036 LIVE RUN PENDING (2026-12-30, branch
   `feat/visual-chain-audit`; installed Extended `da6c4b82…`; owner-driven session; no production

@@ -1663,10 +1663,32 @@ Consequences:
   1 = present**. Leading hypothesis: tags must be defined in content and runtime `SetTag`
   cannot mint unknown names (alternatives: Osiris-side store split, or `Osi.SetTag` absent and
   resolving to a no-op object — the vendored API warns any `Osi` key returns an object and
-  resolution happens at call time by arity). A distinguishing probe (same-actor IsTagged
-  controls, SetTag arity discrimination, known-tag write) is proposed, not yet approved.
-  Earlier statements that this tag works or survives saves are superseded. Do not build
-  tag-based despawn/metadata on this channel.
+  resolution happens at call time by arity).
+- **⚠️ Tag channel FULLY CHARACTERIZED live (OBS036, 2026-12-30, installed `e5483bc`
+  `!chaos_tagprobe2`, target Tiefling Cleric [L6], out of combat):** (1) **`Osi.SetTag` exists
+  with exactly a 2-parameter overload** — 1-arg and 3-arg calls error explicitly ("No function
+  named 'SetTag' exists that can be called with N parameters."), every 2-arg call executes
+  (H3 dead). (2) **Engine-known tag names ARE accepted**: writing AVATAR flipped `IsTagged`
+  0→1 IMMEDIATELY (full and raw forms). (3) **Unknown/invented names are silently refused**:
+  the `CHAOS_Spawn_7dbec34c-…` candidate stayed `IsTagged=nil` and never entered the component
+  at any readback incl. +2s (H1 confirmed for unknown names). (4) **NEW: the `TagComponent`
+  syncs ASYNCHRONOUSLY from the Osiris tag DB** — the component gained the AVATAR raw UUID
+  only between the immediate readback and +500ms (scan 10→11, shape=raw), and `ClearTag`
+  removed it by +2s with the same lag; the component normalizes storage to raw UUID even when
+  the full `NAME_GUID` form was written. **Immediate component readbacks are unreliable
+  witnesses for tag writes** — use delayed readbacks or `IsTagged`. (5) The v2 safety design
+  proved itself live: `knownTouched` skipped the initial known clears (tag not yet observed),
+  the +500ms watcher caught the late-landing tag, the bounded retry cleared it, final
+  `known-clear=CLEARED`, no residual. Caveat: the v2 RESULT line's `known-set=no` is computed
+  from immediate readbacks only — a conservative false negative; the full report shows the
+  known write took (async) and was cleaned up. **Production implication:** runtime `SetTag`
+  can be the ownership-tag mechanism ONLY for engine-known names → mint the tag in content
+  first (GUARD/AVATAR `NAME_UUID` shape suggests content-defined names+UUIDs; which content
+  channel defines them = open research question). `IsTagged` semantics re-confirmed: nil =
+  unknown name, 0 = known-absent, 1 = present; full and raw forms both work. Earlier
+  statements that this tag works or survives saves are superseded. Do not build tag-based
+  despawn/metadata until a content-minted tag is designed and approved; any tag-based logic
+  must tolerate the async component sync (never judge a write by an immediate component read).
 - **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
   `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
   stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits
