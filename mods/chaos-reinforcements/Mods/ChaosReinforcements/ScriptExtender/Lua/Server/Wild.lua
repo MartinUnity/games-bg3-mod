@@ -66,7 +66,7 @@ local WILD_STACK_MIN, WILD_STACK_MAX = 2, 8
 -- v4.5 P1 #3 step 2 (owner 2026-12-28): wild groups spend a rolled BUDGET like
 -- reinforcement waves instead of a head-count roll - same wave roll range (mirrored
 -- from Chaos.lua BUDGET_LO/BUDGET_HI, keep in sync), same total-party-levels formula
--- (waveBudgetFor), same difficulty budgetMul, same v4.4 band overlays
+-- (waveBudgetFor), same difficulty budgetMul, same v4.4/v4.7 band overlay
 -- (levelBudgetFactor), same per-monster threat costs (effective_cost/pickFromPool).
 -- Group size EMERGES from spending; the old rand(2-6)+tier head-count x partyScale is
 -- gone (partyScale was redundant - the budget already scales with total party levels).
@@ -769,7 +769,7 @@ local function spawnWildGroup(host, base)
     if tier == 3 then leaderSlots = { 2, 3 }; boss = true end
     -- v4.5 P1 #3 step 2 (owner 2026-12-28): BUDGET, not head-count. Same pipeline as
     -- reinforcement waves: wave roll x total party levels x difficulty budgetMul
-    -- (waveBudgetFor) x v4.4 band overlays (levelBudgetFactor) x tier multiplier;
+    -- (waveBudgetFor) x v4.4/v4.7 band overlay (levelBudgetFactor) x tier multiplier;
     -- members are then bought with effective_cost until the budget is spent. Floor of
     -- 1 keeps solo/duo parties getting a small group instead of none (the old
     -- partyScale floor); the cap stays as a safety bound.

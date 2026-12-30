@@ -2,6 +2,30 @@
 
 ## Open right now
 
+- **V4.7 BUDGET BANDS RELEASED (2026-12-30, branch release/v4.7, owner pick).** Beta
+  tester on v4.6: too easy — the v4.4 -25%/-25% band overlays stacked on top of the
+  v4.5 threat re-curation (dangerous non-humanoids cost more budget → spawn much less).
+  Owner picked option 3 of 3 proposed: **remove the <lvl8 overlay, keep a single -25%
+  below lvl5** (`levelBudgetFactor` in Common.lua, commit be1c530 on
+  fix/v4.7-budget-bands). Effective factors: host<5 x0.5625→**x0.75**, host 5–7
+  x0.75→**x1.0**, host 8+ x1.0 unchanged — exactly +33% budget on both previously
+  limited bands (the tester's ask; 0.5625×4/3=0.75, 0.75×4/3=1.0). Applies to waves
+  AND wild ambushes (same call). 8+ deliberately untouched; **if the tester still
+  finds 8+ too easy, the parked follow-up is a budgetMul bump in DIFF_PROFILES
+  (Common.lua), not the band overlays.** Safety note vs the original v4.4 "11
+  reinforcements at lvl4": that wave had the OLD cheap threat costs; maxSpawns
+  (8/10/12) still hard-caps wave size. Sims updated (sim_hp_gates matrix,
+  sim_wild_budget T3 3/6/10→4/8/10). Release mechanics: meta Version64 → 4.7.0.0
+  (1136ea3), both variant paks built strict-audited (Core 854,069 B 05fd0145… /
+  Extended 888,650 B 26c1227b…; delta vs v4.6 = meta 2 lines + 3 budget Lua files +
+  4 .lsf repack artifacts, round-trip-identical), zips assembled + hash-verified at
+  `build/v4.7-release/zips/`, full evidence in `build/v4.7-release/verification.md`.
+  Gates: 30/30 sims + lint 24/0 (GATE_SUITE_DONE fail=0), pytest 123/1/26, strict
+  audits 0 findings both paks, staged treasure 0/0 both. **NOT installed in the
+  profile** (needs owner approval with BG3 closed, pak-switch.sh) — **next: owner
+  installs + beta tester re-tests wave sizes at lvl<5 and 5–7** (expect ~+33%
+  budget; report with log + pak SHA256). See the release commit for PR/tag/release
+  pointers once published.
 - **CLOTHING INVESTIGATION CLOSED (2026-12-30, on release/v4.6 prep branch).**
   Verdicts, durable in GOTCHAS §15 + docs/visual-chain-audit.md: (1) body art is
   BAKED into the root template's CharacterVisualResourceID — the CVRID and the

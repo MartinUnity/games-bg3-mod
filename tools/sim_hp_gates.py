@@ -397,8 +397,9 @@ def main():
     check("waveBudgetFor(24, 4, 1.5) = 36 (8x lvl3 honour)",
           lua("waveBudgetFor(24, 4, 1.5)") == 36)
 
-    # ---- v4.4: levelBudgetFactor overlays (host<5 x0.5625, 5-7 x0.75, 8+ x1) -----
-    for base, want in ((1, 0.5625), (4, 0.5625), (5, 0.75), (7, 0.75), (8, 1.0), (12, 1.0)):
+    # ---- v4.4/v4.7: levelBudgetFactor overlay (host<5 x0.75, 5+ x1; v4.4's second -----
+    # ---- <lvl8 overlay removed in v4.7) ----------------------------------------------
+    for base, want in ((1, 0.75), (4, 0.75), (5, 1.0), (7, 1.0), (8, 1.0), (12, 1.0)):
         got = lua(f"levelBudgetFactor({base})")
         check(f"levelBudgetFactor({base})={want}", abs(got - want) < 1e-9, f"got {got}")
     check("levelBudgetFactor(nil)=1.0", abs(lua("levelBudgetFactor(nil)") - 1.0) < 1e-9)

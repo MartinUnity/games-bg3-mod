@@ -9,8 +9,9 @@
 #     threat); 0.5 = half. 1.0 or omitted = baseline.
 #   - FAIL-OPEN: any monster without a row keeps 1.0 at EVERY party level - a missing
 #     row is neutral, never cheap. Lines starting with # are comments; blank lines OK.
-#   - Band-INDEPENDENT: the <lvl5 / <lvl8 budget overlays stay a separate global factor
-#     (Common.lua levelBudgetFactor, budget-side). Do NOT fold band values in here
+#   - Band-INDEPENDENT: the <lvl5 budget overlay stays a separate global factor
+#     (Common.lua levelBudgetFactor, budget-side; v4.4's second <lvl8 overlay was
+#     removed in v4.7). Do NOT fold band values in here
 #     (owner decision 2026-12-28: fold rejected - 3x curation matrix + unsafe fail-open).
 #
 # After editing: python3 tools/build_creature_db.py regenerates CreatureDB.lua
