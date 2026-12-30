@@ -36,7 +36,13 @@ when they graduate. Date each entry; delete when done or rejected.
   (owner idea 2026-12-28; **design CLOSED 2026-12-28; mechanism + owner curation
   APPLIED 2026-12-29 — UNRELEASED, playtest owed; see HANDOVER top entry**).
   Beta feedback: 1x lvl5 harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful
-  via abilities/damage). **Decided design (owner 2026-12-28):**
+  via abilities/damage). **Obs033 addendum 2026-12-30:** live Honour beasts prove spawn-log
+  `hp` is native DB/Vitality, not final MaxHP. Packed statuses total approximately 30% + 3d20;
+  all 11 readings fit that independent envelope. `effective_cost` remains cost × threat and
+  does not read boosted HP. Keep `[L<n>]` as native level; owner to decide whether expected
+  Honour HP should feed threat/budget. `mob_hp_ranges.py` leaves 362 untagged rows without
+  boost columns—repair with live root/level evidence before calibration. Evidence:
+  `docs/disposable-text/033-analysis.md`. **Decided design (owner 2026-12-28):**
   1. SEPARATE factors: one band-independent threat number per monster in a
      hand-maintained `tools/db_threat.txt` (name→multiplier, `db_blocklist.txt`
      pattern — CreatureDB.lua is auto-generated; builder emits `threat = X`,

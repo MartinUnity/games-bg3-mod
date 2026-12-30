@@ -2,10 +2,36 @@
 
 ## Open right now
 
+- **OBS033 FORCED-WAVE PASS + LEADER FIX LOCAL — HONOUR HP EXPLAINED; WILD/REINSTALL OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; owner-driven read-only game session; no save,
+  push, PR, or release).** Forced production waves captured in
+  `docs/disposable-text/033-native-level-display-suffix-live-test.log` and a later `033-2` capture:
+  **22/22 `!chaos_kit` name/level pairs match** (11 beasts L1/L2 + 11 humanoids L11), with no
+  `[L?]` or duplicated kit suffix. `!chaos_root` = **1,958 CHAOST among 34,090**, REGISTERED;
+  total roots are context-dependent, and the installed template round-trips are unchanged.
+  Coverage is waves only: no wild spawn, nemesis, save/reload, or level-read failure occurred.
+  **Leader bug found:** three villain names were overwritten by older ordinary +500 ms namefix
+  retries (Ygrul, Moloth, Nurv). Local commit **`3f1ed93`** adds cancellation tokens; preserved
+  pre-fix source fails exactly two intended checks (**37/39**), fixed source passes **39/39**,
+  all **26/26 sims**, **104 pytest / 1 skipped / 26 subtests**, and Lua lint. **It is not
+  installed**; the running pak remains `f4692948…`. **Honour HP explained:** the session reads
+  Honour/STATUS_HARD; packed `HEALTHBOOST_HARDCORE` = 15% + 1d20 and `CHAOS_HONOUR_BOOST` =
+  15% + 2d20. All **11/11** beast MaxHP readings fit the independent **base × 1.30 + 3d20**
+  envelope. Spawn-log `hp` is native DB/Vitality used by cost/threat, not final boosted MaxHP;
+  `effective_cost` does not read final HP. Keep `[L<n>]` as native level—random Honour HP is
+  not an effective level. Whether expected Honour HP should feed threat/budget is a separate
+  owner decision. `mob_hp_ranges.py` also leaves **362 untagged** monsters without boost
+  columns and needs repair before calibration. Full analysis/probe:
+  `docs/disposable-text/033-analysis.md`; model check:
+  `build/obs033-leader-race/hp-model-check.txt`. **Next:** one owner-driven wild-Beast cycle
+  with read-only status queries, then a later closed-game build/install for `3f1ed93` and fresh
+  leader + production-cambion checks. Do not rebuild/swap while the game is open; save/reload
+  and Dev remain separate approvals.
 - **NATIVE-LEVEL DISPLAY SUFFIX + OBS032 CAMBION FIX — EXTENDED INSTALLED; LIVE TEST OPEN
   (2026-12-30, branch `feat/visual-chain-audit`; owner-approved strict build/install completed;
-  no BG3 launch, save, push, PR, or release yet).** Owner-selected behavior: append the actor's
-  post-spawn `Osi.GetLevel` to the existing runtime display name, e.g. `Minotaur [L1]`.
+  owner-driven wave pass captured; no save, push, PR, or release).** Owner-selected behavior:
+  append the actor's post-spawn `Osi.GetLevel` to the existing runtime display name, e.g.
+  `Minotaur [L1]`.
   This is **not** a native-level-panel change, a stat/HP/AC/progressions change, or an
   encounter/budget-level mapping. `Common.lua` now has `NativeLevelBase` / `NativeLevelName`;
   `Flavor.lua` applies the helper in `FlavorNameFix` (the shared wave/wild/nemesis member
@@ -32,15 +58,15 @@
   `Common.lua` + `Flavor.lua` + cambion `Equip.lua`, all workspace-identical. All three
   installed LSF→LSX round-trips match old and candidate content; installed strict audit has
   0 findings, staged treasure 0/0, and the 2,144-row variant gate is fresh with 0 missing/stale.
-  Reports/logs: `build/obs033-native-level-live/`. **Next:** owner starts BG3 with the usual
-  Proton/Borderless setup for the read-only fresh-spawn plan in
-  `docs/disposable-text/033-native-level-live-test.md`: wave + wild members/leaders and a
-  production cambion if rolled, using `!chaos_kit <guid>` for name + independent level/HP.
-  Extended intentionally disables nemesis; Dev needs separate approval. Save/reload also needs
-  separate approval. No rendered/live result is claimed yet.
+  Reports/logs: `build/obs033-native-level-live/`. **Live update:** forced-wave results and the
+  local leader fix are recorded in the OBS033 analysis entry above. Continue the targeted
+  wild-Beast/HP probe in `docs/disposable-text/033-analysis.md`; `3f1ed93` needs a later
+  closed-game reinstall and fresh leader check. Extended intentionally disables nemesis;
+  save/reload and Dev remain separate approvals.
 - **OBS032 CAMBION CLOTHING LOOKUP FIX — INCLUDED IN OBS033 EXTENDED; PRODUCTION VISUAL VERIFICATION OPEN
   (code 2026-12-29; installed with OBS033 on 2026-12-30, branch `feat/visual-chain-audit`;
-  no BG3 launch, save, push, PR, or release yet).** Existing production logs prove the lookup miss:
+  owner-driven wave pass captured but no production cambion yet; no save/push/PR/release).**
+  Existing production logs prove the lookup miss:
   cambions return `Osi.GetRace = "Fiend"`, so `CLOTHED_RACES.Cambion` never matched and
   `EquipMob` logged `LOOK-SKIPPED Fiend` before the old `ARM_*` item fallback (obs027-5:
   WildMagic males received Splint/Plate; obs016: PlanarAlly took the same skip path).

@@ -1059,8 +1059,20 @@ promote to AGENTS.md if a session could trip over it without looking.
   original text on failure). `SweepSpawnNames` and
   `RestoreLeaderNames` recompute it on load without duplicating suffixes or overwriting a
   distinct leader name. Offline regression: `tools/sim_native_level_names.py` (real Common
-  + Flavor); live pak/render verification is still pending, so do not claim the panel itself
-  changed.
+  + Flavor). Obs033 forced waves confirmed 22/22 kit name/level matches; wild/save restore and
+  the later leader-race fix still need live revalidation. Do not claim the panel itself changed.
+- **Spawn-log `hp` is not live MaxHP under Honour (obs033).** CreatureDB/spawn `hp` is native
+  DB/Vitality used for pick/budget logging. Extended Honour stacks packed
+  `HEALTHBOOST_HARDCORE` (15% + 1d20) and `CHAOS_HONOUR_BOOST` (15% + 2d20), approximately
+  **base × 1.30 + 3d20** with per-mob rolls; all 11 sampled beasts fit that envelope. Never
+  infer native level from HP or treat spawn `hp` as a live readback—use `Osi.GetMaxHitpoints`.
+  Whether expected Honour HP should feed threat/budget is a separate balance decision.
+- **A delayed ordinary namefix can overwrite a newer leader name (obs033).** Spawn paths arm
+  `FlavorNameFix` before the caller renames a leader; three live leaders lost their villain
+  names when the older +500 ms callback fired. A successful leader rename must invalidate the
+  older attempt (unique cancellation token in local fix `3f1ed93`) before the callback touches
+  display text or `ChaosLeaderNames`. Offline mutation: 37/39 pre-fix, 39/39 fixed; live
+  revalidation is pending a later pak install.
 
 - **A staged item-template `.lsx` that will not convert = the whole item set is missing in
   game** (v3.88). RootTemplates load from `.lsf` only, and `pack_mod.sh` converts staged `.lsx`

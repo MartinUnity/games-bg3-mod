@@ -240,10 +240,12 @@ double-slots bug: the owner could only see the volume by counting casts in a fig
   no members → it says so and hints `!chaos_force spawn on`.
 - `!chaos_kit <guid>` — that specific character.
 
-Output lines (all in ChaosReinforcements.log): stat name + level + HP; abilities
-(`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the shipped kit from the
-stat's `DefaultBoosts` (spells / passives / slot-boost groups); then the live side —
-`live spellbook (N): …` (entity `SpellBook.Spells`) and `live resource <k> = …` lines
+Output lines (all in ChaosReinforcements.log): stat name + level + HP; `chaos_kit: name:`
+with the rendered display name (compare a native `[L<n>]` suffix against the independent
+level); abilities (`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the
+shipped kit from the stat's `DefaultBoosts` (spells / passives / slot-boost groups); then
+the live side — `live spellbook (N): …` (entity `SpellBook.Spells`) and
+`live resource <k> = …` lines
 (entity `ActionResources`, bounded dump). The live-side reads are shape-defensive: if a
 component's shape surprises us, the log prints the property names instead of dying — paste
 that line back and the next build targets them. Identity lines use Osi queries only
