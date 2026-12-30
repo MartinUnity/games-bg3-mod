@@ -289,6 +289,11 @@ return {
     end,
     _nemTrig = function () return NEM_TRIG end,
     _nemAmbush = function () return nemAmbush end,
+    _setNemesisState = function (active, ambush, flee)
+        NEM_ACTIVE = active or {}
+        nemAmbush = ambush
+        FLEE_ARMED = flee or {}
+    end,
     _nemDisState = function ()
         return { was = nemWasInCombat, polling = nemDisPolling }
     end,
@@ -1313,6 +1318,36 @@ check("automatic aggro explicitly enters the host combat for the outside member"
 check("automatic aggro preserves the existing hostile orders",
       #callsNamed("SetHostileAndEnterCombat") == 2,
       tostring(#callsNamed("SetHostileAndEnterCombat")))
+
+-- 47. the read-only nemesis snapshot is the exact collection used by the sweep:
+-- active + waiting ambush + armed flee, with no state mutation until the sweep itself.
+mod = fresh()
+mod._setNemesisState(
+    { ["active-guid"] = "Active" },
+    { members = { "waiting-guid" } },
+    { ["flee-guid"] = {} })
+local function guidSet(list)
+    local out = {}
+    for _, guid in ipairs(list) do out[guid] = true end
+    return out
+end
+local expectedNem = guidSet({ "active-guid", "waiting-guid", "flee-guid" })
+local snapshotNem = NemesisGuidsSnapshot()
+local snapshotSet = guidSet(snapshotNem)
+local sameNem = true
+for guid in pairs(expectedNem) do if not snapshotSet[guid] then sameNem = false end end
+check("nemesis snapshot collects all three registries", #snapshotNem == 3 and sameNem,
+      table.concat(snapshotNem, ","))
+check("nemesis snapshot does not mutate state", mod._nemActive() == 1
+      and mod._fleeArmed() == 1 and mod._nemAmbush() ~= nil)
+local sweptNem = NemesisSweepReset()
+local sweptSet = guidSet(sweptNem)
+sameNem = true
+for guid in pairs(expectedNem) do if not sweptSet[guid] then sameNem = false end end
+check("nemesis sweep uses the same collection", #sweptNem == 3 and sameNem,
+      table.concat(sweptNem, ","))
+check("nemesis sweep still clears state", mod._nemActive() == 0
+      and mod._fleeArmed() == 0 and mod._nemAmbush() == nil)
 """
 
 

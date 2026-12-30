@@ -683,6 +683,35 @@ function RememberSpawnName(guid, nm)
     end)
 end
 
+-- Read-only SpawnNames snapshot for !chaos_log. SpawnNames is deliberately modvar-only
+-- (unlike the fallback ledgers below), so read that store directly and never call the
+-- backend probe: a diagnostic command must not write a marker or migrate a ledger.
+-- Returns an array of { guid, name } rows, or nil + a reason when the store is unreadable.
+function SpawnNameEntries()
+    local ok, vars = pcall(function ()
+        return Ext.Vars.GetModVariables(CHAOS_MODULE_UUID)
+    end)
+    if not ok then return nil, tostring(vars) end
+    if type(vars) == "nil" then return nil, "mod variables unavailable" end
+    local okN, names = pcall(function () return vars.SpawnNames end)
+    if not okN then return nil, tostring(names) end
+    if type(names) == "nil" then
+        return {}, "SpawnNames absent (empty or not registered)"
+    end
+    local out = {}
+    local okPairs, err = pcall(function ()
+        for guid, name in pairs(names) do
+            out[#out + 1] = { guid = tostring(guid), name = tostring(name) }
+        end
+    end)
+    if not okPairs then return nil, tostring(err) end
+    table.sort(out, function (a, b)
+        if a.guid == b.guid then return a.name < b.name end
+        return a.guid < b.guid
+    end)
+    return out
+end
+
 local function nameIsBlank(txt)
     return txt == "" or txt == "Not Found" or txt == "nil" or txt:find("^ResStr_") ~= nil
 end
@@ -1532,6 +1561,70 @@ local function readLedger(varName)
     return nil, nil
 end
 
+-- Read-only ledger view for diagnostics. Unlike readLedger/storeRead, this NEVER calls
+-- resolveBackend: that function proves a backend with a write/read marker and can therefore
+-- mutate a mod/user variable merely because somebody asked for a log. If the backend is
+-- already selected, read only that view. While it is undecided (or previously failed), read
+-- both existing views without writing and merge exact duplicate entries; the returned note
+-- says when the view is merged or partial. Returns (available, entries, note).
+local function readLedgerSnapshot(varName)
+    local views, problems = {}, {}
+    local function addView(label, ok, raw, err)
+        if not ok then
+            problems[#problems + 1] = label .. " read threw: " .. tostring(err)
+            return
+        end
+        local entries, readErr = listFromStored(raw)
+        if readErr then
+            problems[#problems + 1] = label .. " " .. tostring(readErr)
+            return
+        end
+        views[#views + 1] = { label = label, entries = entries or {} }
+    end
+
+    if backend == "modvar" or type(backend) == "nil" or backend == false then
+        local vars = modVars()
+        if vars then
+            local ok, raw = pcall(function () return vars[varName] end)
+            addView("modvar", ok, raw, raw)
+        else
+            problems[#problems + 1] = "modvar unavailable"
+        end
+    end
+    if backend == "host" or type(backend) == "nil" or backend == false then
+        local hvars, why = hostVars()
+        if hvars then
+            local raw, err = hostRead(hvars, varName)
+            addView("host", type(err) == "nil", raw, err)
+        else
+            problems[#problems + 1] = "host " .. tostring(why)
+        end
+    end
+    if #views == 0 then
+        return nil, nil, table.concat(problems, "; ")
+    end
+
+    local seen, out, labels = {}, {}, {}
+    for _, view in ipairs(views) do
+        labels[#labels + 1] = view.label
+        for _, entry in ipairs(view.entries) do
+            local text = tostring(entry)
+            if not seen[text] then
+                seen[text] = true
+                out[#out + 1] = text
+            end
+        end
+    end
+    local note = "read-only view=" .. table.concat(labels, "+")
+    if type(backend) == "nil" or backend == false then
+        note = note .. " (backend undecided/failed; no probe write)"
+    end
+    if #problems > 0 then
+        note = note .. "; PARTIAL: " .. table.concat(problems, "; ")
+    end
+    return true, out, note
+end
+
 -- drop the oldest entries until the caps fit (count + estimated bytes); stores the LIST as a
 -- table value (a joined string would hit the FixedString length limit, v3.66)
 local function writeLedger(varName, entries, maxCount, maxBytes)
@@ -1561,6 +1654,7 @@ end
 
 -- Wild.lua's group ledger uses the same storage (v3.59): expose the helpers.
 LedgerRead = readLedger
+LedgerReadOnly = readLedgerSnapshot   -- diagnostics only: never probes/writes a backend
 LedgerWrite = writeLedger
 LedgerBackend = function () return resolveBackend() end
 
@@ -1677,6 +1771,31 @@ function RememberLeaderName(guid, name)
     writeLedger(NAME_LEDGER_VAR, out, NAME_LEDGER_LIMIT, NAME_LEDGER_BYTES)
 end
 
+-- Read-only name-ledger snapshot for !chaos_log. This ledger contains EVERY renamed spawn
+-- (including ordinary FlavorNameFix fallbacks), not just leaders; callers must label it as
+-- name evidence, never as proof of a leader/boss role. Malformed rows are retained as
+-- { malformed = <entry> } so the report can show them instead of silently dropping evidence.
+function LeaderNameEntries()
+    local available, ledger, note = readLedgerSnapshot(NAME_LEDGER_VAR)
+    if not available then return nil, note end
+    local out = {}
+    for _, entry in ipairs(ledger) do
+        local guid, name = tostring(entry):match("^([^|]+)|(.+)$")
+        if guid then
+            out[#out + 1] = { guid = guid, name = name }
+        else
+            out[#out + 1] = { malformed = tostring(entry) }
+        end
+    end
+    table.sort(out, function (a, b)
+        local ag = a.guid or ("malformed:" .. (a.malformed or ""))
+        local bg = b.guid or ("malformed:" .. (b.malformed or ""))
+        if ag == bg then return tostring(a.name or a.malformed) < tostring(b.name or b.malformed) end
+        return ag < bg
+    end)
+    return out, note
+end
+
 -- load-time restore: put the villain names back on the leaders that came back with the save
 function RestoreLeaderNames()
     local vars, ledger = readLedger(NAME_LEDGER_VAR)
@@ -1744,9 +1863,7 @@ end
 -- owners recorded in the gear ledger (`item|owner` per entry): mobs whose dropped loose
 -- items may still lie in the world. Owner strings returned as recorded - ReapOwnedGear
 -- matches the owner string verbatim, so the shape must not be normalized here.
-function GearLedgerOwners()
-    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
-    if not vars then return {} end
+local function gearOwnersFromLedger(ledger)
     local seen, out = {}, {}
     for _, entry in ipairs(ledger) do
         local owner = tostring(entry):match("|([^|]+)$")
@@ -1759,6 +1876,21 @@ function GearLedgerOwners()
         end
     end
     return out
+end
+
+function GearLedgerOwners()
+    local vars, ledger = readLedger(GEAR_LEDGER_VAR)
+    if not vars then return {} end
+    return gearOwnersFromLedger(ledger)
+end
+
+-- Same parser as GearLedgerOwners, but with the no-write snapshot backend for !chaos_log.
+-- Returns nil + a reason when no existing store can be read; the caller reports that as
+-- unavailable rather than mistaking it for an empty ledger.
+function GearLedgerOwnersReadOnly()
+    local available, ledger, note = readLedgerSnapshot(GEAR_LEDGER_VAR)
+    if not available then return nil, note end
+    return gearOwnersFromLedger(ledger), note
 end
 
 -- drop one leader's `guid|name` entry (the sweep despawns the leader; RestoreLeaderNames
@@ -1788,6 +1920,30 @@ end
 -- proves whether a mod variable survives a session at all.
 local PROBE_VAR = "ChaosProbeSpawns"
 local PROBE_BYTES = 8 * 1024
+
+-- Read-only persistence-probe spawn snapshot for !chaos_log. These are diagnostic actors,
+-- not proof of a product wave/leader role; keep the source label explicit. Entries are
+-- `guid|templateId`, and malformed rows remain visible to the caller.
+function ProbeSpawnEntries()
+    local available, entries, note = readLedgerSnapshot(PROBE_VAR)
+    if not available then return nil, note end
+    local out = {}
+    for _, entry in ipairs(entries) do
+        local guid, template = tostring(entry):match("^([^|]+)|(.+)$")
+        if guid then
+            out[#out + 1] = { guid = guid, template = template }
+        else
+            out[#out + 1] = { malformed = tostring(entry) }
+        end
+    end
+    table.sort(out, function (a, b)
+        local ag = a.guid or ("malformed:" .. (a.malformed or ""))
+        local bg = b.guid or ("malformed:" .. (b.malformed or ""))
+        if ag == bg then return tostring(a.template or a.malformed) < tostring(b.template or b.malformed) end
+        return ag < bg
+    end)
+    return out, note
+end
 
 -- unconditional on every load: are the ledgers actually there? (an empty ledger = the
 -- variable did not persist, which is exactly how the v3.53/v3.57 bugs hid)
