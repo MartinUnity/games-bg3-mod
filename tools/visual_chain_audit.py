@@ -91,7 +91,9 @@ def visual_signature(node):
     """Canonical visual XML, ignoring only resource Name/version metadata."""
     def canonical(element, root=False):
         attrs = tuple(sorted(
-            (key, value) for key, value in element.attrib.items()
+            (key, value.strip().lower()
+             if key == 'value' and UUID_RE.fullmatch(value.strip()) else value)
+            for key, value in element.attrib.items()
             if not (root and key == 'id' and value in ('Name', '_OriginalFileVersion_'))))
         children = []
         for child in element:

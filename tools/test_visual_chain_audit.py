@@ -460,6 +460,20 @@ class VisualChainAuditFixtures(unittest.TestCase):
         self.assertEqual(row['queue'], 'static-resolved')
         self.assertNotIn('visual-layer-conflict', row['class'])
 
+    def test_visual_signature_ignores_guid_case(self):
+        root, cvrid, base = guid(1), guid(100), guid(101)
+        self.add_root(root_node('CaseInsensitive', root, cvrid=cvrid))
+        first = f'<attribute id="BaseVisual" type="FixedString" value="{base.upper()}" />'
+        second = f'<attribute id="BaseVisual" type="FixedString" value="{base}" />'
+        self.add_visual(visual_node(cvrid.upper(), ['Body'], extra_attrs=first),
+                        'Visuals-Shared.lsx')
+        self.add_visual(visual_node(cvrid, ['Body'], extra_attrs=second),
+                        'Visuals-SharedDev.lsx')
+        self.set_db((f'CaseInsensitive_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['queue'], 'static-resolved')
+        self.assertNotIn('visual-layer-conflict', row['class'])
+
     def test_live_dressed_equipment_race_stays_in_composition_review(self):
         original, replacement, cvrid = guid(1), guid(2), guid(100)
         self.add_root(root_node('Original', original, cvrid=guid(101)))

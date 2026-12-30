@@ -205,13 +205,28 @@ done
                                     bank(resource(guid(1))))
         destination = self.converted / 'Fixture' / 'Public/Shared/Content/A/_merged.lsx'
         destination.parent.mkdir(parents=True)
-        destination.write_text('already converted', encoding='utf-8')
+        converted_xml = bank(resource(guid(2)))
+        destination.write_text(converted_xml, encoding='utf-8')
         sidecar = destination.with_name(destination.name + '.sha256')
         sidecar.write_text(f'{V.sha256(source)} {V.sha256(destination)}\n', encoding='ascii')
         source_hash, reused = V.convert_resource(self.base / 'missing-divine', source, destination)
         self.assertTrue(reused)
         self.assertEqual(source_hash, V.sha256(source))
-        self.assertEqual(destination.read_text(encoding='utf-8'), 'already converted')
+        self.assertEqual(destination.read_text(encoding='utf-8'), converted_xml)
+
+    def test_malformed_strong_sidecar_cache_self_heals(self):
+        source = self.write_extract('Public/Shared/Content/A/_merged.lsf',
+                                    bank(resource(guid(1))))
+        destination = self.converted / 'Fixture' / 'Public/Shared/Content/A/_merged.lsx'
+        destination.parent.mkdir(parents=True)
+        destination.write_text('<save>', encoding='utf-8')
+        sidecar = destination.with_name(destination.name + '.sha256')
+        sidecar.write_text(f'{V.sha256(source)} {V.sha256(destination)}\n', encoding='ascii')
+        divine, log = self.make_divine('success')
+        _, reused = V.convert_resource(divine, source, destination)
+        self.assertFalse(reused)
+        self.assertEqual(len(log.read_text(encoding='utf-8').splitlines()), 1)
+        self.assertEqual(destination.read_bytes(), source.read_bytes())
 
     def test_sidecar_destination_mismatch_reconverts(self):
         source = self.write_extract('Public/Shared/Content/A/_merged.lsf',
@@ -281,6 +296,15 @@ done
             self.run_build()
         self.assertFalse(self.out.exists())
         self.assertEqual(list(self.out.parent.glob(f'.{self.out.name}.*.tmp')), [])
+
+    def test_wrong_tag_resource_fails_closed(self):
+        wrong_tag = (f'<attribute id="Resource"><attribute id="ID" type="FixedString" '
+                     f'value="{guid(1)}" /></attribute>')
+        self.write_extract('Public/Shared/Content/A/_merged.lsf',
+                           combined(character_region(wrong_tag)))
+        with self.assertRaisesRegex(V.ExpandError, 'refusing an empty index'):
+            self.run_build()
+        self.assertFalse(self.out.exists())
 
     def test_false_marker_is_recorded_when_valid_banks_exist(self):
         self.write_extract('Public/Shared/Content/A/_merged.lsf', bank(resource(guid(1))))

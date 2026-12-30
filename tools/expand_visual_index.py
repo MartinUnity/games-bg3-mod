@@ -138,7 +138,12 @@ def convert_resource(divine, source, destination, timeout=180):
         # entries are reconverted rather than trusted without a destination hash.
         if (len(parts) >= 2 and parts[0] == source_hash
                 and parts[1] == destination_hash):
-            return source_hash, True
+            try:
+                ET.parse(destination)  # a hash-valid but malformed cache must self-heal
+            except (OSError, ET.ParseError):
+                pass  # reconvert below
+            else:
+                return source_hash, True
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(
         f'.{destination.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp.lsx')
@@ -181,7 +186,7 @@ def character_visual_children(path):
                 continue
             for container in bank.findall('children'):
                 for child in list(container):
-                    if child.attrib.get('id') != 'Resource':
+                    if child.tag != 'node' or child.attrib.get('id') != 'Resource':
                         continue  # match the auditor: metadata/wrong-shape nodes stay out
                     children.append(copy.deepcopy(child))
                     resource_count += 1
