@@ -2,6 +2,17 @@
 
 ## Open right now
 
+- **INSTALL-7 DONE — v4.7 Extended INSTALLED in the profile (2026-12-30 ~19:15 CET,
+  owner-approved, BG3 confirmed closed by owner).** Installed pak
+  `ChaosReinforcements-Extended.pak` SHA256 `26c1227b…` (888,650 B) — byte-identical
+  to the released v4.7 candidate / GitHub zip (direct `cp` of the candidate, not a
+  pak-switch rebuild). Pre-install backup (v4.6 Extended `e4009bee…` +
+  modsettings `a7fecf7e…`, the latter verified unchanged) in
+  `build/v4.7-install/pre-install/`; record `build/v4.7-install/verification.md`.
+  **Next: owner starts BG3 → beta tester re-tests wave sizes at host lvl<5 and
+  5–7 (~+33% budget vs v4.6; 8+ unchanged) — report with log + pak SHA256;
+  copy the session log to docs/disposable-text/ after play.** If 8+ still feels
+  too easy, the parked follow-up is a budgetMul bump in DIFF_PROFILES.
 - **V4.7 BUDGET BANDS RELEASED (2026-12-30, branch release/v4.7, owner pick).** Beta
   tester on v4.6: too easy — the v4.4 -25%/-25% band overlays stacked on top of the
   v4.5 threat re-curation (dangerous non-humanoids cost more budget → spawn much less).

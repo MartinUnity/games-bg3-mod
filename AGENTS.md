@@ -282,9 +282,22 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability
   priorities; regenerate the snapshot `docs/item-coverage.md` when item ladders change.
 
+## Release cycle
+
+- **Full procedure: `docs/release-cycle.md`** (v4.7 pattern, 2026-12-30) — branch layout,
+  offline gates, Version64 bump encoding, both-variant builds, extraction/diff
+  verification, install/ + zip assembly, commit order, publish commands, profile install.
+  Read it before cutting any release; don't re-derive the steps from git history.
+- Invariants that override the doc: push + PR + merge only on owner say-so; installs
+  into the profile need fresh owner approval **with BG3 closed** (sandbox PID isolation
+  means pgrep can't see the game — ask the owner); install the **released candidate
+  bytes**, not a fresh rebuild; `install/README.md` doubles as the GitHub release body.
+
 ## docs/ — reference material
 
 - `GOTCHAS.md` — durable API/engine findings & landmines (append new ones here).
+- `release-cycle.md` — the full ship-a-version procedure (branches → gates → bump →
+  builds → verification → zips → PR/tag/GitHub release → profile install).
 - `overview.md` — repo-wide orientation: layers, what has been changed, how
   overrides load. Start here.
 - `HANDOVER.md` — dated state-of-play, newest on top (rotate old entries out — git keeps them).
