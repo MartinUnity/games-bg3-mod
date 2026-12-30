@@ -2,27 +2,23 @@
 
 ## Open right now
 
-- **RELEASE v4.8.1 CUT (branch `release/v4.8.1`, from feat-nemesis-off @ `1e2b974`; owner
-  2026-12-30 evening: "this warrants a 4.8.1 or similar release").** Version64 bumped
-  4.8.0.0 → 4.8.1.0 (commit `6a8dd6b`, 145241087982698496 → 145241090130182144, delta
-  1<<31 revision field, decode-verified). Both variant paks built + verified
-  (build/v4.8.1-release/verification.md): Core 865,232 B `15a119f1…`, Extended 899,622 B
-  `4d32f6c3…`; delta vs v4.8 = exactly 14 intended files/variant (meta.lsx, Tune.lua,
-  Nemesis.lua, Channels.lua, BootstrapClient.lua, NEW Client/TuneTextClient.lua,
-  CHAOS_Spells.txt, CHAOS_Config.txt, loca .xml + .loca, 4 .lsf proven repack artifacts
-  by round-trip); cross-variant delta = stamp + 4 .lsf + 8 extended stats; strict audits
-  0 findings both extracts, staged treasure 0/0, packed Lua byte-identical to branch
-  except the stamp. Changes: nemesis **Off** (tier knob 4th position, appended — persisted
-  indices 1-3 stable; fully inert, no pity accrual while off, waiting ambush cancelled
-  without spend, same-level re-enable restores the ledger), the five wave tune shouts
-  REMOVED from the panel (knobs console-only via `!chaos_tune`), and the Nemesis Tier
-  shout name shows the current setting (runtime loca override, server + client write —
-  client-tooltip visibility UNVERIFIED, check both logs). install/ refreshed (paks +
-  SHA256SUMS + README as release notes), per-variant zips built + verified
-  (build/v4.8.1-release/zips/: Core 614,293 B / Extended 642,331 B). **Next: publish
-  (push release/v4.8.1 → PR → merge → tag v4.8.1 → GitHub release with both zips), then
-  install the released Extended bytes for the owner (fresh approval, BG3 closed) and hand
-  the beta tester the Extended zip.**
+- **RELEASE v4.8.1 PUBLISHED (2026-12-30, owner-requested follow-up to v4.8).** From
+  feat-nemesis-off @ `1e2b974`. Version64 4.8.0.0 → 4.8.1.0 (commit `6a8dd6b`,
+  decode-verified). Both variant paks built + verified (build/v4.8.1-release/
+  verification.md): Core 865,232 B `15a119f1…`, Extended 899,622 B `4d32f6c3…`; delta vs
+  v4.8 = exactly 14 intended files/variant, 4 .lsf proven repack artifacts (round-trip
+  old == new == cross-variant), cross-variant delta = stamp + 4 .lsf + 8 extended stats;
+  32/32 sims (nemesis 887 incl. section 50 Off; sim_tune section 12 + removal wiring),
+  lint 25/0, pytest 123/1/26, strict audits 0 findings both extracts. Changes: nemesis
+  **Off** (tier knob 4th position, appended), five wave tune shouts removed from the panel
+  (knobs console-only), Nemesis Tier shout name shows the current setting (runtime loca
+  override, server + client write — client visibility UNVERIFIED). **PUBLISHED 2026-12-30:**
+  PR #77 merged to main (merge `611b16d`), annotated tag v4.8.1 pushed, GitHub release live
+  at https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8.1 with
+  ChaosReinforcements-Core-v4.8.1.zip (614,293 B) + ChaosReinforcements-Extended-v4.8.1.zip
+  (642,331 B; asset sizes verified against local). **Next: install the released Extended
+  bytes for the owner (fresh approval, BG3 closed) and hand the beta tester the Extended
+  zip from the release.**
 
 - **INSTALL-10 DONE — RELEASED v4.8 Extended pak INSTALLED (2026-12-30 21:24 CET,
   owner-approved, BG3 confirmed closed; variant swap Dev → Extended release).**
