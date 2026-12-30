@@ -219,3 +219,32 @@ files declare everything they use.
 - Resolved: the stale loose `Data/Armor.txt` is gone. Still optional: remove the inert
   `Data/Projects/HPChaos_*` editor trace; decide whether the `honor-mode` branch /
   old `modsettings.lsx` copies are still wanted or can be archived.
+
+
+## 8. Where things live (current, post-relocation 2026-12-27)
+
+Moved verbatim from AGENTS.md on 2026-12-30 (branch docs/agents-trim). Sections 1-7
+above predate the relocation; this is the current build-input map.
+
+Where things live (all layer paths below are build input, not live mounts; an edit takes
+effect only after collect → build → install → reload, and must use the correct entry and
+stats-category names — GOTCHAS §11):
+- Items/spells/passives/balance: `<Layer>/Stats/Generated/Data/*.txt`
+  (items: `Armor.txt`, `Weapon.txt`; spells: `Spell_*.txt`; plus `Passive.txt`,
+  `Status_BOOST.txt`, `Character.txt`; global balance in `Shared/.../Data.txt`,
+  XP curves in `XPData*.txt`)
+- Loot: `<Layer>/Stats/Generated/TreasureTable.txt`
+- Story/goal channel: **DORMANT** — no `MARTIN_*.txt` goal files in the repo since
+  2026-12-26 (the E1–E8b probe masters are in git history; story + engine facts in
+  `docs/spawn-chains.md`). If ever revived, the live mount is
+  `Data/Mods/<Module>/Story/RawFiles/Goals/` (own file names work there — E8)
+- Lua / Script Extender (the product route: randomised spawn pools need Lua logic):
+  mod workspace `mods/chaos-reinforcements/`, packed with `tools/pack_mod.sh`;
+  fundamentals in `docs/lua-modding.md`, upstream API vendored at
+  `docs/vendor/bg3se-Lua-API.md` — **grep the vendored API before using any
+  `Ext.*`/`Osi.*` name.**
+- Difficulty hook (dormant): `Shared/.../Data/Character.txt` `_Base` → `DifficultyStatuses`
+  → the `HEALTHBOOST_HARDCORE` override at `GustavDev/Stats/Generated/Data/Status_BOOST.txt`
+  is **DISABLED** (Boosts commented out for calibration — grep before trusting line numbers);
+  superseded by Lua-side spawn difficulty. Story gate: `DB_HonorMode_Enabled(1)`.
+
