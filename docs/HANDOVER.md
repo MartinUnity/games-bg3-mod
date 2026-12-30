@@ -2,6 +2,19 @@
 
 ## Open right now
 
+- **PLAYTEST PASS — nemesis ambush-state verified in-game; owner approved merge
+  as-is (2026-12-30 evening, on the INSTALL-9 Dev pak).** Owner report: ambushers
+  invisible and untargetable until a party Perception success — the first two chars
+  failed the DC 15 roll (owner: "DC 15 is perfectly fine"); approaching from the far
+  side lets the ambushers strike first. Owner verdict: "just perfect". The previously
+  untested SE-Lua items (`RequestPassiveRoll` DC-GUID marshalling + `RollResult`
+  arity-6 listener delivery) are now **live-proven working**. Branch
+  `feat-nemesis-ambush-status` → PR + merge to main on owner say-so (this entry).
+  Installed Dev pak bytes == merged code (only docs commits after the code commit
+  `1b0caac`) — no reinstall needed. **Remaining: cut a release (version bump +
+  Core/Extended builds per docs/release-cycle.md) whenever the owner says; nemesis
+  stays dev-gated in release paks by design. Session log not yet copied to
+  `docs/disposable-text/`.**
 - **INSTALL-9 DONE — nemesis ambush-state Dev pak INSTALLED (2026-12-30 ~20:09 CET,
   owner-approved, BG3 confirmed closed; variant swap Extended → Dev approved).**
   Branch `feat-nemesis-ambush-status` @ `f1e3a61` (local only, not pushed). Installed
@@ -14,16 +27,11 @@
   UUID `d5afd252…` matches, load order holds. Gates at build: 31/31 sims (nemesis
   860/860), lint 24/0, pytest 123/1/26, strict audits 0 findings, treasure 0/0,
   packed Lua byte-identical to branch except the expected ChaosVariant.lua dev stamp.
-  **Next: owner starts BG3 → `!chaos_nemesis trigger ambush`, walk to ~20 m, watch
-  `Script Extender/ChaosReinforcements.log` for `ambush hide` → `detect roll
-  requested` → `ambush detect roll SUCCESS|FAILED` → `ambush SPOTTED` → `ambush AGGRO`
-  at 12 m. UNTESTED from SE Lua: RequestPassiveRoll DC-GUID marshalling + RollResult
-  (arity 6) listener delivery — if the roll never fires, check for `threw:` after
-  "requested ... sent". Known edge: save+load while waiting drops tracking and
-  returned _Temporary members keep statuses until engine reap. Copy the session log
-  to `docs/disposable-text/` after play. Restore Extended anytime from
-  `build/nemesis-ambush-test/pre-install/` (BG3 closed). Findings: GOTCHAS §16.
-  Wild spawns stay NON-ambushing per owner spec (Wild.lua:4).**
+  **Next: done — see PLAYTEST PASS entry above.** Known edge (unchanged): save+load
+  while waiting drops tracking and returned _Temporary members keep statuses until
+  engine reap. Restore Extended anytime from `build/nemesis-ambush-test/pre-install/`
+  (BG3 closed). Findings: GOTCHAS §16. Wild spawns stay NON-ambushing per owner spec
+  (Wild.lua:4).**
 - **INSTALL-8 DONE — scroll spell-level cap Extended INSTALLED (2026-12-30 ~19:50 CET,
   owner-approved, BG3 confirmed closed); PR #74 MERGED to main as-is (owner
   2026-12-30 — in-game confirmation deferred to ongoing play + beta reports).**

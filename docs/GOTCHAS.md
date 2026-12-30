@@ -1815,8 +1815,9 @@ Consequences:
   `Ext.Osiris.RegisterListener("RollResult",6,"after",fn)` and filter on EventName.
   **ResultType 1 = success** (every vanilla handler branches `_Result != 1` = failure).
   DC_Legacy_15 GUID = `bddbb9b8-a242-4c3e-a2eb-3fd274c0c539`.
-- ⚠️ **UNTESTED from SE Lua as of 2026-12-30** — `RequestPassiveRoll` accepting the DC GUID
-  string and `RollResult` delivery to a Lua listener are the in-game verification items
-  (nemesis ambush detect, feat branch `feat-nemesis-ambush-status` @ `1b0caac`). Remember:
-  `Osi` key existence cannot be probed (any key returns an object — vendored API doc) —
-  call under `pcall` and witness via log lines.
+- ⚠️ **Live-proven 2026-12-30 (owner playtest, INSTALL-9 Dev pak):** `RequestPassiveRoll`
+  accepts the DC GUID string from SE Lua and `RollResult` (arity 6) reaches the Lua
+  listener — the nemesis ambush detect worked end-to-end in-game (party untargetable
+  until a Perception success; first two chars failed DC 15). When adding new `Osi.*`
+  calls, remember: key existence cannot be probed (any key returns an object — vendored
+  API doc) — call under `pcall` and witness via log lines.
