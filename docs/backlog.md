@@ -253,6 +253,30 @@ when they graduate. Date each entry; delete when done or rejected.
   group). Isolated change in `pickFromPool`/spending bookkeeping; owner: "park
   this as prio 2; it's fairly isolated and we can test this separately."
 
+
+## PRIO 3 (owner 2026-12-30 — parked, investigate later)
+
+- **P3 — Bring back basic BASE_* pool entities (specifically the L1 male cambion)**
+  (owner 2026-12-30: "fine for now… might be worth investigating at a later stage").
+  Context (obs040/041, install-6 pak 654427d0…): BASE_Cambion_Male was blocklisted
+  because its own CharacterVisualResourceID 152169a5-… resolves in no Visuals-*.lsx →
+  the spawn is INVISIBLE (live-proven); the female BASE_Cambion_Female was kept (her
+  CVRID resolves — she is Mizora's body, baked clothed art; all live females confirmed
+  Mizora-skinned and clothed). 11 of 484 pool entries were blocklisted for dangling
+  body visuals (5 of them BASE_*; 47 other BASE_* entries resolve fine and stay). At
+  low host level the Fiend pool now rolls female cambion / imp / quasit only; the two
+  remaining male templates (PlanarAlly/WildMagic) are L10 and overlevel-gated.
+  **Routes to revive an L1 male cambion (both need owner approval + a build/install
+  cycle):** (a) dress-layer mint — gen_look_templates.py child of BASE_Cambion_Male
+  carrying a working donor body; candidates that resolve offline: 10fca4b2-… (plain
+  Cambion_Male db4e657f… body, Visuals-Shared.lsx) or 04ee7c95-… (PlanarAlly body,
+  Visuals-SharedDev.lsx); probe-only via !chaos_look → owner eye test → promote with a
+  pool key (the tool's rule: only live-verified donors go live); (b) add plain
+  Cambion_Male db4e657f-… as a new DB entry — but it is LevelOverride=8, so L8 males
+  gated to host ~8, not L1. The same donor-mint route could revive the other 10
+  blocklisted entries if ever wanted. Evidence: docs/disposable-text/040-6-analysis.md,
+  GOTCHAS §15, HANDOVER obs040/041 entries.
+
 ## Visual chain audit follow-ups (2026-12-29)
 
 - **Curate the 50 review rows** (6 index-gap, 42 composition-review,

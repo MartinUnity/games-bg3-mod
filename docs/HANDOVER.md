@@ -2,6 +2,14 @@
 
 ## Open right now
 
+- **OBS041 LIVE PASS — install-6 verified in play (2026-12-30):** 11 forced-Fiend
+  cambion spawns this session, all [L1] female base (Mizora skin, fully clothed per
+  owner eye tests), zero invisible males. Owner confirmed the female-only low-level
+  Fiend pool is fine for now; reviving basic BASE_* entities (specifically the L1 male
+  cambion) parked as **P3 in docs/backlog.md** (routes: dress-layer donor mint via
+  gen_look_templates.py, probe-only `!chaos_look` first — donor candidates 10fca4b2-… /
+  04ee7c95-…; or plain Cambion_Male db4e657f… as an L8-gated entry — both need owner
+  approval + a build/install cycle). Captures `docs/disposable-text/041-*`.
 - **INSTALL-6 DONE — obs040 blocklist fix INSTALLED (strict Extended pak `654427d0…`,
   888,457 bytes, source `8b202e3`; owner approved with BG3 shut down 2026-12-30; no
   save/reload, push, PR, merge, or release authorized).** Verification record:
