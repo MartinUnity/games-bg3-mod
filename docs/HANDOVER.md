@@ -3,8 +3,9 @@
 ## Open right now
 
 - **INSTALL-8 DONE — scroll spell-level cap Extended INSTALLED (2026-12-30 ~19:50 CET,
-  owner-approved, BG3 confirmed closed).** Branch `fix-scroll-level-cap` @ `1601610`
-  (PR #74 OPEN — merge after in-game confirmation). Installed pak
+  owner-approved, BG3 confirmed closed); PR #74 MERGED to main as-is (owner
+  2026-12-30 — in-game confirmation deferred to ongoing play + beta reports).**
+  Branch `fix-scroll-level-cap` @ `d55f379`. Installed pak
   `ChaosReinforcements-Extended.pak` SHA256 `9935a4ba…` (889,610 B) — byte-identical
   to the `build/scroll-level-cap/` candidate (direct cp). Pre-install backup (v4.7
   Extended `26c1227b…` + modsettings `a7fecf7e…`, verified unchanged post-install) in
@@ -21,9 +22,11 @@
   (Sunbeam/ChainLightning/Disintegrate = 6, Cloudkill = 5); low-mlvl casters in
   high-tier groups should still carry lower-band scrolls. If an over-level scroll
   appears anyway, check for a vanilla treasure-table source (different channel).
-  Copy the session log to `docs/disposable-text/` after play. If confirmed: merge
-  PR #74, then cut a release (version bump + both-variant builds per
-  docs/release-cycle.md).**
+  Copy the session log to `docs/disposable-text/` after play. Owner verdict
+  2026-12-30: minor inconvenience at most — re-open the scroll issue if
+  over-level scrolls persist. **Next: cut a release (version bump + both-variant
+  builds per docs/release-cycle.md) whenever the owner says; watch `support:`
+  log lines + beta reports meanwhile.**
 - **INSTALL-7 DONE — v4.7 Extended INSTALLED in the profile (2026-12-30 ~19:15 CET,
   owner-approved, BG3 confirmed closed by owner).** Installed pak
   `ChaosReinforcements-Extended.pak` SHA256 `26c1227b…` (888,650 B) — byte-identical

@@ -600,8 +600,9 @@ per-type budget shares, 8+ `budgetMul` bump (only if beta still finds 8+ too eas
 
 ## Beta follow-ups (owner decisions 2026-12-27)
 
-- **Scroll spell-level cap — FIXED on branch `fix-scroll-level-cap`, UNRELEASED
-  (beta report + owner ruling 2026-12-30)**: the beta tester's lvl-5 fight dropped
+- **Scroll spell-level cap — FIXED, merged to main via PR #74 (owner approved
+  as-is 2026-12-30), UNRELEASED (no version bump yet)**
+  (beta report + owner ruling 2026-12-30): the beta tester's lvl-5 fight dropped
   a "Scroll of Sunbeam" (BG3 lvl-6 spell, needs lvl-11 slots). Root cause:
   `supportSlot` (Server/Equip.lua) picked scrolls by GROUP-TIER band, and band 3
   mixes spell levels 3-6. Fix: caster scrolls capped by the holder's max
@@ -614,10 +615,13 @@ per-type budget shares, 8+ `budgetMul` bump (only if beta still finds 8+ too eas
   non-casters were already distinguished (only caster-role mobs draw scrolls).
   Gates: new `tools/sim_scroll_levels.py` 26065 checks (6761 fail pre-fix =
   mutation proof, incl. Sunbeam at mlvl 5), full suite 31/31 sims + lint 24/0 +
-  pytest 123/1/26. Next: owner review, build + install approval (BG3 closed),
-  in-game confirmation via the `support:` log lines — if a future over-level
-  scroll shows up anyway, check whether it came from a vanilla treasure table
-  (different channel, not the support slot).
+  pytest 123/1/26. Status 2026-12-30: INSTALLED in the profile as INSTALL-8
+  (pak `9935a4ba…`) and merged to main; owner watches the `support:` log lines +
+  beta reports during ongoing play (verdict: minor inconvenience at most —
+  re-open this issue if over-level scrolls persist; if one shows up anyway,
+  check whether it came from a vanilla treasure table — different channel, not
+  the support slot). Release cut (version bump + both-variant builds per
+  docs/release-cycle.md) whenever the owner says.
 - **Full V5 Core/Extended in-game validation — deferred past the v4.3 beta**: especially
   Core mobs whose `Equip.lua` gear refs resolve to Extended-only entries. The owner
   explicitly deferred this until after beta feedback; do not mark it complete.
