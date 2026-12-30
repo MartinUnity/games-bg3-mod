@@ -430,10 +430,18 @@ run("live fields gear stats spells and raw nil", function ()
     SIM.applied[A .. "|HEALTHBOOST_HARDCORE"] = 1
     SIM.active[A .. "|CHAOS_HONOUR_BOOST"] = "__nil__"
     SIM.applied[A .. "|CHAOS_HONOUR_BOOST"] = 1
-    SIM.statEntries["CHAOST_test"] = {
+    local statEntry = {
         DefaultBoosts = "IncreaseMaxHP(10);UnlockSpell(X)",
-        Boosts = "Boosted", Passives = "Passive_X",
+        Passives = "Passive_X",
     }
+    setmetatable(statEntry, { __index = function (_, key)
+        if key == "Boosts" then
+            record("INVALID_STATS_Boosts", key)
+            error("Property does not exist: stats::Object::Boosts")
+        end
+        return nil
+    end })
+    SIM.statEntries["CHAOST_test"] = statEntry
     SIM.spells[A] = {
         { SpellUUID = "S02", Id = { Prototype = "P02" } },
         { SpellUUID = "S01", Id = { Prototype = "P01" } },
@@ -461,8 +469,11 @@ run("live fields gear stats spells and raw nil", function ()
     local spell = fields(rows("spells")[1] or "")
     check("spellbook sorted and complete", spell[3] == "S01:P01,S02:P02", spell[3])
     local stat = fields(rows("stats")[1] or "")
-    check("stat boosts read live", stat[4] == "IncreaseMaxHP(10);UnlockSpell(X)"
-          and stat[5] == "Boosted" and stat[6] == "Passive_X", rows("stats")[1])
+    check("supported character stat fields read live", stat[4] == "IncreaseMaxHP(10);UnlockSpell(X)"
+          and stat[5] == "NOT_APPLICABLE:character-stat" and stat[6] == "Passive_X", rows("stats")[1])
+    check("invalid character Boosts property is never read",
+          not has(allCalls(), "INVALID_STATS_Boosts"), allCalls())
+    check("successful stat reads summarized separately", has(text, "statReadErrors=0"), text)
     check("all seventeen gear rows emitted", #rows("gear") == 17, #rows("gear"))
     check("gear row shape", fields(rows("gear")[1])[3] == "slot1"
           and fields(rows("gear")[17])[3] == "slot17")
@@ -510,6 +521,8 @@ run("source and live-read failures are isolated", function ()
     check("gear failure is explicit", has(text, "gear\t" .. C .. "\t<snapshot>"), text)
     check("ability failure is explicit", has(fields(recordRow(D) or "")[18], "ERR:"), text)
     check("stats failure is explicit", has(text, "ERR:") and has(text, "stats boom"), text)
+    check("stat read failure counted separately from source warnings",
+          has(text, "statReadErrors=3"), text)
     check("failure report terminates", has(text, "records=3"), text)
     check("failures remain read-only", not has(allCalls(), "FORBIDDEN"), allCalls())
 end)
@@ -667,6 +680,8 @@ def main():
     pycheck("log registers chaos_log", 'Ext.RegisterConsoleCommand("chaos_log"' in source)
     pycheck("log uses documented report file", 'REPORT_FILE = "Chaos_spawn_log.txt"' in source)
     pycheck("log has no SE nil equality", not re.search(r"==\s*nil|~\s*=\s*nil", source))
+    pycheck("log never reads the invalid character-stat Boosts property",
+            "entry.Boosts" not in source)
     mutation = re.compile(
         r"\b(?:Osi\.(?:CreateAtObject|CreateAt|RequestDelete|RequestDeleteTemporary|SetTag|"
         r"AddPassive|RemovePassive|ApplyStatus|RemoveStatus|SetLevel|CharacterGiveEquipmentSet|"

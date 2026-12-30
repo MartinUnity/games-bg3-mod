@@ -118,19 +118,30 @@ local function spellbookRead(ent)
     return table.concat(values, ",") .. (truncated and ",..." or "")
 end
 
+-- OBS034 live SE v33: character stat objects expose DefaultBoosts and Passives, but
+-- reading Boosts raises "Property does not exist: stats::Object::Boosts". Keep the
+-- report column stable with an explicit marker instead of probing an invalid property.
+local CHARACTER_BOOSTS_FIELD = "NOT_APPLICABLE:character-stat"
+
 local function statsRead(statOk, stat)
     if not statOk or type(stat) == "nil" or stringify(stat) == "" then
-        return "UNAVAILABLE:stat", "UNAVAILABLE:stat", "UNAVAILABLE:stat"
+        return "UNAVAILABLE:stat", "UNAVAILABLE:stat", "UNAVAILABLE:stat", 0
     end
     local ok, entry = pcall(function () return Ext.Stats.Get(stat) end)
     if not ok then
         local err = "ERR:" .. stringify(entry)
-        return err, err, err
+        return err, err, err, 1
     end
-    if type(entry) == "nil" then return "NO_ENTRY", "NO_ENTRY", "NO_ENTRY" end
-    return read1(function () return entry.DefaultBoosts end),
-           read1(function () return entry.Boosts end),
-           read1(function () return entry.Passives end)
+    if type(entry) == "nil" then return "NO_ENTRY", "NO_ENTRY", "NO_ENTRY", 0 end
+    local defaultBoosts = read1(function () return entry.DefaultBoosts end)
+    local passives = read1(function () return entry.Passives end)
+    local errors = 0
+    for _, value in ipairs({ defaultBoosts, passives }) do
+        if type(value) == "string" and value:sub(1, 4) == "ERR:" then
+            errors = errors + 1
+        end
+    end
+    return defaultBoosts, CHARACTER_BOOSTS_FIELD, passives, errors
 end
 
 local function groupLedgerRead()
@@ -148,6 +159,7 @@ function IdentityLogReport()
     local records, sourceRefs, sourceUnique, sourceSkipped = {}, {}, {}, {}
     local sourceStatus, sourceNotes, names, templates, warnings = {}, {}, {}, {}, {}
     local gearRows = 0
+    local statReadErrors = 0
 
     local hostOk, host = pcall(function () return Osi.GetHostCharacter() end)
     local hostRaw = hostOk and rawOf(host) or nil
@@ -395,8 +407,9 @@ function IdentityLogReport()
         row(body, table.unpack(fields))
         row(body, "spells", guid, spells)
 
-        local defaultBoosts, boosts, passives = statsRead(statOk, stat)
-        row(body, "stats", guid, statText, defaultBoosts, boosts, passives)
+        local defaultBoosts, boostsField, passives, statErrors = statsRead(statOk, stat)
+        statReadErrors = statReadErrors + statErrors
+        row(body, "stats", guid, statText, defaultBoosts, boostsField, passives)
 
         local okGear, gear, gearErr = pcall(function ()
             if type(GearSnapshot) == "nil" then return nil, "GearSnapshot unavailable" end
@@ -421,7 +434,8 @@ function IdentityLogReport()
     end
 
     row(meta, "summary", "records=" .. recordCount, "names=" .. nameCount,
-        "templates=" .. templateCount, "gearRows=" .. gearRows, "warnings=" .. #warnings)
+        "templates=" .. templateCount, "gearRows=" .. gearRows, "warnings=" .. #warnings,
+        "statReadErrors=" .. statReadErrors)
     local lines = {}
     for _, line in ipairs(meta) do lines[#lines + 1] = line end
     for _, line in ipairs(body) do lines[#lines + 1] = line end
