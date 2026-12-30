@@ -44,9 +44,10 @@ def root_node(name, mapkey, parent=None, cvrid=None, visual=None, equipment=None
     return f'<node id="GameObjects">{body}\n</node>'
 
 
-def visual_node(cvrid, slots, show=None, body_set='body-set'):
+def visual_node(cvrid, slots, show=None, body_set='body-set', extra_attrs=''):
     attrs = f'\n<attribute id="ID" type="FixedString" value="{cvrid}" />'
     attrs += f'\n<attribute id="BodySetVisual" type="FixedString" value="{body_set}" />'
+    attrs += extra_attrs
     if show is not None:
         attrs += f'\n<attribute id="ShowEquipmentVisuals" type="bool" value="{show}" />'
     children = ''.join(f'\n<node id="Slots"><attribute id="Slot" type="FixedString" value="{slot}" /></node>'
@@ -105,7 +106,8 @@ class VisualChainAuditFixtures(unittest.TestCase):
         path = self.root_dir / layer
         if not path.exists():
             self.write(path, '<save>\n</save>\n')
-        self.append(path, f'<region id="{region}">{node}</region>')
+        self.append(path, (f'<region id="{region}"><node id="{region}"><children>'
+                           f'{node}</children></node></region>'))
 
     def add_equipment(self, node):
         self.append(self.equipment_path, node)
@@ -415,6 +417,85 @@ class VisualChainAuditFixtures(unittest.TestCase):
         self.assertEqual(row['queue'], 'index-gap')
         self.assertEqual(row['slots'], '')
 
+    def test_equipment_race_stays_in_composition_review_with_bank_entry(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('GenericBody', root, cvrid=cvrid))
+        self.add_equipment(equipment_node('Human Female', cvrid))
+        self.add_visual(visual_node(cvrid, ['Head'], show='False'))
+        self.set_db((f'GenericBody_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['class'], 'equipment-race-visual')
+        self.assertEqual(row['queue'], 'composition-review')
+        self.assertEqual(row['equipment_race'], 'Human Female')
+        self.assertEqual(row['slots'], 'Head')
+        self.assertEqual(row['visual_file'], 'Visuals-Shared.lsx')
+
+    def test_visual_conflict_signature_covers_more_than_slots(self):
+        root, cvrid, first, second = guid(1), guid(100), guid(101), guid(102)
+        self.add_root(root_node('VisualConflict', root, cvrid=cvrid))
+        extra_first = f'<attribute id="BaseVisual" type="FixedString" value="{first}" />'
+        extra_second = f'<attribute id="BaseVisual" type="FixedString" value="{second}" />'
+        self.add_visual(visual_node(cvrid, ['Body'], extra_attrs=extra_first),
+                        'Visuals-Shared.lsx')
+        self.add_visual(visual_node(cvrid, ['Body'], extra_attrs=extra_second),
+                        'Visuals-SharedDev.lsx')
+        self.set_db((f'VisualConflict_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['queue'], 'layer-conflict')
+        self.assertIn('visual-layer-conflict', row['class'])
+
+    def test_visual_signature_ignores_name_and_version_metadata(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('MetadataOnly', root, cvrid=cvrid))
+        first = ('<attribute id="Name" type="LSString" value="First" />'
+                 '<attribute id="_OriginalFileVersion_" type="int64" value="1" />')
+        second = ('<attribute id="Name" type="LSString" value="Second" />'
+                  '<attribute id="_OriginalFileVersion_" type="int64" value="2" />')
+        self.add_visual(visual_node(cvrid, ['Body'], extra_attrs=first),
+                        'Visuals-Shared.lsx')
+        self.add_visual(visual_node(cvrid, ['Body'], extra_attrs=second),
+                        'Visuals-SharedDev.lsx')
+        self.set_db((f'MetadataOnly_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['queue'], 'static-resolved')
+        self.assertNotIn('visual-layer-conflict', row['class'])
+
+    def test_live_dressed_equipment_race_stays_in_composition_review(self):
+        original, replacement, cvrid = guid(1), guid(2), guid(100)
+        self.add_root(root_node('Original', original, cvrid=guid(101)))
+        self.add_visual(visual_node(guid(101), ['Body']))
+        self.add_workspace_root(root_node('Replacement', replacement, cvrid=cvrid))
+        self.add_equipment(equipment_node('Human Female', cvrid))
+        self.add_visual(visual_node(cvrid, ['Head'], show='False'))
+        self.set_look(((f'Original_{original}', f'Replacement_{replacement}'),))
+        self.set_db((f'Original_{original}', False))
+        rows = self.audit().rows()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row['evidence'], 'live-dressed')
+        self.assertEqual(row['class'], 'equipment-race-visual')
+        self.assertEqual(row['queue'], 'composition-review')
+
+    def test_resource_outside_divine_bank_shape_is_ignored(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('WrongShape', root, cvrid=cvrid))
+        path = self.root_dir / 'Visuals-Shared.lsx'
+        self.append(path, f'<region id="CharacterVisualBank">{visual_node(cvrid, ["Body"])}</region>')
+        self.set_db((f'WrongShape_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['class'], 'unresolved-offline-cvrid')
+        self.assertEqual(row['queue'], 'index-gap')
+
+    def test_unranked_visual_layer_warns(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('CustomLayer', root, cvrid=cvrid))
+        self.add_visual(visual_node(cvrid, ['Body']), 'Visuals-Custom.lsx')
+        self.set_db((f'CustomLayer_{root}', False))
+        audit = self.audit()
+        result = V.write_reports(audit, audit.rows(), self.out)
+        self.assertTrue(any('Unranked visual layer' in warning
+                            for warning in result['warnings']))
+
     def test_gustavx_visual_precedence_follows_honour(self):
         root, cvrid = guid(1), guid(100)
         self.add_root(root_node('LayeredVisual', root, cvrid=cvrid))
@@ -513,10 +594,9 @@ class VisualChainAuditFixtures(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('BG3_VISUAL_AUDIT_REAL'),
                          'set BG3_VISUAL_AUDIT_REAL=1 to audit the real default inputs')
     def test_real_default_inputs_smoke(self):
-        audit = V.VisualAudit(V.REPO / 'build/obs029-donor-review/current-lsx',
-                              V.REPO / 'build/obs029-donor-review/current-shared',
-                              V.REPO / 'mods/chaos-reinforcements',
-                              V.REPO / 'tools/visual_evidence.txt').load()
+        args = V.build_parser().parse_args([])
+        audit = V.VisualAudit(args.root_dir, args.shared_dir,
+                              args.workspace, args.evidence).load()
         rows = audit.rows()
         self.assertGreater(len(rows), 2000)
         self.assertEqual(audit.unused_evidence, [])

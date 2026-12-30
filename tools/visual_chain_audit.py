@@ -5,9 +5,10 @@ The tool NEVER edits root templates, Lua, stats, paks, saves, or game state. It 
 only CSV/Markdown/hash reports under --out-dir, and refuses to place that directory
 inside the extracted inputs, mods/, or tools/.
 
-Default inputs are the existing local converted current-vanilla files used by the
-obs029/031 investigations. Override --root-dir/--shared-dir for a fresh approved
-extraction. Run from any directory; defaults are anchored at the repository root.
+Default inputs are the expanded local CharacterVisualBank index built by
+tools/expand_visual_index.py from the approved current-vanilla extracts. Override
+--root-dir/--shared-dir for another approved index (including the legacy partial
+obs029/031 inputs). Run from any directory; defaults are anchored at the repository root.
 
 Evidence has two deliberately different scopes:
   root  <root-mapkey>  -> observation of THAT runtime root/template
@@ -40,8 +41,9 @@ UUID_RE = re.compile(r'([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 ZERO = '00000000-0000-0000-0000-000000000000'
 PRECEDENCE = ['Shared.lsx', 'SharedDev.lsx', 'Gustav.lsx', 'GustavDev.lsx',
               'Honour.lsx', 'GustavX.lsx', 'ChaosTeams.lsx', 'ChaosDressed.lsx',
-              'Visuals-Shared.lsx', 'Visuals-SharedDev.lsx', 'Visuals-Gustav.lsx',
-              'Visuals-GustavDev.lsx', 'Visuals-Honour.lsx', 'Visuals-GustavX.lsx']
+              'Visuals-Engine.lsx', 'Visuals-Shared.lsx', 'Visuals-SharedDev.lsx',
+              'Visuals-Gustav.lsx', 'Visuals-GustavDev.lsx', 'Visuals-Honour.lsx',
+              'Visuals-GustavX.lsx']
 RANK = {name: i for i, name in enumerate(PRECEDENCE)}
 FIELDS = ['Name', 'ParentTemplateId', 'CharacterVisualResourceID', 'VisualTemplate',
           'Equipment', 'Stats', 'LevelOverride', 'EquipmentRace', 'Race', 'Type',
@@ -56,7 +58,7 @@ QUEUE_HELP = {
     'confirmed-visual': 'Root-specific live naked/partial observation; cause is not inferred.',
     'needs-probe': 'Curated evidence explicitly requests a probe.',
     'index-gap': 'CVRID absent from available offline indexes and without explaining evidence.',
-    'composition-review': 'Equipment-race or VisualTemplate-only reference; valid shape, appearance unproven.',
+    'composition-review': 'Equipment-race mapping (with or without a bank entry) or VisualTemplate-only reference; appearance unproven.',
     'index-gap-explained': 'Offline gap has donor-level evidence; root composition is still not inferred.',
     'live-dressed': 'Derived live CHAOS_DRESSED replacement; root evidence overrides; unresolved CVRIDs still surface as index-gap.',
     'live-clothed': 'Root-specific live-clothed observation.',
@@ -83,6 +85,24 @@ def attributes(node):
     return {a.attrib.get('id'): (a.attrib.get('value') if a.attrib.get('value') is not None
                                 else a.attrib.get('handle'))
             for a in node.findall('attribute')}
+
+
+def visual_signature(node):
+    """Canonical visual XML, ignoring only resource Name/version metadata."""
+    def canonical(element, root=False):
+        attrs = tuple(sorted(
+            (key, value) for key, value in element.attrib.items()
+            if not (root and key == 'id' and value in ('Name', '_OriginalFileVersion_'))))
+        children = []
+        for child in element:
+            # LSX metadata are child <attribute>/<node> elements, not XML attrs on
+            # the Resource node itself. Name and format version do not alter art.
+            if (root and child.tag in ('attribute', 'node')
+                    and child.attrib.get('id') in ('Name', '_OriginalFileVersion_')):
+                continue
+            children.append(canonical(child))
+        return (element.tag, attrs, (element.text or '').strip(), tuple(children))
+    return canonical(node, root=True)
 
 
 def guid_from_id(value):
@@ -214,21 +234,30 @@ class VisualAudit:
         for region in tree.getroot().iter('region'):
             if region.attrib.get('id') != 'CharacterVisualBank':
                 continue  # MaterialPresetBank IDs are not character body resources
-            for node in region.iter('node'):
-                if node.attrib.get('id') != 'Resource':
+            # Pin the actual Divine shape: region -> CharacterVisualBank node ->
+            # children -> Resource. Do not index arbitrary descendant Resources.
+            for bank in region.findall('node'):
+                if bank.attrib.get('id') != 'CharacterVisualBank':
                     continue
-                attrs = attributes(node)
-                guid = attrs.get('ID')
-                if not guid:
-                    continue
-                guid = norm_guid(guid)
-                slots = []
-                for slot_node in node.findall('./children/node'):
-                    if slot_node.attrib.get('id') == 'Slots':
-                        slot = next((a for a in slot_node.findall('attribute')
-                                     if a.attrib.get('id') == 'Slot'), None)
-                        slots.append((slot.attrib.get('value') or '?') if slot is not None else '?')
-                self.visuals.setdefault(guid, []).append((path, attrs, slots))
+                for container in bank.findall('children'):
+                    for node in container.findall('node'):
+                        if node.attrib.get('id') != 'Resource':
+                            continue
+                        attrs = attributes(node)
+                        guid = attrs.get('ID')
+                        if not guid:
+                            continue
+                        guid = norm_guid(guid)
+                        slots = []
+                        for slot_node in node.findall('./children/node'):
+                            if slot_node.attrib.get('id') == 'Slots':
+                                slot = next((a for a in slot_node.findall('attribute')
+                                             if a.attrib.get('id') == 'Slot'), None)
+                                slots.append((slot.attrib.get('value') or '?')
+                                             if slot is not None else '?')
+                        signature = visual_signature(node)
+                        self.visuals.setdefault(guid, []).append(
+                            (path, attrs, slots, signature))
 
     def _load_equipment_file(self, path):
         tree = self._parse(path)
@@ -365,8 +394,7 @@ class VisualAudit:
         if not occurrences:
             return None, False
         chosen = ordered(occurrences)[-1]
-        signatures = {(attrs.get('ShowEquipmentVisuals'), attrs.get('BodySetVisual'), tuple(slots))
-                      for _, attrs, slots in occurrences}
+        signatures = {occurrence[3] for occurrence in occurrences}
         return chosen, len(signatures) > 1
 
     @staticmethod
@@ -437,8 +465,12 @@ class VisualAudit:
         if cvrid and cvrid != ZERO:
             visual, visual_conflict = self._choose_visual(cvrid)
             if visual:
-                base = 'ordinary-visual'
-                visual_path, attrs, slot_values = visual
+                # An EquipmentRaces mapping remains composition-relevant even when
+                # the expanded index also finds a base-body bank entry (generic
+                # Human/Dwarf bodies can expose only Head + ShowEquipmentVisuals=False).
+                base = ('equipment-race-visual' if cvrid in self.equipment_races
+                        else 'ordinary-visual')
+                visual_path, attrs, slot_values, _ = visual
                 visual_file = visual_path.name
                 slots = ';'.join(slot_values)
                 show = attrs.get('ShowEquipmentVisuals') or ''
@@ -499,10 +531,10 @@ class VisualAudit:
                 if status in ('needs-probe', 'probe-only'):
                     return 'needs-probe'
             return 'index-gap'
-        if derived == 'live-dressed':
-            return 'live-dressed'
         if info['base_class'] in ('equipment-race-visual', 'visual-template-only'):
             return 'composition-review'
+        if derived == 'live-dressed':
+            return 'live-dressed'
         return 'static-resolved'
 
     def rows(self):
@@ -585,6 +617,10 @@ def write_reports(audit, rows, out_dir):
         warnings.append('No Visuals-*.lsx inputs: ordinary visual resources cannot be resolved.')
     if not audit.equipment_paths:
         warnings.append('No EquipmentRaces.lsx inputs: equipment-race visuals cannot be resolved.')
+    unranked = [path.name for path in audit.visual_paths if path.name not in RANK]
+    if unranked:
+        warnings.append('Unranked visual layer file(s): ' + ', '.join(sorted(unranked))
+                        + '; precedence is not established and needs review.')
     for kind, guid, line, status in audit.unused_evidence:
         warnings.append(f'Evidence line {line} ({kind} {guid}, {status}) matched no audited row; '
                         'typo or stale entry? Root evidence must key the EFFECTIVE (spawned) root.')
@@ -624,7 +660,7 @@ def write_reports(audit, rows, out_dir):
         f'{"PASS" if strict_failures == 0 else "FAIL (expected until curation is complete)"}.', '',
         '## Limits', '',
         '- `unresolved-offline-cvrid` means absent from the supplied indexes, not confirmed broken. Expand/verify current CharacterVisuals coverage before treating it as a defect.',
-        '- Equipment-race references and VisualTemplate-only references are valid shapes; they enter composition review, not automatic repair.',
+        '- Equipment-race mappings and VisualTemplate-only references are valid shapes; they enter composition review even when a bank entry exists, not automatic repair.',
         '- Root evidence applies only to that root. CVRID evidence can explain an index gap but cannot promote a probe or prove another race/gender/root.',
         '- Layer choice follows build_creature_db.py base→override order with workspace last; differing duplicates are flagged. Live runtime readback remains authoritative.',
         '- No parent/CVRID change is generated. Any probe/build/install/disposable-save test is a separate owner-approved action.', '',
@@ -640,7 +676,7 @@ def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--root-dir', type=Path,
                         default=Path(os.environ.get('BG3_VISUAL_ROOTS',
-                                                    REPO / 'build/obs029-donor-review/current-lsx')),
+                                                    REPO / 'build/visual-index-expansion/current')),
                         help='directory containing root *.lsx and Visuals-*.lsx')
     parser.add_argument('--shared-dir', type=Path,
                         default=Path(os.environ.get('BG3_VISUAL_SHARED',
