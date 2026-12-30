@@ -32,3 +32,31 @@ Console commands: `docs/console-commands.md` — its §1 at-a-glance table is th
 (one row per live command; grep that table rather than enumerating them here).
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
+
+---
+
+## Nemesis party (recurring named rival team — `Server/Nemesis.lua`)
+
+Roster-persisted named party (ledger `ChaosNemesis`, 12-member cap, identity continuity)
+that spawns as a composed CHAOST class team. Two automatic channels: **ambush** (out of
+combat, 30–40 m out, hidden via AMBUSHING+INVISIBLE + a passive Perception reveal at 20 m,
+aggro at 12 m, budget spends on aggro) and **crash** (joins an ongoing fight on
+CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist in the
+`ChaosNemesisTrigger` ledger. Every member carries the death→resurrect→flee→despawn chain.
+
+- **Variant gate** (`nemesisEnabled()`): v4.4 dev-only hotfix (P1 town spawns) →
+  **2026-12-30 enabled on dev + extended, core stays out**, behind the shared location
+  gate below. All nemesis content (Lua, CHAOST templates) ships in every variant — only
+  this Lua check gated it.
+- **Location gate**: both channels pass `Common.lua ChaosLocationGate` — the wild rules
+  (^WLD_ allowlist, live region + crime-region safe havens, level-name safe patterns,
+  tutorial) as ONE shared pipeline with the wild groups. P1 stopgap; extend the Common.lua
+  pattern lists as discovery logs map new havens. Console force routes bypass it.
+- **Tiers** (owner 2026-12-30): in-game knob `Chaos Tune: Nemesis Tier` (panel shout or
+  `!chaos_tune nemesis`) — Easy / **Normal (default = the playtested sweet spot)** / Hard.
+  Easy: team levels −2 (`teamLevelFor(base, -2)`), budget rand(0–1) with a pity counter
+  (ledger `ChaosNemesisPity`; a zero-spawn level forces the next budget roll ≥1 — guarantees
+  the roll, not the encounter), ambush channel disabled. Hard: levels +2, else Normal.
+  Read at trigger time via `TuneNemesisTier()`; persists per difficulty like other knobs.
+- Sims: `tools/sim_nemesis.py` (tiers/pity/location/ambush-state), `tools/sim_location_gate.py`.
+  Console reference: `docs/console-commands.md` §1 `!chaos_nemesis` row + §3.22.

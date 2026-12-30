@@ -199,14 +199,17 @@ when they graduate. Date each entry; delete when done or rejected.
   **HP calibration pending** the beta's log + !chaos_kit reading (see P1 #1) —
   then set the band-shaped factors in tools/ucl_hp_scale.txt (~0.5 below
   lvl5 → 1.0 at 8+) and re-run the lift tool.
-- **P1 — Investigate the nemesis team spawn issue** (owner 2026-12-28; core
-  functionality of the mod). v4.4 dev-only'd the nemesis party as a hotfix
-  (`CHAOS_VARIANT` gate, `Nemesis.lua nemesisEnabled()`); the real defect is that it
-  spawns everywhere including towns/safe places. Today's gates are only
-  tutorial/XP/budget/camp/load-grace/pathable-spot — there is NO location or
-  safe-zone check, and the automatic channels (ambush on aggro, crash on combat
-  start) fire anywhere. Investigate location/safe-zone detection (level templates,
-  area tags, Osiris DBs) and re-enable nemesis for core/extended once fixed.
+- **P1 — Nemesis team spawn locations** (owner 2026-12-28; core functionality of the
+  mod). v4.4 dev-only'd the nemesis party as a hotfix (`CHAOS_VARIANT` gate,
+  `Nemesis.lua nemesisEnabled()`) because it spawned everywhere including towns/safe
+  places. **2026-12-30 stopgap SHIPPED** (feat-nemesis-tier): the wild rules adopted as
+  one shared pipeline — `Common.lua ChaosLocationGate` (^WLD_ allowlist, live region +
+  crime-region safe havens, level-name safe patterns, tutorial) now gates BOTH nemesis
+  channels, and nemesis is enabled on dev + extended (core stays out) for beta feedback.
+  **Still open:** the finer investigation — location/safe-zone detection beyond the
+  pattern lists (level templates, area tags, Osiris DBs), more safe havens as discovery
+  logs map them (add to the Common.lua pattern lists), and whether core should ever get
+  nemesis.
   Fold in the confirmed-ours Shadow Mastiff Alpha incident (owner 2026-12-28:
   mastiffs don't spawn before act 3 and this is the only mod that dynamically
   spawns mobs, so it was ours): it appeared vs a party <lvl5 and survived

@@ -2,6 +2,23 @@
 
 ## Open right now
 
+- **FEAT IN PROGRESS — nemesis tiers + shared location gate + extended inclusion (branch
+  `feat-nemesis-tier`, local only, NOT pushed).** Owner 2026-12-30: (1) in-game tier knob
+  `Chaos Tune: Nemesis Tier` (new shout `Shout_CHAOS_TuneNemesis`, Option A — existing 5
+  wave knobs untouched): Easy (levels −2, budget rand(0–1) + pity counter, ambush channel
+  OFF) / **Normal (default = the playtested sweet spot)** / Hard (levels +2, else Normal);
+  read at trigger time via `TuneNemesisTier()`. (2) The wild location rules adopted as ONE
+  shared pipeline — `Common.lua ChaosLocationGate` now gates both nemesis channels AND the
+  wild heartbeat (P1 town-spawn stopgap; owner chose "adopt the wild rules" after the P1
+  conflict was surfaced). (3) `nemesisEnabled()` now allows dev + extended (core stays
+  out) for beta feedback. Pity semantics: guarantees the budget ROLL (a zero-spawn level
+  forces the next roll ≥1), not the encounter — the 34% XP gate and channel conditions
+  still apply (owner kept the 34% trigger). Gates at commit: lint 24/0, pytest 123/1/26,
+  32/32 sims (nemesis 873/873 incl. new section 49 tiers/pity/location; new
+  `tools/sim_location_gate.py` 25/25). **Next: owner review → build extended + dev
+  candidates → install (fresh approval, BG3 closed) → beta tester feedback on the tier
+  defaults.** Docs: console-commands §3.14/§3.22, chaos-engine.md nemesis section,
+  GOTCHAS §17, backlog P1 updated, AGENTS.md landmine line.
 - **PLAYTEST PASS — nemesis ambush-state verified in-game; owner approved merge
   as-is (2026-12-30 evening, on the INSTALL-9 Dev pak).** Owner report: ambushers
   invisible and untargetable until a party Perception success — the first two chars
