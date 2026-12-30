@@ -3,7 +3,7 @@
 ## Open right now
 
 - **OBS035 LIVE: `0734878` VERIFIED; TAG PROBE `set=no` — SERVER `SetTag` NO-OP ON UNKNOWN TAG;
-  DISTINGUISHING PROBE PROPOSED, NEEDS OWNER APPROVAL (2026-12-30, branch
+  DISCRIMINATING PROBE v2 BUILT + REVIEWED, INSTALL APPROVAL PENDING (2026-12-30, branch
   `feat/visual-chain-audit`; installed Extended `da6c4b82…`; owner-driven session; no production
   change, no save/reload, no push/PR/release).** Forced Humanoid tier-2 group spawned four living
   members (barb_brute_L9, paladin_L9 "Dwarf Paladin [L9]", ranger_L6, druid_healer_L7
@@ -22,12 +22,24 @@
   runtime `SetTag` cannot mint unknown names (→ production ownership tag would need content
   minting, e.g. `Tags` on our CHAOST root templates). Alternatives H2 store-split (weakened:
   `IsTagged` also stayed nil) and H3 silent no-op (`Osi.SetTag` absent; vendored API warns any
-  `Osi` key returns an object, resolution at call time by arity). **Proposed next probe (mutating,
-  needs fresh owner approval):** on a fresh living registered spawn — (1) same-actor `IsTagged`
-  controls (own existing UUID tag expect 1; known-valid absent tag expect 0); (2) `SetTag`
-  arity discrimination (1-arg/3-arg error vs ok); (3) known-tag write + component readback
-  (changes for known tags only → H1; no change even for known → H2/H3); (4) separately,
-  content-minted tag via a CHAOST template `Tags` entry (production change, NOT approved).
+  `Osi` key returns an object, resolution at call time by arity). **Probe v2 (`!chaos_tagprobe2`,
+  local commit, NOT installed):** owner approved the design; implemented with all v1 gates plus
+  same-actor `IsTagged` controls (own component tag + engine-proven GUARD/AVATAR names, dynamic
+  per-target selection, truncation guard), `SetTag` arity discrimination aimed only at the
+  nonexistent GUID `00000000-…`, unknown-candidate repeat write, and a known-valid-absent tag
+  write (GUARD preferred over AVATAR; full then raw form, bounded) with component readback —
+  known-tag ClearTag only when the write was observed to take, so pre-existing content tags are
+  never removed. Offline: sim **82/82** (H1/H2/H3 worlds, fault injection, truncation world,
+  3 mutation regressions), all **30/30** sims, pytest **104/1 skipped/26 subtests**, lint
+  **24/0**. Independent read-only review: **no install-blocker**, 9 findings addressed (review
+  record `build/obs035-tagprobe2/review.md`; gates `build/obs035-tagprobe2/`). **Next: fresh
+  explicit owner approval for a strict Extended install (BG3 closed), then spawn a fresh group
+  and run `!chaos_tagprobe2 <guid>` as obs 036.** Reading the result: known-set=yes +
+  unknown-set=no → H1 confirmed (production tag must be content-minted, e.g. `Tags` on CHAOST
+  root templates — separate approval); known-set=no + arity errors → H3; IsTagged=1 but
+  component absent → H2. Any final RESIDUAL fires a loud mod-log WARNING; residual bound is one
+  engine-known tag on a disposable _Temporary spawn until despawn. Full v2 command reference:
+  `docs/console-commands.md` §3.21.
   Decision tree honored: `set=no` → evidence preserved, diagnosis only, no production change,
   no raw client-write retry. Captures (gitignored `docs/disposable-text/`): `035-tag-probe-report.txt`,
   `035-spawn-log.txt`, `035-mod-log.log`, `035-client-log.log`, `035-analysis.md`; section

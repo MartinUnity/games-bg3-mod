@@ -956,6 +956,54 @@ because raw Lua is client-side; this registered command runs on the server VM.
   separate approvals. Evidence/review: `build/obs034-tag-probe-review/`,
   `build/obs034-full-sims-v2/`, and `docs/disposable-text/034-5-server-probe-plan.md`.
 
+### 3.21 `!chaos_tagprobe2 <guid>` — MUTATING discriminating tag diagnostic (OBS035)
+
+**Status: local commit, offline-green, independent review addressed, NOT installed.** Follow-up
+to §3.20 after the live OBS035 result `set=no`: the v1 server `SetTag` executed without error
+but never changed `Tag.Tags`. v2 discriminates the hypotheses in one supervised run —
+H1 (engine refuses unknown tag names; tags must be content-defined), H2 (Osiris-side store
+split), H3 (`Osi.SetTag` absent / silent no-op).
+
+- **Same v1 gates:** living, registered, non-host target; valid GUID; entity + `Tag.Tags`
+  readable; report saved BEFORE the first write anywhere (fail closed, one bounded re-save so
+  the refusal itself persists); synchronous clears before any timer; at most one bounded
+  retry. Fixed report `Script Extender/Chaos_tag_probe2.txt` (separate from v1's file),
+  overwritten each run — preserve after every run. A `runEpoch=` header (ClockEpoch) makes
+  stale reports detectable.
+- **Read-only controls first:** `IsTagged` on the target's own first UUID-shaped component tag
+  (expect 1) and on engine-proven vanilla names in both full and raw forms —
+  `GUARD_0b52f35e-fb1f-4865-bcd2-5d21ef7343cd` (OBS034: 1 on carriers) and
+  `AVATAR_306b9b05-1057-4770-aa17-01af21acd650` (OBS034: 0 on host = known-valid-absent).
+  Selection is dynamic per target; nothing assumes a tag is present, and a truncated
+  before-scan (cap 256) blocks selection because absence would be unprovable.
+- **Arity discrimination, side-effect-free:** 1-arg and 3-arg `Osi.SetTag` calls aimed ONLY at
+  the nonexistent GUID `00000000-0000-0000-0000-000000000000`, so any matched overload has no
+  real target. Error vs ok distinguishes "no matching overload" from "a call path executed".
+- **Unknown-candidate write** (v1 repeat, same-run contrast): `CHAOS_Spawn_7dbec34c-…` +
+  component readback.
+- **Known-valid-absent tag write (the H1 discriminator):** the first known tag answering 0 in
+  both forms and absent from the component (GUARD preferred over AVATAR for narrower
+  semantics). Full form first; raw form only if full did not take (bounded). Component
+  readback after each; `IsTagged` is recorded but the COMPONENT is the witness. The write only
+  ever ADDS an absent tag; known-tag `ClearTag` runs ONLY when the write was observed to take
+  (`knownTouched`), so a pre-existing content tag is never removed.
+- **Cleanup:** synchronous `ClearTag` of the candidate (unconditional — probe-minted UUID) and
+  of the known tag (only if observed present) before timers; +500ms readback with at most one
+  retry; +2s final `RESULT` line: `unknown-set=… known-set=… unknown-clear=… known-clear=…
+  arity-1arg=… arity-3arg=… known-tag=…`. Any final RESIDUAL also fires a loud mod-log
+  WARNING. Residual bound: at most one engine-known vanilla tag on that disposable
+  `_Temporary` spawn until it despawns.
+- **Reading the result:** known-set=yes + unknown-set=no in the same run → H1 confirmed
+  (a production ownership tag must be content-minted, e.g. `Tags` on CHAOST root templates —
+  separate approval). known-set=no with arity errors → H3 likely. IsTagged=1 but component
+  absent → H2.
+- **Verification:** `tools/sim_tag_probe2.py` **82/82** (real Lua source via lupa; H1/H2/H3
+  world modes; fault-injection and truncation worlds; mutation regressions M1 arity-on-real-
+  target, M2 fail-closed-removed, M3 trust-the-write all fail as intended); all **30/30**
+  sims, **104 pytest / 1 skipped / 26 subtests**, lint **24 files / 0 errors**. Independent
+  read-only review: no install-blocker, 9 findings addressed (4 fixed in code, 2 mitigated/
+  documented, 3 accepted with notes) — `build/obs035-tagprobe2/review.md`.
+
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
 ⚠️ CORRECTION (2026-12-05, obs #007 dig): raw Lua (no `!`) runs in the **client Lua VM**,

@@ -231,17 +231,26 @@ evidence. `0734878` expectations confirmed live (`statReadErrors=0`, no `Boosts`
 Per the decision tree: evidence preserved, diagnosis only, **no production change, no raw
 client-write retry**.
 
-**Proposed next probe (mutating; requires fresh explicit owner approval before any
-build/install):** on a fresh living registered non-host spawn, one supervised run —
-(1) same-actor `IsTagged` controls: one of the target's own existing UUID tags (expect 1) and
-a known-valid but absent vanilla tag (expect 0), proving nil is specific to unknown names;
-(2) `SetTag` arity discrimination: record 1-arg and 3-arg calls (error vs ok) to establish
-whether a real 2-arg overload exists (kills or confirms H3);
-(3) known-tag write: `SetTag` with a KNOWN valid tag (e.g. one of the target's own existing
-UUID tags after `ClearTag`) + component readback — component changes for known tags only →
-H1 confirmed; no change even for known tags → H2/H3.
-(4) Separately and only if H1 is confirmed: content-minted ownership tag via a `Tags` entry
-on our own CHAOST root templates (production change, separate approval, with regressions).
+**Probe v2 IMPLEMENTED (local commit, offline-green, review-addressed, NOT installed):** owner
+approved the design on 2026-12-30. `!chaos_tagprobe2 <guid>` (`Server/TagProbe2.lua`, report
+`Script Extender/Chaos_tag_probe2.txt`) keeps all v1 gates and adds: same-actor `IsTagged`
+controls (own component tag + engine-proven GUARD/AVATAR names, dynamic selection with a
+truncation guard); `SetTag` arity discrimination aimed only at the nonexistent GUID
+`00000000-0000-0000-0000-000000000000`; the unknown-candidate repeat write; and a
+known-valid-absent tag write (GUARD preferred over AVATAR; full then raw form, bounded) with
+component readback — known-tag ClearTag only when the write was observed to take. Offline:
+sim 82/82 (H1/H2/H3 worlds, fault injection, truncation world, 3 mutation regressions), 30/30
+sims, pytest 104/1 skipped/26 subtests, lint 24/0; independent read-only review found no
+install-blocker (9 findings addressed; record `build/obs035-tagprobe2/review.md`). Full command
+reference: `docs/console-commands.md` §3.21.
+
+**Next gate: fresh explicit owner approval for a strict Extended install (BG3 fully closed,
+same procedure as install-2), then spawn a fresh group and run `!chaos_tagprobe2 <guid>` as obs
+036** (preserve `Chaos_tag_probe2.txt` + logs before any second run). Reading the result:
+known-set=yes + unknown-set=no → H1 confirmed; known-set=no + arity errors → H3; IsTagged=1
+but component absent → H2. Only if H1 is confirmed: content-minted ownership tag via a `Tags`
+entry on our own CHAOST root templates (production change, separate approval, with
+regressions).
 
 Original step list (kept for the record):
 
