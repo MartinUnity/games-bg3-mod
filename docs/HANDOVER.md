@@ -2,9 +2,9 @@
 
 ## Open right now
 
-- **IDENTITY PROBE + FILE-BASED SPAWN LOG — OFFLINE GREEN; LIVE SERVER ACCEPTANCE OPEN
-  (2026-12-30, branch `feat/visual-chain-audit`; local commits `1734a16` + `e0fd58f`; no pak
-  build/install, save/reload, push, PR, or release).** `!chaos_identityprobe [radius]` is a
+- **IDENTITY PROBE + FILE-BASED SPAWN LOG — EXTENDED INSTALLED + CONTENT-VERIFIED; LIVE SERVER ACCEPTANCE OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; local commits `3f1ed93` + `1734a16` + `e0fd58f`;
+  owner-approved strict build/install completed; no save/reload, Dev swap, push, PR, or release).** `!chaos_identityprobe [radius]` is a
   bounded, read-only registered server command writing `Script Extender/Chaos_identity_probe.txt`:
   default radius 30 (clamp 1..200), scan cap 5000 (exported clamp 1..10000), sample cap 25;
   API type checks, host passive/tag controls, registry positive control, ServerCharacter /
@@ -29,16 +29,28 @@
   `build/identity-probe-mutation/` (variable callback bug fails); pre-snapshot Nemesis fails
   the new snapshot check. These are real-source offline results, **not proof of live SE
   enumeration or readback**.
-  **Installed state:** only the old Extended pak `f4692948468b1e9a3bafa3c3215baec5faed9336299a1cd12dd2474dd3e8a63c`
-  remains installed; it contains neither these commands nor the already-local `3f1ed93`
-  leader-name fix. **Next:** explicit owner approval with BG3 closed is required before any
-  build/install. That install will include `3f1ed93` + both new commands; then run
-  `!chaos_identityprobe 30` and `!chaos_log`, inspect both files, verify canonical GUIDs and
-  same-GUID live HP/status/gear, and check fresh wave + wild leaders. Save/reload remains a
-  separate approval. Do not use the probe for automatic despawn, visible passives, or periodic
-  kills until live enumeration/persistence is proven. Older OBS033 same-GUID Honour,
-  production-cambion, nemesis, and save/reload items remain open.
-- **OBS033 WAVE + WILD NAMING PASS + LEADER FIX LOCAL — HONOUR STATUS/REINSTALL OPEN
+  **Installed state (post-install verification PASS; live acceptance not run):** the owner-approved
+  `AUDIT_STRICT=1 ./tools/pak-switch.sh extended` exited 0. Built and installed Extended are
+  byte-identical at **838,222 bytes / SHA256 `e4d7a816d75f6dc6ffb252d2fe3a14bb5a574c008e22d9f684dbf99df61c97b6`**;
+  only Extended is present, and live modsettings is byte-identical to its backup
+  (`a7fecf7eebd4ee5750a149cb6c4f426e58d92484bb6c97bbf8005310059ef7c6`). The variant gate is fresh
+  (2,144 rows / 0 missing / 0 stale; only the two known category notes). Strict build and extracted
+  installed audits PASS with 0 findings; staged treasure has 0 errors / 0 warnings. The installed
+  pak has 46 files (old 44): its exact non-LSF delta is changed `BootstrapServer.lua`, `Common.lua`,
+  `Flavor.lua`, `Nemesis.lua` plus new `IdentityProbe.lua` and `IdentityLog.lua`; every other
+  non-LSF file matches the old pak. Installed Lua matches workspace HEAD except the expected staged
+  `CHAOS_VARIANT="extended"` stamp. The three binary LSF containers differ bytewise from the old pak
+  but all old/new LSF→LSX round-trips are byte-identical. Previous pak/modsettings and all evidence
+  are in `build/identity-live-install/` (see `verification.md`). This install includes `3f1ed93` +
+  both commands and supersedes the older installed-state notes below. **Next:** the owner starts/loads
+  BG3 and runs `!chaos_identityprobe 30` then `!chaos_log`; inspect
+  `Script Extender/Chaos_identity_probe.txt` and `Chaos_spawn_log.txt`, verify real server API
+  answers/scope, handle→GUID results, canonical GUIDs and same-GUID live HP/status/gear, and check
+  fresh wave **and wild** leaders. No post-install BG3 command has run yet. Save/reload remains a
+  separate approval. Do not use the probe for automatic despawn, visible passives, or periodic kills
+  until live enumeration/persistence is proven. Older OBS033 same-GUID Honour, production-cambion,
+  nemesis, and save/reload items remain open.
+- **OBS033 WAVE + WILD NAMING PASS + LEADER FIX INSTALLED — HONOUR STATUS + FRESH LEADER ACCEPTANCE OPEN
   (2026-12-30, branch `feat/visual-chain-audit`; owner-driven read-only game session; no save,
   push, PR, or release).** Forced production waves captured in
   `docs/disposable-text/033-native-level-display-suffix-live-test.log` and a later `033-2` capture:
@@ -54,9 +66,10 @@
   (Slizzik the Iron-Fanged → Hyena; Slizzik the Unmourned → Spider Phase) were overwritten by
   older ordinary namefix callbacks. Local commit **`3f1ed93`** adds cancellation tokens; preserved
   pre-fix source fails exactly two intended checks (**37/39**), fixed source passes **39/39**,
-  all **26/26 sims**, **104 pytest / 1 skipped / 26 subtests**, and Lua lint. **It is not
-  installed**: the running pak remains `f4692948…`, and its preserved `Flavor.lua` is
-  byte-identical to `3f1ed93^`; the new wild overwrites are reproductions, not a failed fix test.
+  all **26/26 sims**, **104 pytest / 1 skipped / 26 subtests**, and Lua lint. **Install status
+  superseded by the top entry:** `3f1ed93` is now in installed Extended `e4d7a816…`; the earlier
+  `f4692948…` pak had `Flavor.lua` byte-identical to `3f1ed93^`, so the new wild overwrites were
+  pre-fix reproductions, not a failed fix test. Fresh wave + wild leader acceptance remains open.
   The wild source order (`Wild.lua:477` arms namefix, `:844` renames the leader) matches the
   regression. **Honour HP explained in the earlier session:** it reads
   Honour/STATUS_HARD; packed `HEALTHBOOST_HARDCORE` = 15% + 1d20 and `CHAOS_HONOUR_BOOST` =
@@ -74,9 +87,10 @@
   `build/obs033-leader-race/hp-model-check.txt`; wild verification:
   `build/obs033-wild/verification.txt`. **Next:** no more forced spawning while the owner is in
   combat—clear overrides with `!chaos_force off`, run read-only `!chaos_diff`, and paste raw
-  same-GUID status/HP/level answers (plus the kit command GUID) for an existing actor. Then a
-  later closed-game build/install for `3f1ed93` and fresh wave + wild leader and production-cambion
-  checks. Do not rebuild/swap while the game is open; save/reload and Dev remain separate approvals.
+  same-GUID status/HP/level answers (plus the kit command GUID) for an existing actor. On the now-
+  installed `e4d7a816…`, use `!chaos_log` for same-GUID evidence and check fresh wave + wild leaders
+  and production cambion. Do not rebuild/swap while the game is open; save/reload and Dev remain
+  separate approvals.
 - **NATIVE-LEVEL DISPLAY SUFFIX + OBS032 CAMBION FIX — EXTENDED INSTALLED; LIVE TEST OPEN
   (2026-12-30, branch `feat/visual-chain-audit`; owner-approved strict build/install completed;
   owner-driven wave pass captured; no save, push, PR, or release).** Owner-selected behavior:
@@ -110,8 +124,8 @@
   0 findings, staged treasure 0/0, and the 2,144-row variant gate is fresh with 0 missing/stale.
   Reports/logs: `build/obs033-native-level-live/`. **Live update:** forced-wave results and the
   local leader fix are recorded in the OBS033 analysis entry above. Continue the targeted
-  wild-Beast/HP probe in `docs/disposable-text/033-analysis.md`; `3f1ed93` needs a later
-  closed-game reinstall and fresh leader check. Extended intentionally disables nemesis;
+  wild-Beast/HP probe in `docs/disposable-text/033-analysis.md`; `3f1ed93` is now installed per the
+  top entry and needs fresh wave + wild leader checks. Extended intentionally disables nemesis;
   save/reload and Dev remain separate approvals.
 - **OBS032 CAMBION CLOTHING LOOKUP FIX — INCLUDED IN OBS033 EXTENDED; PRODUCTION VISUAL VERIFICATION OPEN
   (code 2026-12-29; installed with OBS033 on 2026-12-30, branch `feat/visual-chain-audit`;
