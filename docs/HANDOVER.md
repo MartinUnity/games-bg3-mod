@@ -2,6 +2,28 @@
 
 ## Open right now
 
+- **INSTALL-8 DONE — scroll spell-level cap Extended INSTALLED (2026-12-30 ~19:50 CET,
+  owner-approved, BG3 confirmed closed).** Branch `fix-scroll-level-cap` @ `1601610`
+  (PR #74 OPEN — merge after in-game confirmation). Installed pak
+  `ChaosReinforcements-Extended.pak` SHA256 `9935a4ba…` (889,610 B) — byte-identical
+  to the `build/scroll-level-cap/` candidate (direct cp). Pre-install backup (v4.7
+  Extended `26c1227b…` + modsettings `a7fecf7e…`, verified unchanged post-install) in
+  `build/scroll-level-cap/pre-install/`; full record
+  `build/scroll-level-cap/verification.md`. Fix: caster scrolls capped by holder's
+  max spell-slot level = min(6, ceil(mlvl/2)) in `supportSlot` (owner ruling
+  2026-12-30, beta Sunbeam report); delta vs v4.7 = exactly `Equip.lua` + 4 `.lsf`
+  repack artifacts (roundtrip-proven), no meta.lsx change (version bump =
+  release-time decision). Gates: 31/31 sims incl. new `tools/sim_scroll_levels.py`
+  (26,065 checks; 6,761 fail pre-fix = mutation proof), lint 24/0, pytest 123/1/26,
+  strict audits 0 findings + treasure 0/0 on both extracts. **Next: owner starts BG3
+  → in-game confirmation via `support:` lines in `Script Extender/ChaosReinforcements.log`
+  — a caster in a lvl-5 fight must never carry a scroll above spell level 3
+  (Sunbeam/ChainLightning/Disintegrate = 6, Cloudkill = 5); low-mlvl casters in
+  high-tier groups should still carry lower-band scrolls. If an over-level scroll
+  appears anyway, check for a vanilla treasure-table source (different channel).
+  Copy the session log to `docs/disposable-text/` after play. If confirmed: merge
+  PR #74, then cut a release (version bump + both-variant builds per
+  docs/release-cycle.md).**
 - **INSTALL-7 DONE — v4.7 Extended INSTALLED in the profile (2026-12-30 ~19:15 CET,
   owner-approved, BG3 confirmed closed by owner).** Installed pak
   `ChaosReinforcements-Extended.pak` SHA256 `26c1227b…` (888,650 B) — byte-identical
