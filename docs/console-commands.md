@@ -51,19 +51,24 @@ the approved build/install noted in their entries.
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
-| `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers, v4.8 nemesis tier): list the current values, step a knob, or set one exactly — knobs `chance\|round\|ladder\|odds\|size\|nemesis`; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
-| `!chaos_tune_next <knob>` | Same single step as casting the knob's shout (wrap included) | as above |
+| `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers, v4.8 nemesis tier, v4.8.1 Off position + console-only wave knobs): list the current values, step a knob, or set one exactly — knobs `chance\|round\|ladder\|odds\|size\|nemesis`; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
+| `!chaos_tune_next <knob>` | Same single step as the panel shout casts (wrap included); for the wave knobs (no panel shout since v4.8.1) this is the shout equivalent | as above |
 | `!chaos_pathprobe [m]` | v3.112 reachability witness (source-proven pattern, GOTCHAS §2; PROVEN live + shipped as the v3.113 pocket guard): pathfinds the host to a point N metres east (default 30 = the wild ring, positive control) and 300m straight up (negative control) via `BeginPathfindingImmediate` + `FindPath` (which returns `GoalFound`), logging FindPath/GoalFound/SearchComplete/DestinationReached/ErrorCause/waypoint count (§3.17) | nothing, read-only |
 | `!chaos_nemesis [status\|probe [join\|group]\|force [N]\|fleetest [kill]\|reptest [probe\|evil]\|trigger [ambush\|crash]\|reset]` | **Variant gate** (CHAOS_VARIANT stamp, dual-release-plan §8): v4.4 dev-only'd the party as a P1 hotfix (town/safe-place spawns); **2026-12-30 enabled on dev + extended** (core stays out) behind the shared location gate (`ChaosLocationGate`, the wild rules — §3.22) and the Easy/Normal/Hard tier knob (§3.14). On core paks every spawn route still refuses with a log line via the `nemesisEnabled()` gate. Recurring-nemesis-party MVP + phase-3 probe (packed+installed 2026-12-18, obs #018 fixes in): status prints the `ChaosNemesis` ledger roster + current party size; `probe` dumps the XP getters + `DB_Players` counts + tutorial-level flag + live XP values from `entity.Experience` (Total/CurrentLevel/NextLevelExperience — the phase-2 XP/party-size probe), raw arity-2 `DB_Is_InCombat` rows (both columns, for authoritative participant readback) and combat-join readbacks (`IsInCombat`, `CanJoinCombat`, `CombatGetGuidFor`, `GetCombatGroupID`, enter/join radii); `probe join` is a console-only probe that tries `SetFaction(EVIL)` + `SetCanJoinCombat(1)` + `EnterCombat` on every living active member and logs immediate readbacks (rerun `probe` after ~8s for settled state (018-24: immediate reads can still be 0/nil)); `probe group` is the separate vanilla shared-group route (`SetCombatGroupID` + `SetCombatGroupAndEnterCombat`) with the host group left unchanged; combat probes also dump positions, host distances, and actual combat-party enumeration; `force [N]` spawns N roster members at the host now (default = party-size row of the owner's size table; pre-fix members spawn via same-build template substitution); **every spawned member is armed with the phase-3 death→resurrect→Invulnerable→flee-sprint→despawn chain** (500 ms IsDead poll, flee point fixed at arm time = host + 25 m on X; sprint ordered TWICE +4.5 s apart per the MMM timeline, random corny overhead line at the first order, despawn ~8.5 s after death); `fleetest [kill]` spawns one neutral body on top of the host (1-HP setup after a 1 s settle) and arms the MMM death→resurrect→Invulnerable→flee-sprint→despawn chain, driven by a **500 ms IsDead poll** (the Died event never fires for our spawns; load-time listener kept as backup) with per-step logging (`kill` = hands-free auto-kill after 3 s); `reptest [probe|evil]` spawns three passive bodies around the host — chaost (CHAOST class-build), poolguard (vanilla pool Duergar Guard Melee, the same template CHAOST uses as its dwarf_f donor) and wolf (negative control) — and maps faction reads: `Osi.GetFaction` WORKS + `Osi.IsDead` logged every round (obs #018-4/5), `entity.Faction` field values are dumped, and `evil` mode additionally SetFaction(EVIL) on chaost + poolguard (wolf stays neutral control) with a 2 s delayed re-probe (GetFaction can be stale after SetFaction); owner kills the bodies, watches for floating reputation text, then `reptest probe` re-reads host + all guids; `reset` clears the roster ledger **and the per-level trigger ledger** (`ChaosNemesisTrigger`, so save+load cannot re-roll or refund the budget); `trigger` dumps the per-level encounter budget + channel flags + live XP progress % (restored from the ledger on load), and `trigger ambush` / `trigger crash` force a channel spawn — console test routes that bypass the XP/budget/camp gates like `force` and spend no budget. Automatic channels: **ambush spends on aggro** (engagement; a waiting party found with any member IsInCombat also counts as engaged - spends and clears the waiting state so fleeing despawns them), crash spends at spawn; the ambush centre is pathable-only via Wild.lua's exported `WildFindSpot` (walkable + reachable, v3.113 pocket guard); v3.125 additionally validates the exact centre and every member's jitter with `WildValidateSpot`, skips automatic invalid centres, uses the host as the forced-test fallback, and logs a 2 s `placement check` drift witness (warning only, no automatic repair); v3.126 automatic aggro also sends `SetCanJoinCombat(1)` + `EnterCombat` for members outside combat (018-24), without issuing a new explicit join for members already fighting; a party left out of combat is swept after a 20 min TTL so the one-party gate reopens | `force`/`fleetest`/`reptest` deliberately **bypass the ^TUT_ tutorial gate** (console test routes); automatic ambush/crash channels are gated by tutorial/XP/budget/camp/load-grace |
 
 ## 2. Non-console equivalent
 
-**The settings panel** (v3.91, extended by v3.92): one toggle passive button — **"Chaos: Settings
+**The settings panel** (v3.91, extended by v3.92, slimmed by v4.8.1): one toggle passive button — **"Chaos: Settings
 Panel"** — sits on the **host character's** action bar (granted automatically). Toggle it ON and
-ten shouts appear next to it: the two switches (`Chaos Wilds`, `Chaos Reinforce`), the six
-stepping knobs — `Chaos Tune: Wave Chance / Arrival Round / Escalation Waves / Ladder Odds / Wave
-Size / Nemesis Tier` (one button each, cast = one step up, wraps after the highest),
-`Chaos Tune: Revert To Defaults`, and **`Chaos: Despawn All`** (v4.2 — one cast removes everything the mod spawned, same as `!chaos_despawn`; §3.18). Toggle OFF and they all vanish; the values stay. Opening the panel toasts the current
+five shouts appear next to it: the two switches (`Chaos Wilds`, `Chaos Reinforce`),
+`Chaos Tune: Nemesis Tier` (cast = one step up, wraps after the highest; **its name shows the
+current setting**, e.g. "Chaos Tune: Nemesis Tier (current: Normal)" — v4.8.1 runtime loca
+override), `Chaos Tune: Revert To Defaults`, and **`Chaos: Despawn All`** (v4.2 — one cast
+removes everything the mod spawned, same as `!chaos_despawn`; §3.18). The five wave tuning
+knobs (Wave Chance / Arrival Round / Escalation Waves / Ladder Odds / Wave Size) were
+**removed from the panel in v4.8.1** (owner: clutter) — they stay fully drivable from the
+console via `!chaos_tune` (§3.14). Toggle OFF and the shouts vanish; the values stay. Opening
+the panel toasts the current
 numbers (`ceiling 10% | grace round 2 | cooldown 30 | ramp 0.8 | wave size 1x | nemesis tier
 Normal`, `*` marks the bent ones), and every tuning cast toasts the new value (§3.14).
 Same state as `!chaos_toggle` / `!chaos_tune`; `!chaos_menu on|off` drives the same panel from the
@@ -689,15 +694,17 @@ compare stays (combat toasts 3 s vs the 10 s load-time summaries) without needin
 
 ### 3.14 `!chaos_tune` / `!chaos_tune_next` — the numbers, live (v3.92)
 
-Built for the balance loop: the panel shouts step the reinforcement numbers, and this sets them
-exactly — no stats edit, no repack, no relaunch. Every decision re-reads `diffProfile()` at roll
-time, so a change lands on the **next** roll (a wave already armed for the current fight keeps its
-plan).
+Built for the balance loop: this sets the reinforcement numbers exactly — no stats edit, no
+repack, no relaunch. Every decision re-reads `diffProfile()` at roll time, so a change lands on
+the **next** roll (a wave already armed for the current fight keeps its plan). Since v4.8.1 the
+five wave knobs are **console-only** (their panel shouts were removed at owner request); the
+nemesis tier keeps its panel shout.
 
 ```
 !chaos_tune                  # the live line for this difficulty + the knob table
-!chaos_tune chance           # one step up, same as casting the shout (wraps at the top)
+!chaos_tune chance           # one step up (wraps at the top)
 !chaos_tune odds 6           # jump straight to an index
+!chaos_tune nemesis 4        # nemesis tier straight to Off (v4.8.1)
 !chaos_tune reset            # this difficulty back to its defaults
 ```
 
@@ -708,13 +715,15 @@ plan).
 | `ladder` | `cooldownBudget` — escalation cooldown budget (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 |
 | `odds` | `ramp` — the per-round escalation ramp (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 |
 | `size` | `budgetMul` — how big a wave is (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 1.75 |
-| `nemesis` | the **nemesis party tier** (v4.8, owner 2026-12-30) — read by Nemesis.lua at trigger time via `TuneNemesisTier()`, NOT merged into `diffProfile()` | Easy (level bump −2, budget rand 0–1 + pity counter, ambush channel off) / **Normal (default = the playtested sweet spot)** / Hard (level bump +2, otherwise Normal) |
+| `nemesis` | the **nemesis party tier** (v4.8, owner 2026-12-30; v4.8.1 adds Off) — read by Nemesis.lua at trigger time via `TuneNemesisTier()`, NOT merged into `diffProfile()` | Easy (level bump −2, budget rand 0–1 + pity counter, ambush channel off) / **Normal (default = the playtested sweet spot)** / Hard (level bump +2, otherwise Normal) / **Off (v4.8.1: team fully inert — no triggers, no force spawns, no budget/pity accrual)** |
 
 Knobs are factors on the difficulty you are playing, so Tactician stays Tactician and Honour keeps
 its own vanilla numbers; landing back on the default index clears a knob. Bent values are marked
 `*` in the summary, shown on the panel-open toast, printed after every cast, and listed by
 `!chaos_status` (`tuning (tactician): ...`). They persist in `ChaosReinforcements.tune` and are
-logged at load — never silently on.
+logged at load — never silently on. **The tune file stores knob positions by INDEX — only ever
+append new positions to a knob's value list, never insert or reorder** (v4.8.1 appended Off as
+position 4 for exactly this reason; GOTCHAS §18).
 Still console-only (not knobs): `stackMin/stackMax` (the miss ratchet), `wild`/`heartbeatMs`,
 `secondWaveMax`, `extraDice`, `leader`, `maxSpawns`, `chanceType`.
 
@@ -1072,15 +1081,25 @@ The nemesis party (recurring named rival team) is difficulty-tiered in-game and 
 like the wild groups:
 
 - **Tier knob** — `Chaos Tune: Nemesis Tier` panel shout (or `!chaos_tune nemesis [index]`):
-  cycles **Easy → Normal → Hard** (wraps). Easy: team levels −2, per-level budget rand(0–1)
+  cycles **Easy → Normal → Hard → Off** (wraps; v4.8.1 added Off). The shout's **name shows the
+  current setting** ("Chaos Tune: Nemesis Tier (current: Normal)") via a runtime loca override
+  (Tune.lua `pushNemesisTitle` + Client/TuneTextClient.lua over the ChaosTuneText net channel;
+  re-applied on every load — client log `ChaosReinforcements_client.log` shows the writes).
+  Easy: team levels −2, per-level budget rand(0–1)
   with a **pity counter** (a level that passed with no spawn forces the next budget roll to
   ≥1 — it guarantees the budget roll, not the encounter; the 34% XP gate and channel
   conditions still apply), and the **ambush channel disabled** (crash-into-combat only).
   **Normal (default) is the playtested sweet spot** (owner playtest 2026-12-30). Hard:
-  team levels +2, otherwise Normal. The tier is read at trigger/spawn time
+  team levels +2, otherwise Normal. **Off (v4.8.1, owner: the beta tester can disable the
+  team without leaving the newest release)**: fully inert like the old dev-only gate — no
+  automatic triggers, no console force spawns, no budget rolls and no pity accrual while off
+  (disabled levels never count as zero-spawn pity debt); a waiting unengaged ambush is
+  cancelled on the next heartbeat (no budget spent); an active party finishes the fight and
+  cleans up via the usual disengage/TTL paths; re-enabling on the same level restores the
+  ledger budget/spent, at a new level rolls fresh. The tier is read at trigger/spawn time
   (`TuneNemesisTier()`), so a change lands on the next spawn; it persists per difficulty
   in `ChaosReinforcements.tune` like every other knob. `!chaos_nemesis trigger` dumps the
-  current tier + pity debt.
+  current tier + pity debt (and runs no upkeep while Off).
 - **Location gate** — both automatic channels (ambush, crash) pass `ChaosLocationGate`
   (Common.lua), the wild groups' rules adopted as one shared pipeline: `^WLD_` level
   allowlist, live region + crime-region safe havens (grove, camp, cinematics, vistas, the

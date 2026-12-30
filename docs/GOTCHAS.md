@@ -1847,3 +1847,31 @@ Consequences:
   the ambush channel. Knob gotcha: `defaultIndex` needs the new `spec.defaultValue` field
   for non-factor knobs, and `valueText` needs a `spec.labels` branch — factor-knob defaults
   (value == 1) would otherwise default the tier to Easy.
+
+## 18. Tune knob indices are persisted, runtime loca overrides, removing a panel shout (2026-12-30, feat-nemesis-off / v4.8.1)
+
+- **Tune knob positions are persisted by INDEX** (`ChaosReinforcements.tune` stores
+  `tier:knob=idx`). Only ever APPEND new positions to a knob's `values` list — never insert
+  or reorder — or every existing settings file silently changes meaning. v4.8.1 appended the
+  nemesis Off position as index 4 for exactly this reason (indices 1-3 = Easy/Normal/Hard
+  unchanged). `restore()` validates `1 <= idx <= #values`, so a shrunk list drops old settings
+  with a log line; a reordered list corrupts them silently.
+- **`Ext.Loca.UpdateTranslatedString(handle, text)` exists** (vendored API doc "Localization -
+  Ext.Loca") and overrides a loca entry at RUNTIME — used in v4.8.1 to make the Nemesis Tier
+  shout's name carry the current setting ("Chaos Tune: Nemesis Tier (current: Normal)").
+  Caveats: (a) the override is NOT persisted — a load resets loca to the pak strings, so
+  re-apply on every `SessionLoaded` and after every change; (b) tooltips render in the CLIENT
+  state while our tuning logic lives in Server Lua — whether a server-side loca write alone
+  reaches the client tooltip is UNVERIFIED, so v4.8.1 writes both sides: the server write plus
+  a broadcast over a net channel (`Shared/Channels.lua Channels.TuneText`) that
+  `Client/TuneTextClient.lua` applies client-side (the proven Announce pattern). Both sides
+  log their write result (server `ChaosReinforcements.log`, client
+  `ChaosReinforcements_client.log`) — check those lines first when the title text misbehaves.
+- **Removing a panel shout = three wiring places plus the Lua dispatch**: the `new entry` block
+  in `CHAOS_Spells.txt`, its `UnlockSpell(...)` segment in the `CHAOS_CONFIG_MENU` Boosts line
+  (`CHAOS_Config.txt`), its name+description `content` lines in the loca xml (the .loca is
+  rebuilt from the xml at pack time via `divine.sh -a convert-loca`), and the knob spec's
+  `spell = "..."` field in Tune.lua (the `SPELL_TO_KNOB` loop must guard nil — v4.8.1 removed
+  the five wave shouts this way; the knobs themselves stay console-driven via `!chaos_tune`).
+  A leftover `UnlockSpell` of a nonexistent spell is silently ignored by the game —
+  `tools/sim_tune.py` check_wiring now asserts the removed shouts/handles are gone.

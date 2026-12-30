@@ -111,8 +111,11 @@ authority — grep it, don't enumerate here). Open items: `docs/HANDOVER.md`.
   (arity 2) **does fire** — `TurnStarted` is insurance only.
 - ⚠️ Options UI = vanilla stats, not code (passive → status → `UnlockSpell` boosts in
   `CHAOS_Config.txt`); a new option = shout + one `UnlockSpell` — never `Osi.AddSpell`.
+  Removing a shout = spell entry + UnlockSpell + loca handles + the Tune.lua `spell` field
+  (GOTCHAS §18). v4.8.1: the 5 wave tune shouts are gone; knobs are console-only.
 - ⚠️ Live tuning (`Server/Tune.lua`) hooks the ONE read point `diffProfile()`; raised
-  `reinforce` is dead unless `chanceCap` moves with it (GOTCHAS §4).
+  `reinforce` is dead unless `chanceCap` moves with it (GOTCHAS §4). Knob positions persist
+  by INDEX in the tune file — only append new positions, never reorder (GOTCHAS §18).
 
 ## Validate after touching things
 

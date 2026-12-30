@@ -2,6 +2,28 @@
 
 ## Open right now
 
+- **FEAT IN PROGRESS — v4.8.1 changes on branch `feat-nemesis-off` @ `9dd01cb` (local only,
+  NOT pushed).** Owner 2026-12-30 evening, right after v4.8 shipped: (1) nemesis **Off** as
+  the tier knob's 4th position (appended — persisted indices 1-3 stay stable) so the beta
+  tester can disable the team without leaving the newest release; Off = fully inert like the
+  old dev-only gate (no triggers, no console force spawns, no budget rolls and no pity
+  accrual while off — the gate zeroes `NEM_TRIG.level` before the upkeep; the ledger line
+  survives so same-level re-enable restores budget/spent; a waiting unengaged ambush is
+  cancelled on the next heartbeat with no spend; an active party finishes the fight).
+  (2) The five wave tune shouts REMOVED from the panel (owner: "they just clutter everything
+  up") — spell entries + UnlockSpell lines + loca handles deleted; the knobs stay
+  console-driven via `!chaos_tune`. (3) The Nemesis Tier shout's name now shows the current
+  setting ("Chaos Tune: Nemesis Tier (current: Normal)") via runtime loca override
+  (`Ext.Loca.UpdateTranslatedString`): server write + client write over the new ChaosTuneText
+  net channel (`Client/TuneTextClient.lua`) — client-tooltip visibility UNVERIFIED, both
+  sides log their write (check `ChaosReinforcements_client.log`). Gates at commit: lint 25/0,
+  pytest 123/1/26, 32/32 sims (nemesis 887/887 incl. new section 50 Off; sim_tune new
+  section 12 + removal wiring checks), spell gates OK, treasure 0/364, boost overlap OK,
+  pack entries PASS, variant review OK. **Next: cut release v4.8.1 (Version64 bump + both
+  variant builds per docs/release-cycle.md), publish on owner say-so, install the released
+  Extended for the owner (fresh approval, BG3 closed).** Docs: console-commands §2/§3.14/
+  §3.22, chaos-engine.md, GOTCHAS §18, AGENTS.md landmines.
+
 - **INSTALL-10 DONE — RELEASED v4.8 Extended pak INSTALLED (2026-12-30 21:24 CET,
   owner-approved, BG3 confirmed closed; variant swap Dev → Extended release).**
   Installed `ChaosReinforcements-Extended.pak` SHA256 `07eef6ab…` (896,654 B) —

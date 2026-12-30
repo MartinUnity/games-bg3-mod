@@ -210,6 +210,11 @@ when they graduate. Date each entry; delete when done or rejected.
   pattern lists (level templates, area tags, Osiris DBs), more safe havens as discovery
   logs map them (add to the Common.lua pattern lists), and whether core should ever get
   nemesis.
+  **2026-12-30 evening (v4.8.1, feat-nemesis-off):** the tier knob gained an **Off**
+  position — the beta escape hatch (owner: if nemesis is a big problem for the beta
+  tester, he can switch it off in-game and keep reporting on the newest releases).
+  Off = fully inert (no triggers/force spawns/budget/pity accrual; waiting ambush
+  cancelled on the next heartbeat; active party finishes the fight).
   Fold in the confirmed-ours Shadow Mastiff Alpha incident (owner 2026-12-28:
   mastiffs don't spawn before act 3 and this is the only mod that dynamically
   spawns mobs, so it was ours): it appeared vs a party <lvl5 and survived
