@@ -600,6 +600,24 @@ per-type budget shares, 8+ `budgetMul` bump (only if beta still finds 8+ too eas
 
 ## Beta follow-ups (owner decisions 2026-12-27)
 
+- **Scroll spell-level cap — FIXED on branch `fix-scroll-level-cap`, UNRELEASED
+  (beta report + owner ruling 2026-12-30)**: the beta tester's lvl-5 fight dropped
+  a "Scroll of Sunbeam" (BG3 lvl-6 spell, needs lvl-11 slots). Root cause:
+  `supportSlot` (Server/Equip.lua) picked scrolls by GROUP-TIER band, and band 3
+  mixes spell levels 3-6. Fix: caster scrolls capped by the holder's max
+  spell-slot level = ROUNDUP(mlvl/2) cap 6 (lvl2 spells from char lvl 3, lvl3
+  from 5, lvl4 from 7, lvl5 from 9, lvl6 from 11; mlvl = entry.fixedLevel or the
+  encounter base level); band clamped so low-mlvl casters in high-tier groups
+  still draw lower-band scrolls instead of nothing; pick filter fails closed
+  inside band 3. Spell levels cross-checked vs `tools/spell_registry.py` +
+  `docs/wiki-dumps` (BG3 deviates from 5e: **Fly is lvl 3, not 5**). Casters vs
+  non-casters were already distinguished (only caster-role mobs draw scrolls).
+  Gates: new `tools/sim_scroll_levels.py` 26065 checks (6761 fail pre-fix =
+  mutation proof, incl. Sunbeam at mlvl 5), full suite 31/31 sims + lint 24/0 +
+  pytest 123/1/26. Next: owner review, build + install approval (BG3 closed),
+  in-game confirmation via the `support:` log lines — if a future over-level
+  scroll shows up anyway, check whether it came from a vanilla treasure table
+  (different channel, not the support slot).
 - **Full V5 Core/Extended in-game validation — deferred past the v4.3 beta**: especially
   Core mobs whose `Equip.lua` gear refs resolve to Extended-only entries. The owner
   explicitly deferred this until after beta feedback; do not mark it complete.

@@ -711,6 +711,44 @@ local SUPPORT_POOLS = {
     },
 }
 
+-- owner ruling 2026-12-30 (beta report: a lvl-5 fight dropped a lvl-6 Sunbeam
+-- scroll): BG3 spell level per scroll, cross-checked against tools/spell_registry.py
+-- (vanilla pak census) and docs/wiki-dumps (bg3.wiki). BG3 deviates from 5e -
+-- Fly is lvl 3 here, not 5.
+local SCROLL_SPELL_LEVEL = {
+    ["LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e"] = 1,
+    ["LOOT_SCROLL_BurningHands_bc00df72-3c98-4bf2-9650-28e08f79b57c"] = 1,
+    ["LOOT_SCROLL_ChromaticOrb_c6aef37e-bc4d-46e7-a963-15b4cd8163bd"] = 1,
+    ["LOOT_SCROLL_WitchBolt_e69f52a4-3d86-4f08-a9b4-c70ba4cc3070"] = 1,
+    ["LOOT_SCROLL_Thunderwave_94caa680-50b8-46b1-b775-19150d783b2f"] = 1,
+    ["LOOT_SCROLL_Web_2eedb4ac-47fa-4039-9684-8b4bb0923a26"] = 2,
+    ["LOOT_SCROLL_Shatter_2ad118cb-b11f-45ca-a206-7575bbbaccc6"] = 2,
+    ["LOOT_SCROLL_Fireball_79d2bb95-53fc-4e41-a004-5e1b83db8de7"] = 3,
+    ["LOOT_SCROLL_Fly_1df15994-c860-4930-beed-3135b74025fa"] = 3,
+    ["LOOT_SCROLL_Confusion_7634cc33-d16b-4640-ba7c-8c6a26653591"] = 4,
+    ["LOOT_SCROLL_WallOfFire_0f3c7369-d0bd-4b97-960d-1407f4c8eebf"] = 4,
+    ["LOOT_SCROLL_Cloudkill_0e793d2d-1cd7-4b90-a71b-821423e50969"] = 5,
+    ["LOOT_SCROLL_ChainLightning_13105f7d-55fa-4292-abfe-b9d80054b48e"] = 6,
+    ["LOOT_SCROLL_Sunbeam_049d70c4-7ea3-4b6c-af6f-44dab7813a89"] = 6,
+    ["LOOT_SCROLL_Disintegrate_3f737706-57ca-45e6-b0d1-45238da76329"] = 6,
+}
+
+-- holder's max spell-slot level = ROUNDUP(mlvl/2), cap 6 (owner rule 2026-12-30:
+-- lvl2 spells from char lvl 3, lvl3 from 5, lvl4 from 7, lvl5 from 9, lvl6 from 11).
+-- mlvl = entry.fixedLevel or the encounter base level (EquipMob), so pool mobs are
+-- capped by the fight's level and team templates by their baked rung.
+local function maxScrollSpellLevel(mlvl)
+    return math.min(6, math.ceil((mlvl or 1) / 2))
+end
+
+-- highest pool band a holder of this level can draw from without the pick filter
+-- emptying the pool: cap 1 -> band 1, cap 2 -> band 2, cap 3+ -> band 3 (band 3
+-- still mixes levels 3-6, so the pick filter in supportSlot stays the enforcement).
+local function scrollBandForLevel(mlvl)
+    local c = maxScrollSpellLevel(mlvl)
+    return c <= 1 and 1 or (c == 2 and 2 or 3)
+end
+
 local function supportRoleFor(entry)
     -- v3.28: same name/role read as the weapon side (pool mobs now get caster scrolls
     -- and ranged arrow stacks too); team healers keep the melee kit (poisons/grenades,
@@ -723,14 +761,22 @@ local function supportSlot(entry, groupTier, tier, mlvl)
     local gt = groupTier or 1
     local band = gt + (tier >= 3 and 1 or 0)
     band = math.max(1, math.min(band, 3))
+    local role = supportRoleFor(entry)
+    -- owner ruling 2026-12-30 (beta report: a lvl-5 fight dropped a lvl-6 Sunbeam
+    -- scroll): a caster's scrolls are capped by the HOLDER's max spell-slot level
+    -- (maxScrollSpellLevel). The band clamp keeps low-mlvl casters in high-tier
+    -- groups equipped from a lower pool instead of getting nothing; the pick filter
+    -- below enforces the cap inside band 3, which mixes spell levels 3-6.
+    if role == "caster" then
+        band = math.min(band, scrollBandForLevel(mlvl))
+    end
     local cap = math.min(gt + (tier >= 3 and 1 or 0) + (tier == 4 and 1 or 0), 4)
     local p = (tier == 1 and 30) or (tier == 2 and 60) or (tier == 3 and 80) or 100
     local n = 0
     for _ = 1, cap do
         if rand(1, 100) <= p then n = n + 1 end
     end
-    if n == 0 then return supportRoleFor(entry), band, nil end
-    local role = supportRoleFor(entry)
+    if n == 0 then return role, band, nil end
     local pool = SUPPORT_POOLS[role][band]
     local picked = {}
     local spikyPicked = false
@@ -759,11 +805,24 @@ local function supportSlot(entry, groupTier, tier, mlvl)
                 spikyPicked = true
             end
         end
-        local qty = 1
-        if role == "ranged" and not SPIKY_ARROWS[t] then
-            qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- plain arrows come in stacks
+        if role == "caster" and (SCROLL_SPELL_LEVEL[t] or 1) > maxScrollSpellLevel(mlvl) then
+            -- over the holder's slot level: reroll within the pool, fail closed
+            -- (skip the pick) rather than grant a scroll the holder could never cast
+            local alt = {}
+            for _, cand in ipairs(pool) do
+                if (SCROLL_SPELL_LEVEL[cand] or 1) <= maxScrollSpellLevel(mlvl) then
+                    alt[#alt + 1] = cand
+                end
+            end
+            if #alt > 0 then t = alt[rand(1, #alt)] else t = nil end
         end
-        picked[#picked + 1] = { t, qty }
+        if t then
+            local qty = 1
+            if role == "ranged" and not SPIKY_ARROWS[t] then
+                qty = rand(3, 5) + (tier >= 3 and 1 or 0)   -- plain arrows come in stacks
+            end
+            picked[#picked + 1] = { t, qty }
+        end
     end
     return role, band, picked
 end
