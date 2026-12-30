@@ -46,7 +46,7 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ```text
 OBS037   live tag verification on install-4   STEPS 1-2 DONE: name engine-known, template-borne tags proven; persistence on reloaded actors open
 A+B      pool-mode runtime tagging (CHAOS_TAG constant) + readonly probe mode   INSTALLED (install-5, pak d1e12fd8…), obs 038 pending
-OBS038   live verification of A+B on install-5   COMPLETE: team-mode regression, persistence proven, !chaos_log tag column live, pool-mode tagging proven
+OBS038   live verification of A+B on install-5   COMPLETE: team-mode regression, BOTH tag mechanisms persist across save/reload, !chaos_log tag column live, pool-mode tagging proven
 INSTALL-4  strict Extended install of the CHAOS_Spawn tag minting (owner-approved)  INSTALLED (pak e6a144a8…)
 edb9e68 feat: mint CHAOS_Spawn ownership tag offline (Option A)   INSTALLED (install-4), obs 037 pending
 OPTION-A tag minting implemented offline (gen_spawn_tag.py + patched masters)  DONE, GATES GREEN; install + obs 037 need owner approval
@@ -360,9 +360,12 @@ first in component, IsTagged full/raw 1/1 — vanilla template, so the tag came 
 tagAsOurs' runtime SetTag at spawn; pool-mode gap closed. The readonly mode worked live on
 its first runs. Captures + analyses: `docs/disposable-text/038-*` (gitignored).
 
-**Open / optional (no approval requested yet):** (1) runtime-set tag persistence across
-save/reload (quicksave with the beast pack alive, load, readonly the Raven again);
-(2) donor-tag additivity; (3) probe-design caveat from 038-1 — the MUTATING probe's
+**038-6 addendum: RUNTIME-SET PERSISTENCE PROVEN** — quicksave (QuickSave_356, copied
+pre-load to `build/obs038-install-5/save-pre-reload-2/`) with the beast pack alive, load,
+readonly on the reloaded Raven: identical component with our UUID first, IsTagged full/raw
+1/1. Both tag mechanisms (template-borne AND runtime-set) now verified persistent.
+
+**Open / optional (no approval requested yet):** (1) donor-tag additivity; (3) probe-design caveat from 038-1 — the MUTATING probe's
 unconditional candidate clear can strip production tags off pool-mode mobs (patch: skip
 the candidate clear when already present at run start; needs owner approval);
 (4) optional RESULT known-set summary-line patch. No push, PR, merge, release, or Dev swap

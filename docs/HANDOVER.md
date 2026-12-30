@@ -15,9 +15,12 @@
   12-mob pool-mode group; readonly on the Raven 80acccee-…: our UUID first in component,
   IsTagged full/raw 1/1 — vanilla CreatureDB template, so the tag came from tagAsOurs'
   runtime SetTag at spawn; pool-mode gap closed). The readonly mode (work item B) worked
-  live on its first runs. **Open / optional:** (1) runtime-set tag persistence across
-  save/reload (quicksave with the beast pack alive, load, readonly the Raven again);
-  (2) donor-tag additivity (vanilla donor tags on our minted child templates);
+  live on its first runs. **038-6 addendum: RUNTIME-SET PERSISTENCE ALSO PROVEN** (quicksave QuickSave_356 with the
+  beast pack alive, copied to build/obs038-install-5/save-pre-reload-2/, load, readonly the
+  reloaded Raven: identical component with our UUID first, IsTagged full/raw 1/1) — BOTH tag
+  mechanisms (template-borne AND runtime-set) now verified persistent across save/reload.
+  **Open / optional:** (1) donor-tag additivity (vanilla donor tags on our minted child
+  templates);
   (3) probe-design caveat from 038-1: the MUTATING probe's unconditional candidate clear
   can strip production tags off pool-mode mobs — patch (skip candidate clear when already
   present at run start) needs owner approval; (4) optional RESULT known-set summary-line
