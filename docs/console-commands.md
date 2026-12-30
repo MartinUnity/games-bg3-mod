@@ -46,6 +46,7 @@ the approved build/install noted in their entries.
 | `!chaos_gear [guid]` | Read-only actual-equipment witness (obs028): host by default or a specific GUID; logs identity + default equipment set, every weapon/armor slot as item GUID + `Osi.GetTemplate` template, EMPTY vs ERROR, and independent weapon/shield API controls (§3.10d) | nothing, read-only |
 | `!chaos_identityprobe [radius]` | Read-only registered **server-VM** identity/enumeration probe: API types, host passive/tag controls, registry positive control, ServerCharacter/around-position/UUID-map/variable scans, handle→GUID routes, raw nil/0 shapes, bounded errors and samples. Writes `Script Extender/Chaos_identity_probe.txt` (default radius 30, scan cap 5000, sample cap 25) (§3.19) | nothing; report + mod log only |
 | `!chaos_log [all]` | Read-only deterministic spawn-registry dump to `Script Extender/Chaos_spawn_log.txt`: canonical GUID union of eight in-memory/persistent sources, aliases/groups/names, live HP/abilities/statuses/spells/stats/gear. Host skipped; name ledger is **not** leader proof; no `leaders` filter (§3.19) | nothing; report + mod log only |
+| `!chaos_tagprobe <guid>` | **MUTATING OBS034 diagnostic — local commit `bd841a2`, NOT installed / approval pending.** On one explicit **living, registered, non-host mod spawn**, persists a report before writing, tries the hardcoded GUID-suffixed candidate `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3`, reads full/raw `IsTagged` + actual `Tag.Tags`, then synchronously `ClearTag`s before any timer; +500ms/+2s cleanup readbacks with at most one retry (§3.20) | one candidate SetTag/ClearTag pair (plus bounded cleanup retry) on that actor only; no spawn/delete/save/status/gear/level/faction/registry writes |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -824,19 +825,23 @@ defensively; vanilla actors are never touched because every guid comes from our 
 registries. A toast + log line summarize: `despawned N mob(s) + M corpse(s) (K kept,
 R refused); G group(s) cleared`. Limitations: mobs that are ours but in NO registry (true
 orphans from old saves) cannot be enumerated by the current registry union. Registered
-read-only `!chaos_identityprobe` and the wider `!chaos_log` now exist in local checkpoints
-`1734a16` / `e0fd58f` (§3.19), but are **not installed or live-proven**; despawn remains
-unchanged and registry-only until server enumeration acceptance. The nemesis reset re-arms
+read-only `!chaos_identityprobe` and the wider `!chaos_log` are installed and have live
+registry/ledger enumeration evidence (OBS034, §3.19); despawn remains unchanged and
+registry-only. The current `CHAOS_Spawn` tag channel is broken—the real component lacks the
+tag—so no tag-based expansion is authorized. The nemesis reset re-arms
 the system fresh on its next trigger roll (it resets, does not disable). Sim gate:
 `tools/sim_despawn_all.py` (52 checks).
 
 ### 3.19 `!chaos_identityprobe [radius]` / `!chaos_log [all]` — file-based identity evidence
 
 Local checkpoints **`1734a16`** (probe) and **`e0fd58f`** (log) register both commands in
-`BootstrapServer.lua`; they are not raw client-console Lua. **Offline harnesses are green, but
-neither command has been installed or accepted in the server VM yet.** They do not spawn,
-delete, apply/remove statuses, tag, equip, set levels, or clear/write registries. The only
-writes are the normal mod log and the named report file.
+`BootstrapServer.lua`; they are not raw client-console Lua. They are installed in Extended
+**838,222 bytes / `e4d7a816d75f6dc6ffb252d2fe3a14bb5a574c008e22d9f684dbf99df61c97b6`** and
+OBS034 has now exercised both on the live server VM. They do not spawn, delete, apply/remove
+statuses, tag, equip, set levels, or clear/write registries. The only writes are the normal
+mod log and the named report file. Local **`0734878`** subsequently fixes the invalid stat
+`Boosts` read described below; that fix is **not installed**. The separate mutating tag
+diagnostic is local **`bd841a2`**, also **not installed** (§3.20).
 
 #### `!chaos_identityprobe [radius]`
 
@@ -856,9 +861,17 @@ writes are the normal mod log and the named report file.
 - Handle→GUID fallback order is `Ext.Entity.HandleToUuid(handle)` → `handle.Uuid.EntityUuid`
   → `Ext.Entity.Get(handle).Uuid.EntityUuid`. Only plain GUID strings are retained. Raw
   false/nil answers stay raw: in particular host `IsTagged = nil` is not normalized to `0`.
-- **Still unproven live:** actual server availability, enumeration scope/cost, handle
-  conversion, and whether this finds a particular tagged orphan. Do not build automatic
-  despawn or Notable Features metadata on the declarations/offline stubs alone.
+- **Live OBS034:** every requested enumeration/handle API answered as a function on the
+  server. `HandleToUuid` resolved all 1,521 initial ServerCharacter handles and all 75
+  around-position handles; after nine production spawns the global scan rose to 1,530 (+9).
+  The UUID-map scan reached its intentional 5,000 cap. A radius-30 around-scan did not include
+  a group ~65m away (expected, not an enumeration failure). Registry controls found all nine.
+- **Tag channel is broken, not merely unproven:** the positive registry GUID and all nine log
+  records returned `Osi.IsTagged = nil`, and the living paladin's actual `TagComponent` had 13
+  UUID tags but no `CHAOS_Spawn`. Two arguments are correct; a third argument is refused as an
+  invalid arity. A known vanilla GUARD tag returned 1 in both full `NAME_GUID` and raw-UUID
+  forms. Do **not** build automatic despawn, Notable Features metadata, or periodic kills on
+  the current tag channel; see OBS034 and §3.20.
 
 #### `!chaos_log [all]`
 
@@ -882,21 +895,66 @@ writes are the normal mod log and the named report file.
   `source`, `warning`, `host`, and `summary` rows describe coverage. Tabs/CR/LF inside values
   are escaped. `creation-template` is static ledger metadata (currently the persistence
   probe); `rootTemplate` in `record` is a **live entity read**, not proof of the creation
-  template. HP, abilities, statuses, spellbook (40 unique entries cap), stat boosts, and the
-  existing 17-row `GearSnapshot` are read **live at dump time**, never pre-recorded as truth.
+  template. HP, abilities, statuses, spellbook (40 unique entries cap), supported stat fields,
+  and the existing 17-row `GearSnapshot` are read **live at dump time**, never pre-recorded as truth.
+- `stats` rows have the shape `stats guid stat DefaultBoosts boostsField passives`. On this SE
+  build character stats have no readable `Boosts` property; local `0734878` therefore emits
+  **`NOT_APPLICABLE:character-stat`** instead of probing it and adding console errors. The
+  summary keeps `warnings` for source warnings and adds **`statReadErrors`** for stat-read
+  failures, so a clean-looking `warnings=0` cannot hide those errors. The installed pak still
+  has the old invalid read until `0734878` is installed.
 - Persistent reads use `LedgerReadOnly`, which does **not** call `resolveBackend()` and therefore
   cannot trigger its write/read marker probe. If the backend is undecided/failed, existing
   modvar and host views are read without writes and merged with exact deduplication; the
   source note says `read-only view=…` and marks any partial view. No ledger is cleared or
   migrated by the command.
 
-Offline acceptance (real Lua source, lupa): `tools/sim_identity_probe.py` **65/65**;
-`tools/sim_identity_log.py` **69/69** plus **10/10** real Common read-only exporter checks;
-`tools/sim_nemesis.py` **845/845**. All **28/28** sim harnesses and **104 pytest passed / 1
-skipped / 26 subtests** pass at the checkpoint. Mutation copies for dropped varargs, false
-spell truncation, and the missing Nemesis snapshot fail as intended. Live acceptance still
-requires separate closed-game build/install approval; the currently installed pak does not
-contain these commands.
+Offline acceptance at local **`bd841a2`** (real Lua source, lupa): `tools/sim_identity_probe.py`
+**65/65**; `tools/sim_identity_log.py` **72/72** plus **10/10** real Common read-only exporter
+checks; `tools/sim_nemesis.py` **845/845**; `tools/sim_tag_probe.py` **60/60**. All **29/29**
+sim harnesses and **104 pytest passed / 1 skipped / 26 subtests** pass; Lua lint **23 files /
+0 errors**. The `0734878` pre-fix source fails exactly five intended stat-read checks; earlier
+mutation copies for dropped varargs, false spell truncation, and the missing Nemesis snapshot
+also fail as intended. Live evidence and captures are in `docs/disposable-text/034-*`.
+**The installed `e4d7a816…` pak predates both `0734878` and `bd841a2`; neither local fix is
+installed. Any new build/install needs fresh closed-game owner approval.**
+
+### 3.20 `!chaos_tagprobe <guid>` — MUTATING server tag diagnostic (OBS034)
+
+**Status: local commit `bd841a2`, offline-reviewed, NOT installed.** This command exists to
+settle why the current `CHAOS_Spawn` ownership tag is absent from real `TagComponent`s. It is
+not a read-only command and not a production fix. Raw client-console `SetTag` was inconclusive
+because raw Lua is client-side; this registered command runs on the server VM.
+
+- **Target gate:** one explicit raw or named GUID, canonicalized with `RawGuid`. It refuses an
+  invalid GUID, unavailable host, the host itself, a dead/unreadable-dead target, a target not
+  in `SpawnedRegistryGuids()`, or a missing entity/`Tag.Tags` component **before any write**.
+  Companions and vanilla actors therefore fail closed unless they are registered mod spawns.
+- **Candidate:** only `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` (raw UUID
+  `7dbec34c-6623-5560-9064-d31f69aeb3e3`), generated deterministically with UUIDv5. Production
+  adoption and namespace freezing are separate owner decisions.
+- **Evidence before mutation:** the report is saved before `SetTag`; if that initial save
+  fails, the command refuses to write. It then records combat, full/raw `Osi.IsTagged`, and the
+  actual `Tag.Tags` component. Both raw UUID, full `NAME_GUID`, and mixed storage shapes are
+  recognized; component evidence, not `IsTagged` alone, determines the immediate set result.
+- **Cleanup before timers:** `ClearTag` and an immediate component read happen synchronously
+  before any timer, with another report saved. Timer loss therefore cannot leave a newly
+  written tag that has not at least had a cleanup attempt and report. Post-clear +500ms and
+  +2s readbacks follow, with **at most one** additional `ClearTag` retry. Final results are
+  `CLEARED`, `RESIDUAL`, or `UNKNOWN`; `RESIDUAL` can include async settle lag, so read the
+  +500ms/retry rows rather than treating the final word alone as proof.
+- **Scope:** no spawn, delete, save, status, gear, level, faction, registry, or other mutation.
+  If a candidate is already present, `SetTag` is skipped and the run is cleanup-only. The
+  fixed report `Script Extender/Chaos_tag_probe.txt` is overwritten on each run; preserve it
+  after every supervised run. A currently registered living target is required—spawn first,
+  then choose one of its GUIDs. No save/reload is authorized as part of this probe.
+- **Verification:** `tools/sim_tag_probe.py` **60/60**, all **29/29** sims, **104 pytest /
+  1 skipped / 26 subtests**, Lua lint **23/0**. Two independent read-only reviews examined the
+  implementation; the second found no install blockers after the report/storage/cleanup
+  revisions. Plain-table stubs cannot prove live SE userdata, collection, timer, or `Osi.*`
+  behavior. Live server acceptance and any subsequent production `CHAOS_TAG` change remain
+  separate approvals. Evidence/review: `build/obs034-tag-probe-review/`,
+  `build/obs034-full-sims-v2/`, and `docs/disposable-text/034-5-server-probe-plan.md`.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

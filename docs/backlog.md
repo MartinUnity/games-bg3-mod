@@ -209,20 +209,32 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
-- **Spawn identity / entity enumeration — offline probe + log DONE; live acceptance and the
-  full metadata system remain P2 (owner idea 2026-12-30; commits `1734a16` / `e0fd58f`).**
-  `!chaos_identityprobe` and `!chaos_log` now have real-source offline harnesses and write
-  bounded file reports without entity/registry mutations. The log unions eight existing
-  registry/ledger sources with live HP/abilities/statuses/gear; it is not a world iterator and
-  has no `leaders` filter because the name ledger also contains ordinary renames. Next gate is
-  a separately approved closed-game install and owner-driven server-VM acceptance: enumeration
-  scope/cost, handle→GUID behavior, raw results, and whether tagged orphans are actually found.
-  Only after that should we add explicit nearby despawn or per-entity static creation metadata
-  (`Ext.Timer.ClockEpoch` candidate). A visible Notable Features passive, NPC `AddPassive`
-  grants and save persistence remain unproven/optional UI, not a prerequisite. Defer dynamic
-  CSV tooltip text and periodic automatic kills. Potential P1-enabling for stuck despawn /
-  Mastiff, but still behind the P1 HP/nemesis work. Current state and exact report formats:
-  HANDOVER top entry + `docs/console-commands.md` §3.19; durable API caveat in GOTCHAS.
+- **Spawn identity / entity enumeration — LIVE API + registry/log PASS; tag repair gate and
+  full metadata system remain P2 (owner idea 2026-12-30; installed `1734a16` / `e0fd58f`;
+  local uninstalled `0734878` / `bd841a2`; resume: `docs/OBS034-RESUME.md`).** OBS034 proved
+  the registered server enumeration/handle APIs live: 1,521 initial ServerCharacter handles and
+  75 around-position handles resolved with zero errors; nine production spawns raised the global
+  scan exactly +9. `!chaos_log` proved its canonical registry/ledger union and live HP/status/
+  gear reads on all nine. It remains **not a world iterator** and has no `leaders` filter because
+  the name ledger also contains ordinary renames. Host `ChaosUL_*` empty scans were inconclusive
+  (active backend = modvar), and tagged-orphan recovery is not proven.
+  **Current `CHAOS_Spawn` is broken:** registry-positive `IsTagged` returned nil and the real
+  `TagComponent` lacked the tag. Two-argument queries are valid; a known vanilla GUARD tag works
+  in full and raw-UUID forms. Raw client-console `SetTag` was inconclusive (client VM), not a
+  server verdict. Local `0734878` fixes the invalid stat `Boosts` read (72/72 + 10/10; pre-fix
+  fails five intended checks). Local `bd841a2` adds the supervised mutating server
+  `!chaos_tagprobe <guid>` (60/60; 29/29 sims; review2 no install blockers); **neither is
+  installed**. Next gate is fresh explicit closed-game install approval, then a fresh living
+  registered non-host target, preserved `Chaos_tag_probe.txt`, and a repeat `!chaos_log`.
+  Only proven server set + clear permits a separately approved production tag design.
+  Only after identity/enumeration/persistence proof should we add explicit nearby despawn or
+  per-entity static creation metadata (`Ext.Timer.ClockEpoch` candidate). A visible Notable
+  Features passive, NPC `AddPassive` grants and save persistence remain unproven/optional UI,
+  not a prerequisite. Defer dynamic CSV tooltip text and periodic automatic kills. Potential
+  P1-enabling for stuck despawn / Mastiff, but still behind the P1 HP/nemesis work; this update
+  does not change owner priorities. Exact command/decision tree and evidence:
+  `docs/OBS034-RESUME.md` §5–§9, HANDOVER top entry, `docs/console-commands.md` §3.19–§3.20,
+  and GOTCHAS.
 - **Native neutral-caster spell grants / old level-2-spell report (obs031, 2026-12-29).** The exact level-1 `HalfElves_Male_High_Zhentarim_Caster` has only six non-caster spellbook prototypes and one level-1 `d136c5d9-…` pool at 2/2, matching `NPC_Wizard` level 1; it has no actual caster spells and no level-2+ resource. All eight offline `Tiefling_Caster` candidates share `CommonNPCActions`, no native Equipment, `LevelOverride=-1`, mage archetype and the same AiHint. Thus slot progression alone does not explain castable spells, and the owner's earlier level-2-spell sighting is not reproduced. Park until the actual spell name/combat-log line is captured; then repeat `031-2-readback.lua` on that exact actor. Do not infer hidden levels from static NPC Vitality or the panel, and do not treat repeated `SpellUUID` output as spell identity. Evidence: `docs/disposable-text/031-3-review.md`, `031-3-console.txt`.
 - **Make full `gen_teams.py` regeneration safe before choosing it (obs029 review,
   2026-12-29; suggested PRIO 2, owner to prioritize).** Isolated baseline review in

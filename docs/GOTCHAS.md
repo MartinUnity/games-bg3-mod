@@ -230,10 +230,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   **every mob**, so the guard fired on enemy #1 and both the opening wave and the escalation wave
   were cancelled as "fight vs our own patrol". The faction is still fine as the faction we
   *spawn into* (hostility comes from it) — it just identifies nothing about who created the actor.
-  Ownership channels that do work: our registry (`markSpawned`, rebuilt on load from the
-  savegame-persistent `SpawnNames` ledger) and our own tag `CHAOS_Spawn` (`SetTag`/`IsTagged`,
-  tags survive saves). `isOurs` now returns the channel so a cancel can name its evidence.
-  Harness: `tools/sim_ownership.py`.
+  Ownership channel proven to work: our registry (`markSpawned`, rebuilt on load from the
+  savegame-persistent `SpawnNames` ledger). **The previously claimed `CHAOS_Spawn` tag channel
+  is DISPROVEN live by OBS034 (2026-12-30): the real `TagComponent` had no such tag. Do not
+  rely on it; see the latest tag finding at the end of this file.** `isOurs` returns the channel
+  so a cancel can name its evidence. Harness: `tools/sim_ownership.py` (offline stub evidence only).
 - **A combat roster is not a mob list.** `DB_Is_InCombat` + the `EnteredCombat` roster also carry
   items, decoders and surfaces: the obs #014 fight started over picked-up stolen goods, so
   potions, torches, bombs, mushroom piles, a toxic wall and decoder "fireflies" showed up as
@@ -1239,8 +1240,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   after `CreateAtObject` (settle window) — a single-shot name check silently no-ops and
   the mob can render "Not Found" (unresolved template loca) forever. Use a retry ladder,
   and remember spawn names in a savegame ModVar so a SessionLoaded sweep can re-fix mobs
-  that persisted through a save (their `CHAOS_Spawn` tag survives, the namefix does not
-  re-run).
+  that persisted through a save. **The old parenthetical claim that their `CHAOS_Spawn` tag
+  survives is DISPROVEN by OBS034; use SpawnNames/registry evidence, not that tag.**
 
 ## 7. Team templates (CHAOS_TEAMS / CHAOST ids)
 
@@ -1632,20 +1633,35 @@ Consequences:
   them as proof of clothing, and do not let derived `live-dressed` bypass composition
   review. Six residual index-gap IDs also occur as portrait/icon identifiers; that is
   not evidence of a body-bank definition or of a broken spawn.
-- **World-entity enumeration has an offline registered probe; live scope is still OPEN
-  (2026-12-30, commit `1734a16`).** The old categorical “no iterator” claim came from the
-  abbreviated v30 vendored API. A fuller `ExtIdeHelpers.lua` under loaded Many More Monsters
-  declares `Ext.Entity.GetAllEntities`, `GetAllEntitiesWithComponent`,
-  `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`, `HandleToUuid`/`UuidToHandle`, and
-  `Ext.Vars.GetEntitiesWithVariable`; `story_header.div:838-840` declares `HasPassive`,
-  `AddPassive`, and `RemovePassive`. `!chaos_identityprobe [radius]` now exercises the
-  candidates from a REQUIRED server file and writes `Script Extender/Chaos_identity_probe.txt`
-  (default radius 30, cap 5000, sample cap 25; raw nil/0 and failure routes preserved). Its
-  65/65 lupa checks prove the Lua logic only: raw console is still the client VM, and live
-  server availability, enumeration scope/cost, handle conversion, and orphan coverage remain
-  unaccepted. Current despawn stays registry-only; do not build automatic tag/passive sweeps
-  or dynamic Notable Features metadata from declarations/offline stubs. `Ext.Timer.ClockEpoch()`
-  remains the documented epoch candidate (`docs/vendor/bg3se-Lua-API.md:1608-1612`).
+- **World-entity enumeration APIs are LIVE-PROVEN on the server (OBS034, 2026-12-30;
+  installed Extended `e4d7a816…`).** The old categorical “no iterator” claim came from the
+  abbreviated v30 vendored API. `!chaos_identityprobe [radius]` ran as a registered server
+  command: `GetAllEntities`, `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`,
+  `GetEntitiesAroundPosition`, `HandleToUuid`/`UuidToHandle`,
+  `Ext.Vars.GetEntitiesWithVariable`, and `Ext.Timer.ClockEpoch` all answered `type=function`.
+  `HandleToUuid` resolved all 1,521 initial ServerCharacter handles and all 75 around-position
+  handles; nine production spawns raised the global scan to 1,530 (+9). The UUID-map scan hit
+  its intentional 5,000 cap. A radius-30 around-scan missed a group ~65m away as expected.
+  `!chaos_log` simultaneously proved the registry/ledger union and live HP/status/gear reads
+  on all nine. This does **not** prove tagged-orphan coverage or justify automatic despawn.
+- **⚠️ `CHAOS_Spawn` is currently a BROKEN ownership tag (OBS034, 2026-12-30).** The positive
+  registry GUID and all nine living records returned `Osi.IsTagged = nil`; the paladin's real
+  `TagComponent` contained 13 UUID tags but no `CHAOS_Spawn`. Two arguments are the valid
+  `IsTagged` arity—three fails explicitly. A known vanilla GUARD tag returned 1 in both full
+  `NAME_GUID` and raw-UUID forms; valid negative controls return 0. Vanilla root-template
+  `Tags` are `type="guid"`, while our current `CHAOS_TAG = "CHAOS_Spawn"` has no GUID suffix.
+  A raw client-console `SetTag` of GUID-suffixed candidate
+  `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` had no effect, but that write is
+  **inconclusive** because raw console is the client VM and combat/context was not isolated.
+  Local `bd841a2` adds a supervised registered-server `!chaos_tagprobe <guid>` (report before
+  write, living/registered/non-host gate, synchronous ClearTag before timers, bounded retry);
+  it is offline-green and **not installed**. Earlier statements that this tag works or survives
+  saves are superseded. Do not build tag-based despawn/metadata until live server proof.
+- **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
+  `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
+  stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits
+  `NOT_APPLICABLE:character-stat`, and adds `statReadErrors` to the summary; fixed harness
+  72/72 + 10/10 exporters, preserved pre-fix fails five intended checks. **Not installed.**
 - **Diagnostic ledger reads must not initialize the storage backend (2026-12-30, `e0fd58f`).**
   `resolveBackend()` proves modvar/host storage with a write/read marker, so calling ordinary
   `readLedger()` from a supposedly read-only report can mutate a variable on first use. New
