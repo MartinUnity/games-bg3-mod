@@ -310,6 +310,42 @@ def main():
           any(entry == "leader|Vex the Cruel [L7]" for entry in leader_entries()),
           leader_entries())
 
+    print("\n== F2. delayed ordinary naming cannot overwrite a leader ==")
+    reset_world()
+    set_entity("leader", "Dwarf Duelist")
+    set_level("leader", 12)
+    execute("VillainName = function () return 'Ygrul the Unforgiving' end")
+    execute("FlavorNameFix('leader', 'Dwarf Duelist')")
+    execute("SIM.leaderReturn = FlavorLeaderCommon('leader', false, true)")
+    run_all_timers()
+    check("a successful leader rename cancels the older ordinary namefix",
+          display_name("leader") == "Ygrul the Unforgiving [L12]", display_name("leader"))
+    check("the delayed ordinary attempt cannot replace the leader ledger entry",
+          leader_entries() == ["leader|Ygrul the Unforgiving [L12]"], leader_entries())
+
+    reset_world()
+    set_entity("leader", "Dwarf Duelist")
+    set_level("leader", 12)
+    execute("VillainName = function () return 'Ygrul the Unforgiving' end")
+    execute("FlavorNameFix('leader', 'Dwarf Duelist')")
+    run_timer()
+    execute("SIM.leaderReturn = FlavorLeaderCommon('leader', false, true)")
+    run_all_timers()
+    check("ordinary-first ordering still ends with the leader name",
+          display_name("leader") == "Ygrul the Unforgiving [L12]", display_name("leader"))
+
+    reset_world()
+    set_entity("leader", "Dwarf Duelist")
+    set_level("leader", 12)
+    execute("VillainName = function () return 'Ygrul the Unforgiving' end")
+    execute("rec.renameErrors.leader = true")
+    execute("FlavorNameFix('leader', 'Dwarf Duelist')")
+    execute("SIM.leaderReturn = FlavorLeaderCommon('leader', false, true)")
+    execute("rec.renameErrors.leader = nil")
+    run_all_timers()
+    check("a failed leader rename does not cancel the ordinary fallback",
+          display_name("leader") == "Dwarf Duelist [L12]", display_name("leader"))
+
     print("\n== G. save restore is suffix-aware and protects distinct leaders ==")
     reset_world()
     set_entity("mob", "Not Found")

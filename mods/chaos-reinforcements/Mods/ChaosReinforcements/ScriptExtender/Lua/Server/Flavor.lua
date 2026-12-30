@@ -182,6 +182,11 @@ local function nativeName(mob, name)
     return name, true
 end
 
+-- spawnCreature/spawnWildMob arm FlavorNameFix before their caller renames a leader.
+-- A successful leader rename invalidates that older ordinary attempt; unique token
+-- tables also make a newer FlavorNameFix cancel an older one without an ABA reuse.
+local NAME_FIX_TOKENS = {}
+
 -- rename via the story call, with a raw string as the "localized key"
 local function renameViaStory(created, name)
     local desired = nativeName(created, name)
@@ -190,7 +195,10 @@ local function renameViaStory(created, name)
         "->", desired)
     -- v3.57: the name lives in the SESSION's loca repository only, so remember the roll in
     -- the savegame-persistent ledger (Common.lua) and re-apply it on the next load.
-    if ok then pcall(RememberLeaderName, created, desired) end
+    if ok then
+        NAME_FIX_TOKENS[created] = nil   -- the villain name wins over the older fallback
+        pcall(RememberLeaderName, created, desired)
+    end
     -- once per session: dump the DisplayName component to learn its real fields
     if ok and not dnDumped then
         dnDumped = true
@@ -239,16 +247,23 @@ end
 -- gets the old fallback so the spawn does not remain nameless.
 function FlavorNameFix(mob, fallback)
     if not fallback or fallback == "" then return end
+    local token = {}
+    NAME_FIX_TOKENS[mob] = token
+    local function finish()
+        if NAME_FIX_TOKENS[mob] == token then NAME_FIX_TOKENS[mob] = nil end
+    end
     if RememberSpawnName then RememberSpawnName(mob, fallback) end
     local attempts = { 500, 2000, 5000, 15000, 30000 }
     local i = 0
     local function attempt()
         i = i + 1
         if i > #attempts then
+            finish()
             log("namefix: gave up reading name for", mob, "after", #attempts, "tries")
             return
         end
         pcall(Ext.Timer.WaitFor, attempts[i], function ()
+            if NAME_FIX_TOKENS[mob] ~= token then return end   -- cancelled/superseded
             local okE, ent = pcall(Ext.Entity.Get, mob)
             if not okE or not ent then return attempt() end
             local okD, dn = pcall(function () return ent.DisplayName end)
@@ -261,6 +276,7 @@ function FlavorNameFix(mob, fallback)
             if not labeled and i < #attempts then return attempt() end
             if not labeled and not blank then
                 log("namefix: level unavailable; keeping existing name for", mob, txt)
+                finish()
                 return
             end
             if blank or txt ~= desired then
@@ -269,6 +285,7 @@ function FlavorNameFix(mob, fallback)
                 if RememberLeaderName then pcall(RememberLeaderName, mob, desired) end
                 log("namefix:", mob, "(" .. txt .. ") ->", desired)
             end
+            finish()
         end)
     end
     attempt()
