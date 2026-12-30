@@ -46,7 +46,7 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ```text
 OBS037   live tag verification on install-4   STEPS 1-2 DONE: name engine-known, template-borne tags proven; persistence on reloaded actors open
 A+B      pool-mode runtime tagging (CHAOS_TAG constant) + readonly probe mode   INSTALLED (install-5, pak d1e12fd8…), obs 038 pending
-OBS038   live verification of A+B on install-5   NEXT, owner-driven (instructions in §5)
+OBS038   live verification of A+B on install-5   COMPLETE: team-mode regression, persistence proven, !chaos_log tag column live, pool-mode tagging proven
 INSTALL-4  strict Extended install of the CHAOS_Spawn tag minting (owner-approved)  INSTALLED (pak e6a144a8…)
 edb9e68 feat: mint CHAOS_Spawn ownership tag offline (Option A)   INSTALLED (install-4), obs 037 pending
 OPTION-A tag minting implemented offline (gen_spawn_tag.py + patched masters)  DONE, GATES GREEN; install + obs 037 need owner approval
@@ -263,7 +263,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — LIVE OBS 038 (owner-driven; install-5 DONE, pak `d1e12fd8…` installed)
+## 5. Status — OBS038 COMPLETE: tag channel fully verified live (install-5, pak `d1e12fd8…`)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -348,22 +348,25 @@ gate CHECK OK, strict audits PASS 0 findings + treasure 0/0, delta exactly the A
 round-trips; installed Lua matches the workspace except the variant stamp). Full record:
 `build/obs038-install-5/verification.md`. Work items A+B are now LIVE.
 
-**Next gate — LIVE OBS 038 (owner-driven; no further build/install needed):**
-1. **Pool-mode tagging (work item A):** spawn a natural wild group (or force one) and check
-   a pool-mode mob (Worg/Owlbear/Mimic… — CreatureDB vanilla templates) carries the tag:
-   `!chaos_tagprobe2 <guid> readonly` (zero writes, works on any actor) or `!chaos_log`
-   (tag column now reads the minted name). Expect `candidate.isTagged-full/raw a=1` and
-   `candidate-in-component present=true` — component sync is async, IsTagged is the
-   reliable immediate witness.
-2. **Save/reload persistence (the open question):** save, reload, then
-   `!chaos_tagprobe2 <reloaded-guid> readonly` on a pre-reload actor (e.g. a 037 group
-   member). The readonly mode skips the registry gate that refused them in 037-2/037-3.
-3. **Team-mode re-check:** a fresh team-mode spawn should still carry its template-borne
-   tag (readonly before-scan contains the raw UUID).
-4. **`!chaos_log` sanity:** tag column should show real values now.
-5. Preserve captures as observation 038 (`docs/disposable-text/link-log.py 038`; raw
-   captures stay gitignored). Donor-tag additivity remains unverified. No push, PR, merge,
-   release, or Dev swap is authorized.
+**OBS038 COMPLETE (2026-12-30, owner-driven on install-5):** all of install-5's changes
+verified live. 038-1 team-mode regression PASS (Goblin Paladin tagged from creation;
+template-borne, clear-RESIDUAL expected). 038-2 **PERSISTENCE PROVEN** — quicksave
+(QuickSave_355, copied pre-load to `build/obs038-install-5/save-pre-reload/`) + load +
+`!chaos_tagprobe2 <guid> readonly` on the reloaded Goblin Paladin: candidate-in-component
+present=true, IsTagged full/raw 1/1 — template-borne tags survive save/reload; legacy bare
+name still nil. 038-3 `!chaos_log` tag column live (all 5 live records tag=1). 038-5
+**WORK ITEM A PROVEN** — forced type Beast (pool mode), readonly on the Raven: our UUID
+first in component, IsTagged full/raw 1/1 — vanilla template, so the tag came from
+tagAsOurs' runtime SetTag at spawn; pool-mode gap closed. The readonly mode worked live on
+its first runs. Captures + analyses: `docs/disposable-text/038-*` (gitignored).
+
+**Open / optional (no approval requested yet):** (1) runtime-set tag persistence across
+save/reload (quicksave with the beast pack alive, load, readonly the Raven again);
+(2) donor-tag additivity; (3) probe-design caveat from 038-1 — the MUTATING probe's
+unconditional candidate clear can strip production tags off pool-mode mobs (patch: skip
+the candidate clear when already present at run start; needs owner approval);
+(4) optional RESULT known-set summary-line patch. No push, PR, merge, release, or Dev swap
+is authorized.
 
 Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
 `build/obs035-tagprobe2/` (sim 82/82, review record `review.md`); install-3 record:

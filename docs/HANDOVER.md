@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **OBS038 COMPLETE — install-5's changes all verified live; the CHAOS_Spawn ownership
+  channel is fully operational (2026-12-30, branch `feat/visual-chain-audit`; pak
+  `d1e12fd8…` installed; docs commit pending at time of writing).** Live results (captures
+  `docs/disposable-text/038-*`, analyses alongside): 038-1 team-mode regression PASS
+  (Goblin Paladin tagged from creation post-install-5, template-borne, clear-RESIDUAL as
+  expected); 038-2 **PERSISTENCE PROVEN** (quicksave QuickSave_355 copied to
+  build/obs038-install-5/save-pre-reload/ first, then load + readonly on the reloaded
+  Goblin Paladin: candidate-in-component present=true, IsTagged full/raw 1/1 — template-
+  borne tags survive save/reload; legacy bare name still nil); 038-3 `!chaos_log` tag
+  column live (all 5 live records tag=1); 038-5 **WORK ITEM A PROVEN** (forced type Beast →
+  12-mob pool-mode group; readonly on the Raven 80acccee-…: our UUID first in component,
+  IsTagged full/raw 1/1 — vanilla CreatureDB template, so the tag came from tagAsOurs'
+  runtime SetTag at spawn; pool-mode gap closed). The readonly mode (work item B) worked
+  live on its first runs. **Open / optional:** (1) runtime-set tag persistence across
+  save/reload (quicksave with the beast pack alive, load, readonly the Raven again);
+  (2) donor-tag additivity (vanilla donor tags on our minted child templates);
+  (3) probe-design caveat from 038-1: the MUTATING probe's unconditional candidate clear
+  can strip production tags off pool-mode mobs — patch (skip candidate clear when already
+  present at run start) needs owner approval; (4) optional RESULT known-set summary-line
+  patch. The install-5 entry below is the pak record; OBS037 entry below that is the
+  live-evidence + A+B implementation record.
 - **INSTALL-5 DONE — tag channel activation + readonly probe INSTALLED (strict Extended
   `d1e12fd8…`, 889,159 bytes, source `50ac0cc`); LIVE OBS 038 IS THE NEXT GATE, owner-driven
   (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 shut down;
