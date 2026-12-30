@@ -22,7 +22,7 @@
   clothing controls (formerly the P1 item, now marked parked). **Release prep:
   v4.6 Core+Extended built + verified locally on `release/v4.6`** (core pak
   b2e76bb3… / extended e4009bee…; meta Version64 bumped to 4.6.0.0; extended
-  content-identical to live-verified install-6 apart from the version stamp); push/PR/tag await the owner's word.
+  content-identical to live-verified install-6 apart from the version stamp); published 2026-12-30 as PR #69 (merge 3f0f6ab), annotated tag v4.6, GitHub release with both per-variant zips.
 - **OBS041 LIVE PASS — install-6 verified in play (2026-12-30):** 11 forced-Fiend
   cambion spawns this session, all [L1] female base (Mizora skin, fully clothed per
   owner eye tests), zero invisible males. Owner confirmed the female-only low-level
