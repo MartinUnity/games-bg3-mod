@@ -510,6 +510,10 @@ when they graduate. Date each entry; delete when done or rejected.
   verbatim); encounter scaling is the budget math (cost = hp/10 vs hostLevel × rand(2-4) ×
   profile), `MOB_HP_BOOST` is off. Anything vanilla gates on character level would see "1" —
   probe only if observed in play; do not chase.
+  **Superseded in part 2026-12-29:** the owner explicitly selected a display-name-only
+  `[L<n>]` suffix using post-spawn `Osi.GetLevel` (see the newest HANDOVER entry and
+  `tools/sim_native_level_names.py`). This does not revive `SetLevel`, native stat scaling,
+  or a claim that the suffix is an encounter/budget level; the old mechanics warning stands.
 - **Spiky arrow stacks (owner bug report 2026-12-18 — FIXED in v3.109, branch
   `fix-spiky-arrow-stacks`)**: a mlvl-11 hunter rolled a 5-arrow
   Smokepowder stack (`supportSlot` gives every ranged pick a 3-6 stack; the v3.48 ruling

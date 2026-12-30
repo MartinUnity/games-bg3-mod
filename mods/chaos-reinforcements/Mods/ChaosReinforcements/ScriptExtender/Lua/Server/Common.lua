@@ -642,6 +642,32 @@ CHAOS_MODULE_UUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
 pcall(Ext.Vars.RegisterModVariable, CHAOS_MODULE_UUID, "SpawnNames",
       { Server = true, Client = false, SyncToClient = false })
 
+-- Display-only native-level label (owner-selected after the lvl-1 monster report).
+-- This reads the actor's POST-SPAWN Osi.GetLevel and changes only the story display
+-- string.  It never writes LevelOverride, EocLevel, stats, HP, AC, progressions, or
+-- budget values; in particular Osi.SetLevel is a known bg3.exe hard-crash landmine.
+-- The second return value says whether a real level was read, so callers can retry an
+-- unsettled spawn instead of inventing a placeholder such as [L?].
+function NativeLevelBase(name)
+    local text = tostring(name or "")
+    local base = text:match("^(.-)%s+%[L%d+%]$")
+    if not base or base == "" then return text end
+    return base
+end
+
+function NativeLevelName(guid, name)
+    if not name then return name, false end
+    local original = tostring(name)
+    if original == "" then return original, false end
+    local ok, raw = pcall(Osi.GetLevel, guid)
+    local level = ok and tonumber(raw) or nil
+    if not level or level < 1 then return original, false end
+    local okFmt, labeled = pcall(string.format, "%s [L%d]",
+                                 NativeLevelBase(original), math.floor(level))
+    if not okFmt then return original, false end
+    return labeled, true
+end
+
 function RememberSpawnName(guid, nm)
     if not guid or guid == "" or not nm or nm == "" then return end
     pcall(function ()
@@ -662,7 +688,10 @@ local function nameIsBlank(txt)
 end
 
 -- re-apply remembered names to persisted spawned mobs whose rendered name is blank
--- (template loca handle not resolving shows as "Not Found" in the UI)
+-- (template loca handle not resolving shows as "Not Found" in the UI).  A nonblank
+-- name with the same base also gets its native-level suffix added/refreshed; a
+-- distinct leader/villain name is left for RestoreLeaderNames instead of being
+-- overwritten by this ordinary-spawn sweep.
 function SweepSpawnNames(tag)
     tag = tag or "sweep"
     pcall(function ()
@@ -671,15 +700,19 @@ function SweepSpawnNames(tag)
         if type(names) ~= "table" then return end
         for guid, nm in pairs(names) do
             pcall(function ()
+                if type(nm) ~= "string" or nm == "" then return end
                 local okE, ent = pcall(Ext.Entity.Get, guid)
                 if not okE or not ent then return end   -- deleted mob - leave it
                 local okD, dn = pcall(function () return ent.DisplayName end)
                 if not okD or not dn then return end
                 local okT, txt = pcall(function () return tostring(dn.Name:Get()) end)
                 if not okT then return end
-                if nameIsBlank(txt) and type(nm) == "string" and nm ~= "" then
-                    pcall(Osi.SetStoryDisplayName, guid, nm)
-                    log(tag .. " namefix:", guid, "(" .. txt .. ") ->", nm)
+                local desired, labeled = NativeLevelName(guid, nm)
+                local sameBase = NativeLevelBase(txt) == NativeLevelBase(nm)
+                local needsLabel = labeled and sameBase and txt ~= desired
+                if nameIsBlank(txt) or needsLabel then
+                    pcall(Osi.SetStoryDisplayName, guid, desired)
+                    log(tag .. " namefix:", guid, "(" .. txt .. ") ->", desired)
                 end
             end)
         end
@@ -1663,7 +1696,10 @@ function RestoreLeaderNames()
             elseif not ent then
                 forgotten = forgotten + 1             -- leader really gone (despawned/removed)
             else
-                local okR = pcall(Osi.SetStoryDisplayName, guid, name)
+                -- Recompute from the live actor so old unsuffixed ledger entries migrate
+                -- and an already suffixed entry is replaced, never duplicated.
+                local desired = NativeLevelName(guid, name)
+                local okR = pcall(Osi.SetStoryDisplayName, guid, desired)
                 if okR then restored = restored + 1 else failed = failed + 1 end
                 kept[#kept + 1] = entry
             end

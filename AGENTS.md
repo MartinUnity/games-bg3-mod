@@ -212,6 +212,8 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `python3 tools/lint_lua.py` parses every Server lua (parse only — the sims cover logic).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
+  `tools/sim_native_level_names.py` (display-only post-spawn level suffix; real Common/Flavor,
+  retry/leader/save-restore checks; optional pre-fix Common.lua + Flavor.lua paths),
   `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
   `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
   round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),

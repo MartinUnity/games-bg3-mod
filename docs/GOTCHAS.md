@@ -1048,7 +1048,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   Bare `Osi.Equip(char, item)` auto-slots (v3.40, verified in-game AC 15/16).
 - Raw `ent.Equipment` / `ent.Inventory` components are CLIENT-side — nil on server.
 - Auto-equip of added items: `TemplateAddedTo` listener + `Osi.Equip`.
-- Tooltips showing template-native "Level 1" on high-level mobs is cosmetic — don't chase.
+- **Native level panel vs. display label (owner revisited 2026-12-29).** The template-native
+  "Level 1" panel is not an encounter/budget level; never "fix" it with `Osi.SetLevel`
+  (§2: hard-crash landmine, and it does not rescale fixed stat blocks). The owner-selected
+  local patch instead appends the actor's post-spawn `Osi.GetLevel` to the runtime display
+  name (`Minotaur [L1]`) via `NativeLevelName` in `Common.lua`. This changes **display text
+  only**: not the panel, `LevelOverride`, stats, HP, AC, progressions, or budget. The label
+  is recomputed inside `FlavorNameFix`'s existing retry ladder; there a failed/unsettled read
+  preserves nonblank existing text and never invents `[L?]` (the helper itself returns the
+  original text on failure). `SweepSpawnNames` and
+  `RestoreLeaderNames` recompute it on load without duplicating suffixes or overwriting a
+  distinct leader name. Offline regression: `tools/sim_native_level_names.py` (real Common
+  + Flavor); live pak/render verification is still pending, so do not claim the panel itself
+  changed.
 
 - **A staged item-template `.lsx` that will not convert = the whole item set is missing in
   game** (v3.88). RootTemplates load from `.lsf` only, and `pack_mod.sh` converts staged `.lsx`

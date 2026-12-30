@@ -2,6 +2,28 @@
 
 ## Open right now
 
+- **NATIVE-LEVEL DISPLAY SUFFIX — LOCAL PATCH + OFFLINE REGRESSION GREEN; LIVE PAK TEST OPEN
+  (2026-12-29, branch `feat/visual-chain-audit`; local code/docs only, no pak build/install,
+  BG3 launch, save, push, PR, or release).** Owner-selected behavior: append the actor's
+  post-spawn `Osi.GetLevel` to the existing runtime display name, e.g. `Minotaur [L1]`.
+  This is **not** a native-level-panel change, a stat/HP/AC/progressions change, or an
+  encounter/budget-level mapping. `Common.lua` now has `NativeLevelBase` / `NativeLevelName`;
+  `Flavor.lua` applies the helper in `FlavorNameFix` (the shared wave/wild/nemesis member
+  path) and `renameViaStory` (wave/wild leaders), recomputing inside the existing retry
+  ladder. In `FlavorNameFix`, a failed or unsettled read never invents `[L?]`: nonblank
+  existing text is preserved and a later retry can add the suffix; the shared helper itself
+  returns the original text on failure. `SweepSpawnNames` and `RestoreLeaderNames` migrate old
+  ledger entries, replace stale suffixes without stacking them, and leave distinct leader
+  names alone. `Osi.SetLevel` remains forbidden. Verification: preserved pre-fix Common +
+  Flavor fail **18 intended checks (17/35)**; fixed real files pass **35/35** in
+  `tools/sim_native_level_names.py`, including production call-site checks, leader/save
+  restore, idempotence, and a forbidden-`SetLevel` stub. Full suite: **26/26 sims**, **104
+  pytest passed / 1 skipped / 26 subtests**, **20 Lua files / 0 syntax errors**, `git diff
+  --check` clean. Artifacts: `build/obs033-native-level-names/` (`prefix.log`, `fixed.log`,
+  `sims.log`, `pytest.log`, `lint.log`). **Next:** separate owner approval for build/install,
+  then live production wave + wild + nemesis names, leader rename, and save/reload readback;
+  screenshots/logs must confirm the rendered suffix and that native stats/panel behavior is
+  unchanged. Do not install or claim live verification from the offline result alone.
 - **OBS032 CAMBION CLOTHING LOOKUP FIX — OFFLINE GREEN; PRODUCTION VISUAL VERIFICATION OPEN
   (2026-12-29, branch `feat/visual-chain-audit`; local code/docs only, no pak build/install,
   BG3 launch, save, push, PR, or release).** Existing production logs prove the lookup miss:
