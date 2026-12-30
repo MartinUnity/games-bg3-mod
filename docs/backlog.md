@@ -33,8 +33,11 @@ when they graduate. Date each entry; delete when done or rejected.
   knob (tools/ucl_hp_scale.txt, all 1.0 now); ~0.5 below lvl5 lands L4
   members ≈ 33–42 = his target band.
 - **P1 — Non-humanoid composition parity: per-monster threat/budget multiplier**
-  (owner idea 2026-12-28; **design CLOSED 2026-12-28; mechanism + owner curation
-  APPLIED 2026-12-29 — UNRELEASED, playtest owed; see HANDOVER top entry**).
+  (**CLOSED 2026-12-30 by owner**: shipped — v4.5 threat re-curation + v4.7 budget
+  bands; v4.7 installed + published 2026-12-30. Re-open if owner/beta finds issues —
+  expect several tuning passes. The parked complement at the end of this entry
+  (per-type budget shares) stays parked. Original entry kept for history: owner idea
+  2026-12-28; design CLOSED 2026-12-28; mechanism + owner curation APPLIED 2026-12-29).
   Beta feedback: 1x lvl5 harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful
   via abilities/damage). **Obs033 addendum 2026-12-30:** live Honour beasts prove spawn-log
   `hp` is native DB/Vitality, not final MaxHP. Packed statuses total approximately 30% + 3d20;
@@ -295,6 +298,79 @@ when they graduate. Date each entry; delete when done or rejected.
   direct-spawn test needs separate owner approval). Verdicts that closed the
   investigation live in HANDOVER (2026-12-30 close-out entry) + GOTCHAS §15.
 
+## PRIO 2 additions (owner-agreed 2026-12-30 — formerly unprioritized items)
+
+Grouping proposed in-session 2026-12-30, owner agreed same day. One line each; full
+detail stays in the historical sections pointed to. (From the original proposal, the
+Lua-syntax-checker item is DONE — marked at "v3.83 follow-ups" below.)
+
+- **Type-mixing matrix implementation** — design decided 2026-12-29
+  (`tools/db_typemix.txt` → `TYPE_MIX`: symmetrized adjacency, normal guest weighting,
+  waves + wild unified, own-type ≥1 when budget allows); owner scheduled it AFTER the
+  v4.7 curation playtest. Detail: "Owner proposals 2026-12-28/29".
+- **Treasure gate enforcement decision** — measure Core/Dev staged-reference
+  baselines; decide whether `pack_mod.sh` auto-runs `validate_staged_treasure.py`
+  (manual today). Detail: "Repo layer-file cleanup".
+- **Content-audit `--diff` / `--report`** — owner idea 2026-12-27; define the report
+  format with the owner before generating a tracked release doc. Detail: "Owner ideas
+  under discussion (2026-12-27)".
+- **Gnome Deep Ranger `prof` gap** — no prof in vanilla stats → gets no equip
+  anywhere; a DB-generator change if wanted. Detail: "Owner ideas under discussion
+  (2026-12-18)".
+- **Detonation arrows mlvl gate** — flagged 2026-12-18, unchanged (Smokepowder has
+  ≥11, Detonation none). Detail: "Owner ideas under discussion (2026-12-18)".
+- **`!chaos_rename` one-line fix** — `select(2, ...)`; documented in
+  `docs/console-commands.md` §3.7, never shipped. Detail: "v3.83 follow-ups".
+
+## PRIO 3 additions (owner-agreed 2026-12-30 — formerly unprioritized items)
+
+Same provenance as the PRIO 2 additions above. (From the original proposal, the
+balance-tweaks split and the caster Cha/Int weapon gap are DONE — marked at "Owner
+ideas under discussion (2026-12-26)" and "v3.44 class roster" below.)
+
+- **Full V5 Core/Extended in-game validation** — deferred past beta; esp. Core mobs
+  whose `Equip.lua` gear refs resolve to Extended-only entries. Detail: "Beta
+  follow-ups" (+ dual-release-plan V5 checkbox).
+- **Option-A HP clamp** — require measured boosted current/max HP before/after,
+  status-removal + save/reload behavior, and an owner-chosen cap formula first.
+  Detail: "Beta follow-ups".
+- **Vendor/wearable deferred coverage** — 4 items: ring-trader actual-stock
+  verification, necklace vendor roll choice, `FOR_Village_SleepingBugbear` clothes
+  coverage, guaranteed-roll/DisplayCase weight review. Detail: "Repo layer-file
+  cleanup".
+- **Weapon stat distribution pass** — proficiency-category × ability × band grid;
+  Con over-represented (17 vs 2–3 per ability); prefer additive rungs. Detail:
+  "v3.88 follow-ups".
+- **Item name polish** — epic `_150` name drafts, duplicate "+1" shop names, Zeth
+  jewellery shared names, robe-rung DisplayNames, own item icons. Detail: "v3.88
+  follow-ups" + "v3.44 class roster".
+- **Nemesis open questions** — save-mid-fight handling, loot/calling-card, pursuit
+  behaviour, true-death roster removal, XP-farm acceptance. Detail: "Owner ideas
+  under discussion (2026-12-18)".
+- **Dressed-spawn portrait curation** — the 13 live `CHAOS_DRESSED` mappings need
+  owner-selected donors/promotion (no parent overrides). Detail: "v3.98 follow-ups".
+- **Body variety / FlamingFist livery / female faction humans** — `dressPool()`
+  per-spawn body roll; untried vanilla same-stem donors. Detail: "v3.98 follow-ups".
+- **Class roster verdicts** — warlock reference build, hexblade to-hit/damage
+  numbers, barb javelin throw (never observed), sorcerer metamagic rows, monk Thief
+  layer, composition weights tuning. Detail: "v3.44 class roster".
+- **Leader visual distinction** — `Osi.PlayEffect` tint/VFX or a visible overhead
+  leader status icon. Detail: "Leader visual distinction".
+- **Equipment phase 2 own ItemDB** — deferred by design; Larian tables approximate
+  the cost tiers today. Detail: "Equipment phase 2".
+- **Release prep** — Honour-only gate + workshop-ready `meta.lsx` description.
+  Detail: "Release prep".
+- **Balancing routine items** — run `grow_race_to_type.py` after long sessions;
+  lvl-2 gate playtest; budget formula vs real 6–8 party; `MOB_HP_BOOST` migration.
+  Detail: "Balancing / tuning".
+
+Parked (owner verdict: no action unless it resurfaces; each carries its own note
+inline in the sections below): escalation-ladder XP farming, save-restored-fight
+escalation clock, spawn-placement combat edge, region-themed wild types, the six
+residual visual index gaps, per-member post-spawn reachability check (conditional),
+thrown-grenade sighting, `build_creature_db.py` latent `CHAOS_DRESSED` name filter,
+per-type budget shares, 8+ `budgetMul` bump (only if beta still finds 8+ too easy).
+
 ## Visual chain audit follow-ups (2026-12-29)
 
 - **Curate the 50 review rows** (6 index-gap, 42 composition-review,
@@ -532,7 +608,12 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## Owner ideas under discussion (2026-12-26)
 
-- **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)**: some
+- **Split game-changing balance tweaks into a separate mod (owner, 2026-12-26)** —
+  **DONE 2026-12-30 (owner note, verified against `docs/dual-release-plan.md`)**: the
+  Core/Extended variant split **is** this split — direct game changes (level cap,
+  `XPData*` curves, short rests, carry weight, pet buffs) ship Extended-only; Core =
+  original progression + chaos content (§D2 pure/extended boundary; V5 "pure: vanilla
+  progression intact, chaos content present"). Original idea kept for history: some
   players prefer the original game — max level 12, original progression speed/XP curve,
   default short rests and carry weight. Those tweaks currently live as repo layer-file
   edits (build input), shipped through generated pak overrides: level cap 50 + tuned XP
@@ -1033,9 +1114,14 @@ when they graduate. Date each entry; delete when done or rejected.
   the handler's FIRST arg (vendor doc: `!test 1 2` → `testCmd("test", 1, 2)`), and this
   handler joins every varargs. One-line fix (`select(2, ...)`) — documented in
   `docs/console-commands.md` §3.7, not worth a version on its own.
-- **The offline Lua syntax checker lives in /tmp and keeps disappearing** (`/tmp/opencode/
-  luacheck.py`, lupa venv `/tmp/opencode/luachk`). Promote to `tools/check_lua_syntax.py` so
-  the gate does not depend on a tmp dir surviving.
+- **The offline Lua syntax checker lives in /tmp and keeps disappearing** — **DONE
+  2026-12-30 (owner note + verified)**: the checker already lives in the repo as
+  `tools/lint_lua.py` (offline parse of every mod .lua via lupa; file read and
+  confirmed present). `/tmp/opencode/` is wiped — the old `luacheck.py` is gone and
+  not missed. Owner ruling: /tmp is just a tmpfs dir, files always vanish — only the
+  lupa **venv** needs regenerating on demand, recipe already in AGENTS.md ("Lua"
+  validation gate). No separate `tools/check_lua_syntax.py` needed. Original note:
+  (`/tmp/opencode/luacheck.py`, lupa venv `/tmp/opencode/luachk`).
 - **Round estimates are per-character-turn based.** PROVEN in playtest 2026-12-06: the engine's
   `CombatRoundStarted` fires, and `TurnStarted` is per character (11 events inside one engine
   round), so the fallback is only insurance — and it now re-snapshots who-is-in-combat on every
@@ -1304,9 +1390,14 @@ need owner references / in-game verdicts before tuning:
 - MONK: UCL_FourElements_Thief carries a Thief layer (lvl 7-9: fast hands/purse) —
   acceptable garnish or swap to vanilla fe1319a2+Shadow if owner objects.
 - Weights are first-guess (tank 50/30/20, caster 40/15/15/15/15): tune on feel.
-- CASTER WEAPONS (from `tools/item_coverage.py --classes`, 2026-12-07): no weapon at +1..+3
-  grants **Cha** to Bard/Sorcerer/Warlock or **Int** to Wizard/Rogue — `WPN_Warhammer_*` is the
-  only Cha weapon and it is Martial, so none of those classes can hold it. Cheapest fixes, in
+- CASTER WEAPONS (from `tools/item_coverage.py --classes`, 2026-12-07) — **DONE
+  2026-12-30 (owner note, verified)**: re-ran `python3 tools/item_coverage.py --classes`
+  → verdict line "no gaps at +1..+3" (the same tool that detected the original gap);
+  the Cha rows for Bard/Sorcerer/Warlock and the Int rows for Wizard/Rogue now carry
+  +1/+2/+3 entries. Original 2026-12-07 gap note kept for history: no weapon at
+  +1..+3 grants **Cha** to Bard/Sorcerer/Warlock or **Int** to Wizard/Rogue —
+  `WPN_Warhammer_*` is the only Cha weapon and it is Martial, so none of those classes
+  can hold it. Cheapest fixes, in
   order of leverage: (1) re-aim existing rungs (Dagger `10/11/12/13`, Quarterstaff `10-13` are
   the whole caster weapon shelf — swap one variant per ladder to cha/int instead of dex/wis),
   (2) start a `WPN_LightCrossbow` ladder (simple weapon, casters allowed, currently only
