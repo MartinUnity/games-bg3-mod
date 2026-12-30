@@ -1,6 +1,6 @@
 # Validation gates — full tool inventory
 
-Moved verbatim from AGENTS.md on 2026-12-30 (branch docs/agents-trim). AGENTS.md keeps
+Moved verbatim from AGENTS.md on 2026-12-30 (PR #72). AGENTS.md keeps
 only the everyday commands; this file is the on-demand inventory. Release-time gate
 list: docs/release-cycle.md section 2.
 
