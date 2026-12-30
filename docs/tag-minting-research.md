@@ -132,9 +132,10 @@ for logic until a minted tag is designed and verified.
 
 ## Implementation status — Option A IMPLEMENTED OFFLINE (2026-12-30)
 
-Owner approved the Option A design work (offline only; build/install remain separate
-explicit approvals). Status: **fully applied to the working tree, all gates green, local
-commit pending; NOT built, NOT installed.**
+Owner approved the Option A design work (2026-12-30). Status: **implemented, committed
+as `edb9e68`, and INSTALLED as install-4** (strict Extended pak `e6a144a8…`, 887,948 bytes;
+record `build/obs037-install-4/verification.md`). Live obs 037 verification is owner-driven
+and still pending. Variant scope decided: all-variants inert data accepted (finding #6).
 
 **What was applied** (by `tools/gen_spawn_tag.py`, a new in-place idempotent patcher —
 `tools/gen_teams.py` is never run casually because it re-rolls spell kits):
@@ -165,7 +166,7 @@ addressed before the gates below were re-run:
 | 3 | Low | Merge branch inserted after EVERY Tags node → double-tag risk | First-match-only return + `_validate_patched` asserts UUID occurrence count == GameObjects count |
 | 4 | Low (PRE-EXISTING) | `gen_teams.py` `LOCA_BEGIN` carried a leading tab the shipped .xml BEGIN marker lacks → `write_loca_names` `find()` missed and the fallback appended a DUPLICATE generated block (duplicate contentuids) on every regen | Constant corrected (no leading tab; `LOCA_END`'s tab does match). Simulated regen on the real file now reproduces it **byte-identically** (144 generated entries, 242/242 unique contentuids, hand-written tag entries preserved) |
 | 5 | Low | Test gaps: no mixed-line-ending fixture (ChaosItems.lsx mixes 85 CRLF + 13,989 LF), no self-closing `<node id="X"/>` fixture (402 such lines) | 4 new fixtures in `tools/test_gen_spawn_tag.py` (18 tests total): mixed endings preserved per block, self-closing nodes ignored by the depth count, merge first-match-only with two Tags nodes, validation rejects a valid-XML double tag |
-| 6 | Low | Tag ships in all variants unconditionally; research listed "variant flag curation" as required | **OWNER CONFIRMATION PENDING**: templates/Tags ride in `Public/`, which is copied wholesale for every variant and is not variant-filtered — so the tag ships in core/extended/dev as inert data. Dev-only would need bigger template-varianting work |
+| 6 | Low | Tag ships in all variants unconditionally; research listed "variant flag curation" as required | **RESOLVED 2026-12-30: owner ACCEPTED all-variants inert data** (templates/Tags ride in `Public/`, copied wholesale per variant, not variant-filtered). Dev-only would have needed bigger template-varianting work |
 
 **Gates re-run after the fixes (all green):**
 
@@ -190,9 +191,18 @@ addressed before the gates below were re-run:
   binary round-trip showing **1958/1958 templates carry the tag**; `ChaosDressed.lsf`
   15,106 bytes; `ChaosReinforcements.loca` 23,332 bytes with both new handles present.
 
-**Still pending (separate explicit owner approvals):**
+**Install-4 DONE (2026-12-30, owner-approved, BG3 closed):** strict Extended pak
+`e6a144a8e4d26005f62766fb69eb2c5781e9eb5bd385a975b53fd0f8723e6aab`, 887,948 bytes; built ==
+installed byte-identical; 50 files (+2 Tags); modsettings unchanged; variant gate CHECK OK;
+strict audits PASS 0 findings + treasure 0/0; delta exactly intended (NO Lua changes); binary
+round-trips prove 1958/1958 + 40/40 templates tagged in the shipped .lsf (old→new diff =
+17,622 additions / 0 deletions = exactly the tag blocks), Tags resource + both loca handles
+intact. Full record: `build/obs037-install-4/verification.md`. Previous pak (`64fef1c8…`)
+preserved in `build/obs037-install-4/pre-install/`.
 
-1. **Build + install** (BG3 fully closed) and **live obs 037**: spawn → `IsTagged` full/raw
+**Still pending (owner-driven live obs 037; no further build/install needed):**
+
+1. **Live obs 037**: spawn → `IsTagged` full/raw
    (expect 1/1 now that the name is engine-known — the OBS036 refusal should flip) +
    component readback (raw UUID; possibly only at a DELAYED readback — async sync), then
    **save/reload re-check**, and verify pre-existing donor tags (e.g. GUARD) still present on
@@ -203,6 +213,6 @@ addressed before the gates below were re-run:
 3. Optional: probe v2 RESULT `known-set` summary-line patch (immediate-readback false
    negative).
 
-**Revert path if the owner declines:** `git checkout -- mods/ tools/` plus removal of the
-untracked `tools/gen_spawn_tag.py`, `tools/test_gen_spawn_tag.py`, and
-`mods/chaos-reinforcements/Public/ChaosReinforcements/Tags/`.
+**Revert path (if obs 037 disproves the channel):** `git revert edb9e68` (or checkout the
+pre-`edb9e68` versions of the touched files), then rebuild/reinstall with a separate owner
+approval; the previous pak is preserved in `build/obs037-install-4/pre-install/`.

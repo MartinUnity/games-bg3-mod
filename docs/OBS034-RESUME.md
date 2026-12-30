@@ -44,6 +44,9 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ## 2. Checkpoints and verification already done
 
 ```text
+OBS037   live verification of the minted tag on install-4   NEXT, owner-driven (instructions in §5)
+INSTALL-4  strict Extended install of the CHAOS_Spawn tag minting (owner-approved)  INSTALLED (pak e6a144a8…)
+edb9e68 feat: mint CHAOS_Spawn ownership tag offline (Option A)   INSTALLED (install-4), obs 037 pending
 OPTION-A tag minting implemented offline (gen_spawn_tag.py + patched masters)  DONE, GATES GREEN; install + obs 037 need owner approval
 OBS036   live tag probe v2 on install-3   DONE: channel characterized (SetTag exists; known
          names accepted; unknown refused; component syncs async; safety gates held)
@@ -258,7 +261,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — OWNER APPROVALS: install Option A tag minting + live obs 037 (implemented offline, gates green)
+## 5. Next gate — LIVE OBS 037 (owner-driven; install-4 DONE, pak `e6a144a8…` installed)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -294,43 +297,40 @@ asynchronously** (gained raw UUID by +500ms, cleared by +2s); safety gates held 
 skip + bounded retry → known-clear=CLEARED, no residual). Spawn log still `warnings=0
 statReadErrors=0`.
 
-**Next gate — OWNER APPROVALS (no build/install without fresh explicit approval):**
+**INSTALL-4 DONE (2026-12-30, owner-approved with BG3 closed):** strict Extended pak
+**`e6a144a8e4d26005f62766fb69eb2c5781e9eb5bd385a975b53fd0f8723e6aab`**, 887,948 bytes
+(previous 850,039 / `64fef1c8…`, preserved in `build/obs037-install-4/pre-install/`),
+built == installed byte-identical, 50 files (+2 Tags), modsettings unchanged, variant gate
+CHECK OK, strict audits PASS 0 findings + treasure 0/0, delta exactly the intended one
+(NO Lua changes), binary round-trips prove 1958/1958 + 40/40 templates tagged in the
+shipped .lsf (old→new diff = 17,622 additions / 0 deletions = exactly the tag blocks) and
+the Tags resource + both loca handles intact. Full record:
+`build/obs037-install-4/verification.md`. **Variant scope DECIDED: all-variants inert data
+accepted** (review finding #6 closed). The Option A implementation record (patcher, review
+findings + fixes, gates) is in `docs/tag-minting-research.md` (implementation-status
+section) and commit `edb9e68`.
 
-**OPTION A IMPLEMENTED OFFLINE (2026-12-30, working tree; local commit pending):** the
-owner-approved design is fully applied and every gate is green after an independent review
-(no-blocker, 6 findings — all addressed, incl. one PRE-EXISTING bug fixed: `gen_teams.py`
-`LOCA_BEGIN`'s leading tab made every regen's loca `find()` miss and append a duplicate
-generated block; corrected and proven byte-idempotent on the real file). What changed:
-`tools/gen_spawn_tag.py` (new in-place idempotent patcher) minted the Tags resource
-`Public/ChaosReinforcements/Tags/7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx`, added the tag
-UUID to **1958/1958 ChaosTeams + 40/40 ChaosDressed** templates (pure insertions, CRLF
-byte-exact), added 2 loca entries, and patched the `pack_mod.sh` conversion glob to cover
-`*/Tags/*.lsx`. Both generators now emit the same node via `gen_spawn_tag.tag_block_lines`.
-Gates: `--check` exit 0 (already fully minted, occurrence-count validated), pytest **123
-passed / 1 skipped / 26 subtests**, 31 PASS gate lines + `GATE_SUITE_DONE fail=0` (30 sims,
-lint 24/0), content audit PASS 0 findings, patcher reproduces both masters byte-identically
-from HEAD, generator emission paths clean. Evidence: `docs/tag-minting-research.md`
-(implementation-status section), `build/tagmint-gates.log`.
-
-1. **Install + live obs 037 (needs fresh explicit approval, BG3 fully closed):** build the
-   strict Extended pak with the minted tag, install, then owner-driven live verification:
-   spawn a group → `IsTagged` full + raw forms on a fresh spawn (expect 1/1 now that the name
-   is engine-known) + component readback (expect the raw UUID, possibly only at a DELAYED
-   readback — async sync), then **save/reload re-check** (creation-time tagging should
-   survive for free), and verify pre-existing donor tags (e.g. GUARD) are still present on
-   our templates (tag inheritance additivity is UNVERIFIED). Preserve captures as obs 037
-   (`link-log.py 037`).
-2. **Variant scope confirmation (review finding #6):** the tag + tagged templates currently
-   ship in ALL variants (core/extended/dev) as inert data because `Public/` templates are not
-   variant-filtered. Confirm acceptable, or request dev-only (needs bigger template-varianting
-   work).
-3. **Optional probe patch:** compute the v2 RESULT `known-set` from ANY post-write observation
-   (including delayed watchers) instead of immediate readbacks only — the obs 036 report shows
-   the immediate-only summary is a conservative false negative. Small code change + sim update
-   + separate install approval.
-4. **Hold:** leave the tag channel documented as characterized; revert the uncommitted Option A
-   working-tree changes (`git checkout -- <files>` + remove the new untracked files) if the
-   owner does not want them.
+**Next gate — LIVE OBS 037 (owner-driven; no further build/install needed):**
+1. Load the game/save (the next load picks up the new pak), spawn a fresh production group
+   (`!chaos_force spawn on` / `type Humanoid` / `tier 2`, wait for a heartbeat, then
+   `!chaos_force off`).
+2. On a fresh spawn run `!chaos_tagprobe2 <guid>` (or raw client console Lua). **Expected:
+   `IsTagged` full + raw = 1/1** — the OBS036 refusal should flip now that `CHAOS_Spawn` is
+   engine-known via the minted Tags resource. Component readback may only show the raw UUID
+   at a DELAYED readback (async sync, proven OBS036) — do not judge by an immediate read.
+3. **Save/reload re-check:** the tag rides on the root template, so it should survive for
+   free — verify IsTagged still 1/1 after reload.
+4. **Donor-tag additivity (UNVERIFIED):** confirm pre-existing donor tags (e.g. GUARD) are
+   still present on our spawns.
+5. Preserve all captures as observation 037 (`docs/disposable-text/link-log.py 037`; raw
+   captures stay gitignored). Note whether the tag surfaces anywhere in UI, and whether the
+   game loaded the mod-pak Tags resource at all (expected yes — this install is the first
+   live test of that channel).
+6. **Optional probe patch (still open):** compute the v2 RESULT `known-set` from ANY
+   post-write observation (including delayed watchers) instead of immediate readbacks only.
+   Small code change + sim update + separate install approval.
+7. **Hold/revert:** if obs 037 shows the tag channel does not work from mod paks, the revert
+   path is documented in `docs/tag-minting-research.md` (implementation-status section).
 
 Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
 `build/obs035-tagprobe2/` (sim 82/82, review record `review.md`); install-3 record:
@@ -440,6 +440,7 @@ docs/HANDOVER.md                     newest state-of-play entry
 docs/console-commands.md             §3.19 identity/log; §3.20 tag probe
 docs/GOTCHAS.md                      live enumeration, broken tag, stat Boosts findings
 docs/tag-minting-research.md         tag minting channel research + design proposal + Option A implementation status
+build/obs037-install-4/verification.md  install-4 record (gitignored build/): pak e6a144a8…, delta, round-trips, audits
 tools/gen_spawn_tag.py               Option A in-place patcher (--check validates; never run gen_teams.py casually)
 tools/test_gen_spawn_tag.py          18 hermetic fixtures (insert/merge/wrap/already/mixed-endings/self-closing/double-tag)
 docs/despawn-all-switch.md           despawn remains registry-only

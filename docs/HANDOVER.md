@@ -2,9 +2,32 @@
 
 ## Open right now
 
-- **OPTION A TAG MINTING IMPLEMENTED OFFLINE — install + live obs 037 need separate owner
-  approvals (2026-12-30, branch `feat/visual-chain-audit`; NOT built, NOT installed).** The owner-approved Option A design is fully applied to
-  the working tree: new `tools/gen_spawn_tag.py` (in-place idempotent patcher — never runs
+- **INSTALL-4 DONE — CHAOS_Spawn tag minting pak INSTALLED (strict Extended `e6a144a8…`,
+  887,948 bytes, source `edb9e68`); LIVE OBS 037 IS THE NEXT GATE, owner-driven
+  (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 closed;
+  no save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs037-install-4/verification.md`. Built == installed byte-identical; 50 files
+  (previous 48, +2 = Tags .lsf/.lsx); modsettings unchanged (`a7fecf7e…`); variant gate
+  CHECK OK (2,144 rows, 0 missing/stale, manifest fresh/unchanged); strict audits on the
+  extracted installed content PASS 0 findings + treasure 0/0; old-vs-new delta EXACTLY the
+  intended one (added Tags/, changed loca + ChaosTeams/ChaosDressed .lsx/.lsf, ChaosItems.lsf
+  proven pure repack artifact by identical round-trips, NO Lua changes); binary round-trips
+  prove the shipped .lsf carries the tag on **1958/1958 + 40/40** templates (old→new diff =
+  17,622 additions / 0 deletions = exactly 1958×9 tag-block lines) and the Tags resource
+  definition intact (Name/UUID/both loca handles/Category Code); installed .loca carries
+  both new handles. Previous pak (`64fef1c8…`) + modsettings preserved in
+  `build/obs037-install-4/pre-install/`. **Variant scope DECIDED: owner accepted the tag
+  shipping in all variants (core/extended/dev) as inert data** (review finding #6 closed).
+  **Next: owner drives obs 037** — load (next load picks up the new pak), spawn a fresh
+  group, verify `IsTagged` full/raw = 1/1 on a fresh spawn (the OBS036 refusal should flip
+  now that the name is engine-known; component readback may lag — async sync), save/reload
+  re-check (template-borne tag should survive free), and donor-tag additivity (e.g. GUARD
+  still present — UNVERIFIED). Preserve captures as obs 037 via `link-log.py 037`. Full
+  instructions in `build/obs037-install-4/verification.md` bottom + OBS034-RESUME §5. The
+  Option A entry below is the implementation record.
+- **OPTION A TAG MINTING — implementation record (commit `edb9e68`; INSTALLED as install-4,
+  see top entry; live obs 037 pending)**. The owner-approved Option A design was applied and
+  committed as `edb9e68`: new `tools/gen_spawn_tag.py` (in-place idempotent patcher — never runs
   `gen_teams.py`, which re-rolls) minted the `CHAOS_Spawn` tag: Tags resource
   `Public/ChaosReinforcements/Tags/7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx` (frozen UUID =
   the OBS034/035/036 probe candidate), the tag UUID added to all **1958/1958** ChaosTeams +
@@ -29,14 +52,10 @@
   generator emission paths verified clean (no blank lines, tag exactly once). Divine
   round-trips from the pre-fix verification still apply (working-tree bytes unchanged:
   Tags lsx↔lsf stable, ChaosTeams.lsf 1958/1958 tagged, loca 23,332 bytes with both handles).
-  **Open owner decisions:** (1) approve a build/install (BG3 fully closed) for live obs 037 —
-  spawn → `IsTagged` full/raw + component readback at creation, then save/reload re-check, and
-  verify pre-existing donor tags (e.g. GUARD) still present (tag inheritance additivity is
-  UNVERIFIED); (2) **variant scope (review finding #6):** the tag + tagged templates ship in
-  ALL variants (core/extended/dev) as inert data because `Public/` templates are not
-  variant-filtered — confirm that is acceptable, or request dev-only (which needs bigger
-  template-varianting work); (3) optional: patch probe v2's RESULT `known-set` summary line
-  (immediate-readback false negative). Details: `docs/tag-minting-research.md`
+  **Owner decisions RESOLVED 2026-12-30:** (1) install approved + DONE as install-4 (see top
+  entry); (2) **variant scope: all-variants inert data ACCEPTED** (review finding #6 closed);
+  (3) optional: patch probe v2's RESULT `known-set` summary line (immediate-readback false
+  negative) — still open. Details: `docs/tag-minting-research.md`
   (implementation-status section), `docs/OBS034-RESUME.md` §5. The OBS036 entry below remains
   the live-evidence record.
 - **TAG MINTING RESEARCH DONE — design proposal awaits owner decision (2026-12-30, branch
