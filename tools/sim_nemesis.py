@@ -156,6 +156,8 @@ Osi = {
     CharacterMoveToPosition = function (...) return rec("CharacterMoveToPosition", ...) end,
     SetOnStage = function (...) return rec("SetOnStage", ...) end,
     ApplyStatus = function (...) return rec("ApplyStatus", ...) end,
+    RemoveStatus = function (...) return rec("RemoveStatus", ...) end,
+    RequestPassiveRoll = function (...) return rec("RequestPassiveRoll", ...) end,
     ApplyDamage = function (...) return rec("ApplyDamage", ...) end,
     GetHitPoints = function () return HP_VALUE end,
     DB_Is_InCombat = { Get = function (...)
@@ -289,6 +291,7 @@ return {
     end,
     _nemTrig = function () return NEM_TRIG end,
     _nemAmbush = function () return nemAmbush end,
+    _nemDetectEvent = function () return NEM_DETECT_EVENT end,
     _setNemesisState = function (active, ambush, flee)
         NEM_ACTIVE = active or {}
         nemAmbush = ambush
@@ -516,6 +519,16 @@ check("force subcommand runs", pcall(COMMANDS.chaos_nemesis, "chaos_nemesis", "f
 local function callsNamed(nm)
     local out = {}
     for _, c in ipairs(CALLS) do if c.name == nm then out[#out + 1] = c end end
+    return out
+end
+-- SetCanJoinCombat enables only (value 1): the ambush-state hide sends value 0
+-- at spawn (vanilla _Global_Ambush idiom), which must not count as a join
+-- enable in the probe / 018-24 checks below.
+local function canJoinEnables()
+    local out = {}
+    for _, c in ipairs(callsNamed("SetCanJoinCombat")) do
+        if c.args[2] == 1 then out[#out + 1] = c end
+    end
     return out
 end
 local function fireTimers(cap)
@@ -1199,7 +1212,7 @@ COMMANDS.chaos_nemesis("chaos_nemesis", "probe")
 check("read-only probe does not force joins", #callsNamed("EnterCombat") == beforeJoin)
 COMMANDS.chaos_nemesis("chaos_nemesis", "probe", "join")
 local joins = callsNamed("EnterCombat")
-local canJoins = callsNamed("SetCanJoinCombat")
+local canJoins = canJoinEnables()
 check("join probe addresses every active member",
       #joins == 2 and #canJoins == 2, tostring(#joins) .. "/" .. tostring(#canJoins))
 local joined, targetsHost = {}, true
@@ -1306,7 +1319,7 @@ local amb6 = mod._nemAmbush()
 COMBAT_GUIDS[amb6.members[1]] = true   -- only this member is already engaged
 IN_COMBAT = true                       -- the player is in that combat
 fireTimers()
-local automaticCanJoins = callsNamed("SetCanJoinCombat")
+local automaticCanJoins = canJoinEnables()
 local automaticJoins = callsNamed("EnterCombat")
 check("automatic aggro enables joining for the outside member",
       #automaticCanJoins == 1 and automaticCanJoins[1].args[1] == amb6.members[2],
@@ -1348,6 +1361,86 @@ check("nemesis sweep uses the same collection", #sweptNem == 3 and sameNem,
       table.concat(sweptNem, ","))
 check("nemesis sweep still clears state", mod._nemActive() == 0
       and mod._fleeArmed() == 0 and mod._nemAmbush() == nil)
+
+-- 48. ambush state (owner 2026-12-30): waiting ambushers carry AMBUSHING +
+-- INVISIBLE + CanJoinCombat 0 (vanilla _Global_Ambush.txt idiom); a passive
+-- Perception roll inside the detect band reveals on success (INVISIBLE off,
+-- AMBUSHING kept); launch drops both. RollResult arity 6, ResultType 1 = success.
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()   -- automatic two-member ambush spawns, waiting
+local amb8 = mod._nemAmbush()
+check("ambush-state setup: two members waiting", amb8 ~= nil and #amb8.members == 2)
+
+local function statusCalls(nm, status)
+    local out = {}
+    for _, c in ipairs(callsNamed(nm)) do
+        if c.args[2] == status then out[#out + 1] = c end
+    end
+    return out
+end
+check("spawn hide applies AMBUSHING to every member",
+      #statusCalls("ApplyStatus", "AMBUSHING") == 2,
+      tostring(#statusCalls("ApplyStatus", "AMBUSHING")))
+check("spawn hide applies INVISIBLE to every member",
+      #statusCalls("ApplyStatus", "INVISIBLE") == 2,
+      tostring(#statusCalls("ApplyStatus", "INVISIBLE")))
+local hideCanJoins = 0
+for _, c in ipairs(callsNamed("SetCanJoinCombat")) do
+    if c.args[2] == 0 then hideCanJoins = hideCanJoins + 1 end
+end
+check("spawn hide disables joining for every member", hideCanJoins == 2,
+      tostring(hideCanJoins))
+
+-- detect band: 15 m from the centre is inside NEM_DETECT_RANGE (20) but
+-- outside NEM_AGGRO_RANGE (12) - the roll must be requested, no aggro yet
+HOST_X, HOST_Z = amb8.cx - 15, amb8.cz
+fireTimers()
+local rolls = callsNamed("RequestPassiveRoll")
+check("detect band requests one passive Perception roll", #rolls == 1
+      and rolls[1].args[3] == "SkillCheck" and rolls[1].args[4] == "Perception"
+      and rolls[1].args[7] == mod._nemDetectEvent(),
+      tostring(#rolls))
+check("detect roll does not aggro", #callsNamed("SetHostileAndEnterCombat") == 0
+      and mod._nemAmbush() ~= nil)
+check("detect band entry latched", mod._nemAmbush().inDetect == true)
+
+-- failed roll: stays hidden, nothing removed
+LISTENERS.RollResult(mod._nemDetectEvent(), "host-guid", "host-guid", 0, 0, 0)
+check("failed detect roll keeps the ambush hidden",
+      mod._nemAmbush().revealed == false and #callsNamed("RemoveStatus") == 0)
+
+-- leaving the band re-arms the roll (vanilla trigger re-entry idiom)
+HOST_X, HOST_Z = amb8.cx - 40, amb8.cz
+fireTimers()
+check("leaving the detect band re-arms", mod._nemAmbush().inDetect == false)
+HOST_X, HOST_Z = amb8.cx - 15, amb8.cz
+fireTimers()
+check("re-entry requests a fresh roll", #callsNamed("RequestPassiveRoll") == 2,
+      tostring(#callsNamed("RequestPassiveRoll")))
+
+-- successful roll: INVISIBLE off, AMBUSHING kept, still waiting
+LISTENERS.RollResult(mod._nemDetectEvent(), "host-guid", "host-guid", 1, 0, 0)
+check("successful detect roll reveals (INVISIBLE off)",
+      #statusCalls("RemoveStatus", "INVISIBLE") == 2,
+      tostring(#statusCalls("RemoveStatus", "INVISIBLE")))
+check("reveal keeps AMBUSHING (still waiting)",
+      #statusCalls("RemoveStatus", "AMBUSHING") == 0 and mod._nemAmbush() ~= nil
+      and mod._nemAmbush().revealed == true)
+check("reveal does not aggro", #callsNamed("SetHostileAndEnterCombat") == 0)
+
+-- launch at the centre drops both statuses and aggros
+HOST_X, HOST_Z = amb8.cx, amb8.cz
+fireTimers()
+check("launch drops AMBUSHING from every member",
+      #statusCalls("RemoveStatus", "AMBUSHING") == 2,
+      tostring(#statusCalls("RemoveStatus", "AMBUSHING")))
+check("launch aggros and clears the waiting state",
+      #callsNamed("SetHostileAndEnterCombat") == 2 and mod._nemAmbush() == nil
+      and mod._nemTrig().spent == 1)
 """
 
 
