@@ -2,24 +2,28 @@
 
 ## Open right now
 
-- **FEAT IN PROGRESS — nemesis ambush now uses the vanilla Ambushing state (branch
-  `feat-nemesis-ambush-status` @ `1b0caac`, local only, NOT pushed/merged).** Waiting
-  ambush parties spawn hidden: AMBUSHING + INVISIBLE statuses + SetCanJoinCombat 0 per
-  member (vanilla `_Global_Ambush.txt` idiom, ported from the Act1_FOR_Boosters goblin
-  ambush); a 1 s detect poll requests a passive Perception SkillCheck
-  (`RequestPassiveRoll`, DC_Legacy_15) inside the 20 m detect band; `RollResult`
-  (arity 6, ResultType 1 = success) reveals on success (INVISIBLE off, AMBUSHING kept);
-  launch (12 m aggro or engagement by others) drops both statuses. **UNTESTED IN-GAME:
-  `RequestPassiveRoll` / `RollResult` delivery from SE Lua are the verification items.**
-  Next: owner builds/installs the branch pak (fresh approval, BG3 closed) →
-  `!chaos_nemesis trigger ambush` forces a test spawn → walk to ~20 m and watch
-  `Script Extender/ChaosReinforcements.log` for `ambush hide` / `detect roll requested` /
-  `ambush detect roll SUCCESS|FAILED` / `ambush SPOTTED` lines; confirm the mobs are
-  invisible until spotted and aggro at 12 m still works. Known edge: save+load while
-  waiting drops tracking (SessionLoaded clears nemAmbush) and returned _Temporary
-  members keep their statuses until the engine reaps them. Findings in GOTCHAS §16.
-  Gates at commit: lint 24/0, pytest 123/1/26, 31/31 sims (nemesis 860/860 incl. new
-  section 48). Wild spawns stay NON-ambushing per owner spec (Wild.lua:4).
+- **INSTALL-9 DONE — nemesis ambush-state Dev pak INSTALLED (2026-12-30 ~20:09 CET,
+  owner-approved, BG3 confirmed closed; variant swap Extended → Dev approved).**
+  Branch `feat-nemesis-ambush-status` @ `f1e3a61` (local only, not pushed). Installed
+  `ChaosReinforcements-Dev.pak` SHA256 `315547b3…` (895,054 B) — byte-identical to the
+  verified candidate `build/nemesis-ambush-test/ChaosReinforcements-Dev.pak`; Extended
+  pak (INSTALL-8 bytes `9935a4ba…`) removed from profile Mods/ and backed up with both
+  modsettings.lsx in `build/nemesis-ambush-test/pre-install/`; full record
+  `build/nemesis-ambush-test/verification.md`. Dev variant required: nemesis is
+  dev-only (`nemesisEnabled()`), untestable on Extended. modsettings.lsx untouched;
+  UUID `d5afd252…` matches, load order holds. Gates at build: 31/31 sims (nemesis
+  860/860), lint 24/0, pytest 123/1/26, strict audits 0 findings, treasure 0/0,
+  packed Lua byte-identical to branch except the expected ChaosVariant.lua dev stamp.
+  **Next: owner starts BG3 → `!chaos_nemesis trigger ambush`, walk to ~20 m, watch
+  `Script Extender/ChaosReinforcements.log` for `ambush hide` → `detect roll
+  requested` → `ambush detect roll SUCCESS|FAILED` → `ambush SPOTTED` → `ambush AGGRO`
+  at 12 m. UNTESTED from SE Lua: RequestPassiveRoll DC-GUID marshalling + RollResult
+  (arity 6) listener delivery — if the roll never fires, check for `threw:` after
+  "requested ... sent". Known edge: save+load while waiting drops tracking and
+  returned _Temporary members keep statuses until engine reap. Copy the session log
+  to `docs/disposable-text/` after play. Restore Extended anytime from
+  `build/nemesis-ambush-test/pre-install/` (BG3 closed). Findings: GOTCHAS §16.
+  Wild spawns stay NON-ambushing per owner spec (Wild.lua:4).**
 - **INSTALL-8 DONE — scroll spell-level cap Extended INSTALLED (2026-12-30 ~19:50 CET,
   owner-approved, BG3 confirmed closed); PR #74 MERGED to main as-is (owner
   2026-12-30 — in-game confirmation deferred to ongoing play + beta reports).**
