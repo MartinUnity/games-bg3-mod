@@ -240,6 +240,11 @@ double-slots bug: the owner could only see the volume by counting casts in a fig
   no members → it says so and hints `!chaos_force spawn on`.
 - `!chaos_kit <guid>` — that specific character.
 
+Evidence caveat (obs033-3): the nearest-member form logs the selected GUID, but the explicit
+`<guid>` form does not repeat its target in the mod log. When HP/name/status evidence must be
+bound to one actor, paste the console command and raw answers together (or use the nearest-member
+form); the kit block alone is not same-GUID proof.
+
 Output lines (all in ChaosReinforcements.log): stat name + level + HP; `chaos_kit: name:`
 with the rendered display name (compare a native `[L<n>]` suffix against the independent
 level); abilities (`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the

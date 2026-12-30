@@ -40,9 +40,13 @@ when they graduate. Date each entry; delete when done or rejected.
   `hp` is native DB/Vitality, not final MaxHP. Packed statuses total approximately 30% + 3d20;
   all 11 readings fit that independent envelope. `effective_cost` remains cost × threat and
   does not read boosted HP. Keep `[L<n>]` as native level; owner to decide whether expected
-  Honour HP should feed threat/budget. `mob_hp_ranges.py` leaves 362 untagged rows without
-  boost columns—repair with live root/level evidence before calibration. Evidence:
-  `docs/disposable-text/033-analysis.md`. **Decided design (owner 2026-12-28):**
+  Honour HP should feed threat/budget. Obs033-3 adds two wild groups / 19 suffixed members and
+  two more leader overwrites; its 12 HP hyena exactly matches native stats and its 18 HP reading
+  matches the logged leader buffs, but explicit kit GUIDs/raw statuses were not captured, so it
+  is not same-GUID Honour proof. `mob_hp_ranges.py` leaves 362 untagged rows without boost
+  columns—repair with live root/level evidence before calibration. Evidence:
+  `docs/disposable-text/033-analysis.md` and `build/obs033-wild/verification.txt` (19/19).
+  **Decided design (owner 2026-12-28):**
   1. SEPARATE factors: one band-independent threat number per monster in a
      hand-maintained `tools/db_threat.txt` (name→multiplier, `db_blocklist.txt`
      pattern — CreatureDB.lua is auto-generated; builder emits `threat = X`,
