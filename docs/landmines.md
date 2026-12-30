@@ -1,7 +1,8 @@
 # Landmines — full list with details
 
-Moved verbatim from AGENTS.md on 2026-12-30 (branch docs/agents-trim) so AGENTS.md
-stays near its ~10KB injected-every-session budget. AGENTS.md keeps a one-line index
+Moved verbatim from AGENTS.md on 2026-12-30 (PR #72) under the split-topics rule now in
+AGENTS.md ("when a topic grows past a few one-liners, split it into its own docs/ file").
+AGENTS.md keeps a one-line index
 of every landmine; this file is the on-demand detail. Deeper history: docs/GOTCHAS.md.
 
 ---

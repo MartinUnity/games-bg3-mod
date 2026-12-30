@@ -1,6 +1,6 @@
 # Chaos engine — state and internals
 
-Moved verbatim from AGENTS.md on 2026-12-30 (branch docs/agents-trim), with one fix:
+Moved verbatim from AGENTS.md on 2026-12-30 (PR #72), with one fix:
 the original current-version line said v4.0 and was stale (v4.7 is current) — version
 now lives in meta.lsx Version64 / the latest git tag; per-version history in
 git log --grep=v. The stale line is corrected in place below.

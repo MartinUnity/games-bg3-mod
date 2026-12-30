@@ -11,9 +11,10 @@ when a task/feature closes out and the owner says so**. Main stays the release l
 
 ## Where new findings go (keep this file lean)
 
-AGENTS.md is injected into every session: only rules, pointers, landmine one-liners —
-never version narrative, never feature internals. Budget: ~10KB. Detail lives in `docs/`
-and loads on-demand (list at the bottom).
+AGENTS.md is injected into every session: keep it **lean and on-point** — only rules,
+pointers, landmine one-liners; never version narrative, never feature internals. No hard
+size budget: when a topic grows past a few one-liners, **split it into its own `docs/`
+file and leave a pointer here** (detail then loads on-demand — list at the bottom).
 
 - New durable API/engine finding → append to `docs/GOTCHAS.md` (a one-liner here only if
   a session could trip over it without looking).
