@@ -1517,6 +1517,92 @@ check("location gate refusal blocks the crash channel too", #SPAWNED == 0,
       tostring(#SPAWNED))
 IN_COMBAT = false
 ChaosLocationGate = nil
+
+-- 50. v4.8.1 OFF tier (owner 2026-12-30): knob position 4 makes the team fully inert -
+-- no automatic triggers, no console force spawns, no budget rolls and NO pity accrual
+-- while off; a waiting (unengaged) ambush is cancelled on the next heartbeat without
+-- spending budget; re-enabling at a new level rolls fresh with no pity debt from the
+-- disabled levels, and re-enabling on the SAME level restores the ledger line.
+TuneNemesisTier = function() return 4 end   -- Off
+mod = fresh()
+local offSpec = mod._nemTierSpec()
+check("Off spec: name Off + off flag + benign budget", mod._nemTier() == 4
+      and offSpec.name == "Off" and offSpec.off == true
+      and offSpec.budget[1] == 0 and offSpec.budget[2] == 0)
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+LEVEL_NOW = 5
+-- the console state dump must not run the upkeep while Off (it would roll a budget)
+COMMANDS["chaos_nemesis"]("chaos_nemesis", "trigger")
+check("Off: console trigger dump runs no upkeep", mod._nemTrig().level == 0
+      and mod._nemTrig().budget == 0,
+      tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget))
+fireTimers()   -- the heartbeat refuses at the Off check, before the upkeep
+check("Off: ambush heartbeat spawns nothing", #SPAWNED == 0 and mod._nemAmbush() == nil,
+      tostring(#SPAWNED))
+check("Off: no budget roll ran", mod._nemTrig().level == 0 and mod._nemTrig().budget == 0,
+      tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget))
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-off")
+check("Off: crash channel refuses too", #SPAWNED == 0, tostring(#SPAWNED))
+IN_COMBAT = false
+local forcedOff = mod.spawnParty("host-guid", 5, nil, true)
+check("Off: console force spawn refused", #forcedOff == 0 and #SPAWNED == 0,
+      tostring(#forcedOff))
+
+-- a waiting ambush is cancelled on the next heartbeat while Off (never engaged: no spend)
+mod._setNemesisState({ ["m1"] = "Alpha", ["m2"] = "Beta" },
+    { members = { "m1", "m2" }, cx = 130, cy = 5, cz = 200, forced = false,
+      revealed = false, inDetect = false }, {})
+fireTimers()
+check("Off: waiting ambush cancelled", mod._nemAmbush() == nil and mod._nemActive() == 0)
+check("Off: cancelled members despawned + ambush statuses dropped",
+      #callsNamed("SetOnStage") == 2 and #statusCalls("RemoveStatus", "INVISIBLE") == 2
+      and #statusCalls("RemoveStatus", "AMBUSHING") == 2,
+      tostring(#callsNamed("SetOnStage")))
+check("Off: cancelling spends no budget", mod._nemTrig().spent == 0,
+      tostring(mod._nemTrig().spent))
+
+-- disabled levels accrue NO pity debt; re-enabling at a new level rolls fresh
+TuneNemesisTier = nil   -- Normal
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 0               -- keep the XP gate closed so only the upkeep runs
+LEVEL_NOW = 5
+fireTimers()             -- upkeep rolls the level-5 Normal budget; the gate refuses at XP
+local b5 = mod._nemTrig().budget
+check("Normal: level-5 budget rolled before going Off", mod._nemTrig().level == 5
+      and b5 >= 1 and b5 <= 2, tostring(b5))
+TuneNemesisTier = function() return 4 end   -- Off (read dynamically: no reload needed)
+LEVEL_NOW = 6
+fireTimers()
+check("Off: level zeroed, no pity transition", mod._nemTrig().level == 0
+      and mod._pityOwed() == 0, tostring(mod._pityOwed()))
+LEVEL_NOW = 7
+fireTimers()
+check("Off: a second disabled level still accrues no pity", mod._pityOwed() == 0
+      and mod._nemTrig().level == 0, tostring(mod._pityOwed()))
+TuneNemesisTier = nil   -- re-enable at the NEW level 7
+fireTimers()
+check("re-enable at a new level rolls fresh without pity debt",
+      mod._nemTrig().level == 7 and mod._nemTrig().budget >= 1 and mod._pityOwed() == 0,
+      tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget)
+      .. "/pity " .. tostring(mod._pityOwed()))
+local b7 = mod._nemTrig().budget
+-- same-level re-enable restores the ledger line (budget/spent survive the Off flip)
+TuneNemesisTier = function() return 4 end
+fireTimers()             -- Off zeroes the in-memory level; the ledger line for 7 survives
+TuneNemesisTier = nil
+fireTimers()             -- the upkeep restores level 7 from the ledger
+check("same-level re-enable restores the ledger budget",
+      mod._nemTrig().level == 7 and mod._nemTrig().budget == b7,
+      tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget)
+      .. " vs " .. tostring(b7))
+TuneNemesisTier = nil
 """
 
 

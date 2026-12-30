@@ -57,6 +57,17 @@ function log(...)
 end
 function Announce(text, ms) rec.toasts[#rec.toasts + 1] = tostring(text) end
 
+-- v4.8.1 stubs: the runtime loca override + the TuneText net channel that
+-- Tune.lua pushNemesisTitle() writes (the nemesis shout title carries the current setting)
+rec.loca = {}      -- handle -> text written via Ext.Loca.UpdateTranslatedString
+rec.tuneText = {}  -- payloads broadcast on Channels.TuneText
+Ext.Loca = {
+    UpdateTranslatedString = function (handle, text) rec.loca[handle] = text return true end,
+    GetTranslatedString = function (handle) return rec.loca[handle] end,
+}
+Channels = { TuneText = { Broadcast = function (self, payload)
+    rec.tuneText[#rec.tuneText + 1] = tostring(payload) end } }
+
 -- the real numbers, copied from Common.lua DIFF_PROFILES (the harness must not drift: the
 -- wiring gate below reads the real file for the knob table)
 DIFF_PROFILES = {
@@ -161,15 +172,68 @@ chk("Revert To Defaults restores the vanilla table",
 chk("revert was announced", rec.toasts[#rec.toasts]:find("reverted") ~= nil,
     rec.toasts[#rec.toasts])
 
--- 11. a cast steps exactly like the console does
-local c0 = diffProfile().ceiling
-rec.listeners["CastedSpell"]("host-guid", TUNE_KNOBS.chance.spell, "Shout", "", 0)
-chk("casting the knob shout steps it", diffProfile().ceiling == 13 and c0 == 10,
-    c0 .. " -> " .. diffProfile().ceiling)
-chk("every cast toasts the new value and the whole line",
-    rec.toasts[#rec.toasts]:find("ceiling: 13%%") ~= nil
-        and rec.toasts[#rec.toasts]:find("ramp") ~= nil,
-    rec.toasts[#rec.toasts])
+-- 11. v4.8.1: the wave knobs are console-only now - their panel shouts are gone, casting
+-- a removed shout name is a harmless no-op, and the nemesis shout still steps its knob.
+chk("wave knobs carry no panel shout anymore",
+    TUNE_KNOBS.chance.spell == nil and TUNE_KNOBS.round.spell == nil
+    and TUNE_KNOBS.ladder.spell == nil and TUNE_KNOBS.odds.spell == nil
+    and TUNE_KNOBS.size.spell == nil)
+local before11 = #rec.toasts
+rec.listeners["CastedSpell"]("host-guid", "Shout_CHAOS_TuneChance", "Shout", "", 0)
+chk("casting a removed wave shout is a no-op", #rec.toasts == before11
+    and diffProfile() == DIFF_PROFILES.baseline)
+local t0 = TuneNemesisTier()
+rec.listeners["CastedSpell"]("host-guid", TUNE_KNOBS.nemesis.spell, "Shout", "", 0)
+chk("casting the nemesis shout steps the tier", TuneNemesisTier() == t0 % 4 + 1,
+    t0 .. " -> " .. TuneNemesisTier())
+
+-- 12. v4.8.1 nemesis tier knob: 4 positions (Easy/Normal/Hard/Off) with append-only
+-- indices 1-3, Off reachable by console + shout, and the shout title text carries the
+-- current setting (server loca write + client net push + SessionLoaded re-apply).
+tune("reset")   -- clean slate
+chk("nemesis knob has 4 positions with stable 1-3 indices",
+    #TUNE_KNOBS.nemesis.values == 4
+    and TUNE_KNOBS.nemesis.values[1] == -2 and TUNE_KNOBS.nemesis.values[2] == 0
+    and TUNE_KNOBS.nemesis.values[3] == 2
+    and table.concat(TUNE_KNOBS.nemesis.labels, "/") == "Easy/Normal/Hard/Off")
+chk("default position is Normal (index 2)", TuneNemesisTier() == 2)
+chk("summary shows the nemesis label",
+    tuneSummaryLine("baseline"):find("nemesis tier Normal") ~= nil,
+    tuneSummaryLine("baseline"))
+
+tune("nemesis", 4)   -- Off via the console
+chk("console sets the Off position (index 4)", TuneNemesisTier() == 4)
+chk("summary marks Off as tuned",
+    tuneSummaryLine("baseline"):find("nemesis tier %*Off") ~= nil,
+    tuneSummaryLine("baseline"))
+local HANDLE = "h72108e3ag6aa5g4e7dg84eagb77f958730da"
+chk("title text pushed to the client channel",
+    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Off)",
+    rec.tuneText[#rec.tuneText])
+chk("title loca written server-side",
+    rec.loca[HANDLE] == "Chaos Tune: Nemesis Tier (current: Off)",
+    rec.loca[HANDLE])
+
+tune("nemesis")   -- one step up from 4 wraps to 1 (Easy)
+chk("stepping past Off wraps to Easy", TuneNemesisTier() == 1)
+tune("nemesis")   -- -> 2 = the default index: the override clears
+chk("landing on the default clears the nemesis override",
+    TuneNemesisTier() == 2 and (TUNE.baseline == nil or TUNE.baseline.nemesis == nil))
+chk("title follows the cleared knob back to Normal",
+    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Normal)",
+    rec.tuneText[#rec.tuneText])
+
+-- persistence: index 4 round-trips through the settings file, and SessionLoaded
+-- re-applies the runtime-only title text
+rec.files["ChaosReinforcements.tune"] = "baseline:nemesis=4"
+TUNE = {}
+rec.sessionLoaded()
+chk("a persisted Off (nemesis=4) restores", TuneNemesisTier() == 4,
+    tostring(TuneNemesisTier()))
+chk("SessionLoaded re-pushes the title text",
+    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Off)",
+    rec.tuneText[#rec.tuneText])
+tune("reset")
 """
 
 
@@ -207,6 +271,29 @@ def check_wiring(failures: list[str]) -> None:
     if "escalateRoundFor" in rounds and "RoundEscNextSlot" in rounds:
         # dead code still present — acceptable, sim_rounds.py tests it
         pass
+
+    # v4.8.1 (owner 2026-12-30): the five wave knob shouts were removed from the panel -
+    # they must be gone from the stats, the panel unlocks AND the loca xml (a leftover
+    # UnlockSpell of a nonexistent spell is exactly the kind of wiring a game silently
+    # ignores, and a leftover loca entry is dead weight).
+    removed_shouts = ["Shout_CHAOS_TuneChance", "Shout_CHAOS_TuneRound",
+                      "Shout_CHAOS_TuneLadder", "Shout_CHAOS_TuneOdds",
+                      "Shout_CHAOS_TuneSize"]
+    removed_handles = [
+        "h3111d7ccg19a2gd62agdf54g0f5ea9205e5e", "hf7fedc50g9545g1797g61c5ge8e498d26695",
+        "h9eebbd2bg5cb0gb95cg8021gbf12ce6b52c6", "h3395f6c4g79fbgedc3g6cc6g0914e1a05d80",
+        "h2bbe2025gfb89ge202g0b1bg95daba0a73b0", "h4b45bf83gc832g2889g8abag42fccc3ec777",
+        "h85a487f3gcef8gc083gb230g67aa69769a9d", "h4c51dd6eg3318g72fcg4f29g04ebf8cd59cf",
+        "had827404g3078g026cg0a15g1242c4250f78", "h8e2e366ega9cbg4ff0gfb48gd093ac04443e",
+    ]
+    for s in removed_shouts:
+        if re.search(r'new entry "%s"' % s, stats):
+            failures.append(f"{s}: still defined in CHAOS_Spells.txt (v4.8.1 removal)")
+        if f"UnlockSpell({s})" in config:
+            failures.append(f"{s}: still unlocked by the panel (v4.8.1 removal)")
+    for h in removed_handles:
+        if f'contentuid="{h}"' in loca:
+            failures.append(f"loca handle {h} of a removed shout still present (v4.8.1)")
 
     # the panel must unlock every shout that exists in our stats files
     unlocked = set(re.findall(r"UnlockSpell\((Shout_CHAOS_[A-Za-z]+)\)", config))

@@ -373,7 +373,7 @@ def main():
     gg.SIM.host = HOST
     set_sources(registry=[R1])
     listener = gg.rec.osiris["CastedSpell"].fn
-    listener("caster-guid", "Shout_CHAOS_TuneChance", "", "", "")   # other shout: no-op
+    listener("caster-guid", "Shout_CHAOS_Wilds", "", "", "")   # other shout: no-op
     check("other shouts do not trigger the sweep",
           "RequestDeleteTemporary(" not in gg.simCalls())
     listener("caster-guid", "Shout_CHAOS_DespawnAll", "", "", "")
