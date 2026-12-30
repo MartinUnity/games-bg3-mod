@@ -587,7 +587,15 @@ end
 -- vanilla encounters are baked into it - the owner's Underdark fight (Duergar squad, drow
 -- Absolute Guard) carried it on every mob, so a faction hit cancelled two rolled waves as
 -- "our own patrol". It stays only as the faction we SPAWN packs into (Wild.lua).
-CHAOS_TAG = "CHAOS_Spawn"
+-- OBS037 (2026-12-30): the MINTED full form (Name_UUID). The bare "CHAOS_Spawn" name was
+-- refused by the engine (OBS034/036: IsTagged nil, SetTag a silent no-op) until the tag was
+-- minted via Public/ChaosReinforcements/Tags/7dbec34c-….lsf (tools/gen_spawn_tag.py,
+-- commit edb9e68, install-4). Proven live OBS037-4: IsTagged full/raw = 1 after a runtime
+-- write; OBS037-1: template-borne tags are not runtime-clearable. Our CHAOST/CHAOSDRESSED
+-- templates carry the same UUID from creation, so isOurs also sees template-borne tags on
+-- reloaded actors; tagAsOurs (called at every spawn) covers pool-mode spawns whose vanilla
+-- templates cannot carry it. Frozen identity — do not reword (tools/gen_spawn_tag.py).
+CHAOS_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
 WILD_EVIL_FACTION = "Evil NPC_64321d50-d516-b1b2-cfac-2eb773de1ff6"
 
 function tagAsOurs(guid)

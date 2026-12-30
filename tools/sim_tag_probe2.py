@@ -11,6 +11,9 @@ tag write with component readback. World modes simulate the OBS035 hypotheses:
   osiris-only SetTag writes an Osiris-side store that IsTagged sees but the component
               does not (H2 store split; component must remain the witness)
 Mutation copies of the real source must FAIL the corresponding safety checks.
+Read-only mode (OBS037): `!chaos_tagprobe2 <guid> readonly` skips the registry gate and
+performs ZERO writes; checks cover the separate report file, candidate IsTagged witnesses
+in minted/unminted worlds, and a mutation that makes the readonly path write.
 
 Usage: /tmp/opencode/luachk/bin/python3 tools/sim_tag_probe2.py [TagProbe2.lua]
 """
@@ -139,7 +142,9 @@ end
 function Osi.IsTagged(guid, tag)
     record("Osi.IsTagged", guid, tag)
     if SIM.queryError then error("query boom") end
-    if not ENGINE_KNOWN[tag] then return nil end        -- unknown name -> nil (OBS035)
+    -- OBS037 minted world: the candidate name is engine-known once the Tags resource loads
+    local known = ENGINE_KNOWN[tag] or (SIM.candidateKnown and (tag == FULL or tag == RAW))
+    if not known then return nil end                    -- unknown name -> nil (OBS035)
     -- The engine cross-matches full NAME_GUID and raw UUID forms (OBS034: GUARD full=1
     -- on a carrier whose component stores the raw UUID).
     local raw, full = RAW_OF[tag], FULL_OF[tag]
@@ -239,6 +244,7 @@ function simReset()
     SIM.clearAttempts = 0
     SIM.timerMode = "schedule"
     SIM.epochError = false
+    SIM.candidateKnown = false
     SIM.tagFault = false
     SIM.saveResult = true
     SIM.saveError = false
@@ -257,6 +263,10 @@ end
 function simCalls() return table.concat(rec.calls, "\n") end
 function simLogs() return table.concat(rec.logs, "\n") end
 function simReport() return rec.files["Chaos_tag_probe2.txt"] or "" end
+function simReadReport() return rec.files["Chaos_tag_read.txt"] or "" end
+function simSetTags(...)
+    SIM.tags = { ... }
+end
 simReset()
 """
 
@@ -279,8 +289,8 @@ def reset(lua=None):
     g(lua).simReset()
 
 
-def run(target=TARGET, fire=True, lua=None):
-    g(lua).rec.commands["chaos_tagprobe2"]("chaos_tagprobe2", target)
+def run(target=TARGET, fire=True, lua=None, mode=None):
+    g(lua).rec.commands["chaos_tagprobe2"]("chaos_tagprobe2", target, mode)
     if fire:
         fire_all(lua=lua)
 
@@ -327,6 +337,20 @@ def settag_calls(lua=None):
     return [c for c in calls(lua).splitlines() if c.startswith("Osi.SetTag(")]
 
 
+def clear_calls(lua=None):
+    """All Osi.ClearTag(...) call strings, in order."""
+    return [c for c in calls(lua).splitlines() if c.startswith("Osi.ClearTag(")]
+
+
+def forbidden_calls(lua=None):
+    return [c for c in calls(lua).splitlines() if c.startswith("FORBIDDEN.")]
+
+
+def read_report(lua=None):
+    """The READ-ONLY mode report (separate file: Chaos_tag_read.txt)."""
+    return str(g(lua).simReadReport())
+
+
 def fresh_runtime(source):
     lua = lupa.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(PRELUDE)
@@ -353,6 +377,9 @@ def main():
     check("nonexistent arity-target guid frozen", NOPE in source)
     check("AVATAR control tag frozen", AVATAR_FULL in source and AVATAR_RAW in source)
     check("GUARD control tag frozen", GUARD_FULL in source and GUARD_RAW in source)
+    check("readonly mode present", "function TagProbe2ReadOnly" in source
+          and '"readonly"' in source)
+    check("readonly report file separate", 'READONLY_REPORT_FILE = "Chaos_tag_read.txt"' in source)
     check("host refusal present", "host target is forbidden" in source)
     check("registered-target gate present", "target is not a registered mod spawn" in source)
     check("dead-target gate present", "target is dead or dead-state is unreadable" in source)
@@ -560,6 +587,64 @@ def main():
     check("mid-run save failure logged, run continues",
           "write FAILED" in logs() and "RESULT" in report())
 
+    print("\n== READ-ONLY mode (OBS037): zero writes, no registry gate ==")
+    # Unregistered target (reloaded actor, OBS037-2/037-3): readonly must NOT refuse.
+    reset(); g().SIM.registered = False; run(mode="readonly")
+    rr = read_report()
+    check("readonly: unregistered target NOT refused (registry gate skipped)",
+          "refused" not in rr and "mode=READ-ONLY-zero-writes" in rr, rr[:200])
+    check("readonly: report goes to the SEPARATE file (mutating report untouched)",
+          read_report() != "" and report() == "")
+    check("readonly: ZERO writes (no SetTag/ClearTag/timers/forbidden calls)",
+          not settag_calls() and not clear_calls() and not forbidden_calls()
+          and timers_queued() == 0, calls())
+    check("readonly: candidate IsTagged full+raw witnesses emitted",
+          "candidate.isTagged-full" in rr and "candidate.isTagged-raw" in rr)
+    check("readonly: legacy bare-name contrast + component presence lines emitted",
+          "legacy-bare-name.isTagged" in rr and "candidate-in-component" in rr)
+
+    # Minted world, candidate PRESENT in component (template-borne, OBS037-1 shape).
+    reset(); g().SIM.registered = False; g().SIM.candidateKnown = True
+    g().simSetTags(RAW, OWN_UUID)
+    run(mode="readonly")
+    rr = read_report()
+    check("readonly minted+present: component shows candidate raw",
+          "candidate-in-component\tpresent=true\tshape=raw" in rr, rr)
+    check("readonly minted+present: IsTagged full=1 raw=1 (engine-known proof)",
+          "candidate.isTagged-full\tok=true\ta=1" in rr
+          and "candidate.isTagged-raw\tok=true\ta=1" in rr, rr)
+    check("readonly minted+present: still zero writes",
+          not settag_calls() and not clear_calls() and timers_queued() == 0)
+
+    # Minted world, candidate ABSENT: known-absent answers 0, not nil.
+    reset(); g().SIM.candidateKnown = True; g().simSetTags(OWN_UUID)
+    run(mode="readonly")
+    rr = read_report()
+    check("readonly minted+absent: IsTagged full=0 (known-absent, not nil)",
+          "candidate.isTagged-full\tok=true\ta=0" in rr, rr)
+    check("readonly minted+absent: component present=false shape=none",
+          "candidate-in-component\tpresent=false\tshape=none" in rr, rr)
+
+    # Unminted world (OBS036): candidate name unknown -> nil.
+    reset(); g().simSetTags(OWN_UUID)
+    run(mode="readonly")
+    rr = read_report()
+    check("readonly unminted: IsTagged full=nil (unknown name, OBS036 shape)",
+          "candidate.isTagged-full\tok=true\ta=nil" in rr, rr)
+
+    # Readonly refusals still perform zero writes and never touch the mutating report.
+    reset(); run("not-a-guid", mode="readonly")
+    check("readonly: invalid guid refused in the READ report, zero writes",
+          "refused" in read_report() and not settag_calls() and report() == "")
+    reset(); g().SIM.missing = True; run(mode="readonly")
+    check("readonly: missing entity refused, zero writes",
+          "unavailable" in read_report() and not settag_calls() and not clear_calls())
+
+    # Readonly must not disturb the mutating path.
+    reset(); run(mode="readonly"); run()
+    check("readonly then mutating: mutating path unaffected (RESULT present)",
+          "RESULT" in report() and "mode=MUTATING" in report())
+
     print("\n== mutation regressions: safety checks must FAIL on mutated source ==")
     def exercise(src, setup=None):
         lua = fresh_runtime(src)
@@ -603,6 +688,16 @@ def main():
     c_real, r_real = exercise(source, setup=lambda sim: setattr(sim, "setMode", "noop"))
     check("real source reports known-set=no under H3 noop (witness honored)",
           "known-set-result\tno" in r_real)
+
+    m4 = source.replace(
+        'line(lines, "writes", "none (read-only mode: no SetTag/ClearTag, no registry gate)")',
+        'Osi.SetTag(guid, CANDIDATE_TAG)\n'
+        '    line(lines, "writes", "none (read-only mode: no SetTag/ClearTag, no registry gate)")')
+    lua4 = fresh_runtime(m4)
+    g(lua4).simReset()
+    g(lua4).rec.commands["chaos_tagprobe2"]("chaos_tagprobe2", TARGET, "readonly")
+    check("mutation M4 (readonly path writes) is detectable by the zero-write assertion",
+          m4 != source and len(settag_calls(lua4)) > 0)
 
     passed = sum(1 for _, ok, _ in results if ok)
     print(f"\ntag probe v2: {passed}/{len(results)} checks passed")

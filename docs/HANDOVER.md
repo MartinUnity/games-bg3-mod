@@ -2,6 +2,33 @@
 
 ## Open right now
 
+- **OBS037 LIVE: TAG MINTING PROVEN + OWNERSHIP CHANNEL ACTIVATED; follow-up work items A+B
+  implemented offline, gates green, committed locally (this commit; 2026-12-30, branch
+  `feat/visual-chain-audit`; install-4 pak `e6a144a8…` is what the game loads; the A+B
+  changes are NOT built/installed — that needs a fresh explicit approval with BG3 closed).**
+  Live results (captures `docs/disposable-text/037*` + `037-2/3/4-*`, analyses alongside):
+  (1) the minted name is ENGINE-KNOWN — `IsTagged` full/raw = 1/1 after a runtime write
+  (OBS036: nil); (2) template-borne tags ride on team-mode/wave/nemesis spawns from creation
+  (Elf Guardian before-scan had the raw UUID, no write) and are NOT runtime-clearable
+  (RESIDUAL at +2s); (3) runtime-set tags clear normally (Worg: CLEARED) — contrast proven;
+  (4) **coverage gap found**: pool-mode spawns (CreatureDB's 484 vanilla MapKeys) had no tag.
+  **Work item A (owner chose runtime SetTag at spawn):** turned out the production channel
+  already existed but used the broken bare name — `CHAOS_TAG` (Common.lua) now points at the
+  minted full form, activating `tagAsOurs` at every spawn (Wild.lua:502, Chaos.lua:215,
+  Nemesis.lua:653) and `isOurs` tag-channel discovery (Chaos.lua:297/372, incl. reloaded
+  orphans); IdentityLog/IdentityProbe read paths moved from the bare literal to `CHAOS_TAG`.
+  **Work item B (owner approved offline prep):** `!chaos_tagprobe2 <guid> readonly` — zero
+  writes, skips the registry gate (the mutating mode refuses every reloaded actor because
+  SPAWNED is session-local), separate report `Chaos_tag_read.txt`, explicit candidate
+  IsTagged full/raw + legacy bare-name contrast. Gates: sim_tag_probe2 **99/99** (incl. M4
+  readonly-writes mutation), sim_ownership **22/22** with a name-aware mock that FAILS on a
+  bare-name revert (verified live: 6 checks fail when CHAOS_TAG is temporarily reverted),
+  identity sims updated (prelude mirrors CHAOS_TAG + cross-check pychecks), full suite 31
+  PASS / fail=0, pytest 123/1/26, lint 24/0. **Next:** owner approval to build/install A+B,
+  then live verification — pool-mode spawn carries the tag (tagAsOurs), `readonly` on a
+  reloaded actor answers save/reload persistence, `!chaos_log` tag column now meaningful.
+  Still unverified: donor-tag additivity. The install-4 entry below is the pak record; the
+  Option A entry below that is the minting implementation record.
 - **INSTALL-4 DONE — CHAOS_Spawn tag minting pak INSTALLED (strict Extended `e6a144a8…`,
   887,948 bytes, source `edb9e68`); LIVE OBS 037 IS THE NEXT GATE, owner-driven
   (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 closed;

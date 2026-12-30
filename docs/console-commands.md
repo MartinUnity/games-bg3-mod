@@ -47,6 +47,7 @@ the approved build/install noted in their entries.
 | `!chaos_identityprobe [radius]` | Read-only registered **server-VM** identity/enumeration probe: API types, host passive/tag controls, registry positive control, ServerCharacter/around-position/UUID-map/variable scans, handle→GUID routes, raw nil/0 shapes, bounded errors and samples. Writes `Script Extender/Chaos_identity_probe.txt` (default radius 30, scan cap 5000, sample cap 25) (§3.19) | nothing; report + mod log only |
 | `!chaos_log [all]` | Read-only deterministic spawn-registry dump to `Script Extender/Chaos_spawn_log.txt`: canonical GUID union of eight in-memory/persistent sources, aliases/groups/names, live HP/abilities/statuses/spells/stats/gear. Host skipped; name ledger is **not** leader proof; no `leaders` filter (§3.19) | nothing; report + mod log only |
 | `!chaos_tagprobe <guid>` | **MUTATING OBS034 diagnostic — local commit `bd841a2`, NOT installed / approval pending.** On one explicit **living, registered, non-host mod spawn**, persists a report before writing, tries the hardcoded GUID-suffixed candidate `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3`, reads full/raw `IsTagged` + actual `Tag.Tags`, then synchronously `ClearTag`s before any timer; +500ms/+2s cleanup readbacks with at most one retry (§3.20) | one candidate SetTag/ClearTag pair (plus bounded cleanup retry) on that actor only; no spawn/delete/save/status/gear/level/faction/registry writes |
+| `!chaos_tagprobe2 <guid> [readonly]` | **MUTATING OBS035 diagnostic + READ-ONLY witness mode — INSTALLED (install-3/4); obs 036/037 live.** Mutating mode: one explicit **living, registered, non-host mod spawn**, report-before-write fail-closed, IsTagged controls, SetTag arity discrimination on a nonexistent GUID, unknown-candidate + known-tag writes with async-aware cleanup (§3.21). `readonly` mode: **zero writes**, skips the registry gate (works on reloaded/unregistered actors), dumps component scan + candidate IsTagged full/raw + legacy bare-name contrast to a SEPARATE report `Chaos_tag_read.txt` (§3.21) | mutating: one supervised write/clear cycle on that actor only; readonly: nothing |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -958,7 +959,7 @@ this registered command runs on the server VM.
   separate approvals. Evidence/review: `build/obs034-tag-probe-review/`,
   `build/obs034-full-sims-v2/`, and `docs/disposable-text/034-5-server-probe-plan.md`.
 
-### 3.21 `!chaos_tagprobe2 <guid>` — MUTATING discriminating tag diagnostic (OBS035)
+### 3.21 `!chaos_tagprobe2 <guid> [readonly]` — discriminating tag diagnostic + READ-ONLY witness (OBS035/037)
 
 **Status: commit `e5483bc`, INSTALLED in install-3 (pak `64fef1c8…`); live obs 036 DONE —
 tag channel fully characterized (see GOTCHAS tag entry and `docs/disposable-text/036-analysis.md`):**
@@ -974,6 +975,15 @@ to §3.20 after the live OBS035 result `set=no`: the v1 server `SetTag` executed
 but never changed `Tag.Tags`. v2 discriminates the hypotheses in one supervised run —
 H1 (engine refuses unknown tag names; tags must be content-defined), H2 (Osiris-side store
 split), H3 (`Osi.SetTag` absent / silent no-op).
+
+**OBS037 update (install-4, pak `e6a144a8…`, tag minted):** the candidate name is now
+ENGINE-KNOWN — live proof: `IsTagged` full/raw = 1/1 after a runtime write (OBS036: nil).
+Template-borne tags ride on team-mode/wave/nemesis spawns from creation (our CHAOST/
+CHAOSDRESSED templates) and are NOT runtime-clearable (clear = RESIDUAL); runtime-set tags
+clear normally. Pool-mode spawns (CreatureDB vanilla templates) had no tag until the
+`CHAOS_TAG` constant was pointed at the minted full form (see GOTCHAS). The mutating mode's
+registry gate refuses every reloaded actor (session-local SPAWNED) — use `readonly` mode
+for those.
 
 - **Same v1 gates:** living, registered, non-host target; valid GUID; entity + `Tag.Tags`
   readable; report saved BEFORE the first write anywhere (fail closed, one bounded re-save so
@@ -1004,16 +1014,26 @@ split), H3 (`Osi.SetTag` absent / silent no-op).
   arity-1arg=… arity-3arg=… known-tag=…`. Any final RESIDUAL also fires a loud mod-log
   WARNING. Residual bound: at most one engine-known vanilla tag on that disposable
   `_Temporary` spawn until it despawns.
+- **READ-ONLY mode (`!chaos_tagprobe2 <guid> readonly`, OBS037 follow-up):** zero writes of
+  any kind — no SetTag/ClearTag, no timers, no registry gate (works on reloaded and
+  unregistered actors, which the mutating mode refuses). Witnesses: component scan,
+  `candidate-in-component` presence + storage shape, explicit `candidate.isTagged-full/raw`
+  (nil = unknown name, 0 = known-absent, 1 = present), `legacy-bare-name.isTagged` contrast
+  (the pre-mint `CHAOS_Spawn` string), own-tag + GUARD/AVATAR read controls. Report goes to
+  the SEPARATE fixed file `Script Extender/Chaos_tag_read.txt` so read-only captures never
+  clobber mutating-probe evidence; `runEpoch` header as usual.
 - **Reading the result:** known-set=yes + unknown-set=no in the same run → H1 confirmed
   (a production ownership tag must be content-minted, e.g. `Tags` on CHAOST root templates —
   separate approval). known-set=no with arity errors → H3 likely. IsTagged=1 but component
   absent → H2.
-- **Verification:** `tools/sim_tag_probe2.py` **82/82** (real Lua source via lupa; H1/H2/H3
-  world modes; fault-injection and truncation worlds; mutation regressions M1 arity-on-real-
-  target, M2 fail-closed-removed, M3 trust-the-write all fail as intended); all **30/30**
-  sims, **104 pytest / 1 skipped / 26 subtests**, lint **24 files / 0 errors**. Independent
+- **Verification:** `tools/sim_tag_probe2.py` **99/99** (real Lua source via lupa; H1/H2/H3
+  world modes; fault-injection and truncation worlds; readonly-mode worlds incl. minted/
+  unminted candidate names; mutation regressions M1 arity-on-real-target, M2 fail-closed-
+  removed, M3 trust-the-write, M4 readonly-path-writes all fail as intended); all **30/30**
+  sims, **123 pytest / 1 skipped / 26 subtests**, lint **24 files / 0 errors**. Independent
   read-only review: no install-blocker, 9 findings addressed (4 fixed in code, 2 mitigated/
-  documented, 3 accepted with notes) — `build/obs035-tagprobe2/review.md`.
+  documented, 3 accepted with notes) — `build/obs035-tagprobe2/review.md`. The readonly mode
+  itself is local-commit-only until the next approved build/install.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

@@ -391,7 +391,7 @@ function IdentityLogReport()
         for _, ability in ipairs(ABILITIES) do
             abilityValues[#abilityValues + 1] = read1(function () return Osi.GetAbility(guid, ability) end)
         end
-        local tag = read1(function () return Osi.IsTagged(guid, "CHAOS_Spawn") end)
+        local tag = read1(function () return Osi.IsTagged(guid, CHAOS_TAG) end)
         local statusValues = {}
         for _, status in ipairs(STATUSES) do
             statusValues[#statusValues + 1] = read1(function () return Osi.HasActiveStatus(guid, status) end)

@@ -19,10 +19,22 @@
 -- despawns, and the final RESULT plus a loud mod-log WARNING report it. A runEpoch header
 -- makes stale fixed-file reports detectable.
 -- No spawn, delete, status, gear, level, faction, registry, or save mutation.
+--
+-- READ-ONLY mode (OBS037 follow-up): !chaos_tagprobe2 <guid> readonly
+-- Zero writes of any kind. Skips the registry gate (SPAWNED is session-local, so the
+-- mutating mode refuses every reloaded actor — OBS037-2/037-3) and never calls
+-- SetTag/ClearTag. Witnesses: component scan, candidate presence + storage shape, the
+-- explicit IsTagged full/raw readback on the candidate (nil = unknown name per OBS036;
+-- 1 = engine-known and present, 0 = known-absent), the legacy bare name for contrast,
+-- and read-only own-tag / GUARD / AVATAR controls. Report goes to a SEPARATE file
+-- (Chaos_tag_read.txt) so read-only captures never clobber mutating-probe evidence.
 
 local CANDIDATE_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
 local CANDIDATE_UUID = "7dbec34c-6623-5560-9064-d31f69aeb3e3"
 local REPORT_FILE = "Chaos_tag_probe2.txt"
+local READONLY_REPORT_FILE = "Chaos_tag_read.txt"
+-- Pre-mint string channel (OBS034-disproven); read for contrast only, never written.
+local LEGACY_BARE_NAME = "CHAOS_Spawn"
 local NONEXISTENT_GUID = "00000000-0000-0000-0000-000000000000"
 local TAG_SCAN_CAP = 256
 local TAG_SHOW_CAP = 16
@@ -68,12 +80,13 @@ local function validUuid(value)
     )) == "string"
 end
 
-local function saveReport(lines, phase)
+local function saveReport(lines, phase, file)
+    file = file or REPORT_FILE
     local content = table.concat(lines, "\n") .. "\nreportPhase\t" .. phase
     local ok, result = pcall(function ()
-        return Ext.IO.SaveFile(REPORT_FILE, content) end)
+        return Ext.IO.SaveFile(file, content) end)
     if ok and result == false then ok = false end
-    log("chaos_tagprobe2:", ok and ("wrote Script Extender/" .. REPORT_FILE)
+    log("chaos_tagprobe2:", ok and ("wrote Script Extender/" .. file)
         or ("write FAILED - " .. stringify(result)), "phase", phase, "lines", #lines)
     return ok
 end
@@ -395,9 +408,66 @@ function TagProbe2Start(target)
     return lines
 end
 
-Ext.RegisterConsoleCommand("chaos_tagprobe2", function (_, target)
-    local ok, err = pcall(TagProbe2Start, target)
-    if not ok then log("chaos_tagprobe2: FAILED -", stringify(err)) end
+function TagProbe2ReadOnly(target)
+    local lines = {}
+    local okEpoch, epoch = pcall(function () return Ext.Timer.ClockEpoch() end)
+    local runEpoch = okEpoch and epoch or "unavailable"
+    line(lines, "# chaos tag probe v2 READ-ONLY", "mode=READ-ONLY-zero-writes",
+         "vm=server-registered-command", "candidate=" .. CANDIDATE_TAG, "raw=" .. CANDIDATE_UUID,
+         "runEpoch=" .. stringify(runEpoch))
+    local guid = canonicalGuid(target)
+    if not validUuid(guid) then
+        line(lines, "refused", "usage=!chaos_tagprobe2 <raw-or-named-guid> readonly",
+             "target=" .. stringify(target))
+        saveReport(lines, "refused", READONLY_REPORT_FILE)
+        return lines
+    end
+    line(lines, "target", guid)
+    local okDead, dead = pcall(function () return Osi.IsDead(guid) end)
+    line(lines, "target.dead", "ok=" .. stringify(okDead), "value=" .. stringify(dead))
+    local ready, tags = snapshot(lines, "before", guid)
+    if not ready then
+        line(lines, "refused", "target entity/Tag.Tags unavailable; nothing read")
+        saveReport(lines, "refused", READONLY_REPORT_FILE)
+        return lines
+    end
+    local present, shape = containsTag(tags, CANDIDATE_UUID, CANDIDATE_TAG)
+    line(lines, "candidate-in-component", "present=" .. stringify(present), "shape=" .. shape)
+    -- Explicit engine-known witness (OBS036 semantics: nil = unknown name, 0 = known-absent,
+    -- 1 = present; OBS037-4 proved the minted name answers 1 after a runtime write).
+    call(lines, "candidate.isTagged-full", function () return Osi.IsTagged(guid, CANDIDATE_TAG) end)
+    call(lines, "candidate.isTagged-raw", function () return Osi.IsTagged(guid, CANDIDATE_UUID) end)
+    call(lines, "legacy-bare-name.isTagged", function () return Osi.IsTagged(guid, LEGACY_BARE_NAME) end)
+    local ownTag = nil
+    for _, text in ipairs(tags) do
+        if validUuid(text) then
+            ownTag = text
+            break
+        end
+    end
+    if ownTag then
+        call(lines, "control-own-tag", function () return Osi.IsTagged(guid, ownTag) end)
+        line(lines, "control-own-tag-value", ownTag)
+    end
+    for _, entry in ipairs(KNOWN_TAGS) do
+        call(lines, "control-known-" .. entry.name .. "-full",
+             function () return Osi.IsTagged(guid, entry.full) end)
+        call(lines, "control-known-" .. entry.name .. "-raw",
+             function () return Osi.IsTagged(guid, entry.raw) end)
+    end
+    line(lines, "writes", "none (read-only mode: no SetTag/ClearTag, no registry gate)")
+    line(lines, "# end tag probe v2 READ-ONLY")
+    saveReport(lines, "readonly-complete", READONLY_REPORT_FILE)
+    return lines
+end
+
+Ext.RegisterConsoleCommand("chaos_tagprobe2", function (_, target, mode)
+    local fn, label = TagProbe2Start, "mutating"
+    if tostring(mode or ""):lower() == "readonly" then
+        fn, label = TagProbe2ReadOnly, "readonly"
+    end
+    local ok, err = pcall(fn, target)
+    if not ok then log("chaos_tagprobe2 " .. label .. ": FAILED -", stringify(err)) end
 end)
 
-log("TagProbe2.lua loaded (!chaos_tagprobe2 <guid> - MUTATING discriminating tag diagnostic: controls + arity + known-tag write)")
+log("TagProbe2.lua loaded (!chaos_tagprobe2 <guid> [readonly] - MUTATING discriminating tag diagnostic + READ-ONLY zero-write witness mode)")

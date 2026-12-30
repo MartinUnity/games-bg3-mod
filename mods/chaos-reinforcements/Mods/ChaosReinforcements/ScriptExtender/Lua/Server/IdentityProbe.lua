@@ -82,7 +82,7 @@ local function scanHandles(lines, label, list, cap)
                     if summary.errors <= 3 then line(lines, label, "guid-error", detail) end
                     return
                 end
-                local okTag, tag = pcall(function () return Osi.IsTagged(guid, "CHAOS_Spawn") end)
+                local okTag, tag = pcall(function () return Osi.IsTagged(guid, CHAOS_TAG) end)
                 if not okTag then
                     summary.errors = summary.errors + 1
                     if summary.errors <= 3 then line(lines, label, "tag-error", guid, tag) end
@@ -213,7 +213,7 @@ function IdentityProbeReport(radius, scanCap)
             return Osi.HasPassive(host, "Passive_CHAOS_Config") end)
         call(lines, "passive-host-negative", function ()
             return Osi.HasPassive(host, "CHAOS_NOPE") end)
-        call(lines, "tag-host", function () return Osi.IsTagged(host, "CHAOS_Spawn") end)
+        call(lines, "tag-host", function () return Osi.IsTagged(host, CHAOS_TAG) end)
     else
         line(lines, "host-controls", "SKIPPED: no valid host")
     end
@@ -225,7 +225,7 @@ function IdentityProbeReport(radius, scanCap)
     if okReg and type(guids) == "table" and #guids > 0 then
         table.sort(guids)
         call(lines, "tag-registry-positive", function ()
-            return Osi.IsTagged(guids[1], "CHAOS_Spawn") end)
+            return Osi.IsTagged(guids[1], CHAOS_TAG) end)
         line(lines, "registry-control", "guid=" .. stringify(guids[1]), "count=" .. #guids)
     else
         line(lines, "registry-control", "UNAVAILABLE/EMPTY", "ok=" .. stringify(okReg),

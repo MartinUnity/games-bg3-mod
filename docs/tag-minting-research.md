@@ -200,18 +200,31 @@ round-trips prove 1958/1958 + 40/40 templates tagged in the shipped .lsf (old→
 intact. Full record: `build/obs037-install-4/verification.md`. Previous pak (`64fef1c8…`)
 preserved in `build/obs037-install-4/pre-install/`.
 
-**Still pending (owner-driven live obs 037; no further build/install needed):**
+**OBS037 LIVE RESULTS (2026-12-30, install-4) — the design is proven:**
 
-1. **Live obs 037**: spawn → `IsTagged` full/raw
-   (expect 1/1 now that the name is engine-known — the OBS036 refusal should flip) +
-   component readback (raw UUID; possibly only at a DELAYED readback — async sync), then
-   **save/reload re-check**, and verify pre-existing donor tags (e.g. GUARD) still present on
-   our templates (tag inheritance additivity UNVERIFIED). Also unverified live: whether the
-   game loads Tags resources from mod paks at all (expected yes, same channel as
-   RootTemplates).
-2. **Variant scope** (finding #6 above).
+1. **The game loads Tags resources from mod paks** — proven: a fresh team-mode spawn's
+   before-write component scan contained the raw UUID (template-borne from creation).
+2. **The name is engine-known** — proven: `IsTagged` full/raw = 1/1 after a runtime write
+   on a pool-mode spawn (OBS036: nil; writing does not register unknown names).
+3. **Template-borne tags are not runtime-clearable** (RESIDUAL at +2s) while runtime-set
+   tags clear normally (CLEARED) — contrast proven on two live targets.
+4. **Coverage gap found**: pool-mode spawns (CreatureDB's 484 vanilla MapKeys) carried no
+   tag. **Fixed offline (owner chose runtime SetTag at spawn):** `CHAOS_TAG` (Common.lua)
+   now points at the minted full form, activating the existing `tagAsOurs`-at-every-spawn /
+   `isOurs`-at-discovery channel; IdentityLog/IdentityProbe read paths moved to `CHAOS_TAG`.
+5. **Read-only probe mode added offline** (`!chaos_tagprobe2 <guid> readonly`) because the
+   mutating mode's registry gate refuses every reloaded actor (session-local SPAWNED) —
+   save/reload persistence on reloaded actors is still UNVERIFIED until that mode ships.
+
+**Still pending:**
+
+1. **Owner approval to build/install the A+B follow-ups** (BG3 closed), then live
+   verification: pool-mode spawn tagged via tagAsOurs; `readonly` on a reloaded actor
+   (persistence); team-mode re-check.
+2. **Variant scope** (finding #6 above) — RESOLVED: owner accepted all-variants inert data.
 3. Optional: probe v2 RESULT `known-set` summary-line patch (immediate-readback false
-   negative).
+   negative; obs 037 confirmed the pattern again).
+4. Donor-tag additivity (vanilla donor tags on our minted child templates) — unverified.
 
 **Revert path (if obs 037 disproves the channel):** `git revert edb9e68` (or checkout the
 pre-`edb9e68` versions of the touched files), then rebuild/reinstall with a separate owner

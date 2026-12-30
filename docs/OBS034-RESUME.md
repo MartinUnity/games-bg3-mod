@@ -44,7 +44,8 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ## 2. Checkpoints and verification already done
 
 ```text
-OBS037   live verification of the minted tag on install-4   NEXT, owner-driven (instructions in §5)
+OBS037   live tag verification on install-4   STEPS 1-2 DONE: name engine-known, template-borne tags proven; persistence on reloaded actors open
+A+B      pool-mode runtime tagging (CHAOS_TAG constant) + readonly probe mode   IMPLEMENTED OFFLINE, gates green; install needs owner approval
 INSTALL-4  strict Extended install of the CHAOS_Spawn tag minting (owner-approved)  INSTALLED (pak e6a144a8…)
 edb9e68 feat: mint CHAOS_Spawn ownership tag offline (Option A)   INSTALLED (install-4), obs 037 pending
 OPTION-A tag minting implemented offline (gen_spawn_tag.py + patched masters)  DONE, GATES GREEN; install + obs 037 need owner approval
@@ -261,7 +262,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — LIVE OBS 037 (owner-driven; install-4 DONE, pak `e6a144a8…` installed)
+## 5. Next gate — install follow-ups A+B, then finish live obs 037 (tag PROVEN live; steps 1–2 done)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -310,27 +311,40 @@ accepted** (review finding #6 closed). The Option A implementation record (patch
 findings + fixes, gates) is in `docs/tag-minting-research.md` (implementation-status
 section) and commit `edb9e68`.
 
-**Next gate — LIVE OBS 037 (owner-driven; no further build/install needed):**
-1. Load the game/save (the next load picks up the new pak), spawn a fresh production group
-   (`!chaos_force spawn on` / `type Humanoid` / `tier 2`, wait for a heartbeat, then
-   `!chaos_force off`).
-2. On a fresh spawn run `!chaos_tagprobe2 <guid>` (or raw client console Lua). **Expected:
-   `IsTagged` full + raw = 1/1** — the OBS036 refusal should flip now that `CHAOS_Spawn` is
-   engine-known via the minted Tags resource. Component readback may only show the raw UUID
-   at a DELAYED readback (async sync, proven OBS036) — do not judge by an immediate read.
-3. **Save/reload re-check:** the tag rides on the root template, so it should survive for
-   free — verify IsTagged still 1/1 after reload.
-4. **Donor-tag additivity (UNVERIFIED):** confirm pre-existing donor tags (e.g. GUARD) are
-   still present on our spawns.
-5. Preserve all captures as observation 037 (`docs/disposable-text/link-log.py 037`; raw
-   captures stay gitignored). Note whether the tag surfaces anywhere in UI, and whether the
-   game loaded the mod-pak Tags resource at all (expected yes — this install is the first
-   live test of that channel).
-6. **Optional probe patch (still open):** compute the v2 RESULT `known-set` from ANY
-   post-write observation (including delayed watchers) instead of immediate readbacks only.
-   Small code change + sim update + separate install approval.
-7. **Hold/revert:** if obs 037 shows the tag channel does not work from mod paks, the revert
-   path is documented in `docs/tag-minting-research.md` (implementation-status section).
+**OBS037 STEPS 1–2 DONE (2026-12-30, owner-driven on install-4):** the minted tag is
+PROVEN live. Fresh team-mode spawn (Elf Guardian [L7]): before-write component scan already
+contained the raw UUID `7dbec34c-…` — template-borne from creation, no runtime write;
+ClearTag cannot remove it (RESIDUAL at +2s — expected, desirable). Fresh pool-mode spawn
+(Worg [L2]): no template tag (CreatureDB vanilla MapKeys) — but the probe's runtime write
+proved the name ENGINE-KNOWN (`IsTagged` full/raw = 1/1; OBS036: nil) and runtime
+set/clear works (CLEARED). Both pre-reload members were REFUSED post-reload (registry
+gate; SPAWNED is session-local) — save/reload persistence on reloaded actors still
+unverified. Captures + analyses: `docs/disposable-text/037*` (gitignored).
+
+**Follow-up work items A+B IMPLEMENTED OFFLINE (owner-approved 2026-12-30; gates green;
+local commit pending; NOT built/installed):**
+- **A — pool-mode runtime tagging:** `CHAOS_TAG` (Common.lua) now points at the minted full
+  form `CHAOS_Spawn_7dbec34c-…`. The production channel already existed (`tagAsOurs` at
+  every spawn: Wild.lua:502, Chaos.lua:215, Nemesis.lua:653; `isOurs` discovery:
+  Chaos.lua:297/372) but used the broken bare name — the one constant activates runtime
+  tagging for pool-mode spawns AND tag-channel ownership discovery (incl. reloaded
+  orphans). IdentityLog/IdentityProbe read paths moved to `CHAOS_TAG` too.
+- **B — read-only probe mode:** `!chaos_tagprobe2 <guid> readonly` — zero writes, skips the
+  registry gate (works on reloaded/unregistered actors), separate report
+  `Chaos_tag_read.txt`, explicit candidate IsTagged full/raw + legacy bare-name contrast.
+- Gates: sim_tag_probe2 99/99 (incl. M4 readonly-writes mutation), sim_ownership 22/22 with
+  a name-aware mock proven to FAIL on a bare-name revert (6 checks fail when temporarily
+  reverted), identity sims updated with cross-check pychecks, full suite 31 PASS / fail=0,
+  pytest 123/1/26, lint 24/0. Details: HANDOVER top entry, GOTCHAS OBS037 bullet,
+  console-commands.md §1 row + §3.21.
+
+**Next gate — OWNER APPROVAL to build/install A+B (BG3 fully closed), then live
+verification:** (1) spawn a pool-mode group (natural wild spawn or `!chaos_force`) and
+confirm a pool-mode mob carries the tag (readonly mode on it, or `!chaos_log` tag column —
+now meaningful); (2) save/reload, then `!chaos_tagprobe2 <reloaded-guid> readonly` —
+answers the persistence question the mutating mode cannot; (3) re-check a team-mode spawn
+still carries its template-borne tag. Donor-tag additivity remains unverified. No push,
+PR, merge, release, or Dev swap is authorized.
 
 Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
 `build/obs035-tagprobe2/` (sim 82/82, review record `review.md`); install-3 record:

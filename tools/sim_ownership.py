@@ -12,6 +12,8 @@ fireflies) - 19 "enemies" of which ~9 were mobs, each getting a CHAOS_HONOUR_BOO
 
 Ownership is therefore registry/tag only (both persist), and the roster is filtered to characters.
 This drives the real Common.lua, plus a source-level guard that the faction clause stays out.
+OBS037: the IsTagged/SetTag mocks model engine-known names (unknown name -> nil / refused), so
+reverting CHAOS_TAG to an un-minted name fails the tag-channel checks below.
 
 Usage: /tmp/luachk/bin/python tools/sim_ownership.py
 """
@@ -72,8 +74,26 @@ Osi.GetPosition = function () return nil end
 Osi.IsDestroyed = function () return 0 end
 Osi.IsInInventory = function () return 0 end
 Osi.RequestDelete = function (guid) rec.deleted[#rec.deleted + 1] = guid end
-Osi.IsTagged = function (guid, tag) return rec.tagged[guid] and 1 or 0 end
-Osi.SetTag = function (guid, tag) rec.tagged[guid] = tag return 1 end
+-- OBS036 semantics: UNKNOWN tag names answer nil (not 0) and SetTag silently refuses them.
+-- The known set is the FROZEN minted full form plus engine-proven vanilla names — NOT the
+-- live CHAOS_TAG global — so reverting CHAOS_TAG to an un-minted name kills the tag channel
+-- and fails sections B/B2 below (the guard that would have caught the bare-name bug).
+local MINTED_FULL = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
+local KNOWN_VANILLA = {
+  ["GUARD_0b52f35e-fb1f-4865-bcd2-5d21ef7343cd"] = true,
+  ["0b52f35e-fb1f-4865-bcd2-5d21ef7343cd"] = true,
+  ["AVATAR_306b9b05-1057-4770-aa17-01af21acd650"] = true,
+  ["306b9b05-1057-4770-aa17-01af21acd650"] = true,
+}
+local function tagKnown(tag) return tag == MINTED_FULL or KNOWN_VANILLA[tag] end
+Osi.IsTagged = function (guid, tag)
+  if not tagKnown(tag) then return nil end
+  return rec.tagged[guid] and 1 or 0
+end
+Osi.SetTag = function (guid, tag)
+  if not tagKnown(tag) then return nil end   -- engine refuses unknown names silently
+  rec.tagged[guid] = tag return 1
+end
 -- CHARS slot: name -> 1/0, or "throw" to simulate the query being unavailable
 Osi.IsCharacter = function (guid)
     local v = CHARS[guid]
@@ -134,6 +154,10 @@ def ischar(guid):
 def main():
     LUA.execute(PRELUDE)
     check("Common.lua parses", LOAD(open(COMMON, encoding="utf-8").read()) is not None)
+    FULL_FORM = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
+    common_src = open(COMMON, encoding="utf-8").read()
+    check("CHAOS_TAG is the frozen minted full form (OBS037)",
+          'CHAOS_TAG = "' + FULL_FORM + '"' in common_src)
 
     print("\n== A. obs #014: a vanilla 'Evil NPC' faction mob is NOT ours ==")
     boot()
@@ -161,6 +185,17 @@ def main():
     simTag(orphan)                      # tagged in a previous session, survives the save
     check("tag hit (orphan from an earlier save)", ours_(orphan) == (True, "tag"), ours_(orphan))
     check("a tag hit re-registers the guid", ours_(orphan) == (True, "registry"), ours_(orphan))
+
+    print("\n== B2. OBS037: tagAsOurs writes the minted name; isOurs reads it ==")
+    boot()
+    pool_spawn = "Pool_Worg_880e8400-e29b-41d4-a716-446655440777"
+    g().tagAsOurs(pool_spawn)      # what every production spawn path already calls
+    check("tagAsOurs stores the minted full name on a pool-mode spawn",
+          str(g().rec.tagged[pool_spawn]) == FULL_FORM, str(g().rec.tagged[pool_spawn]))
+    check("isOurs sees the runtime-tagged pool spawn via the tag channel",
+          ours(pool_spawn) == (True, "tag"), ours(pool_spawn))
+    check("the tag hit re-registers the pool spawn",
+          ours(pool_spawn) == (True, "registry"), ours(pool_spawn))
 
     print("\n== C. survivors are re-registered from the ledger at load ==")
     boot()

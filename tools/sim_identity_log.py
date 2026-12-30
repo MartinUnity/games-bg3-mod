@@ -29,6 +29,9 @@ PRELUDE = r"""
 rec = { files = {}, logs = {}, calls = {}, commands = {} }
 SIM = {}
 ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+-- Mirrors Server/Common.lua, which BootstrapServer loads first: the minted ownership tag
+-- (OBS037). The pycheck in main() cross-checks this against Common.lua's actual constant.
+CHAOS_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
 
 local function stringify(value)
     local ok, text = pcall(tostring, value)
@@ -694,6 +697,10 @@ def main():
                    "function ProbeSpawnEntries", "function GearLedgerOwnersReadOnly",
                    "LedgerReadOnly = readLedgerSnapshot"):
         pycheck("Common.lua exports " + needle, needle in common)
+    pycheck("IdentityLog reads the minted CHAOS_TAG global",
+            "Osi.IsTagged(guid, CHAOS_TAG)" in source)
+    pycheck("prelude CHAOS_TAG matches Common.lua's frozen constant",
+            'CHAOS_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"' in common)
     pycheck("Nemesis.lua exports shared snapshot", "function NemesisGuidsSnapshot" in nemesis)
     pycheck("Nemesis sweep uses shared snapshot", "local out = NemesisGuidsSnapshot()" in nemesis)
 

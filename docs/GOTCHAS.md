@@ -1725,6 +1725,31 @@ Consequences:
   byte-identical.** Tag ships in all variants as inert data (templates are not
   variant-filtered) — owner confirmation of that scope pending. Live verification (obs 037:
   IsTagged full/raw at creation + save/reload + donor-tag additivity) still pending.
+- **OBS037 LIVE (install-4, pak `e6a144a8…`, 2026-12-30): the minted CHAOS_Spawn tag is fully
+  proven and the ownership channel is activated.** (1) **The name is engine-known**: after a
+  runtime write, `IsTagged` full AND raw = **1/1** for `CHAOS_Spawn_7dbec34c-…` (OBS036: nil) —
+  writing does not register unknown names, so the Tags resource registered it. (2) **Template-
+  borne tags ride on our-template spawns from creation** (team-mode wild packs, humanoid
+  reinforcement waves, nemesis — all use CHAOS_TEAMS = the tagged ChaosTeams/ChaosDressed
+  templates; before-scan contained the raw UUID with no runtime write) and are **NOT
+  runtime-clearable** (ClearTag → RESIDUAL at +2s after retries). (3) **Runtime-set tags
+  clear normally** (write → IsTagged 1/1 → clear → gone by +2s) — the template-borne vs
+  runtime-set contrast is proven on two live targets. (4) **Coverage gap found + fixed**:
+  pool-mode wild spawns use CreatureDB's 484 VANILLA template MapKeys (Worg/Owlbear/Mimic…)
+  which cannot carry our tag; the fix was pointing `CHAOS_TAG` (Common.lua) at the minted
+  full form — `tagAsOurs` already runs at every production spawn (Wild.lua:502,
+  Chaos.lua:215, Nemesis.lua:653) and `isOurs` at discovery (Chaos.lua:297/372), so the one
+  constant activates runtime tagging for pool-mode spawns AND tag-channel ownership
+  discovery (incl. reloaded orphans, whose template-borne tags IsTagged now sees).
+  IdentityLog/IdentityProbe read paths updated from the bare literal to `CHAOS_TAG`.
+  (5) **The mutating probe's registry gate refuses every reloaded actor** (SPAWNED is
+  session-local, Common.lua:1844; the adopt pass rebuilds group caps, not per-GUID
+  registry) — `!chaos_tagprobe2 <guid> readonly` (zero writes, separate report
+  `Chaos_tag_read.txt`) was added for exactly that; local commit only until the next
+  approved install. (6) RESULT-line `*-set=no` values are immediate-component-watch false
+  negatives when IsTagged shows 1/1 — trust IsTagged + delayed readbacks. Donor-tag
+  additivity (vanilla donor tags surviving on our minted child templates) remains
+  unverified.
 - **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
   `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
   stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits

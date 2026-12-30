@@ -21,11 +21,15 @@ LUA_ROOT = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods",
                         "ChaosReinforcements", "ScriptExtender", "Lua")
 DEFAULT_PROBE = os.path.join(LUA_ROOT, "Server", "IdentityProbe.lua")
 BOOTSTRAP = os.path.join(LUA_ROOT, "BootstrapServer.lua")
+COMMON = os.path.join(LUA_ROOT, "Server", "Common.lua")
 
 PRELUDE = r"""
 rec = { files = {}, logs = {}, calls = {}, commands = {} }
 SIM = {}
 ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
+-- Mirrors Server/Common.lua, which BootstrapServer loads first: the minted ownership tag
+-- (OBS037). The pycheck in main() cross-checks this against Common.lua's actual constant.
+CHAOS_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
 
 local function stringify(v)
     local ok, text = pcall(tostring, v)
@@ -425,6 +429,8 @@ def main():
         source = handle.read()
     with open(BOOTSTRAP, encoding="utf-8") as handle:
         bootstrap = handle.read()
+    with open(COMMON, encoding="utf-8") as handle:
+        common = handle.read()
 
     python_failures = []
     def pycheck(name, condition, detail=""):
@@ -437,6 +443,10 @@ def main():
             'Ext.RegisterConsoleCommand("chaos_identityprobe"' in source)
     pycheck("probe uses the documented report filename",
             'REPORT_FILE = "Chaos_identity_probe.txt"' in source)
+    pycheck("probe reads the minted CHAOS_TAG global (no bare-name literal)",
+            "CHAOS_TAG" in source and '"CHAOS_Spawn"' not in source)
+    pycheck("prelude CHAOS_TAG matches Common.lua's frozen constant",
+            'CHAOS_TAG = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"' in common)
     pycheck("probe has no SE nil equality comparison",
             not re.search(r"==\s*nil|~\s*=\s*nil", source))
     mutation = re.compile(
