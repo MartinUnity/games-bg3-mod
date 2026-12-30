@@ -2,6 +2,19 @@
 
 ## Open right now
 
+- **INSTALL-10 DONE — RELEASED v4.8 Extended pak INSTALLED (2026-12-30 21:24 CET,
+  owner-approved, BG3 confirmed closed; variant swap Dev → Extended release).**
+  Installed `ChaosReinforcements-Extended.pak` SHA256 `07eef6ab…` (896,654 B) —
+  byte-identical (`cmp`) to the verified release candidate and the `install/` bytes
+  shipped in the GitHub v4.8 release zip. Dev pak (INSTALL-9, `315547b3…`) removed
+  from profile Mods/ and backed up with both modsettings.lsx in
+  `build/v4.8-install/pre-install/`; modsettings.lsx NOT edited (byte-identical to
+  backups, mod UUID `d5afd252…` still present → load order holds). Full record
+  `build/v4.8-install/verification.md`. **Next: owner playtest on Extended — tier
+  knob cycling + announce, Easy ambush-off log line, pity "pity owed N" lines, Hard
+  +2 levels, `gate: location - …` log lines, nemesis spawning on Extended; copy the
+  session log to `docs/disposable-text/` after play. Beta tester gets the Extended
+  zip from the GitHub v4.8 release.**
 - **RELEASE v4.8 PUBLISHED (2026-12-30, owner-approved full release cut).** From
   feat-nemesis-tier @ 894bcda (contains PR #74 scroll cap + PR #75
   ambush state via main). Version64 bumped 4.7.0.0 → 4.8.0.0 (commit b3e9c48, encoding
@@ -17,9 +30,9 @@
   0842668), annotated tag v4.8 pushed, GitHub release live at
   https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8 with
   ChaosReinforcements-Core-v4.8.zip (611,655 B) + ChaosReinforcements-Extended-v4.8.zip
-  (639,763 B; asset sizes verified against local). **Next: install the released Extended
-  bytes for the owner (fresh approval, BG3 closed) and hand the beta tester the Extended
-  zip from the release.**
+  (639,763 B; asset sizes verified against local). **Install done: INSTALL-10 (entry
+  above).** Remaining: owner playtest feedback on Extended + hand the beta tester the
+  Extended zip from the release.
 - **PLAYTEST PASS — nemesis ambush-state verified in-game; owner approved merge
   as-is (2026-12-30 evening, on the INSTALL-9 Dev pak).** Owner report: ambushers
   invisible and untargetable until a party Perception success — the first two chars
