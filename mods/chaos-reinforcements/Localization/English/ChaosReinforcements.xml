@@ -22,6 +22,8 @@
 	<content contentuid="h4c51dd6eg3318g72fcg4f29g04ebf8cd59cf" version="1">Raises the odds of every escalation window (0.5x to 2x, then wraps). Each individual roll stays capped, so a long fight can still stay escalation-free.</content>
 	<content contentuid="had827404g3078g026cg0a15g1242c4250f78" version="1">Chaos Tune: Wave Size</content>
 	<content contentuid="h8e2e366ega9cbg4ff0gfb48gd093ac04443e" version="1">Raises how big an arriving wave is, as a multiple of this difficulty&apos;s reinforcement budget (0.5x to 1.75x, then wraps). The per-wave spawn cap and the squad tiers still apply.</content>
+	<content contentuid="h72108e3ag6aa5g4e7dg84eagb77f958730da" version="1">Chaos Tune: Nemesis Tier</content>
+	<content contentuid="h29b97328g82f6g4ffcgae37g23ac2622cd8d" version="1">Sets the nemesis party&apos;s difficulty tier, one step per cast (Easy, Normal, Hard, then wraps). Easy: team levels -2, 0-1 encounters per level with a pity counter (a level that passed with no nemesis forces the next one), and no hidden ambush - they only crash into ongoing fights. Normal: the playtested sweet spot (the default behavior). Hard: team levels +2, otherwise as Normal. Both channels also follow the wild groups&apos; location rules (no spawns in towns, the grove, camp or other safe havens).</content>
 	<content contentuid="h431054eagf77cg6db4g8119g7b4910c587f2" version="1">Chaos Tune: Revert To Defaults</content>
 	<content contentuid="hde35b0dfg970cg20acg0069g684fb132423a" version="1">Puts every tuned number back to the default for the difficulty you are playing right now. Other difficulties were never modified.</content>
 		<content contentuid="h600bab2eg482ag55b5ga529gc254760b19bc" version="1">Chaos: Despawn All</content>

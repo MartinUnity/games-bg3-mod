@@ -99,6 +99,23 @@ data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
 data "CinematicArenaFlags" "Ignore"
 data "Sheathing" "DontChange"
 
+// v4.8 nemesis party tier (owner 2026-12-30): cast = one step Easy -> Normal -> Hard,
+// wraps back to Easy. Normal (the default) is the playtested sweet spot. Read by
+// Nemesis.lua via Tune.lua TuneNemesisTier() at trigger time.
+new entry "Shout_CHAOS_TuneNemesis"
+type "SpellData"
+data "SpellType" "Shout"
+data "AIFlags" "CanNotUse"
+data "TargetConditions" "Self()"
+data "Icon" "PassiveFeature_Lucky_RollAdditionalDie"
+data "DisplayName" "h72108e3ag6aa5g4e7dg84eagb77f958730da;1"
+data "Description" "h29b97328g82f6g4ffcgae37g23ac2622cd8d;1"
+data "Cooldown" "OncePerTurn"
+data "VerbalIntent" "Utility"
+data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
+data "CinematicArenaFlags" "Ignore"
+data "Sheathing" "DontChange"
+
 new entry "Shout_CHAOS_TuneReset"
 type "SpellData"
 data "SpellType" "Shout"

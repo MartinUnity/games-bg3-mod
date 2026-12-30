@@ -10,39 +10,17 @@
 -- safe havens/towns are deferred until we know it works in TUT.
 
 -- Tunables ------------------------------------------------------------------
--- Level gate (owner 2026-10-31): TUT_ EXEMPT (lvl-1 chars too squishy), CRE grove /
--- CMP generic interiors stay exempt (no wilds in towns), WLD_ = anything (player lvl
--- is the only limiter), GOB_ + UND_ enabled but THEMED below. Lua patterns have NO
--- alternation, hence a list.
-local WILD_LEVEL_PATTERNS = { "^WLD_" }
--- ^GOB_ and ^UND_ REMOVED 2026-11-02: the real level names (enumerated from Gustav.pak,
--- docs/levels.md) have no such prefixes - goblin camp is WLD_GoblinCamp_D and the
--- underdark levels are WLD_Underdark_*; the old theme gates never fired. Themes below
--- now pattern-match the real names (plain substring find, patterns are NOT anchors).
-
--- Safe havens (owner 2026-11-02, "no wilds in the Druid Grove / towns"): checked
--- BEFORE WILD_LEVEL_PATTERNS. Grove interior = WLD_DruidSubs_B, grove gate =
--- WLD_BlockerDruidGrove_A, camp = WLD_Campfire_E / WLD_CAMP_*, cinematics = _CIN_,
--- vistas = Vista. NOTE: the grove ENTRANCE courtyard (tieflings, Zevlor) is on
--- WLD_Main_A itself and cannot be carved out by level name - the region discovery
--- logging in the LevelLoaded listener exists to fix that by crime-region next.
-local WILD_SAFE_PATTERNS = { "DruidGrove", "DruidSubs", "Campfire", "_CIN_", "^WLD_CAMP_", "Vista" }
--- Safe crime regions (Lua patterns, matched against the host's CharacterGetCrimeRegion):
--- WLD_Main_A_DEN = the grove entrance courtyard on WLD_Main_A itself (tiefling den).
--- CAMP (v3.48, obs #002) = the campsite's own crime region - making camp changes the
--- host's crime region even though no LevelLoaded fires (camp is not a level), so this
--- is the STATE-based camp detector the event latch alone couldn't provide. The exact
--- value is logged on every transition (heartbeat probe) - if it ever stops matching,
--- adjust here.
--- d8a5e451 (v3.107, obs #016) = the Myconid Colony / Ebonlake Grotto hub. The Underdark
--- shares WLD_Main_A with the surface (no level swap entering it), and the colony's crime
--- trigger S_UND_MyconidCircle_CrimeRegion has an EMPTY TriggerRegion, so the engine falls
--- back to naming the region <LevelName>_<trigger MapKey> = WLD_Main_A_d8a5e451-… - which
--- matched no safe pattern and let wild packs spawn inside the hub. The trigger is a
--- ~90x76m polygon around (79, -100); the colony outskirts outside it still roll (same
--- granularity as the DEN carve-out) - owner to verify the edges in play.
--- More subregions can be added as the discovery log maps them.
-local WILD_SAFE_CRIME_PATTERNS = { "_DEN$", "CAMP", "d8a5e451" }
+-- Location gate: the pattern lists and the gate logic live in Common.lua as the SHARED
+-- pipeline (ChaosLocationGate / ChaosRegionSafe) - wild groups and the nemesis party use
+-- the same rules (owner 2026-12-30; common stopgap for the P1 town/safe-place spawns).
+-- The aliases below keep this file's LevelLoaded verdict logging and load log reading
+-- the same lists. History (full comments now in Common.lua): ^GOB_/^UND_ allowlist
+-- entries removed 2026-11-02 (real level names are WLD_GoblinCamp_D / WLD_Underdark_*);
+-- safe havens added 2026-11-02 (grove / camp / cinematics / vistas); crime-region
+-- carve-outs _DEN$ (grove entrance courtyard), CAMP (campsite), d8a5e451 (Myconid colony).
+local WILD_LEVEL_PATTERNS = CHAOS_LEVEL_PATTERNS
+local WILD_SAFE_PATTERNS = CHAOS_SAFE_PATTERNS
+local WILD_SAFE_CRIME_PATTERNS = CHAOS_SAFE_CRIME_PATTERNS
 
 -- Region themes: when the current level matches a pattern, groups draw from a
 -- themed pool instead of the default type mix (owner: GOB = wandering goblin
@@ -230,25 +208,11 @@ end
 -- camp longer than the window after the last camp event (wake re-fires the pair for
 -- every character, releases the host latch, then silence). The host's LIVE region and
 -- crime region are checked directly instead: at the campsite the crime region switches
--- to the camp region (matches CAMP) and the region may read the camp level. Returns a
--- human-readable reason string when safe, nil otherwise.
+-- to the camp region (matches CAMP) and the region may read the camp level. The probe
+-- itself is the shared Common.lua ChaosRegionSafe (same pattern lists as the location
+-- gate). Returns a human-readable reason string when safe, nil otherwise.
 local function hostRegionSafe(host)
-    if not host or host == "" then return nil end
-    local okRg, rg = pcall(Osi.GetRegion, host)
-    if okRg and rg and rg ~= "" then
-        local r = tostring(rg)
-        for _, p in ipairs(WILD_SAFE_PATTERNS) do
-            if r:find(p) then return "region " .. r end
-        end
-    end
-    local okCR, cr = pcall(Osi.CharacterGetCrimeRegion, host)
-    if okCR and cr and cr ~= "" then
-        local c = tostring(cr)
-        for _, p in ipairs(WILD_SAFE_CRIME_PATTERNS) do
-            if c:find(p) then return "crime region " .. c end
-        end
-    end
-    return nil
+    return ChaosRegionSafe and ChaosRegionSafe(host) or nil
 end
 
 local function rand(lo, hi) return math.random(lo, hi) end
@@ -954,11 +918,6 @@ local function wildIdle(reason)
 end
 local function heartbeat()
     pcall(Ext.Timer.WaitFor, wildHeartbeatMs(), heartbeat)
-    local allowed = false
-    for _, p in ipairs(WILD_LEVEL_PATTERNS) do
-        if currentLevel:find(p) then allowed = true break end
-    end
-    if not allowed then return end
     if not CHAOS_STATE.wilds then return end   -- in-game toggle (Toggle.lua shout): no new groups
     if MonotonicMs() < sessionLoadedMs + WILD_LOAD_QUIET_MS then
         wildIdle("load grace ~" .. math.ceil((sessionLoadedMs + WILD_LOAD_QUIET_MS - MonotonicMs()) / 1000) ..
@@ -973,52 +932,26 @@ local function heartbeat()
     end
     local host = Osi.GetHostCharacter()
     if not host or host == "" then wildIdle("no host character") return end
-    -- v3.48 state-based safe-area probe (obs #002): the host's live REGION is checked
-    -- every heartbeat in addition to level name + crime region - at the campsite the
-    -- region/crime region switch to camp values even though no LevelLoaded fires.
-    -- Transitions are logged so the exact camp strings land in the log (discovery).
-    local region = ""
-    local okRg, rg = pcall(Osi.GetRegion, host)
-    if okRg and rg then region = tostring(rg) end
+    -- Shared location pipeline (Common.lua ChaosLocationGate): level allowlist, live
+    -- region + crime-region safe havens, level-name safe havens, tutorial gate - the
+    -- same rules the nemesis party uses (owner 2026-12-30). The helper returns the live
+    -- region/crime reads so the discovery transition logging stays here (v3.48 obs #002:
+    -- at the campsite the region/crime region switch to camp values even though no
+    -- LevelLoaded fires; transitions are logged so the exact strings land in the log).
+    local locOk, locReason, region, crime = true, "", "", ""
+    if ChaosLocationGate then
+        locOk, locReason, region, crime = ChaosLocationGate(host, currentLevel)
+    end
     if region ~= lastRegion then
         log("wild: region ->", region ~= "" and region or "(nil)")
         lastRegion = region
     end
-    for _, p in ipairs(WILD_SAFE_PATTERNS) do
-        if region:find(p) then
-            wildIdle("safe haven (region " .. region .. ")")
-            return
-        end
-    end
-    -- crime-region sub-gate (owner 2026-11-02): the grove ENTRANCE courtyard (Wyll,
-    -- tieflings) is ON WLD_Main_A - the level gate cannot exempt it, but vanilla
-    -- gives it its own crime region (WLD_Main_A_DEN, "DEN" = the tiefling den in
-    -- story naming). While the host's crime region matches a safe pattern, no
-    -- spawns. Transitions are logged to map more subregions (e.g. _SHED).
-    local crime = ""
-    local okCR, cr = pcall(Osi.CharacterGetCrimeRegion, host)
-    if okCR and cr then crime = tostring(cr) end
     if crime ~= lastCrimeRegion then
         log("wild: crime-region ->", crime ~= "" and crime or "(nil)")
         lastCrimeRegion = crime
     end
-    for _, p in ipairs(WILD_SAFE_CRIME_PATTERNS) do
-        if crime:find(p) then
-            wildIdle("safe haven (crime region " .. crime .. ")")
-            return
-        end
-    end
-    -- safe havens first (grove/camp/cinematics beat the ^WLD_ allowance)
-    for _, p in ipairs(WILD_SAFE_PATTERNS) do
-        if currentLevel:find(p) then
-            wildIdle("safe haven (level " .. currentLevel .. ")")
-            return
-        end
-    end
-    -- v3.76 tutorial gate: belt-and-braces on top of the ^WLD_ allowlist (which already
-    -- closes TUT levels) - never spawn wild groups on ^TUT_ (lvl 1-2 party, squishy)
-    if currentLevel:find("^TUT_") then
-        wildIdle("tutorial level " .. currentLevel)
+    if not locOk then
+        wildIdle(locReason)
         return
     end
     if #groups >= WILD_MAX_GROUPS then wildIdle("max groups (" .. #groups .. ")") return end
