@@ -820,9 +820,11 @@ save/load afterwards cannot resurrect or double-count anything. The host is skip
 defensively; vanilla actors are never touched because every guid comes from our own
 registries. A toast + log line summarize: `despawned N mob(s) + M corpse(s) (K kept,
 R refused); G group(s) cleared`. Limitations: mobs that are ours but in NO registry (true
-orphans from old saves — there is no world entity iterator in this SE build) cannot be
-enumerated; the nemesis reset re-arms the system fresh on its next trigger roll (it resets,
-does not disable). Sim gate: `tools/sim_despawn_all.py` (52 checks).
+orphans from old saves) cannot be enumerated by the current registry union. Candidate world
+iterators are under server-VM re-probe (2026-12-30; see `despawn-all-switch.md` §2), so the old
+categorical no-iterator claim is not settled fact. The nemesis reset re-arms the system fresh
+on its next trigger roll (it resets, does not disable). Sim gate: `tools/sim_despawn_all.py`
+(52 checks).
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

@@ -1632,3 +1632,17 @@ Consequences:
   them as proof of clothing, and do not let derived `live-dressed` bypass composition
   review. Six residual index-gap IDs also occur as portrait/icon identifiers; that is
   not evidence of a body-bank definition or of a broken spawn.
+- **World-entity enumeration is OPEN, not categorically "no iterator" (research 2026-12-30;
+  no registered server probe yet).** `docs/despawn-all-switch.md` §2 originally inferred no
+  world iterator from the abbreviated v30 vendored API. A fuller `ExtIdeHelpers.lua` now found
+  under the loaded Many More Monsters mod declares `Ext.Entity.GetAllEntities`,
+  `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`,
+  `HandleToUuid`/`UuidToHandle`, and `Ext.Vars.GetEntitiesWithVariable`; that mod is loaded
+  under the same merged SE v33 runtime and ships usages. The actual game
+  `Data/Mods/Shared/Story/RawFiles/story_header.div:838-840` also declares `HasPassive`,
+  `AddPassive`, and `RemovePassive`. These are **candidates only** until a registered
+  server-VM command reads real results: raw console Lua is the client VM, declarations do not
+  prove server availability, enumeration scope/cost, handle→GUID behavior, or save persistence.
+  Current despawn remains registry-only; do not build automatic tag/passive sweeps or dynamic
+  Notable Features metadata from declarations alone. `Ext.Timer.ClockEpoch(): int64` is the
+  documented epoch candidate (`docs/vendor/bg3se-Lua-API.md:1608-1612`).

@@ -39,23 +39,30 @@ owner remembered:
   command, e.g. `!chaos_toggle` / `!chaos_menu`): `!chaos_despawn` calling the same Lua
   function. Console commands work without re-packing; the panel button needs a repack.
 
-## 2. What "all mobs we spawned" enumerates (no world iterator exists)
+## 2. What "all mobs we spawned" enumerates today (world-iterator claim under re-probe)
 
-The vendored SE API has **no world-wide entity iterator** (`Ext.Entity.Get(guid)` is
-per-guid only; no `GetAll`). Enumeration must come from the mod's own registries:
+The 2026-12-27 conclusion that the SE API had **no world-wide entity iterator** was based on
+the abbreviated v30 vendored document (`Ext.Entity.Get(guid)` is per-guid only; no `GetAll`
+listed there). On 2026-12-30 a fuller IDE reference was found declaring `GetAllEntities`,
+`GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`,
+`HandleToUuid`, and `Ext.Vars.GetEntitiesWithVariable`; Many More Monsters is loaded under the
+same merged SE v33 runtime and ships usages. **These are candidates, not yet live proof**: no
+registered server-VM probe has read their results, and raw console Lua is the client VM.
+Current production enumeration therefore still comes from the mod's own registries until that
+probe settles scope, cost, handle→GUID conversion, and persistence. See the dated GOTCHAS entry.
 
 | Source | Where | Covers |
 |---|---|---|
 | `SPAWNED` registry | Common.lua (`markSpawned`/`isSpawned`, in-memory, both guid shapes) | every wave + wild + nemesis spawn this session |
-| `CHAOS_Spawn` tag | `tagAsOurs`/`isOurs` (persists in saves) | spawns from earlier sessions — but no way to *scan* for tagged entities without an iterator; only usable per-guid |
+| `CHAOS_Spawn` tag | `tagAsOurs`/`isOurs` (persists in saves) | spawns from earlier sessions — current code has no scan, so the tag is only read per-guid today |
 | wild `groups` table + `ChaosGroups` ledger | Wild.lua (`GROUP_LEDGER_VAR`) | wild pack members, incl. adopted-after-load |
 | nemesis roster | Nemesis.lua `ChaosNemesis` ledger + `NEM_ACTIVE` | nemesis party members |
 | gear ledger owners | Common.lua `ChaosLeakedGear` (`item|owner` entries) | any spawned mob that was equipped (owner guids) |
 
-Design consequence: despawn-all = union of those sources, dedup by raw guid. Limitation
-to note: a spawn whose registry entries were all lost (very old save) but that still
-carries the tag would be missed — acceptable, and the tag check can still be applied
-per-guid for anything the registries do name.
+Design consequence: despawn-all = union of those sources, dedup by raw guid. Current
+limitation: a spawn whose registry entries were all lost (very old save) but that still
+carries the tag is missed; the tag check can still be applied per-guid for anything the
+registries do name. The candidate iterator probe may recover this class, but is not implemented.
 
 **Filestore follow-up (owner suggestion, checked 2026-12-27):** the profile
 `Script Extender/` dir holds `ChaosReinforcements.log` (current session only — overwritten
@@ -257,8 +264,9 @@ touched); **nemesis sweep + full reset**.
 - **Nemesis re-arm note** (answered during implementation): after the sweep the nemesis
   system is NOT disabled — the trigger ledger and budget are cleared, so it re-arms fresh
   on its next trigger roll. The switch resets it; disabling it stays a separate concern.
-- **Limitation** (unchanged from §2): mobs that are ours but in NO registry (true orphans
-  from old saves) cannot be enumerated — this SE build has no world entity iterator.
+- **Limitation** (current production design): mobs that are ours but in NO registry (true
+  orphans from old saves) cannot be enumerated by the existing registry union. Candidate world
+  iterators are under re-probe (§2); the old categorical no-iterator claim is not settled fact.
 - In-game test steps (pak built + installed from this branch, previous pak backed up as
   `ChaosReinforcements.pak.pre-despawnall-backup`):
   1. Reload the game/load a save — the obs #020 save is ideal (3 wild packs + gear + a
