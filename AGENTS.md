@@ -86,6 +86,9 @@ file before acting on any of these.
   spawn positions unsettled briefly after creation (settle guard).
 - ⚠️ Spells pass TWO gates (`spell_registry.py` + `parse_wiki_spells.py --check`) — BG3
   deviates from the 5e PHB.
+- ⚠️ Spawn location rules = shared `ChaosLocationGate` (Common.lua) — wild + nemesis use the
+  same pipeline; add safe havens to the Common.lua pattern lists, never per-channel. Nemesis
+  difficulty = in-game knob `Chaos Tune: Nemesis Tier` (Easy/Normal/Hard; Normal = sweet spot).
 - ⚠️ Proton: `WINEDLLOVERRIDES="DWrite.dll=n,b"` to launch; black screen → **Borderless
   window**; live load order = `PlayerProfiles/Public/modsettings.lsx` (base module GustavX).
 - Loaded mod = modded save (achievements off — owner-accepted).

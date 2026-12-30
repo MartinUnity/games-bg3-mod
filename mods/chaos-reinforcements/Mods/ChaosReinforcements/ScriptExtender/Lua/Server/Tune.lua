@@ -9,6 +9,13 @@
 --   ladder (Shout_CHAOS_TuneLadder)  -> scales `cooldownBudget` (was: escMaxWaves)
 --   odds   (Shout_CHAOS_TuneOdds)    -> scales `ramp`         (was: escW1/escWN)
 --   size   (Shout_CHAOS_TuneSize)    -> scales `budgetMul`    (unchanged)
+--   nemesis (Shout_CHAOS_TuneNemesis) -> the nemesis party TIER (owner 2026-12-30):
+--                                       values are the level bumps {-2, 0, +2} =
+--                                       Easy / Normal / Hard; Normal (bump 0, the
+--                                       default) is the playtested sweet spot. Read by
+--                                       Nemesis.lua via TuneNemesisTier() at trigger
+--                                       time - not merged into diffProfile() (the tier
+--                                       drives nemesis-only constants, not wave fields).
 --
 -- Why this is cheap to build: EVERY wave decision re-reads diffProfile() at roll
 -- time - Chaos.lua/Wild.lua never cache it - so wrapping that ONE function changes the
@@ -41,6 +48,16 @@ TUNE_KNOBS = {
         label = "wave size", spell = "Shout_CHAOS_TuneSize",
         values = { 0.5, 0.75, 1, 1.25, 1.5, 1.75 },       -- factors of the tier's `budgetMul`
     },
+    -- Nemesis party tier (owner 2026-12-30). The VALUE is the team-level bump passed to
+    -- teamLevelFor(base, bump); labels give the shout its Easy/Normal/Hard wording.
+    -- defaultValue 0 = Normal = current behavior = the playtested sweet spot. Easy also
+    -- drops the per-level budget to rand(0,1) with a pity counter and disables the
+    -- ambush channel (Nemesis.lua NEM_TIERS) - those live there, not in this table.
+    nemesis = {
+        label = "nemesis tier", spell = "Shout_CHAOS_TuneNemesis",
+        values = { -2, 0, 2 }, defaultValue = 0,
+        labels = { "Easy", "Normal", "Hard" },
+    },
 }
 TUNE_RESET_SPELL = "Shout_CHAOS_TuneReset"
 TUNE_FILE = "ChaosReinforcements.tune"
@@ -59,6 +76,9 @@ end
 
 local function defaultIndex(tier, knob)
     local spec = TUNE_KNOBS[knob]
+    if spec.defaultValue ~= nil then
+        for i, v in ipairs(spec.values) do if v == spec.defaultValue then return i end end
+    end
     local key = ABS_DEFAULT_KEY[knob]
     if not key then
         for i, v in ipairs(spec.values) do if v == 1 then return i end end
@@ -90,6 +110,7 @@ local function valueText(tier, knob)
     local spec = TUNE_KNOBS[knob]
     local idx = chosenIndex(tier, knob)
     local factor = spec.values[idx]
+    if spec.labels then return spec.labels[idx] end
     if ABS_DEFAULT_KEY[knob] then
         return num(factor)
     end
@@ -109,7 +130,7 @@ end
 function tuneSummaryLine(tier)
     tier = tier or difficultyTier()
     local parts = {}
-    for _, knob in ipairs({ "chance", "round", "ladder", "odds", "size" }) do
+    for _, knob in ipairs({ "chance", "round", "ladder", "odds", "size", "nemesis" }) do
         local mark = (TUNE[tier] and TUNE[tier][knob]) and "*" or ""
         parts[#parts + 1] = TUNE_KNOBS[knob].label .. " " .. mark .. valueText(tier, knob)
     end
@@ -156,6 +177,12 @@ function diffProfile()
     if not t or not next(t) then return baseDiffProfile() end
     if not merged[tier] then merged[tier] = buildMerged(tier) end
     return merged[tier]
+end
+
+-- Nemesis.lua reads the party tier at trigger/spawn time (guarded there for sim
+-- harnesses that do not load Tune.lua): 1 = Easy, 2 = Normal (default), 3 = Hard.
+function TuneNemesisTier()
+    return chosenIndex(difficultyTier(), "nemesis")
 end
 
 -- persistence ("tier:knob=idx,knob=idx" per tuned tier) -------------------------
@@ -273,7 +300,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     local tier = difficultyTier()
     if not knob then
         log("tune (" .. tier .. "):", tuneSummaryLine(tier))
-        log("usage: !chaos_tune <chance|round|ladder|odds|size> [index] " ..
+        log("usage: !chaos_tune <chance|round|ladder|odds|size|nemesis> [index] " ..
             "(no index = one step up, wraps) | !chaos_tune reset")
         for k, spec in pairs(TUNE_KNOBS) do
             log("  ", k, "= " .. spec.label .. ":", table.concat(spec.values, " / "),
@@ -283,7 +310,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     end
     if knob == "reset" then resetTune(nil) return end
     if not TUNE_KNOBS[knob] then
-        log("tune: unknown knob", knob, "- try chance|round|ladder|odds|size|reset")
+        log("tune: unknown knob", knob, "- try chance|round|ladder|odds|size|nemesis|reset")
         return
     end
     if value == nil then
@@ -308,7 +335,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
 end)
 Ext.RegisterConsoleCommand("chaos_tune_next", function (cmd, knob)
     if not TUNE_KNOBS[knob] then
-        log("usage: !chaos_tune_next chance|round|ladder|odds|size")
+        log("usage: !chaos_tune_next chance|round|ladder|odds|size|nemesis")
         return
     end
     stepKnob(knob, nil)

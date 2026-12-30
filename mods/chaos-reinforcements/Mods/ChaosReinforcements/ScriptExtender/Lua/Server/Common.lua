@@ -349,6 +349,85 @@ function levelGateCap(base, lvl)
     return lvl
 end
 
+-- Shared spawn-location gate (owner 2026-12-30: the wild rules adopted as ONE common
+-- pipeline for every dynamic spawn channel - wild groups AND the nemesis party). Stopgap
+-- for the open P1 (backlog: the nemesis party spawned in towns/safe places, the reason
+-- it was dev-only'd in v4.4); finer carve-outs (level templates, area tags, Osiris DBs)
+-- remain the P1 follow-up. ADD NEW SAFE HAVENS TO THE PATTERN LISTS HERE as the
+-- discovery logs map them - every channel picks them up.
+-- Level allowlist: only ^WLD_ levels. That covers surface wilderness AND the goblin camp
+-- (WLD_GoblinCamp_D) AND the underdark (WLD_Underdark_*) - the real level names,
+-- docs/levels.md; the old ^GOB_/^UND_ theme gates never fired on real names.
+CHAOS_LEVEL_PATTERNS = { "^WLD_" }
+-- Safe havens, matched against the host's LIVE region, the crime region, and the level
+-- name: grove interior (WLD_DruidSubs_B), grove gate (WLD_BlockerDruidGrove_A), camp
+-- (WLD_Campfire_E / WLD_CAMP_*), cinematics (_CIN_), vistas (Vista). The grove ENTRANCE
+-- courtyard (tieflings, Zevlor) sits on WLD_Main_A itself and can only be carved out by
+-- crime region (below).
+CHAOS_SAFE_PATTERNS = { "DruidGrove", "DruidSubs", "Campfire", "_CIN_", "^WLD_CAMP_", "Vista" }
+-- Safe crime regions: _DEN$ = the grove entrance courtyard (WLD_Main_A_DEN, "DEN" = the
+-- tiefling den in story naming), CAMP = the campsite's own crime region (state-based camp
+-- detector: camp is not a level, no LevelLoaded fires, the crime region switches to the
+-- camp values), d8a5e451 = the Myconid Colony / Ebonlake Grotto hub (the Underdark shares
+-- WLD_Main_A with the surface; the colony's crime trigger has an EMPTY TriggerRegion so
+-- the engine falls back to naming the region <LevelName>_<trigger MapKey>).
+CHAOS_SAFE_CRIME_PATTERNS = { "_DEN$", "CAMP", "d8a5e451" }
+
+-- Region + crime-region safe probe only (no level allowlist). Returns a human-readable
+-- reason string when the host stands in a safe haven, nil otherwise. pcall-guarded:
+-- dead-actor reads answer true, nil rather than throwing (GetPosition landmine).
+function ChaosRegionSafe(host)
+    if not host or host == "" then return nil end
+    -- type guards: a wrapper answering (true, nil) through pcall yields rg = true,
+    -- which must not pass through as a region string (check-values-first landmine).
+    local okRg, rg = pcall(Osi.GetRegion, host)
+    if okRg and type(rg) == "string" and rg ~= "" then
+        local r = rg
+        for _, p in ipairs(CHAOS_SAFE_PATTERNS) do
+            if r:find(p) then return "region " .. r end
+        end
+    end
+    local okCR, cr = pcall(Osi.CharacterGetCrimeRegion, host)
+    if okCR and type(cr) == "string" and cr ~= "" then
+        local c = cr
+        for _, p in ipairs(CHAOS_SAFE_CRIME_PATTERNS) do
+            if c:find(p) then return "crime region " .. c end
+        end
+    end
+    return nil
+end
+
+-- Full location gate for one spawn decision. Returns allowed, reason, region, crime -
+-- region/crime are the live reads so callers keep their transition/discovery logging.
+-- Order: level allowlist -> live region -> crime region -> level-name safe -> tutorial.
+function ChaosLocationGate(host, levelName)
+    levelName = tostring(levelName or "")
+    local allowed = false
+    for _, p in ipairs(CHAOS_LEVEL_PATTERNS) do
+        if levelName:find(p) then allowed = true break end
+    end
+    if not allowed then
+        return false, "level " .. (levelName ~= "" and levelName or "?") .. " not in allowlist", "", ""
+    end
+    if not host or host == "" then return false, "no host character", "", "" end
+    local region, crime = "", ""
+    local okRg, rg = pcall(Osi.GetRegion, host)
+    if okRg and type(rg) == "string" then region = rg end
+    local okCR, cr = pcall(Osi.CharacterGetCrimeRegion, host)
+    if okCR and type(cr) == "string" then crime = cr end
+    for _, p in ipairs(CHAOS_SAFE_PATTERNS) do
+        if region:find(p) then return false, "safe haven (region " .. region .. ")", region, crime end
+    end
+    for _, p in ipairs(CHAOS_SAFE_CRIME_PATTERNS) do
+        if crime:find(p) then return false, "safe haven (crime region " .. crime .. ")", region, crime end
+    end
+    for _, p in ipairs(CHAOS_SAFE_PATTERNS) do
+        if levelName:find(p) then return false, "safe haven (level " .. levelName .. ")", region, crime end
+    end
+    if levelName:find("^TUT_") then return false, "tutorial level " .. levelName, region, crime end
+    return true, "", region, crime
+end
+
 -- Total levels of the party (DB_Players rows), with the count. Falls back to
 -- fallbackBase x max(1, partyCount) when the DB read fails or yields no levels.
 function partyLevelTotal(fallbackBase)

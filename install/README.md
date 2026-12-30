@@ -1,26 +1,28 @@
-# Chaos Reinforcements — installer (v4.7, Core + Extended)
+# Chaos Reinforcements — installer (v4.8, Core + Extended)
 
 **This release publishes both variants.** Core and Extended share one mod UUID —
-install exactly one at a time, and do not mix v4.6 paks with v4.7 paks. The
-recurring nemesis party remains local-Dev-only.
+install exactly one at a time, and do not mix v4.7 paks with v4.8 paks. The
+recurring nemesis party is now **enabled on Extended** (behind the shared location
+gate and the new in-game tier knob); Core stays nemesis-free.
 
 - **Extended** (`ChaosReinforcements-Extended.pak`): the chaos engine plus direct
   game changes — combat reinforcements, wild ambushes, class-build rosters,
-  custom gear, reworked loot/treasure tables, and balance edits (level cap 50,
+  custom gear, reworked loot/treasure tables, balance edits (level cap 50,
   tuned XP curves, 3 short rests, increased carry weight, Prayer of Healing as a
-  level-1 spell, …). 50 packed files.
+  level-1 spell, …), **and the nemesis party**. 50 packed files.
 - **Core** (`ChaosReinforcements.pak`): the chaos engine and all mod content
   (Lua, root templates, Tags, loca, the mod's own stats) **without** the
   extended-flagged direct game changes — 42 packed files. All Lua, templates and
   the ownership Tag are byte-identical to Extended; only the curated stats subset
-  differs.
+  differs. The nemesis Lua ships in Core too but its variant gate refuses every
+  spawn route there.
 
 ## Requirements
 
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v4.7:
+- **UtutsCoreLibrary** remains required in v4.8:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
   progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
@@ -30,8 +32,8 @@ recurring nemesis party remains local-Dev-only.
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub v4.7 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.7):
-`ChaosReinforcements-Core-v4.7.zip` or `ChaosReinforcements-Extended-v4.7.zip`.
+[GitHub v4.8 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8):
+`ChaosReinforcements-Core-v4.8.zip` or `ChaosReinforcements-Extended-v4.8.zip`.
 Each zip contains that variant's pak plus the install scripts, this README and a
 SHA256SUMS.txt. Extract it, keep everything in the same folder, and verify the pak
 with `sha256sum -c SHA256SUMS.txt`. The install scripts only copy files from that
@@ -64,57 +66,70 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v4.6
+## What changed since v4.7
 
-- **Low/mid-level budget bands raised ~33% (beta feedback).** v4.4 had added two
-  multiplicative −25% budget overlays (host below lvl5 ×0.5625, host 5–7 ×0.75) on
-  top of the wave budget; combined with the v4.5 threat re-curation (dangerous
-  non-humanoids now cost more budget, so they spawn less) the game became too easy.
-  v4.7 removes the below-lvl8 overlay and keeps a single −25% below lvl5:
-  **host <5 ×0.75, host 5+ ×1.0** — exactly +33% budget on both previously limited
-  bands, for reinforcement waves *and* wild ambushes (same factor). Host lvl 8+
-  is unchanged (it was never limited). The lvl5 power-spike guardrail, the
-  no-lvl≥5-mobs-below-lvl5 gate, the humanoid HP immunity guard and the
-  **nemesis dev-only** gate are unchanged; wave size is still hard-capped by
-  `maxSpawns` (8/10/12 by difficulty).
+- **Caster scrolls capped by the holder's max spell-slot level** (PR #74, beta
+  Sunbeam report): `min(6, ceil(mlvl/2))` in the scroll support slot — a lvl-5
+  caster never carries a scroll above spell level 3. Low-mlvl casters in high-tier
+  groups still carry lower-band scrolls.
+- **The nemesis ambush is a real ambush** (PR #75, owner playtest PASS): waiting
+  parties spawn hidden (AMBUSHING + INVISIBLE, off the minimap, cannot join unrelated
+  fights) instead of standing visible; a passive **Perception check vs DC 15** at
+  ~20 m reveals them on success (first two chars failing is normal), launch at 12 m
+  drops the statuses. Live-proven from SE Lua: `RequestPassiveRoll` + `RollResult`.
+- **Nemesis difficulty tiers, in-game** (new panel shout **Chaos Tune: Nemesis
+  Tier**, or `!chaos_tune nemesis`): **Easy** (team levels −2, 0–1 encounters per
+  level with a pity counter — a level without a nemesis forces the next one — and
+  no hidden ambush, they only crash into fights), **Normal** (the default; the
+  owner-playtested sweet spot), **Hard** (team levels +2, otherwise Normal). The
+  tier is read at the next spawn, persists per difficulty, and `!chaos_nemesis
+  trigger` dumps it.
+- **Shared location gate** (P1 stopgap): the wild groups' location rules are now
+  ONE pipeline (`ChaosLocationGate`) used by wild groups **and** both nemesis
+  channels — `^WLD_` level allowlist, live region/crime-region safe havens (Druid
+  grove, camp, cinematics, vistas, the grove-entrance courtyard, the Myconid
+  colony), level-name safe patterns, tutorial. No more nemesis (or wild) spawns in
+  towns or safe havens; new havens are added to one pattern list in Common.lua.
+- **Nemesis enabled on Extended** (was dev-only since the v4.4 town-spawn hotfix).
+  Core stays nemesis-free. The finer safe-zone investigation remains open (P1).
 
 ## Verification scope and beta notes
 
-- **Offline gates:** 30/30 Lua logic sims plus Lua lint (24 files, 0 errors);
-  123 pytest tests + 1 skipped + 26 subtests; variant gate CHECK OK on both
-  builds; boost-overlap gate OK (178 CHAOST entries, 891 boost tokens vs 34 UCL
-  tables); pack-entry gate PASS; strict content audits 0 findings on **both**
-  extracted paks; staged treasure 0/0 on both; workspace treasure 0 errors
-  (364 known warnings); observation links 0 problems. The lifted UCL
-  `Progressions.lsx` and `CreatureDB.lua` are byte-identical to the v4.6 paks,
-  whose 34/34 UCL refs and 11-entry invisible-spawn blocklist were verified.
+- **Offline gates:** 32/32 Lua logic sims (incl. the new `sim_location_gate.py`,
+  25 checks, and nemesis tier/pity/location coverage, 873 checks) plus Lua lint
+  (24 files, 0 errors); 123 pytest tests + 1 skipped + 26 subtests; spell registry
+  + wiki cross-check OK; variant gate CHECK OK on both builds; boost-overlap gate
+  OK (178 CHAOST entries vs 34 UCL tables); pack-entry gate PASS; strict content
+  audits 0 findings on **both** extracted paks; staged treasure 0/0 on both;
+  workspace treasure 0 errors (364 known warnings).
 - **Pak verification:** both paks extracted and audited; Core 42 files /
-  Extended 50 files (the 8 extended-flagged stats files); all Lua, templates and
-  the Tags resource identical between variants apart from the variant stamp
-  (the 4 bytewise-differing .lsf are repack artifacts — lsx round-trips
-  identical). The delta vs the v4.6 paks is exactly: `meta.lsx` (two Version64
-  lines, 4.6.0.0 → 4.7.0.0), the three budget Lua files (`Common.lua`,
-  `Chaos.lua`, `Wild.lua`), and those 4 repack-artifact .lsf. Candidates:
-  Core `ChaosReinforcements.pak` 854,069 bytes SHA256 `05fd0145…`;
-  Extended `ChaosReinforcements-Extended.pak` 888,650 bytes SHA256 `26c1227b…`.
-- **Production evidence: no v4.7 live pass yet.** The change is Lua-only
-  (one budget factor + comments); Extended was the production-tested variant at
-  v4.6 (install-6 live pass). Please report wave sizes at host lvl <5 and 5–7
-  with the full log and installed pak SHA256 — low/mid levels should now feel
-  roughly a third heavier, lvl 8+ is deliberately unchanged. If 8+ still feels
-  too easy, say so explicitly: a `budgetMul` bump is the parked follow-up.
-  Core shares all Lua/templates/Tags with Extended but its curated stats subset
-  differs and it has **not** had a fresh live pass — report Core-specific
-  issues with the pak SHA256 and full log.
-- **HP calibration is still open (P1).** `ucl_hp_scale.txt` remains at 1.0;
-  humanoids may still be too healthy at levels 3–4. Please report unfair fights
-  with the log and save rather than assuming the balance work is finished.
+  Extended 50 files (the 8 extended-flagged stats files); all Lua byte-identical
+  to the release branch apart from the variant stamp; the delta vs the v4.7 paks
+  is exactly 14 intended files per variant: `meta.lsx` (Version64 4.7.0.0 →
+  4.8.0.0), `Equip.lua` (scroll cap), `Nemesis.lua` (ambush state + tiers +
+  location gate + extended gate), `Tune.lua` (tier knob), `Common.lua` (shared
+  location gate), `Wild.lua` (heartbeat on the shared gate), `CHAOS_Spells.txt` +
+  `CHAOS_Config.txt` (new tier shout), the loca `.xml` + `.loca` (new shout
+  name/description), and the 4 `.lsf` repack artifacts (lsx round-trips
+  old == new, proven). Cross-variant delta: only the variant stamp, the 4 `.lsf`
+  and the 8 extended-flagged stats files. Candidates: Core
+  `ChaosReinforcements.pak` 862,138 bytes SHA256 `e2193cc6…`; Extended
+  `ChaosReinforcements-Extended.pak` 896,654 bytes SHA256 `07eef6ab…`.
+- **Production evidence:** the ambush state is owner-playtest-proven (dev pak,
+  INSTALL-9: untargetable until a Perception success, DC 15 accepted). The scroll
+  cap is installed by the owner (INSTALL-8) with in-game confirmation deferred to
+  ongoing play. **The tier knob, the shared location gate and nemesis-on-Extended
+  have NO live pass yet** — that is what this beta round is for.
+- **Beta requests:** (1) nemesis tier feedback — is Normal still the sweet spot
+  for you, and do Easy/Hard land where you expect? (2) location gate — report any
+  nemesis/wild spawn inside a town, the grove, camp or another safe haven with the
+  log line (`gate: location - …`) and your level/region; (3) scroll cap — report
+  any over-level scroll with the `support:` log lines; (4) the HP calibration P1
+  is still open (`ucl_hp_scale.txt` at 1.0; humanoids may still be too healthy at
+  levels 3–4) — report unfair fights with log + save.
 - **Clothing is closed; leftovers are parked (P3).** Include variant, installed
   pak SHA256, full `ChaosReinforcements.log`, live `modsettings.lsx`, and
   save/party/location/race/sex/pack/template details with any appearance report.
-- **Nemesis remains dev-only.** The town/safe-place spawn investigation is still
-  prioritized. One earlier beta mob also survived Despawn All; please report any
-  recurrence with its log and GUID.
 - Local test items and the local Dev variant are not released. Use a disposable
   save: SE mods mark saves as modded and disable achievements.
 

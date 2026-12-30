@@ -211,7 +211,7 @@ function LedgerBackend() return "modvar" end
 -- team/composer fixtures (Common.lua + TeamTemplates.lua supply these in game)
 TEAM_FILL = { "melee_dps", "ranged", "caster", "healer", "wildcard" }
 function donorRaces() return { "human", "dwarf", "elf" } end
-function teamLevelFor(base) return base end
+function teamLevelFor(base, bump) return math.max(1, base + (bump or 0)) end
 LEVEL_JITTER = 2          -- Common.lua globals read by the v4.4 spawnParty backstop
 OVERLEVEL_TOLERANCE = 1
 SCHEDULE_DELETES = {}
@@ -292,6 +292,9 @@ return {
     _nemTrig = function () return NEM_TRIG end,
     _nemAmbush = function () return nemAmbush end,
     _nemDetectEvent = function () return NEM_DETECT_EVENT end,
+    _nemTier = function () return nemTier() end,
+    _nemTierSpec = function () return nemTierSpec() end,
+    _pityOwed = function () return pityOwed() end,
     _setNemesisState = function (active, ambush, flee)
         NEM_ACTIVE = active or {}
         nemAmbush = ambush
@@ -1441,6 +1444,79 @@ check("launch drops AMBUSHING from every member",
 check("launch aggros and clears the waiting state",
       #callsNamed("SetHostileAndEnterCombat") == 2 and mod._nemAmbush() == nil
       and mod._nemTrig().spent == 1)
+
+-- 49. party tiers (owner 2026-12-30): TuneNemesisTier() 1 = Easy, 2 = Normal (default,
+-- absent knob), 3 = Hard. Easy: bump -2, budget rand(0,1) + pity counter, ambush channel
+-- disabled. Hard: bump +2, otherwise Normal. The shared location gate (ChaosLocationGate)
+-- refuses both channels when it says no.
+TuneNemesisTier = nil   -- default: Normal
+mod = fresh()
+check("default tier is Normal (sweet spot)", mod._nemTier() == 2
+      and mod._nemTierSpec().bump == nil and mod._nemTierSpec().ambush == true
+      and mod._nemTierSpec().budget[1] == 1 and mod._nemTierSpec().budget[2] == 2)
+
+TuneNemesisTier = function() return 1 end   -- Easy
+mod = fresh()
+local easySpec = mod._nemTierSpec()
+check("Easy spec: bump -2, budget 0-1, ambush off, pity on", mod._nemTier() == 1
+      and easySpec.bump == -2 and easySpec.budget[1] == 0 and easySpec.budget[2] == 1
+      and easySpec.ambush == false and easySpec.pity == true)
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+LEVEL_NOW = 5
+fireTimers()   -- upkeep rolls the level-5 Easy budget; ambush channel refuses
+check("Easy: ambush channel disabled (no spawn at 50% XP)", #SPAWNED == 0
+      and mod._nemAmbush() == nil, tostring(#SPAWNED))
+local b5 = mod._nemTrig().budget
+check("Easy budget rolls 0-1", b5 == 0 or b5 == 1, tostring(b5))
+LEVEL_NOW = 6
+fireTimers()   -- level 5 passed with spent 0 -> pity owed; level 6 budget forced up
+check("pity counter increments on a zero-spawn level", mod._pityOwed() >= 1,
+      tostring(mod._pityOwed()))
+check("pity forces the next Easy budget to >= 1", mod._nemTrig().budget >= 1,
+      tostring(mod._nemTrig().budget))
+LEVEL_NOW = 7
+fireTimers()
+check("pity keeps stacking while unspawned", mod._pityOwed() >= 2
+      and mod._nemTrig().budget >= 1,
+      tostring(mod._pityOwed()) .. "/" .. tostring(mod._nemTrig().budget))
+check("pity debt persisted to its own ledger", LEDGER_STORE.ChaosNemesisPity ~= nil
+      and tonumber(LEDGER_STORE.ChaosNemesisPity[1]) == mod._pityOwed(),
+      tostring(LEDGER_STORE.ChaosNemesisPity and LEDGER_STORE.ChaosNemesisPity[1]))
+-- a real spawn pays the debt: force a crash spawn on Easy (host in combat)
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-easy")
+check("Easy crash channel still spawns (ambush off, crash on)", #SPAWNED >= 1,
+      tostring(#SPAWNED))
+check("a real spawn pays the pity debt", mod._pityOwed() == 0, tostring(mod._pityOwed()))
+IN_COMBAT = false
+
+TuneNemesisTier = function() return 3 end   -- Hard
+mod = fresh()
+local hardSpec = mod._nemTierSpec()
+check("Hard spec: bump +2, budget 1-2, ambush on, no pity", mod._nemTier() == 3
+      and hardSpec.bump == 2 and hardSpec.budget[1] == 1 and hardSpec.budget[2] == 2
+      and hardSpec.ambush == true and hardSpec.pity == false)
+TuneNemesisTier = nil
+
+-- location gate: the shared pipeline refuses both channels when it says no
+ChaosLocationGate = function(host, lvl) return false, "safe haven (region TEST)", "TEST", "" end
+mod = fresh()
+PLAYERS = { "host-guid", "companion-guid" }
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+fireTimers()
+check("location gate refusal blocks the ambush channel", #SPAWNED == 0
+      and mod._nemAmbush() == nil, tostring(#SPAWNED))
+IN_COMBAT = true
+LISTENERS.CombatStarted("combat-loc")
+check("location gate refusal blocks the crash channel too", #SPAWNED == 0,
+      tostring(#SPAWNED))
+IN_COMBAT = false
+ChaosLocationGate = nil
 """
 
 

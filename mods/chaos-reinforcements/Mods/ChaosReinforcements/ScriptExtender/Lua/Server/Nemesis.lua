@@ -66,6 +66,53 @@ local NEM_SIZE_RANGE = {
     [6] = { 5, 8 }, [7] = { 6, 9 }, [8] = { 6, 10 }, [9] = { 7, 11 }, [10] = { 8, 12 },
 }
 
+-- Party tiers (owner 2026-12-30, in-game knob "Chaos Tune: Nemesis Tier" -> Tune.lua
+-- TuneNemesisTier(): 1 = Easy, 2 = Normal (default), 3 = Hard). NORMAL IS THE PLAYTESTED
+-- SWEET SPOT (owner playtest 2026-12-30: "just about right for difficulty") - keep it
+-- the default so future tuning starts from it.
+--   bump   - team-level offset passed to teamLevelFor(base, bump); nil = the current
+--            random roll (host + rand(-1..+2)). Easy -2 / Hard +2 are fixed offsets.
+--   budget - per-level encounter budget roll range {lo, hi}.
+--   ambush - false disables the ambush channel entirely (crash-into-combat only).
+--   pity   - true arms the pity counter: a level that passed with no spawn forces the
+--            next level's budget roll to >= 1 (at most one full level without an
+--            encounter OPPORTUNITY - the 34% XP gate and channel conditions still
+--            apply, so this guarantees the budget roll, not the encounter itself).
+local NEM_TIERS = {
+    [1] = { name = "Easy",   bump = -2,  budget = { 0, 1 }, ambush = false, pity = true  },
+    [2] = { name = "Normal", bump = nil, budget = { 1, 2 }, ambush = true,  pity = false },
+    [3] = { name = "Hard",   bump = 2,   budget = { 1, 2 }, ambush = true,  pity = false },
+}
+local function nemTier()
+    local t = TuneNemesisTier and TuneNemesisTier() or 2   -- guarded: sim harnesses
+    return NEM_TIERS[t] and t or 2
+end
+local function nemTierSpec() return NEM_TIERS[nemTier()] end
+
+-- Pity counter: consecutive levels that ended with no nemesis spawn. Persisted in its
+-- own ledger (per-save mod var) so save+load keeps the debt; read lazily because the
+-- first upkeep runs outside the SessionLoaded restricted context (GOTCHAS section 3).
+local NEM_PITY_LEDGER = "ChaosNemesisPity"
+local nemPityOwed = nil
+local function pityLedgerRead()
+    if not LedgerRead then return 0 end
+    local ok, okRead, lines = pcall(LedgerRead, NEM_PITY_LEDGER)
+    if not ok or not okRead or type(lines) ~= "table" then return 0 end
+    for _, line in ipairs(lines) do
+        local n = tonumber(tostring(line):match("^(%d+)$"))
+        if n then return n end
+    end
+    return 0
+end
+local function pityLedgerWrite()
+    if not LedgerWrite or nemPityOwed == nil then return end
+    LedgerWrite(NEM_PITY_LEDGER, { tostring(nemPityOwed) }, 1, 32)
+end
+local function pityOwed()
+    if nemPityOwed == nil then nemPityOwed = pityLedgerRead() end
+    return nemPityOwed
+end
+
 -- core team slot order = teamSlots(4); appended members beyond the core roll a fill
 local CORE_SLOTS = { "tank", "melee_dps", "ranged", "healer" }
 
@@ -169,7 +216,14 @@ local function newMember(base)
     local idx = #roster + 1
     local slot = idx <= #CORE_SLOTS and CORE_SLOTS[idx]
                  or TEAM_FILL[rand(1, #TEAM_FILL)]
-    local build = pickBuild and pickBuild(slot, base) or nil
+    -- Build gating follows the TIER-adjusted team level when the tier carries a fixed
+    -- bump (Easy -2 / Hard +2), so an Easy party at host lvl 6 does not roll lvl5+
+    -- builds (monk/rogue/paladin/...) at a reduced rung. Normal (bump nil) keeps the
+    -- current host-level gating exactly.
+    local gateBase = base
+    local bump = nemTierSpec().bump
+    if bump and teamLevelFor then gateBase = teamLevelFor(base, bump) end
+    local build = pickBuild and pickBuild(slot, gateBase) or nil
     if not build then build = "fighter_brute" end   -- always present from L1
     local combos = buildCombos(build)
     if #combos == 0 then
@@ -213,7 +267,7 @@ end
 local function entryForMember(m, base)
     local byLevel = CHAOS_TEAMS and CHAOS_TEAMS[m.build]
     if not byLevel then return nil end
-    local desired = teamLevelFor and teamLevelFor(base) or base
+    local desired = teamLevelFor and teamLevelFor(base, nemTierSpec().bump) or base
     -- v4.4 (owner 2026-12-28, beta report: lvl6 humanoids with Extra Attack vs a party
     -- < lvl5): the old closest-rung pick could land ABOVE the capped desired level when
     -- no lower rung exists (paladin/monk ladders start at L5+) — and lvl5 is where UCL
@@ -273,16 +327,19 @@ local function tutorialBlocked()
 end
 
 -- v4.4 (owner 2026-12-28, beta feedback: the nemesis party spawned in towns and safe
--- places): nemesis is DEV-ONLY. CHAOS_VARIANT comes from Shared/ChaosVariant.lua -
--- stamped per variant by tools/pack_mod.sh --variant into the staged tree; the
--- workspace master defaults to "dev" so legacy/unstamped installs keep their old
--- behavior. Gate lives here so every spawn route (automatic channels, console force,
--- trigger tests) is covered through spawnParty + nemTriggerGate.
+-- places) dev-only'd the party as a hotfix; 2026-12-30 the shared location gate
+-- (Common.lua ChaosLocationGate, the wild rules adopted as the common pipeline) is the
+-- stopgap for that P1, so EXTENDED is enabled too (owner: beta feedback) - CORE stays
+-- nemesis-free. CHAOS_VARIANT comes from Shared/ChaosVariant.lua - stamped per variant
+-- by tools/pack_mod.sh --variant into the staged tree; the workspace master defaults to
+-- "dev" so legacy/unstamped installs keep their old behavior. Gate lives here so every
+-- spawn route (automatic channels, console force, trigger tests) is covered through
+-- spawnParty + nemTriggerGate.
 local function nemesisEnabled()
     -- nil (marker file absent/unreadable, e.g. a sim harness) fails OPEN to the legacy
     -- default "dev": better a surprise nemesis on an unstamped build than a silently
     -- dead feature. Real paks always carry the stamp (pack_mod.sh errors without it).
-    return CHAOS_VARIANT == nil or CHAOS_VARIANT == "dev"
+    return CHAOS_VARIANT == nil or CHAOS_VARIANT ~= "core"
 end
 
 -- players only, pets excluded (DB_Players never contains summons)
@@ -1007,10 +1064,17 @@ end
 -- others) drops BOTH statuses (vanilla PROC_RequestLaunchAmbush); the CanJoinCombat
 -- re-enable stays in nemAggroMembers (018-24: never re-issue join requests for a
 -- member already fighting). Host-only roll (the mod is host-centric); leaving the
--- detect band re-arms the roll (vanilla trigger re-entry idiom). UNTESTED in-game:
--- RequestPassiveRoll / RollResult delivery from SE Lua are the verification items.
+-- detect band re-arms the roll (vanilla trigger re-entry idiom). Live-proven 2026-12-30
+-- (owner playtest, INSTALL-9 Dev pak): RequestPassiveRoll + RollResult delivery work
+-- from SE Lua.
+--
+-- Party tiers (owner 2026-12-30, in-game knob "Chaos Tune: Nemesis Tier" -> Tune.lua
+-- TuneNemesisTier(), table NEM_TIERS above): Easy = -2 team levels, budget rand(0,1)
+-- with the pity counter, ambush channel DISABLED (crash only). Normal = current
+-- behavior = the PLAYTESTED SWEET SPOT - keep it the default. Hard = +2 team levels,
+-- everything else as Normal. Both channels also pass the shared location gate
+-- (Common.lua ChaosLocationGate - the wild rules; stopgap for the P1 town spawns).
 
-local NEM_BUDGET_MIN, NEM_BUDGET_MAX = 1, 2
 local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
 local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
 local NEM_AMBUSH_SPOT_TRIES = 8   -- WildFindSpot angle attempts for the centre
@@ -1092,6 +1156,17 @@ end
 local function nemTrigUpkeep(host)
     local lvl = hostLevel(host)
     if lvl ~= NEM_TRIG.level then
+        -- Pity transition (owner 2026-12-30): count the levels that just passed with no
+        -- spawn (gap-aware: a fast level skip counts each skipped level); a level that
+        -- DID spawn clears the debt. Runs on every level change, restored or rolled.
+        if NEM_TRIG.level > 0 then
+            if NEM_TRIG.spent == 0 then
+                nemPityOwed = pityOwed() + math.max(1, lvl - NEM_TRIG.level)
+            else
+                nemPityOwed = 0
+            end
+            pityLedgerWrite()
+        end
         local saved = trigLedgerRead(lvl)
         if saved then
             -- save+load (or a level re-entry): restore, never re-roll
@@ -1103,11 +1178,17 @@ local function nemTrigUpkeep(host)
                 NEM_TRIG.budget, "spent", NEM_TRIG.spent, ")")
         else
             NEM_TRIG.level = lvl
-            NEM_TRIG.budget = rand(NEM_BUDGET_MIN, NEM_BUDGET_MAX)
+            local spec = nemTierSpec()
+            local lo, hi = spec.budget[1], spec.budget[2]
+            NEM_TRIG.budget = rand(lo, hi)
+            if spec.pity and pityOwed() > 0 and NEM_TRIG.budget < 1 then
+                NEM_TRIG.budget = 1   -- pity: a zero-spawn level forces the next roll up
+            end
             NEM_TRIG.spent = 0
             NEM_TRIG.ambushUsed, NEM_TRIG.crashUsed = false, false
             log("nemesis: level", lvl, "-> encounter budget", NEM_TRIG.budget,
-                "(rand 1-2 per level)")
+                "(tier", spec.name .. ", rand", lo .. "-" .. hi, "per level; pity owed",
+                pityOwed() .. ")")
             trigLedgerWrite()
         end
     end
@@ -1124,11 +1205,27 @@ local function nemTriggerGate(channel)
     end
     local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
     if not host or host == "" then return false end
+    -- Upkeep runs on EVERY attempt (before the tier/location/active checks): the
+    -- per-level budget roll and the pity transition must happen even on tiers/channels
+    -- that refuse here (Easy disables ambush - without this the pity counter would
+    -- never see a combat-free level).
+    nemTrigUpkeep(host)
+    local spec = nemTierSpec()
+    if channel == "ambush" and not spec.ambush then
+        log("nemesis:", channel, "gate: ambush channel disabled on tier", spec.name)
+        return false
+    end
+    if ChaosLocationGate then   -- shared wild-rules pipeline (Common.lua); P1 stopgap
+        local okLoc, locReason = ChaosLocationGate(host, currentLevel)
+        if not okLoc then
+            log("nemesis:", channel, "gate: location -", locReason)
+            return false
+        end
+    end
     if next(NEM_ACTIVE) ~= nil then
         log("nemesis:", channel, "gate: a nemesis party is already active")
         return false
     end
-    nemTrigUpkeep(host)
     if NEM_TRIG.spent >= NEM_TRIG.budget then
         log("nemesis:", channel, "gate: level budget spent (", NEM_TRIG.spent,
             "/", NEM_TRIG.budget, ")") return false
@@ -1149,6 +1246,10 @@ end
 
 local function nemTriggerSpend(channel)
     NEM_TRIG.spent = NEM_TRIG.spent + 1
+    if pityOwed() > 0 then   -- a real spawn pays the pity debt
+        nemPityOwed = 0
+        pityLedgerWrite()
+    end
     if channel == "ambush" then NEM_TRIG.ambushUsed = true
     else NEM_TRIG.crashUsed = true end
     trigLedgerWrite()   -- persist at once: save+load must not refund the spend
@@ -1723,6 +1824,10 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
         else
             log("nemesis: no waiting ambush")
         end
+        local spec = nemTierSpec()
+        log("nemesis: tier", spec.name, "(knob index", nemTier() .. ")",
+            "bump", tostring(spec.bump), "budget", spec.budget[1] .. "-" .. spec.budget[2],
+            "ambush", tostring(spec.ambush), "pity owed", pityOwed())
         return
     end
     if sub == "reset" then nemesisReset() return end
@@ -1766,6 +1871,7 @@ pcall(function ()
         nemAmbush = nil     -- previous session's ambush guids are invalid
         nemDetectPolling = false   -- invalidate the detect-poll chain with it
         nemDetectGen = nemDetectGen + 1
+        nemPityOwed = nil   -- pity ledger is per-save: re-read lazily on next upkeep
         nemSessionMs = MonotonicMs()
         -- disengage poll: invalidate the old chain; restart through a short
         -- realtime timer so the first DB_Players read happens OUTSIDE the

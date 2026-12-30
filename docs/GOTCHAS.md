@@ -1821,3 +1821,29 @@ Consequences:
   until a Perception success; first two chars failed DC 15). When adding new `Osi.*`
   calls, remember: key existence cannot be probed (any key returns an object — vendored
   API doc) — call under `pcall` and witness via log lines.
+
+## 17. Osi wrapper multi-returns through pcall + the shared location gate (2026-12-30, feat-nemesis-tier)
+
+- **A wrapper answering `(true, nil)` yields `rg = true` through `pcall`.** `pcall(f)` returns
+  `(true, ...f's returns)`, so an Osi read shaped like the GetPosition dead-actor landmine
+  (`true, nil`) gives `okRg = true, rg = true` — the first out-value, not nil. Any
+  `if ok and value then use(value)` guard then passes `true` through as the value (a region
+  read became the string `"true"` in sim). **Guard string reads with `type(v) == "string"`**
+  (the check-values-first landmine) — `ChaosRegionSafe` / `ChaosLocationGate` do.
+- **Shared spawn-location gate (owner 2026-12-30):** `Common.lua ChaosLocationGate(host,
+  levelName)` + `ChaosRegionSafe(host)` + the pattern lists `CHAOS_LEVEL_PATTERNS`
+  (`^WLD_`), `CHAOS_SAFE_PATTERNS` (grove/camp/cinematics/vistas/`^WLD_CAMP_`),
+  `CHAOS_SAFE_CRIME_PATTERNS` (`_DEN$`, `CAMP`, `d8a5e451`). The wild rules adopted as ONE
+  pipeline for wild groups AND the nemesis party (P1 town-spawn stopgap; nemesis enabled on
+  dev+extended, core stays out). Add new safe havens to the Common.lua lists — every channel
+  picks them up. Sim: `tools/sim_location_gate.py` (25 checks). The `^TUT_` branch is
+  unreachable while the allowlist is `^WLD_` (anchors never overlap) — defense in depth for
+  a future widening.
+- **Nemesis tiers (owner 2026-12-30):** in-game knob `Shout_CHAOS_TuneNemesis` (Tune.lua
+  `TUNE_KNOBS.nemesis`, values = level bumps {-2, 0, +2} = Easy/Normal/Hard, `defaultValue`
+  0 = Normal = the playtested sweet spot). Nemesis.lua reads it at trigger time via
+  `TuneNemesisTier()` (guarded for sim harnesses) — NOT via diffProfile(). Easy also drops
+  the budget to rand(0,1) with a pity counter (own ledger `ChaosNemesisPity`) and disables
+  the ambush channel. Knob gotcha: `defaultIndex` needs the new `spec.defaultValue` field
+  for non-factor knobs, and `valueText` needs a `spec.labels` branch — factor-knob defaults
+  (value == 1) would otherwise default the tier to Easy.
