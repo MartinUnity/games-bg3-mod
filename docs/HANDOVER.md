@@ -2,6 +2,22 @@
 
 ## Open right now
 
+- **INSTALL-11 DONE — RELEASED v4.8.1 Extended pak INSTALLED (2026-12-30 21:42 CET,
+  owner-approved, BG3 confirmed closed; variant swap Extended v4.8 → v4.8.1 release).**
+  Installed `ChaosReinforcements-Extended.pak` SHA256 `4d32f6c3…` (899,622 B) —
+  byte-identical (`cmp`) to the verified release candidate and the `install/` bytes
+  shipped in the GitHub v4.8.1 release zip. v4.8 Extended pak (INSTALL-10, `07eef6ab…`)
+  removed from profile Mods/ and backed up with both modsettings.lsx in
+  `build/v4.8.1-install/pre-install/`; modsettings.lsx NOT edited (byte-identical to
+  backups, mod UUID `d5afd252…` still present → load order holds). Full record
+  `build/v4.8.1-install/verification.md`. **Next: owner playtest on v4.8.1 — Off switch
+  end-to-end (`gate: team DISABLED (tier Off)` log lines, zero encounters while off,
+  spawns resume on re-enable), panel shows 5 shouts, wave knobs via `!chaos_tune`, and
+  the shout title text ("(current: …)") — if missing, grab `tune: nemesis title loca
+  write (server)…` + `tune title loca write (client)…` from the two logs; copy the
+  session logs to `docs/disposable-text/` after play. Beta tester gets the Extended zip
+  from the GitHub v4.8.1 release.**
+
 - **RELEASE v4.8.1 PUBLISHED (2026-12-30, owner-requested follow-up to v4.8).** From
   feat-nemesis-off @ `1e2b974`. Version64 4.8.0.0 → 4.8.1.0 (commit `6a8dd6b`,
   decode-verified). Both variant paks built + verified (build/v4.8.1-release/
@@ -16,9 +32,9 @@
   PR #77 merged to main (merge `611b16d`), annotated tag v4.8.1 pushed, GitHub release live
   at https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8.1 with
   ChaosReinforcements-Core-v4.8.1.zip (614,293 B) + ChaosReinforcements-Extended-v4.8.1.zip
-  (642,331 B; asset sizes verified against local). **Next: install the released Extended
-  bytes for the owner (fresh approval, BG3 closed) and hand the beta tester the Extended
-  zip from the release.**
+  (642,331 B; asset sizes verified against local). **Install done: INSTALL-11 (entry
+  above).** Remaining: owner playtest feedback on v4.8.1 + hand the beta tester the
+  Extended zip from the release.
 
 - **INSTALL-10 DONE — RELEASED v4.8 Extended pak INSTALLED (2026-12-30 21:24 CET,
   owner-approved, BG3 confirmed closed; variant swap Dev → Extended release).**
