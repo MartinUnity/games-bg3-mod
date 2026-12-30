@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **INSTALL-6 DONE — obs040 blocklist fix INSTALLED (strict Extended pak `654427d0…`,
+  888,457 bytes, source `8b202e3`; owner approved with BG3 shut down 2026-12-30; no
+  save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs041-install-6/verification.md`. Built == installed byte-identical; 50 files
+  (same count as install-5); modsettings unchanged (`a7fecf7e…`); variant gate CHECK OK
+  (2,144 rows, 0 missing/stale, manifest unchanged); strict content audit PASS 0 findings
+  + staged treasure 0/0. Delta EXACTLY the intended one: CreatureDB.lua only (11 entry
+  lines removed, 484→473, all 11 dangling-visual ids absent, female BASE_Cambion_Female
+  present) + 4 bytewise-differing .lsf (ChaosDressed/ChaosItems/ChaosTeams/Tags) proven
+  pure repack artifacts (old/new lsx round-trips identical). Previous pak (`d1e12fd8…`)
+  + modsettings preserved in `build/obs041-install-6/pre-install/`. **Next: owner loads
+  the game → obs041 live check** — forced type Fiend should no longer roll the invisible
+  male (female cambions / imps / quasits at low tiers); confirm a female cambion still
+  spawns visible+clothed; tag channel and `!chaos_root` 1958 expectation untouched (no
+  template changes). Pre-install evidence: second cambion 6ea107ea confirmed
+  BASE_Cambion_Female (nemesis line + owner eye test "Mizora skin") — female base renders
+  fine, only the male base was broken. Note for future sessions: /tmp (incl.
+  /tmp/opencode) is ephemeral tmpfs — recreate the lupa venv / extraction dirs on demand.
 - **OBS040 — MALE CAMBION INVISIBLE: root cause found (dangling body CVRID), fix PREPPED
   + committed locally, NOT yet built/installed (2026-12-30, branch `feat/visual-chain-audit`;
   install-5 pak `d1e12fd8…` still loads; build+install needs fresh owner approval with BG3
