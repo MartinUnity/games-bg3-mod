@@ -2,9 +2,9 @@
 
 ## Open right now
 
-- **NATIVE-LEVEL DISPLAY SUFFIX — LOCAL PATCH + OFFLINE REGRESSION GREEN; LIVE PAK TEST OPEN
-  (2026-12-29, branch `feat/visual-chain-audit`; local code/docs only, no pak build/install,
-  BG3 launch, save, push, PR, or release).** Owner-selected behavior: append the actor's
+- **NATIVE-LEVEL DISPLAY SUFFIX + OBS032 CAMBION FIX — EXTENDED INSTALLED; LIVE TEST OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; owner-approved strict build/install completed;
+  no BG3 launch, save, push, PR, or release yet).** Owner-selected behavior: append the actor's
   post-spawn `Osi.GetLevel` to the existing runtime display name, e.g. `Minotaur [L1]`.
   This is **not** a native-level-panel change, a stat/HP/AC/progressions change, or an
   encounter/budget-level mapping. `Common.lua` now has `NativeLevelBase` / `NativeLevelName`;
@@ -19,14 +19,28 @@
   `tools/sim_native_level_names.py`, including production call-site checks, leader/save
   restore, idempotence, and a forbidden-`SetLevel` stub. Full suite: **26/26 sims**, **104
   pytest passed / 1 skipped / 26 subtests**, **20 Lua files / 0 syntax errors**, `git diff
-  --check` clean. Artifacts: `build/obs033-native-level-names/` (`prefix.log`, `fixed.log`,
-  `sims.log`, `pytest.log`, `lint.log`). **Next:** separate owner approval for build/install,
-  then live production wave + wild + nemesis names, leader rename, and save/reload readback;
-  screenshots/logs must confirm the rendered suffix and that native stats/panel behavior is
-  unchanged. Do not install or claim live verification from the offline result alone.
-- **OBS032 CAMBION CLOTHING LOOKUP FIX — OFFLINE GREEN; PRODUCTION VISUAL VERIFICATION OPEN
-  (2026-12-29, branch `feat/visual-chain-audit`; local code/docs only, no pak build/install,
-  BG3 launch, save, push, PR, or release).** Existing production logs prove the lookup miss:
+  --check` clean. Offline artifacts: `build/obs033-native-level-names/` (`prefix.log`,
+  `fixed.log`, `sims.log`, `pytest.log`, `lint.log`). **Install evidence (2026-12-30):**
+  owner approved testing with BG3 closed; two process checks confirmed it stayed closed.
+  Previous Extended **823,258 / `c169f24836d041e21825090e1e25f58ef4993cd8b7e105d0098a47b6845d64be`**
+  and modsettings `a7fecf7e…` are preserved in `build/obs033-native-level-live/pre-install/`.
+  A strict candidate (**824,923 / `cb622132c194baca5e59a5afebf2d75ca4c69e20e75ff90969424c97c143223f`**)
+  passed build/extracted audits and staged treasure 0/0. `AUDIT_STRICT=1 tools/pak-switch.sh extended`
+  then installed **824,667 bytes / `f4692948468b1e9a3bafa3c3215baec5faed9336299a1cd12dd2474dd3e8a63c`**,
+  byte-matching its build output; only Extended is present and modsettings is byte-identical.
+  Installed extraction has 44 files; the only non-LSF delta from the old pak is the intended
+  `Common.lua` + `Flavor.lua` + cambion `Equip.lua`, all workspace-identical. All three
+  installed LSF→LSX round-trips match old and candidate content; installed strict audit has
+  0 findings, staged treasure 0/0, and the 2,144-row variant gate is fresh with 0 missing/stale.
+  Reports/logs: `build/obs033-native-level-live/`. **Next:** owner starts BG3 with the usual
+  Proton/Borderless setup for the read-only fresh-spawn plan in
+  `docs/disposable-text/033-native-level-live-test.md`: wave + wild members/leaders and a
+  production cambion if rolled, using `!chaos_kit <guid>` for name + independent level/HP.
+  Extended intentionally disables nemesis; Dev needs separate approval. Save/reload also needs
+  separate approval. No rendered/live result is claimed yet.
+- **OBS032 CAMBION CLOTHING LOOKUP FIX — INCLUDED IN OBS033 EXTENDED; PRODUCTION VISUAL VERIFICATION OPEN
+  (code 2026-12-29; installed with OBS033 on 2026-12-30, branch `feat/visual-chain-audit`;
+  no BG3 launch, save, push, PR, or release yet).** Existing production logs prove the lookup miss:
   cambions return `Osi.GetRace = "Fiend"`, so `CLOTHED_RACES.Cambion` never matched and
   `EquipMob` logged `LOOK-SKIPPED Fiend` before the old `ARM_*` item fallback (obs027-5:
   WildMagic males received Splint/Plate; obs016: PlanarAlly took the same skip path).
@@ -45,8 +59,8 @@
   `obs032-fixed-pack.log`, `obs032-sims.log`, `obs032-pytest.log`. Separate pre-existing caveat:
   `check_equip_gate.py` still expects two Wild.lua prof-gate strings but HEAD and worktree both
   have one after the wild-budget refactor; its logic census/spot checks pass and this diff
-  touches neither file. **Next:** separate owner approval for build/install, then a
-  production-`EquipMob` A/B with exact root readback, gear/AC and front/back screenshots; raw
+  touches neither file. **Next:** in the OBS033 live pass, capture a production-`EquipMob`
+  cambion with exact root readback, gear/AC and front/back screenshots; raw
   `CreateAtObject` alone bypasses the fixed path. Do not save during equipment mutation or mark
   any root `live-naked` until the exact spawned root and rendered result are captured.
 - **EXPANDED VISUAL INDEX IS NOW THE AUDIT DEFAULT — 130 BANKS / 7 LAYERS; REVIEW 107 → 50 (2026-12-29, branch `feat/visual-chain-audit`, code checkpoints `1ba24a7` + hardening `3e9de63`; owner-approved extraction/conversion only, no pak/install/BG3/save/push/PR/release).** `tools/expand_visual_index.py` + `tools/test_expand_visual_index.py` build `build/visual-index-expansion/current/` from approved current-vanilla extracts; `tools/visual_chain_audit.py` defaults to it. Extraction matched inventory exactly (Gustav 381/381, GustavX 258/258, Engine 5/5; Shared already 2,545/2,545). Canonical and no-op resume builds produced byte-identical 13 root/visual LSX files + manifest and reused 130/130 strong-sidecar conversions. Final default audit: **2,469 rows = unique roots; 50 review = 6 index-gap + 42 composition-review + 2 confirmed-visual**, classes 2,419 ordinary / 39 equipment-race / 6 unresolved / 5 VisualTemplate-only; `--check` PASS, `--strict` exit 1 expected. Explicit legacy root still gives 107 review (63 gap + 42 composition + 2 confirmed), so expansion resolved 57 gaps without hiding composition candidates. Only direct `CharacterVisualBank` Resources count; EquipmentRaces mappings stay in composition review even with a bank entry or live-dressed delivery (generic Human/Dwarf bodies are Head-only + ShowEquipmentVisuals=False). Remaining gaps: `BASE_Unique_Snake`, `BASE_Cambion_Male`, `Dwarves_Male_Duergar_StoneGuard_Melee`, `Githyanki_Female_Gish_Strong`, `Gnomes_Male_Regular_Guard_Ranger`, `DarkVine_Tentacle_Giant`; their IDs also occur as portrait/icons, not proof of body-bank definitions. Verification: 17 builder + 29 auditor fixtures, full suite **104 passed / 1 skipped / 26 subtests**, real-default smoke 29/29, four report files deterministic, lint_lua 20/0. Independent review rounds led to fail-closed empty builds, exact Divine-shape tests, strong resume hashes + lock, atomic publication, full-XML conflict signatures, and label/layer warnings. **Next:** curate the 50 rows into `tools/visual_evidence.txt`; investigate the six residual gaps only with new evidence or separately approved scope; direct no-`EquipMob` Human/Dwarf controls still need exact approval. Other P1/P2 work unchanged.
