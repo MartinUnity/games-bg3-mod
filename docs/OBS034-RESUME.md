@@ -1,6 +1,6 @@
 # OBS034 resume — identity, spawn log, and tag probe
 
-Checkpoint: 2026-12-30 (UTC). Branch: `feat/visual-chain-audit`.
+Checkpoint: 2026-12-30 (UTC), updated after install-2. Branch: `feat/visual-chain-audit`.
 Purpose: continue after a session wipe without relying on chat history or scratchpad files.
 
 ## 1. Start here
@@ -10,12 +10,13 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 2. Run `git status --short`, `git branch --show-current`, and `git log --oneline -12`.
    Code checkpoints through **`bd841a2`** were complete before this resume document was
    written; later commits may be documentation-only. Do not assume the worktree is clean.
-3. Re-check the installed artifact rather than trusting this document. At the checkpoint it was:
+3. Re-check the installed artifact rather than trusting this document. At the latest checkpoint
+   (install-2, 2026-12-30; full record `build/obs034-install-2/verification.md`) it was:
 
    ```text
    Mods/ChaosReinforcements-Extended.pak
-   size   838222 bytes
-   SHA256 e4d7a816d75f6dc6ffb252d2fe3a14bb5a574c008e22d9f684dbf99df61c97b6
+   size   842660 bytes
+   SHA256 da6c4b827889aa14c3fdeab5baf9f7378c24636c486de448a2e179b8db872096
    ```
 
    `PlayerProfiles/Public/modsettings.lsx` was
@@ -27,9 +28,13 @@ Purpose: continue after a session wipe without relying on chat history or scratc
    /home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3
    ```
 
-4. **Installed code predates local commits `0734878` and `bd841a2`.** The installed pak contains
-   `3f1ed93`, `1734a16`, and `e0fd58f`, but not the stat-read fix or server tag probe below.
-   Do not claim either new fix is live until a new approved install and live report prove it.
+4. **Installed code now INCLUDES local commits `0734878` and `bd841a2`** (install-2: owner-approved
+   strict Extended build/install on 2026-12-30, BG3 closed; offline + post-install verification
+   PASS in `build/obs034-install-2/verification.md`). The installed pak contains `3f1ed93`,
+   `1734a16`, `e0fd58f`, `0734878`, and `bd841a2`. **Live proof is still pending**: do not claim
+   either fix works in-game until the obs 035 live report proves it. The previous pak (838,222
+   bytes / `e4d7a816…`) and modsettings are preserved under
+   `build/obs034-install-2/pre-install/`.
 5. The owner was closing the computer at this checkpoint. Current BG3/process/save state is
    unknown; never infer it from `ps` alone. The owner drives BG3. Any build/install requires a
    **fresh explicit owner approval with BG3 fully closed**. No push, PR, merge, release, Dev
@@ -38,8 +43,9 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 ## 2. Checkpoints and verification already done
 
 ```text
-bd841a2 feat: add supervised server tag probe       LOCAL, NOT INSTALLED
-0734878 fix: avoid invalid stat boosts read         LOCAL, NOT INSTALLED
+INSTALL-2  strict Extended build/install (owner-approved)  INSTALLED, LIVE PROOF PENDING
+bd841a2 feat: add supervised server tag probe       INSTALLED (install-2)
+0734878 fix: avoid invalid stat boosts read         INSTALLED (install-2)
 c8eb457 docs: record verified identity tooling install
 aa95b15 docs: document identity probe and spawn log
 e0fd58f feat: add file-based spawn registry log     INSTALLED
@@ -47,11 +53,14 @@ e0fd58f feat: add file-based spawn registry log     INSTALLED
 3f1ed93 fix: keep leader names ahead of delayed namefix  INSTALLED
 ```
 
-Installed-artifact verification is in `build/identity-live-install/verification.md`:
-strict pak-switch exited 0; built/installed paks were byte-identical; variant gate was
-2,144 rows / 0 missing / 0 stale / manifest fresh; strict build and extracted-installed audits
-had 0 findings; staged treasure had 0 errors / 0 warnings; package had 46 files (previous 44).
-Previous pak/modsettings are preserved under `build/identity-live-install/pre-install/`.
+Installed-artifact verification is in `build/identity-live-install/verification.md` (install-1,
+pak `e4d7a816…`) and `build/obs034-install-2/verification.md` (install-2, pak `da6c4b82…`:
+strict pak-switch exited 0; built/installed paks byte-identical; variant gate 2,144 rows / 0
+missing / 0 stale / manifest fresh; strict build and extracted-installed audits 0 findings;
+staged treasure 0 errors / 0 warnings; package 47 files (previous 46, +TagProbe.lua); old-vs-new
+delta exactly BootstrapServer.lua + IdentityLog.lua + added TagProbe.lua; .lsf containers
+round-trip byte-identical; previous pak/modsettings preserved under
+`build/obs034-install-2/pre-install/`).
 
 Offline evidence at `bd841a2` (real Lua source with lupa, not live proof):
 
@@ -189,15 +198,13 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Exact next gate — requires fresh owner approval
+## 5. Exact next gate — live obs 035 (install-2 DONE)
 
-1. **Do not build/install during ordinary resume inspection.** First report the verified state
-   and ask for fresh closed-game approval for a strict Extended build/install containing
-   `0734878` + `bd841a2`. Preserve the previous pak/modsettings and write new verification
-   artifacts; the earlier install command was `AUDIT_STRICT=1 ./tools/pak-switch.sh extended`,
-   but running it now is not authorized by this document.
-2. After an approved install, the owner starts/loads BG3 and spawns a fresh production group.
-   The previous setup was:
+1. **Install-2 is complete** (owner-approved 2026-12-30, BG3 closed): strict Extended pak
+   `da6c4b82…` (842,660 bytes) containing `0734878` + `bd841a2` is installed; verification in
+   `build/obs034-install-2/verification.md`. **Do not build/install again without fresh explicit
+   owner approval.** No push, PR, merge, release, Dev swap, or save/reload is authorized.
+2. The owner starts/loads BG3 and spawns a fresh production group. The previous setup was:
 
    ```text
    !chaos_force spawn on

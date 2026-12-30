@@ -2,6 +2,34 @@
 
 ## Open right now
 
+- **OBS034 INSTALL-2 DONE — `0734878` + `bd841a2` NOW INSTALLED IN EXTENDED; LIVE OBS 035 PENDING
+  (2026-12-30, branch `feat/visual-chain-audit`; source `21c8ac1`; owner-approved strict install
+  with BG3 closed; no save/reload, Dev swap, push, PR, merge, or release).** Fresh offline gates at
+  HEAD all green (29/29 sims incl. tag probe 60/60, identity log 72/72 + exporters 10/10; pytest
+  104 passed / 1 skipped / 26 subtests; lint 23 files / 0 errors; /tmp venv was wiped and
+  recreated). `AUDIT_STRICT=1 ./tools/pak-switch.sh extended` exited 0; variant gate 2,144 rows /
+  0 missing / 0 stale / manifest fresh (same two known category notes); strict build + extracted
+  audits 0 findings; staged treasure 0 errors / 0 warnings (13 files / 601 entries / 82 tables /
+  636 refs). New installed pak: **842,660 bytes /
+  `da6c4b827889aa14c3fdeab5baf9f7378c24636c486de448a2e179b8db872096`**, 47 files (was 46;
+  +TagProbe.lua); built = installed byte-identical; modsettings unchanged (`a7fecf7e…`); only
+  Extended present. Old-vs-new delta is exactly `BootstrapServer.lua` (+1 require),
+  `IdentityLog.lua` (`0734878`), + added `Server/TagProbe.lua` (`bd841a2`); the three `.lsf`
+  containers round-trip byte-identical. Previous pak (838,222 / `e4d7a816…`) + modsettings
+  preserved in `build/obs034-install-2/pre-install/`; full record:
+  `build/obs034-install-2/verification.md`; resume guide updated (`docs/OBS034-RESUME.md`).
+  **Next (owner drives BG3):** start/load, force a fresh Humanoid tier-2 group
+  (`!chaos_force spawn on` / `!chaos_force type Humanoid` / `!chaos_force tier 2`, wait for the
+  group, then `!chaos_force off`; if none arrives capture `!chaos_status`), run `!chaos_log`,
+  pick a currently living registered non-host GUID, run `!chaos_tagprobe <guid>`, wait ~3 s, and
+  preserve `Script Extender/Chaos_tag_probe.txt` + mod/spawn logs BEFORE any second probe
+  (fixed report filename is overwritten). Re-run `!chaos_log`: old `Boosts` warnings gone,
+  `NOT_APPLICABLE:character-stat` present, normal `statReadErrors=0` (investigate any nonzero).
+  Capture as obs 035 via `link-log.py`. Only `set=yes` + final `clear=CLEARED` with component
+  readbacks agreeing opens a production `CHAOS_TAG` change design (separate approval);
+  `no`/`unknown`/`RESIDUAL`/`UNKNOWN` = preserve and diagnose, no production change, no raw
+  client-write retry. The entry below remains the live-evidence record; its "NOT INSTALLED /
+  awaits fresh install approval" status lines are superseded by this entry.
 - **OBS034 IDENTITY + ENUMERATION LIVE PASS; `CHAOS_Spawn` BROKEN; TWO LOCAL FIXES AWAIT FRESH INSTALL APPROVAL
   (2026-12-30, branch `feat/visual-chain-audit`; code through `bd841a2`; self-contained resume:
   **`docs/OBS034-RESUME.md`**; no save/reload, Dev swap, push, PR, merge, release, or new pak
