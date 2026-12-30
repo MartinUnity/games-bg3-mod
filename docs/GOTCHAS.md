@@ -1581,3 +1581,17 @@ Consequences:
   `BASE_Humans_Female` CVRID `08bd8ca8-…` — the same generic ID obs031 observed as a
   NAKED BUT VISIBLE female. Do not flag inherited-clear roots as invisible; they belong
   to composition review and tie directly into the obs030 female-clothing investigation.
+- **CharacterVisualBank coverage extends far beyond `Content/[PAK]_CharacterVisuals`
+  (expanded index, 2026-12-29):** production CVRIDs also live in `Creature_Presets`,
+  `Character_Presets`, creature body/head banks, crowds, and key-art banks. The approved
+  public `_merged.lsf` build converted **130 banks into 7 layers**; canonical + resume
+  outputs were byte-identical with 130/130 strong-sidecar reuse. Only the actual Divine
+  shape `region → CharacterVisualBank node → children → direct Resource` counts; ASCII
+  GUID/marker presence and MaterialPresetBank entries are not definitions. Builder:
+  `tools/expand_visual_index.py`; default index `build/visual-index-expansion/current/`.
+- **An EquipmentRaces mapping remains composition-relevant even when a CharacterVisualBank
+  entry exists (2026-12-29):** generic Human/Dwarf IDs resolve to `HUM_F_Body_A` /
+  `DWR_M_Body_A` with only `Head` and `ShowEquipmentVisuals=False`. Do not reclassify
+  them as proof of clothing, and do not let derived `live-dressed` bypass composition
+  review. Six residual index-gap IDs also occur as portrait/icon identifiers; that is
+  not evidence of a body-bank definition or of a broken spawn.

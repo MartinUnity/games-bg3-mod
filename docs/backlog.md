@@ -219,16 +219,17 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## Visual chain audit follow-ups (2026-12-29)
 
-- **Expand/verify the complete current CharacterVisuals index** (needs owner-approved
-  extraction/conversion; the existing converted inputs are partial). This is the route
-  to resolve the 63 `index-gap` + 6 `index-gap-explained` rows; until then
-  `unresolved-offline-cvrid` is an index gap, not a defect. Re-run
-  `python3 tools/visual_chain_audit.py --check` after any new index and update the
-  baseline in `docs/visual-chain-audit.md`.
-- **Curate the 107 review rows** (63 index-gap, 42 composition-review,
+- **Curate the 50 review rows** (6 index-gap, 42 composition-review,
   2 confirmed-visual) into `tools/visual_evidence.txt` as playtests/probes produce
   evidence; root-vs-cvrid scope rules are in `docs/visual-chain-audit.md`. `--strict`
   is expected to exit 1 until this is done — do not hide queues to make it pass.
+- **Investigate the six residual index gaps only with new evidence or separately
+  approved scope**: `BASE_Unique_Snake`, `BASE_Cambion_Male`,
+  `Dwarves_Male_Duergar_StoneGuard_Melee`, `Githyanki_Female_Gish_Strong`,
+  `Gnomes_Male_Regular_Guard_Ranger`, `DarkVine_Tentacle_Giant`. Their IDs also occur
+  as portrait/icon identifiers, which is not proof of a CharacterVisualBank definition.
+  The approved public `_merged.lsf` index is fuller but not proof against every
+  individual non-merged resource or a stale reference; do not auto-fix these rows.
 - **Bold cross-race/CVRID probes and the direct no-`EquipMob` Human/Dwarf controls**
   (roots `7201328a-…`, `9d69a887-…`) remain separate owner-approved actions; record
   outcomes as root evidence + screenshots, then re-run fixtures + real audit. The

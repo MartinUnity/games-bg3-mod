@@ -223,11 +223,14 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
-- Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`;
-  fixtures `python3 tools/test_visual_chain_audit.py -v` (opt-in real-input smoke:
-  `BG3_VISUAL_AUDIT_REAL=1`); curated evidence `tools/visual_evidence.txt` (root vs
-  cvrid scope matters; unused records warn); rules + real-data baseline
-  `docs/visual-chain-audit.md`.
+- Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`
+  (default expanded index `build/visual-index-expansion/current`, 50-review baseline);
+  fixtures `python3 tools/test_visual_chain_audit.py -v` and
+  `python3 tools/test_expand_visual_index.py -v` (opt-in real smoke:
+  `BG3_VISUAL_AUDIT_REAL=1`). Rebuild the index only with owner-approved
+  extraction/conversion via `tools/expand_visual_index.py` (exact commands in its
+  docstring). Evidence: `tools/visual_evidence.txt` (root vs cvrid scope; unused records
+  warn). Rules + baseline: `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
   (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor

@@ -21,17 +21,21 @@ python3 tools/visual_chain_audit.py --strict   # expected to fail until curation
 python3 tools/test_visual_chain_audit.py -v
 ```
 
-Defaults are anchored at the repository root and use the existing converted inputs from
-the obs029/031 investigations:
+Defaults are anchored at the repository root and use the expanded current-vanilla
+index built from the approved package extracts:
 
-- Roots/visuals: `build/obs029-donor-review/current-lsx/`
-  - root `*.lsx`, excluding `Visuals-*.lsx`
-  - `Visuals-*.lsx` character-visual resources
+- Roots/visuals: `build/visual-index-expansion/current/`
+  - six root `*.lsx` files, excluding `Visuals-*.lsx`
+  - seven per-layer `Visuals-*.lsx` files containing only `CharacterVisualBank` resources
+  - `index-manifest.json` with source hashes, bank counts, and excluded legacy files
 - Equipment races: `build/obs029-donor-review/current-shared/`, specifically
   `Mods/*/EquipmentSettings/EquipmentRaces.lsx`
 - Workspace: `mods/chaos-reinforcements/`
 - Curated evidence: `tools/visual_evidence.txt`
 - Reports: `build/visual-chain-audit/`
+
+The legacy four-file partial index remains available for comparison at
+`build/obs029-donor-review/current-lsx/`; pass it explicitly with `--root-dir` if needed.
 
 Those build directories are local, gitignored inputs, not portable release artifacts.
 If they are absent or a fresh current-vanilla index is approved, pass explicit paths:
@@ -48,6 +52,35 @@ python3 tools/visual_chain_audit.py \
 `BG3_VISUAL_ROOTS` and `BG3_VISUAL_SHARED` can override the two default input
 directories. New extraction/conversion is a separate owner-approved operation; the
 audit command itself never invokes Divine or writes to the game profile.
+
+## Building the expanded index
+
+The original four `Visuals-*.lsx` files covered only `Content/[PAK]_CharacterVisuals`.
+Read-only package inventory and conversion probes showed that many production CVRIDs
+live in additional `CharacterVisualBank` regions: `Creature_Presets`,
+`Character_Presets`, creature body/head banks, crowd banks, and key-art banks. ASCII
+presence in an LSF is not sufficient evidence, so the builder converts candidates and
+reads the resulting XML rather than inferring definitions from strings.
+
+`tools/expand_visual_index.py` is the reproducible builder. Its docstring contains the
+exact owner-approved `Gustav.pak` / `GustavX.pak` / `Engine.pak` extraction commands and
+the full build command. In summary, it:
+
+1. reuses the complete existing Shared extract and the approved new extracts;
+2. scans for LSFs containing the `CharacterVisualBank` marker and converts only those
+   candidates with Divine;
+3. accepts only the actual Divine shape `region → CharacterVisualBank node → children
+   → direct Resource children`, excluding MaterialPresetBank and other nodes;
+4. merges resources per `Public/<Layer>`, preserves duplicate IDs for conflict review,
+   and writes source/destination hashes plus `index-manifest.json`;
+5. uses strong sidecars, unique temporary files, a conversion lock, and atomic staging
+   rename. Empty/all-invalid builds fail closed; partial output is not published.
+
+The approved scope is the public `_merged.lsf` bank family in Shared, Gustav, GustavX,
+and Engine. It is substantially fuller than the legacy index, but it is not a proof
+about every possible individual non-merged resource or about live rendered composition.
+Remaining `index-gap` rows therefore stay visible rather than being called broken or
+silently accepted.
 
 ## Coverage
 
@@ -124,7 +157,7 @@ is created.
 | `confirmed-visual` | yes | Root-specific live naked/partial observation; the cause is not inferred |
 | `needs-probe` | yes | Curated evidence explicitly requests a probe |
 | `index-gap` | yes | CVRID is absent from supplied indexes and has no explaining evidence |
-| `composition-review` | yes | Equipment-race or VisualTemplate-only reference; valid shape, appearance unproven |
+| `composition-review` | yes | Equipment-race mapping (with or without a bank entry) or VisualTemplate-only reference; appearance unproven |
 | `index-gap-explained` | no | Donor-level evidence explains the offline gap; root composition is still not inferred |
 | `live-dressed` | no | Derived live `CHAOS_DRESSED` replacement; root evidence overrides; an unresolved CVRID still surfaces as `index-gap` |
 | `live-clothed` | no | Root-specific live-clothed observation |
@@ -135,15 +168,21 @@ is created.
 
 `ordinary-visual` slot names and `ShowEquipmentVisuals` are reported as evidence, not
 used as universal naked/clothed heuristics. Equipment-race IDs are valid references and
-go to composition review rather than being labelled dangling.
+go to composition review rather than being labelled dangling. A bank entry does **not**
+clear that review: generic Human/Dwarf equipment-race IDs resolve to
+`HUM_F_Body_A`/`DWR_M_Body_A` with only a `Head` slot and
+`ShowEquipmentVisuals=False`, so the mapping remains composition-relevant. The same
+rule applies to live-dressed production rows.
 
 Queue precedence is: structural `hard-error` → `layer-conflict` → curated **root**
 evidence → derived `probe-only` → `unresolved-offline-cvrid` (`index-gap` /
-`index-gap-explained` / `needs-probe`) → derived `live-dressed` →
-`composition-review` → `static-resolved`. In particular, "live-dressed" is derived from
-a Lua table, not from observation, so it can no longer hide an offline CVRID gap on a
-production row. Gate counts are row-based; after live-root dedup, rows and unique roots
-coincide, and `summary.md` prints both counts for review rows.
+`index-gap-explained` / `needs-probe`) → `composition-review` → derived `live-dressed`
+→ `static-resolved`. In particular, "live-dressed" is derived from a Lua table, not
+from observation, so it can hide neither an offline CVRID gap nor an equipment-race
+composition candidate on a production row. Gate counts are row-based; after live-root
+dedup, rows and unique roots coincide, and `summary.md` prints both counts for review
+rows. Duplicate visual signatures cover the canonical resource XML, excluding only
+resource Name/format-version metadata; unranked visual layer files produce warnings.
 
 ### Gates
 
@@ -225,17 +264,24 @@ audit tool or its tests.
 ## Fixtures
 
 `tools/test_visual_chain_audit.py` is hermetic and uses temporary XML/Lua/evidence
-files. It covers inheritance and slots, the own-`VisualTemplate=""`/own-CVRID rule,
-equipment-race classification, offline gaps, root-versus-donor evidence scope,
-live-dress dedup and gap visibility, CHAOST workspace coverage, idempotent load,
-symlinked workspace inputs, GUID case normalization, unused-evidence warnings,
-missing roots/parents, parent
-cycles, empty visuals, `accepted` not suppressing structural errors, root/visual layer
-conflicts, evidence validation, output safety, source preservation, hash-failure
-ordering, deterministic reports across independent loads, and exit gates.
+files. It covers inheritance and slots, own/inherited `VisualTemplate=""` semantics,
+equipment-race classification with and without bank entries, live-dressed composition,
+offline gaps, root-versus-donor evidence scope, live-dress dedup, CHAOST coverage,
+idempotent load, symlinked inputs, GUID normalization, unused evidence, structural
+errors, layer conflicts, full-XML signature metadata exclusions, the exact Divine bank
+shape, unranked layers, output safety, deterministic reports, and exit gates.
+
+`tools/test_expand_visual_index.py` independently covers region filtering, non-Resource
+rejection, per-layer merging, duplicate preservation, output overlap refusal, label and
+layer validation, empty/all-invalid failure, false markers, strong and legacy sidecars,
+malformed returncode-0 output, conversion failure/timeout cleanup, atomic staging
+cleanup, missing version fallback, and two-run byte determinism with resume. A fake
+Divine executable keeps these tests hermetic; real Divine conversion was separately
+verified byte-identical against the existing Gustav LSX.
 
 ```bash
 python3 tools/test_visual_chain_audit.py -v
+python3 tools/test_expand_visual_index.py -v
 python3 -m pytest tools/test_*.py -q
 # Optional smoke run against the real default inputs (not hermetic):
 BG3_VISUAL_AUDIT_REAL=1 python3 tools/test_visual_chain_audit.py -v
@@ -243,20 +289,59 @@ BG3_VISUAL_AUDIT_REAL=1 python3 tools/test_visual_chain_audit.py -v
 
 ## Current real-data baseline
 
-With the default converted inputs and `tools/visual_evidence.txt` (4 root observations
-+ 2 donor CVRID observations), the audit reports:
+The default expanded index contains **130 converted banks in 7 layers**, plus 6 root
+LSX files. With `tools/visual_evidence.txt` (4 root observations + 2 donor CVRID
+observations), the audit reports:
 
 - **2,469 rows = 2,469 unique effective roots** (484 CreatureDB, 1,958 CHAOST,
   27 probe-only dressed variants; 13 live dress mappings audited through their
   production entries);
-- classes: 2,355 `ordinary-visual`, 70 `unresolved-offline-cvrid`,
-  39 `equipment-race-visual`, 5 `visual-template-only`;
-- queues: 2,320 `static-resolved`, 63 `index-gap`, 42 `composition-review`,
-  27 `probe-only`, 7 `live-dressed`, 6 `index-gap-explained`, 2 `live-clothed`,
-  2 `confirmed-visual`;
-- **107 review rows / 107 unique roots**; `--check` passes (0 structural), `--strict`
-  exits `1` as expected until curation;
-- no unused-evidence warnings; reports byte-identical across output directories.
+- classes: 2,419 `ordinary-visual`, 39 `equipment-race-visual`,
+  6 `unresolved-offline-cvrid`, 5 `visual-template-only`;
+- queues: 2,377 `static-resolved`, 42 `composition-review`, 27 `probe-only`,
+  13 `live-dressed`, 6 `index-gap`, 2 `live-clothed`, 2 `confirmed-visual`;
+- **50 review rows / 50 unique roots**: 6 index gaps + 42 composition candidates
+  + 2 confirmed visual issues. `--check` passes (0 structural); `--strict` exits `1`
+  as expected until curation;
+- no unused-evidence or unranked-layer warnings; all four report files are
+  byte-identical across output directories.
 
-Treat these counts as the drift anchor: after intentional template/evidence changes,
-regenerate and compare against this section and update it in the same commit.
+The 42 composition rows are 37 equipment-race rows plus 5 VisualTemplate-only rows.
+Two further equipment-race roots have root-specific `confirmed-visual` evidence, which
+is why the equipment-race class totals 39. The expansion did not hide these candidates.
+
+### Legacy partial-index comparison
+
+Running the same final auditor against `build/obs029-donor-review/current-lsx/` gives
+**107 review rows**: 63 `index-gap`, 42 `composition-review`, and 2 `confirmed-visual`,
+plus 6 `index-gap-explained`. The expanded index resolves 57 of those gap rows and
+resolves the 6 donor-explained rows as ordinary live-dressed entries, while preserving
+all 42 composition candidates and both confirmed visual issues.
+
+The six remaining `index-gap` roots are:
+
+| Root | CVRID |
+|---|---|
+| `BASE_Unique_Snake` | `5558964d-4680-02e4-e721-683706f98122` |
+| `BASE_Cambion_Male` | `152169a5-f19c-16b9-9bfa-ef05ed4e4740` |
+| `Dwarves_Male_Duergar_StoneGuard_Melee` | `f0431159-763a-6aa4-d298-b8d865507f86` |
+| `Githyanki_Female_Gish_Strong` | `2846e388-922e-d791-855f-cfba339d6bd5` |
+| `Gnomes_Male_Regular_Guard_Ranger` | `f6e2d302-e53f-1358-5a46-0091bf5b72f6` |
+| `DarkVine_Tentacle_Giant` | `1c18d7d6-9153-8791-96e2-fbb01fc0ac25` |
+
+These IDs also occur as portrait/icon identifiers; that is not proof of a
+CharacterVisualBank definition. They remain gaps, not confirmed defects.
+
+### Build and verification anchor
+
+- Approved extraction matched inventory exactly: Gustav 381/381, GustavX 258/258,
+  Engine 5/5 public merged LSFs; Shared was already complete at 2,545/2,545.
+- The canonical build and a no-op resume build produced byte-identical versions of all
+  13 root/visual LSX files and `index-manifest.json`; the resume reused 130/130
+  strong-sidecar conversions.
+- Fixtures: 15 builder + 28 auditor tests. Full suite: **101 passed, 1 skipped,
+  26 subtests**. The opt-in real-default smoke also passes all 28 auditor tests.
+- `lint_lua`: 20 files, 0 errors. `git diff --check`: clean.
+
+Treat these counts as the drift anchor: after intentional template/evidence/index
+changes, regenerate and compare against this section and update it in the same commit.
