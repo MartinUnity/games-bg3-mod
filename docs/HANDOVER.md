@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **INSTALL-5 DONE — tag channel activation + readonly probe INSTALLED (strict Extended
+  `d1e12fd8…`, 889,159 bytes, source `50ac0cc`); LIVE OBS 038 IS THE NEXT GATE, owner-driven
+  (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 shut down;
+  no save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs038-install-5/verification.md`. Built == installed byte-identical; 50 files (same
+  count as install-4); modsettings unchanged (`a7fecf7e…`); variant gate CHECK OK (2,144 rows,
+  0 missing/stale, manifest fresh/unchanged); strict audits PASS 0 findings + treasure 0/0;
+  delta EXACTLY the intended A+B one — 4 Lua files changed (Common.lua CHAOS_TAG constant,
+  IdentityLog/IdentityProbe read paths, TagProbe2.lua readonly mode), all 4 bytewise-differing
+  .lsf binaries proven pure repack artifacts (old/new round-trips identical), installed Lua
+  carries the changes and matches the workspace except the variant stamp. Previous pak
+  (`e6a144a8…`) + modsettings preserved in `build/obs038-install-5/pre-install/`.
+  **Next: owner drives obs 038** — (1) pool-mode spawn carries the tag now (readonly mode or
+  `!chaos_log` tag column); (2) save/reload then `!chaos_tagprobe2 <reloaded-guid> readonly`
+  answers the persistence question the mutating mode could not; (3) team-mode re-check;
+  (4) `!chaos_log` sanity. Full instructions in the verification record bottom + RESUME §5.
+  Still unverified: donor-tag additivity. The OBS037 entry below is the live-evidence +
+  A+B implementation record.
 - **OBS037 LIVE: TAG MINTING PROVEN + OWNERSHIP CHANNEL ACTIVATED; follow-up work items A+B
   implemented offline, gates green, committed locally (this commit; 2026-12-30, branch
   `feat/visual-chain-audit`; install-4 pak `e6a144a8…` is what the game loads; the A+B

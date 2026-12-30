@@ -45,7 +45,8 @@ Purpose: continue after a session wipe without relying on chat history or scratc
 
 ```text
 OBS037   live tag verification on install-4   STEPS 1-2 DONE: name engine-known, template-borne tags proven; persistence on reloaded actors open
-A+B      pool-mode runtime tagging (CHAOS_TAG constant) + readonly probe mode   IMPLEMENTED OFFLINE, gates green; install needs owner approval
+A+B      pool-mode runtime tagging (CHAOS_TAG constant) + readonly probe mode   INSTALLED (install-5, pak d1e12fd8…), obs 038 pending
+OBS038   live verification of A+B on install-5   NEXT, owner-driven (instructions in §5)
 INSTALL-4  strict Extended install of the CHAOS_Spawn tag minting (owner-approved)  INSTALLED (pak e6a144a8…)
 edb9e68 feat: mint CHAOS_Spawn ownership tag offline (Option A)   INSTALLED (install-4), obs 037 pending
 OPTION-A tag minting implemented offline (gen_spawn_tag.py + patched masters)  DONE, GATES GREEN; install + obs 037 need owner approval
@@ -262,7 +263,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — install follow-ups A+B, then finish live obs 037 (tag PROVEN live; steps 1–2 done)
+## 5. Next gate — LIVE OBS 038 (owner-driven; install-5 DONE, pak `d1e12fd8…` installed)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -338,13 +339,31 @@ local commit pending; NOT built/installed):**
   pytest 123/1/26, lint 24/0. Details: HANDOVER top entry, GOTCHAS OBS037 bullet,
   console-commands.md §1 row + §3.21.
 
-**Next gate — OWNER APPROVAL to build/install A+B (BG3 fully closed), then live
-verification:** (1) spawn a pool-mode group (natural wild spawn or `!chaos_force`) and
-confirm a pool-mode mob carries the tag (readonly mode on it, or `!chaos_log` tag column —
-now meaningful); (2) save/reload, then `!chaos_tagprobe2 <reloaded-guid> readonly` —
-answers the persistence question the mutating mode cannot; (3) re-check a team-mode spawn
-still carries its template-borne tag. Donor-tag additivity remains unverified. No push,
-PR, merge, release, or Dev swap is authorized.
+**INSTALL-5 DONE (2026-12-30, owner-approved, BG3 shut down):** strict Extended pak
+**`d1e12fd86471446263c332afe9d7e9d0d2422c9fa3ab0259bc2e3fc0d54a57c7`**, 889,159 bytes
+(previous 887,948 / `e6a144a8…`, preserved in `build/obs038-install-5/pre-install/`),
+built == installed byte-identical, 50 files (same count), modsettings unchanged, variant
+gate CHECK OK, strict audits PASS 0 findings + treasure 0/0, delta exactly the A+B one
+(4 Lua files; all bytewise .lsf diffs proven pure repack artifacts by identical
+round-trips; installed Lua matches the workspace except the variant stamp). Full record:
+`build/obs038-install-5/verification.md`. Work items A+B are now LIVE.
+
+**Next gate — LIVE OBS 038 (owner-driven; no further build/install needed):**
+1. **Pool-mode tagging (work item A):** spawn a natural wild group (or force one) and check
+   a pool-mode mob (Worg/Owlbear/Mimic… — CreatureDB vanilla templates) carries the tag:
+   `!chaos_tagprobe2 <guid> readonly` (zero writes, works on any actor) or `!chaos_log`
+   (tag column now reads the minted name). Expect `candidate.isTagged-full/raw a=1` and
+   `candidate-in-component present=true` — component sync is async, IsTagged is the
+   reliable immediate witness.
+2. **Save/reload persistence (the open question):** save, reload, then
+   `!chaos_tagprobe2 <reloaded-guid> readonly` on a pre-reload actor (e.g. a 037 group
+   member). The readonly mode skips the registry gate that refused them in 037-2/037-3.
+3. **Team-mode re-check:** a fresh team-mode spawn should still carry its template-borne
+   tag (readonly before-scan contains the raw UUID).
+4. **`!chaos_log` sanity:** tag column should show real values now.
+5. Preserve captures as observation 038 (`docs/disposable-text/link-log.py 038`; raw
+   captures stay gitignored). Donor-tag additivity remains unverified. No push, PR, merge,
+   release, or Dev swap is authorized.
 
 Full v2 reference: `docs/console-commands.md` §3.21; v2 design/verification:
 `build/obs035-tagprobe2/` (sim 82/82, review record `review.md`); install-3 record:
