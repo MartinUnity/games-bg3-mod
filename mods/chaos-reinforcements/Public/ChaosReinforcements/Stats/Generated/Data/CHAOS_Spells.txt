@@ -29,79 +29,16 @@ data "Sheathing" "DontChange"
 // v3.92 live tuning (Tune.lua): one shout per knob - cast = one step up, wraps back to the
 // lowest value after the highest - plus the revert. Values are announced on screen after every
 // cast (and by !chaos_status); these tooltips only explain the knob.
-new entry "Shout_CHAOS_TuneChance"
-type "SpellData"
-data "SpellType" "Shout"
-data "AIFlags" "CanNotUse"
-data "TargetConditions" "Self()"
-data "Icon" "PassiveFeature_Lucky_RollAdditionalDie"
-data "DisplayName" "h3111d7ccg19a2gd62agdf54g0f5ea9205e5e;1"
-data "Description" "hf7fedc50g9545g1797g61c5ge8e498d26695;1"
-data "Cooldown" "OncePerTurn"
-data "VerbalIntent" "Utility"
-data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
-data "CinematicArenaFlags" "Ignore"
-data "Sheathing" "DontChange"
-
-new entry "Shout_CHAOS_TuneRound"
-type "SpellData"
-data "SpellType" "Shout"
-data "AIFlags" "CanNotUse"
-data "TargetConditions" "Self()"
-data "Icon" "Spell_Enchantment_CommandHalt"
-data "DisplayName" "h9eebbd2bg5cb0gb95cg8021gbf12ce6b52c6;1"
-data "Description" "h3395f6c4g79fbgedc3g6cc6g0914e1a05d80;1"
-data "Cooldown" "OncePerTurn"
-data "VerbalIntent" "Utility"
-data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
-data "CinematicArenaFlags" "Ignore"
-data "Sheathing" "DontChange"
-
-new entry "Shout_CHAOS_TuneLadder"
-type "SpellData"
-data "SpellType" "Shout"
-data "AIFlags" "CanNotUse"
-data "TargetConditions" "Self()"
-data "Icon" "TadpoleSuperPower_EndlessRage"
-data "DisplayName" "h2bbe2025gfb89ge202g0b1bg95daba0a73b0;1"
-data "Description" "h4b45bf83gc832g2889g8abag42fccc3ec777;1"
-data "Cooldown" "OncePerTurn"
-data "VerbalIntent" "Utility"
-data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
-data "CinematicArenaFlags" "Ignore"
-data "Sheathing" "DontChange"
-
-new entry "Shout_CHAOS_TuneOdds"
-type "SpellData"
-data "SpellType" "Shout"
-data "AIFlags" "CanNotUse"
-data "TargetConditions" "Self()"
-data "Icon" "PassiveFeature_Halfling_Lucky"
-data "DisplayName" "h85a487f3gcef8gc083gb230g67aa69769a9d;1"
-data "Description" "h4c51dd6eg3318g72fcg4f29g04ebf8cd59cf;1"
-data "Cooldown" "OncePerTurn"
-data "VerbalIntent" "Utility"
-data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
-data "CinematicArenaFlags" "Ignore"
-data "Sheathing" "DontChange"
-
-new entry "Shout_CHAOS_TuneSize"
-type "SpellData"
-data "SpellType" "Shout"
-data "AIFlags" "CanNotUse"
-data "TargetConditions" "Self()"
-data "Icon" "Spell_Enchantment_CommandApproach"
-data "DisplayName" "had827404g3078g026cg0a15g1242c4250f78;1"
-data "Description" "h8e2e366ega9cbg4ff0gfb48gd093ac04443e;1"
-data "Cooldown" "OncePerTurn"
-data "VerbalIntent" "Utility"
-data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
-data "CinematicArenaFlags" "Ignore"
-data "Sheathing" "DontChange"
-
-// v4.8 nemesis party tier (owner 2026-12-30): cast = one step Easy -> Normal -> Hard,
-// wraps back to Easy. Normal (the default) is the playtested sweet spot. Read by
-// Nemesis.lua via Tune.lua TuneNemesisTier() at trigger time.
+// v4.8.1 (owner 2026-12-30): the five WAVE knob shouts (TuneChance/TuneRound/TuneLadder/
+// TuneOdds/TuneSize) were REMOVED - they cluttered the panel. The knobs themselves are
+// untouched and stay drivable from the console (!chaos_tune / !chaos_tune_next); only the
+// nemesis tier + revert shouts remain on the panel.
+// v4.8 nemesis party tier (owner 2026-12-30): cast = one step Easy -> Normal -> Hard ->
+// Off (v4.8.1), wraps back to Easy. Normal (the default) is the playtested sweet spot;
+// Off makes the team fully inert (owner: the beta tester can disable it in-game). Read by
+// Nemesis.lua via Tune.lua TuneNemesisTier() at trigger time. The shout's DisplayName loca
+// handle is overridden at runtime (Tune.lua pushNemesisTitle + Client/TuneTextClient.lua)
+// to append "(current: <tier>)" so the panel shows the state.
 new entry "Shout_CHAOS_TuneNemesis"
 type "SpellData"
 data "SpellType" "Shout"

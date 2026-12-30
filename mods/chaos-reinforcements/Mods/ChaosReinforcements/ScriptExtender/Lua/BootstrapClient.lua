@@ -31,5 +31,6 @@ for _, name in ipairs({ "ChaosUL_Gear", "ChaosUL_Names", "ChaosUL_Probes", "Chao
 end
 Ext.Require("Shared/Channels.lua")
 Ext.Require("Client/AnnounceClient.lua")
+Ext.Require("Client/TuneTextClient.lua")   -- v4.8.1: nemesis tier shout title (loca override)
 for _, note in ipairs(notes) do pcall(Ext.Print, "[CHAOS] " .. note) end
 pcall(Ext.Print, "[CHAOS] Chaos Reinforcements client bootstrap loaded")

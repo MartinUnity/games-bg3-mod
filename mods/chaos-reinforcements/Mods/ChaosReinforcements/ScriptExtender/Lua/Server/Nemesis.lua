@@ -67,9 +67,9 @@ local NEM_SIZE_RANGE = {
 }
 
 -- Party tiers (owner 2026-12-30, in-game knob "Chaos Tune: Nemesis Tier" -> Tune.lua
--- TuneNemesisTier(): 1 = Easy, 2 = Normal (default), 3 = Hard). NORMAL IS THE PLAYTESTED
--- SWEET SPOT (owner playtest 2026-12-30: "just about right for difficulty") - keep it
--- the default so future tuning starts from it.
+-- TuneNemesisTier(): 1 = Easy, 2 = Normal (default), 3 = Hard, 4 = Off (v4.8.1).
+-- NORMAL IS THE PLAYTESTED SWEET SPOT (owner playtest 2026-12-30: "just about right for
+-- difficulty") - keep it the default so future tuning starts from it.
 --   bump   - team-level offset passed to teamLevelFor(base, bump); nil = the current
 --            random roll (host + rand(-1..+2)). Easy -2 / Hard +2 are fixed offsets.
 --   budget - per-level encounter budget roll range {lo, hi}.
@@ -78,16 +78,33 @@ local NEM_SIZE_RANGE = {
 --            next level's budget roll to >= 1 (at most one full level without an
 --            encounter OPPORTUNITY - the 34% XP gate and channel conditions still
 --            apply, so this guarantees the budget roll, not the encounter itself).
+--   off    - v4.8.1 (owner 2026-12-30): the beta tester must be able to switch the team
+--            OFF in-game without leaving the newest release. Off = fully inert, like
+--            the old dev-only variant gate: no automatic triggers, no console force
+--            spawns, no budget rolls and NO pity accrual while off (the trigger gate
+--            zeroes NEM_TRIG.level so the disabled levels never count as zero-spawn
+--            pity debt; the ledger line is kept, so re-enabling on the SAME level
+--            restores the old budget/spent). A waiting (unengaged) ambush is cancelled
+--            on the next heartbeat; an ACTIVE party is left to finish the fight (a
+--            mid-combat despawn would break it) and cleans up via the usual
+--            disengage/TTL paths.
 local NEM_TIERS = {
     [1] = { name = "Easy",   bump = -2,  budget = { 0, 1 }, ambush = false, pity = true  },
     [2] = { name = "Normal", bump = nil, budget = { 1, 2 }, ambush = true,  pity = false },
     [3] = { name = "Hard",   bump = 2,   budget = { 1, 2 }, ambush = true,  pity = false },
+    [4] = { name = "Off",    bump = nil, budget = { 0, 0 }, ambush = false, pity = false,
+            off = true },
 }
 local function nemTier()
     local t = TuneNemesisTier and TuneNemesisTier() or 2   -- guarded: sim harnesses
     return NEM_TIERS[t] and t or 2
 end
 local function nemTierSpec() return NEM_TIERS[nemTier()] end
+
+-- v4.8.1: is the team switched off via the tier knob's 4th position?
+local function nemTierOff()
+    return nemTierSpec().off == true
+end
 
 -- Pity counter: consecutive levels that ended with no nemesis spawn. Persisted in its
 -- own ledger (per-save mod var) so save+load keeps the debt; read lazily because the
@@ -602,6 +619,11 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
         log("nemesis: spawn refused - dev-only build (variant", tostring(CHAOS_VARIANT) .. ")")
         return {}
     end
+    if nemTierOff() then   -- v4.8.1: the Off tier covers the console force route too
+        log("nemesis: spawn refused - team disabled (tier Off);",
+            "flip Chaos Tune: Nemesis Tier to re-enable")
+        return {}
+    end
     if not force and tutorialBlocked() then return {} end
     if force and currentLevel:find("^TUT_") then
         log("nemesis: FORCE spawn on tutorial level", currentLevel,
@@ -1072,7 +1094,8 @@ end
 -- TuneNemesisTier(), table NEM_TIERS above): Easy = -2 team levels, budget rand(0,1)
 -- with the pity counter, ambush channel DISABLED (crash only). Normal = current
 -- behavior = the PLAYTESTED SWEET SPOT - keep it the default. Hard = +2 team levels,
--- everything else as Normal. Both channels also pass the shared location gate
+-- everything else as Normal. Off (v4.8.1) = the team fully inert (see NEM_TIERS note).
+-- Both channels also pass the shared location gate
 -- (Common.lua ChaosLocationGate - the wild rules; stopgap for the P1 town spawns).
 
 local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
@@ -1198,6 +1221,16 @@ end
 local function nemTriggerGate(channel)
     if not nemesisEnabled() then   -- v4.4: dev-only (see nemesisEnabled)
         log("nemesis:", channel, "gate: dev-only build (variant", tostring(CHAOS_VARIANT) .. ")")
+        return false
+    end
+    if nemTierOff() then   -- v4.8.1: in-game OFF switch - BEFORE the upkeep on purpose
+        -- Zeroing the level freezes the per-level state: no budget roll and no pity
+        -- transition run while off (the disabled levels must NOT accrue pity debt),
+        -- and the next upkeep after re-enabling starts fresh (or restores the ledger
+        -- line when re-enabling on the same level). The ledger itself is untouched.
+        NEM_TRIG.level = 0
+        log("nemesis:", channel, "gate: team DISABLED (tier Off) -",
+            "flip Chaos Tune: Nemesis Tier to re-enable")
         return false
     end
     if currentLevel:find("^TUT_") then
@@ -1492,6 +1525,30 @@ local function nemAggroMembers(host, members)
 end
 
 local function nemAmbushHeartbeat()
+    -- v4.8.1: flipping the tier knob to Off cancels a WAITING (unengaged) ambush on the
+    -- next heartbeat - the party was never engaged, so it despawns cleanly and no budget
+    -- is spent (ambush budget spends on aggro, which never happens). An ACTIVE party
+    -- (already fighting) is deliberately left alone: a mid-combat despawn would break
+    -- the fight, and the usual disengage/TTL cleanup owns it once the player leaves
+    -- combat.
+    if nemTierOff() and nemAmbush then
+        local members = nemAmbush.members
+        nemAmbushDrop(members, false)   -- drop AMBUSHING + INVISIBLE before the despawn
+        local n = 0
+        for _, guid in ipairs(members) do
+            FLEE_ARMED[guid] = nil
+            NEM_ACTIVE[guid] = nil
+            local okD, dead = pcall(Osi.IsDead, guid)
+            if not (okD and (dead == 1 or dead == true)) then
+                pcall(Osi.SetOnStage, guid, 0)
+                n = n + 1
+            end
+        end
+        nemAmbush = nil
+        if next(NEM_ACTIVE) == nil then nemPartySince = 0 end
+        log("nemesis: tier Off - waiting ambush cancelled,", n,
+            "living member(s) despawned (no budget spent)")
+    end
     -- aggro check for a waiting ambush group (Wild.lua aggroGroup pattern)
     if nemAmbush then
         local aggroed = false
@@ -1810,7 +1867,10 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
         if arg == "ambush" then nemAmbushSpawn(true) return end
         if arg == "crash" then nemCrash("console", true) return end
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
-        if host and host ~= "" then nemTrigUpkeep(host) end
+        if nemTierOff() then   -- v4.8.1: no upkeep while the team is switched off
+            log("nemesis: team DISABLED (tier Off) - trigger state frozen (no upkeep);",
+                "flip Chaos Tune: Nemesis Tier to re-enable")
+        elseif host and host ~= "" then nemTrigUpkeep(host) end
         local prog, cur, nxt = xpProgress(host)
         log("nemesis trigger state: level", NEM_TRIG.level, "budget", NEM_TRIG.budget,
             "spent", NEM_TRIG.spent, "ambushUsed", tostring(NEM_TRIG.ambushUsed),

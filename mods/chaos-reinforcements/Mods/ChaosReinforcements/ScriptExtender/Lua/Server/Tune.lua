@@ -10,12 +10,21 @@
 --   odds   (Shout_CHAOS_TuneOdds)    -> scales `ramp`         (was: escW1/escWN)
 --   size   (Shout_CHAOS_TuneSize)    -> scales `budgetMul`    (unchanged)
 --   nemesis (Shout_CHAOS_TuneNemesis) -> the nemesis party TIER (owner 2026-12-30):
---                                       values are the level bumps {-2, 0, +2} =
---                                       Easy / Normal / Hard; Normal (bump 0, the
---                                       default) is the playtested sweet spot. Read by
+--                                       positions are Easy / Normal / Hard / Off
+--                                       (v4.8.1); Normal (the default) is the
+--                                       playtested sweet spot, Off (v4.8.1, owner:
+--                                       the beta tester must be able to switch the
+--                                       team off without leaving the newest release)
+--                                       makes Nemesis.lua fully inert. Read by
 --                                       Nemesis.lua via TuneNemesisTier() at trigger
 --                                       time - not merged into diffProfile() (the tier
 --                                       drives nemesis-only constants, not wave fields).
+--
+-- v4.8.1 (owner 2026-12-30): the five WAVE shouts (TuneChance/TuneRound/TuneLadder/
+-- TuneOdds/TuneSize) were REMOVED from the panel - they cluttered the spellbook.
+-- Their knobs are untouched and stay fully drivable from the console (!chaos_tune /
+-- !chaos_tune_next); only the CastedSpell dispatch lost those five spells. The panel
+-- keeps Shout_CHAOS_TuneNemesis + Shout_CHAOS_TuneReset.
 --
 -- Why this is cheap to build: EVERY wave decision re-reads diffProfile() at roll
 -- time - Chaos.lua/Wild.lua never cache it - so wrapping that ONE function changes the
@@ -28,35 +37,40 @@
 
 TUNE_KNOBS = {
     -- order = shout order on the action bar
+    -- v4.8.1: the wave knobs lost their panel shouts (owner: clutter) - no `spell`
+    -- field anymore, so the CastedSpell dispatch below skips them; the console
+    -- commands drive them exactly as before.
     chance = {
-        label = "ceiling", spell = "Shout_CHAOS_TuneChance",
+        label = "ceiling",
         values = { 0.5, 0.75, 1, 1.25, 1.5, 1.75 },      -- factors of the tier's `ceiling`
     },
     round = {
-        label = "grace round", spell = "Shout_CHAOS_TuneRound",
+        label = "grace round",
         values = { 1, 2, 3, 4, 5, 6 },                    -- absolute minRound
     },
     ladder = {
-        label = "cooldown", spell = "Shout_CHAOS_TuneLadder",
+        label = "cooldown",
         values = { 0.5, 0.75, 1, 1.25, 1.5, 2 },          -- factors of `cooldownBudget`
     },
     odds = {
-        label = "ramp", spell = "Shout_CHAOS_TuneOdds",
+        label = "ramp",
         values = { 0.5, 0.75, 1, 1.25, 1.5, 2 },          -- factors of `ramp`
     },
     size = {
-        label = "wave size", spell = "Shout_CHAOS_TuneSize",
+        label = "wave size",
         values = { 0.5, 0.75, 1, 1.25, 1.5, 1.75 },       -- factors of the tier's `budgetMul`
     },
-    -- Nemesis party tier (owner 2026-12-30). The VALUE is the team-level bump passed to
-    -- teamLevelFor(base, bump); labels give the shout its Easy/Normal/Hard wording.
-    -- defaultValue 0 = Normal = current behavior = the playtested sweet spot. Easy also
-    -- drops the per-level budget to rand(0,1) with a pity counter and disables the
-    -- ambush channel (Nemesis.lua NEM_TIERS) - those live there, not in this table.
+    -- Nemesis party tier (owner 2026-12-30; v4.8.1 adds the OFF position so the beta
+    -- tester can disable the team in-game). POSITION INDICES ARE PERSISTED in the tune
+    -- file (nemesis=<idx>) - only ever APPEND new positions, never insert or reorder,
+    -- or old settings files silently change meaning. The values column is a display
+    -- anchor only (defaultIndex matches defaultValue against it); the actual
+    -- bump/budget/ambush/pity/off semantics live in Nemesis.lua NEM_TIERS.
+    -- defaultValue 0 = index 2 = Normal = current behavior = the playtested sweet spot.
     nemesis = {
         label = "nemesis tier", spell = "Shout_CHAOS_TuneNemesis",
-        values = { -2, 0, 2 }, defaultValue = 0,
-        labels = { "Easy", "Normal", "Hard" },
+        values = { -2, 0, 2, 0 }, defaultValue = 0,   -- idx 4 = Off (value unused)
+        labels = { "Easy", "Normal", "Hard", "Off" },
     },
 }
 TUNE_RESET_SPELL = "Shout_CHAOS_TuneReset"
@@ -180,9 +194,42 @@ function diffProfile()
 end
 
 -- Nemesis.lua reads the party tier at trigger/spawn time (guarded there for sim
--- harnesses that do not load Tune.lua): 1 = Easy, 2 = Normal (default), 3 = Hard.
+-- harnesses that do not load Tune.lua): 1 = Easy, 2 = Normal (default), 3 = Hard,
+-- 4 = Off (v4.8.1 - the team is fully inert, see Nemesis.lua nemTierOff).
 function TuneNemesisTier()
     return chosenIndex(difficultyTier(), "nemesis")
+end
+
+-- v4.8.1 (owner 2026-12-30): the Nemesis Tier shout's NAME carries the current setting
+-- - "Chaos Tune: Nemesis Tier (current: Normal)" - so the panel itself shows the state
+-- instead of only the cast announce. The loca text is overridden at RUNTIME via
+-- Ext.Loca.UpdateTranslatedString (vendor doc "Localization - Ext.Loca"); it is NOT
+-- persisted, so it is re-applied on every SessionLoaded and after every change, and
+-- pushed to the CLIENT state over the ChaosTuneText net channel (Shared/Channels.lua)
+-- because tooltips render client-side - whether a server-side loca write alone reaches
+-- the client tooltip is unverified, hence both writes, each logged on its own side
+-- (server: ChaosReinforcements.log, client: ChaosReinforcements_client.log).
+local NEMESIS_TITLE_HANDLE = "h72108e3ag6aa5g4e7dg84eagb77f958730da"  -- Shout_CHAOS_TuneNemesis DisplayName
+local NEMESIS_TITLE_BASE = "Chaos Tune: Nemesis Tier"
+
+local function nemesisTitleText()
+    return NEMESIS_TITLE_BASE .. " (current: "
+        .. valueText(difficultyTier(), "nemesis") .. ")"
+end
+
+local function pushNemesisTitle()
+    local text = nemesisTitleText()
+    if Ext.Loca and Ext.Loca.UpdateTranslatedString then
+        local ok, err = pcall(Ext.Loca.UpdateTranslatedString, NEMESIS_TITLE_HANDLE, text)
+        log("tune: nemesis title loca write (server):",
+            ok and "ok" or ("threw: " .. tostring(err)), "-", text)
+    else
+        log("tune: Ext.Loca.UpdateTranslatedString absent - title text server-side skipped")
+    end
+    if Channels and Channels.TuneText then
+        local ok, err = pcall(function () Channels.TuneText:Broadcast(text) end)
+        if not ok then log("tune: nemesis title broadcast failed:", tostring(err)) end
+    end
 end
 
 -- persistence ("tier:knob=idx,knob=idx" per tuned tier) -------------------------
@@ -253,6 +300,7 @@ local function stepKnob(knob, caster)
         caster and ("cast by " .. tostring(caster)) or "(console)")
     Announce("Chaos " .. spec.label .. ": " .. valueText(tier, knob)
         .. (tuned and " [tuned]" or " [default]") .. " - " .. tuneSummaryLine(tier))
+    if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
 end
 
 local function resetTune(caster)
@@ -266,11 +314,15 @@ local function resetTune(caster)
     markChanged(tier)
     log("tune: reverted to", tier, "defaults", caster and ("(cast by " .. tostring(caster) .. ")") or "")
     Announce("Chaos: tuning reverted to " .. tier .. " defaults - " .. tuneSummaryLine(tier))
+    pushNemesisTitle()   -- v4.8.1: the reset moves the nemesis tier too
 end
 
--- spell -> knob dispatch --------------------------------------------------------
+-- spell -> knob dispatch (v4.8.1: only knobs that still HAVE a panel shout - the wave
+-- knobs are console-only now, their specs carry no `spell` field)
 local SPELL_TO_KNOB = {}
-for knob, spec in pairs(TUNE_KNOBS) do SPELL_TO_KNOB[spec.spell] = knob end
+for knob, spec in pairs(TUNE_KNOBS) do
+    if spec.spell then SPELL_TO_KNOB[spec.spell] = knob end
+end
 
 pcall(function ()
     Ext.Osiris.RegisterListener("CastedSpell", 5, "after", function (caster, spell)
@@ -291,6 +343,7 @@ pcall(function ()
                 for tier, t in pairs(TUNE) do if next(t) then n = n + 1 end end
                 return n
             end)() .. ")")
+        pushNemesisTitle()   -- v4.8.1: loca overrides are runtime-only - re-apply on load
     end)
 end)
 
@@ -303,7 +356,8 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
         log("usage: !chaos_tune <chance|round|ladder|odds|size|nemesis> [index] " ..
             "(no index = one step up, wraps) | !chaos_tune reset")
         for k, spec in pairs(TUNE_KNOBS) do
-            log("  ", k, "= " .. spec.label .. ":", table.concat(spec.values, " / "),
+            log("  ", k, "= " .. spec.label .. ":",
+                table.concat(spec.labels or spec.values, " / "),
                 "(default index " .. defaultIndex(tier, k) .. ")")
         end
         return
@@ -321,7 +375,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     local spec = TUNE_KNOBS[knob]
     if not idx or idx < 1 or idx > #spec.values then
         log("tune:", knob, "index must be 1-" .. #spec.values, "(",
-            table.concat(spec.values, " / "), ")")
+            table.concat(spec.labels or spec.values, " / "), ")")
         return
     end
     if idx == defaultIndex(tier, knob) then
@@ -332,6 +386,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     end
     markChanged(tier)
     log("tune:", knob, "set to index", idx, "=", valueText(tier, knob))
+    if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
 end)
 Ext.RegisterConsoleCommand("chaos_tune_next", function (cmd, knob)
     if not TUNE_KNOBS[knob] then

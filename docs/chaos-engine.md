@@ -27,7 +27,8 @@ never `Osi.AddSpell` (that path is what the panel replaces; GOTCHAS §4).
 ⚠️ Live number tuning (`Server/Tune.lua`) hooks the ONE profile read point `diffProfile()`; knobs are
 factors on the current difficulty. Two couplings: a raised `reinforce` is dead unless `chanceCap`
 moves with it, and the ladder percentages only bend by re-publishing `P.escW1`/`P.escWN`
-(GOTCHAS §4).
+(GOTCHAS §4). v4.8.1: the five WAVE knobs lost their panel shouts (owner: clutter) — they are
+console-only now (`!chaos_tune`); the panel keeps the nemesis tier + revert shouts.
 Console commands: `docs/console-commands.md` — its §1 at-a-glance table is the authority
 (one row per live command; grep that table rather than enumerating them here).
 Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
@@ -52,11 +53,17 @@ CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist
   (^WLD_ allowlist, live region + crime-region safe havens, level-name safe patterns,
   tutorial) as ONE shared pipeline with the wild groups. P1 stopgap; extend the Common.lua
   pattern lists as discovery logs map new havens. Console force routes bypass it.
-- **Tiers** (owner 2026-12-30): in-game knob `Chaos Tune: Nemesis Tier` (panel shout or
-  `!chaos_tune nemesis`) — Easy / **Normal (default = the playtested sweet spot)** / Hard.
-  Easy: team levels −2 (`teamLevelFor(base, -2)`), budget rand(0–1) with a pity counter
-  (ledger `ChaosNemesisPity`; a zero-spawn level forces the next budget roll ≥1 — guarantees
-  the roll, not the encounter), ambush channel disabled. Hard: levels +2, else Normal.
-  Read at trigger time via `TuneNemesisTier()`; persists per difficulty like other knobs.
-- Sims: `tools/sim_nemesis.py` (tiers/pity/location/ambush-state), `tools/sim_location_gate.py`.
+- **Tiers** (owner 2026-12-30; v4.8.1 adds Off): in-game knob `Chaos Tune: Nemesis Tier`
+  (panel shout or `!chaos_tune nemesis`) — Easy / **Normal (default = the playtested sweet
+  spot)** / Hard / **Off**. The shout's name shows the current setting (runtime loca
+  override, v4.8.1). Easy: team levels −2 (`teamLevelFor(base, -2)`), budget rand(0–1) with
+  a pity counter (ledger `ChaosNemesisPity`; a zero-spawn level forces the next budget roll
+  ≥1 — guarantees the roll, not the encounter), ambush channel disabled. Hard: levels +2,
+  else Normal. **Off (v4.8.1)**: fully inert — no triggers, no force spawns, no budget/pity
+  accrual while off (the gate zeroes `NEM_TRIG.level` before the upkeep; the ledger line
+  survives for same-level re-enable); a waiting unengaged ambush is cancelled on the next
+  heartbeat (no spend); an active party finishes the fight (disengage/TTL cleanup owns it).
+  Read at trigger time via `TuneNemesisTier()`; persists per difficulty like other knobs
+  (positions persisted by INDEX — append only, GOTCHAS §18).
+- Sims: `tools/sim_nemesis.py` (tiers/pity/location/ambush-state/Off), `tools/sim_location_gate.py`.
   Console reference: `docs/console-commands.md` §1 `!chaos_nemesis` row + §3.22.
