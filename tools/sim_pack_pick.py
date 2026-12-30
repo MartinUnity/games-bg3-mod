@@ -13,6 +13,9 @@ Ext.Stats.GetStats:
   - with no Ext.Stats at all -> the old trust-the-name behaviour, no crash,
   - and every pack name the Lua can name must actually be DEFINED somewhere: our staged
     Equipment.txt, or vanilla Shared/Equipment.txt (extracted with tools/divine.sh).
+  - obs032: real CreatureDB cambion entries override the broad live GetRace="Fiend" in
+    both creatureOutfit and the full EquipMob path; Imp/Orthon negative controls prove
+    that a global Fiend clothing mapping does not satisfy the regression.
 
 Needs the lupa venv AGENTS.md documents (see tools/sim_rounds.py) and the game Data
 dir (BG3_DATA override; default: this install). A missing vanilla Shared.pak is a FAIL,
@@ -33,6 +36,8 @@ EQUIP = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinfor
                      "ScriptExtender", "Lua", "Server", "Equip.lua")
 COMMON = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
                       "ScriptExtender", "Lua", "Server", "Common.lua")
+DB = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                  "ScriptExtender", "Lua", "Server", "CreatureDB.lua")
 OUR_PACKS = os.path.join(REPO, "mods", "chaos-reinforcements", "Public", "ChaosReinforcements",
                          "Stats", "Generated", "Equipment.txt")
 VANILLA_PAK = os.path.join(GAME, "Shared.pak")
@@ -75,6 +80,15 @@ EXPORT = ("return { pickPack = pickPack, bandCandidates = bandCandidates, "
 
 TESTS = r"""
 math.randomseed(20261207)
+
+local function dbEntry(prefix)
+    for _, group in pairs(CHAOS_DB or {}) do
+        for _, entry in ipairs(group) do
+            if entry.id:find(prefix, 1, true) == 1 then return entry end
+        end
+    end
+    return nil
+end
 
 local OURS = { "CHAOS_EQ_Leather", "CHAOS_EQ_Studded", "CHAOS_EQ_Scale", "CHAOS_EQ_Chain",
                "CHAOS_EQ_Breastplate", "CHAOS_EQ_HalfPlate", "CHAOS_EQ_Ring", "CHAOS_EQ_Splint",
@@ -237,6 +251,28 @@ for _, scenario in ipairs({ { name = "packs loaded", ours = true },
     -- unknown race and missing race -> nil (the creature keeps exactly its vanilla look)
     check(scenario.name .. ": unknown race -> no outfit", mod.creatureOutfit("Spider") == nil)
     check(scenario.name .. ": no race -> no outfit", mod.creatureOutfit(nil) == nil)
+
+    -- Obs032: live cambions report GetRace = "Fiend", so the exact pool entry must
+    -- identify the template family instead of relying on that broad race string.
+    for _, prefix in ipairs({ "BASE_Cambion_Female_", "BASE_Cambion_Male_",
+                              "Cambion_Male_PlanarAlly_", "Cambion_Male_WildMagic_" }) do
+        local entry = dbEntry(prefix)
+        check(scenario.name .. ": real DB entry " .. prefix, entry ~= nil, prefix)
+        cand, label = mod.creatureOutfit("Fiend", entry)
+        check(scenario.name .. ": cambion entry overrides broad Fiend race " .. prefix,
+            entry ~= nil and cand ~= nil and #cand == #mod.OUTFIT_PACKS
+                and label == "outfit/Cambion", tostring(label))
+    end
+    -- Negative controls: a broad Fiend = true fix would incorrectly dress these.
+    for _, prefix in ipairs({ "Imp_", "Orthon_A_" }) do
+        local entry = dbEntry(prefix)
+        check(scenario.name .. ": real negative-control entry " .. prefix, entry ~= nil, prefix)
+        check(scenario.name .. ": non-cambion Fiend keeps vanilla look " .. prefix,
+            mod.creatureOutfit("Fiend", entry) == nil, prefix)
+    end
+    check(scenario.name .. ": Fiend without a template entry stays unmapped",
+        mod.creatureOutfit("Fiend") == nil)
+
     -- the ladder rotates so a squad is not one costume
     local seen = {}
     for _ = 1, 60 do local c = mod.creatureOutfit("Ghoul") if c then seen[c[1]] = true end end
@@ -311,6 +347,60 @@ for _, ours in ipairs({ true, false }) do
     local ok, err = pcall(DumpEquipmentSets, "^CHAOS_EQ_")
     check("chaos_packs census runs (ours " .. tostring(ours) .. ")", ok, tostring(err))
 end
+
+-- Obs032 full-path regression: drive the REAL global EquipMob, not only its local
+-- helpers. This proves the production call site passes the selected DB entry through.
+local function captureEquipMob(entry)
+    local calls = { packs = {}, armor = {}, logs = {} }
+    Osi.GetRace = function () return "Fiend" end
+    Osi.CharacterGiveEquipmentSet = function (target, pack)
+        calls.packs[#calls.packs + 1] = tostring(pack)
+        return nil             -- Osiris CALL: nil is success, not a refusal
+    end
+    Osi.TemplateAddTo = function (template, ...)
+        if tostring(template):find("^ARM_") then
+            calls.armor[#calls.armor + 1] = tostring(template)
+        end
+        return nil
+    end
+    Osi.GenerateTreasure = function (...) return nil end
+    log = function (...)
+        local parts = {}
+        for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+        calls.logs[#calls.logs + 1] = table.concat(parts, " ")
+    end
+    EquipMob("obs032-" .. tostring(entry.id):sub(1, 16), 10, entry, 1, false, false)
+    calls.logText = table.concat(calls.logs, "\n")
+    return calls
+end
+
+for _, prefix in ipairs({ "BASE_Cambion_Male_", "Cambion_Male_WildMagic_" }) do
+    local entry = dbEntry(prefix)
+    Ext.Stats = nil          -- trust pack names; the call capture is the witness here
+    local mod = assert(load(__SRC .. "\n" .. __EXPORT))()
+    local calls = captureEquipMob(entry)
+    check("full EquipMob cambion gives one outfit pack " .. prefix,
+        #calls.packs == 1, #calls.packs)
+    check("full EquipMob cambion pack is from the outfit ladder " .. prefix,
+        calls.packs[1] ~= nil and mod.OUR_PACK_NAMES[calls.packs[1]] == true,
+        tostring(calls.packs[1]))
+    check("full EquipMob cambion has no ARM-item fallback " .. prefix,
+        #calls.armor == 0, table.concat(calls.armor, ","))
+    check("full EquipMob cambion logs LOOK, not LOOK-SKIPPED Fiend " .. prefix,
+        calls.logText:find("equip: LOOK ", 1, true) ~= nil
+            and calls.logText:find("LOOK-SKIPPED Fiend", 1, true) == nil)
+end
+
+for _, prefix in ipairs({ "Imp_", "Orthon_A_" }) do
+    local entry = dbEntry(prefix)
+    Ext.Stats = nil
+    assert(load(__SRC .. "\n" .. __EXPORT))()
+    local calls = captureEquipMob(entry)
+    check("full EquipMob non-cambion Fiend gets no outfit pack " .. prefix,
+        #calls.packs == 0, table.concat(calls.packs, ","))
+    check("full EquipMob non-cambion Fiend keeps the skip path " .. prefix,
+        calls.logText:find("LOOK-SKIPPED Fiend", 1, true) ~= nil)
+end
 """
 
 
@@ -323,11 +413,22 @@ def real_race_donor():
     return "RACE_TO_DONOR = {" + match.group(1) + "\n}"
 
 
+def real_heavy_level():
+    """Load the production armor threshold used by the full EquipMob path."""
+    src = open(COMMON, encoding="utf-8").read()
+    match = re.search(r"^HEAVY_LEVEL\s*=\s*\d+.*$", src, re.M)
+    if not match:
+        raise RuntimeError(f"HEAVY_LEVEL not found in {COMMON}")
+    return match.group(0)
+
+
 def run_lua(src):
     from lupa import LuaRuntime
     rt = LuaRuntime(unpack_returned_tuples=True)
     rt.execute(STUBS)
+    rt.execute(real_heavy_level())
     rt.execute(real_race_donor())
+    rt.execute(open(DB, encoding="utf-8").read())  # real pool entries for the obs032 regressions
     g = rt.globals()
     g["__SRC"] = src
     g["__EXPORT"] = EXPORT
@@ -378,7 +479,7 @@ def main():
     passed, failed, msgs = run_lua(src)
     for m in msgs:
         print("   FAIL:", m)
-    print(f"pick logic: {passed - failed}/{passed} checks passed")
+    print(f"pick logic: {passed}/{passed + failed} checks passed")
 
     ok = not missing and failed == 0
     print("PASS" if ok else "FAIL")

@@ -240,6 +240,19 @@ This distinction is intentional:
 Thus “this CVRID worked on Human Female Ranger” never automatically means “all users of
 this CVRID are fixed.” Cross-race/gender experiments need their own root-level evidence.
 
+### Level-instance overrides are separate evidence
+
+Obs032 located the owner's TUT_ cambion reference in the existing
+`TUT_Avernus_C/Characters/_merged.lsx` extract. `S_TUT_Helm_BackUpCambion_001` and `_002`
+both use the `Cambion_Male` root (`db4e657f-13d4-45a9-871e-bc55e26f1a2a`), but the placed
+instances override the CVRID (`9f030a69-ea90-0d63-eadf-5290a8506740` and
+`80355d4a-4f18-492f-6e5d-54eb09c29d96`), set level 4, and use
+`TUT_BackupCambion_Trident` (trident + scale-mail body). A raw spawn of the parent root is
+therefore **not** an equivalent visual control. This root-only auditor does not inventory
+those level-instance overrides; live evidence must capture the instance/readback as well as
+the root. The tutorial data does not resolve the separate `BASE_Cambion_Male` index gap or
+identify the beta's exact spawned root.
+
 ## Bold probes without losing the evidence trail
 
 A faster cross-race/CVRID experiment is compatible with this auditor, but it is a

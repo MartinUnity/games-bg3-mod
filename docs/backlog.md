@@ -230,6 +230,11 @@ when they graduate. Date each entry; delete when done or rejected.
   as portrait/icon identifiers, which is not proof of a CharacterVisualBank definition.
   The approved public `_merged.lsf` index is fuller but not proof against every
   individual non-merged resource or a stale reference; do not auto-fix these rows.
+  Obs032 located the TUT_ backup-cambion control, but those are level-instance CVRID/
+  equipment overrides of `Cambion_Male`, not evidence that closes `BASE_Cambion_Male`'s
+  gap or identifies the beta's root. See the newest HANDOVER entry and
+  `docs/visual-chain-audit.md` §Level-instance overrides; the production lookup fix is
+  offline-green and still needs its separately approved rendered A/B.
 - **Bold cross-race/CVRID probes and the direct no-`EquipMob` Human/Dwarf controls**
   (roots `7201328a-…`, `9d69a887-…`) remain separate owner-approved actions; record
   outcomes as root evidence + screenshots, then re-run fixtures + real audit. The

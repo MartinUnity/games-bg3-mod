@@ -1180,6 +1180,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`be6f2283-…`), `Tieflings_Male_Mephistopheles_Civilian` (`39c15103-…`), Bhaal cultist robes
   (`72a212aa-…`/`6c83e062-…`/`3c771edf-…`).
 
+- **Obs032: `Osi.GetRace` can return the broad creature type, not the template family
+  needed by clothing logic (2026-12-29).** Cambions return `Fiend`, not `Cambion`; existing
+  production logs therefore show `equip: LOOK-SKIPPED Fiend` followed by an `ARM_*` item
+  fallback (`docs/disposable-text/027-5-lifting-ucl-maxhp-adjustments.log` and
+  `016-wild-spawns-inside-ebonlake-grotto-myconid-colon.log`).
+  `CLOTHED_RACES.Cambion` was never reached. `creatureOutfit` now also receives the selected
+  CreatureDB `entry` and recognizes only the exact cambion/archcambion id/name family before
+  using the broad race string. **Never map all `Fiend` to clothing**: Imp and Orthon are the
+  negative controls and must keep their vanilla look. The real-`Equip.lua` regression passes
+  799/799 and fails exactly 20 intended checks on pre-fix source, but a `LOOK` call is still
+  not rendered-proof; the production-route screenshot/readback test remains separate. A raw
+  `CreateAtObject` probe bypasses `EquipMob` and cannot reproduce this production path.
+
 ## 6. Environment (Proton)
 
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,

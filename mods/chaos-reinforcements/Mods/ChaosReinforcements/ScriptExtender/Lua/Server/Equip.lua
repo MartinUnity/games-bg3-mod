@@ -443,7 +443,18 @@ end
 --     already composes legs for our CHAOST humanoids),
 --   race in CLOTHED_RACES -> our OUTFIT ladder,
 --   anything else -> nil (leave the creature exactly as vanilla dressed it).
-local function creatureOutfit(raceStr)
+local function creatureOutfit(raceStr, entry)
+    -- Obs032: cambions report Osi.GetRace = "Fiend" (the broad creature type), so
+    -- CLOTHED_RACES.Cambion was never reached and EquipMob fell back to an ARM item.
+    -- The selected CreatureDB entry still carries the exact template family. Use it
+    -- ONLY for these known aliases: mapping all Fiend would dress imps/Orthon too.
+    local id = tostring(entry and entry.id or ""):lower()
+    local nm = tostring(entry and entry.nm or ""):lower()
+    if id:find("archcambion", 1, true) or nm:find("archcambion", 1, true) then
+        raceStr = "ArchCambion"
+    elseif id:find("cambion", 1, true) or nm:find("cambion", 1, true) then
+        raceStr = "Cambion"
+    end
     if not raceStr then return nil, "race unknown" end
     local donor = RACE_TO_DONOR and RACE_TO_DONOR[raceStr]
     if donor and UNDERWEAR_PACKS[donor] then
@@ -980,7 +991,7 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     local outfit, outfitLabel = nil, nil
     if not race then
         lookRace = creatureRace(created)
-        outfit, outfitLabel = creatureOutfit(lookRace)
+        outfit, outfitLabel = creatureOutfit(lookRace, entry)
         if outfit then armor = nil end
     end
     local packApplied = false
