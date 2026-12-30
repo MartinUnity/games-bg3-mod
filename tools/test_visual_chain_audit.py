@@ -101,11 +101,11 @@ class VisualChainAuditFixtures(unittest.TestCase):
             self.write(path, '<save>\n</save>\n')
         self.append(path, node)
 
-    def add_visual(self, node, layer='Visuals-Shared.lsx'):
+    def add_visual(self, node, layer='Visuals-Shared.lsx', region='CharacterVisualBank'):
         path = self.root_dir / layer
         if not path.exists():
             self.write(path, '<save>\n</save>\n')
-        self.append(path, node)
+        self.append(path, f'<region id="{region}">{node}</region>')
 
     def add_equipment(self, node):
         self.append(self.equipment_path, node)
@@ -404,6 +404,27 @@ class VisualChainAuditFixtures(unittest.TestCase):
         row = self.audit().rows()[0]
         self.assertEqual(row['queue'], 'layer-conflict')
         self.assertIn('visual-layer-conflict', row['class'])
+
+    def test_material_preset_resources_are_not_character_visuals(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('MaterialOnly', root, cvrid=cvrid))
+        self.add_visual(visual_node(cvrid, ['Body']), region='MaterialPresetBank')
+        self.set_db((f'MaterialOnly_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['class'], 'unresolved-offline-cvrid')
+        self.assertEqual(row['queue'], 'index-gap')
+        self.assertEqual(row['slots'], '')
+
+    def test_gustavx_visual_precedence_follows_honour(self):
+        root, cvrid = guid(1), guid(100)
+        self.add_root(root_node('LayeredVisual', root, cvrid=cvrid))
+        self.add_visual(visual_node(cvrid, ['Body']), 'Visuals-Honour.lsx')
+        self.add_visual(visual_node(cvrid, ['Body', 'Footwear']), 'Visuals-GustavX.lsx')
+        self.set_db((f'LayeredVisual_{root}', False))
+        row = self.audit().rows()[0]
+        self.assertEqual(row['queue'], 'layer-conflict')
+        self.assertEqual(row['slots'], 'Body;Footwear')
+        self.assertEqual(row['visual_file'], 'Visuals-GustavX.lsx')
 
     def test_evidence_validation_errors(self):
         root = guid(1)

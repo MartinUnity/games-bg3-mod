@@ -41,7 +41,7 @@ ZERO = '00000000-0000-0000-0000-000000000000'
 PRECEDENCE = ['Shared.lsx', 'SharedDev.lsx', 'Gustav.lsx', 'GustavDev.lsx',
               'Honour.lsx', 'GustavX.lsx', 'ChaosTeams.lsx', 'ChaosDressed.lsx',
               'Visuals-Shared.lsx', 'Visuals-SharedDev.lsx', 'Visuals-Gustav.lsx',
-              'Visuals-GustavDev.lsx']
+              'Visuals-GustavDev.lsx', 'Visuals-Honour.lsx', 'Visuals-GustavX.lsx']
 RANK = {name: i for i, name in enumerate(PRECEDENCE)}
 FIELDS = ['Name', 'ParentTemplateId', 'CharacterVisualResourceID', 'VisualTemplate',
           'Equipment', 'Stats', 'LevelOverride', 'EquipmentRace', 'Race', 'Type',
@@ -211,21 +211,24 @@ class VisualAudit:
 
     def _load_visual_file(self, path):
         tree = self._parse(path)
-        for node in tree.getroot().iter('node'):
-            if node.attrib.get('id') != 'Resource':
-                continue
-            attrs = attributes(node)
-            guid = attrs.get('ID')
-            if not guid:
-                continue
-            guid = norm_guid(guid)
-            slots = []
-            for slot_node in node.findall('./children/node'):
-                if slot_node.attrib.get('id') == 'Slots':
-                    slot = next((a for a in slot_node.findall('attribute')
-                                 if a.attrib.get('id') == 'Slot'), None)
-                    slots.append((slot.attrib.get('value') or '?') if slot is not None else '?')
-            self.visuals.setdefault(guid, []).append((path, attrs, slots))
+        for region in tree.getroot().iter('region'):
+            if region.attrib.get('id') != 'CharacterVisualBank':
+                continue  # MaterialPresetBank IDs are not character body resources
+            for node in region.iter('node'):
+                if node.attrib.get('id') != 'Resource':
+                    continue
+                attrs = attributes(node)
+                guid = attrs.get('ID')
+                if not guid:
+                    continue
+                guid = norm_guid(guid)
+                slots = []
+                for slot_node in node.findall('./children/node'):
+                    if slot_node.attrib.get('id') == 'Slots':
+                        slot = next((a for a in slot_node.findall('attribute')
+                                     if a.attrib.get('id') == 'Slot'), None)
+                        slots.append((slot.attrib.get('value') or '?') if slot is not None else '?')
+                self.visuals.setdefault(guid, []).append((path, attrs, slots))
 
     def _load_equipment_file(self, path):
         tree = self._parse(path)
