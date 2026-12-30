@@ -1875,3 +1875,31 @@ Consequences:
   the five wave shouts this way; the knobs themselves stay console-driven via `!chaos_tune`).
   A leftover `UnlockSpell` of a nonexistent spell is silently ignored by the game —
   `tools/sim_tune.py` check_wiring now asserts the removed shouts/handles are gone.
+
+## 19. Donor templates carry binary Treasures nodes; quest-item unreachability proof (2026-12-30)
+
+- **Character root templates can carry `Treasures`/`TradeTreasures` child nodes**
+  (`TreasureItem` `Object` = treasure table name or `Empty`). The engine rolls those
+  tables into the character at creation and/or on death (`Die()` takes a
+  `_GenerateTreasure` flag), so a `CreateAtObject` spawn inherits the loot with no
+  story-goal wiring — corpse/vendor loot is NOT only story-binary (drop-chains.md §1
+  corrected in §14). 49 of our spawn donors roll tables today (list:
+  `docs/donor-treasures.md`; gate: `tools/scan_donor_treasures.py`). None of those
+  tables is manifest-overridden, so the loot is vanilla-only — but any OTHER mod
+  injecting into shared tables surfaces on our mobs through this channel first.
+- **Proving an item is unreachable via loot tables** (method used for the
+  "Sussur Tree Bark on our mobs" report): grep every layer's `TreasureTable.txt`
+  (live paks, not just repo extracts) for the stats id — an `I_<id>` line is the only
+  direct route; then check the item's `ObjectCategory` in its stats entry + `using`
+  chain (empty = category rolls cannot pick it); then `Equipment.txt` and the mod's
+  own Lua/templates/paks. `QUEST_FOR_SussurBark` fails all of these (world-pickup
+  only, `S_UND_SussurBark_…`), so vanilla + our pak cannot put it on a mob.
+- **lslib Divine lsx conversion emits `<node id="">` empty-id nodes** — line-based
+  lsx parsers must accept empty ids on open or the stack desyncs (cost us a
+  silently-truncated template scan; regression test in
+  `tools/test_scan_donor_treasures.py`).
+- **Audit released bytes, not build leftovers**: `build/final-audit-current/` paks
+  predate the 2026-12-27 curation (199 tables, Eagle/Gnoll rings still in); the
+  released `install/` v4.8.1 Extended pak has 82 tables = the manifest's extended
+  rows, Eagle/Gnoll absent. Stale build paks caused a false "our pak injects rings
+  into Monster_Eagle/Gnoll" alarm.
