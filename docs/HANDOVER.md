@@ -2,6 +2,43 @@
 
 ## Open right now
 
+- **OPTION A TAG MINTING IMPLEMENTED OFFLINE — install + live obs 037 need separate owner
+  approvals (2026-12-30, branch `feat/visual-chain-audit`; NOT built, NOT installed).** The owner-approved Option A design is fully applied to
+  the working tree: new `tools/gen_spawn_tag.py` (in-place idempotent patcher — never runs
+  `gen_teams.py`, which re-rolls) minted the `CHAOS_Spawn` tag: Tags resource
+  `Public/ChaosReinforcements/Tags/7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx` (frozen UUID =
+  the OBS034/035/036 probe candidate), the tag UUID added to all **1958/1958** ChaosTeams +
+  **40/40** ChaosDressed root templates (pure insertions, byte-exact CRLF preserved), 2 loca
+  entries ("Chaos Spawn" + description) above the generated-block marker, and the
+  `pack_mod.sh` conversion glob patched to cover `*/Tags/*.lsx` (the landmine below is now
+  FIXED). Both generators (`gen_teams.py`, `gen_look_templates.py`) now emit the same node on
+  future regens (single source of truth: `gen_spawn_tag.tag_block_lines`). **Independent
+  review (no-blocker, 6 findings) addressed:** helper line-ending convention fixed (unterminated
+  lines; callers add their own eol — kills the 9-blank-lines-per-template regen bug), validation
+  now runs BEFORE any write and asserts UUID occurrence count == template count (catches
+  double-tagging), merge branch is first-match-only, and **pre-existing bug fixed:
+  `gen_teams.py` `LOCA_BEGIN` carried a leading tab the shipped .xml marker lacks, so any
+  regen's `find()` missed and the fallback appended a DUPLICATE generated loca block
+  (duplicate contentuids) — constant corrected, simulated regen now reproduces the real file
+  byte-identically (242/242 unique contentuids)**. New fixtures cover mixed line endings +
+  self-closing `<node/>` lines. Gates all green after the fixes: `gen_spawn_tag.py --check`
+  exit 0 ("already fully minted", 1958+40 validated), pytest **123 passed / 1 skipped / 26
+  subtests** (18 in test_gen_spawn_tag.py), 31 PASS gate lines + `GATE_SUITE_DONE fail=0`
+  (30 sims incl. tag probes 82/82 + 60/60, lint 24 files 0 errors), content audit PASS 0
+  findings, rewritten patcher reproduces both masters byte-identically from HEAD, both
+  generator emission paths verified clean (no blank lines, tag exactly once). Divine
+  round-trips from the pre-fix verification still apply (working-tree bytes unchanged:
+  Tags lsx↔lsf stable, ChaosTeams.lsf 1958/1958 tagged, loca 23,332 bytes with both handles).
+  **Open owner decisions:** (1) approve a build/install (BG3 fully closed) for live obs 037 —
+  spawn → `IsTagged` full/raw + component readback at creation, then save/reload re-check, and
+  verify pre-existing donor tags (e.g. GUARD) still present (tag inheritance additivity is
+  UNVERIFIED); (2) **variant scope (review finding #6):** the tag + tagged templates ship in
+  ALL variants (core/extended/dev) as inert data because `Public/` templates are not
+  variant-filtered — confirm that is acceptable, or request dev-only (which needs bigger
+  template-varianting work); (3) optional: patch probe v2's RESULT `known-set` summary line
+  (immediate-readback false negative). Details: `docs/tag-minting-research.md`
+  (implementation-status section), `docs/OBS034-RESUME.md` §5. The OBS036 entry below remains
+  the live-evidence record.
 - **TAG MINTING RESEARCH DONE — design proposal awaits owner decision (2026-12-30, branch
   `feat/visual-chain-audit`; read-only research, nothing built/installed).** Found the
   minting channel: **`Public/<Layer>/Tags/<uuid>.lsf`** — one resource per tag (region/node

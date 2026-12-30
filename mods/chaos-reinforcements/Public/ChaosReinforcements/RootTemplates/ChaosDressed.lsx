@@ -13,6 +13,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_CommonerRich" />
@@ -23,6 +32,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="6efa6e3e-e314-5b8d-1ad1-c73fb7a2e652" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_AggressiveCitizen" />
@@ -33,6 +51,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_Vampire" />
@@ -43,6 +70,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="13f69fca-ea86-3bb8-c416-079eda253230" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BarbRefugee" />
@@ -52,6 +88,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleRefugee" />
@@ -61,6 +106,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleCivilian" />
@@ -70,6 +124,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="c202056e-b640-2de7-7a0d-208fa6ff7512" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MaleHarper" />
@@ -79,6 +142,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MalePatternA" />
@@ -88,6 +160,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="809d492d-a13e-4841-da73-47890fbdcf4c" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MalePatternD" />
@@ -97,6 +178,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f70975f-7e69-0dab-e6ad-ba056e513de7" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleRefugee" />
@@ -106,6 +196,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="e9363efc-422b-0db2-ef1c-ba9aa20e448a" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleCivilian" />
@@ -115,6 +214,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleCvridRefugee" />
@@ -124,6 +232,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="e9363efc-422b-0db2-ef1c-ba9aa20e448a" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2FemaleCvridCivilian" />
@@ -133,6 +250,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2IconFemaleRefugee" />
@@ -144,6 +270,15 @@
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="e9363efc-422b-0db2-ef1c-ba9aa20e448a" />
 						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Female" />
 						<attribute id="Icon" type="FixedString" value="91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2IconFemaleCivilian" />
@@ -155,6 +290,15 @@
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba" />
 						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Female" />
 						<attribute id="Icon" type="FixedString" value="8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteRefugee" />
@@ -164,6 +308,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteRobe" />
@@ -174,6 +327,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="Equipment" type="FixedString" value="EQP_Robe" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteLight" />
@@ -184,6 +346,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="Equipment" type="FixedString" value="EQP_Leather" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteMedium" />
@@ -194,6 +365,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="Equipment" type="FixedString" value="EQP_ScaleMail" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2BruteHeavy" />
@@ -204,6 +384,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="Equipment" type="FixedString" value="EQP_Splint" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HalflingTeamEqUnderwear" />
@@ -214,6 +403,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="Equipment" type="FixedString" value="EQ_Underwear_Halflings" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HalflingTeamParentBody" />
@@ -223,6 +421,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2MonkRefugee" />
@@ -232,6 +439,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2RangerRefugee" />
@@ -241,6 +457,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2RogueRefugee" />
@@ -250,6 +475,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H2WizardRefugee" />
@@ -259,6 +493,15 @@
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_FlamingFistMeleeGuardA" />
@@ -269,6 +512,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_FlamingFistRangerCitizen" />
@@ -279,6 +531,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardCrowdA" />
@@ -289,6 +550,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardCitizen" />
@@ -299,6 +569,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuardRangerGuardA" />
@@ -309,6 +588,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_GuildMeleeGuild" />
@@ -319,6 +607,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f4005b0-42d4-b4a3-741c-137af0f0fc33" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperGuild" />
@@ -329,6 +626,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="2f4005b0-42d4-b4a3-741c-137af0f0fc33" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperCitizen" />
@@ -339,6 +645,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="7b2a4fad-9af4-928c-288e-76e8d01f31c5" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_HarperRangerCitizen" />
@@ -349,6 +664,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="7b2a4fad-9af4-928c-288e-76e8d01f31c5" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_ZhentarimMeleeCitizen" />
@@ -359,6 +683,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="b447444a-3bde-fcbb-1395-50e2ff889dd1" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_ZhentarimRangerCrowd" />
@@ -369,6 +702,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_StoneCursedGuardA" />
@@ -379,6 +721,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="d1f4b7e5-4f38-478e-0416-b269639e2184" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_StoneCursedCrowd" />
@@ -389,6 +740,15 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="4047c801-a7df-3040-9d96-6e2484ee8f94" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
 					</node>
 			</children>
 		</node>

@@ -1696,11 +1696,35 @@ Consequences:
   DialogHidden) + optional Properties. The full `IsTagged` query form is `Name"_"UUID`
   (GUARD_0b52f35e-…); the raw UUID form also works; template `Tags` nodes reference tags as
   `type="guid"` and components store raw UUIDs. Vanilla counts (old full unpack): Shared 539,
-  SharedDev 95, Gustav 94, GustavDev 303. Stats do NOT define tags. **Pipeline landmine:
-  `tools/pack_mod.sh` auto-converts only `*/RootTemplates/*.lsx` to .lsf — a staged
-  `Tags/*.lsx` would NOT be converted and would load as nothing (binary-.lsf-only rule);
-  any tag-minting design must patch that glob or ship pre-converted .lsf.** Full research +
-  design proposal: `docs/tag-minting-research.md`.
+  SharedDev 95, Gustav 94, GustavDev 303. Stats do NOT define tags. **Pipeline landmine
+  (PATCHED 2026-12-30): `tools/pack_mod.sh` auto-converted only `*/RootTemplates/*.lsx` to
+  .lsf — a staged `Tags/*.lsx` would NOT have been converted and would load as nothing
+  (binary-.lsf-only rule). The glob now covers `*/Tags/*.lsx` too** (build-gate test
+  `test_workspace_pack_converts_roottemplates_and_tags_lsx` guards it, mutation-checked).
+  Full research + design proposal + implementation status: `docs/tag-minting-research.md`.
+- **CHAOS_Spawn tag minted offline, Option A (2026-12-30, owner-approved design; NOT yet
+  built/installed — install needs fresh explicit approval).** Frozen identity: UUID
+  `7dbec34c-6623-5560-9064-d31f69aeb3e3` (uuid5 URL-namespace, the OBS034/035/036 probe
+  candidate — do not regenerate), Name `CHAOS_Spawn`, full form
+  `CHAOS_Spawn_7dbec34c-…`; loca handles `h089dc1ab…` ("Chaos Spawn") /
+  `h53db632c…` (description) in the same frozen handle space as the team names. Applied by
+  `tools/gen_spawn_tag.py` (in-place idempotent patcher — **never run `tools/gen_teams.py`
+  casually, it re-rolls spell kits**; the patcher edits the committed masters directly):
+  Tags resource `.lsx` + tag UUID in all 1958 ChaosTeams + 40 ChaosDressed template Tags
+  nodes + 2 loca entries. Both generators import `tag_block_lines` from it so future regens
+  emit the same node. Helpers return UNTERMINATED lines — every caller adds its own line
+  ending (gen_teams joins with `"\r\n"`, gen_look_templates appends `"\r\n"` per line); a
+  terminated-line convention here double-terminates on regen (9 blank lines per template).
+  Template masters are CRLF: always `read_bytes().decode()` / `write_bytes()`, never
+  `read_text()` (universal newlines silently corrupt them). Validation runs BEFORE any write
+  and asserts UUID occurrence count == GameObjects count (double-tag guard); merge branch
+  tags only the FIRST existing Tags node. **Pre-existing bug fixed in the same pass:
+  `gen_teams.py` `LOCA_BEGIN` had a leading tab the shipped .xml BEGIN marker lacks, so
+  `write_loca_names`' `find()` missed and its fallback appended a duplicate generated block
+  (duplicate contentuids) on every regen — constant corrected; simulated regen now
+  byte-identical.** Tag ships in all variants as inert data (templates are not
+  variant-filtered) — owner confirmation of that scope pending. Live verification (obs 037:
+  IsTagged full/raw at creation + save/reload + donor-tag additivity) still pending.
 - **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
   `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
   stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits

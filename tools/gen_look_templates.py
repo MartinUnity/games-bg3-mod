@@ -68,6 +68,10 @@ import os
 import uuid
 import xml.etree.ElementTree as ET
 
+# OBS036 Option A: dressed spawn templates carry the minted CHAOS_Spawn tag too
+# (single source of truth: tools/gen_spawn_tag.py; script-dir import).
+from gen_spawn_tag import tag_block_lines
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WS = os.path.join(REPO, "mods", "chaos-reinforcements")
 OUT_TPL = os.path.join(WS, "Public", "ChaosReinforcements", "RootTemplates", "ChaosDressed.lsx")
@@ -489,7 +493,10 @@ def mint(name, parent, spec):
         attrs.append(("GeneratePortrait", "LSString", spec["generate_portrait"]))
     if "icon" in spec:               # explicit portrait donor; otherwise the parent chain's Icon wins
         attrs.append(("Icon", "FixedString", spec["icon"]))
-    node = NODE_OPEN + "".join(ATTR.format(*a) for a in attrs) + NODE_CLOSE
+    # OBS036 Option A: the minted CHAOS_Spawn ownership tag rides on every dressed
+    # template from creation (inert data until production logic reads it).
+    node = (NODE_OPEN + "".join(ATTR.format(*a) for a in attrs)
+            + "".join(l + "\r\n" for l in tag_block_lines("\t\t\t\t\t\t")) + NODE_CLOSE)
     return node, f"{name}_{mapkey}", mapkey
 
 

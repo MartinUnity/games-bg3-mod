@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+	<version major="4" minor="0" revision="9" build="0" />
+	<region id="Tags">
+		<node id="Tags">
+			<attribute id="Description" type="LSString" value="Marks an actor spawned by the Chaos Reinforcements mod; minted so runtime Osi.SetTag/IsTagged accept the name (OBS036: unknown names are refused)." />
+			<attribute id="DisplayDescription" type="TranslatedString" handle="h53db632cg9ab7g5b5agab03g51a455a5a152" version="1" />
+			<attribute id="DisplayName" type="TranslatedString" handle="h089dc1abge858g5039gbd4fg6745c115f9e4" version="1" />
+			<attribute id="Icon" type="FixedString" value="" />
+			<attribute id="Name" type="FixedString" value="CHAOS_Spawn" />
+			<attribute id="UUID" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+			<children>
+				<node id="Categories">
+					<children>
+						<node id="Category">
+							<attribute id="Name" type="LSString" value="Code" />
+						</node>
+					</children>
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

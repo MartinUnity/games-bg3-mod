@@ -127,3 +127,82 @@ does the tag surface in any UI.
 **Explicitly out of scope until approved:** any build, install, or production `CHAOS_TAG`
 change. The current production `CHAOS_TAG = "CHAOS_Spawn"` string remains broken and unused
 for logic until a minted tag is designed and verified.
+
+---
+
+## Implementation status — Option A IMPLEMENTED OFFLINE (2026-12-30)
+
+Owner approved the Option A design work (offline only; build/install remain separate
+explicit approvals). Status: **fully applied to the working tree, all gates green, local
+commit pending; NOT built, NOT installed.**
+
+**What was applied** (by `tools/gen_spawn_tag.py`, a new in-place idempotent patcher —
+`tools/gen_teams.py` is never run casually because it re-rolls spell kits):
+
+1. **Tags resource** `mods/chaos-reinforcements/Public/ChaosReinforcements/Tags/7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx`
+   — Name `CHAOS_Spawn`, the frozen UUID (same identity as the OBS034/035/036 probe
+   candidate), Description, both loca handles, Icon empty, Categories `Code`.
+2. **Template tagging**: the tag UUID added to the Tags nodes of all **1958/1958**
+   `RootTemplates/ChaosTeams.lsx` and **40/40** `RootTemplates/ChaosDressed.lsx` templates —
+   pure insertions (+17,622 / +360 lines), CRLF byte-exact, no deletions.
+3. **Loca**: 2 entries ("Chaos Spawn" + description) inserted in the hand-written section
+   directly above the `BEGIN GENERATED` marker of `Localization/English/ChaosReinforcements.xml`.
+4. **Pipeline patch**: `tools/pack_mod.sh` conversion glob now covers `*/Tags/*.lsx` as well
+   as `*/RootTemplates/*.lsx` (the landmine in "Pipeline implications" above is FIXED;
+   guarded by `test_workspace_pack_converts_roottemplates_and_tags_lsx`, mutation-checked).
+5. **Generator wiring**: `gen_teams.py` and `gen_look_templates.py` import
+   `tag_block_lines` from `gen_spawn_tag.py` (single source of truth) so any future regen
+   emits the same node; `gen_teams.py` also gained an `ET.parse` fail-fast after writing
+   templates (a malformed .lsx ships as ZERO templates).
+
+**Independent review** (read-only explore subagent): verdict **NO-BLOCKER**, 6 findings, all
+addressed before the gates below were re-run:
+
+| # | Severity | Finding | Resolution |
+|---|----------|---------|------------|
+| 1 | Medium | Helper lines were `\r\n`-terminated while `gen_teams.py` joins with `"\r\n"` → 9 blank lines per template on any future regen | Helpers now return UNTERMINATED lines; every caller adds its own eol (patcher appends the block eol; gen_teams relies on its join; gen_look_templates appends `"\r\n"` per line). Emission paths re-verified: no blank lines, tag exactly once |
+| 2 | Low | `write_bytes` happened before XML validation → partial bytes on failure | `_validate_patched` now runs BEFORE any write |
+| 3 | Low | Merge branch inserted after EVERY Tags node → double-tag risk | First-match-only return + `_validate_patched` asserts UUID occurrence count == GameObjects count |
+| 4 | Low (PRE-EXISTING) | `gen_teams.py` `LOCA_BEGIN` carried a leading tab the shipped .xml BEGIN marker lacks → `write_loca_names` `find()` missed and the fallback appended a DUPLICATE generated block (duplicate contentuids) on every regen | Constant corrected (no leading tab; `LOCA_END`'s tab does match). Simulated regen on the real file now reproduces it **byte-identically** (144 generated entries, 242/242 unique contentuids, hand-written tag entries preserved) |
+| 5 | Low | Test gaps: no mixed-line-ending fixture (ChaosItems.lsx mixes 85 CRLF + 13,989 LF), no self-closing `<node id="X"/>` fixture (402 such lines) | 4 new fixtures in `tools/test_gen_spawn_tag.py` (18 tests total): mixed endings preserved per block, self-closing nodes ignored by the depth count, merge first-match-only with two Tags nodes, validation rejects a valid-XML double tag |
+| 6 | Low | Tag ships in all variants unconditionally; research listed "variant flag curation" as required | **OWNER CONFIRMATION PENDING**: templates/Tags ride in `Public/`, which is copied wholesale for every variant and is not variant-filtered — so the tag ships in core/extended/dev as inert data. Dev-only would need bigger template-varianting work |
+
+**Gates re-run after the fixes (all green):**
+
+- `python3 tools/gen_spawn_tag.py --check` → exit 0, "already fully minted"; validates
+  1958/1958 + 40/40 templates tagged with UUID occurrence counts exactly matching template
+  counts (double-tag guard active).
+- `python3 -m pytest tools/ -q` → **123 passed, 1 skipped, 26 subtests** (18 in
+  `test_gen_spawn_tag.py`, 7 in `test_build_gate.py` incl. the conversion-glob mutation check).
+- Gate suite `build/obs035-tagprobe2/run-gates.sh` → **31 PASS lines, `GATE_SUITE_DONE
+  fail=0`**: all 30 sims (incl. tag probe v2 82/82, v1 60/60) + `lint_lua` 24 files / 0 errors.
+  Log: `build/tagmint-gates.log`.
+- `python3 tools/audit_content.py mods/chaos-reinforcements/Public` → PASS, 0 findings.
+- Rewritten patcher reproduces both working-tree masters **byte-identically** from the
+  committed (pre-patch) HEAD state — 1958 + 40 insertions, 0 merges/wraps.
+- Both generator emission paths verified clean (no blank lines, tag exactly once, single
+  children wrapper).
+- Inline smoke test of all patch branches (insert / wrap / merge / already / idempotency /
+  CRLF / mixed endings / self-closing / first-match-only / double-tag rejection): all PASS.
+- Divine round-trips from the pre-review verification still apply (working-tree bytes
+  unchanged by the review fixes): Tags resource lsx→lsf→lsx stable (only divine's
+  `lslib_meta` version stamp differs, as with vanilla); `ChaosTeams.lsf` 810,983 bytes with
+  binary round-trip showing **1958/1958 templates carry the tag**; `ChaosDressed.lsf`
+  15,106 bytes; `ChaosReinforcements.loca` 23,332 bytes with both new handles present.
+
+**Still pending (separate explicit owner approvals):**
+
+1. **Build + install** (BG3 fully closed) and **live obs 037**: spawn → `IsTagged` full/raw
+   (expect 1/1 now that the name is engine-known — the OBS036 refusal should flip) +
+   component readback (raw UUID; possibly only at a DELAYED readback — async sync), then
+   **save/reload re-check**, and verify pre-existing donor tags (e.g. GUARD) still present on
+   our templates (tag inheritance additivity UNVERIFIED). Also unverified live: whether the
+   game loads Tags resources from mod paks at all (expected yes, same channel as
+   RootTemplates).
+2. **Variant scope** (finding #6 above).
+3. Optional: probe v2 RESULT `known-set` summary-line patch (immediate-readback false
+   negative).
+
+**Revert path if the owner declines:** `git checkout -- mods/ tools/` plus removal of the
+untracked `tools/gen_spawn_tag.py`, `tools/test_gen_spawn_tag.py`, and
+`mods/chaos-reinforcements/Public/ChaosReinforcements/Tags/`.
