@@ -338,9 +338,9 @@ end
 -- share of it.
 local function waveBudget(base, combatId, P)
     local total, party = partyLevelTotal(base)
-    -- v4.4 (owner 2026-12-28, beta feedback): level-band overlays on top of the v4.1
-    -- total-levels budget - see levelBudgetFactor in Common.lua (host<5 x0.5625,
-    -- host 5-7 x0.75, host 8+ x1.0).
+    -- v4.4/v4.7 (owner beta feedback): level-band overlay on top of the v4.1
+    -- total-levels budget - see levelBudgetFactor in Common.lua (host<5 x0.75,
+    -- host 5+ x1.0; v4.4's second <lvl8 overlay removed in v4.7).
     local bandF = levelBudgetFactor(base)
     local budget = math.floor(waveBudgetFor(total, rand(BUDGET_LO, BUDGET_HI), P.budgetMul) * bandF)
     -- v3.74 difficulty lever: extra dice - each successful roll adds more budget,

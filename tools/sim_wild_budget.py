@@ -12,7 +12,7 @@ Checks (baseline difficulty profile, deterministic clamp(math.random) stub):
   - emergent group size from budget spending (no head-count roll), incl. the
     nothing-fits-budget stop and the 12-member cap
   - threat multiplier changes what the same budget buys (owlbear 2.5x)
-  - v4.4 band overlays apply to wild too (base 4/6/8 -> x0.5625/x0.75/x1.0)
+  - v4.4/v4.7 band overlay applies to wild too (base 4/6/8 -> x0.75/x1.0/x1.0)
   - tier budget multipliers 1.0/1.5/2.0 + boss/leader roles on the first spawns
   - neutral travelers (pr-only pool, no faction) vs evil packs
   - solo-party floor: budget clamps to 1 so a small group still spawns
@@ -196,10 +196,10 @@ def main():
           sum(1 for s in sp if s["id"] == "Owlbear_1") == 3,
           f"owlbears={sum(1 for s in sp if s['id'] == 'Owlbear_1')} n={len(sp)}")
 
-    # ---- T3: v4.4 band overlays apply to wild --------------------------------
+    # ---- T3: v4.4/v4.7 band overlay applies to wild --------------------------------
     POOL_HARPY = "{ Beast = { { id = 'Harpy_1', hp = 30, cost = 3 } } }"
     counts = {}
-    for base, want in ((4, 3), (6, 6), (8, 10)):
+    for base, want in ((4, 4), (6, 8), (8, 10)):
         reset()
         exec("CHAOS_DB = " + POOL_HARPY)
         exec("WILD_FORCE.type = 'Beast'")

@@ -92,7 +92,8 @@ def load_blocklist():
 # hand-maintained owner threat table (tools/db_threat.txt): '<TemplateName> <multiplier>'
 # per line, # comments - survives regeneration (unlike editing CreatureDB.lua).
 # P1 #3 (owner design 2026-12-28): SEPARATE factors - one band-INDEPENDENT number per
-# monster; the <lvl5/<lvl8 overlays stay budget-side (Common.lua levelBudgetFactor).
+# monster; the <lvl5 overlay stays budget-side (Common.lua levelBudgetFactor; v4.4's
+# second <lvl8 overlay was removed in v4.7).
 # Names are split from the value on the LAST space, so a name may itself contain
 # spaces (incl. a trailing one - 'Djinni_PlanarAlly ' - exact match matters).
 THREAT_FILE = pathlib.Path(__file__).parent / "db_threat.txt"

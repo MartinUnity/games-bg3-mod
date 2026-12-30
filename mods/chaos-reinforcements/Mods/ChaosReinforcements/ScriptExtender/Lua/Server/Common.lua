@@ -383,16 +383,18 @@ function waveBudgetFor(totalLevels, roll, budgetMul)
 end
 
 -- v4.4 beta feedback (owner 2026-12-28: "11 reinforcements in one fight" at lvl4):
--- two level-band budget overlays ON TOP of the v4.1 total-levels budget. -25% while
--- the host is below lvl5 (pre-power-spike) and a further -25% while below lvl8,
--- multiplicative: host<5 -> x0.5625, host 5-7 -> x0.75, host 8+ -> x1.0. Keys off the
--- host level (base) - the same signal the no-lvl>=5 mob gate uses. Applied at the
--- waveBudget call site (Chaos.lua), not inside waveBudgetFor, so the v4.1 formula and
+-- level-band budget overlay ON TOP of the v4.1 total-levels budget. v4.4 shipped TWO
+-- multiplicative -25% overlays (host<5 -> x0.5625, host 5-7 -> x0.75, host 8+ -> x1.0);
+-- v4.7 beta feedback (owner 2026-12-30: too easy after the v4.5 threat re-curation made
+-- dangerous mobs cost more) removed the <lvl8 overlay and kept the <lvl5 one at -25%:
+-- host<5 -> x0.75, host 5+ -> x1.0. That is exactly +33% budget on both previously
+-- limited bands (0.5625 x 4/3 = 0.75, 0.75 x 4/3 = 1.0 — the tester's ask); 8+ untouched.
+-- Keys off the host level (base) - the same signal the no-lvl>=5 mob gate uses. Applied at
+-- the waveBudget call site (Chaos.lua), not inside waveBudgetFor, so the v4.1 formula and
 -- its sims stay untouched.
 function levelBudgetFactor(base)
     local f = 1.0
-    if base and base < 5 then f = f * 0.75 end   -- overlay 1: until lvl5
-    if base and base < 8 then f = f * 0.75 end   -- overlay 2: until lvl8
+    if base and base < 5 then f = f * 0.75 end   -- single overlay: until lvl5 (pre-power-spike)
     return f
 end
 
