@@ -2,6 +2,27 @@
 
 ## Open right now
 
+- **CLOTHING INVESTIGATION CLOSED (2026-12-30, on release/v4.6 prep branch).**
+  Verdicts, durable in GOTCHAS §15 + docs/visual-chain-audit.md: (1) body art is
+  BAKED into the root template's CharacterVisualResourceID — the CVRID and the
+  visual-chain audit are the witness, never equipment slots or `equip: LOOK`
+  lines (obs030/031); (2) bare-body pool entries are dressed by minted child
+  templates carrying live-verified donor CVRIDs + `VisualTemplate=""`
+  (tools/gen_look_templates.py, 13 live CHAOS_DRESSED entries; unproven donors
+  give floating heads/torsos — probe-only via `!chaos_look` first); (3) legs/
+  boots compose only from an equipment pack, and only on a real family body —
+  monster garments are slot-sensitive; (4) templates whose CVRID resolves in no
+  shipped Visuals resource spawn INVISIBLE entities (obs040 live proof on
+  BASE_Cambion_Male; 11 pool entries blocklisted in install-6, CreatureDB
+  484→473); (5) cambion outfit lookup routes by template entry (41ffeac,
+  obs032) — female BASE_Cambion_Female is Mizora's baked body (clothed), the
+  male base is broken → revival parked as P3; (6) three neutral humanoid race
+  aliases mapped (38ab17a, obs031). **Leftovers parked in docs/backlog.md
+  PRIO 3:** neutral HalfElf_High eye test, visual-index curation, native-template
+  clothing controls (formerly the P1 item, now marked parked). **Release prep:
+  v4.6 Core+Extended built + verified locally on `release/v4.6`** (core pak
+  b2e76bb3… / extended e4009bee…; meta Version64 bumped to 4.6.0.0; extended
+  content-identical to live-verified install-6 apart from the version stamp); push/PR/tag await the owner's word.
 - **OBS041 LIVE PASS — install-6 verified in play (2026-12-30):** 11 forced-Fiend
   cambion spawns this session, all [L1] female base (Mizora skin, fully clothed per
   owner eye tests), zero invisible males. Owner confirmed the female-only low-level

@@ -1,41 +1,44 @@
-# Chaos Reinforcements — installer (v4.5, Extended beta)
+# Chaos Reinforcements — installer (v4.6, Core + Extended)
 
-**This release publishes Extended only.** Core remains at v4.4 and is not part of
-the v4.5 release. The recurring nemesis party remains local-Dev-only.
+**This release publishes both variants.** Core and Extended share one mod UUID —
+install exactly one at a time, and do not mix v4.5 paks with v4.6 paks. The
+recurring nemesis party remains local-Dev-only.
 
 - **Extended** (`ChaosReinforcements-Extended.pak`): the chaos engine plus direct
   game changes — combat reinforcements, wild ambushes, class-build rosters,
   custom gear, reworked loot/treasure tables, and balance edits (level cap 50,
   tuned XP curves, 3 short rests, increased carry weight, Prayer of Healing as a
-  level-1 spell, …).
-- **Core** (`ChaosReinforcements.pak`): not included in this release. Do not
-  combine a v4.4 Core pak with this v4.5 Extended pak; the variants share one mod
-  UUID and only one may be installed at a time.
+  level-1 spell, …). 50 packed files.
+- **Core** (`ChaosReinforcements.pak`): the chaos engine and all mod content
+  (Lua, root templates, Tags, loca, the mod's own stats) **without** the
+  extended-flagged direct game changes — 42 packed files. All Lua, templates and
+  the ownership Tag are byte-identical to Extended; only the curated stats subset
+  differs.
 
 ## Requirements
 
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v4.5:
+- **UtutsCoreLibrary** remains required in v4.6:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
-  progression tables are now carried in our own pak, but the remaining
+  progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
   Install UCL and let the mod manager order it before Chaos Reinforcements; the
   dependency is declared in the mod's meta.
 
 ## Get the files
 
-Download `ChaosReinforcements-Extended-v4.5.zip` from the
-[GitHub v4.5 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.5).
-Extract it. Keep the install scripts, README, SHA256SUMS and pak in the same
-folder. The install scripts only copy files from that folder; they do not
-download anything. Verify the pak with `sha256sum -c SHA256SUMS.txt`.
+Download `ChaosReinforcements-v4.6.zip` from the
+[GitHub v4.6 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.6).
+Extract it. Keep the install scripts, README, SHA256SUMS and both paks in the
+same folder. The install scripts only copy files from that folder; they do not
+download anything. Verify both paks with `sha256sum -c SHA256SUMS.txt`.
 
 ## Install — Windows
 
-1. Run `install.bat` (or `install.bat extended`), or copy
-   `ChaosReinforcements-Extended.pak` manually to:
+1. Run `install.bat core` or `install.bat extended` (with both paks present, the
+   variant argument is required), or copy the chosen pak manually to:
    `%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Mods\`.
 2. Start BG3 → **Mods** → enable **Chaos Reinforcements**.
 3. Fully restart BG3 after installing or updating.
@@ -45,7 +48,8 @@ UUID — one at a time).
 
 ## Install — Linux (Steam Proton)
 
-1. Run `bash install.sh` (or `bash install.sh extended`), or copy the pak manually to:
+1. Run `bash install.sh core` or `bash install.sh extended`, or copy the chosen
+   pak manually to:
    `~/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Mods/`.
    `install.sh` finds the Steam folder automatically; for a non-standard location,
    set `STEAM_ROOT` first.
@@ -58,56 +62,63 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v4.4
+## What changed since v4.5
 
-- **The humanoid hardcore-HP fix now uses immunity, not status removal.** v4.4's
-  `RemoveStatus` strip was disproved in live testing: the difficulty route applied
-  a fresh `HEALTHBOOST_HARDCORE` instance after removal. v4.5 packs
-  `CHAOS_HUMANOID_HP_GUARD`, whose `StatusImmunity(HEALTHBOOST_HARDCORE)` prevents
-  that reapplication on **our humanoids only**. It is applied on every production
-  spawn path, with bounded readbacks and a load-time sweep; there is no removal
-  loop. Vanilla monsters and players do not receive the guard.
-- **The progression loader filename is fixed.** The lifted tables now load from
-  the engine-fixed `Progressions/Progressions.lsx`; the invented
-  `ChaosProgressions.lsx` name was silently not loaded. A live level-4 fighter
-  subsequently read 61/61 HP with its expected progression features, and the
-  production level-11 wave had its class kits.
-- **Non-humanoid budgeting is now curated and shared with wild ambushes.**
-  Per-monster threat costs, owner-reviewed first-host overrides/blocklist entries
-  (CreatureDB 528 → 484), and wild spending through the wave-budget pipeline are
-  included. These are initial beta values, not finished balance; type-mixing and
-  further curation continue after this release.
-- **More live humanoid subrace strings are mapped** for race/type/donor handling.
-  This is not a completed clothing fix: the fresh neutral `HalfElf_High` route and
-  the reported missing leggings still need visual verification.
+- **Spawn ownership tag channel.** A content-minted `CHAOS_Spawn` tag now rides
+  on every class-build and dressed template from creation and is set at runtime
+  on pool-mode spawns; both mechanisms were proven persistent across
+  save/reload. `!chaos_log` gained a tag column. Spawn identity tooling added: a
+  read-only server identity probe, a file-based spawn registry log, and the
+  discriminating tag probe v2 (`!chaos_tagprobe2`, including a zero-write
+  `readonly` mode that works on reloaded actors).
+- **Read-only visual/parent-chain auditor** with an expanded CharacterVisualBank
+  index (offline tooling; no game behavior change).
+- **Fixes:** invalid stat `Boosts` read in the spawn log; leader names kept ahead
+  of the delayed namefix; cambion clothing lookup routed by template entry;
+  three neutral humanoid race aliases mapped; native level labels on spawned
+  mobs.
+- **Invisible-spawn blocklist.** 11 pool entries whose body visual
+  (CharacterVisualResourceID) resolves in no shipped Visuals resource were
+  removed (CreatureDB 484 → 473) — they instantiated as invisible entities
+  (live-proven on the male cambion). Female cambions (Mizora-based, clothed)
+  remain; reviving the male cambion and the other blocklisted entries is parked
+  as a P3 backlog item.
+- **Clothing investigation closed.** Verdicts recorded in the repo docs: body
+  art is baked into the template's visual resource, equipment slots and LOOK log
+  lines are not proof of dressed/naked, and bare-body pool entries are dressed
+  by minted child templates with live-verified donor bodies. Leftover clothing
+  items (neutral HalfElf_High eye test, visual-index curation, native-template
+  clothing controls) are parked as P3.
 
-The v4.4 level gates, low-level budget overlays and **nemesis dev-only** gate are
-unchanged.
+The v4.4/v4.5 level gates, low-level budget overlays, humanoid HP immunity
+guard and **nemesis dev-only** gate are unchanged.
 
 ## Verification scope and beta notes
 
-- **Extended production evidence:** a fresh Honour reinforcement wave spawned 11
-  humanoids; all 11 logged and independently read guard active/applied `1/1` and
-  hardcore `0/0`. After an owner-approved save/reload, the same 11 GUIDs returned
-  with identical HP and the same status results. Fighter/sorcerer handles, HP and
-  boost entities remained stable through +10 seconds. Our Fiend and a vanilla
-  Myconid kept hardcore `1` with guard `0`; the host read `0/0` before and after
-  loading.
-- **Offline gates:** 24/24 Lua logic sims; 53 pytest tests + 9 subtests; 20 Lua
-  files with zero syntax errors; 2,144 fresh variant decisions; UCL lift
-  content-identity and 34/34 refs; 71 wiki spell-registry entries; boost-overlap,
-  pack-entry and strict workspace content audits pass; source treasure reports
-  0 errors and the 364 known warnings; observation links report 0 problems.
-- **Core is not included or production-tested in v4.5.** Extended is the variant
-  with the production evidence above.
-- **This fixes the failed hardcore-strip mechanism, not the underlying HP curve.**
-  Low-level class-grant HP calibration is still open and `ucl_hp_scale.txt` remains
-  at 1.0. Humanoids may still be too healthy at levels 3–4; please report unfair
-  fights with the log and save rather than assuming the balance work is finished.
-- **Clothing remains open.** The neutral `HalfElf_High` production route has not
-  had its visual eye test. Include variant, installed pak SHA256, full
-  `ChaosReinforcements.log`, live `modsettings.lsx`, and
-  save/party/location/race/sex/pack/template details with any clothing report.
+- **Offline gates:** 30/30 Lua logic sims plus Lua lint (24 files, 0 errors);
+  123 pytest tests + 1 skipped + 26 subtests; 2,144 variant decisions CHECK OK;
+  UCL lift content-identity OK with 34/34 refs; boost-overlap gate OK (178
+  CHAOST entries, 891 boost tokens vs 34 UCL tables); pack-entry gate PASS;
+  strict content audits 0 findings on **both** extracted paks; staged treasure
+  0/0 on both; workspace treasure 0 errors (364 known warnings); observation
+  links 0 problems.
+- **Pak verification:** both paks extracted and audited; Core 42 files /
+  Extended 50 files (the 8 extended-flagged stats files); all Lua, templates and
+  the Tags resource identical between variants (the 4 bytewise-differing .lsf
+  are repack artifacts — lsx round-trips identical); all 11 blocklisted entries
+  absent from both. The Extended candidate is content-identical to the
+  live-verified install-6 pak (SHA256 `654427d0…`).
+- **Production evidence:** Extended is the production-tested variant (install-6
+  live pass: forced-Fiend spawns rolled only visible, clothed female cambions;
+  zero invisible males). Core shares all Lua/templates/Tags with Extended but
+  its curated stats subset differs and it has **not** had a fresh v4.6 live
+  pass — report Core-specific issues with the pak SHA256 and full log.
+- **HP calibration is still open (P1).** `ucl_hp_scale.txt` remains at 1.0;
+  humanoids may still be too healthy at levels 3–4. Please report unfair fights
+  with the log and save rather than assuming the balance work is finished.
+- **Clothing is closed; leftovers are parked (P3).** Include variant, installed
+  pak SHA256, full `ChaosReinforcements.log`, live `modsettings.lsx`, and
+  save/party/location/race/sex/pack/template details with any appearance report.
 - **Nemesis remains dev-only.** The town/safe-place spawn investigation is still
   prioritized. One earlier beta mob also survived Despawn All; please report any
   recurrence with its log and GUID.

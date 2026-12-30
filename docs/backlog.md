@@ -160,6 +160,9 @@ when they graduate. Date each entry; delete when done or rejected.
   Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
   creature type) for composition control without per-monster curation.
+> **Parked 2026-12-30:** moved to PRIO 3 at the clothing
+> investigation close-out — see the PRIO 3 section above. Original entry kept for history.
+
 - **P1 — Race-alias mechanical fix VERIFIED; native-template clothing controls remain (obs031-4/031-5; local fix `38ab17a`, Extended installed `c169f248`, 2026-12-29 — MECHANICAL PASS).** `Dwarf_GoldHill` → `dwarf`, `Elf_HighElf` → `elf`, `Halfling_Lightfoot` → `halfling` are mapped in `RACE_TO_DONOR` and present in `HUMANOID_RACES` / `RACE_TO_TYPE=Humanoid`. Offline mutation/validation remains **15 HP/alias + 9 pack-route** expected pre-fix failures, then **157/157 + 748/748**, all **25/25** sims, **59 pytest + 9 subtests**, **6/6** generator tests and Lua lint; installed Extended is **823,258 / `c169f24836d041e21825090e1e25f58ef4993cd8b7e105d0098a47b6845d64be`**, **88/88**. Natural neutral group 1 now proves all three intended pack routes and raw level 1 / `CHAOS_HONOUR_BOOST=0` / guard `1` / hardcore `0` for each plus the Human control; registration is **1,958 CHAOST among 34,080**, 13 dress mappings. Exact roots are `Humans_Female_Zhentarim_Ranger`, `Elves_Female_High_Guard_Caster`, `Dwarves_Male_Hill_FlamingFist_Ranger` and `Halflings_Male_Zhentarim_Caster`. Screenshots show Elf/Halfling clothed despite empty garment slots, Dwarf naked with a real heavy crossbow, and Human naked with a real hand crossbow **and native-matching leather Breast**. **Human is the next decisive control:** his root directly declares `EQP_Longbow_Leather`, whose `ARM_Leather_Body` exactly matches the equipped leather; the mod weapon table supplies only weapons. Item sources are tied, but native-pack timing/composition is unproven. Next needs owner approval for a direct temporary spawn of that exact root with no `EquipMob`/pack/faction/status/save, then gear/screenshots and explicit temporary cleanup; repeat Dwarf if useful. Real combat-discovery `enemy: … type Humanoid` also remains pending because the neutral group produced none. Do not use parent overrides or infer visuals from empty slots/`LOOK`; any settled pack A/B still needs separate approval. Evidence: `docs/disposable-text/031-4-review.md`, `031-4-console.txt`, `screenshots/031-4/manifest.md`, `build/obs031-4-verify.txt` (**101/101**), `build/obs031-4-console-template-verify.txt` (**91/91**), and the earlier `031-3-review.md` / `build/obs031-verify.txt`.
 - **P1 — UCL lift loader fix VERIFIED; production HP calibration next (2026-12-29).** Obs 027 proved the cloned CHAOST progressions were not applied (L4 fighter 19/19 = Vitality only). The engine binary lists the fixed `Progressions/Progressions.lsx` resource path; our invented `ChaosProgressions.lsx` was present but its tables were not applied, so the fixed-name rename was applied and then verified in-game. Branch `fix/ucl-progression-load` renames the bank and repairs repeat `--apply`/`--check` (including mutation tests); offline Core+Extended packs pass and list the fixed path. **Owner authorized the Extended swap; it is installed (810,204 bytes, extracted files hash-match the workspace), and obs 027-2 passed:** a fresh baseline L4 fighter read 61/61 with progression passives visible in `Screenshot_20261229_120221.png`. Next: measure a fresh production wave mob and actual strip behavior, then calibrate the low-level HP bands; keep HP factors at 1.0 until those readings exist. Details and the separate `HalfElf_High` missing-pants finding are in the newest HANDOVER entry.
 - **P1 — Lift the UCL dependency closure into our own pak (owner-approved
@@ -276,6 +279,21 @@ when they graduate. Date each entry; delete when done or rejected.
   gated to host ~8, not L1. The same donor-mint route could revive the other 10
   blocklisted entries if ever wanted. Evidence: docs/disposable-text/040-6-analysis.md,
   GOTCHAS §15, HANDOVER obs040/041 entries.
+
+
+- **P3 — Clothing investigation close-out leftovers (parked 2026-12-30 at
+  close-out; owner: "park all as P3").** Three items moved out of active
+  priority, pointers preserved: (a) **neutral HalfElf_High eye test** — natural
+  rolls only (never `type Humanoid`, which disables neutral rolls), expect
+  `equip: LOOK EQ_Underwear_HalfElves` + visible pants/boots; originally tracked
+  in the HANDOVER obs031 entries and the P1 UCL-lift entry below;
+  (b) **visual-index curation** — `tools/visual_chain_audit.py --strict` is
+  expected to fail until curation is done; see the "Visual chain audit
+  follow-ups" section below and docs/visual-chain-audit.md; (c) **native-template
+  clothing controls** — the former P1 item "Race-alias mechanical fix VERIFIED;
+  native-template clothing controls remain…" below (the Human decisive-control
+  direct-spawn test needs separate owner approval). Verdicts that closed the
+  investigation live in HANDOVER (2026-12-30 close-out entry) + GOTCHAS §15.
 
 ## Visual chain audit follow-ups (2026-12-29)
 
