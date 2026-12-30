@@ -363,6 +363,15 @@ ideas under discussion (2026-12-26)" and "v3.44 class roster" below.)
 - **Balancing routine items** — run `grow_race_to_type.py` after long sessions;
   lvl-2 gate playtest; budget formula vs real 6–8 party; `MOB_HP_BOOST` migration.
   Detail: "Balancing / tuning".
+- **Source-block cleanup + 24 legacy subtable rows** — needs separate owner
+  authorization; the 200/200 review queue itself is closed. Detail: "Repo layer-file
+  cleanup" (treasure curation + pack-gate integration entry).
+- **Ability edits + source migration** — the owner's ability edits and the eventual
+  migration into a minimal set of clearly named files remain open. Detail: "Repo
+  layer-file cleanup" (attribution entry) + `docs/HANDOVER.md`.
+- **Bare engine categories in the treasure gate** — outside
+  `validate_staged_treasure.py`'s scope today; need separate semantics if desired.
+  Detail: "Repo layer-file cleanup" (treasure gate entry).
 
 Parked (owner verdict: no action unless it resurfaces; each carries its own note
 inline in the sections below): escalation-ladder XP farming, save-restored-fight
