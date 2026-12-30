@@ -24,8 +24,11 @@
   audits 0 findings both paks, staged treasure 0/0 both. **NOT installed in the
   profile** (needs owner approval with BG3 closed, pak-switch.sh) — **next: owner
   installs + beta tester re-tests wave sizes at lvl<5 and 5–7** (expect ~+33%
-  budget; report with log + pak SHA256). See the release commit for PR/tag/release
-  pointers once published.
+  budget; report with log + pak SHA256). **PUBLISHED 2026-12-30:** PR #70 merged
+  to main (merge 9e50654), annotated tag v4.7 pushed, GitHub release live at
+  https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.7 with
+  ChaosReinforcements-Core-v4.7.zip (602,805 B) +
+  ChaosReinforcements-Extended-v4.7.zip (631,176 B).
 - **CLOTHING INVESTIGATION CLOSED (2026-12-30, on release/v4.6 prep branch).**
   Verdicts, durable in GOTCHAS §15 + docs/visual-chain-audit.md: (1) body art is
   BAKED into the root template's CharacterVisualResourceID — the CVRID and the
