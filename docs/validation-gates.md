@@ -16,6 +16,14 @@ list: docs/release-cycle.md section 2.
   names or dangling `I_`/`T_` refs; `--strict` escalates warnings); after variant
   staging also run `python3 tools/validate_staged_treasure.py <staged-Public>`
   (catches variant-only dangling refs from skipped custom content; manual gate today)
+- Donor-inherited loot: `python3 tools/scan_donor_treasures.py [--md docs/donor-treasures.md]
+  [--strict]` — scans every template the mod can spawn (CreatureDB ids, Lua
+  `Name_UUID` refs, shipped template MapKeys + parents) against the live paks'
+  RootTemplates for binary `Treasures`/`TradeTreasures` nodes and cross-checks the
+  rolled tables against `variant-manifest.txt` (drop-chains.md §14). Default extracts
+  from the live game paks via divine.sh; `--lsx-dir DIR` reuses pre-converted dumps.
+  Report-only by default; `--strict` exits 1 when any donor rolls loot. Fixtures:
+  `python3 tools/test_scan_donor_treasures.py -v`
 - Story goals: channel **dormant** — no goal files to validate (removed 2026-12-26).
   Tooling remains for a revival: `tools/check_goal.py` / `tools/compile_goals.py`
   (grammar + per-rule compile gates; both report "no goal files" today),

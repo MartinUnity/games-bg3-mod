@@ -75,6 +75,9 @@ file before acting on any of these.
   silently drop fields/actions — obs #019).
 - ⚠️ Stats categories are **file-name keyed** (`new equipment` only from `Equipment.txt`,
   loot only from `TreasureTable.txt`); SE has no read API — the pak listing is the witness.
+- ⚠️ Spawn donors can carry binary `Treasures`/`TradeTreasures` nodes — mobs roll extra
+  vanilla loot tables nobody wired (49 donors today; scan: `tools/scan_donor_treasures.py`,
+  details: drop-chains.md §14, list: docs/donor-treasures.md).
 - ⚠️ Visuals: body art BAKED into `CharacterVisualResourceID` (naked spawn = CVRID
   question, not a pack one); `VisualTemplate=""` + no own CVRID = invisible mob;
   parent/donor ids = root-template **MapKeys**. Dress layer: `tools/gen_look_templates.py`.
@@ -163,7 +166,9 @@ wired — they are the project's memory.
 - `console-commands.md` — every `!chaos*` command (§1 table is the authority).
 - `lua-modding.md` — SE fundamentals; `vendor/bg3se-Lua-API.md` — vendored API (**grep
   before using any `Ext.*`/`Osi.*` name**); `spells-categories.md`; `wiki-dumps/`.
-- `drop-chains.md` — drop-side loot (most current treasure doc); `item-chains.md` —
+- `drop-chains.md` — drop-side loot (most current treasure doc; §14 = donor-template
+  Treasures channel); `donor-treasures.md` — generated list of spawn donors rolling
+  template treasure tables (regenerate: `tools/scan_donor_treasures.py`); `item-chains.md` —
   vendor-side (trust drop-chains §5/§6); `larian_treasuretables_description.md` — format ref.
 - `encounters.md` — every route to add mobs/encounter pressure; read before designing.
 - `spawn-chains.md` — Osiris goal channel (dormant); §1/§3 verdicts predate E8/E8b — read

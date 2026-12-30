@@ -2,6 +2,42 @@
 
 ## Open right now
 
+- **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
+  reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
+  The item is `QUEST_FOR_SussurBark` (display name verified via the game's
+  english.loca), a StoryItem for the Act 2 `FOR_IncompleteMasterwork` forge quest.
+  Verified against the LIVE game paks (Patch 8 HF11), not just repo extracts: it is in
+  NO layer's `TreasureTable.txt`, has no `ObjectCategory`, is in no `Equipment.txt`,
+  and is referenced nowhere in our Lua, shipped templates, packs, or any of the three
+  released variant paks — vanilla places it only as world pickups at the Sussur tree
+  (`S_UND_SussurBark_…`, `WLD_Main_A`). **Next step: ask the tester for (1) his mod
+  list + load order, (2) where the fights happened (Act 2 Sussur tree → ground-pickup
+  sweep is plausible), (3) the item tooltip text, (4) whether other quest items drop
+  too.** Most likely explanations: another installed mod injecting quest items into
+  shared tables (our mobs roll vanilla tables constantly, so they would show it
+  first), or area-loot attribution near the tree.
+- **NEW LOOT CHANNEL DOCUMENTED + GATED — donor templates carry binary
+  `Treasures`/`TradeTreasures` nodes** (root-template attribute, not story goals;
+  drop-chains.md §1 corrected in new §14, GOTCHAS §19). Scan of all 25,560 live
+  root templates vs every template we spawn: **49 character donors roll treasure
+  tables** (e.g. Intellect_Devourer→`Monster_IntellectDevourer`, ~19
+  githyanki/duergar→`CRE_Gith_Generic`/`UND_Duergar_Generic` trade). None of those
+  tables is manifest-overridden today, so the loot is vanilla-only — but this is the
+  route any OTHER table-injecting mod would use to reach our mobs. Deliverables:
+  `tools/scan_donor_treasures.py` (+ 9 fixtures in `tools/test_scan_donor_treasures.py`,
+  incl. a regression test for Divine's `<node id="">` empty-id lsx quirk),
+  generated `docs/donor-treasures.md`, docs updates (drop-chains §14, GOTCHAS §19,
+  validation-gates, AGENTS.md landmine one-liner). Open question: whether
+  `ParentTemplateId` inheritance re-rolls a parent's nodes at runtime (unverified).
+- **EAGLE/GNOLL RING "MISMATCH" RESOLVED — false alarm from stale build paks.**
+  `build/final-audit-current/` paks (2026-12-27 10:53) predate the `9dcaf9a` skip and
+  batch 091–103 curation (199 tables, Eagle/Gnoll rings still in). The RELEASED
+  `install/ChaosReinforcements-Extended.pak` v4.8.1 (SHA256 `4d32f6c3…`) has 82
+  tables = exactly the manifest's 82 `extended` treasuretable rows, with
+  `Monster_Eagle`/`Monster_Gnoll` absent — §7's skip decision verified in the shipped
+  bytes. Rule going forward: audit `install/` released bytes, never `build/`
+  leftovers (recorded in drop-chains §14 + GOTCHAS §19).
+
 - **INSTALL-11 DONE — RELEASED v4.8.1 Extended pak INSTALLED (2026-12-30 21:42 CET,
   owner-approved, BG3 confirmed closed; variant swap Extended v4.8 → v4.8.1 release).**
   Installed `ChaosReinforcements-Extended.pak` SHA256 `4d32f6c3…` (899,622 B) —
