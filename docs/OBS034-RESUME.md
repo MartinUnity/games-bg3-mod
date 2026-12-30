@@ -257,7 +257,7 @@ Live-only unknowns that plain-table stubs cannot settle: actual `IsDead` return 
 `ClearTag` existence/effect, real `Tag.Tags` storage and `ipairs` semantics, `SetTag`
 acceptance, timer survival across level transitions, and SE userdata/lifetime behavior.
 
-## 5. Next gate — OWNER DECISION: content-minting research/design (OBS036 DONE; tag channel characterized)
+## 5. Next gate — OWNER DECISION: tag-minting design (research DONE; proposal in docs/tag-minting-research.md)
 
 **Outcome 2026-12-30 (steps 1–4 below were executed):** install-2 verified; owner spawned a
 fresh Humanoid tier-2 group (four living members), ran `!chaos_log`, then `!chaos_tagprobe
@@ -294,12 +294,16 @@ skip + bounded retry → known-clear=CLEARED, no residual). Spawn log still `war
 statReadErrors=0`.
 
 **Next gate — OWNER DECISION (no build/install without fresh explicit approval):**
-1. **Content-minting research (recommended next):** investigate how vanilla content defines
-   tag names (GUARD_0b52f35e-…, AVATAR_306b9b05-… `NAME_UUID` shape) — which stats/template/
-   other channel mints an engine-known tag — then design a content-minted `CHAOS_Spawn` tag
-   with regressions. This is the production route now that runtime SetTag is proven to work
-   for engine-known names. Research is read-only; any design/build/install needs separate
-   approval.
+1. **Tag-minting design (research COMPLETE 2026-12-30):** the minting channel is
+   `Public/<Layer>/Tags/<uuid>.lsf` (Name+UUID+loca handles+Categories; full IsTagged form =
+   `Name"_"UUID`). Proposal in `docs/tag-minting-research.md`: Option A (recommended) — mint
+   a `CHAOS_Spawn` Tags resource (frozen UUID `7dbec34c-…`) + add its UUID to CHAOST
+   root-template Tags nodes via `gen_teams.py` (creation-time tagging; save/reload free);
+   Option B — runtime SetTag with the minted name (async-sync caveats). **Landmine found:
+   `pack_mod.sh` converts only `*/RootTemplates/*.lsx` — a staged `Tags/*.lsx` would load as
+   nothing; the design must patch that glob or ship pre-converted .lsf.** Both options need
+   the conversion patch, loca entries, variant curation, and a live obs 037 verification
+   (incl. save/reload). GOTCHAS updated.
 2. **Optional probe patch:** compute the v2 RESULT `known-set` from ANY post-write observation
    (including delayed watchers) instead of immediate readbacks only — the obs 036 report shows
    the immediate-only summary is a conservative false negative. Small code change + sim update
@@ -413,6 +417,7 @@ docs/OBS034-RESUME.md                 this resume guide
 docs/HANDOVER.md                     newest state-of-play entry
 docs/console-commands.md             §3.19 identity/log; §3.20 tag probe
 docs/GOTCHAS.md                      live enumeration, broken tag, stat Boosts findings
+docs/tag-minting-research.md         tag minting channel research + design proposal (OBS036 follow-up)
 docs/despawn-all-switch.md           despawn remains registry-only
 docs/backlog.md                      P2 identity entry and older priorities
 ```

@@ -2,6 +2,26 @@
 
 ## Open right now
 
+- **TAG MINTING RESEARCH DONE — design proposal awaits owner decision (2026-12-30, branch
+  `feat/visual-chain-audit`; read-only research, nothing built/installed).** Found the
+  minting channel: **`Public/<Layer>/Tags/<uuid>.lsf`** — one resource per tag (region/node
+  id="Tags") with `Name` (FixedString) + `UUID` (guid) + Description + DisplayName/
+  DisplayDescription (loca handles) + Icon + Categories (Code/Dialog/Story/DialogHidden) +
+  optional Properties. The full `IsTagged` form is `Name"_"UUID`; template Tags nodes use
+  `type="guid"`; components store raw UUIDs. Vanilla counts: Shared 539 / SharedDev 95 /
+  Gustav 94 / GustavDev 303 tags. Stats do not define tags. **Pipeline landmine found:
+  `pack_mod.sh` auto-converts only `*/RootTemplates/*.lsx` — a staged `Tags/*.lsx` would not
+  be converted and would load as nothing; any design must patch that glob or ship
+  pre-converted .lsf.** Loca handles come from our `ChaosReinforcements.xml` → convert-loca
+  pipeline. Proposal (`docs/tag-minting-research.md`): **Option A (recommended) — mint a
+  `CHAOS_Spawn` Tags resource (frozen UUID `7dbec34c-…`, the probe candidate) + add its UUID
+  to CHAOST root-template Tags nodes via `gen_teams.py`** (creation-time tagging; IsTagged
+  0/1 both forms; save/reload free) vs Option B (runtime SetTag with the minted name;
+  async-sync caveats). Both need the pack-script conversion patch, loca entries, variant
+  curation, and a live obs 037 verification (incl. save/reload). GOTCHAS updated with the
+  channel + conversion landmine. **Next: owner decision — approve Option A design work
+  (build/install still separate approvals), Option B, both, or hold.** The OBS036 entry
+  below remains the live-evidence record.
 - **OBS036 LIVE: TAG CHANNEL FULLY CHARACTERIZED — `SetTag` EXISTS (2-param), KNOWN NAMES
   ACCEPTED, UNKNOWN NAMES REFUSED, COMPONENT SYNCS ASYNC; CONTENT-MINTING IS THE PRODUCTION
   ROUTE (2026-12-30, branch `feat/visual-chain-audit`; installed Extended `64fef1c8…`

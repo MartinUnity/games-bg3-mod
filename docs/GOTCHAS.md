@@ -1689,6 +1689,18 @@ Consequences:
   statements that this tag works or survives saves are superseded. Do not build tag-based
   despawn/metadata until a content-minted tag is designed and approved; any tag-based logic
   must tolerate the async component sync (never judge a write by an immediate component read).
+- **Engine-known tag names are minted by `Public/<Layer>/Tags/<uuid>.lsf` resources
+  (OBS036 research, 2026-12-30).** One resource per tag (region/node id="Tags"): `Name`
+  (FixedString, e.g. "GUARD") + `UUID` (guid) + Description + DisplayName/DisplayDescription
+  (TranslatedString loca handles) + Icon + Categories children (Code/Dialog/Story/
+  DialogHidden) + optional Properties. The full `IsTagged` query form is `Name"_"UUID`
+  (GUARD_0b52f35e-…); the raw UUID form also works; template `Tags` nodes reference tags as
+  `type="guid"` and components store raw UUIDs. Vanilla counts (old full unpack): Shared 539,
+  SharedDev 95, Gustav 94, GustavDev 303. Stats do NOT define tags. **Pipeline landmine:
+  `tools/pack_mod.sh` auto-converts only `*/RootTemplates/*.lsx` to .lsf — a staged
+  `Tags/*.lsx` would NOT be converted and would load as nothing (binary-.lsf-only rule);
+  any tag-minting design must patch that glob or ship pre-converted .lsf.** Full research +
+  design proposal: `docs/tag-minting-research.md`.
 - **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
   `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
   stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits
