@@ -268,13 +268,15 @@ files. It covers inheritance and slots, own/inherited `VisualTemplate=""` semant
 equipment-race classification with and without bank entries, live-dressed composition,
 offline gaps, root-versus-donor evidence scope, live-dress dedup, CHAOST coverage,
 idempotent load, symlinked inputs, GUID normalization, unused evidence, structural
-errors, layer conflicts, full-XML signature metadata exclusions, the exact Divine bank
-shape, unranked layers, output safety, deterministic reports, and exit gates.
+errors, layer conflicts, full-XML signature metadata exclusions and GUID case
+normalization, the exact Divine bank shape, unranked layers, output safety,
+deterministic reports, and exit gates.
 
 `tools/test_expand_visual_index.py` independently covers region filtering, non-Resource
 rejection, per-layer merging, duplicate preservation, output overlap refusal, label and
-layer validation, empty/all-invalid failure, false markers, strong and legacy sidecars,
-malformed returncode-0 output, conversion failure/timeout cleanup, atomic staging
+layer validation, empty/all-invalid failure, false markers and wrong-tag Resources,
+strong and legacy sidecars, malformed cache recovery and returncode-0 output,
+conversion failure/timeout cleanup, atomic staging
 cleanup, missing version fallback, and two-run byte determinism with resume. A fake
 Divine executable keeps these tests hermetic; real Divine conversion was separately
 verified byte-identical against the existing Gustav LSX.
@@ -339,8 +341,8 @@ CharacterVisualBank definition. They remain gaps, not confirmed defects.
 - The canonical build and a no-op resume build produced byte-identical versions of all
   13 root/visual LSX files and `index-manifest.json`; the resume reused 130/130
   strong-sidecar conversions.
-- Fixtures: 15 builder + 28 auditor tests. Full suite: **101 passed, 1 skipped,
-  26 subtests**. The opt-in real-default smoke also passes all 28 auditor tests.
+- Fixtures: 17 builder + 29 auditor tests. Full suite: **104 passed, 1 skipped,
+  26 subtests**. The opt-in real-default smoke also passes all 29 auditor tests.
 - `lint_lua`: 20 files, 0 errors. `git diff --check`: clean.
 
 Treat these counts as the drift anchor: after intentional template/evidence/index
