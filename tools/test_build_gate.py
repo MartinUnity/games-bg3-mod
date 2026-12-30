@@ -197,6 +197,13 @@ case "$action" in
       printf 'fixture-entry-%s\n' "$index"
     done
     ;;
+  convert-resource)
+    # OBS036: RootTemplates AND Tags masters convert lsx -> lsf at pack time
+    printf 'fake lsf\n' > "$dest"
+    ;;
+  convert-loca)
+    printf 'fake loca\n' > "$dest"
+    ;;
   *) printf 'unexpected fake Divine action: %s\n' "$action" >&2; exit 2 ;;
 esac
 """,
@@ -251,6 +258,26 @@ esac
         self.assertIn("create-package", self.divine_log.read_text(encoding="utf-8"))
         self.assertTrue((out / "ChaosReinforcements.pak").is_file())
         self.assertNotIn("curation gate failed", result.stdout + result.stderr)
+
+    def test_workspace_pack_converts_roottemplates_and_tags_lsx(self):
+        # OBS036 tag minting: the lsx->lsf conversion glob must cover Tags masters
+        # too, or a staged Tags/*.lsx would load as ZERO tag names and runtime
+        # SetTag/IsTagged would keep refusing the minted name (binary-.lsf-only).
+        rt = self.workspace / "Public/ChaosReinforcements/RootTemplates"
+        rt.mkdir(parents=True)
+        (rt / "Fixture.lsx").write_text("<save/><!-- fixture -->\n", encoding="utf-8")
+        tg = self.workspace / "Public/ChaosReinforcements/Tags"
+        tg.mkdir(parents=True)
+        tag_file = "7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx"
+        (tg / tag_file).write_text("<save/><!-- fixture -->\n", encoding="utf-8")
+        out = self.root / "out-tags"
+        result = self.run_pack("--out", str(out))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        log = self.divine_log.read_text(encoding="utf-8")
+        self.assertIn("convert-resource", log)
+        self.assertIn("RootTemplates/Fixture.lsx", log)
+        self.assertIn(f"Tags/{tag_file}", log,
+                      "Tags/*.lsx masters must be converted to .lsf at pack time")
 
 
 if __name__ == "__main__":

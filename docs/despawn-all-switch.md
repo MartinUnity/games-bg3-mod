@@ -39,23 +39,40 @@ owner remembered:
   command, e.g. `!chaos_toggle` / `!chaos_menu`): `!chaos_despawn` calling the same Lua
   function. Console commands work without re-packing; the panel button needs a repack.
 
-## 2. What "all mobs we spawned" enumerates (no world iterator exists)
+## 2. What "all mobs we spawned" enumerates today (live enumeration proven; despawn registry-only)
 
-The vendored SE API has **no world-wide entity iterator** (`Ext.Entity.Get(guid)` is
-per-guid only; no `GetAll`). Enumeration must come from the mod's own registries:
+The 2026-12-27 conclusion that the SE API had **no world-wide entity iterator** was based on
+the abbreviated v30 vendored document and is superseded. OBS034 live-proved the registered
+server commands from `1734a16` / `e0fd58f` on installed Extended `e4d7a816…`:
+`GetAllEntities`, `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`,
+`GetEntitiesAroundPosition`, `HandleToUuid`/`UuidToHandle`,
+`Ext.Vars.GetEntitiesWithVariable`, and `Ext.Timer.ClockEpoch` all answered as functions.
+ServerCharacter and around-position handle→GUID routes had zero errors; nine production spawns
+raised the global scan exactly +9. Raw console Lua remains the client VM.
+
+**Current production despawn is still unchanged and registry-only.** The live API proof does
+not establish tagged-orphan coverage, and the current `CHAOS_Spawn` ownership tag is broken:
+registry-positive queries returned nil and the real component lacked the tag. Local `bd841a2`
+adds a supervised server set/clear probe, but it is not installed. Do not wire world enumeration
+or tag sweeps into despawn until that probe and a separately approved production design settle
+the ownership channel. `!chaos_log` remains a read-only registry/ledger union, not a despawn
+source expansion. See GOTCHAS and `console-commands.md` §3.19–§3.20.
 
 | Source | Where | Covers |
 |---|---|---|
 | `SPAWNED` registry | Common.lua (`markSpawned`/`isSpawned`, in-memory, both guid shapes) | every wave + wild + nemesis spawn this session |
-| `CHAOS_Spawn` tag | `tagAsOurs`/`isOurs` (persists in saves) | spawns from earlier sessions — but no way to *scan* for tagged entities without an iterator; only usable per-guid |
+| `CHAOS_Spawn` tag | `tagAsOurs`/`isOurs` — **BROKEN in OBS034; old save-persistence claim disproven** | no proven coverage; real `TagComponent` lacked the tag and registry-positive `IsTagged` returned nil |
 | wild `groups` table + `ChaosGroups` ledger | Wild.lua (`GROUP_LEDGER_VAR`) | wild pack members, incl. adopted-after-load |
 | nemesis roster | Nemesis.lua `ChaosNemesis` ledger + `NEM_ACTIVE` | nemesis party members |
 | gear ledger owners | Common.lua `ChaosLeakedGear` (`item|owner` entries) | any spawned mob that was equipped (owner guids) |
 
-Design consequence: despawn-all = union of those sources, dedup by raw guid. Limitation
-to note: a spawn whose registry entries were all lost (very old save) but that still
-carries the tag would be missed — acceptable, and the tag check can still be applied
-per-guid for anything the registries do name.
+Design consequence: despawn-all = union of the working registry/ledger sources, dedup by raw
+guid. Current limitation: a spawn whose registry entries were all lost (very old save) can be
+missed. The old tag fallback cannot be relied on to recover it—OBS034 disproved the claim that
+`CHAOS_Spawn` arrives/persists. `!chaos_identityprobe` is installed and live-proven for bounded
+enumeration, but is not wired into despawn; `!chaos_log` also remains a registry/ledger union
+rather than a world scan. Local `bd841a2` is the next supervised tag diagnostic, not a production
+fix.
 
 **Filestore follow-up (owner suggestion, checked 2026-12-27):** the profile
 `Script Extender/` dir holds `ChaosReinforcements.log` (current session only — overwritten
@@ -63,7 +80,11 @@ every session), `ChaosReinforcements.settings` (panel state), `ChaosReinforcemen
 `Chaos_root_templates.txt` (32k template GUIDs, not spawn instances), `Chaos_gear_dump.txt`
 (one-shot v3.39 probe: item guids + **owner guids** of equipped spawns — probe-scoped),
 `Chaos_leak_persist.txt` (actor+item guids, only while the persist probe runs; currently
-empty), `Chaos_race_dump.txt`, `Chaos_probe.log`. The **ledgers themselves are NOT files** —
+empty), `Chaos_race_dump.txt`, `Chaos_probe.log`. Installed checkpoints `1734a16` / `e0fd58f` add
+`Chaos_identity_probe.txt` (bounded live server-VM enumeration evidence) and `Chaos_spawn_log.txt`
+(deterministic registry/ledger union + live reads); both are diagnostic reports, not despawn
+registries. Local `bd841a2` adds the overwritten-per-run `Chaos_tag_probe.txt`, but is not
+installed. The **ledgers themselves are NOT files** —
 `readLedger`/`writeLedger` (Common.lua) store them as savegame mod variables with a
 user-variable fallback on the host (`ChaosUL_*`), probed at runtime via
 `resolveBackend()`/`storeRead`/`storeWrite`. Conclusion: the filestore gives supplementary
@@ -131,11 +152,11 @@ A despawn-all must clear every structure that remembers the mobs, or the v3.59 l
 - Nemesis: `ChaosNemesis` roster + `NEM_ACTIVE` — and **disarm the phase-3 death chain**
   (the 500 ms IsDead poll would otherwise try to Resurrect deleted guids; pcall-guarded
   but noisy).
-- Tags: `SetTag` adds `CHAOS_Spawn`; whether a tag can be removed (RemoveTag existence
-  unverified) — if not, cleared registries are what matters, since `isOurs` checks the
-  registry first and the tag only as fallback... note: `isOurs` falls back to the tag, so
-  a despawned-but-still-tagged guid that somehow persists would still read as ours —
-  verify tag removability or accept it (deleted guids are gone anyway).
+- Tags: the old assumption that `SetTag` adds a persistent `CHAOS_Spawn` is **disproven by
+  OBS034**; do not design cleanup around that channel. Local `bd841a2` tests one GUID-suffixed
+  candidate with server-side `SetTag`/`ClearTag` and actual component readback, but is not
+  installed and is not a production change. Cleared registries/ledgers remain the current
+  hygiene mechanism; any future tag fallback needs proven write, removal, and persistence.
 - Corpses: decide explicitly — leave them (current reapGroup behavior) or reap them too
   (§3.8 kill mode proves corpse reap is clean). Owner call.
 
@@ -257,8 +278,10 @@ touched); **nemesis sweep + full reset**.
 - **Nemesis re-arm note** (answered during implementation): after the sweep the nemesis
   system is NOT disabled — the trigger ledger and budget are cleared, so it re-arms fresh
   on its next trigger roll. The switch resets it; disabling it stays a separate concern.
-- **Limitation** (unchanged from §2): mobs that are ours but in NO registry (true orphans
-  from old saves) cannot be enumerated — this SE build has no world entity iterator.
+- **Limitation** (current production design): mobs that are ours but in NO registry (true
+  orphans from old saves) cannot be enumerated by the existing registry union. World-enumeration
+  APIs are now live-proven (§2), but they are not wired into despawn and the old `CHAOS_Spawn`
+  recovery tag is broken; local `bd841a2` is the next supervised server diagnostic, not installed.
 - In-game test steps (pak built + installed from this branch, previous pak backed up as
   `ChaosReinforcements.pak.pre-despawnall-backup`):
   1. Reload the game/load a save — the obs #020 save is ideal (3 wild packs + gear + a

@@ -17,8 +17,9 @@ not into the console window — watch it live with
 tail -f "/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/ChaosReinforcements.log"
 ```
 
-Every command works without re-packing; force overrides are memory-only (cleared on
-game restart, nothing persisted).
+Once the containing pak is installed, commands work without re-packing; force overrides are
+memory-only (cleared on game restart, nothing persisted). Newly added commands still require
+the approved build/install noted in their entries.
 
 ## 1. At a glance
 
@@ -31,7 +32,7 @@ game restart, nothing persisted).
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | obs #011 dress check, v3.98 shape: spawn the bare pool template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, each labelled `LOOK <label>` above its head, and say whether that entry is live in the pool or probe-only (4 ladders since v3.100: vampire + the human stems Commoner/Guard/Harper); optional 2nd arg gives them all a pack (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (23 installed filters: 13 live pool mappings + 10 probe-only, including `H2IconFemale` as filter 23); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -42,6 +43,11 @@ game restart, nothing persisted).
 | `!chaos_despawn [nocorpses\|nonemesis]` | **Despawn everything this mod spawned** (v4.2, docs/despawn-all-switch.md §9): wild packs (tracked + adopted), reinforcement leftovers in the spawned registry, nemesis party members (disarmed + fully reset FIRST so the death→resurrect→flee chain cannot undo the sweep), our corpses (body takes its loot), and loose gear our mobs dropped. One delete path (`RequestDeleteTemporary`, `SetOnStage` fallback), dedup by raw guid, host skipped; registries + ledgers cleared so a save/load cannot resurrect or double-count. Toast + log summary. `nocorpses` keeps our bodies (lootable), `nonemesis` leaves the nemesis party alone. Vanilla actors are never touched — every guid comes from our own registries/ledgers. Also on the settings panel as **Chaos: Despawn All** (§2) | n/a (direct delete) |
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 | `!chaos_kit [guid]` | Live kit inspector (v3.73) — what the **engine** thinks a mob is: level/HP, post-progression abilities, the shipped kit from the stat's `DefaultBoosts`, then the live spellbook + action resources (§3.10) | nothing, read-only |
+| `!chaos_gear [guid]` | Read-only actual-equipment witness (obs028): host by default or a specific GUID; logs identity + default equipment set, every weapon/armor slot as item GUID + `Osi.GetTemplate` template, EMPTY vs ERROR, and independent weapon/shield API controls (§3.10d) | nothing, read-only |
+| `!chaos_identityprobe [radius]` | Read-only registered **server-VM** identity/enumeration probe: API types, host passive/tag controls, registry positive control, ServerCharacter/around-position/UUID-map/variable scans, handle→GUID routes, raw nil/0 shapes, bounded errors and samples. Writes `Script Extender/Chaos_identity_probe.txt` (default radius 30, scan cap 5000, sample cap 25) (§3.19) | nothing; report + mod log only |
+| `!chaos_log [all]` | Read-only deterministic spawn-registry dump to `Script Extender/Chaos_spawn_log.txt`: canonical GUID union of eight in-memory/persistent sources, aliases/groups/names, live HP/abilities/statuses/spells/stats/gear. Host skipped; name ledger is **not** leader proof; no `leaders` filter (§3.19) | nothing; report + mod log only |
+| `!chaos_tagprobe <guid>` | **MUTATING OBS034 diagnostic — local commit `bd841a2`, NOT installed / approval pending.** On one explicit **living, registered, non-host mod spawn**, persists a report before writing, tries the hardcoded GUID-suffixed candidate `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3`, reads full/raw `IsTagged` + actual `Tag.Tags`, then synchronously `ClearTag`s before any timer; +500ms/+2s cleanup readbacks with at most one retry (§3.20) | one candidate SetTag/ClearTag pair (plus bounded cleanup retry) on that actor only; no spawn/delete/save/status/gear/level/faction/registry writes |
+| `!chaos_tagprobe2 <guid> [readonly]` | **MUTATING OBS035 diagnostic + READ-ONLY witness mode — INSTALLED (install-3/4); obs 036/037 live.** Mutating mode: one explicit **living, registered, non-host mod spawn**, report-before-write fail-closed, IsTagged controls, SetTag arity discrimination on a nonexistent GUID, unknown-candidate + known-tag writes with async-aware cleanup (§3.21). `readonly` mode: **zero writes**, skips the registry gate (works on reloaded/unregistered actors), dumps component scan + candidate IsTagged full/raw + legacy bare-name contrast to a SEPARATE report `Chaos_tag_read.txt` (§3.21) | mutating: one supervised write/clear cycle on that actor only; readonly: nothing |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -239,10 +245,17 @@ double-slots bug: the owner could only see the volume by counting casts in a fig
   no members → it says so and hints `!chaos_force spawn on`.
 - `!chaos_kit <guid>` — that specific character.
 
-Output lines (all in ChaosReinforcements.log): stat name + level + HP; abilities
-(`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the shipped kit from the
-stat's `DefaultBoosts` (spells / passives / slot-boost groups); then the live side —
-`live spellbook (N): …` (entity `SpellBook.Spells`) and `live resource <k> = …` lines
+Evidence caveat (obs033-3): the nearest-member form logs the selected GUID, but the explicit
+`<guid>` form does not repeat its target in the mod log. When HP/name/status evidence must be
+bound to one actor, paste the console command and raw answers together (or use the nearest-member
+form); the kit block alone is not same-GUID proof.
+
+Output lines (all in ChaosReinforcements.log): stat name + level + HP; `chaos_kit: name:`
+with the rendered display name (compare a native `[L<n>]` suffix against the independent
+level); abilities (`Str 16, Dex 17, …` via `GetAbility` — post-progression values); the
+shipped kit from the stat's `DefaultBoosts` (spells / passives / slot-boost groups); then
+the live side — `live spellbook (N): …` (entity `SpellBook.Spells`) and
+`live resource <k> = …` lines
 (entity `ActionResources`, bounded dump). The live-side reads are shape-defensive: if a
 component's shape surprises us, the log prints the property names instead of dying — paste
 that line back and the next build targets them. Identity lines use Osi queries only
@@ -256,9 +269,11 @@ donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `g
 (default `EQP_Duergar_ScaleMail`). v3.81 use: probe our randomized look-set packs
 (`CHAOS_EQ_*`, see `Stats/Generated/Equipment.txt`) per race before judging
 a full squad, e.g. `!chaos_packtest CHAOS_EQ_Plate halfling_m`. Output goes to BOTH
-`ChaosReinforcements.log` and `Chaos_probe.log`. Historical verdict (v3.80): packs DO
-compose body art post-spawn — shipped as the bare-legs fix (EquipMob gives one pack
-per CHAOST humanoid spawn, band-random since v3.81).
+`ChaosReinforcements.log` and `Chaos_probe.log`. **Historical verdict (v3.80), superseded by
+obs028 (2026-12-29):** packs were believed to compose body art post-spawn. Controlled slot
+readbacks now prove that a give can equip items while the tested CHAOST body art stays
+unchanged, and that immediate-post-CreateAtObject gives no-op while settled gives work. Use
+`!chaos_gear` (§3.10d) for actual slots and your eyes for visuals; see GOTCHAS §5.
 **v3.89 (obs #009):** the command prints the decisive line FIRST —
 
 ```
@@ -368,32 +383,38 @@ Three numbers/objects on one line: census size, a vanilla pack, one of ours.
 honest failure report — `witness BLIND`, names UNCHECKED. Pack registration is then verified with
 `./tools/divine.sh -g bg3 -a list-package -s "<profile>/Mods/ChaosReinforcements.pak"`.
 
-### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101)
+### 3.10c `!chaos_look [n|name-fragment] [PACK]` — bare vs the minted body, labelled (v3.95; ladder v3.97; settled v3.98; human ladders v3.100; promoted v3.101; obs028 CHAOST probe)
 
 Spawns the bare pool template from `CHAOS_LOOK` plus **every minted variant**, one actor per row, and
 puts `LOOK <label>` on each with `Osi.SetStoryDisplayName` — needed because `CreateAtObject` has no
 offset parameter, so the actors pile up on one tile until the engine settles them (that overlap made
-the v3.96 pair report unreadable). Since v3.98 the ladder holds only the proven variant, so the
-command is also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**.
-Since v3.100 an entry can be **probe-only** (minted templates with no `pool` key in
-`tools/gen_look_templates.py`): it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and
-the command says so — `the pool spawns <id>` vs `PROBE ONLY: the pool still spawns BARE`.
+the v3.96 pair report unreadable). Live pool ladders hold their proven variant, so the command is
+also the regression check: **BARE should be naked, LOOK DRESSED should be clothed**. Since v3.100 an
+entry can be **probe-only** (minted templates with no `pool` key in `tools/gen_look_templates.py`):
+it never joins `CHAOS_DRESSED`, so it cannot reach a real spawn, and the command says so —
+`the pool spawns <id>` vs `PROBE ONLY: not live yet`. Every row now logs the template's CVRID,
+VisualTemplate and spawn-time Equipment. A post-spawn `PACK` argument is only a regression check:
+obs028 proved that equipped slots/AC can change while the body art stays identical.
 
 ```
-!chaos_look                  → every entry (4 since v3.100: Commoner 3 + Vampire 2 + Guard 3 +
-                                Harper 3 actors — all on the host tile, so prefer a fragment)
-!chaos_look guard            → one entry by fragment (commoner / guard / harper / vampire, or idx)
-!chaos_look 1 EQP_Leather    → same, and give every actor a pack afterwards
+!chaos_look                  → refused when more than 3 entries match (22 entries now)
+!chaos_look guard            → matching entries by fragment (or use the listed idx)
+!chaos_look Halfling         → obs028 only: BARE + EQ-UNDERWEAR + PARENT-BODY (3 actors)
+!chaos_look 1 EQP_Leather    → entry 1, and give every actor a pack afterwards (regression only)
 ```
+
+Use the one-word `Halfling` filter for the obs028 entry; quoted multi-word console arguments are not
+proven. The three actors are labelled `LOOK BARE`, `LOOK EQ-UNDERWEAR` and `LOOK PARENT-BODY`.
 
 ```
 chaos_look: Vampire - the pool spawns CHAOSDRESSED_Vampire_9b57719f…
 chaos_look: Vampire BARE -> <guid> | BASE_Undead_Vampire_d9f878df…
-chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | what the engine spawns today
+chaos_look:       BARE cvrid (the pool template's own) | VisualTemplate - | Equipment - | what the engine spawns today
 chaos_look: Vampire DRESSED -> <guid> | CHAOSDRESSED_Vampire_9b57719f…
-chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | proven live obs #011 #4 …
-chaos_look: Guard - PROBE ONLY: the pool still spawns BARE until a variant is promoted in
-chaos_look:   tools/gen_look_templates.py (give it a "pool" label)
+chaos_look:       DRESSED cvrid 13f69fca-… | VisualTemplate cleared | Equipment - | proven live obs #011 #4 …
+chaos_look: Halfling Team - PROBE ONLY: not live yet - promote the winning variant
+chaos_look:   (a "pool" label in tools/gen_look_templates.py for pool entries;
+chaos_look:    the CHAOST generator tools/gen_teams.py for team templates)
 ```
 
 **Verdicts (owner's runs, obs #011 #4 — the labelled ladder, all unambiguous):**
@@ -439,12 +460,180 @@ That closes the hunt: **13 `CHAOS_DRESSED` rewrites** (the vampire + all 12 huma
 `!chaos_look guard` = 5 actors (BARE×2 for Guard Melee + Guard Ranger, CITIZEN from the melee ladder
 only, GUARDA×2), and the extra BARE rows are the pre-fix templates, never what the live pool spawns.
 
-Promotion is one line: give the variant a `pool` label in `tools/gen_look_templates.py`, re-run it,
-rebuild + install. The load log then counts them: `chaos: pool dressed - 12 entries swapped to a
-CHAOSDRESSED template` (only 1 while the human ladders were probes).
-**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 13 ladders would drop
-~27 actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass a
-fragment or the entry index.
+For a pool entry, promotion is one line: give the variant a `pool` label in
+`tools/gen_look_templates.py`, re-run it, rebuild + install. The load log then counts them:
+`chaos: pool dressed - 12 entries swapped to a CHAOSDRESSED template` (only 1 while the human
+ladders were probes).
+**Since v3.101 a bare `!chaos_look` refuses when more than 3 ladders match** — 22 entries would drop
+dozens of actors on the host tile, and overlapping actors make the answer unreadable (obs #011); pass
+a fragment or the entry index. Numeric indices are generated command-list positions, not persistent
+ids; inserting a sorted entry can shift them without changing any live mapping.
+
+**Obs028/029 CHAOST visual probes — obs029 verdict complete; owner selected H2 before promotion.** The original probe-only
+`Halfling Team` entry tested two template-side routes on the same `CHAOST_fighter_dual_L8` stats and
+parent MapKey `7c8aaae0-2ebd-5096-9029-8010a34b7522`; both inherited VisualTemplate and neither
+joined `CHAOS_DRESSED`:
+
+| label | generated template id | CVRID | spawn-time Equipment | obs029 result |
+|---|---|---|---|---|
+| `EQ-UNDERWEAR` | `CHAOSDRESSED_HalflingTeamEqUnderwear_1ed488c8-a1e6-5607-93cd-c7ab53555121` | `e682cca7-…` (unchanged) | `EQ_Underwear_Halflings` | real underwear item equipped, **no visual change**; rejected for this body |
+| `PARENT-BODY` | `CHAOSDRESSED_HalflingTeamParentBody_7d4e7518-a43d-5c44-9955-8dea247d842a` | `41332b02-…` (refugee donor) | none | **fully clothed**; winner on this template |
+
+The installed Extended probe pak was built from commit `e6260d1`: **816,413 bytes**, SHA256
+**`bf6ecb8aa81c55e2d4428c4fa1ffd6f3ba455d153087dbee389e02253cbbecac`**. In obs029, `!chaos_root`
+reported **1958 among 34059**, all three actors were level-8 Halflings with the intended stats, and
+`!chaos_gear` proved the EQ variant's default set plus item
+`8d26d2c9-579a-f363-f438-8d84f6299049` / `Underwear_Halflings_A_78063154-288f-41aa-a99f-e56cbf601129`.
+Empty weapons were expected because direct `!chaos_look` bypasses production `EquipMob`. Empty slots
+on PARENT-BODY did not imply nakedness; its baked CVRID rendered fully clothed. Evidence:
+`docs/disposable-text/029-equipment-investigation.log`, `029-log-analysis.md`, and
+`build/obs028-visual-probe/installation-addendum-e6260d1.md`.
+
+**Owner decision: more probes before any promotion.** The earlier no-apply review at
+`build/obs029-donor-review/review.md` passed **28/28 checks** and remains available, but its selective
+103-node melee candidate is **not applied and is not the current next step**. The initial follow-up H2
+probe is generated, installed, and verified; male/role visual acceptance is complete. A second female
+CVRID-only pair is now installed in the Extended probe pak; **mechanics pass, body pairs match in captures, portrait issue isolated**:
+
+- `H2Brute`: BARE plus `REFUGEE`/`ROBE`/`LIGHT`/`MEDIUM`/`HEAVY` on the proven `41332b02-…` body;
+  the four armed variants test one spawn-time pack each (`EQP_Robe`, `EQP_Leather`, `EQP_ScaleMail`,
+  `EQP_Splint`). This is a composition probe, not a production equipment set.
+- `H2Barb`, `H2Rogue`, `H2Monk`, `H2Ranger`, `H2Wizard`: BARE plus one `REFUGEE` variant to test
+  whether the proven body reaches those roles.
+- `H2Male`: BARE plus refugee/civilian/Harper/crowd-pattern-A/crowd-pattern-D appearance candidates.
+- `H2Female`: the male cleric BARE control plus the original female refugee/civilian parent+CVRID pairs
+  and two new CVRID-only variants on the original CHAOST parent, all with `CHAOST_cleric_L8` stats.
+- `H2IconFemale`: a separate three-actor Icon-only probe (BARE + refugee/civilian), accepted in obs030-2;
+  it remains probe-only and does not match the `H2Female` fragment.
+
+The previous H2 pak had **17 new probe-only templates** and **36 total `ChaosDressed.lsx` nodes**.
+The current installed Extended probe pak has **21 H2 variants / 40 total nodes / 23 `CHAOS_LOOK` entries**
+after the CVRID-only and Icon-only pairs. `CHAOS_DRESSED` remains byte-identical with **13 live mappings**;
+`ChaosTeams.lsx`, production spawn tables, `EquipMob` and AC logic are untouched. Run one filter at a
+time: `H2Brute` and `H2Male` spawn six actors including BARE; `H2Female` now spawns five. The distinct review is
+`build/obs029-donor-review/probe2-review.md` (**40/40 checks**), with generated IDs in
+`probe2-generation.log`; validation is 5/5 generator tests, 58 pytest + 9 subtests, 25/25 Lua harnesses,
+and 20 Lua files / 0 syntax errors. After owner approval, the strict preserved candidate passed **48/48**
+checks and the installed pak passed **50/50**. That previous H2 Extended pak was **821,784 bytes**, SHA256
+**`ec86e03192a04e47fd8f9400963b6ba6270599d5f56a0aa6e4200a5b4ff428d3`**; it is now backed up under
+`build/obs029-h2-probe/pre-install-3aed50a/` (the obs028 pak remains under `pre-install-08e48aa/`). Its strict installed audit was 0 findings, staged treasure was
+0/0, and modsettings plus all 390 save-metadata rows are unchanged. Evidence:
+`build/obs029-h2-probe/installation-addendum-08e48aa.md`. Run one filter at a time:
+
+```text
+!chaos_root
+!chaos_look H2Brute
+!chaos_look H2Barb
+!chaos_look H2Rogue
+!chaos_look H2Monk
+!chaos_look H2Ranger
+!chaos_look H2Wizard
+!chaos_look H2Male
+!chaos_look H2Female
+!chaos_gear <guid>
+```
+
+**029-2 update: H2Brute is complete—do not repeat its armor captures.** REFUGEE/ROBE/LIGHT/MEDIUM/HEAVY
+looked identical and only BARE differed. Gear readback proved real Breast items/default sets and AC
+10/11/14/17 respectively (REFUGEE 14), but HEAVY still showed the refugee outfit at AC 17. The packs work
+mechanically, not as visual composition on this CVRID.
+
+**029-4 update: male/role probes are complete.** The four priority male donors now gear-confirm
+`CHAOST_bard_L8 / L8 / Halfling` with empty default sets and zero occupied slots; with their distinct
+screenshots, they have visual + mechanical evidence. The owner reports every **male REFUGEE** variant
+identical to the blue-ish fully clothed H2Brute HEAVY front/back reference. **Do not take duplicate
+screenshots**: those images are a shared reference, not per-role captures; the owner’s verdict plus 029-3’s
+per-role gear closes the male role visual check. Optional H2Male BARE/REFUGEE and H2Female BARE controls
+remain unread. F-CIVILIAN still confirms **`stat CHAOST_cleric_L8` but level 1 / `Halfling_Lightfoot`**;
+F-REFUGEE confirms `CHAOST_cleric_L8 / L8 / Halfling` but still needs its bare-leg compared with vanilla.
+Next: that female leg comparison during the owner eye test; the CVRID-only pair is installed as described
+below. The new capture is `029-4-equipment-investigation.log`; coverage verification passed
+**16/16**. See
+`029-4-log-analysis.md` and GOTCHAS §5.
+
+**029/030 follow-up: female CVRID-only pair installed; mechanics pass, portrait issue isolated.** `F-REFUGEE-CVRID` uses
+template `CHAOSDRESSED_H2FemaleCvridRefugee_ce3e6277-4ef0-5029-8e26-c3cee468d6e4`; `F-CIVILIAN-CVRID` uses
+`CHAOSDRESSED_H2FemaleCvridCivilian_1a0035cd-df84-5059-ad79-b0e06f1a07cd`. Both retain parent
+`5cf6b0ec-c576-5a29-8885-eb4f5a9a8834` and stats `CHAOST_cleric_L8`, with no parent override and no
+Equipment or VisualTemplate override. The older parent+CVRID rows are unchanged for comparison. The
+strict candidate passed **68/68** and the installed pak **59/59** checks; installed Extended is
+**822,489 bytes**, SHA256 **`5dfba9cd4b958fea3bb839e27d06504a6692b6c4b1bff71d050aaa4c872709ee`**.
+All non-LSF content matches the candidate and all three LSF→LSX round-trips match at **38/75/1,958**.
+Obs030 has now loaded all five labels and completed all five gear blocks (**37/37 checks**). Both new
+CVRID-only variants read **`CHAOST_cleric_L8 / level 8 / Halfling`**; old F-CIVILIAN still reproduces the
+known level-1/Lightfoot parent confound. Empty default sets/slots are expected for direct look. The GUID
+matrix and capture hash are in `docs/disposable-text/030-log-analysis.md`. Obs030-1 front/back captures
+show no visible body/outfit difference within old/new pairs. Both new variants instead expose a separate
+portrait issue: they inherit the original male parent's Icon, while old refugee inherits `Portrait_Unknown`
+and old civilian a female Icon. See `docs/disposable-text/030-1-visual-review.md`.
+
+**Icon probes installed and obs030-2 accepted; no more Icon screenshots are needed.** Filter **23 `H2IconFemale`**
+is appended without changing entries 1–22 or the 13 live mappings. `F-REFUGEE-ICON` uses template
+`CHAOSDRESSED_H2IconFemaleRefugee_360b5d5e-b9cc-5b40-9bde-86783eedee38` and the generic female Icon;
+`F-CIVILIAN-ICON` uses `CHAOSDRESSED_H2IconFemaleCivilian_4ec5c0d9-8edf-59a4-8c26-6253c673fb27`
+and the exact female civilian Icon. Both retain the original parent, L8 stats and current body CVRIDs;
+only GeneratePortrait + Icon are added. Installed totals are **40 nodes / 23 filters**, with all 38 old
+nodes and 22 old filter definitions unchanged. Source review passed **67/67**, strict candidate **98/98**,
+and installed verification **112/112**. Installed Extended is **822,872 bytes**, SHA256
+**`2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**; all non-LSF content matches the
+candidate and all three LSF→LSX round-trips match at **40/75/1,958**.
+
+Obs030-2 observed **`!chaos_root` = 1,958 CHAOST among 34,080**, 13 mappings and exactly three
+`H2IconFemale` actors. BARE `58331d79-112a-da90-62f2-4c0170bdf731`, F-REFUGEE-ICON
+`4438a82e-c7df-02c7-d73e-463813eee7d2` and F-CIVILIAN-ICON `95d93707-c466-4623-95a9-57bc61e87d14`
+all read **`CHAOST_cleric_L8 / level 8 / Halfling`**. Six front/back screenshots retain the CVRID-only
+bodies and L8 panels; BARE keeps its expected male control portrait, and the owner accepted both new
+female portraits (**“Portraits looks good btw”**). Evidence: `docs/disposable-text/030-2-icon-acceptance.md`
+(**33/33**), `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, and
+`build/obs029-h2-probe/verify_030_icon.py`. The older `!chaos_look H2Female` filter was not re-run in
+this capture; its fragment does not match `H2IconFemale` by construction and offline isolation passed
+67/67, but no live old-filter isolation pass is claimed. Install evidence:
+`build/obs029-h2-probe/icon-installation-addendum-98fdbd1.md`. The vanilla female-refugee
+natural-equipment leg control remains separate.
+
+**Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
+`DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
+**duplicate set of all 144 team names**. Both are independent of the donor mapping and of H2. Fixing
+loca marker handling and choosing spell re-rolls are separate PRIO-2 work. No production promotion,
+mass regeneration or `EquipMob`/AC change has been made; the approved H2 probe pak builds/installs were
+content-verified. Any later promotion needs its own owner decision and representative eye tests.
+
+### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
+
+Answers the question the pack-give log cannot: which item GUIDs occupy the live slots, and
+what root template each item resolves to through `Osi.GetTemplate`. No argument inspects the
+**host**; `!chaos_gear <guid>` inspects that character. It logs stat/level/race and the
+template's `default set`, then one row per slot:
+
+- weapon slots: `Melee Main Weapon`, `Melee Offhand Weapon`, `Ranged Main Weapon`,
+  `Ranged Offhand Weapon`;
+- body slots: `Breast`, `Underwear`, `Boots`, `VanityBody`, `VanityBoots`, `Helmet`,
+  `Cloak`, `Gloves`, `Amulet`, `Ring`, `Ring2`;
+- independent `api weapon` (`GetEquippedWeapon`) and `api shield` (`GetEquippedShield`)
+  cross-checks.
+
+```text
+chaos_gear: <guid> | stat CHAOST_fighter_dual_L8 | level 8 | race Halfling
+chaos_gear: default set <template default>
+chaos_gear: Melee Main Weapon item <guid> template WPN_HUM_...
+chaos_gear: Melee Offhand Weapon item <guid> template WPN_HUM_...
+chaos_gear: Breast empty
+chaos_gear: Boots item <guid> template ARM_Shoes_...
+chaos_gear: api shield empty
+```
+
+`empty` means the query succeeded and returned no item; `ERROR` means the query threw and the
+remaining rows still run. A template-read failure keeps the item GUID visible and logs a
+separate error. The command calls **read APIs only**. Offline gate:
+`/tmp/opencode/luachk/bin/python3 tools/sim_gear_command.py` (29 checks; the same sim fails
+against the pre-command Equip.lua).
+
+⚠️ This is an **equipment-slot witness, not a visual-composition witness**. Obs028 proved that
+slots, weapons and AC can change while the CHAOST body art stays identical. It also proved
+that packs given immediately after `CreateAtObject` no-op while the same packs work on settled
+mobs, so run this after the spawn has settled when investigating that timing bug. Each
+`CharacterGiveEquipmentSet` call replaces the previous set; do not infer additive layers from
+two successive gives.
 
 ### 3.11 `!chaos_rounds` — is the round clock live? (v3.83)
 ```
@@ -636,9 +825,215 @@ save/load afterwards cannot resurrect or double-count anything. The host is skip
 defensively; vanilla actors are never touched because every guid comes from our own
 registries. A toast + log line summarize: `despawned N mob(s) + M corpse(s) (K kept,
 R refused); G group(s) cleared`. Limitations: mobs that are ours but in NO registry (true
-orphans from old saves — there is no world entity iterator in this SE build) cannot be
-enumerated; the nemesis reset re-arms the system fresh on its next trigger roll (it resets,
-does not disable). Sim gate: `tools/sim_despawn_all.py` (52 checks).
+orphans from old saves) cannot be enumerated by the current registry union. Registered
+read-only `!chaos_identityprobe` and the wider `!chaos_log` are installed and have live
+registry/ledger enumeration evidence (OBS034, §3.19); despawn remains unchanged and
+registry-only. The current `CHAOS_Spawn` tag channel is broken—the real component lacks the
+tag—so no tag-based expansion is authorized. The nemesis reset re-arms
+the system fresh on its next trigger roll (it resets, does not disable). Sim gate:
+`tools/sim_despawn_all.py` (52 checks).
+
+### 3.19 `!chaos_identityprobe [radius]` / `!chaos_log [all]` — file-based identity evidence
+
+Local checkpoints **`1734a16`** (probe) and **`e0fd58f`** (log) register both commands in
+`BootstrapServer.lua`; they are not raw client-console Lua. They are installed in Extended
+**838,222 bytes / `e4d7a816d75f6dc6ffb252d2fe3a14bb5a574c008e22d9f684dbf99df61c97b6`** and
+OBS034 has now exercised both on the live server VM. They do not spawn, delete, apply/remove
+statuses, tag, equip, set levels, or clear/write registries. The only writes are the normal
+mod log and the named report file. Local **`0734878`** subsequently fixes the invalid stat
+`Boosts` read described below; that fix is **not installed**. The separate mutating tag
+diagnostic is local **`bd841a2`**, also **not installed** (§3.20).
+
+#### `!chaos_identityprobe [radius]`
+
+- One-shot and bounded: radius defaults to **30** and clamps to **1..200**; scan cap defaults
+  to **5000** (the exported report function clamps it to **1..10000**); at most **25** tagged
+  samples per handle scan. Bad handles, failed iterators, and failed API calls are reported
+  without aborting the remaining probes.
+- Writes `…/Script Extender/Chaos_identity_probe.txt`; the console/mod log gets only the
+  completion summary. It type-checks `GetAllEntities`, `GetAllEntitiesWithComponent`,
+  `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`, `HandleToUuid`, `UuidToHandle`,
+  `Ext.Vars.GetEntitiesWithVariable`, and `Ext.Timer.ClockEpoch`.
+- Host controls cover `Passive_CHAOS_Config`, negative `CHAOS_NOPE`, and `CHAOS_Spawn`; a
+  registry GUID is the positive tag control. It scans `ServerCharacter`, entities around the
+  host, the UUID map, and `ChaosUL_Probe` / `ChaosUL_Gear` / `ChaosUL_Names` /
+  `ChaosUL_Groups`. Empty variable results are explicitly **INCONCLUSIVE**, because the live
+  ledger backend may be modvar rather than host user vars.
+- Handle→GUID fallback order is `Ext.Entity.HandleToUuid(handle)` → `handle.Uuid.EntityUuid`
+  → `Ext.Entity.Get(handle).Uuid.EntityUuid`. Only plain GUID strings are retained. Raw
+  false/nil answers stay raw: in particular host `IsTagged = nil` is not normalized to `0`.
+- **Live OBS034:** every requested enumeration/handle API answered as a function on the
+  server. `HandleToUuid` resolved all 1,521 initial ServerCharacter handles and all 75
+  around-position handles; after nine production spawns the global scan rose to 1,530 (+9).
+  The UUID-map scan reached its intentional 5,000 cap. A radius-30 around-scan did not include
+  a group ~65m away (expected, not an enumeration failure). Registry controls found all nine.
+- **Tag channel is broken, not merely unproven:** the positive registry GUID and all nine log
+  records returned `Osi.IsTagged = nil`, and the living paladin's actual `TagComponent` had 13
+  UUID tags but no `CHAOS_Spawn`. Two arguments are correct; a third argument is refused as an
+  invalid arity. A known vanilla GUARD tag returned 1 in both full `NAME_GUID` and raw-UUID
+  forms. Do **not** build automatic despawn, Notable Features metadata, or periodic kills on
+  the current tag channel; see OBS034 and §3.20.
+
+#### `!chaos_log [all]`
+
+- Writes `…/Script Extender/Chaos_spawn_log.txt`; no argument and `all` are equivalent.
+  Other arguments are rejected with usage. In particular there is **no `leaders` filter**:
+  `ChaosLeaderNames` also contains ordinary `FlavorNameFix` renames and is not role proof.
+- Records are deduplicated by canonical raw GUID, with the host skipped in raw and named
+  shapes. Original aliases, source labels, wild group IDs, remembered names, and records are
+  sorted deterministically. Sources are `registry`, `nemesis`, `gear-ledger`, `spawn-names`,
+  `name-ledger`, `persistence-probe`, `wild-groups`, and `wild-group-ledger`.
+- This is a **registry/ledger union, not a world iterator**. Tag-only actors absent from every
+  source and unregistered diagnostic spawns (for example the despawn-probe wolf) are outside
+  its scope. The persistence-probe ledger is included under its own diagnostic label.
+- `record` rows have this fixed tab-separated shape (31 fields including the row kind):
+
+  ```text
+  record guid sources aliases groups stat level entityLevel race dead hp maxhp rootTemplate templateType statsId displayName position Str Dex Con Int Wis Cha tag guardActive guardApplied hardcoreActive hardcoreApplied honourActive honourApplied entityRead
+  ```
+
+  `name`, `creation-template`, `spells`, `stats`, and `gear` rows carry the remaining evidence;
+  `source`, `warning`, `host`, and `summary` rows describe coverage. Tabs/CR/LF inside values
+  are escaped. `creation-template` is static ledger metadata (currently the persistence
+  probe); `rootTemplate` in `record` is a **live entity read**, not proof of the creation
+  template. HP, abilities, statuses, spellbook (40 unique entries cap), supported stat fields,
+  and the existing 17-row `GearSnapshot` are read **live at dump time**, never pre-recorded as truth.
+- `stats` rows have the shape `stats guid stat DefaultBoosts boostsField passives`. On this SE
+  build character stats have no readable `Boosts` property; local `0734878` therefore emits
+  **`NOT_APPLICABLE:character-stat`** instead of probing it and adding console errors. The
+  summary keeps `warnings` for source warnings and adds **`statReadErrors`** for stat-read
+  failures, so a clean-looking `warnings=0` cannot hide those errors. The installed pak still
+  has the old invalid read until `0734878` is installed.
+- Persistent reads use `LedgerReadOnly`, which does **not** call `resolveBackend()` and therefore
+  cannot trigger its write/read marker probe. If the backend is undecided/failed, existing
+  modvar and host views are read without writes and merged with exact deduplication; the
+  source note says `read-only view=…` and marks any partial view. No ledger is cleared or
+  migrated by the command.
+
+Offline acceptance at local **`bd841a2`** (real Lua source, lupa): `tools/sim_identity_probe.py`
+**65/65**; `tools/sim_identity_log.py` **72/72** plus **10/10** real Common read-only exporter
+checks; `tools/sim_nemesis.py` **845/845**; `tools/sim_tag_probe.py` **60/60**. All **29/29**
+sim harnesses and **104 pytest passed / 1 skipped / 26 subtests** pass; Lua lint **23 files /
+0 errors**. The `0734878` pre-fix source fails exactly five intended stat-read checks; earlier
+mutation copies for dropped varargs, false spell truncation, and the missing Nemesis snapshot
+also fail as intended. Live evidence and captures are in `docs/disposable-text/034-*`.
+**The installed `e4d7a816…` pak predates both `0734878` and `bd841a2`; neither local fix is
+installed. Any new build/install needs fresh closed-game owner approval.**
+
+### 3.20 `!chaos_tagprobe <guid>` — MUTATING server tag diagnostic (OBS034)
+
+**Status: commit `bd841a2`, installed since install-2; live OBS035 result `set=no`
+(server `SetTag` executed without error but never changed `Tag.Tags`; see §3.21 and
+`docs/OBS034-RESUME.md`).** This command exists to settle why the current `CHAOS_Spawn`
+ownership tag is absent from real `TagComponent`s. It is not a read-only command and not a
+production fix. Raw client-console `SetTag` was inconclusive because raw Lua is client-side;
+this registered command runs on the server VM.
+
+- **Target gate:** one explicit raw or named GUID, canonicalized with `RawGuid`. It refuses an
+  invalid GUID, unavailable host, the host itself, a dead/unreadable-dead target, a target not
+  in `SpawnedRegistryGuids()`, or a missing entity/`Tag.Tags` component **before any write**.
+  Companions and vanilla actors therefore fail closed unless they are registered mod spawns.
+- **Candidate:** only `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` (raw UUID
+  `7dbec34c-6623-5560-9064-d31f69aeb3e3`), generated deterministically with UUIDv5. Production
+  adoption and namespace freezing are separate owner decisions.
+- **Evidence before mutation:** the report is saved before `SetTag`; if that initial save
+  fails, the command refuses to write. It then records combat, full/raw `Osi.IsTagged`, and the
+  actual `Tag.Tags` component. Both raw UUID, full `NAME_GUID`, and mixed storage shapes are
+  recognized; component evidence, not `IsTagged` alone, determines the immediate set result.
+- **Cleanup before timers:** `ClearTag` and an immediate component read happen synchronously
+  before any timer, with another report saved. Timer loss therefore cannot leave a newly
+  written tag that has not at least had a cleanup attempt and report. Post-clear +500ms and
+  +2s readbacks follow, with **at most one** additional `ClearTag` retry. Final results are
+  `CLEARED`, `RESIDUAL`, or `UNKNOWN`; `RESIDUAL` can include async settle lag, so read the
+  +500ms/retry rows rather than treating the final word alone as proof.
+- **Scope:** no spawn, delete, save, status, gear, level, faction, registry, or other mutation.
+  If a candidate is already present, `SetTag` is skipped and the run is cleanup-only. The
+  fixed report `Script Extender/Chaos_tag_probe.txt` is overwritten on each run; preserve it
+  after every supervised run. A currently registered living target is required—spawn first,
+  then choose one of its GUIDs. No save/reload is authorized as part of this probe.
+- **Verification:** `tools/sim_tag_probe.py` **60/60**, all **29/29** sims, **104 pytest /
+  1 skipped / 26 subtests**, Lua lint **23/0**. Two independent read-only reviews examined the
+  implementation; the second found no install blockers after the report/storage/cleanup
+  revisions. Plain-table stubs cannot prove live SE userdata, collection, timer, or `Osi.*`
+  behavior. Live server acceptance and any subsequent production `CHAOS_TAG` change remain
+  separate approvals. Evidence/review: `build/obs034-tag-probe-review/`,
+  `build/obs034-full-sims-v2/`, and `docs/disposable-text/034-5-server-probe-plan.md`.
+
+### 3.21 `!chaos_tagprobe2 <guid> [readonly]` — discriminating tag diagnostic + READ-ONLY witness (OBS035/037)
+
+**Status: commit `e5483bc`, INSTALLED in install-3 (pak `64fef1c8…`); live obs 036 DONE —
+tag channel fully characterized (see GOTCHAS tag entry and `docs/disposable-text/036-analysis.md`):**
+`SetTag` exists with a 2-param overload (wrong arities error explicitly); engine-known names
+are accepted (AVATAR: IsTagged 0→1 immediately) while unknown names are refused (candidate nil
+throughout); **the TagComponent syncs asynchronously** (gained the raw UUID by +500ms, cleared
+by +2s) so immediate component readbacks are unreliable witnesses; the `knownTouched` gate +
+bounded retry left the target clean (known-clear=CLEARED, no residual). Note: the RESULT
+line's `known-set` is computed from immediate readbacks only — in obs 036 it read `no` while
+the delayed watchers proved the write took (conservative false negative; raw report
+conclusive). Follow-up
+to §3.20 after the live OBS035 result `set=no`: the v1 server `SetTag` executed without error
+but never changed `Tag.Tags`. v2 discriminates the hypotheses in one supervised run —
+H1 (engine refuses unknown tag names; tags must be content-defined), H2 (Osiris-side store
+split), H3 (`Osi.SetTag` absent / silent no-op).
+
+**OBS037 update (install-4, pak `e6a144a8…`, tag minted):** the candidate name is now
+ENGINE-KNOWN — live proof: `IsTagged` full/raw = 1/1 after a runtime write (OBS036: nil).
+Template-borne tags ride on team-mode/wave/nemesis spawns from creation (our CHAOST/
+CHAOSDRESSED templates) and are NOT runtime-clearable (clear = RESIDUAL); runtime-set tags
+clear normally. Pool-mode spawns (CreatureDB vanilla templates) had no tag until the
+`CHAOS_TAG` constant was pointed at the minted full form (see GOTCHAS). The mutating mode's
+registry gate refuses every reloaded actor (session-local SPAWNED) — use `readonly` mode
+for those.
+
+- **Same v1 gates:** living, registered, non-host target; valid GUID; entity + `Tag.Tags`
+  readable; report saved BEFORE the first write anywhere (fail closed, one bounded re-save so
+  the refusal itself persists); synchronous clears before any timer; at most one bounded
+  retry. Fixed report `Script Extender/Chaos_tag_probe2.txt` (separate from v1's file),
+  overwritten each run — preserve after every run. A `runEpoch=` header (ClockEpoch) makes
+  stale reports detectable.
+- **Read-only controls first:** `IsTagged` on the target's own first UUID-shaped component tag
+  (expect 1) and on engine-proven vanilla names in both full and raw forms —
+  `GUARD_0b52f35e-fb1f-4865-bcd2-5d21ef7343cd` (OBS034: 1 on carriers) and
+  `AVATAR_306b9b05-1057-4770-aa17-01af21acd650` (OBS034: 0 on host = known-valid-absent).
+  Selection is dynamic per target; nothing assumes a tag is present, and a truncated
+  before-scan (cap 256) blocks selection because absence would be unprovable.
+- **Arity discrimination, side-effect-free:** 1-arg and 3-arg `Osi.SetTag` calls aimed ONLY at
+  the nonexistent GUID `00000000-0000-0000-0000-000000000000`, so any matched overload has no
+  real target. Error vs ok distinguishes "no matching overload" from "a call path executed".
+- **Unknown-candidate write** (v1 repeat, same-run contrast): `CHAOS_Spawn_7dbec34c-…` +
+  component readback.
+- **Known-valid-absent tag write (the H1 discriminator):** the first known tag answering 0 in
+  both forms and absent from the component (GUARD preferred over AVATAR for narrower
+  semantics). Full form first; raw form only if full did not take (bounded). Component
+  readback after each; `IsTagged` is recorded but the COMPONENT is the witness. The write only
+  ever ADDS an absent tag; known-tag `ClearTag` runs ONLY when the write was observed to take
+  (`knownTouched`), so a pre-existing content tag is never removed.
+- **Cleanup:** synchronous `ClearTag` of the candidate (unconditional — probe-minted UUID) and
+  of the known tag (only if observed present) before timers; +500ms readback with at most one
+  retry; +2s final `RESULT` line: `unknown-set=… known-set=… unknown-clear=… known-clear=…
+  arity-1arg=… arity-3arg=… known-tag=…`. Any final RESIDUAL also fires a loud mod-log
+  WARNING. Residual bound: at most one engine-known vanilla tag on that disposable
+  `_Temporary` spawn until it despawns.
+- **READ-ONLY mode (`!chaos_tagprobe2 <guid> readonly`, OBS037 follow-up):** zero writes of
+  any kind — no SetTag/ClearTag, no timers, no registry gate (works on reloaded and
+  unregistered actors, which the mutating mode refuses). Witnesses: component scan,
+  `candidate-in-component` presence + storage shape, explicit `candidate.isTagged-full/raw`
+  (nil = unknown name, 0 = known-absent, 1 = present), `legacy-bare-name.isTagged` contrast
+  (the pre-mint `CHAOS_Spawn` string), own-tag + GUARD/AVATAR read controls. Report goes to
+  the SEPARATE fixed file `Script Extender/Chaos_tag_read.txt` so read-only captures never
+  clobber mutating-probe evidence; `runEpoch` header as usual.
+- **Reading the result:** known-set=yes + unknown-set=no in the same run → H1 confirmed
+  (a production ownership tag must be content-minted, e.g. `Tags` on CHAOST root templates —
+  separate approval). known-set=no with arity errors → H3 likely. IsTagged=1 but component
+  absent → H2.
+- **Verification:** `tools/sim_tag_probe2.py` **99/99** (real Lua source via lupa; H1/H2/H3
+  world modes; fault-injection and truncation worlds; readonly-mode worlds incl. minted/
+  unminted candidate names; mutation regressions M1 arity-on-real-target, M2 fail-closed-
+  removed, M3 trust-the-write, M4 readonly-path-writes all fail as intended); all **30/30**
+  sims, **123 pytest / 1 skipped / 26 subtests**, lint **24 files / 0 errors**. Independent
+  read-only review: no install-blocker, 9 findings addressed (4 fixed in code, 2 mitigated/
+  documented, 3 accepted with notes) — `build/obs035-tagprobe2/review.md`. The readonly mode
+  itself is local-commit-only until the next approved build/install.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
@@ -670,7 +1065,7 @@ Registered in code but **inert**, so it belongs here and not in §1:
 - `!chaos_spawn` (`Server/Probe.lua`) — spawns every `TEMPLATES` entry at the host. `Probe.lua`
   is reference-only: `BootstrapServer.lua` never `Ext.Require`s it, so the handler never
   registers in a running game. **Trap: grepping `RegisterConsoleCommand` finds dead files too —
-  a command is live only if its file is in the `BootstrapServer.lua` require list (11 files).**
+  a command is live only if its file is in the `BootstrapServer.lua` require list.**
 
 Maintenance: when you add/remove an `Ext.RegisterConsoleCommand`, update this file —
 this table is the single reference point. Diff against the **live** set (commands in

@@ -230,10 +230,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   **every mob**, so the guard fired on enemy #1 and both the opening wave and the escalation wave
   were cancelled as "fight vs our own patrol". The faction is still fine as the faction we
   *spawn into* (hostility comes from it) — it just identifies nothing about who created the actor.
-  Ownership channels that do work: our registry (`markSpawned`, rebuilt on load from the
-  savegame-persistent `SpawnNames` ledger) and our own tag `CHAOS_Spawn` (`SetTag`/`IsTagged`,
-  tags survive saves). `isOurs` now returns the channel so a cancel can name its evidence.
-  Harness: `tools/sim_ownership.py`.
+  Ownership channel proven to work: our registry (`markSpawned`, rebuilt on load from the
+  savegame-persistent `SpawnNames` ledger). **The previously claimed `CHAOS_Spawn` tag channel
+  is DISPROVEN live by OBS034 (2026-12-30): the real `TagComponent` had no such tag. Do not
+  rely on it; see the latest tag finding at the end of this file.** `isOurs` returns the channel
+  so a cancel can name its evidence. Harness: `tools/sim_ownership.py` (offline stub evidence only).
 - **A combat roster is not a mob list.** `DB_Is_InCombat` + the `EnteredCombat` roster also carry
   items, decoders and surfaces: the obs #014 fight started over picked-up stolen goods, so
   potions, torches, bombs, mushroom piles, a toxic wall and decoder "fireflies" showed up as
@@ -628,6 +629,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   from the root-template `SpellSet` attribute. Custom spells/slots go via per-level
   `DefaultBoosts`: `ActionResource(SpellSlot,n,lvl)` curves + level-gated
   `UnlockSpell(id,,,,ability)` kits (vanilla precedent, v3.38).
+- ⚠️ **Obs031 (2026-12-29): spell-slot resources do NOT prove that caster spells were
+  granted, and `SpellBook` UUID output is not a spell name.** The exact live level-1
+  `HalfElf_Caster` (`HalfElves_Male_High_Zhentarim_Caster`) inherited only
+  `CommonNPCActions`; its six `SpellBook.Spells` prototypes were Jump/Shove/Dash/Throw,
+  MainHandAttack and Topple — zero caster spells. One `d136c5d9-…` action-resource pool
+  read `Level=1, Amount=2, MaxAmount=2`, matching `NPC_Wizard` level 1's
+  `ActionResource(SpellSlot,2,1)`; there was no level-2+ pool. The old `!chaos_kit`
+  repeatedly printed that resource UUID as `SpellUUID`, so use `spell.Id.Prototype` /
+  `OriginatorPrototype` / `SourceType`, not `SpellUUID`, for identity. All eight offline
+  `Tiefling_Caster` candidates had the same relevant chain; the owner's earlier
+  level-2-spell report remains unreproduced and needs an actual spell/combat-log name,
+  not an inference from HP or the level panel. Evidence:
+  `docs/disposable-text/031-3-console.txt`, `031-3-review.md`.
 - Eldritch Blast comes from `UCL_CanEldritchBlast` passives at levels 1/5/10 — NOT a
   spell row.
 - The `DualWielder` feature table does NOT grant Two-Weapon Fighting (only
@@ -763,11 +777,141 @@ promote to AGENTS.md if a session could trip over it without looking.
 
 ## 5. Templates / visuals
 
-- **BG3 does NOT attach body-armor art to NPC bodies** — body art is BAKED into each
-  template's `CharacterVisualResourceID` mesh; only hand props attach. A mob "wearing"
-  armor needs a template with the baked body (v3.41: gen_teams stamps CVRID per CHAOST
-  node from RACE_VISUALS — vanilla Guard_Melee/Ranger/Caster bodies per donor race;
-  HalfOrc bodies live in SharedDev/_merged root templates).
+- ⚠️⚠️ **Obs028 controlled A/B (2026-12-29): equipment-pack gives are settled-state/timing
+  sensitive, REPLACE the current equipment set, and did NOT recompose the tested CHAOST body
+  art.** A production halfling team received its custom packs immediately after
+  `CreateAtObject`; the fighter had a weapon but Breast/Underwear/Boots were all empty (host
+  and weapon controls proved the reads work). On a settled fighter, vanilla `EQP_Leather`
+  equipped Breast and cleared the weapon; vanilla `EQ_Underwear_Halflings` then equipped
+  Underwear `1eb368f4-…` despite having NO `add initialweaponset`, and cleared Breast. The
+  original `CHAOS_EQ_Leather` then equipped Breast `6a1716a7-…` + Boots `e9f597f1-…` and
+  cleared Underwear. The same custom pack on the previously untouched settled berserker
+  independently equipped Breast `11d75357-…` + Boots `35559120-…` and cleared its weapon,
+  ruling out the earlier-vanilla-initialization confound. **Every give replaced the prior
+  set; sequential armor + underwear calls do not stack.** `initialweaponset` is not required
+  by this API. Front/back screenshots kept identical body art while weapons disappeared and
+  controlled AC changed, so post-spawn slot mutation is not visual-composition proof on this
+  body. Consequences: (1) any actual-equipment fix must defer the WHOLE `EquipMob` sequence,
+  not just the pack call, preserving pack-before-weapons order; the exact delay and a fresh
+  production verification are still pending; (2) real armor equip changes AC, so that fix is
+  a balance decision; (3) the clothing fix needs template-level visual work, not post-spawn
+  pack stacking; obs029 below proves spawn-time `Equipment` alone can still fail and a complete
+  donor CVRID can win. Scope: proven on the halfling
+  CHAOST inspect panel; other bodies/monsters still need their own eye tests. This supersedes
+  the general v3.80 post-spawn-composition verdict below; the older spawn-time composition
+  evidence remains valid. Evidence: `docs/disposable-text/028-2-readback.md`,
+  `028-3-ab-results.md`, `screenshots/028-2/` and `screenshots/028-3/`.
+- ⚠️⚠️ **Obs029 (2026-12-29): actual equipment—even spawn-time equipment—is NOT visual-composition
+  proof; a complete donor CVRID won on the tested CHAOST halfling.** On the same L8 male halfling
+  `CHAOST_fighter_dual_L8` child of `BASE_Halflings_Male_Crowd_Refugee_A`, BARE had no default set
+  or slots. The `EQ-UNDERWEAR` child honored root-template `Equipment="EQ_Underwear_Halflings"`:
+  `!chaos_gear` read default set `EQ_Underwear_Halflings` and real item
+  `8d26d2c9-…` / template `Underwear_Halflings_A_78063154-…`, yet the owner saw **no visual change**
+  from BARE. The `PARENT-BODY` child explicitly stamped CVRID
+  `41332b02-4b5a-6d4b-ccc7-d9109ce3b12e` (the refugee parent's resource), inherited VisualTemplate,
+  had no Equipment override/slots, and rendered **fully clothed**. Empty slots therefore do not prove
+  nakedness when clothing is baked into a CVRID. Direct `!chaos_look` bypasses production `EquipMob`,
+  so empty weapons on all three actors are expected, not a regression. **Scope:** one L8 male
+  halfling duelist; promotion and other roles/races/sexes still need review/eye tests. This scopes
+  the older spawn-time-composition verdict below: it can be true for a vanilla NPC and still fail
+  on a CHAOST body. Evidence: `docs/disposable-text/029-equipment-investigation.log`,
+  `029-log-analysis.md`, and the no-apply donor review `build/obs029-donor-review/review.md`.
+- ⚠️⚠️ **Obs029-2 H2Brute (2026-12-29): spawn-time armor packs can equip real items and change AC
+  without changing the baked body art.** On L8 male halfling `CHAOST_fighter_brute_L8`, all five children
+  carrying refugee CVRID `41332b02-4b5a-6d4b-ccc7-d9109ce3b12e` looked identical; only BARE differed.
+  `!chaos_gear` proved `EQP_Robe` → `ARM_Robe_…` / AC 10, `EQP_Leather` → `ARM_Leather_…` / AC 11,
+  `EQP_ScaleMail` → `ARM_ScaleMail_…` / AC 14, and `EQP_Splint` → `ARM_Splint_…` / AC 17; REFUGEE had
+  no default set/slots and AC 14. HEAVY front/back screenshots still show the refugee outfit at AC 17.
+  The current visual-resource row also says `ShowEquipmentVisuals=False` (corroboration, not the proof).
+  **Consequence:** on this body, packs are a mechanics/AC lever, not an outfit-variety lever; use
+  distinct complete CVRIDs for visual variety. The same complete CVRID did render clothed on
+  fighter_brute, but other roles/races/sexes remain separate eye tests. Log registration was **1958
+  CHAOST among 34076** (exactly +17 total) with the original 13 dress mappings. Scope is this one
+  L8 male halfling/CVRID/pack matrix, not a universal prohibition. Evidence:
+  `docs/disposable-text/029-2-equipment-investigation.log`, `029-2-log-analysis.md`, and
+  `screenshots/029-2/`.
+- ⚠️ **Obs029-2/029-3/029-4 appearance review (2026-12-29): changing `ParentTemplateId` is NOT
+  mechanics-neutral; isolate CVRID-only donor tests.** Four male CVRID-only variants on the original
+  CHAOST bard parent rendered complete, distinct outfits. 029-4 completed their gear readbacks:
+  **`CHAOST_bard_L8 / L8 / Halfling`**, empty default set, zero occupied slots, done (**16/16 coverage**).
+  Their portraits stayed the same older male despite bald/hair/cap differences—a separate cosmetic issue.
+  Optional H2Male BARE/REFUGEE controls remain unread, but the four priority donors are now gear-verified.
+  The latest five role pairs had already gear-confirmed intended stat / L8 / Halfling in 029-3. The owner
+  then reported every **male REFUGEE** variant visually identical to the blue-ish fully clothed H2Brute
+  HEAVY front/back reference. No duplicate screenshots are needed: those images are a **shared reference,
+  not per-role captures**; the owner’s verdict plus per-role gear closes the male role visual check.
+  F-CIVILIAN changed both parent and CVRID: 029-3 gear confirmed **`stat CHAOST_cleric_L8` but effective
+  level 1 / race `Halfling_Lightfoot`**, so the stat entry survived while level/race inheritance is wrong.
+  F-REFUGEE gear confirmed `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare thigh/knee still needs
+  vanilla-donor comparison and is not settled by the male verdict. **Do not promote the current female
+  parent+CVRID variants as-is.** The follow-up CVRID-only pair is installed and **obs030 mechanics pass
+  (37/37); body pairs match and the obs030-2 Icon-only portrait follow-up is accepted**. Both new variants retain the
+  original `CHAOST_cleric_L8` parent/stats and read **level 8 / Halfling**, so changing only CVRID fixes the civilian effective
+  level/race confound; old F-CIVILIAN still reads level 1/Lightfoot as the known-bad control. Registration
+  was **1,958 CHAOST among 34,078** with 13 mappings. Empty default sets/slots are expected for direct
+  look and are not visual proof. Candidate/install verification passed **68/68 / 59/59**; owner front/back
+  screenshots are complete; the separate vanilla female-leg comparison remains open. Evidence:
+  `docs/disposable-text/029-4-equipment-investigation.log`, `029-4-log-analysis.md`,
+  `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), `029-3-log-analysis.md` (**44/44**),
+  `screenshots/029-2/SHA256SUMS.txt`, and `docs/disposable-text/030-log-analysis.md` (**37/37**).
+- ⚠️⚠️ **Obs031 native neutral group (2026-12-29): exact root template + visual resource
+  must be read before diagnosing nakedness; equipment success and body composition are
+  independent.** Raw `OriginalTemplate` readbacks identified all six level-1 actors.
+  The naked female Dwarf Ranger (`Dwarves_Female_Hill_Guard_Ranger`) had a REAL equipped
+  `ARM_Breastplate_4814825e-…` and hand crossbow, yet its inherited visual resource has
+  `ShowEquipmentVisuals=False` and only a `Head` slot. The naked female Tiefling Ranger
+  was exactly `Tieflings_Female_Asmodeus_Zhentarim_Ranger`, CVRID `0d301a8e-…`, with
+  `ShowEquipmentVisuals=False` and only `Head/Private Parts/ModestyLeaf/Horns` slots.
+  Conversely, the Gnome Ranger was visibly clothed with empty clothing slots (baked body
+  art), and the Elf Melee was clothed with real hide armor/battleaxe/shield; its live
+  MaxHP 24 matches stats, clearing the apparent panel mismatch. Garment-role weapons landed
+  but Underwear/Boots stayed empty after `LOOK` lines, while medium-armor Dwarf/Elf breast
+  items landed through `TemplateAddTo`/auto-equip. **Do not generalize obs028 into “all
+  EquipMob calls no-op”: the immediate garment-pack route remains suspect, but weapons and
+  some armor do land, and native visual resources independently prevent or preserve the
+  look.** `LOOK` is not equipped-item proof; `LOOK-SKIPPED` is not nakedness proof (the
+  skipped Elf was clothed). A settled pack A/B is still only a diagnostic and needs owner
+  approval because it replaces equipment/changes AC. Evidence: `031-3-review.md`,
+  `031-3-console.txt`, `screenshots/031-2/manifest.md`; verifier **171/171** in
+  `build/obs031-verify.txt`.
+- ⚠️⚠️ **Obs031-4 natural alias roots (2026-12-29): generic equipment-race visual IDs and ordinary `Visuals-*` resources are different reference shapes; native-pack item evidence does not settle body composition.** Raw roots resolved uniquely: Human `Humans_Female_Zhentarim_Ranger`, Elf `Elves_Female_High_Guard_Caster`, Dwarf `Dwarves_Male_Hill_FlamingFist_Ranger`, Halfling `Halflings_Male_Zhentarim_Caster`; all are entity/Osiris level 1 with `CHAOS_HONOUR_BOOST=0`, guard `1`, hardcore `0`. Elf CVRID `24bcc44f-…` resolves in `Visuals-Shared.lsx` with `Head,Body,Footwear,Hair,Body`; Halfling `97da69f1-…` resolves with `Head,Hair,Body,Footwear`; both have no native Equipment and are visibly clothed despite empty garment slots. Human CVRID `08bd8ca8-…` and Dwarf `5763e87c-…` instead inherit generic `BASE_Humans_Female` / `BASE_Dwarves_Male` IDs mapped as **Human Female** / **Dwarf Male** in `EquipmentSettings/EquipmentRaces.lsx`; their absence from ordinary `Visuals-*.lsx` is expected reference shape, not a missing root. Dwarf has no native Equipment and is naked with a real heavy crossbow. **Human is the unresolved anomaly:** his exact root directly declares `Equipment="EQP_Longbow_Leather"`; that pack's `ARM_Leather_Body` RootTemplate `02ae5d88-…` exactly matches his equipped leather, while the mod `ST_MartialRangedWeapons` table contains weapons only and matches his hand crossbow. He is still naked. This ties item sources but does NOT prove when native items arrived or why composition failed; immediate post-`CreateAtObject` `EquipMob` interference is only a hypothesis. Require a direct temporary no-`EquipMob` root control before donor/pack changes. Real combat-discovery `enemy: … type Humanoid` lines remain pending because this neutral group produced none. Evidence: `docs/disposable-text/031-4-review.md`, `031-4-console.txt`, `screenshots/031-4/manifest.md`; verifiers `build/obs031-4-verify.txt` (**101/101**) and `build/obs031-4-console-template-verify.txt` (**91/91**).
+- ⚠️ **Obs030-1/030-2: portrait `Icon` inheritance is independent of body `CharacterVisualResourceID`; paired Icon overrides are the isolated fix.**
+  Old/new refugee and civilian front/back captures show no visible body/outfit change within each pair,
+  but both NEW CVRID-only variants inherited the original male CHAOST parent's Icon
+  `91d0c768-02d0-054d-ed11-231ddb33292e-_(Icon_Halfling_Male)` and showed that older male portrait. Old
+  civilian inherited `8d56822f-…-(Icon_Halfling_Female)` and kept its bald female portrait; old refugee
+  inherited **`Portrait_Unknown`** from `BASE_Halflings_Female_Crowd`, explaining its dark placeholder.
+  `tools/gen_look_templates.py` now emits paired `GeneratePortrait`/`Icon` overrides and supports tagged
+  look filters. **Do not fix portraits with another parent override** — that reintroduces the
+  level/race/stat inheritance confound. Obs030-2 live acceptance passed **33/33**: **1,958 CHAOST among
+  34,080**, 13 dress mappings and exactly three `H2IconFemale` actors. BARE `58331d79-112a-da90-62f2-4c0170bdf731`,
+  F-REFUGEE-ICON `4438a82e-c7df-02c7-d73e-463813eee7d2` and F-CIVILIAN-ICON
+  `95d93707-c466-4623-95a9-57bc61e87d14` all read **`CHAOST_cleric_L8 / level 8 / Halfling`**. Six front/back
+  captures retain the CVRID-only bodies/L8 panels; BARE's male portrait is the expected control, while the
+  generic refugee female portrait and exact civilian female portrait were accepted by the owner. Installed
+  Extended remains **822,872 bytes / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**,
+  **112/112** installed checks. The old `H2Female` filter was not re-run in 030-2; offline isolation review
+  passed **67/67**, but that is not a live old-filter pass. Evidence: `docs/disposable-text/030-2-icon-acceptance.md`,
+  `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, `030-1-visual-review.md`,
+  `build/obs029-h2-probe/030-portrait-template-evidence.txt`, `icon-probe-review.md`, and
+  `icon-installed-verification-98fdbd1.md`.
+- ✅ **Obs030-3 vanilla control closed (2026-12-29):** the unmodified
+  `BASE_Halflings_Female_Crowd_Refugee_A_770d7241-…` actor (CVRID `e9363efc-…`, level 1,
+  empty default set/all 17 slots) reproduced the same single bare thigh/knee on the same
+  leg as our probe. The bare leg is vanilla donor body-art fidelity for this tested
+  root/no-pack control, not our parent/CVRID override or a missing mod pack; do not try to
+  fix it with another pack. The same capture also live-closed old-filter isolation:
+  `!chaos_look H2Female` spawned exactly its original five actors, separate from the three
+  `H2IconFemale` actors. Evidence: `docs/disposable-text/030-3-vanilla-refugee-review.md`
+  (**9/9**), `screenshots/030-3/manifest.md` + `SHA256SUMS.txt`.
+- ⚠️ **Historical v3.41 shorthand — “BG3 does NOT attach body-armor art to NPC bodies /
+  only hand props attach” is TOO BROAD; do not apply it without the obs028/029/031
+  bullets above and the spawn-time-pack evidence below.** Body art is often BAKED into
+  each template's `CharacterVisualResourceID`, but actual items, AC and some pack
+  composition are real and template-dependent. A mob's appearance therefore needs its
+  exact root/CVRID/visual slots plus slot readback and an eye test (v3.41: gen_teams
+  stamps CVRID per CHAOST node from RACE_VISUALS — vanilla Guard_Melee/Ranger/Caster
+  bodies per donor race; HalfOrc bodies live in SharedDev/_merged root templates).
 - ⚠️ Those generic `<Race>_..._Guard_*` CharacterVisualBank bodies are HALF-COMPOSED:
   one `Body` art part (torso only for armored variants), no `Underwear`/leg layer; vanilla
   NPCs get legs/boots from the template's spawn-time `Equipment` (EQP_*) pack composition,
@@ -781,8 +925,9 @@ promote to AGENTS.md if a session could trip over it without looking.
   `add initialweaponset` + repeated `add equipmentgroup` / `add equipment entry "ARM_…"`
   (Shared.pak copy has 485; armor-only race packs exist: `EQP_Duergar_ScaleMail`,
   `EQP_Chainmail`, `EQP_Leather`…). The root template only carries `Equipment="EQP_X"`.
-  **VERDICT (v3.80, owner A/B 2026-12-05): `Osi.CharacterGiveEquipmentSet` applied
-  POST-SPAWN DOES compose the body (legs/boots) — unlike raw TemplateAddTo+auto-equip.**
+  **HISTORICAL VERDICT (v3.80, owner A/B 2026-12-05): post-spawn `CharacterGiveEquipmentSet`
+  was believed to compose the body. OBS028 ABOVE SUPERSEDES this as a general claim: controlled
+  slot readbacks proved equip success while the tested CHAOST body art stayed unchanged.**
   ⚠️⚠️ **v3.89 obs #009: that category is keyed on the FILE NAME.** `new equipment` blocks
   register only from a file named `Equipment.txt` directly under `Stats/Generated/` (vanilla ships
   one per layer; ManyMoreMonsters and FlareCommonerClass in our Mods/ do exactly that). In a
@@ -810,9 +955,11 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Equipment` attribute at all** (verified in `Public/Shared/RootTemplates/_merged.lsf`:
   `BASE_Undead_Vampire` MapKey `d9f878df-…`, Stats `Vampire`, no Equipment, no own CVRID — the
   clothed vanilla vampires are separate story templates `Vampire_Spawn_Human_Male` etc., which
-  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body, and the only
-  post-spawn route that composes art is a pack give; the old armour-ITEM fallback cannot compose
-  and just replaces what the template was born with (none). Monsters also fight in their NATIVE
+  `build_creature_db.py` filters out). So a spawned pool creature is a BARE body. The old
+  hypothesis was that a post-spawn pack give would compose art; OBS028 ABOVE DISPROVED that
+  generalization on CHAOST, so this monster route still needs its own in-game eye test rather
+  than trusting the pack log. The old armour-ITEM fallback cannot compose and just replaces
+  what the template was born with (none). Monsters also fight in their NATIVE
   AC — the Vampire sheet is `data "Armor" "12"` + `data "ArmorType" "Cloth"`, i.e. designed to wear
   clothes, not plate. Fix shipped (v3.93): non-CHAOST spawns get a GARMENT pack
   (`CHAOS_EQ_Outfit_*` in our `Stats/Generated/Equipment.txt`, entries = vanilla `ARM_Vanity_Body_*`
@@ -840,6 +987,24 @@ promote to AGENTS.md if a session could trip over it without looking.
   `RACE_LABEL` team races, otherwise `teamEntry` falls back to a mixed squad.
   Unknown monster races still fail open; every new donor needs an in-game art
   eye test because pack resolution does not prove the garments fit the body.
+  **Obs031 identified three more missing live aliases:** `Dwarf_GoldHill`,
+  `Elf_HighElf`, and `Halfling_Lightfoot`. The first two produced `LOOK-SKIPPED` and no
+  humanoid HP-guard apply/verify lines in natural group 16; mapped Half-Elf/Tiefling/Gnome
+  controls verified guard `1/1`, hardcore `0/0`. A readable but unmapped race returns
+  `other` from `mobHumanoidState` (fail-open for the Honour boost) and can be typed `?`
+  during combat discovery. Actual `CHAOS_HONOUR_BOOST` application on those two actors was
+  not read back in the old capture. **Local fix `38ab17a` now maps all three consistently**
+  (`dwarf`/`elf`/`halfling` donors); preserved pre-fix source fails exactly 15 HP/alias + 9
+  pack checks, while the fixed tree passes 157/157 + 748/748 and all 25 sims. Extended
+  `c169f248` is installed (**88/88**). Natural obs031-4/031-5 now proves all three intended
+  pack routes plus raw level 1 / `CHAOS_HONOUR_BOOST=0` / guard `1` / hardcore `0` for each
+  and the Human control; exact roots are resolved. Real combat-discovery `enemy: … type
+  Humanoid` lines remain pending because that neutral group produced none. This mechanical
+  pass does NOT prove naked body art will recompose: Gold Dwarf and Human remain naked while
+  the new Elf/Halfling are clothed. Evidence: `docs/disposable-text/031-3-review.md`,
+  `031-alias-fix-review.md`, `031-alias-install.md`, `031-4-review.md`, `031-4-console.txt`,
+  `build/obs031-alias-prefix/`, `build/obs031-alias-install/`, `build/obs031-verify.txt`,
+  `build/obs031-4-verify.txt`, `build/obs031-4-console-template-verify.txt`.
 - Root templates overriding inherited art with an explicit EMPTY `VisualTemplate=""`
   AND lacking own `CharacterVisualResourceID` spawn INVISIBLE (Phase Spider case);
   build_creature_db drops them (vis=="" WITH own CVRID is kept).
@@ -884,7 +1049,31 @@ promote to AGENTS.md if a session could trip over it without looking.
   Bare `Osi.Equip(char, item)` auto-slots (v3.40, verified in-game AC 15/16).
 - Raw `ent.Equipment` / `ent.Inventory` components are CLIENT-side — nil on server.
 - Auto-equip of added items: `TemplateAddedTo` listener + `Osi.Equip`.
-- Tooltips showing template-native "Level 1" on high-level mobs is cosmetic — don't chase.
+- **Native level panel vs. display label (owner revisited 2026-12-29).** The template-native
+  "Level 1" panel is not an encounter/budget level; never "fix" it with `Osi.SetLevel`
+  (§2: hard-crash landmine, and it does not rescale fixed stat blocks). The owner-selected
+  local patch instead appends the actor's post-spawn `Osi.GetLevel` to the runtime display
+  name (`Minotaur [L1]`) via `NativeLevelName` in `Common.lua`. This changes **display text
+  only**: not the panel, `LevelOverride`, stats, HP, AC, progressions, or budget. The label
+  is recomputed inside `FlavorNameFix`'s existing retry ladder; there a failed/unsettled read
+  preserves nonblank existing text and never invents `[L?]` (the helper itself returns the
+  original text on failure). `SweepSpawnNames` and
+  `RestoreLeaderNames` recompute it on load without duplicating suffixes or overwriting a
+  distinct leader name. Offline regression: `tools/sim_native_level_names.py` (real Common
+  + Flavor). Obs033 forced waves confirmed 22/22 kit name/level matches; wild/save restore and
+  the later leader-race fix still need live revalidation. Do not claim the panel itself changed.
+- **Spawn-log `hp` is not live MaxHP under Honour (obs033).** CreatureDB/spawn `hp` is native
+  DB/Vitality used for pick/budget logging. Extended Honour stacks packed
+  `HEALTHBOOST_HARDCORE` (15% + 1d20) and `CHAOS_HONOUR_BOOST` (15% + 2d20), approximately
+  **base × 1.30 + 3d20** with per-mob rolls; all 11 sampled beasts fit that envelope. Never
+  infer native level from HP or treat spawn `hp` as a live readback—use `Osi.GetMaxHitpoints`.
+  Whether expected Honour HP should feed threat/budget is a separate balance decision.
+- **A delayed ordinary namefix can overwrite a newer leader name (obs033).** Spawn paths arm
+  `FlavorNameFix` before the caller renames a leader; three live leaders lost their villain
+  names when the older +500 ms callback fired. A successful leader rename must invalidate the
+  older attempt (unique cancellation token in local fix `3f1ed93`) before the callback touches
+  display text or `ChaosLeaderNames`. Offline mutation: 37/39 pre-fix, 39/39 fixed; live
+  revalidation is pending a later pak install.
 
 - **A staged item-template `.lsx` that will not convert = the whole item set is missing in
   game** (v3.88). RootTemplates load from `.lsf` only, and `pack_mod.sh` converts staged `.lsx`
@@ -1016,6 +1205,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   (`be6f2283-…`), `Tieflings_Male_Mephistopheles_Civilian` (`39c15103-…`), Bhaal cultist robes
   (`72a212aa-…`/`6c83e062-…`/`3c771edf-…`).
 
+- **Obs032: `Osi.GetRace` can return the broad creature type, not the template family
+  needed by clothing logic (2026-12-29).** Cambions return `Fiend`, not `Cambion`; existing
+  production logs therefore show `equip: LOOK-SKIPPED Fiend` followed by an `ARM_*` item
+  fallback (`docs/disposable-text/027-5-lifting-ucl-maxhp-adjustments.log` and
+  `016-wild-spawns-inside-ebonlake-grotto-myconid-colon.log`).
+  `CLOTHED_RACES.Cambion` was never reached. `creatureOutfit` now also receives the selected
+  CreatureDB `entry` and recognizes only the exact cambion/archcambion id/name family before
+  using the broad race string. **Never map all `Fiend` to clothing**: Imp and Orthon are the
+  negative controls and must keep their vanilla look. The real-`Equip.lua` regression passes
+  799/799 and fails exactly 20 intended checks on pre-fix source, but a `LOOK` call is still
+  not rendered-proof; the production-route screenshot/readback test remains separate. A raw
+  `CreateAtObject` probe bypasses `EquipMob` and cannot reproduce this production path.
+
 ## 6. Environment (Proton)
 
 - Windows build under Proton: prefix `compatdata/1086940`, game logs `bin/gold.*.log`,
@@ -1038,8 +1240,8 @@ promote to AGENTS.md if a session could trip over it without looking.
   after `CreateAtObject` (settle window) — a single-shot name check silently no-ops and
   the mob can render "Not Found" (unresolved template loca) forever. Use a retry ladder,
   and remember spawn names in a savegame ModVar so a SessionLoaded sweep can re-fix mobs
-  that persisted through a save (their `CHAOS_Spawn` tag survives, the namefix does not
-  re-run).
+  that persisted through a save. **The old parenthetical claim that their `CHAOS_Spawn` tag
+  survives is DISPROVEN by OBS034; use SpawnNames/registry evidence, not that tag.**
 
 ## 7. Team templates (CHAOS_TEAMS / CHAOST ids)
 
@@ -1083,6 +1285,19 @@ promote to AGENTS.md if a session could trip over it without looking.
   XP-paced triggers read these directly — no XPData curve parsing needed at
   runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
+- ⚠️ **Obs031 exact entity read paths (2026-12-29):** for a runtime character GUID,
+  `Ext.Entity.Get(guid):GetComponent("OriginalTemplate").OriginalTemplate` is the exact
+  root-template MapKey (with `TemplateType="RootTemplate"`); `Data.StatsId` and
+  `EocLevel.Level` independently identify the stats entry and entity level. Actual
+  spell identity is under `GetComponent("SpellBook").Spells` → `spell.Id.Prototype`;
+  `GetComponent("ActionResources").Resources` maps resource UUIDs to entry arrays whose
+  `Level`, `Amount` and `MaxAmount` are readable. Wrap component/entry reads in `pcall`,
+  use `type(x)`/truthiness rather than SE-object `== nil`, and do not retain entity or
+  component references beyond the console call. Use this entity component for character
+  roots; the existing `Osi.GetTemplate` gear helper is an item-template query. This
+  removed the offline candidate ambiguity. Probe/evidence:
+  `docs/disposable-text/031-2-readback.lua`, `031-3-console.txt`,
+  `031-4-readback.lua`, `031-4-console.txt`.
 
 ## 9. Agent sandbox filesystem (2026-12-26)
 
@@ -1386,3 +1601,188 @@ Consequences:
   `Shared/ChaosVariant.lua` (workspace default `"dev"`, nil fails open; the build
   overwrites the staged copy only and hard-fails without it). First consumer: nemesis
   is dev-only since v4.4. Details: docs/dual-release-plan.md §8.
+- **Visual evidence has two scopes (visual chain audit, 2026-12-29):** `root <MapKey>`
+  observations apply to THAT exact root only; `cvrid <visual-id>` records are
+  donor-level — they can explain an offline index gap (`index-gap-explained`) but never
+  prove composition on another root/race/gender or promote a probe.
+  `unresolved-offline-cvrid` means ABSENT FROM THE SUPPLIED INDEXES, not confirmed
+  broken; expand/verify the current CharacterVisuals extraction before treating those
+  rows as defects. Tool: `tools/visual_chain_audit.py` (read-only, reports only),
+  evidence `tools/visual_evidence.txt`, rules + baseline `docs/visual-chain-audit.md`.
+- **Inherited `VisualTemplate=""` does NOT sever deeper CVRID art (2026-12-29):** only
+  an OWN empty VisualTemplate + no own CVRID is the proven invisible/artless drop rule.
+  Vanilla female-Guild roots (`Humans_Female_Guild_Melee` `827aae38-…`,
+  `Humans_Female_Guild_Ranger` `d3378977-…`, `Elves_Female_High_Guild_Caster`
+  `0f2f33d3-…`, `Dwarves_Female_Hill_Guild_Melee` `aeae5751-…`,
+  `HalfElves_Female_High_Guild_Melee` `03f29f32-…`) clear VisualTemplate at
+  `BASE_*_Female_Guild` (e.g. `d384171e-…`) yet render body art from the deeper generic
+  `BASE_Humans_Female` CVRID `08bd8ca8-…` — the same generic ID obs031 observed as a
+  NAKED BUT VISIBLE female. Do not flag inherited-clear roots as invisible; they belong
+  to composition review and tie directly into the obs030 female-clothing investigation.
+- **CharacterVisualBank coverage extends far beyond `Content/[PAK]_CharacterVisuals`
+  (expanded index, 2026-12-29):** production CVRIDs also live in `Creature_Presets`,
+  `Character_Presets`, creature body/head banks, crowds, and key-art banks. The approved
+  public `_merged.lsf` build converted **130 banks into 7 layers**; canonical + resume
+  outputs were byte-identical with 130/130 strong-sidecar reuse. Only the actual Divine
+  shape `region → CharacterVisualBank node → children → direct Resource` counts; ASCII
+  GUID/marker presence and MaterialPresetBank entries are not definitions. Builder:
+  `tools/expand_visual_index.py`; default index `build/visual-index-expansion/current/`.
+- **An EquipmentRaces mapping remains composition-relevant even when a CharacterVisualBank
+  entry exists (2026-12-29):** generic Human/Dwarf IDs resolve to `HUM_F_Body_A` /
+  `DWR_M_Body_A` with only `Head` and `ShowEquipmentVisuals=False`. Do not reclassify
+  them as proof of clothing, and do not let derived `live-dressed` bypass composition
+  review. Six residual index-gap IDs also occur as portrait/icon identifiers; that is
+  not evidence of a body-bank definition or of a broken spawn.
+- **World-entity enumeration APIs are LIVE-PROVEN on the server (OBS034, 2026-12-30;
+  installed Extended `e4d7a816…`).** The old categorical “no iterator” claim came from the
+  abbreviated v30 vendored API. `!chaos_identityprobe [radius]` ran as a registered server
+  command: `GetAllEntities`, `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`,
+  `GetEntitiesAroundPosition`, `HandleToUuid`/`UuidToHandle`,
+  `Ext.Vars.GetEntitiesWithVariable`, and `Ext.Timer.ClockEpoch` all answered `type=function`.
+  `HandleToUuid` resolved all 1,521 initial ServerCharacter handles and all 75 around-position
+  handles; nine production spawns raised the global scan to 1,530 (+9). The UUID-map scan hit
+  its intentional 5,000 cap. A radius-30 around-scan missed a group ~65m away as expected.
+  `!chaos_log` simultaneously proved the registry/ledger union and live HP/status/gear reads
+  on all nine. This does **not** prove tagged-orphan coverage or justify automatic despawn.
+- **⚠️ `CHAOS_Spawn` is currently a BROKEN ownership tag (OBS034, 2026-12-30).** The positive
+  registry GUID and all nine living records returned `Osi.IsTagged = nil`; the paladin's real
+  `TagComponent` contained 13 UUID tags but no `CHAOS_Spawn`. Two arguments are the valid
+  `IsTagged` arity—three fails explicitly. A known vanilla GUARD tag returned 1 in both full
+  `NAME_GUID` and raw-UUID forms; valid negative controls return 0. Vanilla root-template
+  `Tags` are `type="guid"`, while our current `CHAOS_TAG = "CHAOS_Spawn"` has no GUID suffix.
+  A raw client-console `SetTag` of GUID-suffixed candidate
+  `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3` had no effect (client VM, inconclusive).
+  **Live server proof (OBS035, 2026-12-30, installed `bd841a2`):** on a living, registered,
+  non-host, out-of-combat spawn, `Osi.SetTag(guid, candidate)` executed with no Lua error
+  (nil returns = normal Osiris CALL shape) but the `TagComponent` was identical at four
+  readbacks (post-set immediate, post-clear immediate, +500ms, +2s): same 12 raw-UUID tags,
+  candidate absent → `set=no`. This rules out combat/context and async settle lag.
+  `IsTagged` returned **nil** (not 0) for the candidate in both full and raw forms at every
+  phase; combined with the OBS034 controls (vanilla GUARD = 1, valid negatives = 0) the
+  working semantics are **nil = tag name unknown to the engine, 0 = known-but-absent,
+  1 = present**. Leading hypothesis: tags must be defined in content and runtime `SetTag`
+  cannot mint unknown names (alternatives: Osiris-side store split, or `Osi.SetTag` absent and
+  resolving to a no-op object — the vendored API warns any `Osi` key returns an object and
+  resolution happens at call time by arity).
+- **⚠️ Tag channel FULLY CHARACTERIZED live (OBS036, 2026-12-30, installed `e5483bc`
+  `!chaos_tagprobe2`, target Tiefling Cleric [L6], out of combat):** (1) **`Osi.SetTag` exists
+  with exactly a 2-parameter overload** — 1-arg and 3-arg calls error explicitly ("No function
+  named 'SetTag' exists that can be called with N parameters."), every 2-arg call executes
+  (H3 dead). (2) **Engine-known tag names ARE accepted**: writing AVATAR flipped `IsTagged`
+  0→1 IMMEDIATELY (full and raw forms). (3) **Unknown/invented names are silently refused**:
+  the `CHAOS_Spawn_7dbec34c-…` candidate stayed `IsTagged=nil` and never entered the component
+  at any readback incl. +2s (H1 confirmed for unknown names). (4) **NEW: the `TagComponent`
+  syncs ASYNCHRONOUSLY from the Osiris tag DB** — the component gained the AVATAR raw UUID
+  only between the immediate readback and +500ms (scan 10→11, shape=raw), and `ClearTag`
+  removed it by +2s with the same lag; the component normalizes storage to raw UUID even when
+  the full `NAME_GUID` form was written. **Immediate component readbacks are unreliable
+  witnesses for tag writes** — use delayed readbacks or `IsTagged`. (5) The v2 safety design
+  proved itself live: `knownTouched` skipped the initial known clears (tag not yet observed),
+  the +500ms watcher caught the late-landing tag, the bounded retry cleared it, final
+  `known-clear=CLEARED`, no residual. Caveat: the v2 RESULT line's `known-set=no` is computed
+  from immediate readbacks only — a conservative false negative; the full report shows the
+  known write took (async) and was cleaned up. **Production implication:** runtime `SetTag`
+  can be the ownership-tag mechanism ONLY for engine-known names → mint the tag in content
+  first (GUARD/AVATAR `NAME_UUID` shape suggests content-defined names+UUIDs; which content
+  channel defines them = open research question). `IsTagged` semantics re-confirmed: nil =
+  unknown name, 0 = known-absent, 1 = present; full and raw forms both work. Earlier
+  statements that this tag works or survives saves are superseded. Do not build tag-based
+  despawn/metadata until a content-minted tag is designed and approved; any tag-based logic
+  must tolerate the async component sync (never judge a write by an immediate component read).
+- **Engine-known tag names are minted by `Public/<Layer>/Tags/<uuid>.lsf` resources
+  (OBS036 research, 2026-12-30).** One resource per tag (region/node id="Tags"): `Name`
+  (FixedString, e.g. "GUARD") + `UUID` (guid) + Description + DisplayName/DisplayDescription
+  (TranslatedString loca handles) + Icon + Categories children (Code/Dialog/Story/
+  DialogHidden) + optional Properties. The full `IsTagged` query form is `Name"_"UUID`
+  (GUARD_0b52f35e-…); the raw UUID form also works; template `Tags` nodes reference tags as
+  `type="guid"` and components store raw UUIDs. Vanilla counts (old full unpack): Shared 539,
+  SharedDev 95, Gustav 94, GustavDev 303. Stats do NOT define tags. **Pipeline landmine
+  (PATCHED 2026-12-30): `tools/pack_mod.sh` auto-converted only `*/RootTemplates/*.lsx` to
+  .lsf — a staged `Tags/*.lsx` would NOT have been converted and would load as nothing
+  (binary-.lsf-only rule). The glob now covers `*/Tags/*.lsx` too** (build-gate test
+  `test_workspace_pack_converts_roottemplates_and_tags_lsx` guards it, mutation-checked).
+  Full research + design proposal + implementation status: `docs/tag-minting-research.md`.
+- **CHAOS_Spawn tag minted offline, Option A (2026-12-30, owner-approved design; NOT yet
+  built/installed — install needs fresh explicit approval).** Frozen identity: UUID
+  `7dbec34c-6623-5560-9064-d31f69aeb3e3` (uuid5 URL-namespace, the OBS034/035/036 probe
+  candidate — do not regenerate), Name `CHAOS_Spawn`, full form
+  `CHAOS_Spawn_7dbec34c-…`; loca handles `h089dc1ab…` ("Chaos Spawn") /
+  `h53db632c…` (description) in the same frozen handle space as the team names. Applied by
+  `tools/gen_spawn_tag.py` (in-place idempotent patcher — **never run `tools/gen_teams.py`
+  casually, it re-rolls spell kits**; the patcher edits the committed masters directly):
+  Tags resource `.lsx` + tag UUID in all 1958 ChaosTeams + 40 ChaosDressed template Tags
+  nodes + 2 loca entries. Both generators import `tag_block_lines` from it so future regens
+  emit the same node. Helpers return UNTERMINATED lines — every caller adds its own line
+  ending (gen_teams joins with `"\r\n"`, gen_look_templates appends `"\r\n"` per line); a
+  terminated-line convention here double-terminates on regen (9 blank lines per template).
+  Template masters are CRLF: always `read_bytes().decode()` / `write_bytes()`, never
+  `read_text()` (universal newlines silently corrupt them). Validation runs BEFORE any write
+  and asserts UUID occurrence count == GameObjects count (double-tag guard); merge branch
+  tags only the FIRST existing Tags node. **Pre-existing bug fixed in the same pass:
+  `gen_teams.py` `LOCA_BEGIN` had a leading tab the shipped .xml BEGIN marker lacks, so
+  `write_loca_names`' `find()` missed and its fallback appended a duplicate generated block
+  (duplicate contentuids) on every regen — constant corrected; simulated regen now
+  byte-identical.** Tag ships in all variants as inert data (templates are not
+  variant-filtered) — owner confirmation of that scope pending. Live verification (obs 037:
+  IsTagged full/raw at creation + save/reload + donor-tag additivity) still pending.
+- **OBS037 LIVE (install-4, pak `e6a144a8…`, 2026-12-30): the minted CHAOS_Spawn tag is fully
+  proven and the ownership channel is activated.** (1) **The name is engine-known**: after a
+  runtime write, `IsTagged` full AND raw = **1/1** for `CHAOS_Spawn_7dbec34c-…` (OBS036: nil) —
+  writing does not register unknown names, so the Tags resource registered it. (2) **Template-
+  borne tags ride on our-template spawns from creation** (team-mode wild packs, humanoid
+  reinforcement waves, nemesis — all use CHAOS_TEAMS = the tagged ChaosTeams/ChaosDressed
+  templates; before-scan contained the raw UUID with no runtime write) and are **NOT
+  runtime-clearable** (ClearTag → RESIDUAL at +2s after retries). (3) **Runtime-set tags
+  clear normally** (write → IsTagged 1/1 → clear → gone by +2s) — the template-borne vs
+  runtime-set contrast is proven on two live targets. (4) **Coverage gap found + fixed**:
+  pool-mode wild spawns use CreatureDB's 484 VANILLA template MapKeys (Worg/Owlbear/Mimic…)
+  which cannot carry our tag; the fix was pointing `CHAOS_TAG` (Common.lua) at the minted
+  full form — `tagAsOurs` already runs at every production spawn (Wild.lua:502,
+  Chaos.lua:215, Nemesis.lua:653) and `isOurs` at discovery (Chaos.lua:297/372), so the one
+  constant activates runtime tagging for pool-mode spawns AND tag-channel ownership
+  discovery (incl. reloaded orphans, whose template-borne tags IsTagged now sees).
+  IdentityLog/IdentityProbe read paths updated from the bare literal to `CHAOS_TAG`.
+  (5) **The mutating probe's registry gate refuses every reloaded actor** (SPAWNED is
+  session-local, Common.lua:1844; the adopt pass rebuilds group caps, not per-GUID
+  registry) — `!chaos_tagprobe2 <guid> readonly` (zero writes, separate report
+  `Chaos_tag_read.txt`) was added for exactly that; local commit only until the next
+  approved install. (6) RESULT-line `*-set=no` values are immediate-component-watch false
+  negatives when IsTagged shows 1/1 — trust IsTagged + delayed readbacks. Donor-tag
+  additivity (vanilla donor tags surviving on our minted child templates) remains
+  unverified.
+- **Character stat objects have no readable `Boosts` property on this SE build (OBS034).**
+  `IdentityLog.lua` originally probed `entry.Boosts`, producing one native warning per character
+  stat while `DefaultBoosts` and `Passives` worked. Local `0734878` removes that read, emits
+  `NOT_APPLICABLE:character-stat`, and adds `statReadErrors` to the summary; fixed harness
+  72/72 + 10/10 exporters, preserved pre-fix fails five intended checks. **Live-verified
+  OBS035 (install-2):** `!chaos_log` shows `NOT_APPLICABLE:character-stat`, zero `Boosts`
+  native warnings (old pak: ten per run), summary `warnings=0 statReadErrors=0`.
+- **Diagnostic ledger reads must not initialize the storage backend (2026-12-30, `e0fd58f`).**
+  `resolveBackend()` proves modvar/host storage with a write/read marker, so calling ordinary
+  `readLedger()` from a supposedly read-only report can mutate a variable on first use. New
+  `LedgerReadOnly` / `readLedgerSnapshot` reads only the selected existing view, or merges
+  existing modvar+host views without writes while the backend is undecided/failed, and labels
+  merged/partial results. `!chaos_log` uses this for gear/name/group/persistence-probe ledgers;
+  it never clears or migrates them. Mutable HP/abilities/statuses/gear are live reads at dump
+  time; `ChaosLeaderNames` is ordinary rename evidence, not leader/boss role proof.
+
+## 15. Invisible spawns: dangling CharacterVisualResourceID (obs040, 2026-12-30)
+
+- **A pool entry whose root template's CharacterVisualResourceID resolves in no
+  Visuals-*.lsx spawns an INVISIBLE entity (live-proven).** The entity instantiates
+  normally — stats, combat, tags, equipped weapons all work and gear slots read fine — but
+  no body is built, and the portrait falls back to a default (the template's Icon
+  references the same dead CVRID). Live proof: `BASE_Cambion_Male` (CVRID
+  `152169a5-f19c-16b9-9bfa-ef05ed4e4740`, present in no Visuals file of the current index
+  or the old pre-patch unpack); his L10 children (PlanarAlly/WildMagic) carry their own
+  working CVRID — vanilla never spawns the broken BASE_ directly. Contrast:
+  `BASE_Cambion_Female` resolves (Visuals-Shared.lsx) and is Mizora's body
+  (`GeneratePortrait=Icon_Mizora_Cambion`), rendered clothed via baked art. **Detect
+  offline:** join CreatureDB ids against `build/visual-index-expansion/audit-final/
+  audit.csv` — empty `visual_file` = dangling (11 of 484 entries at obs040;
+  `tools/visual_chain_audit.py --check` review=yes / queue=index-gap rows are this class).
+  **Fix:** blocklist (`tools/db_blocklist.txt` + the CSV `add_to_db_blocklist.txt` column,
+  synced via `csv_to_threat.py --sync-blocklist`) or mint a dressed child with a
+  live-verified donor CVRID (`tools/gen_look_templates.py`, probe-only via `!chaos_look`
+  first). Never infer nakedness/invisibility from equipment slots or `equip: LOOK` lines
+  (obs031) — eyes + the audit are the witnesses.

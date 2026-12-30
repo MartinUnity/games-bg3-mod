@@ -146,10 +146,14 @@ fi
 # lsx-only pak registered ZERO templates: every CHAOST CreateAtObject failed,
 # 2026-11-01). Regenerate .lsf from the .lsx masters at build time so they can
 # never go stale; both files ride along in the pak (EO precedent, works).
+# v4.5 (OBS036 tag minting): Tags resources are binary .lsf too (vanilla ships
+# Public/<Layer>/Tags/<uuid>.lsf; an lsx-only Tags dir would register ZERO tag
+# names, so runtime SetTag/IsTagged would keep refusing our minted name) — the
+# same never-ship-stale rule now covers */Tags/*.lsx masters as well.
 if [ -d "$stage/Public" ]; then
     while IFS= read -r x; do
         "$DIVINE" -g bg3 -a convert-resource -i lsx -o lsf -s "$x" -d "${x%.lsx}.lsf" >/dev/null
-    done < <(find "$stage/Public" -path "*/RootTemplates/*.lsx" 2>/dev/null)
+    done < <(find "$stage/Public" \( -path "*/RootTemplates/*.lsx" -o -path "*/Tags/*.lsx" \) 2>/dev/null)
 fi
 # localization: build the shipped .loca from its .xml master at build time (same
 # never-ship-stale rule as the RootTemplates .lsx -> .lsf step; divine infers the

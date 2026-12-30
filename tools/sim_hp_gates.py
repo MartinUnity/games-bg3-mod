@@ -217,10 +217,12 @@ def main():
 
     # Live subrace strings from obs 027 + earlier discovery logs. Besides the
     # clothing donor map, these keys control the v4.4 humanoid HP strip.
+    # Obs031 adds three natural neutral-pool aliases that previously missed both.
     race_aliases = (
         "Elf_WoodElf", "Drow_LolthSworn", "HalfElf_High", "HalfElf_Drow",
         "Gnome_Deep", "Gnome_Rock", "Dragonborn_Gold",
         "Tiefling_Asmodeus", "Tiefling_Mephistopeles",
+        "Dwarf_GoldHill", "Elf_HighElf", "Halfling_Lightfoot",
     )
     for race in race_aliases:
         check(f"isHumanoidRace {race}", lua(f"isHumanoidRace('{race}')") is True)
@@ -238,6 +240,11 @@ def main():
           lua("dominantRaceKey({{race='Gnome_Rock'},{race='Gnome_Rock'},{race='Human'}})") == "human")
     check("dominantRaceKey uses HalfElf_High but not clothing-only Dragonborn_Gold",
           lua("dominantRaceKey({{race='Dragonborn_Gold'},{race='HalfElf_High'}})") == "halfelf")
+    for race, donor in (("Dwarf_GoldHill", "dwarf"), ("Elf_HighElf", "elf"),
+                        ("Halfling_Lightfoot", "halfling")):
+        check(f"dominantRaceKey keeps {race} on the existing {donor} team race",
+              lua("dominantRaceKey({{race='" + race + "'},{race='" + race +
+                  "'},{race='Human'}})") == donor)
 
     # ---- levelGateCap ----------------------------------------------------------
     for base, lvl, want in ((3, 5, 4), (3, 6, 4), (4, 7, 4), (5, 7, 7), (2, 3, 3),
@@ -418,6 +425,15 @@ def main():
     check("humanoid race skips the honour boost (race read)", gg.simAppliedCount() == 0,
           f"applied {gg.simAppliedCount()}")
 
+    for race in ("Dwarf_GoldHill", "Elf_HighElf", "Halfling_Lightfoot"):
+        guid = "honour-" + race
+        gg.simRace(guid, race)
+        gg.simHas(guid, "CHAOS_HONOUR_BOOST", False)
+        gg.simResetApplied()
+        lua(f"applyHonourBoost('{guid}')")
+        check(f"{race} skips the honour boost instead of failing open",
+              gg.simAppliedCount() == 0, f"applied {gg.simAppliedCount()}")
+
     gg.simResetApplied()
     lua("applyHonourBoost('wolf1', true)")
     check("explicit skipHumanoid=true skips even a monster race", gg.simAppliedCount() == 0)
@@ -510,6 +526,15 @@ def main():
         check("HalfElf_High alias receives the guard",
               gg.simAppliedCount() == 1
               and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD")
+        for race in ("Dwarf_GoldHill", "Elf_HighElf", "Halfling_Lightfoot"):
+            guid = "guard-" + race
+            gg.simRace(guid, race)
+            gg.simResetApplied()
+            lua(f"applyHumanoidHpGuard('{guid}')")
+            check(f"{race} alias receives the humanoid HP guard",
+                  gg.simAppliedCount() == 1
+                  and gg.simLastAppliedStatus() == "CHAOS_HUMANOID_HP_GUARD",
+                  f"applied={gg.simAppliedCount()} status={gg.simLastAppliedStatus()}")
         gg.simRace("guardhint", "Wolf")
         gg.simResetApplied()
         lua("applyHumanoidHpGuard('guardhint', true)")

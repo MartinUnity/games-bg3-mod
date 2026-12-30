@@ -172,13 +172,33 @@ function JoinToast(kind, etype, strength, leaderName)
     return text
 end
 
+-- Common.lua is bootstrapped before Flavor.lua.  The fallback keeps isolated Flavor
+-- users (and older test stubs) on their previous unlabelled behavior if the shared
+-- helper is not present; production always takes the NativeLevelName branch.
+local function nativeName(mob, name)
+    if type(NativeLevelName) == "function" then
+        return NativeLevelName(mob, name)
+    end
+    return name, true
+end
+
+-- spawnCreature/spawnWildMob arm FlavorNameFix before their caller renames a leader.
+-- A successful leader rename invalidates that older ordinary attempt; unique token
+-- tables also make a newer FlavorNameFix cancel an older one without an ABA reuse.
+local NAME_FIX_TOKENS = {}
+
 -- rename via the story call, with a raw string as the "localized key"
 local function renameViaStory(created, name)
-    local ok, err = pcall(Osi.SetStoryDisplayName, created, name)
-    log("rename(SetStoryDisplayName):", ok and "called" or ("threw: " .. tostring(err)))
+    local desired = nativeName(created, name)
+    local ok, err = pcall(Osi.SetStoryDisplayName, created, desired)
+    log("rename(SetStoryDisplayName):", ok and "called" or ("threw: " .. tostring(err)),
+        "->", desired)
     -- v3.57: the name lives in the SESSION's loca repository only, so remember the roll in
     -- the savegame-persistent ledger (Common.lua) and re-apply it on the next load.
-    if ok then pcall(RememberLeaderName, created, name) end
+    if ok then
+        NAME_FIX_TOKENS[created] = nil   -- the villain name wins over the older fallback
+        pcall(RememberLeaderName, created, desired)
+    end
     -- once per session: dump the DisplayName component to learn its real fields
     if ok and not dnDumped then
         dnDumped = true
@@ -221,18 +241,29 @@ end
 -- DisplayName component wasn't there yet (settle window) the function returned
 -- without retry and the mob kept an unresolved template loca ("Not Found").
 -- Now a retry ladder; "nil" counts as blank too (tostring of a nil Get()).
+-- The native-level suffix is recomputed INSIDE each attempt: a fresh actor can settle
+-- its level after the first read.  If the level never becomes readable, a nonblank
+-- existing name is preserved (never stripped or given a fake [L?]); a blank name still
+-- gets the old fallback so the spawn does not remain nameless.
 function FlavorNameFix(mob, fallback)
     if not fallback or fallback == "" then return end
+    local token = {}
+    NAME_FIX_TOKENS[mob] = token
+    local function finish()
+        if NAME_FIX_TOKENS[mob] == token then NAME_FIX_TOKENS[mob] = nil end
+    end
     if RememberSpawnName then RememberSpawnName(mob, fallback) end
     local attempts = { 500, 2000, 5000, 15000, 30000 }
     local i = 0
     local function attempt()
         i = i + 1
         if i > #attempts then
+            finish()
             log("namefix: gave up reading name for", mob, "after", #attempts, "tries")
             return
         end
         pcall(Ext.Timer.WaitFor, attempts[i], function ()
+            if NAME_FIX_TOKENS[mob] ~= token then return end   -- cancelled/superseded
             local okE, ent = pcall(Ext.Entity.Get, mob)
             if not okE or not ent then return attempt() end
             local okD, dn = pcall(function () return ent.DisplayName end)
@@ -241,12 +272,20 @@ function FlavorNameFix(mob, fallback)
             if not okT then return attempt() end
             local blank = txt == "" or txt == "Not Found" or txt == "nil"
                           or txt:find("^ResStr_")
-            if blank or txt ~= fallback then
-                pcall(Osi.SetStoryDisplayName, mob, fallback)
-                if RememberSpawnName then RememberSpawnName(mob, fallback) end
-                if RememberLeaderName then pcall(RememberLeaderName, mob, fallback) end
-                log("namefix:", mob, "(" .. txt .. ") ->", fallback)
+            local desired, labeled = nativeName(mob, fallback)
+            if not labeled and i < #attempts then return attempt() end
+            if not labeled and not blank then
+                log("namefix: level unavailable; keeping existing name for", mob, txt)
+                finish()
+                return
             end
+            if blank or txt ~= desired then
+                pcall(Osi.SetStoryDisplayName, mob, desired)
+                if RememberSpawnName then RememberSpawnName(mob, desired) end
+                if RememberLeaderName then pcall(RememberLeaderName, mob, desired) end
+                log("namefix:", mob, "(" .. txt .. ") ->", desired)
+            end
+            finish()
         end)
     end
     attempt()

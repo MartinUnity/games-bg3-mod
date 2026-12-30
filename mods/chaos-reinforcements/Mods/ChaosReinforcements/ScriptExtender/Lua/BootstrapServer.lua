@@ -75,6 +75,10 @@ Ext.Require("Server/Wild.lua")
 Ext.Require("Server/Nemesis.lua")   -- recurring named rival party (roster + forced spawn)
 Ext.Require("Server/DespawnAll.lua")   -- v4.2: despawn-all switch (!chaos_despawn + panel shout)
 Ext.Require("Server/DespawnProbe.lua")   -- v4.1 investigation: in-combat delete probe (!chaos_despawnprobe)
+Ext.Require("Server/IdentityProbe.lua")   -- read-only server-VM identity/enumeration evidence
+Ext.Require("Server/IdentityLog.lua")   -- read-only GUID registry dump (!chaos_log)
+Ext.Require("Server/TagProbe.lua")   -- OBS034 MUTATING single-target tag set/clear diagnostic
+Ext.Require("Server/TagProbe2.lua")   -- OBS035 MUTATING discriminating probe: controls + arity + known-tag write
 for _, note in ipairs(notes) do log(note) end
 -- Ext.Print is nil on the SERVER runtime (this version) -> it threw "attempt to call
 -- a nil value (field 'Print')" every load. Use log() (Common.lua is already required).

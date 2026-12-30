@@ -36,7 +36,17 @@ when they graduate. Date each entry; delete when done or rejected.
   (owner idea 2026-12-28; **design CLOSED 2026-12-28; mechanism + owner curation
   APPLIED 2026-12-29 — UNRELEASED, playtest owed; see HANDOVER top entry**).
   Beta feedback: 1x lvl5 harpy ≠ 1x lvl5 owlbear (owlbear ~2-3x more powerful
-  via abilities/damage). **Decided design (owner 2026-12-28):**
+  via abilities/damage). **Obs033 addendum 2026-12-30:** live Honour beasts prove spawn-log
+  `hp` is native DB/Vitality, not final MaxHP. Packed statuses total approximately 30% + 3d20;
+  all 11 readings fit that independent envelope. `effective_cost` remains cost × threat and
+  does not read boosted HP. Keep `[L<n>]` as native level; owner to decide whether expected
+  Honour HP should feed threat/budget. Obs033-3 adds two wild groups / 19 suffixed members and
+  two more leader overwrites; its 12 HP hyena exactly matches native stats and its 18 HP reading
+  matches the logged leader buffs, but explicit kit GUIDs/raw statuses were not captured, so it
+  is not same-GUID Honour proof. `mob_hp_ranges.py` leaves 362 untagged rows without boost
+  columns—repair with live root/level evidence before calibration. Evidence:
+  `docs/disposable-text/033-analysis.md` and `build/obs033-wild/verification.txt` (19/19).
+  **Decided design (owner 2026-12-28):**
   1. SEPARATE factors: one band-independent threat number per monster in a
      hand-maintained `tools/db_threat.txt` (name→multiplier, `db_blocklist.txt`
      pattern — CreatureDB.lua is auto-generated; builder emits `threat = X`,
@@ -150,7 +160,10 @@ when they graduate. Date each entry; delete when done or rejected.
   Shared extract under the old `merged.lsx` name).
   Parked complement: per-type budget shares (cap % of wave budget per
   creature type) for composition control without per-monster curation.
-- **P1 — Race-alias clothing/HP fix ready for combined in-game test (2026-12-29).** Commit `2492b62`, stacked at merge `4f6abbf` on the verified loader fix, maps the nine observed live subrace strings through humanoid classification, discovery typing and garment donors. Clothing-only gnome/dragonborn donors are excluded from `dominantRaceKey` to preserve CHAOST team coherence. Combined validation is green (24 sims; 120/120 HP; 739/739 pack; 53 pytest + 9 subtests; lint; Extended audit), with old-map mutation failures proving coverage. **Owner authorized the combined swap; it is now installed (811,228 bytes, extracted files hash-match the workspace), awaiting the eye test.** Next: fresh half-elf male pants/boots check + `LOOK EQ_Underwear_HalfElves` log, then hard-tier production strip measurement before HP calibration.
+> **Parked 2026-12-30:** moved to PRIO 3 at the clothing
+> investigation close-out — see the PRIO 3 section above. Original entry kept for history.
+
+- **P1 — Race-alias mechanical fix VERIFIED; native-template clothing controls remain (obs031-4/031-5; local fix `38ab17a`, Extended installed `c169f248`, 2026-12-29 — MECHANICAL PASS).** `Dwarf_GoldHill` → `dwarf`, `Elf_HighElf` → `elf`, `Halfling_Lightfoot` → `halfling` are mapped in `RACE_TO_DONOR` and present in `HUMANOID_RACES` / `RACE_TO_TYPE=Humanoid`. Offline mutation/validation remains **15 HP/alias + 9 pack-route** expected pre-fix failures, then **157/157 + 748/748**, all **25/25** sims, **59 pytest + 9 subtests**, **6/6** generator tests and Lua lint; installed Extended is **823,258 / `c169f24836d041e21825090e1e25f58ef4993cd8b7e105d0098a47b6845d64be`**, **88/88**. Natural neutral group 1 now proves all three intended pack routes and raw level 1 / `CHAOS_HONOUR_BOOST=0` / guard `1` / hardcore `0` for each plus the Human control; registration is **1,958 CHAOST among 34,080**, 13 dress mappings. Exact roots are `Humans_Female_Zhentarim_Ranger`, `Elves_Female_High_Guard_Caster`, `Dwarves_Male_Hill_FlamingFist_Ranger` and `Halflings_Male_Zhentarim_Caster`. Screenshots show Elf/Halfling clothed despite empty garment slots, Dwarf naked with a real heavy crossbow, and Human naked with a real hand crossbow **and native-matching leather Breast**. **Human is the next decisive control:** his root directly declares `EQP_Longbow_Leather`, whose `ARM_Leather_Body` exactly matches the equipped leather; the mod weapon table supplies only weapons. Item sources are tied, but native-pack timing/composition is unproven. Next needs owner approval for a direct temporary spawn of that exact root with no `EquipMob`/pack/faction/status/save, then gear/screenshots and explicit temporary cleanup; repeat Dwarf if useful. Real combat-discovery `enemy: … type Humanoid` also remains pending because the neutral group produced none. Do not use parent overrides or infer visuals from empty slots/`LOOK`; any settled pack A/B still needs separate approval. Evidence: `docs/disposable-text/031-4-review.md`, `031-4-console.txt`, `screenshots/031-4/manifest.md`, `build/obs031-4-verify.txt` (**101/101**), `build/obs031-4-console-template-verify.txt` (**91/91**), and the earlier `031-3-review.md` / `build/obs031-verify.txt`.
 - **P1 — UCL lift loader fix VERIFIED; production HP calibration next (2026-12-29).** Obs 027 proved the cloned CHAOST progressions were not applied (L4 fighter 19/19 = Vitality only). The engine binary lists the fixed `Progressions/Progressions.lsx` resource path; our invented `ChaosProgressions.lsx` was present but its tables were not applied, so the fixed-name rename was applied and then verified in-game. Branch `fix/ucl-progression-load` renames the bank and repairs repeat `--apply`/`--check` (including mutation tests); offline Core+Extended packs pass and list the fixed path. **Owner authorized the Extended swap; it is installed (810,204 bytes, extracted files hash-match the workspace), and obs 027-2 passed:** a fresh baseline L4 fighter read 61/61 with progression passives visible in `Screenshot_20261229_120221.png`. Next: measure a fresh production wave mob and actual strip behavior, then calibrate the low-level HP bands; keep HP factors at 1.0 until those readings exist. Details and the separate `HalfElf_High` missing-pants finding are in the newest HANDOVER entry.
 - **P1 — Lift the UCL dependency closure into our own pak (owner-approved
   2026-12-29, "phase 0 + 1 now")** — self-host the CHAOST content so UCL
@@ -199,6 +212,42 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
+- **Spawn identity / entity enumeration — LIVE API + registry/log PASS; tag repair gate and
+  full metadata system remain P2 (owner idea 2026-12-30; installed `1734a16` / `e0fd58f`;
+  local uninstalled `0734878` / `bd841a2`; resume: `docs/OBS034-RESUME.md`).** OBS034 proved
+  the registered server enumeration/handle APIs live: 1,521 initial ServerCharacter handles and
+  75 around-position handles resolved with zero errors; nine production spawns raised the global
+  scan exactly +9. `!chaos_log` proved its canonical registry/ledger union and live HP/status/
+  gear reads on all nine. It remains **not a world iterator** and has no `leaders` filter because
+  the name ledger also contains ordinary renames. Host `ChaosUL_*` empty scans were inconclusive
+  (active backend = modvar), and tagged-orphan recovery is not proven.
+  **Current `CHAOS_Spawn` is broken:** registry-positive `IsTagged` returned nil and the real
+  `TagComponent` lacked the tag. Two-argument queries are valid; a known vanilla GUARD tag works
+  in full and raw-UUID forms. Raw client-console `SetTag` was inconclusive (client VM), not a
+  server verdict. Local `0734878` fixes the invalid stat `Boosts` read (72/72 + 10/10; pre-fix
+  fails five intended checks). Local `bd841a2` adds the supervised mutating server
+  `!chaos_tagprobe <guid>` (60/60; 29/29 sims; review2 no install blockers); **neither is
+  installed**. Next gate is fresh explicit closed-game install approval, then a fresh living
+  registered non-host target, preserved `Chaos_tag_probe.txt`, and a repeat `!chaos_log`.
+  Only proven server set + clear permits a separately approved production tag design.
+  Only after identity/enumeration/persistence proof should we add explicit nearby despawn or
+  per-entity static creation metadata (`Ext.Timer.ClockEpoch` candidate). A visible Notable
+  Features passive, NPC `AddPassive` grants and save persistence remain unproven/optional UI,
+  not a prerequisite. Defer dynamic CSV tooltip text and periodic automatic kills. Potential
+  P1-enabling for stuck despawn / Mastiff, but still behind the P1 HP/nemesis work; this update
+  does not change owner priorities. Exact command/decision tree and evidence:
+  `docs/OBS034-RESUME.md` §5–§9, HANDOVER top entry, `docs/console-commands.md` §3.19–§3.20,
+  and GOTCHAS.
+- **Native neutral-caster spell grants / old level-2-spell report (obs031, 2026-12-29).** The exact level-1 `HalfElves_Male_High_Zhentarim_Caster` has only six non-caster spellbook prototypes and one level-1 `d136c5d9-…` pool at 2/2, matching `NPC_Wizard` level 1; it has no actual caster spells and no level-2+ resource. All eight offline `Tiefling_Caster` candidates share `CommonNPCActions`, no native Equipment, `LevelOverride=-1`, mage archetype and the same AiHint. Thus slot progression alone does not explain castable spells, and the owner's earlier level-2-spell sighting is not reproduced. Park until the actual spell name/combat-log line is captured; then repeat `031-2-readback.lua` on that exact actor. Do not infer hidden levels from static NPC Vitality or the panel, and do not treat repeated `SpellUUID` output as spell identity. Evidence: `docs/disposable-text/031-3-review.md`, `031-3-console.txt`.
+- **Make full `gen_teams.py` regeneration safe before choosing it (obs029 review,
+  2026-12-29; suggested PRIO 2, owner to prioritize).** Isolated baseline review in
+  `build/obs029-donor-review/` reproduced two unrelated hazards: 46 `DefaultBoosts`
+  entries re-roll by design, and the current loca BEGIN marker is unindented while
+  `LOCA_BEGIN` expects a tab, so `write_loca_names()` appends a duplicate set of all
+  144 team names instead of replacing the existing block. Fix marker matching with a
+  failing-pre-fix fixture and decide spell-roll policy separately. The halfling donor
+  promotion does not need to wait for this if the owner approves the reviewed selective
+  `ChaosTeams.lsx`-only route; do not run the full generator accidentally.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within
@@ -206,6 +255,68 @@ when they graduate. Date each entry; delete when done or rejected.
   some point a pricier monster becomes the better buy (same group or a bonus
   group). Isolated change in `pickFromPool`/spending bookkeeping; owner: "park
   this as prio 2; it's fairly isolated and we can test this separately."
+
+
+## PRIO 3 (owner 2026-12-30 — parked, investigate later)
+
+- **P3 — Bring back basic BASE_* pool entities (specifically the L1 male cambion)**
+  (owner 2026-12-30: "fine for now… might be worth investigating at a later stage").
+  Context (obs040/041, install-6 pak 654427d0…): BASE_Cambion_Male was blocklisted
+  because its own CharacterVisualResourceID 152169a5-… resolves in no Visuals-*.lsx →
+  the spawn is INVISIBLE (live-proven); the female BASE_Cambion_Female was kept (her
+  CVRID resolves — she is Mizora's body, baked clothed art; all live females confirmed
+  Mizora-skinned and clothed). 11 of 484 pool entries were blocklisted for dangling
+  body visuals (5 of them BASE_*; 47 other BASE_* entries resolve fine and stay). At
+  low host level the Fiend pool now rolls female cambion / imp / quasit only; the two
+  remaining male templates (PlanarAlly/WildMagic) are L10 and overlevel-gated.
+  **Routes to revive an L1 male cambion (both need owner approval + a build/install
+  cycle):** (a) dress-layer mint — gen_look_templates.py child of BASE_Cambion_Male
+  carrying a working donor body; candidates that resolve offline: 10fca4b2-… (plain
+  Cambion_Male db4e657f… body, Visuals-Shared.lsx) or 04ee7c95-… (PlanarAlly body,
+  Visuals-SharedDev.lsx); probe-only via !chaos_look → owner eye test → promote with a
+  pool key (the tool's rule: only live-verified donors go live); (b) add plain
+  Cambion_Male db4e657f-… as a new DB entry — but it is LevelOverride=8, so L8 males
+  gated to host ~8, not L1. The same donor-mint route could revive the other 10
+  blocklisted entries if ever wanted. Evidence: docs/disposable-text/040-6-analysis.md,
+  GOTCHAS §15, HANDOVER obs040/041 entries.
+
+
+- **P3 — Clothing investigation close-out leftovers (parked 2026-12-30 at
+  close-out; owner: "park all as P3").** Three items moved out of active
+  priority, pointers preserved: (a) **neutral HalfElf_High eye test** — natural
+  rolls only (never `type Humanoid`, which disables neutral rolls), expect
+  `equip: LOOK EQ_Underwear_HalfElves` + visible pants/boots; originally tracked
+  in the HANDOVER obs031 entries and the P1 UCL-lift entry below;
+  (b) **visual-index curation** — `tools/visual_chain_audit.py --strict` is
+  expected to fail until curation is done; see the "Visual chain audit
+  follow-ups" section below and docs/visual-chain-audit.md; (c) **native-template
+  clothing controls** — the former P1 item "Race-alias mechanical fix VERIFIED;
+  native-template clothing controls remain…" below (the Human decisive-control
+  direct-spawn test needs separate owner approval). Verdicts that closed the
+  investigation live in HANDOVER (2026-12-30 close-out entry) + GOTCHAS §15.
+
+## Visual chain audit follow-ups (2026-12-29)
+
+- **Curate the 50 review rows** (6 index-gap, 42 composition-review,
+  2 confirmed-visual) into `tools/visual_evidence.txt` as playtests/probes produce
+  evidence; root-vs-cvrid scope rules are in `docs/visual-chain-audit.md`. `--strict`
+  is expected to exit 1 until this is done — do not hide queues to make it pass.
+- **Investigate the six residual index gaps only with new evidence or separately
+  approved scope**: `BASE_Unique_Snake`, `BASE_Cambion_Male`,
+  `Dwarves_Male_Duergar_StoneGuard_Melee`, `Githyanki_Female_Gish_Strong`,
+  `Gnomes_Male_Regular_Guard_Ranger`, `DarkVine_Tentacle_Giant`. Their IDs also occur
+  as portrait/icon identifiers, which is not proof of a CharacterVisualBank definition.
+  The approved public `_merged.lsf` index is fuller but not proof against every
+  individual non-merged resource or a stale reference; do not auto-fix these rows.
+  Obs032 located the TUT_ backup-cambion control, but those are level-instance CVRID/
+  equipment overrides of `Cambion_Male`, not evidence that closes `BASE_Cambion_Male`'s
+  gap or identifies the beta's root. See the newest HANDOVER entry and
+  `docs/visual-chain-audit.md` §Level-instance overrides; the production lookup fix is
+  offline-green and still needs its separately approved rendered A/B.
+- **Bold cross-race/CVRID probes and the direct no-`EquipMob` Human/Dwarf controls**
+  (roots `7201328a-…`, `9d69a887-…`) remain separate owner-approved actions; record
+  outcomes as root evidence + screenshots, then re-run fixtures + real audit. The
+  auditor intentionally has no automatic fix.
 
 ## Owner proposals 2026-12-28/29 (from the curation review — status after owner answers)
 
@@ -412,11 +523,12 @@ when they graduate. Date each entry; delete when done or rejected.
   implementing a clamp, require a measured boosted mob's current/max HP before and after,
   negative-status semantics, status-removal behavior, save+reload behavior, an
   owner-selected cap formula, and mutation coverage. No clamp shipped in v4.3.
-- **Beta leggings report — open**: current paks contain the dress-layer files, but that
-  is not reproduction or fix evidence. Capture build/variant, actual installed pak or
-  SHA256, live `modsettings.lsx`, full `ChaosReinforcements.log`, and
-  save/party/location/race/sex/pack/template ID plus the dress/equip log lines. Local
-  request: `build/v4.3-investigations/leggings-evidence-request.md`.
+- **Beta leggings report — GRADUATED to the obs028 investigation (2026-12-29)**: current paks
+  contain the dress-layer files, but that was not reproduction or fix evidence. Obs028 has now
+  reproduced the bare-leg/seat visuals and isolated immediate-spawn pack timing, equipment-set
+  replacement and baked body art with controlled slot readbacks and screenshots. Current fix
+  direction and evidence are in the newest HANDOVER entry and GOTCHAS §5; the original evidence
+  request remains at `build/v4.3-investigations/leggings-evidence-request.md`.
 
 ## Owner ideas under discussion (2026-12-26)
 
@@ -476,6 +588,10 @@ when they graduate. Date each entry; delete when done or rejected.
   verbatim); encounter scaling is the budget math (cost = hp/10 vs hostLevel × rand(2-4) ×
   profile), `MOB_HP_BOOST` is off. Anything vanilla gates on character level would see "1" —
   probe only if observed in play; do not chase.
+  **Superseded in part 2026-12-29:** the owner explicitly selected a display-name-only
+  `[L<n>]` suffix using post-spawn `Osi.GetLevel` (see the newest HANDOVER entry and
+  `tools/sim_native_level_names.py`). This does not revive `SetLevel`, native stat scaling,
+  or a claim that the suffix is an encounter/budget level; the old mechanics warning stands.
 - **Spiky arrow stacks (owner bug report 2026-12-18 — FIXED in v3.109, branch
   `fix-spiky-arrow-stacks`)**: a mlvl-11 hunter rolled a 5-arrow
   Smokepowder stack (`supportSlot` gives every ranged pick a 3-6 stack; the v3.48 ruling
@@ -846,9 +962,12 @@ when they graduate. Date each entry; delete when done or rejected.
   `tools/gen_look_templates.py` (one `variants` line per candidate donor, and NO `pool` key while
   probing) and re-run it — `!chaos_look <fragment>` then spawns BARE plus each candidate, labelled;
   give the winner a `pool` label to make it live.
-- **Dressed spawns wear the default face-in-shadow portrait** — the minted node in
-  `tools/gen_look_templates.py` has no `Portrait` override. Cosmetic (it is what the combat
-  turn bar shows), one attribute if the owner wants it fixed.
+- **Production dressed spawns still need portrait curation (2026-12-29)** — obs030-2 proved that paired `Icon` +
+  `GeneratePortrait` overrides on the original parent fix the probe portraits without changing body art
+  or L8 mechanics, and `tools/gen_look_templates.py` now supports those fields. The **13 live mappings
+  remain unchanged** and still need owner-selected donors/promotion; do not use parent overrides. The
+  generic female refugee and exact female civilian probe donors were accepted, but production scope
+  beyond those probes is not curated.
 - Now that a dressed vampire's look is baked into its body resource, the garment **pack** give on such
   races is a visual no-op but may still fill equipment slots (loot). Worth a look if a dressed mob
   starts carrying gear nobody asked for: `Equip.lua`'s `CLOTHED_RACES` route vs `CHAOS_DRESSED` entries.
@@ -1151,15 +1270,14 @@ per race (RACE_VISUALS in gen_teams.py). Parking lot:
   created goblins have pants. Since body appearance is baked into the template's
   `CharacterVisualResourceID`, fixing needs better vanilla CVRIDs + template regen +
   pak rebuild. Low priority cosmetic investigation; no code change made.
-  **RELEASE BLOCKER per owner (2026-12-05) — FIX SHIPPED v3.80, PENDING VERDICT**:
-  culprit PROVEN (missing spawn-time EQP pack composition; bank art fine) and A/B #2
-  proved `Osi.CharacterGiveEquipmentSet` composes art POST-spawn → fix = Lua-only, no
-  template regen needed. `EquipMob` now gives CHAOST humanoids vanilla armor-only packs
-  (light=EQP_Leather / medium=EQP_ScaleMail / heavy=EQP_Splint) instead of the old
-  TemplateAddTo armor roll (kept as fallback), plus `EQ_Underwear_<race>` packs for
-  no-armor humanoids. Verify in normal play (legs/boots on dwarf/halfling/gnome/tiefling
-  spawns; `equip: PACK …` log lines). Chain + design notes:
-  `docs/disposable-text/007-bare-legs-investigation.md`.
+  **HISTORICAL — v3.80 release-blocker fix, SUPERSEDED by obs028 (2026-12-29)**: the old A/B
+  was read as proof that `Osi.CharacterGiveEquipmentSet` composes art POST-spawn, so
+  `EquipMob` gave armor/underwear packs and no template regen was done. Obs028's controlled
+  slot readbacks now prove that a give can equip items while the tested CHAOST body art stays
+  unchanged; immediate-post-CreateAtObject gives also no-op while settled gives work. Treat
+  the old verdict as historical, not current guidance. Chain + design notes:
+  `docs/disposable-text/007-bare-legs-investigation.md`; current evidence and fix options are
+  in the newest HANDOVER entry and GOTCHAS §5.
 
 **v3.44 class roster — owner follow-ups (2026-11-03)** — framework shipped; these
 need owner references / in-game verdicts before tuning:
@@ -1211,10 +1329,15 @@ need owner references / in-game verdicts before tuning:
 - EQUIPMENT PACKS / MOB LOOKS (v3.89, obs #009; HISTORICAL): the old advice to try a
   LAYER-level `Data/Public/Equipment.txt` override is **superseded** — the packs now ship in
   the own-module pak's `Stats/Generated/Equipment.txt`, and loose `Data/Public` is gone.
-  Other untried levers: (a) stamp `Equipment="CHAOS_EQ_*"` into the CHAOST root templates via
-  gen_teams, so BG3 composes at spawn natively and no Osiris give is needed (cost: one pack
-  per template, no per-spawn variety); (b) does pack composition also fix the enemy
-  PORTRAIT art (obs #007 side note), and do `EQ_Underwear_*` + armour packs coexist on one body?
+  Obs028 (2026-12-29) answered the coexistence question: sequential post-spawn `EQ_Underwear_*`
+  + armour gives DO NOT coexist—each give replaces the prior set. Immediate-spawn gives no-op;
+  settled gives equip slots but did not recompose the tested CHAOST body. Remaining untried
+  levers: (a) stamp ONE complete `Equipment="CHAOS_EQ_*"` pack into each CHAOST root template
+  via gen_teams so BG3 composes at spawn natively (cost: one pack per template, no per-spawn
+  variety, and every needed layer must be in that one pack); (b) use a complete donor CVRID
+  with the leg/seat layer already baked; (c) if actual armor/boot items are wanted, defer the
+  WHOLE EquipMob sequence and recalibrate AC—this does not by itself fix the baked visuals.
+  Whether any route also fixes enemy PORTRAIT art remains an in-game question.
 
 ## Spawn reachability gate — GRADUATED 2026-12-18 (v3.113 shipped, see HANDOVER)
 

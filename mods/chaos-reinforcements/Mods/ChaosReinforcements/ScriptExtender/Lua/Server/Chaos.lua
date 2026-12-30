@@ -74,6 +74,8 @@ local RACE_TO_TYPE = {
     HalfElf_High = "Humanoid", HalfElf_Drow = "Humanoid",
     Gnome_Deep = "Humanoid", Gnome_Rock = "Humanoid", Dragonborn_Gold = "Humanoid",
     Tiefling_Asmodeus = "Humanoid", Tiefling_Mephistopeles = "Humanoid",
+    -- Obs031 natural neutral-pool aliases; keep in sync with Common.lua.
+    Dwarf_GoldHill = "Humanoid", Elf_HighElf = "Humanoid", Halfling_Lightfoot = "Humanoid",
     Imp = "Fiend", Devil = "Fiend", Demon = "Fiend",
     Skeleton = "Undead", Zombie = "Undead", Ghoul = "Undead",
     -- v3.93: live-verified in the owner's log ("enemy: BASE_Undead_Vampire_… lvl 1 race Vampire
@@ -933,7 +935,7 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         for _, e in ipairs(CHAOS_LOOK) do log("   " .. tostring(e.idx) .. " " .. e.nm) end
         return
     end
-    -- v3.101: thirteen ladders means an unfiltered call drops ~27 actors on the host tile, and
+    -- v3.101: many ladders means an unfiltered call drops dozens of actors on the host tile, and
     -- overlapping actors make the report unreadable (obs #011). Say so instead of spawning them.
     if needle == "" and #picked > 3 then
         log("chaos_look:", #picked, "entries - too many actors on one tile to judge anything.")
@@ -950,17 +952,18 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
         else
             log("chaos_look:", e.nm, "- PROBE ONLY: not live yet - promote the winning variant")
             log("chaos_look:   (a \"pool\" label in tools/gen_look_templates.py for pool entries;")
-            log("chaos_look:    RACE_VISUALS in tools/gen_teams.py for CHAOST team templates)")
+            log("chaos_look:    the CHAOST generator tools/gen_teams.py for team templates)")
         end
         local lineup = { { label = "BARE", id = e.base, cvrid = "(the pool template's own)",
-                          visual = "-", note = "what the engine spawns today" } }
+                          visual = "-", equipment = "-", note = "what the engine spawns today" } }
         for _, v in ipairs(e.variants or {}) do lineup[#lineup + 1] = v end
         for _, v in ipairs(lineup) do
             local ok, res = pcall(function ()
                 local created = Osi.CreateAtObject(v.id, host, 1, 0, "", 1)
                 log("chaos_look:", e.nm, v.label, "->", created, "|", v.id)
+                local equipment = (v.equipment and v.equipment ~= "") and v.equipment or "-"
                 log("chaos_look:   ", v.label, "cvrid", v.cvrid, "| VisualTemplate", v.visual,
-                    "|", v.note or "")
+                    "| Equipment", equipment, "|", v.note or "")
                 if created and created ~= "" then
                     -- the label is the whole point: without it the owner cannot say which actor
                     -- is which, and every previous answer had to be guessed.
@@ -976,12 +979,11 @@ Ext.RegisterConsoleCommand("chaos_look", function (_, which, pack)
             if not ok then log("chaos_look threw:", res) end
         end
     end
-    log("chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>). The ladder holds the")
-    log("chaos_look: PROVEN shape (body resource of a clothed vanilla NPC + VisualTemplate=\"\").")
-    log("chaos_look: obs #012 settled the garment route: BARE + pack stays NAKED on every one of")
-    log("chaos_look: these bodies, so a PACK argument is only a regression check now.")
-    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed ...) -")
-    log("chaos_look: a bare !chaos_look spawns every entry's whole lineup on the host tile.")
+    log("chaos_look: labels are above the heads (LOOK BARE / LOOK <variant>); judge the body by eye.")
+    log("chaos_look: cvrid / VisualTemplate / Equipment describe the template; a post-spawn PACK")
+    log("chaos_look: argument is only a regression check, not visual proof (obs028).")
+    log("chaos_look: Filter to one entry (commoner / guard / harper / vampire / stonecursed /")
+    log("chaos_look: halfling / H2Brute ...) - an unfiltered call is refused when many entries match.")
 end)
 
 -- !chaos_pathprobe [distance] -- v3.112: FULL reachability witness, source-proven pattern.

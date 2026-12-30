@@ -48,9 +48,11 @@ face-in-shadow portrait because none of these vanilla donors carries a `Portrait
 there is nothing to copy.
 
 Shape copied from the proven CHAOST override nodes in gen_teams.py: Name / MapKey /
-ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] / CharacterVisualResourceID - no
-children. The parent is the pool entry's OWN template, so physics, race and display name all stay
-the monster's; only the body resource (and v3.97 the VisualTemplate) changes.
+ParentTemplateId / Stats / SpellSet / Type [/ VisualTemplate] [/ Equipment] /
+CharacterVisualResourceID - no children. The parent is the pool entry's OWN template, so physics,
+race and display name all stay the monster's; only the body resource, VisualTemplate and (for the
+obs028 probe) spawn-time Equipment change. Probe-only entries have no `pool` key and never join a
+live spawn table.
 
 Outputs:
   mods/.../Public/ChaosReinforcements/RootTemplates/ChaosDressed.lsx  (pack_mod converts to .lsf)
@@ -65,6 +67,10 @@ then ./tools/pack_mod.sh mods/chaos-reinforcements and confirm the pak lists Cha
 import os
 import uuid
 import xml.etree.ElementTree as ET
+
+# OBS036 Option A: dressed spawn templates carry the minted CHAOS_Spawn tag too
+# (single source of truth: tools/gen_spawn_tag.py; script-dir import).
+from gen_spawn_tag import tag_block_lines
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WS = os.path.join(REPO, "mods", "chaos-reinforcements")
@@ -81,6 +87,146 @@ TEMPLATE_NS = uuid.uuid5(uuid.NAMESPACE_URL, "chaos-reinforcements/dressed")
 # a probe-only entry (template in the pak, listed by !chaos_look, but NOT in the live pool) - use
 # that for donors nobody has eyeballed yet, so an unproven body resource cannot reach a real spawn.
 DRESSED = {
+    # obs028 (2026-12-29) - ONE CHAOST template, probe-only. Post-spawn pack gives equipped
+    # slots but did not recompose this body, so test the two template-side routes instead:
+    # spawn-time Equipment on the SAME body, and the refugee parent's candidate CVRID. No
+    # `pool` key: nothing here rewrites CHAOS_DB, CHAOS_TEAMS, EquipMob timing or AC behavior.
+    "CHAOST_fighter_dual_L8_halfling_m_7c8aaae0-2ebd-5096-9029-8010a34b7522": {
+        "nm": "Halfling Team",
+        "variants": [
+            {
+                "label": "EQ-UNDERWEAR",
+                "short": "HalflingTeamEqUnderwear",
+                "stats": "CHAOST_fighter_dual_L8",
+                "cvrid": "e682cca7-3c57-475a-66a2-e7e4d1726afe",  # current Guard melee body
+                "equipment": "EQ_Underwear_Halflings",
+                "note": "obs028 probe only: same CHAOST body/stats + spawn-time underwear Equipment",
+            },
+            {
+                "label": "PARENT-BODY",
+                "short": "HalflingTeamParentBody",
+                "stats": "CHAOST_fighter_dual_L8",
+                "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",  # BASE_Halflings_Male_Crowd_Refugee_A
+                "note": "obs028 probe only: refugee parent CVRID candidate from the historical unpack; eye test required",
+            },
+        ],
+    },
+    # obs029 follow-up (owner selected more probes before promotion): eight filtered ladders,
+    # seventeen probe-only variants. Role reach, armor composition on the PROVEN complete body,
+    # and appearance/gender candidates. No `pool` keys: production CHAOS_DB/CHAOS_TEAMS and
+    # RACE_VISUALS stay untouched. Candidate parents/CVRIDs were read from the current vanilla
+    # Shared/SharedDev/Gustav root templates on 2026-12-29; every unproven donor needs an eye test.
+    "CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6": {
+        "nm": "H2Brute",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2BruteRefugee", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: heavy/melee role control on the proven complete refugee body"},
+            {"label": "ROBE", "short": "H2BruteRobe", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Robe",
+             "note": "obs029 H2: can spawn-time robe compose on the proven complete body?"},
+            {"label": "LIGHT", "short": "H2BruteLight", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Leather",
+             "note": "obs029 H2: can spawn-time light armor compose on the proven complete body?"},
+            {"label": "MEDIUM", "short": "H2BruteMedium", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_ScaleMail",
+             "note": "obs029 H2: can spawn-time medium armor compose on the proven complete body?"},
+            {"label": "HEAVY", "short": "H2BruteHeavy", "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "equipment": "EQP_Splint",
+             "note": "obs029 H2: can spawn-time heavy armor compose on the proven complete body?"},
+        ],
+    },
+    "CHAOST_barb_brute_L8_halfling_m_9e07c02a-adb4-5c72-ac8f-3621465f59bb": {
+        "nm": "H2Barb",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2BarbRefugee", "stats": "CHAOST_barb_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: medium/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_rogue_L8_halfling_m_0ce98f0b-7ee4-539c-b048-579b6f298e86": {
+        "nm": "H2Rogue",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2RogueRefugee", "stats": "CHAOST_rogue_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: light/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_monk_L8_halfling_m_f1f89f37-83b0-5f65-89ce-60f80d26cde9": {
+        "nm": "H2Monk",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2MonkRefugee", "stats": "CHAOST_monk_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: unarmored/melee role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2": {
+        "nm": "H2Ranger",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2RangerRefugee", "stats": "CHAOST_ranger_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: ranged/medium role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3": {
+        "nm": "H2Wizard",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2WizardRefugee", "stats": "CHAOST_wizard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: cloth/caster role reach on the proven complete body"},
+        ],
+    },
+    "CHAOST_bard_L8_halfling_m_21d55332-d161-5e0f-a9a1-1aa2ca942f34": {
+        "nm": "H2Male",
+        "variants": [
+            {"label": "REFUGEE", "short": "H2MaleRefugee", "stats": "CHAOST_bard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs029 H2: same-base control with the proven complete male refugee body"},
+            {"label": "M-CIVILIAN", "short": "H2MaleCivilian", "stats": "CHAOST_bard_L8",
+             "cvrid": "c202056e-b640-2de7-7a0d-208fa6ff7512",
+             "note": "obs029 H2: current vanilla Halflings_Male_Civilian CVRID; appearance unproven"},
+            {"label": "M-HARPER", "short": "H2MaleHarper", "stats": "CHAOST_bard_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs029 H2: current vanilla Halflings_Male_Harper_Melee CVRID; outfit/hair unproven"},
+            {"label": "M-PATTERN-A", "short": "H2MalePatternA", "stats": "CHAOST_bard_L8",
+             "cvrid": "809d492d-a13e-4841-da73-47890fbdcf4c",
+             "note": "obs029 H2: current male crowd citizen pattern A CVRID; appearance unproven"},
+            {"label": "M-PATTERN-D", "short": "H2MalePatternD", "stats": "CHAOST_bard_L8",
+             "cvrid": "2f70975f-7e69-0dab-e6ad-ba056e513de7",
+             "note": "obs029 H2: current male crowd citizen pattern D CVRID; appearance unproven"},
+        ],
+    },
+    "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834": {
+        "nm": "H2Female",
+        "variants": [
+            {"label": "F-REFUGEE", "short": "H2FemaleRefugee", "stats": "CHAOST_cleric_L8",
+             "parent": "770d7241-6cd1-47c2-940f-d2066aef4d49",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "note": "obs029 H2: female refugee parent + CVRID from current vanilla; eye test required"},
+            {"label": "F-CIVILIAN", "short": "H2FemaleCivilian", "stats": "CHAOST_cleric_L8",
+             "parent": "0b7e7718-c1f4-4df8-8685-a770fe6e3de1",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "note": "obs029 H2: female civilian parent + CVRID from current vanilla; eye test required"},
+            {"label": "F-REFUGEE-CVRID", "short": "H2FemaleCvridRefugee", "stats": "CHAOST_cleric_L8",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "note": "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override"},
+            {"label": "F-CIVILIAN-CVRID", "short": "H2FemaleCvridCivilian", "stats": "CHAOST_cleric_L8",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "note": "obs029 H2 follow-up: CVRID only on the original CHAOST L8 parent; no parent override"},
+            {"label": "F-REFUGEE-ICON", "short": "H2IconFemaleRefugee", "stats": "CHAOST_cleric_L8",
+             "look": "H2IconFemale",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a",
+             "icon": "91dc8f67-13fe-10da-6bd4-597675e63cf0-_(Icon_Halfling_Female)",
+             "generate_portrait": "Icon_Halfling_Female",
+             "note": "obs030-1 Icon-only probe: original CHAOST parent + generic BASE_Halflings_Female portrait donor; eye test required"},
+            {"label": "F-CIVILIAN-ICON", "short": "H2IconFemaleCivilian", "stats": "CHAOST_cleric_L8",
+             "look": "H2IconFemale",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba",
+             "icon": "8d56822f-32da-9857-548d-fa4ffa8054ba-_(Icon_Halfling_Female)",
+             "generate_portrait": "Icon_Halfling_Female",
+             "note": "obs030-1 Icon-only probe: original CHAOST parent + exact Halflings_Female_Civilian portrait donor; eye test required"},
+        ],
+    },
     "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae": {
         "nm": "Vampire",                                # label for !chaos_look
         "pool": "DRESSED",
@@ -330,7 +476,7 @@ NODE_CLOSE = '\t\t\t\t\t</node>'
 
 
 def mint(name, parent, spec):
-    """One override node: the CHAOST shape proven in gen_teams.py, plus optional VisualTemplate."""
+    """One override node: CHAOST shape plus optional visual, equipment and portrait fields."""
     mapkey = str(uuid.uuid5(TEMPLATE_NS, name))
     attrs = [("Name", "LSString", name),
              ("MapKey", "FixedString", mapkey),
@@ -340,8 +486,17 @@ def mint(name, parent, spec):
              ("Type", "FixedString", "character")]
     if "visual" in spec:            # "" = clear the inherited VisualTemplate (vanilla NPC shape)
         attrs.append(("VisualTemplate", "FixedString", spec["visual"]))
+    if "equipment" in spec:         # spawn-time pack composition (obs028 probe); NOT a post-spawn give
+        attrs.append(("Equipment", "FixedString", spec["equipment"]))
     attrs.append(("CharacterVisualResourceID", "FixedString", spec["cvrid"]))
-    node = NODE_OPEN + "".join(ATTR.format(*a) for a in attrs) + NODE_CLOSE
+    if "generate_portrait" in spec:  # portrait generation is independent of the body CVRID (obs030-1)
+        attrs.append(("GeneratePortrait", "LSString", spec["generate_portrait"]))
+    if "icon" in spec:               # explicit portrait donor; otherwise the parent chain's Icon wins
+        attrs.append(("Icon", "FixedString", spec["icon"]))
+    # OBS036 Option A: the minted CHAOS_Spawn ownership tag rides on every dressed
+    # template from creation (inert data until production logic reads it).
+    node = (NODE_OPEN + "".join(ATTR.format(*a) for a in attrs)
+            + "".join(l + "\r\n" for l in tag_block_lines("\t\t\t\t\t\t")) + NODE_CLOSE)
     return node, f"{name}_{mapkey}", mapkey
 
 
@@ -352,6 +507,15 @@ def main() -> int:
             print(f"FAIL: pool variant '{entry['pool']}' is not in the ladder {labels}")
             return 1
         for var in entry["variants"]:
+            if "equipment" in var and not var["equipment"]:
+                print(f"FAIL: variant {var['label']} has an empty Equipment pack name")
+                return 1
+            if ("icon" in var) != ("generate_portrait" in var):
+                print(f"FAIL: variant {var['label']} must specify Icon and GeneratePortrait together")
+                return 1
+            if "look" in var and (entry.get("pool") or not var["look"] or var["look"] == entry["nm"]):
+                print(f"FAIL: variant {var['label']} needs a distinct look filter on a probe-only entry")
+                return 1
             if var["cvrid"] in BAD_DONORS:
                 print(f"FAIL: variant {var['label']} uses a known-bad donor: "
                       f"{BAD_DONORS[var['cvrid']]}")
@@ -369,10 +533,11 @@ def main() -> int:
                       "-- pool entries whose body cannot compose gear (obs #010/#011).",
                       "-- CHAOS_DRESSED rewrites CHAOS_DB ids at load; CHAOS_LOOK feeds !chaos_look.",
                       "CHAOS_DRESSED = {"]
-    pairs = []
+    pairs, extra_pairs = [], []
     for pool_id, entry in sorted(DRESSED.items()):
         pool_parent = pool_id.split("_")[-1]            # the MapKey tail of the pool id
         chosen, variants = None, []
+        extra_variants = {}
         for var in entry["variants"]:
             name = f"CHAOSDRESSED_{var['short']}"
             node, dressed_id, _ = mint(name, var.get("parent", pool_parent), var)
@@ -380,19 +545,35 @@ def main() -> int:
             if var["label"] == entry.get("pool"):
                 chosen = dressed_id
                 lua.append(f'  ["{pool_id}"] = "{dressed_id}",')
-            variants.append((var["label"], dressed_id, var["cvrid"],
-                             'cleared' if "visual" in var else "inherited", var["note"]))
+            row = (var["label"], dressed_id, var["cvrid"],
+                   'cleared' if "visual" in var else "inherited",
+                   var.get("equipment", ""), var["note"],
+                   var.get("icon", ""), var.get("generate_portrait", ""))
+            if "look" in var:
+                extra_variants.setdefault(var["look"], []).append(row)
+            else:
+                variants.append(row)
         pairs.append((entry["nm"], pool_id, chosen, variants))
+        for look_nm, look_rows in extra_variants.items():
+            extra_pairs.append((look_nm, pool_id, None, look_rows))
 
+    # Additional probe filters share a real base template without replacing its DRESSED dict key.
+    # Append them after the original filters so every existing CHAOS_LOOK idx/row stays byte-identical.
+    pairs.extend(sorted(extra_pairs, key=lambda pair: (pair[0], pair[1])))
     lua.append("}")
     lua.append("CHAOS_LOOK = {")
     for i, (short, base_id, chosen, variants) in enumerate(pairs, 1):
         lua.append(f'  {{ idx = {i}, nm = "{short}", base = "{base_id}", '
                    f'dressed = "{chosen or ""}",')
         lua.append("    variants = {")
-        for label, dressed_id, cvrid, vis, note in variants:
-            lua.append(f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
-                       f'visual = "{vis}", note = "{note}" }},')
+        for label, dressed_id, cvrid, vis, equipment, note, icon, generate_portrait in variants:
+            row = (f'      {{ label = "{label}", id = "{dressed_id}", cvrid = "{cvrid}", '
+                   f'visual = "{vis}", equipment = "{equipment}", note = "{note}"')
+            if icon:
+                row += f', icon = "{icon}"'
+            if generate_portrait:
+                row += f', generatePortrait = "{generate_portrait}"'
+            lua.append(row + " },")
         lua.append("    } },")
     lua.append("}")
 
@@ -401,11 +582,13 @@ def main() -> int:
            'revision="9" build="0" />\r\n\t<region id="Templates">\r\n\t\t<node id="Templates">\r\n'
            '\t\t\t<children>\r\n' + "\r\n".join(nodes) +
            '\r\n\t\t\t</children>\r\n\t\t</node>\r\n\t</region>\r\n</save>\r\n')
-    open(OUT_TPL, "w", encoding="utf-8", newline="").write(lsx)
+    with open(OUT_TPL, "w", encoding="utf-8", newline="") as handle:
+        handle.write(lsx)
     ET.parse(OUT_TPL)   # a malformed .lsx ships as ZERO templates - fail here instead
 
     os.makedirs(os.path.dirname(OUT_LUA), exist_ok=True)
-    open(OUT_LUA, "w", encoding="utf-8").write("\n".join(lua) + "\n")
+    with open(OUT_LUA, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lua) + "\n")
 
     print(f"{sum(len(e['variants']) for e in DRESSED.values())} dressed template(s) "
           f"for {len(DRESSED)} pool entry(ies) -> {os.path.relpath(OUT_TPL, REPO)}")

@@ -26,6 +26,8 @@
 	<content contentuid="hde35b0dfg970cg20acg0069g684fb132423a" version="1">Puts every tuned number back to the default for the difficulty you are playing right now. Other difficulties were never modified.</content>
 		<content contentuid="h600bab2eg482ag55b5ga529gc254760b19bc" version="1">Chaos: Despawn All</content>
 	<content contentuid="h8b8bb6f9g2d1bg542dg943bge3df63cf37d5" version="1">Removes everything the chaos engine spawned: wild packs, reinforcement leftovers, the nemesis party (which is fully reset), our corpses and the gear our mobs dropped. Vanilla characters are never touched. Cast it to keep testing without reloading the save.</content>
+	<content contentuid="h089dc1abge858g5039gbd4fg6745c115f9e4" version="1">Chaos Spawn</content>
+	<content contentuid="h53db632cg9ab7g5b5agab03g51a455a5a152" version="1">Marks an actor spawned by the Chaos Reinforcements mod (wild groups, reinforcement waves, nemesis).</content>
 <!-- BEGIN GENERATED team names (tools/gen_teams.py) -->
 	<content contentuid="h032a584ag22fdg5b30gbd7bg902dd5aeee5b" version="1">Halfling Hunter</content>
 	<content contentuid="h0380afbdge8fbg5879g8586gb4e09fff2068" version="1">Half-Orc Paladin</content>

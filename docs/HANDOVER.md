@@ -2,6 +2,513 @@
 
 ## Open right now
 
+- **CLOTHING INVESTIGATION CLOSED (2026-12-30, on release/v4.6 prep branch).**
+  Verdicts, durable in GOTCHAS §15 + docs/visual-chain-audit.md: (1) body art is
+  BAKED into the root template's CharacterVisualResourceID — the CVRID and the
+  visual-chain audit are the witness, never equipment slots or `equip: LOOK`
+  lines (obs030/031); (2) bare-body pool entries are dressed by minted child
+  templates carrying live-verified donor CVRIDs + `VisualTemplate=""`
+  (tools/gen_look_templates.py, 13 live CHAOS_DRESSED entries; unproven donors
+  give floating heads/torsos — probe-only via `!chaos_look` first); (3) legs/
+  boots compose only from an equipment pack, and only on a real family body —
+  monster garments are slot-sensitive; (4) templates whose CVRID resolves in no
+  shipped Visuals resource spawn INVISIBLE entities (obs040 live proof on
+  BASE_Cambion_Male; 11 pool entries blocklisted in install-6, CreatureDB
+  484→473); (5) cambion outfit lookup routes by template entry (41ffeac,
+  obs032) — female BASE_Cambion_Female is Mizora's baked body (clothed), the
+  male base is broken → revival parked as P3; (6) three neutral humanoid race
+  aliases mapped (38ab17a, obs031). **Leftovers parked in docs/backlog.md
+  PRIO 3:** neutral HalfElf_High eye test, visual-index curation, native-template
+  clothing controls (formerly the P1 item, now marked parked). **Release prep:
+  v4.6 Core+Extended built + verified locally on `release/v4.6`** (core pak
+  b2e76bb3… / extended e4009bee…; meta Version64 bumped to 4.6.0.0; extended
+  content-identical to live-verified install-6 apart from the version stamp); push/PR/tag await the owner's word.
+- **OBS041 LIVE PASS — install-6 verified in play (2026-12-30):** 11 forced-Fiend
+  cambion spawns this session, all [L1] female base (Mizora skin, fully clothed per
+  owner eye tests), zero invisible males. Owner confirmed the female-only low-level
+  Fiend pool is fine for now; reviving basic BASE_* entities (specifically the L1 male
+  cambion) parked as **P3 in docs/backlog.md** (routes: dress-layer donor mint via
+  gen_look_templates.py, probe-only `!chaos_look` first — donor candidates 10fca4b2-… /
+  04ee7c95-…; or plain Cambion_Male db4e657f… as an L8-gated entry — both need owner
+  approval + a build/install cycle). Captures `docs/disposable-text/041-*`.
+- **INSTALL-6 DONE — obs040 blocklist fix INSTALLED (strict Extended pak `654427d0…`,
+  888,457 bytes, source `8b202e3`; owner approved with BG3 shut down 2026-12-30; no
+  save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs041-install-6/verification.md`. Built == installed byte-identical; 50 files
+  (same count as install-5); modsettings unchanged (`a7fecf7e…`); variant gate CHECK OK
+  (2,144 rows, 0 missing/stale, manifest unchanged); strict content audit PASS 0 findings
+  + staged treasure 0/0. Delta EXACTLY the intended one: CreatureDB.lua only (11 entry
+  lines removed, 484→473, all 11 dangling-visual ids absent, female BASE_Cambion_Female
+  present) + 4 bytewise-differing .lsf (ChaosDressed/ChaosItems/ChaosTeams/Tags) proven
+  pure repack artifacts (old/new lsx round-trips identical). Previous pak (`d1e12fd8…`)
+  + modsettings preserved in `build/obs041-install-6/pre-install/`. **Next: owner loads
+  the game → obs041 live check** — forced type Fiend should no longer roll the invisible
+  male (female cambions / imps / quasits at low tiers); confirm a female cambion still
+  spawns visible+clothed; tag channel and `!chaos_root` 1958 expectation untouched (no
+  template changes). Pre-install evidence: second cambion 6ea107ea confirmed
+  BASE_Cambion_Female (nemesis line + owner eye test "Mizora skin") — female base renders
+  fine, only the male base was broken. Note for future sessions: /tmp (incl.
+  /tmp/opencode) is ephemeral tmpfs — recreate the lupa venv / extraction dirs on demand.
+- **OBS040 — MALE CAMBION INVISIBLE: root cause found (dangling body CVRID), fix PREPPED
+  + committed locally, NOT yet built/installed (2026-12-30, branch `feat/visual-chain-audit`;
+  install-5 pak `d1e12fd8…` still loads; build+install needs fresh owner approval with BG3
+  closed).** Forced type Fiend rolled L1 male cambion 710e66fc-… INVISIBLE (no body,
+  fallback portrait). Live-proven root cause: `BASE_Cambion_Male`'s own
+  CharacterVisualResourceID `152169a5-f19c-16b9-9bfa-ef05ed4e4740` resolves in NO
+  Visuals-*.lsx (current index or old pre-patch unpack) — the entity instantiates fine
+  (stats, combat, our tag, equipped battleaxe all work → NOT the outfit lookup, NOT our
+  equip path) but no body builds; his Icon references the same dead CVRID → fallback
+  portrait. The visual-chain audit had already flagged it (review=yes/index-gap); the
+  owner's CSV miss is confirmed (only parent BASE_Bipedal_Fiend_Cambion marked; both
+  BASE_Cambion_* children unmarked). Female BASE_Cambion_Female resolves
+  (Visuals-Shared.lsx) and is literally Mizora's body (GeneratePortrait=Icon_Mizora_Cambion)
+  — KEPT per owner. Audit join (484 DB ids × 2469-row audit): **11 entries have dangling
+  body visuals** — BASE_Aberration_Beholder, BASE_Aberration_VampireSquid,
+  BASE_Aberration_VampireSquid_Tentacle, VampireSquid, BASE_Unique_Snake, BASE_Cambion_Male
+  (live-confirmed), Dwarves_Male_Duergar_StoneGuard_Melee, Githyanki_Female_Gish_Strong,
+  Gnomes_Male_Regular_Guard_Ranger, DarkVine_Tentacle_Giant, PLANT_CorpseFlower (other 10
+  offline-flagged only). 52 BASE_* remain but 47 resolve fine (Raven rendered live) — no
+  blanket purge. **Fix (owner chose blocklist-all-11); gates green (GATE_SUITE_DONE fail=0;
+  pytest 123 passed / 1 skipped / 26 subtests).** CreatureDB.lua + tools/CreatureDB.review.lua
+  surgically 484→473 (full regen blocked: /tmp/opencode/rt wiped — re-run
+  build_creature_db.py after re-extraction; the blocklist keeps them out); pool-evidence.csv
+  marks the 8 non-humanoid rows yes + `csv_to_threat.py --sync-blocklist` run (managed
+  section +8, db_threat/db_hosts untouched); db_blocklist.txt hand section carries the
+  3 Humanoid names (absent from the non-humanoid CSV) + obs040 comment; sim_pack_pick.py
+  dropped the BASE_Cambion_Male_ assertions (female covers the cambion EquipMob case).
+  Captures `docs/disposable-text/040-*` + analysis 040-6-analysis.md (gitignored). **Live
+  byproducts:** our tag additive on both cambions (male = ours + 7 vanilla tags, female =
+  ours + 6 — different templates, no stripping); second cambion 6ea107ea-… (group 8)
+  spawned — owner eye-balling it, ping → capture logs immediately. Donor bodies if male
+  cambions are ever re-added via the dress layer (probe-only `!chaos_look` first):
+  10fca4b2-… (plain Cambion_Male db4e657f… body, resolves; that template is LevelOverride=8)
+  and 04ee7c95-… (PlanarAlly body). Beta "male naked" report predates this install — here
+  he is fully invisible (worse).
+- **OBS038 COMPLETE — install-5's changes all verified live; the CHAOS_Spawn ownership
+  channel is fully operational (2026-12-30, branch `feat/visual-chain-audit`; pak
+  `d1e12fd8…` installed; docs commit pending at time of writing).** Live results (captures
+  `docs/disposable-text/038-*`, analyses alongside): 038-1 team-mode regression PASS
+  (Goblin Paladin tagged from creation post-install-5, template-borne, clear-RESIDUAL as
+  expected); 038-2 **PERSISTENCE PROVEN** (quicksave QuickSave_355 copied to
+  build/obs038-install-5/save-pre-reload/ first, then load + readonly on the reloaded
+  Goblin Paladin: candidate-in-component present=true, IsTagged full/raw 1/1 — template-
+  borne tags survive save/reload; legacy bare name still nil); 038-3 `!chaos_log` tag
+  column live (all 5 live records tag=1); 038-5 **WORK ITEM A PROVEN** (forced type Beast →
+  12-mob pool-mode group; readonly on the Raven 80acccee-…: our UUID first in component,
+  IsTagged full/raw 1/1 — vanilla CreatureDB template, so the tag came from tagAsOurs'
+  runtime SetTag at spawn; pool-mode gap closed). The readonly mode (work item B) worked
+  live on its first runs. **038-6 addendum: RUNTIME-SET PERSISTENCE ALSO PROVEN** (quicksave QuickSave_356 with the
+  beast pack alive, copied to build/obs038-install-5/save-pre-reload-2/, load, readonly the
+  reloaded Raven: identical component with our UUID first, IsTagged full/raw 1/1) — BOTH tag
+  mechanisms (template-borne AND runtime-set) now verified persistent across save/reload.
+  **Open / optional:** (1) donor-tag additivity (vanilla donor tags on our minted child
+  templates);
+  (3) probe-design caveat from 038-1: the MUTATING probe's unconditional candidate clear
+  can strip production tags off pool-mode mobs — patch (skip candidate clear when already
+  present at run start) needs owner approval; (4) optional RESULT known-set summary-line
+  patch. The install-5 entry below is the pak record; OBS037 entry below that is the
+  live-evidence + A+B implementation record.
+- **INSTALL-5 DONE — tag channel activation + readonly probe INSTALLED (strict Extended
+  `d1e12fd8…`, 889,159 bytes, source `50ac0cc`); LIVE OBS 038 IS THE NEXT GATE, owner-driven
+  (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 shut down;
+  no save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs038-install-5/verification.md`. Built == installed byte-identical; 50 files (same
+  count as install-4); modsettings unchanged (`a7fecf7e…`); variant gate CHECK OK (2,144 rows,
+  0 missing/stale, manifest fresh/unchanged); strict audits PASS 0 findings + treasure 0/0;
+  delta EXACTLY the intended A+B one — 4 Lua files changed (Common.lua CHAOS_TAG constant,
+  IdentityLog/IdentityProbe read paths, TagProbe2.lua readonly mode), all 4 bytewise-differing
+  .lsf binaries proven pure repack artifacts (old/new round-trips identical), installed Lua
+  carries the changes and matches the workspace except the variant stamp. Previous pak
+  (`e6a144a8…`) + modsettings preserved in `build/obs038-install-5/pre-install/`.
+  **Next: owner drives obs 038** — (1) pool-mode spawn carries the tag now (readonly mode or
+  `!chaos_log` tag column); (2) save/reload then `!chaos_tagprobe2 <reloaded-guid> readonly`
+  answers the persistence question the mutating mode could not; (3) team-mode re-check;
+  (4) `!chaos_log` sanity. Full instructions in the verification record bottom + RESUME §5.
+  Still unverified: donor-tag additivity. The OBS037 entry below is the live-evidence +
+  A+B implementation record.
+- **OBS037 LIVE: TAG MINTING PROVEN + OWNERSHIP CHANNEL ACTIVATED; follow-up work items A+B
+  implemented offline, gates green, committed locally (this commit; 2026-12-30, branch
+  `feat/visual-chain-audit`; install-4 pak `e6a144a8…` is what the game loads; the A+B
+  changes are NOT built/installed — that needs a fresh explicit approval with BG3 closed).**
+  Live results (captures `docs/disposable-text/037*` + `037-2/3/4-*`, analyses alongside):
+  (1) the minted name is ENGINE-KNOWN — `IsTagged` full/raw = 1/1 after a runtime write
+  (OBS036: nil); (2) template-borne tags ride on team-mode/wave/nemesis spawns from creation
+  (Elf Guardian before-scan had the raw UUID, no write) and are NOT runtime-clearable
+  (RESIDUAL at +2s); (3) runtime-set tags clear normally (Worg: CLEARED) — contrast proven;
+  (4) **coverage gap found**: pool-mode spawns (CreatureDB's 484 vanilla MapKeys) had no tag.
+  **Work item A (owner chose runtime SetTag at spawn):** turned out the production channel
+  already existed but used the broken bare name — `CHAOS_TAG` (Common.lua) now points at the
+  minted full form, activating `tagAsOurs` at every spawn (Wild.lua:502, Chaos.lua:215,
+  Nemesis.lua:653) and `isOurs` tag-channel discovery (Chaos.lua:297/372, incl. reloaded
+  orphans); IdentityLog/IdentityProbe read paths moved from the bare literal to `CHAOS_TAG`.
+  **Work item B (owner approved offline prep):** `!chaos_tagprobe2 <guid> readonly` — zero
+  writes, skips the registry gate (the mutating mode refuses every reloaded actor because
+  SPAWNED is session-local), separate report `Chaos_tag_read.txt`, explicit candidate
+  IsTagged full/raw + legacy bare-name contrast. Gates: sim_tag_probe2 **99/99** (incl. M4
+  readonly-writes mutation), sim_ownership **22/22** with a name-aware mock that FAILS on a
+  bare-name revert (verified live: 6 checks fail when CHAOS_TAG is temporarily reverted),
+  identity sims updated (prelude mirrors CHAOS_TAG + cross-check pychecks), full suite 31
+  PASS / fail=0, pytest 123/1/26, lint 24/0. **Next:** owner approval to build/install A+B,
+  then live verification — pool-mode spawn carries the tag (tagAsOurs), `readonly` on a
+  reloaded actor answers save/reload persistence, `!chaos_log` tag column now meaningful.
+  Still unverified: donor-tag additivity. The install-4 entry below is the pak record; the
+  Option A entry below that is the minting implementation record.
+- **INSTALL-4 DONE — CHAOS_Spawn tag minting pak INSTALLED (strict Extended `e6a144a8…`,
+  887,948 bytes, source `edb9e68`); LIVE OBS 037 IS THE NEXT GATE, owner-driven
+  (2026-12-30, branch `feat/visual-chain-audit`; owner approved install with BG3 closed;
+  no save/reload, push, PR, merge, or release authorized).** Verification record:
+  `build/obs037-install-4/verification.md`. Built == installed byte-identical; 50 files
+  (previous 48, +2 = Tags .lsf/.lsx); modsettings unchanged (`a7fecf7e…`); variant gate
+  CHECK OK (2,144 rows, 0 missing/stale, manifest fresh/unchanged); strict audits on the
+  extracted installed content PASS 0 findings + treasure 0/0; old-vs-new delta EXACTLY the
+  intended one (added Tags/, changed loca + ChaosTeams/ChaosDressed .lsx/.lsf, ChaosItems.lsf
+  proven pure repack artifact by identical round-trips, NO Lua changes); binary round-trips
+  prove the shipped .lsf carries the tag on **1958/1958 + 40/40** templates (old→new diff =
+  17,622 additions / 0 deletions = exactly 1958×9 tag-block lines) and the Tags resource
+  definition intact (Name/UUID/both loca handles/Category Code); installed .loca carries
+  both new handles. Previous pak (`64fef1c8…`) + modsettings preserved in
+  `build/obs037-install-4/pre-install/`. **Variant scope DECIDED: owner accepted the tag
+  shipping in all variants (core/extended/dev) as inert data** (review finding #6 closed).
+  **Next: owner drives obs 037** — load (next load picks up the new pak), spawn a fresh
+  group, verify `IsTagged` full/raw = 1/1 on a fresh spawn (the OBS036 refusal should flip
+  now that the name is engine-known; component readback may lag — async sync), save/reload
+  re-check (template-borne tag should survive free), and donor-tag additivity (e.g. GUARD
+  still present — UNVERIFIED). Preserve captures as obs 037 via `link-log.py 037`. Full
+  instructions in `build/obs037-install-4/verification.md` bottom + OBS034-RESUME §5. The
+  Option A entry below is the implementation record.
+- **OPTION A TAG MINTING — implementation record (commit `edb9e68`; INSTALLED as install-4,
+  see top entry; live obs 037 pending)**. The owner-approved Option A design was applied and
+  committed as `edb9e68`: new `tools/gen_spawn_tag.py` (in-place idempotent patcher — never runs
+  `gen_teams.py`, which re-rolls) minted the `CHAOS_Spawn` tag: Tags resource
+  `Public/ChaosReinforcements/Tags/7dbec34c-6623-5560-9064-d31f69aeb3e3.lsx` (frozen UUID =
+  the OBS034/035/036 probe candidate), the tag UUID added to all **1958/1958** ChaosTeams +
+  **40/40** ChaosDressed root templates (pure insertions, byte-exact CRLF preserved), 2 loca
+  entries ("Chaos Spawn" + description) above the generated-block marker, and the
+  `pack_mod.sh` conversion glob patched to cover `*/Tags/*.lsx` (the landmine below is now
+  FIXED). Both generators (`gen_teams.py`, `gen_look_templates.py`) now emit the same node on
+  future regens (single source of truth: `gen_spawn_tag.tag_block_lines`). **Independent
+  review (no-blocker, 6 findings) addressed:** helper line-ending convention fixed (unterminated
+  lines; callers add their own eol — kills the 9-blank-lines-per-template regen bug), validation
+  now runs BEFORE any write and asserts UUID occurrence count == template count (catches
+  double-tagging), merge branch is first-match-only, and **pre-existing bug fixed:
+  `gen_teams.py` `LOCA_BEGIN` carried a leading tab the shipped .xml marker lacks, so any
+  regen's `find()` missed and the fallback appended a DUPLICATE generated loca block
+  (duplicate contentuids) — constant corrected, simulated regen now reproduces the real file
+  byte-identically (242/242 unique contentuids)**. New fixtures cover mixed line endings +
+  self-closing `<node/>` lines. Gates all green after the fixes: `gen_spawn_tag.py --check`
+  exit 0 ("already fully minted", 1958+40 validated), pytest **123 passed / 1 skipped / 26
+  subtests** (18 in test_gen_spawn_tag.py), 31 PASS gate lines + `GATE_SUITE_DONE fail=0`
+  (30 sims incl. tag probes 82/82 + 60/60, lint 24 files 0 errors), content audit PASS 0
+  findings, rewritten patcher reproduces both masters byte-identically from HEAD, both
+  generator emission paths verified clean (no blank lines, tag exactly once). Divine
+  round-trips from the pre-fix verification still apply (working-tree bytes unchanged:
+  Tags lsx↔lsf stable, ChaosTeams.lsf 1958/1958 tagged, loca 23,332 bytes with both handles).
+  **Owner decisions RESOLVED 2026-12-30:** (1) install approved + DONE as install-4 (see top
+  entry); (2) **variant scope: all-variants inert data ACCEPTED** (review finding #6 closed);
+  (3) optional: patch probe v2's RESULT `known-set` summary line (immediate-readback false
+  negative) — still open. Details: `docs/tag-minting-research.md`
+  (implementation-status section), `docs/OBS034-RESUME.md` §5. The OBS036 entry below remains
+  the live-evidence record.
+- **TAG MINTING RESEARCH DONE — design proposal awaits owner decision (2026-12-30, branch
+  `feat/visual-chain-audit`; read-only research, nothing built/installed).** Found the
+  minting channel: **`Public/<Layer>/Tags/<uuid>.lsf`** — one resource per tag (region/node
+  id="Tags") with `Name` (FixedString) + `UUID` (guid) + Description + DisplayName/
+  DisplayDescription (loca handles) + Icon + Categories (Code/Dialog/Story/DialogHidden) +
+  optional Properties. The full `IsTagged` form is `Name"_"UUID`; template Tags nodes use
+  `type="guid"`; components store raw UUIDs. Vanilla counts: Shared 539 / SharedDev 95 /
+  Gustav 94 / GustavDev 303 tags. Stats do not define tags. **Pipeline landmine found:
+  `pack_mod.sh` auto-converts only `*/RootTemplates/*.lsx` — a staged `Tags/*.lsx` would not
+  be converted and would load as nothing; any design must patch that glob or ship
+  pre-converted .lsf.** Loca handles come from our `ChaosReinforcements.xml` → convert-loca
+  pipeline. Proposal (`docs/tag-minting-research.md`): **Option A (recommended) — mint a
+  `CHAOS_Spawn` Tags resource (frozen UUID `7dbec34c-…`, the probe candidate) + add its UUID
+  to CHAOST root-template Tags nodes via `gen_teams.py`** (creation-time tagging; IsTagged
+  0/1 both forms; save/reload free) vs Option B (runtime SetTag with the minted name;
+  async-sync caveats). Both need the pack-script conversion patch, loca entries, variant
+  curation, and a live obs 037 verification (incl. save/reload). GOTCHAS updated with the
+  channel + conversion landmine. **Next: owner decision — approve Option A design work
+  (build/install still separate approvals), Option B, both, or hold.** The OBS036 entry
+  below remains the live-evidence record.
+- **OBS036 LIVE: TAG CHANNEL FULLY CHARACTERIZED — `SetTag` EXISTS (2-param), KNOWN NAMES
+  ACCEPTED, UNKNOWN NAMES REFUSED, COMPONENT SYNCS ASYNC; CONTENT-MINTING IS THE PRODUCTION
+  ROUTE (2026-12-30, branch `feat/visual-chain-audit`; installed Extended `64fef1c8…`
+  install-3; owner-driven session; no production change, no save/reload, no push/PR/release).**
+  Probe v2 ran clean on a living registered out-of-combat **Tiefling Cleric [L6]**
+  (`d830092d-…`) from a fresh forced group (Tiefling Hunter [L9], Paladin [L7], Cleric [L6]);
+  spawn log `records=26 warnings=0 statReadErrors=0` (`0734878` still clean). Controls all as
+  designed: own component tag → IsTagged=1; GUARD full/raw=1/1 present (not selected); AVATAR
+  full/raw=0/0 absent (selected). **H3 dead:** 1-arg/3-arg `SetTag` error explicitly ("No
+  function named 'SetTag' exists that can be called with N parameters.") while every 2-arg
+  call executes → a 2-param overload exists. **H1 confirmed for unknown names, refined:** the
+  `CHAOS_Spawn_7dbec34c-…` candidate was refused (IsTagged nil at every phase, component never
+  gained it even at +2s), while engine-known **AVATAR was accepted — IsTagged flipped 0→1
+  IMMEDIATELY** (full and raw). **NEW: the TagComponent syncs ASYNCHRONOUSLY from the Osiris
+  tag DB** — the component gained the AVATAR raw UUID only between the immediate readback and
+  +500ms (scan 10→11, shape=raw; storage normalizes to raw UUID even when the full NAME_GUID
+  form was written), and ClearTag removed it by +2s with the same lag. **Immediate component
+  readbacks are unreliable witnesses for tag writes** — use delayed readbacks or IsTagged.
+  Safety design proven live: `knownTouched` skipped the initial known clears (tag not yet
+  observed), the +500ms watcher caught the late-landing tag, the bounded retry cleared it,
+  final `known-clear=CLEARED`, no residual, no WARNING. Caveat: the RESULT line's
+  `known-set=no` is computed from immediate readbacks only (conservative false negative; the
+  full report shows the known write took async and was cleaned up) — an optional summary-line
+  patch needs its own build/install approval. **Production implication:** runtime `Osi.SetTag`
+  CAN be the ownership-tag mechanism but ONLY for engine-known names → **mint the tag in
+  content first** (GUARD/AVATAR `NAME_UUID` shape suggests content-defined names+UUIDs; which
+  content channel defines tag names = open research question, separate approval); any
+  tag-based logic must tolerate the async component sync. `IsTagged` semantics re-confirmed:
+  nil=unknown name, 0=known-absent, 1=present; full+raw forms both work. Captures (gitignored
+  `docs/disposable-text/`): `036-tag-probe2-report.txt`, `036-spawn-log.txt`,
+  `036-mod-log.log`, `036-client-log.log`, `036-analysis.md`; section `# 036` in
+  `observations_playing.md`; `link-log.py --check` 0 problems; GOTCHAS tag entry rewritten
+  with the proven semantics. **Next (owner decision):** research how vanilla content defines
+  tag names (GUARD/AVATAR) to design a content-minted `CHAOS_Spawn` tag — design + regressions
+  + separate install approval; optionally patch the v2 RESULT summary line. The entries below
+  remain the install-3 record and the OBS035 live-evidence record; their "obs 036 pending"
+  status lines are superseded by this entry.
+- **OBS035 LIVE: `0734878` VERIFIED; TAG PROBE `set=no` — SERVER `SetTag` NO-OP ON UNKNOWN TAG;
+  DISCRIMINATING PROBE v2 INSTALLED (install-3); OBS 036 LIVE RUN PENDING (2026-12-30, branch
+  `feat/visual-chain-audit`; installed Extended `da6c4b82…`; owner-driven session; no production
+  change, no save/reload, no push/PR/release).** Forced Humanoid tier-2 group spawned four living
+  members (barb_brute_L9, paladin_L9 "Dwarf Paladin [L9]", ranger_L6, druid_healer_L7
+  "Dwarf Druid [L7]"); overrides cleared. **`0734878` live PASS:** `!chaos_log` summary
+  `records=26 … warnings=0 statReadErrors=0`, 5× `NOT_APPLICABLE:character-stat`, zero `Boosts`
+  native warnings (old pak: ten per run). Mod log confirms the extended stamp live
+  ("nemesis: ambush gate: dev-only build (variant extended)"). **`bd841a2` live result
+  `set=no`, `clear=CLEARED` (trivial):** target `fc977d75…` (Dwarf Druid [L7]), living,
+  registered, non-host, combat=0 at every phase. `Osi.SetTag(guid, candidate)` executed with no
+  Lua error but the `TagComponent` was identical at four readbacks (post-set immediate,
+  post-clear immediate, +500ms, +2s): same 12 raw-UUID tags, candidate absent. `IsTagged` nil
+  (not 0) for the candidate in both full and raw forms at every phase. This rules out
+  combat/context and async settle lag — the two escape hatches from the inconclusive raw
+  client-console test. Working `IsTagged` semantics (with OBS034 controls): **nil = unknown tag
+  name, 0 = known-absent, 1 = present**. Leading hypothesis H1: tags must be defined in content;
+  runtime `SetTag` cannot mint unknown names (→ production ownership tag would need content
+  minting, e.g. `Tags` on our CHAOST root templates). Alternatives H2 store-split (weakened:
+  `IsTagged` also stayed nil) and H3 silent no-op (`Osi.SetTag` absent; vendored API warns any
+  `Osi` key returns an object, resolution at call time by arity). **Probe v2 (`!chaos_tagprobe2`,
+  commit `e5483bc`, INSTALLED in install-3):** owner approved the design; implemented with all v1 gates plus
+  same-actor `IsTagged` controls (own component tag + engine-proven GUARD/AVATAR names, dynamic
+  per-target selection, truncation guard), `SetTag` arity discrimination aimed only at the
+  nonexistent GUID `00000000-…`, unknown-candidate repeat write, and a known-valid-absent tag
+  write (GUARD preferred over AVATAR; full then raw form, bounded) with component readback —
+  known-tag ClearTag only when the write was observed to take, so pre-existing content tags are
+  never removed. Offline: sim **82/82** (H1/H2/H3 worlds, fault injection, truncation world,
+  3 mutation regressions), all **30/30** sims, pytest **104/1 skipped/26 subtests**, lint
+  **24/0**. Independent read-only review: **no install-blocker**, 9 findings addressed (review
+  record `build/obs035-tagprobe2/review.md`; gates `build/obs035-tagprobe2/`). **Install-3 DONE
+  (owner-approved, BG3 closed, source `e5483bc`):** strict Extended pak **850,039 bytes /
+  `64fef1c84d7e372d0fcd644ab0fe876323c47c2318177c934ef0fc786f602319`**, 48 files
+  (+TagProbe2.lua); built = installed byte-identical; modsettings unchanged; variant gate
+  2,144 rows / 0 missing / 0 stale / fresh; strict build + extracted audits 0 findings;
+  treasure 0/0; delta exactly BootstrapServer.lua (+1 require) + added TagProbe2.lua; .lsf
+  round-trips identical; previous pak `da6c4b82…` preserved in
+  `build/obs036-install-3/pre-install/`; record `build/obs036-install-3/verification.md`.
+  **Next: owner starts/loads BG3, spawns a fresh group (`!chaos_force spawn on` / type
+  Humanoid / tier 2, then off), runs `!chaos_log`, picks a living registered non-host GUID,
+  runs `!chaos_tagprobe2 <guid>` as obs 036, and preserves `Chaos_tag_probe2.txt` + mod/spawn
+  logs before any second run.** Reading the result: known-set=yes +
+  unknown-set=no → H1 confirmed (production tag must be content-minted, e.g. `Tags` on CHAOST
+  root templates — separate approval); known-set=no + arity errors → H3; IsTagged=1 but
+  component absent → H2. Any final RESIDUAL fires a loud mod-log WARNING; residual bound is one
+  engine-known tag on a disposable _Temporary spawn until despawn. Full v2 command reference:
+  `docs/console-commands.md` §3.21.
+  Decision tree honored: `set=no` → evidence preserved, diagnosis only, no production change,
+  no raw client-write retry. Captures (gitignored `docs/disposable-text/`): `035-tag-probe-report.txt`,
+  `035-spawn-log.txt`, `035-mod-log.log`, `035-client-log.log`, `035-analysis.md`; section
+  `# 035` in `observations_playing.md`; `link-log.py --check` 0 problems. GOTCHAS tag + Boosts
+  entries updated. The two entries below remain the install record and the OBS034 live-evidence
+  record; their "live proof pending" status lines are superseded by this entry.
+- **OBS034 INSTALL-2 DONE — `0734878` + `bd841a2` NOW INSTALLED IN EXTENDED; LIVE OBS 035 PENDING
+  (2026-12-30, branch `feat/visual-chain-audit`; source `21c8ac1`; owner-approved strict install
+  with BG3 closed; no save/reload, Dev swap, push, PR, merge, or release).** Fresh offline gates at
+  HEAD all green (29/29 sims incl. tag probe 60/60, identity log 72/72 + exporters 10/10; pytest
+  104 passed / 1 skipped / 26 subtests; lint 23 files / 0 errors; /tmp venv was wiped and
+  recreated). `AUDIT_STRICT=1 ./tools/pak-switch.sh extended` exited 0; variant gate 2,144 rows /
+  0 missing / 0 stale / manifest fresh (same two known category notes); strict build + extracted
+  audits 0 findings; staged treasure 0 errors / 0 warnings (13 files / 601 entries / 82 tables /
+  636 refs). New installed pak: **842,660 bytes /
+  `da6c4b827889aa14c3fdeab5baf9f7378c24636c486de448a2e179b8db872096`**, 47 files (was 46;
+  +TagProbe.lua); built = installed byte-identical; modsettings unchanged (`a7fecf7e…`); only
+  Extended present. Old-vs-new delta is exactly `BootstrapServer.lua` (+1 require),
+  `IdentityLog.lua` (`0734878`), + added `Server/TagProbe.lua` (`bd841a2`); the three `.lsf`
+  containers round-trip byte-identical. Previous pak (838,222 / `e4d7a816…`) + modsettings
+  preserved in `build/obs034-install-2/pre-install/`; full record:
+  `build/obs034-install-2/verification.md`; resume guide updated (`docs/OBS034-RESUME.md`).
+  **Next (owner drives BG3):** start/load, force a fresh Humanoid tier-2 group
+  (`!chaos_force spawn on` / `!chaos_force type Humanoid` / `!chaos_force tier 2`, wait for the
+  group, then `!chaos_force off`; if none arrives capture `!chaos_status`), run `!chaos_log`,
+  pick a currently living registered non-host GUID, run `!chaos_tagprobe <guid>`, wait ~3 s, and
+  preserve `Script Extender/Chaos_tag_probe.txt` + mod/spawn logs BEFORE any second probe
+  (fixed report filename is overwritten). Re-run `!chaos_log`: old `Boosts` warnings gone,
+  `NOT_APPLICABLE:character-stat` present, normal `statReadErrors=0` (investigate any nonzero).
+  Capture as obs 035 via `link-log.py`. Only `set=yes` + final `clear=CLEARED` with component
+  readbacks agreeing opens a production `CHAOS_TAG` change design (separate approval);
+  `no`/`unknown`/`RESIDUAL`/`UNKNOWN` = preserve and diagnose, no production change, no raw
+  client-write retry. The entry below remains the live-evidence record; its "NOT INSTALLED /
+  awaits fresh install approval" status lines are superseded by this entry.
+- **OBS034 IDENTITY + ENUMERATION LIVE PASS; `CHAOS_Spawn` BROKEN; TWO LOCAL FIXES AWAIT FRESH INSTALL APPROVAL
+  (2026-12-30, branch `feat/visual-chain-audit`; code through `bd841a2`; self-contained resume:
+  **`docs/OBS034-RESUME.md`**; no save/reload, Dev swap, push, PR, merge, release, or new pak
+  install during this handover).** Installed Extended was re-hashed at the checkpoint:
+  **838,222 bytes / `e4d7a816d75f6dc6ffb252d2fe3a14bb5a574c008e22d9f684dbf99df61c97b6`**,
+  only `ChaosReinforcements-Extended.pak` present; modsettings remained
+  `a7fecf7eebd4ee5750a149cb6c4f426e58d92484bb6c97bbf8005310059ef7c6`. It contains `3f1ed93` +
+  `1734a16` + `e0fd58f`, but **predates local `0734878` and `bd841a2`**. Install verification:
+  `build/identity-live-install/verification.md` (strict switch/audits/treasure/variant gate PASS;
+  46 files; previous state preserved).
+  **Live server evidence:** `!chaos_identityprobe 30` proved all requested enumeration/handle/
+  epoch APIs are functions; ServerCharacter scanned 1,521 with 0 errors and around-position 75
+  with 0 errors, all handle→GUID routes succeeding; UUID-map hit its intentional 5,000 cap.
+  A forced out-of-combat Humanoid tier-2 group produced nine Half-Orcs and raised the global scan
+  to 1,530 (+9). `!chaos_log` found all nine through each of registry/wild-groups/wild-group-
+  ledger/gear-ledger/name-ledger, with live entity/HP/level/guard/hardcore/honour/gear reads
+  (guard 1/1, hardcore 0/0, honour 0/0). Its 31 records = nine living + 21 old unavailable + one
+  dead corpse. This is a registry/ledger union, **not** a world iterator; host `ChaosUL_*` empty
+  scans were inconclusive because the backend was modvar. Evidence: `docs/disposable-text/034-*`.
+  **Wild leader `cd522909…` initially passed `3f1ed93`:** live + name-ledger read
+  `Rokka the Nine-Fingered [L9]`, stable through +60s. Fresh wave leader and save/reload restore
+  remain open.
+  **Tag channel is a proven live defect; the exact write-fix remains unproven:** every
+  registry-positive `IsTagged(..., "CHAOS_Spawn")` was nil; the historical paladin's real `TagComponent` had 13
+  UUID tags but no `CHAOS_Spawn`. Two-argument `IsTagged` is valid; three arguments fail. A known
+  vanilla GUARD tag returned 1 in full `NAME_GUID` and raw-UUID forms, and valid negatives return
+  0. Thus the current non-GUID production tag is not a usable persistent engine tag. A raw
+  client-console GUID-candidate `SetTag` had no effect but is **inconclusive** (client VM;
+  combat/context not isolated); do not retry it or infer combat causation.
+  **Local, NOT installed `0734878`:** removes invalid character-stat `entry.Boosts` reads, emits
+  `NOT_APPLICABLE:character-stat`, adds `statReadErrors`; fixed 72/72 + exporters 10/10, preserved
+  pre-fix fails five intended checks. **Local, NOT installed `bd841a2`:** adds mutating registered-
+  server `!chaos_tagprobe <guid>` → `Script Extender/Chaos_tag_probe.txt`, hardcoded candidate
+  `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3`; living/registered/non-host gate, report
+  before write, raw/full/mixed component readback, synchronous ClearTag before timers, +500ms/+2s
+  checks and one bounded retry. Offline: 60/60, 29/29 sims, 104 pytest/1 skipped/26 subtests,
+  lint 23/0; review2 found no install blockers. Candidate namespace is not approved/frozen.
+  **Next:** obtain fresh explicit closed-game approval before any strict Extended build/install;
+  then spawn a fresh production group, clear force overrides, select a current living registered
+  non-host GUID from `!chaos_log`, run `!chaos_tagprobe <guid>`, wait ~3s, and preserve the fixed
+  report + mod/spawn logs. Rerun `!chaos_log` to confirm old `Boosts` warnings are gone,
+  `NOT_APPLICABLE:character-stat` appears, and normal `statReadErrors=0`. Only `set=yes` +
+  `clear=CLEARED` with component agreement permits designing a production tag change (separate
+  approval); `no`/`unknown`/`RESIDUAL` means preserve and diagnose, no production change or raw
+  client retry. Full metadata/UI/nearby or automatic despawn remains deferred. Older OBS033
+  Honour, cambion, nemesis, UCL/HP, visual, curation, and generator items remain open; exact
+  priorities, commands, evidence map, and safety rules are in `docs/OBS034-RESUME.md`.
+- **OBS033 WAVE + WILD NAMING PASS + LEADER FIX INSTALLED — HONOUR STATUS + FRESH LEADER ACCEPTANCE OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; owner-driven read-only game session; no save,
+  push, PR, or release).** Forced production waves captured in
+  `docs/disposable-text/033-native-level-display-suffix-live-test.log` and a later `033-2` capture:
+  **22/22 `!chaos_kit` name/level pairs match** (11 beasts L1/L2 + 11 humanoids L11), with no
+  `[L?]` or duplicated kit suffix. `!chaos_root` = **1,958 CHAOST among 34,090**, REGISTERED;
+  total roots are context-dependent, and the installed template round-trips are unchanged.
+  `033-3-native-level-display-suffix-live-test.log` then captured **two production wild Beast
+  groups** (12 + 7 mobs): all **19 unique member namefixes** have `[L<n>]` suffixes (17 L1 / one
+  L2 / one L3), and both wild kit readbacks independently match `Hyena [L1]` at level 1. Independent verifier:
+  **19/19**, `build/obs033-wild/verification.txt`. Coverage is now waves + wild members; nemesis,
+  save/reload, wild leader restore, and the level-read failure path remain untested.
+  **Leader bug found:** three wave villain names (Ygrul, Moloth, Nurv) and two wild leaders
+  (Slizzik the Iron-Fanged → Hyena; Slizzik the Unmourned → Spider Phase) were overwritten by
+  older ordinary namefix callbacks. Local commit **`3f1ed93`** adds cancellation tokens; preserved
+  pre-fix source fails exactly two intended checks (**37/39**), fixed source passes **39/39**,
+  all **26/26 sims**, **104 pytest / 1 skipped / 26 subtests**, and Lua lint. **Install status
+  superseded by the top entry:** `3f1ed93` is now in installed Extended `e4d7a816…`; the earlier
+  `f4692948…` pak had `Flavor.lua` byte-identical to `3f1ed93^`, so the new wild overwrites were
+  pre-fix reproductions, not a failed fix test. Initial wild leader acceptance is recorded in the
+  top OBS034 entry; fresh wave leader acceptance and save/reload restoration remain open.
+  The wild source order (`Wild.lua:477` arms namefix, `:844` renames the leader) matches the
+  regression. **Honour HP explained in the earlier session:** it reads
+  Honour/STATUS_HARD; packed `HEALTHBOOST_HARDCORE` = 15% + 1d20 and `CHAOS_HONOUR_BOOST` =
+  15% + 2d20. All **11/11** beast MaxHP readings fit the independent **base × 1.30 + 3d20**
+  envelope. In `033-3`, one hyena instead reads exactly native **12 HP / 11-13-12 abilities** and
+  the other **18 HP / +2 abilities**, consistent with the logged leader `CHAOS_VIT_3` +
+  `CHAOS_STAT_2`; this is consistent with an unboosted native/leader-buff control, not Honour
+  proof. Explicit `!chaos_kit <guid>` does not log its target, and no raw status answers were
+  pasted, so same-GUID Honour statuses remain open. Spawn-log `hp` is native DB/Vitality used by
+  cost/threat, not final boosted MaxHP; `effective_cost` does not read final HP. Keep `[L<n>]` as
+  native level—random Honour HP is not an effective level. Whether expected Honour HP should feed
+  threat/budget is a separate owner decision. `mob_hp_ranges.py` also leaves **362 untagged** monsters without boost
+  columns and needs repair before calibration. Full analysis/probe:
+  `docs/disposable-text/033-analysis.md`; model check:
+  `build/obs033-leader-race/hp-model-check.txt`; wild verification:
+  `build/obs033-wild/verification.txt`. **Next:** no more forced spawning while the owner is in
+  combat—clear overrides with `!chaos_force off`, run read-only `!chaos_diff`, and paste raw
+  same-GUID status/HP/level answers (plus the kit command GUID) for an existing actor. On the now-
+  installed `e4d7a816…`, use `!chaos_log` for same-GUID evidence and check a fresh wave leader
+  and production cambion; initial wild leader acceptance is now recorded in the top entry. Do
+  not rebuild/swap while the game is open; save/reload and Dev remain separate approvals.
+- **NATIVE-LEVEL DISPLAY SUFFIX + OBS032 CAMBION FIX — EXTENDED INSTALLED; LIVE TEST OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; owner-approved strict build/install completed;
+  owner-driven wave pass captured; no save, push, PR, or release).** Owner-selected behavior:
+  append the actor's post-spawn `Osi.GetLevel` to the existing runtime display name, e.g.
+  `Minotaur [L1]`.
+  This is **not** a native-level-panel change, a stat/HP/AC/progressions change, or an
+  encounter/budget-level mapping. `Common.lua` now has `NativeLevelBase` / `NativeLevelName`;
+  `Flavor.lua` applies the helper in `FlavorNameFix` (the shared wave/wild/nemesis member
+  path) and `renameViaStory` (wave/wild leaders), recomputing inside the existing retry
+  ladder. In `FlavorNameFix`, a failed or unsettled read never invents `[L?]`: nonblank
+  existing text is preserved and a later retry can add the suffix; the shared helper itself
+  returns the original text on failure. `SweepSpawnNames` and `RestoreLeaderNames` migrate old
+  ledger entries, replace stale suffixes without stacking them, and leave distinct leader
+  names alone. `Osi.SetLevel` remains forbidden. Verification: preserved pre-fix Common +
+  Flavor fail **18 intended checks (17/35)**; fixed real files pass **35/35** in
+  `tools/sim_native_level_names.py`, including production call-site checks, leader/save
+  restore, idempotence, and a forbidden-`SetLevel` stub. Full suite: **26/26 sims**, **104
+  pytest passed / 1 skipped / 26 subtests**, **20 Lua files / 0 syntax errors**, `git diff
+  --check` clean. Offline artifacts: `build/obs033-native-level-names/` (`prefix.log`,
+  `fixed.log`, `sims.log`, `pytest.log`, `lint.log`). **Install evidence (2026-12-30):**
+  owner approved testing with BG3 closed; two process checks confirmed it stayed closed.
+  Previous Extended **823,258 / `c169f24836d041e21825090e1e25f58ef4993cd8b7e105d0098a47b6845d64be`**
+  and modsettings `a7fecf7e…` are preserved in `build/obs033-native-level-live/pre-install/`.
+  A strict candidate (**824,923 / `cb622132c194baca5e59a5afebf2d75ca4c69e20e75ff90969424c97c143223f`**)
+  passed build/extracted audits and staged treasure 0/0. `AUDIT_STRICT=1 tools/pak-switch.sh extended`
+  then installed **824,667 bytes / `f4692948468b1e9a3bafa3c3215baec5faed9336299a1cd12dd2474dd3e8a63c`**,
+  byte-matching its build output; only Extended is present and modsettings is byte-identical.
+  Installed extraction has 44 files; the only non-LSF delta from the old pak is the intended
+  `Common.lua` + `Flavor.lua` + cambion `Equip.lua`, all workspace-identical. All three
+  installed LSF→LSX round-trips match old and candidate content; installed strict audit has
+  0 findings, staged treasure 0/0, and the 2,144-row variant gate is fresh with 0 missing/stale.
+  Reports/logs: `build/obs033-native-level-live/`. **Live update:** forced-wave results and the
+  local leader fix are recorded in the OBS033 analysis entry above. Continue the targeted
+  wild-Beast/HP probe in `docs/disposable-text/033-analysis.md`; `3f1ed93` is now installed per the
+  top entry; initial wild leader acceptance is recorded there, while fresh wave leader checks
+  remain open. Extended intentionally disables nemesis; save/reload and Dev remain separate
+  approvals.
+- **OBS032 CAMBION CLOTHING LOOKUP FIX — INCLUDED IN OBS033 EXTENDED; PRODUCTION VISUAL VERIFICATION OPEN
+  (code 2026-12-29; installed with OBS033 on 2026-12-30, branch `feat/visual-chain-audit`;
+  owner-driven wave pass captured but no production cambion yet; no save/push/PR/release).**
+  Existing production logs prove the lookup miss:
+  cambions return `Osi.GetRace = "Fiend"`, so `CLOTHED_RACES.Cambion` never matched and
+  `EquipMob` logged `LOOK-SKIPPED Fiend` before the old `ARM_*` item fallback (obs027-5:
+  WildMagic males received Splint/Plate; obs016: PlanarAlly took the same skip path).
+  `creatureOutfit(raceStr, entry)` now recognizes the exact cambion/archcambion template
+  family from the selected DB entry's id/name, and the real call site passes `entry`.
+  **No global `Fiend` clothing mapping**: Imp and Orthon remain negative controls. The owner's
+  TUT_ reference is also identified: `S_TUT_Helm_BackUpCambion_001/002` are level instances of
+  `Cambion_Male` (`db4e657f-…`), with instance CVRIDs `9f030a69-…` / `80355d4a-…`, level 4,
+  and `TUT_BackupCambion_Trident` = trident + scale-mail body. A raw parent-root spawn is not
+  an equivalent control; this does not close `BASE_Cambion_Male`'s separate index gap or prove
+  the beta's exact root. Verification: preserved pre-fix `Equip.lua` fails exactly **20
+  intended checks (779/799)**; fixed source passes **799/799 `sim_pack_pick`**, all **25/25
+  sims**, **104 pytest passed / 1 skipped / 26 subtests**, and Lua lint **20 files / 0 errors**.
+  Full-path tests prove one outfit pack + zero `ARM_*` fallback for BASE and WildMagic males;
+  Imp/Orthon stay unmapped. Logs: `build/obs032-prefix-pack.log`, `obs032-mutation-pack.log`,
+  `obs032-fixed-pack.log`, `obs032-sims.log`, `obs032-pytest.log`. Separate pre-existing caveat:
+  `check_equip_gate.py` still expects two Wild.lua prof-gate strings but HEAD and worktree both
+  have one after the wild-budget refactor; its logic census/spot checks pass and this diff
+  touches neither file. **Next:** in the OBS033 live pass, capture a production-`EquipMob`
+  cambion with exact root readback, gear/AC and front/back screenshots; raw
+  `CreateAtObject` alone bypasses the fixed path. Do not save during equipment mutation or mark
+  any root `live-naked` until the exact spawned root and rendered result are captured.
+- **EXPANDED VISUAL INDEX IS NOW THE AUDIT DEFAULT — 130 BANKS / 7 LAYERS; REVIEW 107 → 50 (2026-12-29, branch `feat/visual-chain-audit`, code checkpoints `1ba24a7` + hardening `3e9de63`; owner-approved extraction/conversion only, no pak/install/BG3/save/push/PR/release).** `tools/expand_visual_index.py` + `tools/test_expand_visual_index.py` build `build/visual-index-expansion/current/` from approved current-vanilla extracts; `tools/visual_chain_audit.py` defaults to it. Extraction matched inventory exactly (Gustav 381/381, GustavX 258/258, Engine 5/5; Shared already 2,545/2,545). Canonical and no-op resume builds produced byte-identical 13 root/visual LSX files + manifest and reused 130/130 strong-sidecar conversions. Final default audit: **2,469 rows = unique roots; 50 review = 6 index-gap + 42 composition-review + 2 confirmed-visual**, classes 2,419 ordinary / 39 equipment-race / 6 unresolved / 5 VisualTemplate-only; `--check` PASS, `--strict` exit 1 expected. Explicit legacy root still gives 107 review (63 gap + 42 composition + 2 confirmed), so expansion resolved 57 gaps without hiding composition candidates. Only direct `CharacterVisualBank` Resources count; EquipmentRaces mappings stay in composition review even with a bank entry or live-dressed delivery (generic Human/Dwarf bodies are Head-only + ShowEquipmentVisuals=False). Remaining gaps: `BASE_Unique_Snake`, `BASE_Cambion_Male`, `Dwarves_Male_Duergar_StoneGuard_Melee`, `Githyanki_Female_Gish_Strong`, `Gnomes_Male_Regular_Guard_Ranger`, `DarkVine_Tentacle_Giant`; their IDs also occur as portrait/icons, not proof of body-bank definitions. Verification: 17 builder + 29 auditor fixtures, full suite **104 passed / 1 skipped / 26 subtests**, real-default smoke 29/29, four report files deterministic, lint_lua 20/0. Independent review rounds led to fail-closed empty builds, exact Divine-shape tests, strong resume hashes + lock, atomic publication, full-XML conflict signatures, and label/layer warnings. **Next:** curate the 50 rows into `tools/visual_evidence.txt`; investigate the six residual gaps only with new evidence or separately approved scope; direct no-`EquipMob` Human/Dwarf controls still need exact approval. Other P1/P2 work unchanged.
+- **OBS031-4/031-5 NATURAL ALIAS MECHANICAL PASS — EXACT ROOTS/STATUSES RESOLVED; COMBAT DISCOVERY + VISUAL CONTROLS OPEN (2026-12-29, branch `fix/neutral-clothing-aliases`; local evidence/docs only, no build/install/save/restore/push/PR/release/production promotion).** Chance-only setup read back `spawn=on`; natural neutral group 1 spawned **10 Humanoids, budget 31/31**. Startup loaded **13** dress mappings and `!chaos_root` reported **1,958 CHAOST among 34,080 — REGISTERED**. All three new aliases fired their intended Duergar/Elves/Halflings pack routes; raw readback for those actors and the pre-existing Human control proves entity/Osiris level 1, **`CHAOS_HONOUR_BOOST=0`, guard `1`, hardcore `0`**, with mod-log verify `1/1` / `0/0`. Exact roots: Human `7201328a-…` = `Humans_Female_Zhentarim_Ranger`; Elf `bdf4f7c8-…` = `Elves_Female_High_Guard_Caster`; Dwarf `9d69a887-…` = `Dwarves_Male_Hill_FlamingFist_Ranger`; Halfling `cc99709f-…` = `Halflings_Male_Zhentarim_Caster`. Six individually reviewed screenshots show Elf/Halfling **clothed despite empty Breast/Underwear/Boots**, Dwarf **naked** with a real heavy crossbow, and Human **naked** with a real hand crossbow **and leather Breast**; all panels say Humanoid. Verbatim console `031-4-console.txt` = **3,746 / `d8b3e57e…`**; independent verifiers passed **101/101** log/screenshot and **91/91** console/template checks. **Human is the key visual anomaly:** his exact root directly declares native `EQP_Longbow_Leather`; its `ARM_Leather_Body` root exactly matches his equipped leather, while the mod weapon table supplies only weapons and matches his hand crossbow. This ties item sources but does not prove native-pack timing/composition. Elf/Halfling have ordinary Body/Footwear visual resources and no native pack; Dwarf has the generic male-dwarf equipment-race visual and no pack; Human has the generic female-human visual **plus** the native pack. Full review `docs/disposable-text/031-4-review.md`; captures `031-4-tiefling.log` **25,484 / `56bbb94f…`**, exact prefix of `031-5-tiefling.log` **29,579 / `0234363f…`**. Installed Extended remains **823,258 / `c169f248…`**, unchanged. **Next:** owner-approved direct temporary spawn of the exact Human root with **no `EquipMob`/pack/faction/status/save**, then gear + screenshots and explicit temporary cleanup; repeat Dwarf if useful. Direct clothed implicates immediate production equip interference; direct naked implicates dynamic spawn/generic-visual composition itself. Real combat-discovery `enemy: … type Humanoid` lines also remain pending because this neutral group has none. Other P1/P2 work is unchanged.
+- **OBS031 ALIAS EXTENDED INSTALLED — 88/88 CHECKS; NATURAL-ROLL IN-GAME TEST NEXT (2026-12-29, branch `fix/neutral-clothing-aliases`; owner-approved build+install only, no save/restore/push/PR/release/production promotion).** Owner confirmed BG3 closed at 23:03:25+01:00; final pre-swap log SHA256 stayed unchanged across the last 6-second wait. Backup `build/obs031-alias-install/pre-install-38ab17a/`: old Extended **822,872 / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**, modsettings `a7fecf7e…`, **392 save-metadata rows**, all preserved/cmp-checked. Preserved strict candidate **823,001 / `a0bcdb4bf2939469fabbd6df6f9e605ad120e1e8f6b695e9aa47c3b4b5057990`**, **70/70**. Installed via `AUDIT_STRICT=1 tools/pak-switch.sh extended`: **823,258 bytes / `c169f24836d041e21825090e1e25f58ef4993cd8b7e105d0098a47b6845d64be`**, byte-matching pak-switch output, **88/88 installed checks**, only Extended present. Exact delta is only `Common.lua` + `Chaos.lua` among non-LSF files (the six alias lines, no legacy removals); all other non-LSF content matches, and binary LSF→LSX attributes match baseline/candidate/workspace at **40/75/1,958**. `LookTemplates.lua` is byte-identical: **23 filters / 13 live mappings**. Variant gate **2,144 fresh / 0 missing / 0 stale**, strict build+extracted audits **0 findings**, staged treasure **0/0**, package **44 files**. Modsettings and all **392** save rows are byte-identical; no save/restore. Reports: `build/obs031-alias-install/candidate-verification-38ab17a.md`, `installed-verification-38ab17a.md`; owner test plan `docs/disposable-text/031-alias-install.md`. **Next:** owner starts BG3 with usual Proton/Borderless settings and uses natural neutral rolls only (never `!chaos_force type Humanoid`). Expected `!chaos_root` = **1,958 CHAOST among 34,080**, 13 mappings. For each `Dwarf_GoldHill`/`Elf_HighElf`/`Halfling_Lightfoot`, verify type `Humanoid` not `?`, no Honour boost, guard `1/1` / hardcore `0/0`, expected Duergar/Elves/Halflings pack call + actual slots and screenshots. Empty garment slots or naked native body art may remain independent timing/visual issues; do not use the old parent+CVRID Lightfoot confound as control. Next capture should be `031-4-...` via `link-log.py 031`. Other P1/P2 work is unchanged.
+- **OBS031 THREE-ALIAS FIX LOCAL COMMIT `38ab17a` — OFFLINE GREEN; PAK + NATURAL-ROLL IN-GAME TEST PENDING (2026-12-29, branch `fix/neutral-clothing-aliases`; no build/install/save/restore/push/PR/release).** Commit **`38ab17a9f20be06e221aecabdf8216bd001d811f`** maps `Dwarf_GoldHill` → `dwarf`, `Elf_HighElf` → `elf`, and `Halfling_Lightfoot` → `halfling` in `RACE_TO_DONOR`, and adds all three to `HUMANOID_RACES` and `RACE_TO_TYPE=Humanoid`. Existing donor keys preserve `dominantRaceKey` team coherence; pack routes are the current Duergar/Elves/Halflings underwear conventions. No parent/template/CVRID or visual-donor change is included, so this is not yet a naked-body visual fix. Regression proof: updated sims against preserved pre-fix source fail exactly the intended **15 HP/alias + 9 pack-route** checks; fixed tree passes **157/157 `sim_hp_gates` + 748/748 `sim_pack_pick`**, **25/25** sim harnesses, **59 pytest + 9 subtests**, **6/6** generator tests, **20 Lua files / 0 errors**, and obs031 evidence **171/171**. Exact diff `build/obs031-alias-diff.patch`; review `docs/disposable-text/031-alias-fix-review.md`; pre-fix/fixed artifacts `build/obs031-alias-prefix/`, `build/obs031-alias-hp-fixed.txt`, `build/obs031-alias-pack-fixed.txt`, `build/obs031-alias-sims-summary.log`. Installed profile is unchanged: **Extended only 822,872 bytes / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**, modsettings `a7fecf7e…`. **Next:** after separate build/install approval, use natural neutral rolls only (never `!chaos_force type Humanoid`) and verify all three aliases for type `Humanoid` not `?`, no Honour boost, guard `1/1` / hardcore `0/0`, expected pack call + real slots, and screenshots. The old parent+CVRID Lightfoot confound is not a valid control. Template-level naked-body work and any settled equipment A/B remain separate owner decisions; P1 HP/UCL, missing-guard load repair, nemesis, UCL phase 2 and non-humanoid work are unchanged.
+- **OBS031 EXACT NATIVE TEMPLATES + CASTER READBACK COMPLETE; 030-3 VANILLA/ICON CONTROLS CLOSED (2026-12-29, branch `fix/neutral-clothing-aliases`; local evidence/docs only — no production code/pak/install/save/restore/push/PR/release).** Natural neutral group 16 was inspected with `!chaos_gear`, raw entity components and 12 screenshots; independent `python3 build/obs031-verify.py` passed **171/171** checks. Evidence: `docs/disposable-text/031-3-tiefling.log` (**115,074 bytes / `3ff83dab59887166b3e2604d807670e1052588c87162c4aebdb52885368de2ed`**, exact live prefix at analysis), verbatim `031-3-console.txt` (**6,152 / `da2628a7970c04035fe40cac72a286d2d32c38c26d3821c819af00ba677e5243`**), `031-3-review.md`, `031-2-readback.lua`, `screenshots/031-2/manifest.md` + `SHA256SUMS.txt`, and `build/obs031-verify.txt`. Exact roots are now known: Half-Elf caster `0e31d88e-…` = `HalfElves_Male_High_Zhentarim_Caster`; naked Tiefling Ranger `2032e492-…` = `Tieflings_Female_Asmodeus_Zhentarim_Ranger`; naked Dwarf Ranger `d7c250e0-…` = `Dwarves_Female_Hill_Guard_Ranger`; Half-Elf melee `772eb5f4-…`; clothed Elf melee `2057dd33-…`; clothed Gnome ranger `ca7c6b28-…`. All six are genuinely level 1. **Clothing verdict:** the naked Dwarf has a real breastplate equipped but its native visual has `ShowEquipmentVisuals=False` and only a `Head` slot; the naked Tiefling has a sparse `Head/Private Parts/ModestyLeaf/Horns` visual; the Gnome is clothed with empty slots because its body art is baked; the Elf has real hide armor/battleaxe/shield and live MaxHP 24 (matching stats, clearing the apparent panel mismatch). Weapons and some armor land immediately, while garment-role Underwear/Boots remain empty after `LOOK` lines. Therefore do not call all of `EquipMob` a no-op and do not infer nakedness from slots or `LOOK`/`LOOK-SKIPPED`; immediate garment-pack timing is still only a hypothesis, and native visual composition is an independent layer. **Caster verdict:** the exact Half-Elf caster has six non-caster spell prototypes (`Projectile_Jump`, `Target_Shove`, `Shout_Dash_NPC`, `Throw_Throw`, `Target_MainHandAttack`, `Target_Topple`), no actual caster spells, and one `d136c5d9-…` pool at `Level=1 / 2.0 / 2.0`, matching `NPC_Wizard` level 1's two level-1 slots; no level-2+ resource exists. `SpellUUID` was the repeated resource UUID, not identity — use `spell.Id.Prototype`. All eight offline `Tiefling_Caster` candidates share `CommonNPCActions`, no native Equipment, `LevelOverride=-1`, mage archetype and the same AiHint. The earlier level-2-spell report is **not reproduced**; next occurrence needs the actual spell/combat-log name and entity dump, not an HP/panel inference. **New mechanical alias gap:** `Dwarf_GoldHill`, `Elf_HighElf`, and `Halfling_Lightfoot` are absent from `HUMANOID_RACES`, `RACE_TO_TYPE`, and `RACE_TO_DONOR`; Dwarf/Elf logged `LOOK-SKIPPED` and no HP-guard lines, while mapped actors verified guard `1/1` / hardcore `0/0`. Readable unmapped races fail open as `other` and can type `?`; actual Honour-boost application was not read back. **030-3 is also closed:** unmodified vanilla female refugee root/no-pack reproduced the same bare thigh/knee (**9/9**, `030-3-vanilla-refugee-review.md`), so it is donor body-art fidelity, not our override/pack; the same capture live-confirmed old `H2Female` isolation at exactly five actors. No more refugee-leg or Icon screenshots are needed. Installed profile remains **Extended only, 822,872 bytes / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**, modsettings `a7fecf7e…`; 40 nodes / 23 filters / 13 live mappings / 1,958 CHAOST unchanged. **Next:** add/test the three aliases separately; owner decides whether a settled equipment A/B is still useful (it mutates slots/weapons/AC and needs baseline captures + approval) versus template-level visual donor work. Any deferred-equipment production fix remains unselected. P1 UCL/HP calibration, missing-guard load repair, nemesis investigation, UCL phase 2 and non-humanoid curation/type mixing remain independent and unchanged.
+- **OBS030-2 ICON-ONLY PROBE ACCEPTED — PORTRAITS CHANGE WITHOUT BODY/MECHANICS CHANGES (2026-12-29, branch `fix/neutral-clothing-aliases`; installed Extended probe only, no push/PR/release, production promotion or save/restore).** Live capture `docs/disposable-text/030-2-female-clothing-investigation.log` = **10,001 bytes / `a4b7b7cc825504ca7da89963854522630e310efc93934682e56ee8e8105cbce6`**, exact live-log prefix at analysis; `build/obs029-h2-probe/verify_030_icon.py` passed **33/33** stable checks and all six screenshot hashes pass. Observed **1,958 CHAOST among 34,080**, **13** dress mappings and exactly three `H2IconFemale` actors. BARE `58331d79-112a-da90-62f2-4c0170bdf731`, F-REFUGEE-ICON `4438a82e-c7df-02c7-d73e-463813eee7d2` and F-CIVILIAN-ICON `95d93707-c466-4623-95a9-57bc61e87d14` all read **`CHAOST_cleric_L8 / level 8 / Halfling`**; empty default sets/17 slots are expected for direct look. Six front/back captures in `screenshots/030-2/` show the same bodies/L8 panels as the 030-1 CVRID-only controls. BARE keeps its expected male control portrait; the generic refugee female portrait and exact civilian female portrait replace the male/placeholder results, and the owner verdict is **“Portraits looks good btw”**. **No more Icon screenshots are needed.** Installed Extended remains **822,872 bytes / `2b79ef088ad428753446cc65546e021a20de5629954f4344ccc66ce3ab0633cf`**, **112/112** installed checks; 40 nodes / 23 filters / 13 live mappings, CHAOST 1,958 and production content untouched. The old `!chaos_look H2Female` filter was **not re-run** in 030-2; offline isolation review **67/67** is the evidence, not a live isolation pass. **Next:** the Icon probe is closed; any production promotion needs a separate owner decision/build/install. Independent P1 HP/nemesis work remains, plus the separate vanilla female-refugee natural-equipment leg control and neutral `HalfElf_High` production clothing test via natural wild rolls. Evidence: `docs/disposable-text/030-2-icon-acceptance.md`, `screenshots/030-2/manifest.md` + `SHA256SUMS.txt`, and `030-1-visual-review.md`.
+- **OBS029 FEMALE CVRID-ONLY EXTENDED INSTALLED — MECHANICS PASS; BODY PAIRS MATCH; PORTRAIT ICON ISSUE ISOLATED (2026-12-29, branch `fix/neutral-clothing-aliases`, source `3aed50a`; no push/PR/release, production promotion or save/restore).** Owner approved build/testing with BG3 closed. Strict preserved candidate: **822,489 bytes / `ece19af2d650d31293862dbf8c37af6811354314ad43fce420926557721ecf50`**, **68/68 checks**; installed via `AUDIT_STRICT=1 tools/pak-switch.sh extended` after two exact-process closed-game checks: **822,489 bytes / `5dfba9cd4b958fea3bb839e27d06504a6692b6c4b1bff71d050aaa4c872709ee`**, **59/59 checks**. Against the previous verified 36-node H2 pak, only `LookTemplates.lua` and `ChaosDressed.lsx` differ among non-LSF files; exactly `CHAOSDRESSED_H2FemaleCvridRefugee` and `...CvridCivilian` were added and all 36 old nodes survived. Independent builds' three binary LSF containers differ bytewise, but every non-LSF file matches and all LSF→LSX round-trips match exactly at **ChaosDressed 38 / ChaosItems 75 / ChaosTeams 1,958**. Strict build/extracted/installed audits 0 findings; staged treasure 0/0; variant gate 2,144 rows, 0 missing/stale. Only Extended is installed. Previous pak **821,784 / `ec86e031…`** and modsettings are backed up at `build/obs029-h2-probe/pre-install-3aed50a/`; modsettings remains **`a7fecf7e…`** and all **390 save metadata rows** are unchanged. Evidence: `female-cvrid-installation-addendum-3aed50a.md`, `female-cvrid-candidate-verification-3aed50a.md`, and `female-cvrid-installed-verification-3aed50a.md` in that build directory. **Obs030 mechanics PASS (37/37):** capture `docs/disposable-text/030-female-clothing-investigation.log` = **12,589 bytes / `47e20070dbe5a472324f34921827e9a3fd24b6e1b60310f61dacae17760183d8`**, exact prefix of the still-appending live log. Observed **1,958 CHAOST among 34,078**, 13 mappings, Extended, and all five H2Female GUIDs/gear blocks. Both new CVRID-only variants read **`CHAOST_cleric_L8 / level 8 / Halfling`**; new F-CIVILIAN-CVRID `027c1a94-6f0b-9863-b2ad-5e5d098e7c50` therefore fixes the effective level/race confound. Old F-CIVILIAN `85322a2b-5d72-c757-aec3-1032ca7c8499` still reads level 1/Lightfoot, reproducing the known-bad control rather than a new regression. Every default set/17 slots is empty as expected for direct look. Full matrix: `docs/disposable-text/030-log-analysis.md`; verifier `build/obs029-h2-probe/verify_030_female.py`. **Obs030-1 visual review:** eight labelled screenshots (original filenames preserved; mapping/hashes in `docs/disposable-text/screenshots/030-1/manifest.md`) show no visible body/outfit difference within old/new refugee or civilian pairs. Refugee retains the same single bare thigh/knee on both parents; civilian retains the same clothed body while mechanics change L1→L8. Both NEW variants show the original male CHAOST portrait; old refugee's dark placeholder was already in 029-2, and old civilian keeps its bald female portrait. Template chains prove portrait Icon is independent of body CVRID: new nodes inherit male `91d0c768-…-(Icon_Halfling_Male)`, old civilian female `8d56822f-…`, old refugee `Portrait_Unknown`. Evidence: `docs/disposable-text/030-1-visual-review.md` and `build/obs029-h2-probe/030-portrait-template-evidence.txt`. **Next:** owner decision on separate Icon-only probes on the original parent—civilian has an exact female donor; refugee needs a curated valid female portrait donor because its only vanilla CVRID carrier inherits `Portrait_Unknown`. Do not use another parent override. Vanilla female-refugee natural-equipment control remains open for the bare leg. No source/pak change made for portraits.
+- **OBS029 FEMALE CVRID-ONLY PAIR PREPARED — CODE-ONLY CHECKPOINT (2026-12-29, branch `fix/neutral-clothing-aliases`; at this checkpoint no pak build/install, production promotion, push/PR, release or save/restore; later install recorded above).** Owner approved code only. The existing probe-only `H2Female` ladder now also has `F-REFUGEE-CVRID` → `CHAOSDRESSED_H2FemaleCvridRefugee_ce3e6277-4ef0-5029-8e26-c3cee468d6e4` and `F-CIVILIAN-CVRID` → `CHAOSDRESSED_H2FemaleCvridCivilian_1a0035cd-df84-5059-ad79-b0e06f1a07cd`. Both keep parent **`5cf6b0ec-c576-5a29-8885-eb4f5a9a8834`**, stats **`CHAOST_cleric_L8`**, inherited LevelOverride/VisualTemplate and **no Equipment override**; the two older parent+CVRID variants remain unchanged for comparison. Workspace totals are **22 entries / 38 variants + template nodes / 19 H2 variants / 13 live mappings / 9 probe-only entries / 22 CHAOS_LOOK entries**. `H2Female` is now 4 variants = **5 actors including BARE**; largest filters remain `H2Brute`/`H2Male` at 6. CHAOST stays **1,958**, and production spawn tables, `EquipMob`, AC and `ChaosTeams.lsx` are untouched. Exact-delta review: `build/obs029-h2-probe/female-cvrid-review.md` (**54/54**); saved pre-change generator fails the new tests with the expected **36 != 38 / 17 != 19** (3 failures), while current fixtures pass **5/5**, pytest **58 + 9 subtests**, Lua lint **20 files / 0 errors**, sims **25/25**, and deterministic regeneration is byte-identical. Installed Extended remains **821,784 bytes / `ec86e03192a04e47fd8f9400963b6ba6270599d5f56a0aa6e4200a5b4ff428d3`** and modsettings **`a7fecf7e…`**, both hash-verified unchanged; the two new templates are **not live-tested**. Next needs separate owner approval for build/install, then front/back eye tests plus `!chaos_gear` on old and new female variants. A future install would be expected to report 34,078 total roots (34,076 + 2), still 1,958 CHAOST; that is an expectation, not an observed result. The vanilla female-refugee bare-leg comparison remains open.
+- **OBS029 VISUAL VERDICT: PARENT-BODY WINS; H2 INSTALLED — MALE + ROLE PROBES COMPLETE; FEMALE PARENT+CVRID CONFOUNDED (2026-12-29, branch `fix/neutral-clothing-aliases`, local install checkpoint; no production promotion, push or save/restore).** On the probe-only L8 male halfling `CHAOST_fighter_dual_L8` child of `BASE_Halflings_Male_Crowd_Refugee_A`, **EQ-UNDERWEAR showed no visual change from BARE** even though `!chaos_gear` proved default set `EQ_Underwear_Halflings` and real item `8d26d2c9-579a-f363-f438-8d84f6299049` / `Underwear_Halflings_A_78063154-288f-41aa-a99f-e56cbf601129`. **PARENT-BODY rendered fully clothed** with explicit CVRID **`41332b02-4b5a-6d4b-ccc7-d9109ce3b12e`**, inherited VisualTemplate and no Equipment override. BARE/PARENT-BODY empty slots do not prove nakedness; empty weapons are expected because direct `!chaos_look` bypasses `EquipMob`. `!chaos_root` reported **1958 among 34059**, the existing 13 dress mappings loaded, and `!chaos_gear` now has live verification. Evidence: `docs/disposable-text/029-equipment-investigation.log` (SHA256 `8e67cd79…`), `029-log-analysis.md`, linked observation 029; durable guidance updated in GOTCHAS §5. **Scope is exactly this one template**, not all roles/races/sexes. The previous obs028 Extended pak (816,413 bytes / `bf6ecb8a…`) is backed up under `build/obs029-h2-probe/pre-install-08e48aa/`; its two variants remain probe-only and production spawn mappings are unchanged. **Owner selected more probes before promotion; the earlier no-apply donor review remains at `build/obs029-donor-review/review.md` (28/28 checks).** Unapplied candidate: change only `RACE_VISUALS[halfling_m][melee]` from `e682cca7-…` to `41332b02-…`; exactly **103 nodes across 10 melee builds** change only CVRID, while **1,855 nodes**, all MapKeys, parents, stats, levels, display names and portrait Icons stay identical. All **12 ranged + 63 caster** halfling templates remain untouched/unproven. Artifacts: `mapping.diff`, `ChaosTeams.donor-only.diff`, `changed-templates.txt`, `scope-by-build.txt`, isolated baseline/candidate outputs. **Full `gen_teams.py` output is ON HOLD:** fresh baseline re-rolls **46 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a **duplicate set of all 144 team names**. Neither drift is caused by the donor (baseline=candidate for those outputs). **H2 follow-up is installed and verified; visual acceptance is pending:** 8 filtered probe-only ladders / **17 new `CHAOSDRESSED_H2*` templates**, bringing `ChaosDressed.lsx` to **36 nodes** and `CHAOS_LOOK` to **22 entries** while `CHAOS_DRESSED` stays byte-identical at **13 live mappings**. `H2Brute` tests BARE + refugee/robe/light/medium/heavy on the proven CVRID with one spawn-time pack per armed variant; `H2Barb`/`H2Rogue`/`H2Monk`/`H2Ranger`/`H2Wizard` test role reach; `H2Male` tests refugee/civilian/Harper/pattern-A/pattern-D appearances; `H2Female` tests female refugee/civilian parent+CVRID pairs with the same cleric stats. Largest filter = 6 actors including BARE. `ChaosTeams.lsx`, production spawn tables, `EquipMob` and AC are untouched; the installed H2 Extended pak is **821,784 bytes / `ec86e03192a04e47fd8f9400963b6ba6270599d5f56a0aa6e4200a5b4ff428d3`**, byte-matching the pak-switch output; the preserved candidate is 821,657 bytes / `7f556fa2…`. Distinct evidence: `build/obs029-donor-review/probe2-review.md` (**40/40 checks**), `probe2-generation.log`, `probe2-prefix-tests.log` (expected pre-fix failures), `probe2-pytest.log` (**58 passed + 9 subtests**), `probe2-sims-summary.log` (**25/25 exit 0**), and `probe2-lint-lua.log` (**20 files / 0 syntax errors**). Owner then approved **Build + install**; two closed-game process checks passed, the old pak/modsettings and 390 save-metadata rows were preserved, candidate verification passed **48/48**, and installed verification passed **50/50** (all non-LSF files match; three binary LSF containers differ bytewise but round-trip exactly at **36/75/1958**). Strict installed audit **0 findings**, staged treasure **0/0**, only Extended is installed, modsettings and all 390 save-metadata rows are unchanged, and no save/restore occurred. Installation evidence: `build/obs029-h2-probe/installation-addendum-08e48aa.md`, `candidate-verification-08e48aa.md`, `installed-verification-08e48aa.md`. **H2Brute in-game result (029-2):** registration passed at **1958 CHAOST among 34076** (exactly +17 total) with the original **13** mappings. All five children on refugee CVRID `41332b02-…` looked identical; only BARE differed. Gear readback proved real Breast items/default sets and AC changes: ROBE 10, LIGHT 11, MEDIUM 14, HEAVY 17; REFUGEE had no set/slots and AC 14. HEAVY front/back screenshots still show the refugee outfit at AC 17. Verdict: the complete body works on fighter_brute, but these spawn-time packs change mechanics without replacing its baked outfit; use distinct complete CVRIDs for visual variety. Evidence: `docs/disposable-text/029-2-equipment-investigation.log`, `029-2-log-analysis.md`, `screenshots/029-2/`; durable rule appended to GOTCHAS §5. **H2Male/H2Female screenshot review:** all four male CVRID-only donors are complete and visually distinct (civilian/Harper/pattern-A/pattern-D), with consistent **L8 / 85 HP / AC 13** bard panels; portraits remain the same older male and mismatch body hair/caps, and gear is still pending. F-REFUGEE is panel-consistent (**L8 / 86 HP / WIS 20**, cleric features) but has one bare thigh/knee front+back and needs gear plus vanilla-donor comparison. **F-CIVILIAN is mechanically wrong for the probe:** **Level 1 Lightfoot Halfling / 26 HP / WIS 16**, not L8 cleric; its parent chain contains `Halfling_Commoner` and `LevelOverride=1`. Changing parent+CVRID together was therefore confounded—do not promote either female variant as-is. Evidence: `docs/disposable-text/029-2-visual-review.md` and `screenshots/029-2/SHA256SUMS.txt`. **029-4 male/role probe closure (16/16):** the owner ran the four priority H2Male commands and asked whether identical screenshots were still needed. The new session was preserved as `docs/disposable-text/029-4-equipment-investigation.log` (71,949 bytes / SHA256 `c9289915…`; exact 029-3 prefix + 8,861 appended bytes; live/capture hash-identical at analysis). M-CIVILIAN/M-HARPER/M-PATTERN-A/M-PATTERN-D now all confirm **`CHAOST_bard_L8 / L8 / Halfling`**, empty default set, zero occupied slots, done; with their distinct screenshots, all four male appearance donors have visual + mechanical evidence. Portraits remain a separate older-male mismatch. The owner reports every **male REFUGEE** variant across the completed roles looks identical to the blue-ish fully clothed H2Brute HEAVY front/back reference. **No duplicate screenshots are needed**: those images are a shared reference, not per-role captures; the owner’s verdict plus 029-3’s per-role stat/L8/Halfling gear closes the male role visual check. Earlier duplicate Barb/Rogue actors and optional H2Male BARE/REFUGEE + H2Female BARE controls remain unread but do not block the four donors. F-CIVILIAN still reads **`stat CHAOST_cleric_L8` but level 1 / `Halfling_Lightfoot`**—stat entry survived, level/race inheritance is wrong. F-REFUGEE gear confirms `CHAOST_cleric_L8 / L8 / Halfling`; its separate bare-leg comparison remains open. Evidence: `docs/disposable-text/029-4-log-analysis.md`, `build/obs029-h2-probe/029-4-coverage.log` (**16/16**), and `029-3-log-analysis.md` (**44/44**). **Next:** the CVRID-only pair is now prepared code-only in the newer entry above; any build/install still needs separate approval. Compare female F-REFUGEE’s bare leg with vanilla during that eye test. Future same-topic captures use `python3 docs/disposable-text/link-log.py 029`; older logs stay on disk as history. No production promotion is implied. The selective 103-node candidate and full-generator hazards remain unapplied history, not the current next decision. Fresh neutral `HalfElf_High` coverage, low-level HP calibration, missing-guard load repair, nemesis investigation and other open items remain separate.
+- **V4.5 EXTENDED-ONLY BETA PUBLISHED; NEUTRAL CLOTHING BRANCH OPEN (2026-12-29, branch `fix/neutral-clothing-aliases`, local docs checkpoint only; no new push).** PR **#68** merged to `main` as **`499ac05a00fdecbb0e0883dc530ecb3f139f3400`**, annotated tag **`v4.5`** points there, and the GitHub release is live at **https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.5**. Only `ChaosReinforcements-Extended-v4.5.zip` was published (581,773 bytes, SHA256 **`ee4b90c9a2bcce4eafac1f1108c412d4f0d655e39d134f8f1f28e132ea5a1a00`**); no Core or Dev asset. Core remains at v4.4 and its stale binary was removed from current `install/` (preserved in the v4.4 tag/history). Extended pak: **814,105 bytes / 44 entries**, SHA256 **`e4f2988cc4d70a8adb93736a3acbe0a2ce69e76f22681ea7ad3343dccec56849`**. Downloaded the published asset back: metadata has exactly one Extended asset, zip hash matches, extraction + `sha256sum -c` pass, five flat files only, and its pak cmp-matches the release artifact. **Verification:** fresh-production and owner-approved save/reload HP-guard tests passed (11/11 same GUIDs, identical HP, guard `1/1` / hardcore `0/0`, monster/host controls); 24/24 sims, 53 pytest + 9 subtests, 20 Lua files / 0 syntax errors, fresh 2,144-row variant gate, UCL identity + 34/34 refs, strict workspace/extracted audits 0 findings, staged treasure 0/0. Independent clean clones at release commit `5c8d030` and merged main `499ac05` produced identical package listings, non-LSF content and all three LSF round-trips; merged tree is identical to the release tree. Flat zip and real `install.sh` fake-prefix test pass. Evidence: `build/v4.5-release/` (`validation/`, `candidate-build.log`, `clean-*`, `merged-*`, `notes.md`, `pr-body.md`, `published/`). **Scope:** release includes the post-v4.4 threat/curation/wild-budget work, UCL loader fix and expanded race aliases—not just the HP guard. Release notes explicitly leave low-level HP calibration, UCL phase 2, neutral clothing, nemesis locations and production repair of a *missing* guard during load open. **Local profile was NOT swapped:** installed Extended remains the production-tested 813,915-byte / `a0609fc52bfa3fa6802707ad6aacc2339970378d7e4ec9931e8ca71c925f3ad3` container; release candidate content matches it as witnessed above. Any new install/swap needs separate owner approval with BG3 closed. Original pre-test save backup remains intact; post-test live save is `88057b9463d418036bf4cd432e6699eb300b83cd094907428eeb0fc5ec083f39`, no restore performed. **Next on this branch:** fresh neutral `HalfElf_High` production wild clothing eye test. Use natural faction/race rolls (`!chaos_force off`, then `spawn on` and optionally `tier 1`; **never `type Humanoid`**, which disables neutral rolls), respecting combat/load-grace/backoff/safe-region gates. Expect `equip: LOOK EQ_Underwear_HalfElves underwear/HalfElf_High` and visible pants/boots; the give call alone is not proof. Then resume HP-model repair using the independent production anchors; `tools/ucl_hp_scale.txt` remains all 1.0.
 - **HUMANOID HARDCORE HP GUARD — PRODUCTION + SAVE/RELOAD PASS; NEUTRAL CLOTHING + HP MODEL NEXT (2026-12-29, branch `fix/humanoid-race-aliases`, local only; no push/PR).** Obs 027-9 proved difficulty reapplication: explicit-null removal briefly cleared hardcore, then a **new** handle/sync/boost entities appeared at +500 ms and MaxHP rerolled 104 → 112. Obs 027-10b proved the fix mechanism on that fighter: permanent `StatusImmunity(HEALTHBOOST_HARDCORE)` cleared the existing instance **without RemoveStatus**, MaxHP stabilized 112 → 99, and hardcore stayed `0/0/0` through +500 ms and +10 s while the guard settled to active/applied `1/1`. Independent ruleset queries returned `STATUS_HARD` and Honour `1`. Evidence: `docs/disposable-text/027-9-reapplication-probe.md`, `027-10-guard-probe.md`, linked scripts and 027-8 summaries. **Implementation:** packed `CHAOS_HUMANOID_HP_GUARD` in `CHAOS_Boosts.txt`; all three production spawn paths guard humanoids only on every tier; load sweep unions SpawnNames + gear/leader/group ledgers; bounded race/backend retries and read-only verification; ownership-gated combat discovery; ruleset-first difficulty detection; **zero RemoveStatus calls**. Vanilla monsters/players receive no guard. Offline validation: 142/142 HP checks, 34/34 difficulty checks, all 24 sims, 53 pytest + 9 subtests, Lua lint 20/0, boost/pack checks PASS, treasure 0 errors / 364 known warnings; mutation evidence in `build/mutation-hp-guard/`. Code snapshots: `5fef1da`, `11c7b78`; install checkpoint `3174641`. **Owner-authorized install completed after backup** `build/save-backups/20261229T130401Z-d9ac1ded` (`BACKUP_OK`, cmp-verified). `tools/pak-switch.sh extended` installed only `ChaosReinforcements-Extended.pak`, **813,915 bytes**, SHA256 **`a0609fc52bfa3fa6802707ad6aacc2339970378d7e4ec9931e8ca71c925f3ad3`**; Core/Dev absent and installed pak cmp-matches `build/paks/ChaosReinforcements-Extended.pak`. Fresh extraction: `build/hp-guard-installed-11c7b78/`; guard present, legacy `ChaosProgressions.lsx` absent, changed Lua/stats/progressions byte-identical to workspace. Pak container bytes differ from the preserved candidate (`814,170` / `e36703b5…`), so content was the witness: every non-LSF extracted file matches `build/hp-guard-extract-11c7b78/`; only `ChaosDressed.lsf`, `ChaosItems.lsf`, `ChaosTeams.lsf` differ binary-wise, and all three LSF→LSX round-trips are byte-identical between candidate and installed (`build/hp-guard-lsf-roundtrip-11c7b78/`). Strict installed audit: **756 definitions = 634 new / 117 overridden / 5 identical, 0 findings**; staged treasure **0 errors / 0 warnings**. Honour `.lsv` remains SHA256 `ba120ed76788e8b40eb959b1e28f311160d96fc2904be1db47cd59219a25b87a`; live `PlayerProfiles/Public/modsettings.lsx` remains `a7fecf7eebd4ee5750a149cb6c4f426e58d92484bb6c97bbf8005310059ef7c6`; save, WebP, root and live modsettings all cmp-match the backup. Evidence logs/reports: `build/pak-switch-extended-11c7b78.log`, `build/hp-guard-installed-11c7b78-extract.log`, `build/hp-guard-installed-11c7b78-audit.md`. **Fresh production acceptance PASS (obs 027-11/027-12).** The installed pak loaded 1958 templates and ruleset-based Honour detection. A Fiend wave supplied negative controls; after a Beast wave was despawned, a real `!chaos` Honour wave spawned 11 humanoids. The capture has 11 unique apply-sent GUIDs and the same 11 verified at guard `1/1` / hardcore `0/0`, zero warnings. Independent read-only Osi queries passed for all 11 (race Duergar, guard `1/1`, hardcore `0/0`): fighter 99, barbarian 105, four rangers 94, cleric 111, rogue 68, sorcerer 65, two bards 85, current=MaxHP. Fighter/sorcerer entity snapshots before/+500 ms/+10 s kept the same guard handles (`1026820757990152182` / `1026820727925381115`), zero hardcore instances, stable HP and identical boost entities (8/7 IncreaseMaxHP; zero RollBonus/SpellSaveDC; SpellSaveDCBoost 0). Controls passed: our Orthon race Fiend / guard 0 / hardcore 1 / MaxHP 152; vanilla Myconid hardcore 1 / guard 0; host hardcore 0 / guard 0. Evidence: `docs/disposable-text/027-11-production-controls.md`, `027-12-production-humanoid-readback.md` + read-only `.lua`, log `027-6-lifting-ucl-maxhp-adjustments.log`. **Save/reload persistence PASS (obs 027-13).** Under the owner's explicit save+reload approval, all 11 same production GUIDs returned with identical HP and guard `1/1` / hardcore `0/0`; fighter/sorcerer post-load handles, zero hardcore counts and boost entities stayed stable through +500 ms/+10 s. New post-load guard handles were `1026820723630412459` / `1026820723630413027`; entity recreation across load is expected. Post-reload controls passed: host `ad9af97d-75da-406a-ae13-7071c563f604` hardcore/guard `0/0`, vanilla Myconid `1/0`. Log `027-8-lifting-ucl-maxhp-adjustments.log` shows 1958 templates, ruleset Honour and load sweep `68 remembered / apply sent 0`—correct deduplication because every guard persisted. This does **not** prove production repair of a *missing* guard during load; that path remains untested. Evidence: `docs/disposable-text/027-13-post-reload-readback.md` + `.lua`, manifests in `build/hp-guard-persistence-027-12/`. Original backup remains intact at SHA256 `ba120ed76788e8b40eb959b1e28f311160d96fc2904be1db47cd59219a25b87a`; post-test live save is `88057b9463d418036bf4cd432e6699eb300b83cd094907428eeb0fc5ec083f39`; no restore performed. **Next:** fresh neutral `HalfElf_High` production wild clothing eye test—expect `equip: LOOK EQ_Underwear_HalfElves underwear/HalfElf_High` plus visible pants/boots; do **not** use `!chaos_force type Humanoid` because it disables neutral rolls. Then repair the HP model using the independent pre/post anchors; no calibration fitted and `tools/ucl_hp_scale.txt` remains all 1.0. The fresh neutral `HalfElf_High` production clothing eye test is also pending. These HP readings are independent anchors for model repair, not a fitted calibration; `tools/ucl_hp_scale.txt` remains all 1.0.
 - **RACE ALIAS + LOADER STACK PRODUCTION-READ ON HONOUR (2026-12-29, branch `fix/humanoid-race-aliases`, PARTIAL PASS — STATUS/ALIAS TESTS OPEN).** Commit `2492b62` maps the nine observed live subrace strings consistently through `HUMANOID_RACES`, `RACE_TO_TYPE` and `RACE_TO_DONOR`; `dominantRaceKey` retains the `RACE_LABEL` guard so clothing-only donors cannot break team coherence. Combined merge `4f6abbf` stacks this on the verified loader fix; offline validation was 24 sims green (HP 120/120, equipment 739/739), 53 pytest + 9 subtests, lint 20/0 and Extended audit PASS, with mutation failures on the old maps. At that checkpoint the owner-authorized combined Extended pak was **811,228 bytes**, SHA256 `3199283d9d5cdcce5b49cee43b8fb5c39978c1201bb0bf052f11003f50e44b6c`; it was replaced by the verified guard pak in the newest entry above. **Obs 027-3/027-4 (real Honour, lvl11, WLD_Main_A):** `chaos_root` = 1958; a production wave spawned eight L11 dwarf_f team members; every mob logged the deferred recheck and then `hardcore HP boost stripped ... +500ms ... ok`. Expanded `!chaos_kit` readings: fighter 119, barbarians 118/113, rangers 115/114, druid 105, wizard 97, bard 106; screenshots in `docs/disposable-text/screenshots/027-3/` show composed clothing and expected progression features. This verifies the loader/progression/equipment path in production, but the raw follow-up **disproved the strip at probe time**: obs 027-5 read production fighter `d16b26ea-...` as `HEALTHBOOST_HARDCORE=1`, MaxHP **119**, while the vanilla Myconid control was `1` and the host was `0`. Obs 027-6 (owner-authorized, unsaved) then showed the two-argument `RemoveStatus` changed nothing (`1`/119), while the explicit null-GUID cause changed MaxHP to **106** but immediately still read status `1`. Obs 027-7 after a delay remained `HasActiveStatus=1`, `HasAppliedStatus=1`, **106/106**; obs 027-8's second identical null-cause call produced another durable drop to **104/104**, still with both status queries `1`. Thus null cause has a real but incomplete/repeated effect, not a proven fix: multiple instances, partial state removal and difficulty reapplication remain open. This dwarf TEAM wave does not test the neutral `HalfElf_High` alias route. The explicit-UCL-only HP report undercounts these L11 readings (real-level hit dice and equipment are not modeled), so **no HP calibration yet**; `tools/ucl_hp_scale.txt` remains all 1.0. **Next:** read-only server-entity dump of `ServerCharacter.StatusManager` / status instances and causes (no more removal calls), then an instrumented production spawn with `StatusApplied`/`StatusRemoved` evidence and same-GUID before/after readback; separately spawn a fresh neutral half-elf through the production wild route. No save/reload or pak install is authorized by these probes.
 - **UCL LIFT LOADER FIX VERIFIED IN-GAME (2026-12-29, branch `fix/ucl-progression-load`, PRODUCTION HP CALIBRATION NEXT).** Observation `docs/disposable-text/027-lifting-ucl-maxhp-adjustments.log`: `!chaos_packtest` spawned `CHAOST_fighter_brute_L4` at level 4 with the right stats-sheet abilities but **19/19 HP = Vitality only**, no progression grants/kit; expected baseline 61 = 19 + UCL_Fighter L1–4 grants 13+10+9+10. The wild controls (`Githyanki_Warrior` 44/44, `HalfElf_Melee` 22/22) are vanilla stat blocks, not CHAOST clones, so they do not clear the lift. `bg3.exe` lists the fixed resource path `Progressions/Progressions.lsx`; our packed `ChaosProgressions.lsx` was therefore the leading loader mismatch. Renamed the bank to `Progressions.lsx` and updated all tool references. Also fixed repeat lift runs: the old tool looked up new clone UUIDs in UCL's old-UUID source, reported `cloned: 0` yet exited green, and could erase the bank on a later scale apply; it now reverses `ucl_lift_map.json`, canonically compares nodes, and has mutation-tested fixtures (`tools/test_lift_ucl_progressions.py`: 3 pass on fix / 3 fail on pre-fix). Real repeat `--apply` was byte-identical (34 tables / 161 nodes, same SHA256); lift `--check`, closure map, boost audit, 24 sims, lint, 53 pytest + 9 subtests, and offline Core+Extended packs all pass; both pak listings contain only the fixed filename. **Owner authorized and `tools/pak-switch.sh extended` completed with BG3 closed:** profile `ChaosReinforcements-Extended.pak` is 810,204 bytes (SHA256 `4527ef0787f8063bf7c35662d628903bc148762d6cceb7c55c299dfdd0f83011`); extracted `Progressions.lsx` and `CHAOS_Teams.txt` hashes match the workspace and no legacy filename is listed. **Live A/B PASS (obs `027-2-lifting-ucl-maxhp-adjustments.log`):** after despawn/respawn at baseline, the fresh CHAOST L4 fighter read **61/61 HP**, level 4, Str 16/Dex 10/Con 15; `docs/disposable-text/Screenshot_20261229_120221.png` shows AC 14, composed clothing, and the previously missing progression features (Great Weapon Master: All In, Great Weapon Master: Bonus Attack, Great Weapon Fighting, Opportunity Attack). This proves the fixed-filename loader path and cloned progression grants in-game. **Next:** obs 027-3/027-4 now supplies the fresh production-wave readings; settle actual status/MaxHP semantics and the high-level HP model before changing `ucl_hp_scale.txt` (still all 1.0), then calibrate the low-level HP bands. Separate visual finding in obs 027: `LOOK-SKIPPED HalfElf_High` (plus Wood Elf/Rock Gnome/Gold Dragonborn/Mephistopeles Tiefling) matches the unmapped race garment path; see the race-alias/combined-stack entry above (production-read; neutral alias eye test still pending).

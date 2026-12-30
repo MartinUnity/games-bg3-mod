@@ -212,19 +212,34 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
   `python3 tools/lint_lua.py` parses every Server lua (parse only — the sims cover logic).
   Lua logic harnesses that run the real Server/*.lua in that venv: `tools/sim_rounds.py`
   (round clock + escalation math), `tools/sim_join_toast.py` (toast wording),
+  `tools/sim_native_level_names.py` (display-only post-spawn level suffix; real Common/Flavor,
+  retry/leader/save-restore checks; optional pre-fix Common.lua + Flavor.lua paths),
   `tools/sim_panel_toggle.py` (settings-panel state machine: grant / migrate / persist / re-open),
   `tools/sim_tune.py` (live tuning knobs: step / wrap / default-clears / tier isolation / settings
   round-trip, + every knob shout must be in stats, unlocked by the panel and have its loca handles),
   `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file),
+  `tools/sim_gear_command.py` (read-only `!chaos_gear` slot/template witness + read-API-only gate;
+  optional pre-fix Equip.lua path as first arg),
   `tools/sim_reach_gate.py` (v3.113 wild-spawn reachability gate: accept/reject/fail-open +
   pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg)
   and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
+- Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`
+  (default expanded index `build/visual-index-expansion/current`, 50-review baseline);
+  fixtures `python3 tools/test_visual_chain_audit.py -v` and
+  `python3 tools/test_expand_visual_index.py -v` (opt-in real smoke:
+  `BG3_VISUAL_AUDIT_REAL=1`). Rebuild the index only with owner-approved
+  extraction/conversion via `tools/expand_visual_index.py` (exact commands in its
+  docstring). Evidence: `tools/visual_evidence.txt` (root vs cvrid scope; unused records
+  warn). Rules + baseline: `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
-  (parent = the pool template, only the CVRID changes; it refuses known-bad donor CVRIDs and the
-  uuid5 namespace is frozen). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
+  (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor
+  CVRIDs and empty pack names are refused; the uuid5 namespace is frozen). An entry with no `pool`
+  key is **probe-only**: `!chaos_look` can spawn it, but it never joins `CHAOS_DRESSED` or a live
+  spawn table. Fixtures: `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`.
+  Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
