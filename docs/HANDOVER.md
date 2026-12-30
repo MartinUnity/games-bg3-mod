@@ -2,6 +2,24 @@
 
 ## Open right now
 
+- **FEAT IN PROGRESS — nemesis ambush now uses the vanilla Ambushing state (branch
+  `feat-nemesis-ambush-status` @ `1b0caac`, local only, NOT pushed/merged).** Waiting
+  ambush parties spawn hidden: AMBUSHING + INVISIBLE statuses + SetCanJoinCombat 0 per
+  member (vanilla `_Global_Ambush.txt` idiom, ported from the Act1_FOR_Boosters goblin
+  ambush); a 1 s detect poll requests a passive Perception SkillCheck
+  (`RequestPassiveRoll`, DC_Legacy_15) inside the 20 m detect band; `RollResult`
+  (arity 6, ResultType 1 = success) reveals on success (INVISIBLE off, AMBUSHING kept);
+  launch (12 m aggro or engagement by others) drops both statuses. **UNTESTED IN-GAME:
+  `RequestPassiveRoll` / `RollResult` delivery from SE Lua are the verification items.**
+  Next: owner builds/installs the branch pak (fresh approval, BG3 closed) →
+  `!chaos_nemesis trigger ambush` forces a test spawn → walk to ~20 m and watch
+  `Script Extender/ChaosReinforcements.log` for `ambush hide` / `detect roll requested` /
+  `ambush detect roll SUCCESS|FAILED` / `ambush SPOTTED` lines; confirm the mobs are
+  invisible until spotted and aggro at 12 m still works. Known edge: save+load while
+  waiting drops tracking (SessionLoaded clears nemAmbush) and returned _Temporary
+  members keep their statuses until the engine reaps them. Findings in GOTCHAS §16.
+  Gates at commit: lint 24/0, pytest 123/1/26, 31/31 sims (nemesis 860/860 incl. new
+  section 48). Wild spawns stay NON-ambushing per owner spec (Wild.lua:4).
 - **INSTALL-8 DONE — scroll spell-level cap Extended INSTALLED (2026-12-30 ~19:50 CET,
   owner-approved, BG3 confirmed closed); PR #74 MERGED to main as-is (owner
   2026-12-30 — in-game confirmation deferred to ongoing play + beta reports).**
