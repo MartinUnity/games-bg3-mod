@@ -17,8 +17,9 @@ not into the console window — watch it live with
 tail -f "/home/martin/.local/share/Steam/steamapps/compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3/Script Extender/ChaosReinforcements.log"
 ```
 
-Every command works without re-packing; force overrides are memory-only (cleared on
-game restart, nothing persisted).
+Once the containing pak is installed, commands work without re-packing; force overrides are
+memory-only (cleared on game restart, nothing persisted). Newly added commands still require
+the approved build/install noted in their entries.
 
 ## 1. At a glance
 
@@ -43,6 +44,8 @@ game restart, nothing persisted).
 | `!chaos_persist [spawn\|status\|clear]` | Persistence probe (v3.58): spawn one CHAOST mob at your feet, record `guid\|templateId` in a savegame-persistent string, then report ALIVE/GONE per recorded actor on later loads — settles "does a `_Temporary` actor survive a save?" and proves the ledger itself persists (§3.9) | n/a (direct spawn) |
 | `!chaos_kit [guid]` | Live kit inspector (v3.73) — what the **engine** thinks a mob is: level/HP, post-progression abilities, the shipped kit from the stat's `DefaultBoosts`, then the live spellbook + action resources (§3.10) | nothing, read-only |
 | `!chaos_gear [guid]` | Read-only actual-equipment witness (obs028): host by default or a specific GUID; logs identity + default equipment set, every weapon/armor slot as item GUID + `Osi.GetTemplate` template, EMPTY vs ERROR, and independent weapon/shield API controls (§3.10d) | nothing, read-only |
+| `!chaos_identityprobe [radius]` | Read-only registered **server-VM** identity/enumeration probe: API types, host passive/tag controls, registry positive control, ServerCharacter/around-position/UUID-map/variable scans, handle→GUID routes, raw nil/0 shapes, bounded errors and samples. Writes `Script Extender/Chaos_identity_probe.txt` (default radius 30, scan cap 5000, sample cap 25) (§3.19) | nothing; report + mod log only |
+| `!chaos_log [all]` | Read-only deterministic spawn-registry dump to `Script Extender/Chaos_spawn_log.txt`: canonical GUID union of eight in-memory/persistent sources, aliases/groups/names, live HP/abilities/statuses/spells/stats/gear. Host skipped; name ledger is **not** leader proof; no `leaders` filter (§3.19) | nothing; report + mod log only |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -820,11 +823,80 @@ save/load afterwards cannot resurrect or double-count anything. The host is skip
 defensively; vanilla actors are never touched because every guid comes from our own
 registries. A toast + log line summarize: `despawned N mob(s) + M corpse(s) (K kept,
 R refused); G group(s) cleared`. Limitations: mobs that are ours but in NO registry (true
-orphans from old saves) cannot be enumerated by the current registry union. Candidate world
-iterators are under server-VM re-probe (2026-12-30; see `despawn-all-switch.md` §2), so the old
-categorical no-iterator claim is not settled fact. The nemesis reset re-arms the system fresh
-on its next trigger roll (it resets, does not disable). Sim gate: `tools/sim_despawn_all.py`
-(52 checks).
+orphans from old saves) cannot be enumerated by the current registry union. Registered
+read-only `!chaos_identityprobe` and the wider `!chaos_log` now exist in local checkpoints
+`1734a16` / `e0fd58f` (§3.19), but are **not installed or live-proven**; despawn remains
+unchanged and registry-only until server enumeration acceptance. The nemesis reset re-arms
+the system fresh on its next trigger roll (it resets, does not disable). Sim gate:
+`tools/sim_despawn_all.py` (52 checks).
+
+### 3.19 `!chaos_identityprobe [radius]` / `!chaos_log [all]` — file-based identity evidence
+
+Local checkpoints **`1734a16`** (probe) and **`e0fd58f`** (log) register both commands in
+`BootstrapServer.lua`; they are not raw client-console Lua. **Offline harnesses are green, but
+neither command has been installed or accepted in the server VM yet.** They do not spawn,
+delete, apply/remove statuses, tag, equip, set levels, or clear/write registries. The only
+writes are the normal mod log and the named report file.
+
+#### `!chaos_identityprobe [radius]`
+
+- One-shot and bounded: radius defaults to **30** and clamps to **1..200**; scan cap defaults
+  to **5000** (the exported report function clamps it to **1..10000**); at most **25** tagged
+  samples per handle scan. Bad handles, failed iterators, and failed API calls are reported
+  without aborting the remaining probes.
+- Writes `…/Script Extender/Chaos_identity_probe.txt`; the console/mod log gets only the
+  completion summary. It type-checks `GetAllEntities`, `GetAllEntitiesWithComponent`,
+  `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`, `HandleToUuid`, `UuidToHandle`,
+  `Ext.Vars.GetEntitiesWithVariable`, and `Ext.Timer.ClockEpoch`.
+- Host controls cover `Passive_CHAOS_Config`, negative `CHAOS_NOPE`, and `CHAOS_Spawn`; a
+  registry GUID is the positive tag control. It scans `ServerCharacter`, entities around the
+  host, the UUID map, and `ChaosUL_Probe` / `ChaosUL_Gear` / `ChaosUL_Names` /
+  `ChaosUL_Groups`. Empty variable results are explicitly **INCONCLUSIVE**, because the live
+  ledger backend may be modvar rather than host user vars.
+- Handle→GUID fallback order is `Ext.Entity.HandleToUuid(handle)` → `handle.Uuid.EntityUuid`
+  → `Ext.Entity.Get(handle).Uuid.EntityUuid`. Only plain GUID strings are retained. Raw
+  false/nil answers stay raw: in particular host `IsTagged = nil` is not normalized to `0`.
+- **Still unproven live:** actual server availability, enumeration scope/cost, handle
+  conversion, and whether this finds a particular tagged orphan. Do not build automatic
+  despawn or Notable Features metadata on the declarations/offline stubs alone.
+
+#### `!chaos_log [all]`
+
+- Writes `…/Script Extender/Chaos_spawn_log.txt`; no argument and `all` are equivalent.
+  Other arguments are rejected with usage. In particular there is **no `leaders` filter**:
+  `ChaosLeaderNames` also contains ordinary `FlavorNameFix` renames and is not role proof.
+- Records are deduplicated by canonical raw GUID, with the host skipped in raw and named
+  shapes. Original aliases, source labels, wild group IDs, remembered names, and records are
+  sorted deterministically. Sources are `registry`, `nemesis`, `gear-ledger`, `spawn-names`,
+  `name-ledger`, `persistence-probe`, `wild-groups`, and `wild-group-ledger`.
+- This is a **registry/ledger union, not a world iterator**. Tag-only actors absent from every
+  source and unregistered diagnostic spawns (for example the despawn-probe wolf) are outside
+  its scope. The persistence-probe ledger is included under its own diagnostic label.
+- `record` rows have this fixed tab-separated shape (31 fields including the row kind):
+
+  ```text
+  record guid sources aliases groups stat level entityLevel race dead hp maxhp rootTemplate templateType statsId displayName position Str Dex Con Int Wis Cha tag guardActive guardApplied hardcoreActive hardcoreApplied honourActive honourApplied entityRead
+  ```
+
+  `name`, `creation-template`, `spells`, `stats`, and `gear` rows carry the remaining evidence;
+  `source`, `warning`, `host`, and `summary` rows describe coverage. Tabs/CR/LF inside values
+  are escaped. `creation-template` is static ledger metadata (currently the persistence
+  probe); `rootTemplate` in `record` is a **live entity read**, not proof of the creation
+  template. HP, abilities, statuses, spellbook (40 unique entries cap), stat boosts, and the
+  existing 17-row `GearSnapshot` are read **live at dump time**, never pre-recorded as truth.
+- Persistent reads use `LedgerReadOnly`, which does **not** call `resolveBackend()` and therefore
+  cannot trigger its write/read marker probe. If the backend is undecided/failed, existing
+  modvar and host views are read without writes and merged with exact deduplication; the
+  source note says `read-only view=…` and marks any partial view. No ledger is cleared or
+  migrated by the command.
+
+Offline acceptance (real Lua source, lupa): `tools/sim_identity_probe.py` **65/65**;
+`tools/sim_identity_log.py` **69/69** plus **10/10** real Common read-only exporter checks;
+`tools/sim_nemesis.py` **845/845**. All **28/28** sim harnesses and **104 pytest passed / 1
+skipped / 26 subtests** pass at the checkpoint. Mutation copies for dropped varargs, false
+spell truncation, and the missing Nemesis snapshot fail as intended. Live acceptance still
+requires separate closed-game build/install approval; the currently installed pak does not
+contain these commands.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 
@@ -856,7 +928,7 @@ Registered in code but **inert**, so it belongs here and not in §1:
 - `!chaos_spawn` (`Server/Probe.lua`) — spawns every `TEMPLATES` entry at the host. `Probe.lua`
   is reference-only: `BootstrapServer.lua` never `Ext.Require`s it, so the handler never
   registers in a running game. **Trap: grepping `RegisterConsoleCommand` finds dead files too —
-  a command is live only if its file is in the `BootstrapServer.lua` require list (11 files).**
+  a command is live only if its file is in the `BootstrapServer.lua` require list.**
 
 Maintenance: when you add/remove an `Ext.RegisterConsoleCommand`, update this file —
 this table is the single reference point. Diff against the **live** set (commands in

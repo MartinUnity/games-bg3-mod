@@ -2,6 +2,42 @@
 
 ## Open right now
 
+- **IDENTITY PROBE + FILE-BASED SPAWN LOG — OFFLINE GREEN; LIVE SERVER ACCEPTANCE OPEN
+  (2026-12-30, branch `feat/visual-chain-audit`; local commits `1734a16` + `e0fd58f`; no pak
+  build/install, save/reload, push, PR, or release).** `!chaos_identityprobe [radius]` is a
+  bounded, read-only registered server command writing `Script Extender/Chaos_identity_probe.txt`:
+  default radius 30 (clamp 1..200), scan cap 5000 (exported clamp 1..10000), sample cap 25;
+  API type checks, host passive/tag controls, registry positive control, ServerCharacter /
+  around-position / UUID-map / existing-variable scans, handle→GUID fallbacks, raw nil/0
+  preservation, and per-call failure isolation. `!chaos_log [all]` writes
+  `Script Extender/Chaos_spawn_log.txt`: deterministic canonical-GUID union of `registry`,
+  `nemesis`, `gear-ledger`, `spawn-names`, `name-ledger`, `persistence-probe`, `wild-groups`,
+  and `wild-group-ledger`; host skipped, aliases/groups/names sorted, live HP/abilities/
+  statuses/spells/stat boosts/17-row gear read at dump time. It is explicitly **not** a world
+  iterator: tag-only actors absent from all sources and unregistered diagnostic spawns remain
+  outside scope. `name-ledger` is naming evidence, not leader/boss proof; unsupported filters
+  (including `leaders`) are rejected. `creation-template` is labelled ledger metadata; live
+  `rootTemplate` is not creation proof. New `LedgerReadOnly` snapshots never call
+  `resolveBackend()` (so no marker write); undecided backends are read as merged/partial
+  existing modvar+host views without migration or registry clears. Nemesis sweep and log share
+  `NemesisGuidsSnapshot()` without changing sweep behavior.
+  **Offline evidence:** `tools/sim_identity_probe.py` 65/65; `tools/sim_identity_log.py` 69/69
+  plus 10/10 real Common no-write exporter checks; `tools/sim_nemesis.py` 845/845; all 28/28
+  sim harnesses pass (logs in `build/identity-final-sims/`); 104 pytest passed / 1 skipped /
+  26 subtests; Lua lint 22 files / 0 errors; `git diff --check` clean. Mutation evidence in
+  `build/identity-log-mutation/` (dropped varargs and false spell-cap truncation fail) and
+  `build/identity-probe-mutation/` (variable callback bug fails); pre-snapshot Nemesis fails
+  the new snapshot check. These are real-source offline results, **not proof of live SE
+  enumeration or readback**.
+  **Installed state:** only the old Extended pak `f4692948468b1e9a3bafa3c3215baec5faed9336299a1cd12dd2474dd3e8a63c`
+  remains installed; it contains neither these commands nor the already-local `3f1ed93`
+  leader-name fix. **Next:** explicit owner approval with BG3 closed is required before any
+  build/install. That install will include `3f1ed93` + both new commands; then run
+  `!chaos_identityprobe 30` and `!chaos_log`, inspect both files, verify canonical GUIDs and
+  same-GUID live HP/status/gear, and check fresh wave + wild leaders. Save/reload remains a
+  separate approval. Do not use the probe for automatic despawn, visible passives, or periodic
+  kills until live enumeration/persistence is proven. Older OBS033 same-GUID Honour,
+  production-cambion, nemesis, and save/reload items remain open.
 - **OBS033 WAVE + WILD NAMING PASS + LEADER FIX LOCAL — HONOUR STATUS/REINSTALL OPEN
   (2026-12-30, branch `feat/visual-chain-audit`; owner-driven read-only game session; no save,
   push, PR, or release).** Forced production waves captured in

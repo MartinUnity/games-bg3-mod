@@ -209,21 +209,20 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
-- **Spawn identity / entity enumeration + `!chaos_log` spike (owner idea 2026-12-30;
-  assessment done, NO probe/build authorized).** Goal: record role/template/group/creation
-  metadata, dump GUID + live kit/gear, and recover stuck tagged mobs missed by registry-only
-  despawn. Existing `CHAOS_Spawn` tag + SpawnNames/gear/group/leader ledgers already provide
-  ownership; a Notable Features passive is optional UI, not the first dependency. Fuller SE IDE
-  declarations list `Ext.Entity.GetAllEntities[WithComponent|WithUuid]`,
-  `GetEntitiesAroundPosition`, `HandleToUuid`, and `Ext.Vars.GetEntitiesWithVariable`; the actual
-  `story_header.div:838` declares `HasPassive`. These are candidates until a registered
-  server-VM probe reads results (raw console is the client VM). Recommendation: (1) read-only
-  Osi `HasPassive`/`IsTagged` smoke tests; (2) with separate closed-game approval, a read-only
-  registered iterator probe with no deletes; (3) only then per-entity persistent metadata +
-  explicit `!chaos_log` / nearby despawn. Store static metadata only; read HP/abilities/gear
-  live at dump time. `Ext.Timer.ClockEpoch` is the epoch candidate. Defer unique CSV tooltip
-  text and periodic automatic kills. Potential P1-enabling for stuck despawn/Mastiff; otherwise
-  remains P2 behind HP/nemesis. The old no-iterator claim is under re-probe; see GOTCHAS.
+- **Spawn identity / entity enumeration — offline probe + log DONE; live acceptance and the
+  full metadata system remain P2 (owner idea 2026-12-30; commits `1734a16` / `e0fd58f`).**
+  `!chaos_identityprobe` and `!chaos_log` now have real-source offline harnesses and write
+  bounded file reports without entity/registry mutations. The log unions eight existing
+  registry/ledger sources with live HP/abilities/statuses/gear; it is not a world iterator and
+  has no `leaders` filter because the name ledger also contains ordinary renames. Next gate is
+  a separately approved closed-game install and owner-driven server-VM acceptance: enumeration
+  scope/cost, handle→GUID behavior, raw results, and whether tagged orphans are actually found.
+  Only after that should we add explicit nearby despawn or per-entity static creation metadata
+  (`Ext.Timer.ClockEpoch` candidate). A visible Notable Features passive, NPC `AddPassive`
+  grants and save persistence remain unproven/optional UI, not a prerequisite. Defer dynamic
+  CSV tooltip text and periodic automatic kills. Potential P1-enabling for stuck despawn /
+  Mastiff, but still behind the P1 HP/nemesis work. Current state and exact report formats:
+  HANDOVER top entry + `docs/console-commands.md` §3.19; durable API caveat in GOTCHAS.
 - **Native neutral-caster spell grants / old level-2-spell report (obs031, 2026-12-29).** The exact level-1 `HalfElves_Male_High_Zhentarim_Caster` has only six non-caster spellbook prototypes and one level-1 `d136c5d9-…` pool at 2/2, matching `NPC_Wizard` level 1; it has no actual caster spells and no level-2+ resource. All eight offline `Tiefling_Caster` candidates share `CommonNPCActions`, no native Equipment, `LevelOverride=-1`, mage archetype and the same AiHint. Thus slot progression alone does not explain castable spells, and the owner's earlier level-2-spell sighting is not reproduced. Park until the actual spell name/combat-log line is captured; then repeat `031-2-readback.lua` on that exact actor. Do not infer hidden levels from static NPC Vitality or the panel, and do not treat repeated `SpellUUID` output as spell identity. Evidence: `docs/disposable-text/031-3-review.md`, `031-3-console.txt`.
 - **Make full `gen_teams.py` regeneration safe before choosing it (obs029 review,
   2026-12-29; suggested PRIO 2, owner to prioritize).** Isolated baseline review in

@@ -46,10 +46,14 @@ the abbreviated v30 vendored document (`Ext.Entity.Get(guid)` is per-guid only; 
 listed there). On 2026-12-30 a fuller IDE reference was found declaring `GetAllEntities`,
 `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`,
 `HandleToUuid`, and `Ext.Vars.GetEntitiesWithVariable`; Many More Monsters is loaded under the
-same merged SE v33 runtime and ships usages. **These are candidates, not yet live proof**: no
-registered server-VM probe has read their results, and raw console Lua is the client VM.
-Current production enumeration therefore still comes from the mod's own registries until that
-probe settles scope, cost, handle→GUID conversion, and persistence. See the dated GOTCHAS entry.
+same merged SE v33 runtime and ships usages. Local commit `1734a16` now registers a bounded,
+read-only `!chaos_identityprobe` server command, and `e0fd58f` adds the file-based `!chaos_log`
+registry union. **Their offline harnesses are not live proof**: the commands are not installed
+or accepted in the server VM yet, and raw console Lua is the client VM. Current production
+despawn therefore still comes from the mod's own registries until a separately approved
+closed-game install settles scope, cost, handle→GUID conversion, and persistence. The log's
+wider read-only source union does not change the despawn source list. See GOTCHAS and
+`console-commands.md` §3.19.
 
 | Source | Where | Covers |
 |---|---|---|
@@ -62,7 +66,9 @@ probe settles scope, cost, handle→GUID conversion, and persistence. See the da
 Design consequence: despawn-all = union of those sources, dedup by raw guid. Current
 limitation: a spawn whose registry entries were all lost (very old save) but that still
 carries the tag is missed; the tag check can still be applied per-guid for anything the
-registries do name. The candidate iterator probe may recover this class, but is not implemented.
+registries do name. `!chaos_identityprobe` is implemented offline as a candidate recovery
+witness, but it is not installed/live-proven and is not wired into despawn; `!chaos_log`
+also remains a registry/ledger union rather than a world scan.
 
 **Filestore follow-up (owner suggestion, checked 2026-12-27):** the profile
 `Script Extender/` dir holds `ChaosReinforcements.log` (current session only — overwritten
@@ -70,7 +76,10 @@ every session), `ChaosReinforcements.settings` (panel state), `ChaosReinforcemen
 `Chaos_root_templates.txt` (32k template GUIDs, not spawn instances), `Chaos_gear_dump.txt`
 (one-shot v3.39 probe: item guids + **owner guids** of equipped spawns — probe-scoped),
 `Chaos_leak_persist.txt` (actor+item guids, only while the persist probe runs; currently
-empty), `Chaos_race_dump.txt`, `Chaos_probe.log`. The **ledgers themselves are NOT files** —
+empty), `Chaos_race_dump.txt`, `Chaos_probe.log`. Local checkpoints `1734a16` / `e0fd58f` add
+`Chaos_identity_probe.txt` (bounded server-VM candidate evidence) and `Chaos_spawn_log.txt`
+(deterministic registry/ledger union + live reads); both are diagnostic reports, not despawn
+registries, and are not installed/live-accepted yet. The **ledgers themselves are NOT files** —
 `readLedger`/`writeLedger` (Common.lua) store them as savegame mod variables with a
 user-variable fallback on the host (`ChaosUL_*`), probed at runtime via
 `resolveBackend()`/`storeRead`/`storeWrite`. Conclusion: the filestore gives supplementary

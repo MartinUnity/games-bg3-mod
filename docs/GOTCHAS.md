@@ -1632,17 +1632,25 @@ Consequences:
   them as proof of clothing, and do not let derived `live-dressed` bypass composition
   review. Six residual index-gap IDs also occur as portrait/icon identifiers; that is
   not evidence of a body-bank definition or of a broken spawn.
-- **World-entity enumeration is OPEN, not categorically "no iterator" (research 2026-12-30;
-  no registered server probe yet).** `docs/despawn-all-switch.md` §2 originally inferred no
-  world iterator from the abbreviated v30 vendored API. A fuller `ExtIdeHelpers.lua` now found
-  under the loaded Many More Monsters mod declares `Ext.Entity.GetAllEntities`,
-  `GetAllEntitiesWithComponent`, `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`,
-  `HandleToUuid`/`UuidToHandle`, and `Ext.Vars.GetEntitiesWithVariable`; that mod is loaded
-  under the same merged SE v33 runtime and ships usages. The actual game
-  `Data/Mods/Shared/Story/RawFiles/story_header.div:838-840` also declares `HasPassive`,
-  `AddPassive`, and `RemovePassive`. These are **candidates only** until a registered
-  server-VM command reads real results: raw console Lua is the client VM, declarations do not
-  prove server availability, enumeration scope/cost, handle→GUID behavior, or save persistence.
-  Current despawn remains registry-only; do not build automatic tag/passive sweeps or dynamic
-  Notable Features metadata from declarations alone. `Ext.Timer.ClockEpoch(): int64` is the
-  documented epoch candidate (`docs/vendor/bg3se-Lua-API.md:1608-1612`).
+- **World-entity enumeration has an offline registered probe; live scope is still OPEN
+  (2026-12-30, commit `1734a16`).** The old categorical “no iterator” claim came from the
+  abbreviated v30 vendored API. A fuller `ExtIdeHelpers.lua` under loaded Many More Monsters
+  declares `Ext.Entity.GetAllEntities`, `GetAllEntitiesWithComponent`,
+  `GetAllEntitiesWithUuid`, `GetEntitiesAroundPosition`, `HandleToUuid`/`UuidToHandle`, and
+  `Ext.Vars.GetEntitiesWithVariable`; `story_header.div:838-840` declares `HasPassive`,
+  `AddPassive`, and `RemovePassive`. `!chaos_identityprobe [radius]` now exercises the
+  candidates from a REQUIRED server file and writes `Script Extender/Chaos_identity_probe.txt`
+  (default radius 30, cap 5000, sample cap 25; raw nil/0 and failure routes preserved). Its
+  65/65 lupa checks prove the Lua logic only: raw console is still the client VM, and live
+  server availability, enumeration scope/cost, handle conversion, and orphan coverage remain
+  unaccepted. Current despawn stays registry-only; do not build automatic tag/passive sweeps
+  or dynamic Notable Features metadata from declarations/offline stubs. `Ext.Timer.ClockEpoch()`
+  remains the documented epoch candidate (`docs/vendor/bg3se-Lua-API.md:1608-1612`).
+- **Diagnostic ledger reads must not initialize the storage backend (2026-12-30, `e0fd58f`).**
+  `resolveBackend()` proves modvar/host storage with a write/read marker, so calling ordinary
+  `readLedger()` from a supposedly read-only report can mutate a variable on first use. New
+  `LedgerReadOnly` / `readLedgerSnapshot` reads only the selected existing view, or merges
+  existing modvar+host views without writes while the backend is undecided/failed, and labels
+  merged/partial results. `!chaos_log` uses this for gear/name/group/persistence-probe ledgers;
+  it never clears or migrates them. Mutable HP/abilities/statuses/gear are live reads at dump
+  time; `ChaosLeaderNames` is ordinary rename evidence, not leader/boss role proof.
