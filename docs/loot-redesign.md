@@ -67,7 +67,9 @@ whether price = ValueLevel or price = our band.
 
 - **D1 — Cumulative bands, uniform over union.** A band-N draw picks uniformly from the
   union of pools 1..N, so a band-3 hunter can roll acid arrows instead of smokepowder.
-  (Confirmed: "Uniform over union".)
+  (Confirmed: "Uniform over union".) **Extended 2026-12-31: cumulative drawing also
+  covers POTION_POOLS** (owner: healing potions making fights noticeably harder is
+  good — give mobs a chance at more), not just the support slot.
 - **D2 — Member-level clamp stays.** Ceiling = `min(group-tier band, memberBand(mlvl))`
   with memberBand: mlvl 1–3 → 1, 4–8 → 2, 9+ → 3 (same boundaries as `POTION_BANDS`).
   Casters keep their finer `scrollBandForLevel` clamp (combined as min of both). The clamp
@@ -82,20 +84,52 @@ whether price = ValueLevel or price = our band.
   pick the most expensive of K random candidates that fits the remaining budget; cheap mobs
   only when nothing else fits. lvl1–2 units become filler, not the default fill.
 
-## 4. Data-source pipeline (proposed, mirrors existing precedents)
+## 4. Data-source pipeline — BUILT 2026-12-31
 
-1. **Price axis (local, no fetch):** scanner tool reads `ValueLevel`/`Rarity` per root
-   template from `bg3-vanilla-data/*/Object.txt` → seed CSV.
-2. **Curation axis (wiki):** owner drops `lynx -dump` captures of bg3.wiki
-   Coatings / Arrows / Elixirs / Potions / Scrolls into `docs/wiki-dumps/` (or agent fetches
-   via web tools); a parse tool cross-checks like `tools/parse_wiki_spells.py --check`.
-   Wiki settles facts stats cannot: e.g. whether serpent venom bottles are throwable
-   (stats show only Basic has a dedicated `Solution_Toxin_*` grenade form).
-3. **Band assignments (hand-maintained):** `tools/db_loot.txt` — one line per item:
-   `template band flags` (pattern of `tools/db_hosts.txt` → `tools/build_creature_db.py`).
-   Generator `tools/build_loot_pools.py` merges (1)+(3) → emits the `SUPPORT_POOLS` /
-   `POTION_POOLS` Lua tables, replacing the hand-maintained lists in `Equip.lua`;
-   `--check` reports wiki items with no curation row instead of silently missing them.
+`tools/gen_loot_curation_csv.py` (+ `tools/test_gen_loot_curation_csv.py`, 10 tests)
+generates **`tools/db_loot.csv`** — the curation sheet (308 rows: 270 joined, 36
+unmatched for review, 1 ambiguous, 1 pool-only). Three sources joined:
+
+1. **Wiki dumps** (`docs/wiki-dumps/consumables_*.txt`, owner's captures): candidate
+   items + wiki Value/Trade Level/Throwable + section tags. Parsed with a state
+   machine (PROSE→HEADER→TABLE; raw-line row detection because wrapped cells carry
+   U+202F before their link marker; blank-line lookahead because some tables
+   blank-separate rows; v/t/e navbox cutoff; top-section exclusion for
+   "Spells without scrolls"). Row names resolve by **longest-prefix match against
+   loca display names** (lynx dumps don't delimit link text) via
+   `tools/gen_item_name_index.py`'s live-pak extraction.
+2. **Vanilla stats** (`bg3-vanilla-data` Object.txt/Weapon.txt): ValueLevel/Rarity
+   per root-template GUID — the reliable price axis.
+3. **Equip.lua pools**: current placement pre-fills the curation columns with the
+   factual current state (keep=yes, band, slot, current_placement).
+
+CSV columns: category, section, name, template_id (`<Name>_<GUID>` — the exact
+`Osi.TemplateAddTo` string), stats_entry, guid, join_status, wiki_value,
+wiki_trade_level, wiki_rarity, wiki_throwable, wiki_spell_level,
+vanilla_valuelevel, vanilla_rarity, current_placement, parse_note, then the four
+**curation columns: keep, band, overriden_valuelevel, slot**.
+
+Workflow: owner curates in a spreadsheet; **regeneration preserves the four
+curation columns (keyed by category+name) and owner-added rows** (verified
+end-to-end); delete `tools/db_loot.csv` to regenerate from scratch. Wrapped-cell
+junk in anchor-less tables is dropped-with-report; duplicate template joins keep
+the first row and are reported. `python3 -m pytest tools/ -q` gate: 142 passed.
+
+Findings the sheet surfaced (2026-12-31):
+- **"Simple Toxin" is a distinct item** — `Solution_Toxin_Basic` (VL2), the
+  throwable grenade form of basic poison, NOT the same as "Basic Poison".
+- **Wiki confirms poisons/toxins work as grenades when thrown** (Coatings page,
+  "How poisons and toxins work as grenades": 1.2 m blast applying the coating's
+  condition + a permanent ~1 m surface) — answers the serpent-venom-grenade
+  question: yes, throwable.
+- **Wyvern Toxin is listed under "Unobtainable coatings" on the wiki** (cannot be
+  obtained in-game, spawnable only via 3rd-party tools) — yet it is in our pools
+  and the tester looted 14. Curation flag.
+- **Scroll of Chromatic Orb is in our caster pool but NOT on the wiki scrolls
+  list** (pool-only row) — curation flag.
+- The wiki uses in-game display names: our "Detonation" arrow = wiki/loca
+  "Arrow of Roaring Thunder", our "Ricochet" = "Arrow of Many Targets",
+  "Smokepowder Arrow" (VL10) is listed in the wiki's *Regular* arrows table.
 
 ## 5. Phase 2 (parked — owner idea, see backlog)
 
@@ -104,14 +138,20 @@ the budget is spent, within the bands its clamp enables. Bigger change; do after
 
 ## 6. Open items
 
-- Malice destination (band 3 proposed) and crawler mucus (mid proposed) — confirm in the
-  curation pass.
-- Does D1 cumulative apply to `POTION_POOLS` too (currently one weighted pick from the
-  member's band pool), or support slot only?
-- Serpent-venom grenade usability — verify from the wiki Coatings dump.
+- **Malice destination and crawler mucus placement: deferred to the owner's
+  `tools/db_loot.csv` curation pass** (2026-12-31) — both rows are pre-filled with
+  their current (mis)placement for a visible diff.
+- Does D1 cumulative apply to `POTION_POOLS` too — **resolved 2026-12-31: yes**
+  (see D1).
+- ~~Serpent-venom grenade usability~~ — **resolved: wiki confirms all
+  poisons/toxins are throwable as grenades** (see §4 findings).
 - Scroll curation by ValueLevel vs spell level (both axes exist; `SCROLL_SPELL_LEVEL`
-  already maps spell level).
-- Wiki dumps not yet in `docs/wiki-dumps/` (owner fetching).
+  already maps spell level; the CSV carries wiki_spell_level from the wiki section
+  and vanilla_valuelevel from stats).
+- 36 unmatched + 1 ambiguous (Essence of Ether, two template GUIDs) rows in
+  `tools/db_loot.csv` await owner review; most are wrapped-cell word fragments
+  in anchored tables, plus genuine not-in-stats items (Arcane Harpoon Arrow,
+  Ballista Arrow, Suspicious Poison, Signed Trade Visa).
 
 ## 7. Implementation + verification plan (when approved)
 

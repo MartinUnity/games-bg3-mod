@@ -15,9 +15,16 @@
   curation (basic poison → band 1, serpent+drow → band 2, malice up, lightning band 3
   only), D5 `pickFromPool` best-of-K so lvl1 mobs become filler only. Engine `ValueLevel`
   data (local in `bg3-vanilla-data`) confirms the curation calls (serpent VL4, malice VL7
-  Rare); lightning is VL2 but owner ruled it band 3 on dangerousness. Next: owner's wiki
-  dumps (Coatings/Arrows/Elixirs/Potions/Scrolls → `docs/wiki-dumps/`), then implement
-  D1–D5 + sim tests per loot-redesign §7. Phase-2 loot-budget idea parked in backlog.
+  Rare); lightning is VL2 but owner ruled it band 3 on dangerousness. **Update 2026-12-31:
+  wiki dumps arrived; `tools/gen_loot_curation_csv.py` built → `tools/db_loot.csv`
+  curation sheet (308 rows, 270 joined, 4 curation columns keep/band/overriden_valuelevel/
+  slot pre-filled with current placement; regeneration preserves owner edits). Owner
+  curates malice/crawler/all rows in the sheet; D1 cumulative extended to POTION_POOLS.
+  Findings in loot-redesign §4 (Simple Toxin = distinct grenade-form item; wiki confirms
+  toxins throwable as grenades; Wyvern Toxin listed "Unobtainable" on wiki yet in our
+  pools; Scroll of Chromatic Orb in our pools but not on the wiki list). Next: owner
+  curation pass on `tools/db_loot.csv`, then implement D1–D5 + sim tests per
+  loot-redesign §7. Phase-2 loot-budget idea parked in backlog.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's
