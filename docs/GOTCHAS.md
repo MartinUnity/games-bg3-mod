@@ -1974,3 +1974,39 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   atlases); prefer no-equipment-infix keys and own-body/proven-rendering keys.
 - Faction roots are unaffected: their chains carry real icons keyed to their (naked)
   bodies, which render real portraits (round-3 shots 204811/204903).
+
+## 23. Kill-XP mechanism: stats `XPReward` Guid -> `ExperienceRewards.lsx` region (researched 2026-12-31 from current paks; beta-tester XP-tier request)
+- Kill XP is NOT computed from level curves at death time by script — it is a flat
+  per-level table lookup: the VICTIM's Character-stat **`XPReward`** (a `Guid`
+  modifier, `Modifiers.txt`) resolves to a node in region **`ExperienceRewards`**
+  (`Public/<module>/Levelmaps/ExperienceRewards.lsx`). Node = `Level1..Level10`
+  uint32 columns + `LevelSource` (uint8) + `RewardType` (uint8: 0 = kill reward,
+  1/2 = quest/booster) + `Name` + `UUID`. Most kill nodes only fill Level1-5;
+  Level6-10 absent (0 or clamp — UNPROBED, see backlog XP-tier entry).
+- The region **merges additively across paks**: Shared.pak carries 19 nodes,
+  Gustav.pak adds 4 more (disjoint UUIDs, same region id) — so a mod pak can ship
+  its own `Public/<Mod>/Levelmaps/ExperienceRewards.lsx` with new-UUID nodes and
+  they merge. Verified 2026-12-31: none of the 19 installed profile mod paks
+  overrides ExperienceRewards or XPData → clean merge space on this install.
+- Vanilla kill-reward nodes (RewardType=0): **Zero** `40806669-8c6b-4068-8bc4-07e4981bb020`
+  (all columns 0), Civilian `c83d6caa-...` (1 flat), Pack `c1d87aaa-...`
+  (3/5/10/20/40), **Combatant** `810b5510-...` (10/15/20/40/75 = `_Base` default),
+  Elite `4ee02692-...`, **Miniboss** `206b753f-bc3b-46af-98b9-0c711d98c678`
+  (20/40/50/100/150 at L1-5), Boss `484393d9-...` (30/75/100/150/250). `_Hero`
+  (players) has `XPReward ""` = gives none.
+- Our 178 `CHAOST_*` stats (CHAOS_Teams.txt, L1-12 rungs) ALL point at **Miniboss**;
+  obs#018's "+20 XP per kill" at L1 matches Miniboss Level1=20 → mechanism
+  confirmed end-to-end in-game. Current Shared.pak `XPData.txt` is only
+  Level1-5/MaxXPLevel 5 (the L6+ requirement curve lives elsewhere, unprobed);
+  obs#018's "20/26 to level 2" was a TUTORIAL save (tutorial curve), not an
+  owner-modded curve.
+- Runtime lever (NOT yet probe-verified in-game): `Ext.Stats.Get(name).XPReward =
+  "<guid>"` + `stat:Sync()` — XPReward is a writable Guid modifier per SE docs.
+  Stats reload from pak every session → any runtime swap must re-apply on load.
+- ⚠️ COVERAGE SPLIT: CHAOS_DB wild-ambush/reinforcement spawns use VANILLA root
+  templates → their XPReward lives on SHARED vanilla stats entries (our wolf =
+  the campaign's wolf stats entry; swapping it nerfs vanilla content too). Only
+  the CHAOST_ class (nemesis + humanoid team fights, `CHAOS_TEAMS`) is ours alone.
+  Full-coverage alternatives need probes: post-kill clawback via negative
+  `Osi.AddExplorationExperience` or `entity.Experience` writes (readable per §8,
+  writability unproven), or per-spawn stats reassignment.

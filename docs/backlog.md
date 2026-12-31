@@ -1549,3 +1549,29 @@ need owner references / in-game verdicts before tuning:
   from CLOTHED_RACES/RACE_TO_DONOR (Common.lua); wild drow spawns get no dress mapping.
 - **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
   "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
+
+## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — feasibility RESEARED, mechanism in GOTCHAS §23
+- Wanted: in-game 3-position knob (100% / 25% / 0%) scaling kill XP of the mobs WE
+  spawn, mirroring the `Shout_CHAOS_TuneNemesis` pattern (shout + UnlockSpell in
+  CHAOS_CONFIG_MENU + Tune.lua dispatch + persisted position — append-only index,
+  GOTCHAS §18). Quest/exploration XP stays untouched; battles + loot unchanged.
+- Design (data-proven, swap route not yet probe-verified): ship one custom
+  `Public/ChaosReinforcements/Levelmaps/ExperienceRewards.lsx` node = exact ¼ copy
+  of Miniboss columns (same LevelSource/RewardType/column shape so engine semantics
+  are identical, only values scale; rounding of 12.5/37.5 to be decided). 100% =
+  keep Miniboss GUID; 0% = vanilla **Zero** GUID `40806669-...` (no custom data
+  needed). On tier change + every load: loop our CHAOST_* entries,
+  `Ext.Stats.Get(n).XPReward = guid; Sync()`.
+- ⚠️ Scope decision needed (owner): CHAOST_-class only (nemesis + humanoid team
+  fights — clean, exact) vs ALL our spawns (wild ambushes/reinforcements use
+  vanilla shared stats — needs the clawback probe route instead).
+- Probes to run in-game before building (owner packs a probe build):
+  P1 runtime `XPReward` swap on one CHAOST_ entry changes kill XP (read-back +
+  kill test, watch `entity.Experience` per GOTCHAS §8);
+  P2 custom ExperienceRewards node merges from our mod pak (kill test with the
+  custom GUID);
+  P3 what a victim above L5 pays under Miniboss (columns stop at L5) — decides
+  whether high-rung fights currently pay anything and what the ¼ copy must mirror;
+  P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
+  `entity.Experience` field writability for a post-kill clawback on tagged spawns
+  (we already tag all spawns + run IsDead polls).
