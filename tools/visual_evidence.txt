@@ -14,10 +14,13 @@
 # Keep notes factual and include the observation/log reference. This file is
 # intentionally incomplete until the owner curates the audit queues.
 
-root 7201328a-c191-4347-a00e-b909ca32e270 live-naked obs031-4 Humans_Female_Zhentarim_Ranger: native EQP_Longbow_Leather and matching equipped ARM_Leather_Body, but naked body; no-EquipMob control pending
+# Root evidence keys the EFFECTIVE (spawned) root: after the obs043 promotion
+# (2026-12-31) these pool roots spawn as their minted CHAOSDRESSED children, so the
+# lines below key the minted MapKeys; the pre-fix observations live on in the notes.
+root 73e0ac4c-130b-59bd-9fbb-0f848479259e needs-probe obs043 Humans_Female_Zhentarim_Ranger minted child (HumanF RANGERB winner): vanilla root was live-naked obs031-4 (native EQP_Longbow_Leather + matching equipped ARM_Leather_Body but naked body; the no-EquipMob control is answered - round-3 SPAWNEQP actors all fully naked); post-promotion eye test pending
 root bdf4f7c8-a385-4af0-8fb9-b02805250ca3 live-clothed obs031-4 Elves_Female_High_Guard_Caster: front/back screenshots clothed despite empty garment slots
-root 9d69a887-606c-4d33-b510-cc0dbeed425f live-naked obs031-4 Dwarves_Male_Hill_FlamingFist_Ranger: naked with real heavy crossbow; generic Dwarf Male equipment-race visual and no native Equipment
-root cc99709f-fdf5-42cc-9876-c6b33b34e8a4 live-clothed obs031-4 Halflings_Male_Zhentarim_Caster: front/back screenshots clothed despite empty garment slots
+root eb5c436b-893b-5261-aedb-2bfa0ac4a1b4 needs-probe obs043 Dwarves_Male_Hill_FlamingFist_Ranger minted child (DwarfM RANGERB winner): vanilla root was live-naked obs031-4 (naked with real heavy crossbow; generic Dwarf Male equipment-race visual and no native Equipment); post-promotion eye test pending
+root c70043ac-8c39-5cba-b23e-656d90d252a9 needs-probe obs043 Halflings_Male_Zhentarim_Caster minted child (HalflingM HARPER winner): vanilla root was live-CLOTHED obs031-4 (front/back screenshots clothed despite empty garment slots) - promoted anyway per owner decision 2026-12-31 for a family-consistent look; post-promotion eye test pending
 
 # Donor-level evidence only. These IDs also occur in derived live dress mappings;
 # their presence here must not be read as proof for every root that reuses them.

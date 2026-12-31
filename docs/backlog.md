@@ -1512,3 +1512,41 @@ need owner references / in-game verdicts before tuning:
   note instead of the broken logfile: line; link-log.py --check is clean.
 - **Probe hygiene**: ScaleProbe.lua vit scan swallows errors (silent pcall); always run
   !chaos_scaleprobe cleanup (probe boar left alive in the save).
+- **obs043 (2026-12-31) — visual_chain_audit queue gap**: the composition-review queue only
+  flags `equipment-race-visual` class roots; ordinary-visual roots with the same naked shape
+  (thin slots + ShowEquipmentVisuals=False) are missed — it missed all 11 female halfling
+  roots, Halflings_Male_Guild_Melee/Ranger, Humans_Female_Guard_Melee (own thin CVRID),
+  9 Tieflings_Female_Asmodeus_* (proven live-naked obs031), BASE_Gnomes/BASE_Goblins/
+  BASE_HalfElves_Male_Drow commoners — ALL now promoted (2026-12-31). Re-derivation found the
+  gap also hides: 11 Dwarves_Female_Hill_* (second cycle), BASE_Dragonborn, BASE_Kobolds,
+  Meazel, and mis-tags fish folk (Sahuagin/Kuotoa) as Humanoid. Candidate fix: screen
+  ordinary-visual rows for no-Body-art slots + SeqVis=False into the review queue. Evidence:
+  build/obs043-visual-audit/, docs/disposable-text/043-scope-scan.txt.
+- **obs043 (2026-12-31) — torso-only second batch (~83 pool roots, PARTIALLY resolved)**: roots
+  with exactly one baked Body part and no leg/Underwear art show bare legs under armor —
+  historically accepted cosmetic (obs007). The in-family ones (12 HalfElves_Male_High_* + 9
+  halfling-male single-Body suspects) ARE now promoted with the round-3 winners; the OUT-of-family
+  rest (elves, gnomes, gith raiders etc.) remains open. Caveat found during promotion:
+  Halflings_Male_Zhentarim_Caster (single-Body shape) was live-CLOTHED obs031-4, so the
+  one-Body slot shape is NOT a reliable defect predictor for halfling males — eye-test before
+  extending. List derivable from build/obs043-visual-audit/audit.csv (slots with exactly one
+  Body, no Underwear).
+- **obs043 second cycle (owner-decided 2026-12-31, NOT built)**: probe ladders + eye tests for
+  (a) DwarfF — 11 Dwarves_Female_Hill_* roots sharing body 7c874905 (Head-only, SeqVis=False,
+  naked; audit queue gap, same shape as the promoted DwarfM). Offline donors: Dwarves_Female_
+  Hill_FlamingFist_Melee_Defender 5470ebb9 (complete own body), Dwarves_Female_Duergar_*
+  (complete bodies). (b) BASE_Dragonborn ("Dragonborn Melee" pool entry, body 328c0147) and
+  (c) BASE_Kobolds ("Kobold" pool entry, body 42198e56; the specific Kobolds_Melee/Ranger/
+  Inventor roots have Body slots and are fine). EXCLUDED by owner: Meazel (level-5 story root,
+  unique stats) and Sahuagin x3 + BASE_Kuotoa (fish folk tagged Humanoid; Head-only slots are
+  intended anatomy). Root lists: docs/disposable-text/043-promotion-plan-roots.txt.
+- **obs043 follow-up — CHAOST team stamps with torso-only bodies**: the halfelf_m melee team
+  stamp is eaf54c93 (HalfElves_Male_High_Guard_Melee's own single-Body body) and the halfling
+  team stamp e682cca7 was proven bare-legs obs028 — team spawns share the defect shape but were
+  OUT of the owner's pool-root scope ruling. Same donor-swap pattern would apply via
+  tools/gen_teams.py if the owner wants team looks fixed too.
+- **obs043 follow-up — wild Drow race-string gap**: round-3 log +00:31:52 logged
+  `equip: LOOK-SKIPPED Drow - race not in CLOTHED_RACES` — the "Drow" race string is missing
+  from CLOTHED_RACES/RACE_TO_DONOR (Common.lua); wild drow spawns get no dress mapping.
+- **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
+  "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
