@@ -22,7 +22,9 @@
 --                                  measure, restore. Decisive P1b/P2 retest.
 --   `run <reward> [rung] post` — round-1 behavior (swap after spawn), kept for
 --                                  A/B comparison. DEFAULT when mode omitted.
---   `van <reward>`             — pre-spawn swap on the VANILLA Boar entry
+--   `van <reward> [fast]`       — pre-spawn swap on the VANILLA Boar entry;
+--                                  fast = restore IMMEDIATELY after
+--                                  CreateAtObject (round-3 window-width test)
 --                                  (Pack GUID) around a BOAR_A spawn:
 --                                  full-coverage route test (swap -> spawn ->
 --                                  restore window on shared vanilla entries).
@@ -257,7 +259,7 @@ end
 -- spawn + verify + measure. mode "pre": caller already swapped statNamePre
 -- before CreateAtObject (round-2 decisive path); mode "post": swap after spawn
 -- using the GetStatString read (round-1 behavior, A/B control).
-local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode, label, gen)
+local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode, label, gen, fastRestore)
     local before = xpSnap()
     log("xpprobe: party XP before:", xpDump(before))
     local okC, mob = pcall(Osi.CreateAtObject, templateId, host, 1, 0, "", 1)
@@ -266,6 +268,14 @@ local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, targ
         if mode == "pre" then xpRestore("spawn-failed") end
         xpBusy = false
         return
+    end
+    if mode == "pre" and fastRestore then
+        -- round-3 test: restore IMMEDIATELY after CreateAtObject returns.
+        -- If the kill still pays the swapped rate, the engine snapshots stats
+        -- synchronously inside CreateAtObject and the feature can use tight
+        -- swap->spawn->restore windows; if it pays the original rate, the copy
+        -- is async and windows need a short delayed restore.
+        xpRestore("fast-post-spawn")
     end
     pcall(Osi.AppearAtPosition, mob, px, py, pz, 0, "", "", 0)   -- on top of the host
     pcall(Osi.SetCanFight, mob, 0)   -- neutral: never fights back (fleetest pattern)
@@ -356,15 +366,17 @@ function XPProbeRun(rewardName, rungArg, mode)
         "run " .. rewardName .. " rung " .. rung .. " " .. mode, gen)
 end
 
-function XPProbeVan(rewardName)
-    local target, host, px, py, pz = xpRunPreamble(rewardName, "van (BOAR_A)")
+function XPProbeVan(rewardName, fastArg)
+    local fast = (fastArg == "fast")
+    local target, host, px, py, pz = xpRunPreamble(rewardName,
+        "van (BOAR_A)" .. (fast and " FAST-restore" or ""))
     if not target then return end
     log("xpprobe: template=", XP_VAN_TEMPLATE, "| pre-swap entry=", XP_VAN_STAT,
         "(vanilla original = Pack", XP_VAN_ORIGINAL .. ")")
     xpArmSwap(XP_VAN_STAT, target, XP_VAN_ORIGINAL)
     xpGen = xpGen + 1
     xpSpawnAndMeasure(host, px, py, pz, XP_VAN_TEMPLATE, XP_VAN_STAT, target, "pre",
-        "van " .. rewardName, xpGen)
+        "van " .. rewardName .. (fast and " fast" or ""), xpGen, fast)
 end
 
 function XPProbeStatus()
@@ -394,13 +406,15 @@ Ext.RegisterConsoleCommand("chaos_xpprobe", function (_, sub, a2, a3, a4)
     if sub == "run" then
         XPProbeRun(a2, a3, a4)
     elseif sub == "van" then
-        XPProbeVan(a2)
+        XPProbeVan(a2, a3)
     elseif sub == "status" then
         XPProbeStatus()
     else
-        log("xpprobe: usage - !chaos_xpprobe status | run <reward> [rung 1..12] [pre|post] | van <reward>")
+        log("xpprobe: usage - !chaos_xpprobe status | run <reward> [rung 1..12] [pre|post] | van <reward> [fast]")
         log("xpprobe: rewards: miniboss zero boss combatant custom | pre = swap BEFORE spawn (decisive); post = round-1 behavior")
         log("xpprobe: round 2: run zero 1 pre (expect +0) vs run miniboss 1 pre (+20); run custom 1 pre (+7);")
         log("xpprobe: van zero (boar +0 vs Pack baseline) / van custom (+7 at L1) - full-coverage route test")
+        log("xpprobe: round 3: van zero fast / van custom fast - IMMEDIATE restore after CreateAtObject;",
+            "+0/+7 = synchronous stats snapshot (tight windows OK), Pack baseline = async copy (needs delayed restore)")
     end
 end)

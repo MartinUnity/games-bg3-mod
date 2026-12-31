@@ -460,6 +460,28 @@ def main():
     check("stale: entry restored to Miniboss after run B",
           lua("SIM.stats['CHAOST_fighter_brute_L1'].XPReward") == "206b753f-bc3b-46af-98b9-0c711d98c678")
 
+    # ---- fast mode: IMMEDIATE restore after CreateAtObject (round 3) -------------
+    gg.simResetWorld()
+    gg.simResetCalls()
+    gg.SIM.statName = "Boar"
+    lua("XPProbeVan('zero', 'fast')")
+    calls = gg.simCalls()
+    i_swap = calls.find("Stats.Sync(40806669-8c6b-4068-8bc4-07e4981bb020)")
+    i_spawn = calls.find("CreateAtObject(")
+    i_restore = calls.find("Stats.Sync(c1d87aaa-7548-44da-b9dd-d17b027a3885)")
+    check("fast: swap before spawn, restore immediately after (before any timer)",
+          0 <= i_swap < i_spawn < i_restore
+          and "GetStatString(" not in calls,   # no timer has fired yet
+          f"swap={i_swap} spawn={i_spawn} restore={i_restore}")
+    fire_all_timers()
+    log = gg.simLog()
+    check("fast: fast-post-spawn RESTORE logged", "fast-post-spawn RESTORE sent" in log)
+    check("fast: end-of-run restore skipped (already restored)",
+          "end-of-run RESTORE skipped" in log)
+    check("fast: Boar entry ends at Pack",
+          lua("SIM.stats['Boar'].XPReward") == "c1d87aaa-7548-44da-b9dd-d17b027a3885")
+    check("fast: RUN COMPLETE logged", "RUN COMPLETE - van zero fast" in log)
+
     # ---- summary -----------------------------------------------------------------
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
