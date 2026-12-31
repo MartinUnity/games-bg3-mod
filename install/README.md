@@ -1,7 +1,7 @@
-# Chaos Reinforcements — installer (v5.0, Core + Extended)
+# Chaos Reinforcements — installer (v5.1, Core + Extended)
 
 **This release publishes both variants.** Core and Extended share one mod UUID —
-install exactly one at a time, and do not mix v4.9 paks with v5.0 paks. The
+install exactly one at a time, and do not mix v5.0 paks with v5.1 paks. The
 recurring nemesis party is **enabled on Extended** (behind the shared location
 gate and the in-game tier knob, which has an **Off** position); Core stays
 nemesis-free.
@@ -23,7 +23,7 @@ nemesis-free.
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v5.0:
+- **UtutsCoreLibrary** remains required in v5.1:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
   progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
@@ -33,8 +33,8 @@ nemesis-free.
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub v5.0 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.0):
-`ChaosReinforcements-Core-v5.0.zip` or `ChaosReinforcements-Extended-v5.0.zip`.
+[GitHub v5.1 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.1):
+`ChaosReinforcements-Core-v5.1.zip` or `ChaosReinforcements-Extended-v5.1.zip`.
 Each zip contains that variant's pak plus the install scripts, this README and a
 SHA256SUMS.txt. Extract it, keep everything in the same folder, and verify the pak
 with `sha256sum -c SHA256SUMS.txt`. The install scripts only copy files from that
@@ -67,98 +67,84 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v4.9
+## What changed since v5.0
 
-v5.0 is the **non-humanoid scaling release** (OBS042), root-caused from a beta
-report: beasts and other non-humanoids spawned at native stats and became
-irrelevant as the party leveled (a host-9 party faced the same 11-HP boar a
-host-2 party did), while humanoids already scaled via class-build teams. A live
-probe session (OBS042) confirmed the levers first — `Ability(Stat,N)` statuses
-move live monster ability scores and stack additively across statuses; monster
-attack rolls decompose as **d20 + Proficiency (+2) + ability modifier**; 
-`Ability(Constitution)` does **not** move baked monster HP; `Osi.AddPassive`
-grants ExtraAttack at runtime and the mob really attacks twice. The engine is
-built on exactly those confirmed levers:
+v5.1 is the **systemic clothing release** (OBS043), root-caused from beta
+screenshots: many humanoid pool spawns wore no clothes at all — their root
+templates point at bare/base bodies, and nothing in the spawn path ever dressed
+them. The fix promotes **89 pool roots to live-dressed variants**: each one now
+spawns as a minted `CHAOSDRESSED_*` root template that chains to a clothed
+donor body (owner-confirmed winners from the round-3 screenshot review), so the
+clothing is baked into the template instead of depending on spawn-time
+equipment rolls. Concretely:
 
-- **Universal stat-anchored scaling** (`applyLevelScale`, hooked at all three
-  spawn sites — reinforcement waves, wild packs, nemesis): every non-humanoid
-  spawn gets stat points = `clamp(host-2, 0, 20)`, distributed per point
-  60% primary / 30% secondary / 10% tertiary (rolled per mob, so packs vary).
-  Priority is auto-derived (highest of str/dex/wis/cha → primary — casters
-  emerge naturally via wis/cha; con → secondary) with an optional owner override
-  column (`scale_prio` in the curation CSV, e.g. `str>con>dex`). Humanoids skip
-  (they already scale via teams). Host 1–2 stays untouched.
-- **Binary `Ability()` status ladders** (30 generated statuses, +1/+2/+4/+8/+16
-  per stat) compose any point total — stacking across statuses was
-  probe-confirmed. Boosted strength moves both attack rolls and damage (probe
-  combat log: `18 (1d20) + 2 (Proficiency) + 4 (Strength) = 24` vs AC 16).
-- **HP bands** via `IncreaseMaxHP` (% + dice) at host floors 5 / 9 / 15 / 25 /
-  40 (host 1–4 intentionally unscaled) — monster HP is baked, so `Ability(Con)`
-  cannot scale it.
-- **ExtraAttack via `Osi.AddPassive`** — no new templates needed. Groundrules:
-  **casters never get it** (only str/dex-primary mobs are eligible), and
-  physical mobs roll a per-mob chance: **50% at host 5, +10% per level,
-  guaranteed from host 10+**. Native ExtraAttack is never touched.
-- **Budget coupling**: non-humanoid picks cost ×1.25 / ×1.5 / ×2.0 / ×2.5 / ×3.0
-  by host band at spend time, so waves field fewer-but-stronger mobs as you
-  level (pick-fitting stays uncoupled → bounded overshoot of at most one mob
-  per wave). Humanoid waves are unaffected.
-- **Blocklist applied:** the two raven templates (`Beast_Raven`,
-  `BASE_Bipedal_Beast_Raven`) and `FOR_PhaseSpider_Spawn` are out of the
-  creature DB (owner curation marks; DB regen verified to differ by exactly
-  those 3 entries).
-- **Probe gate:** all probe console commands sit behind a single code-only
-  global `PROBES_ENABLED` in `Server/Common.lua`. **This release ships with it
-  `false`.** For probe sessions, flip that one line to `true` and repack — it is
-  deliberately not console- or in-game-overridable. Read-only inspectors
-  (`!chaos_kit`, `!chaos_log`, …) are not gated.
+- **`CHAOS_DRESSED` mappings 13 → 102** (the 13 previous + 89 new): Githyanki
+  male/female, halfling male/female (all 11 roots each), half-elf male + drow
+  subrace, dwarf male, human female, tiefling male/female, and the elf /
+  half-orc / gnome / goblin commoners — role-matched winners (melee → defender
+  bodies, rangers → ranger bodies, casters → civilian robes, guild → guild
+  liveries, etc.).
+- **`!chaos_look` filters 23 → 112** — every promoted root is inspectable in
+  game with its variant ladder (BARE control = the unmodified vanilla root,
+  plus the dressed winner variants).
+- **Dressed root templates 40 → 158** in `ChaosDressed` (packed as binary
+  `.lsf`, which is the only form the game loads).
+- **Portrait follow-up fix:** the 7 promoted `BASE_*` commoner winners
+  (elves, githyanki, gnomes, goblins, half-elves, half-orcs, tieflings) rendered
+  the default shadowed-face portrait. Root cause: minted children inherit the
+  parent-chain `Icon`, and the `BASE_Bipedal_Civil → BASE_Bipedal` chain carries
+  `Icon='Portrait_Unknown'`. Fixed with explicit paired `Icon` +
+  `GeneratePortrait` attributes on those 7 winner variants (keys taken from
+  vanilla roots that carry real portraits). BARE controls intentionally still
+  show vanilla's placeholder — they are the unmodified vanilla roots.
+- **Version64** 5.0.0.0 → 5.1.0.0 (meta.lsx, both attributes).
 
-Everything else (nemesis, wild ambushes, loot bands D1–D5, tuning knobs,
-location gate) is unchanged from v4.9 — see the
-[v4.9](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.9) release
+Everything else (the v5.0 non-humanoid scaling engine, nemesis, wild ambushes,
+loot bands D1–D5, tuning knobs, location gate, probe gate with
+`PROBES_ENABLED = false`) is unchanged from v5.0 — see the
+[v5.0](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.0) release
 notes.
 
 ## Verification scope and beta notes
 
-- **Offline gates:** full sim suite green (`GATE_SUITE_DONE fail=0` — 33 sims
-  incl. the new `sim_scale.py`, which parses the shipped knobs + statuses and
-  fails on drift, and the coupling-updated `sim_wild_budget.py` with a new
-  humanoid-unaffected check) plus Lua lint (27 files, 0 errors); 168 pytest
-  tests + 1 skipped + 26 subtests; boost-overlap gate OK; pack-entry gate PASS;
-  variant gate OK; workspace treasure 0 errors (364 known warnings = accepted
-  baseline); strict content audits **0 findings on both** extracted paks;
-  staged treasure 0/0 on both.
+- **Offline gates:** full sim suite green (`GATE_SUITE_DONE fail=0` — 33 sims)
+  plus Lua lint (27 files, 0 errors); 169 pytest tests + 1 skipped + 26
+  subtests; boost-overlap gate OK; pack-entry gate PASS; variant gate OK;
+  workspace treasure 0 errors (364 known warnings = accepted baseline);
+  link-log check 0 problems; visual-chain audit structural=0 (3 intended
+  needs-probe review rows); strict content audits **0 findings on both**
+  extracted paks; staged treasure 0/0 on both.
 - **Pak verification:** both paks extracted and audited; Core 45 files /
-  Extended 53 files. The delta vs the v4.9 paks is exactly 17 entries per
-  variant: `meta.lsx` (Version64 4.9.0.0 → 5.0.0.0, two lines), `Common.lua`
-  (scaling engine + probe gate), `Chaos.lua` / `Wild.lua` / `Nemesis.lua`
-  (spawn hooks + budget coupling), `BootstrapServer.lua` (probe require), the
-  five gated probe files, new `Server/ScaleProbe.lua`, `CreatureDB.lua`
-  (exactly 3 blocklisted entries removed), `CHAOS_Boosts.txt` (scaling ladders +
-  probe statuses), and the 4 `.lsf` repack artifacts (lsx round-trips
-  old == new, proven). Unchanged files (e.g. `Progressions.lsx`) are
-  byte-identical to v4.9. Cross-variant delta: only the variant stamp, the 4
-  `.lsf` and the 8 extended-flagged stats files. Candidates: Core
-  `ChaosReinforcements.pak` 878,143 bytes SHA256 `3d1c2686…`; Extended
-  `ChaosReinforcements-Extended.pak` 912,659 bytes SHA256 `6b1cd461…` (full
-  hashes in SHA256SUMS.txt).
-- **Production evidence — read this honestly:** the individual levers were
-  **live-probe-verified** (OBS042 probe session on a neutral boar: ability
-  boosts move live stats and stack, `IncreaseMaxHP` works, `AddPassive`
-  ExtraAttack double-attacks, attack-roll decomposition captured in combat-log
-  screenshots). **The integrated v5.0 scaling engine itself has NO live pass
-  yet** — that is what this beta round is for. Expect the tuning knobs
-  (`SCALE_*` in `Common.lua`) to need adjustment from real fights.
-- **Beta requests:** (1) Scaling — watch the `scale:` line per non-humanoid
-  spawn in `ChaosReinforcements.log` (points, stat tiers, HP band, EA outcome).
-  Report any **beast** logging `scale skipped (humanoid)` (race-read misfire),
-  any **caster** getting ExtraAttack (should log `caster-skip`), or any EA
-  grant below host 5. (2) Calibration — report fights that feel too easy or
-  too hard at your level with the `scale:` lines + wave logs; that is knob
-  evidence, not a bug. (3) Blocklist — confirm no ravens / phase spider spawns
-  appear. (4) Carried over from v4.9 (still open): loot-band clamp violations
-  on level 1–3 mobs, potion spam, nemesis difficulty, location-gate leaks into
-  safe havens, and the humanoid HP calibration P1 — report with log + save.
+  Extended 53 files (unchanged from v5.0). The delta vs the v5.0 paks is
+  exactly 7 entries per variant: `meta.lsx` (Version64 5.0.0.0 → 5.1.0.0, two
+  lines), `LookTemplates.lua` (13→102 mappings, 23→112 filters, 40→158 variant
+  labels, 2→9 portrait icons), `ChaosDressed.lsx` + `ChaosDressed.lsf`
+  (40→158 root templates, 7 new Icon/GeneratePortrait pairs), and the 3 usual
+  `.lsf` repack artifacts (`ChaosItems`/`ChaosTeams`/`Tags` — lsx round-trips
+  old == new, proven pure repack). The packed `ChaosDressed.lsf` binary was
+  round-tripped and matches its shipped `.lsx` on every key attribute
+  (MapKey/Name/Icon/GeneratePortrait/CVRID/ParentTemplateId). Unchanged files
+  (`CreatureDB.lua`, `Progressions.lsx`, …) are byte-identical to v5.0.
+  Cross-variant delta: only the variant stamp, the 4 `.lsf` (round-trip
+  content identical between variants) and the 8 extended-flagged stats files.
+  Candidates: Core `ChaosReinforcements.pak` 921,541 bytes SHA256 `c244d566…`;
+  Extended `ChaosReinforcements-Extended.pak` 956,186 bytes SHA256 `3a3c19e3…`
+  (full hashes in SHA256SUMS.txt).
+- **Production evidence — read this honestly:** the clothing promotion and the
+  portrait fix were **live-verified in-game by the owner** on a dev-variant pak
+  built from the same source (every promoted root wears its confirmed winner
+  body; every race's spawn set has portrait-bearing actors; BARE controls show
+  vanilla's placeholder, which is intended). **The release candidate bytes
+  themselves have not been loaded yet** — installing this pak and loading a save
+  is the remaining live pass; report anything that looks off.
+- **Beta requests:** (1) Clothing — report any humanoid pool spawn that still
+  appears naked or mis-dressed (race + name + the `ChaosReinforcements.log`
+  lines around the spawn). (2) Portraits — report any dressed commoner still
+  showing the shadowed-face placeholder. (3) Carried over from v5.0 (still
+  open): scaling calibration (`scale:` lines per non-humanoid spawn), loot-band
+  clamp violations on level 1–3 mobs, potion spam, nemesis difficulty,
+  location-gate leaks into safe havens, and the humanoid HP calibration P1 —
+  report with log + save.
 - Local test items and the local Dev variant are not released. Use a disposable
   save: SE mods mark saves as modded and disable achievements.
 
