@@ -1512,3 +1512,19 @@ need owner references / in-game verdicts before tuning:
   note instead of the broken logfile: line; link-log.py --check is clean.
 - **Probe hygiene**: ScaleProbe.lua vit scan swallows errors (silent pcall); always run
   !chaos_scaleprobe cleanup (probe boar left alive in the save).
+- **obs043 (2026-12-31) — visual_chain_audit queue gap**: the composition-review queue only
+  flags `equipment-race-visual` class roots; ordinary-visual roots with the same naked shape
+  (thin slots + ShowEquipmentVisuals=False) are missed — it missed all 11 female halfling
+  roots, Halflings_Male_Guild_Melee/Ranger, Humans_Female_Guard_Melee (own thin CVRID),
+  9 Tieflings_Female_Asmodeus_* (proven live-naked obs031), BASE_Gnomes/BASE_Goblins/
+  BASE_HalfElves_Male_Drow commoners. Candidate fix: screen ordinary-visual rows for
+  no-Body-art slots + SeqVis=False into the review queue. Evidence: build/obs043-visual-audit/.
+- **obs043 (2026-12-31) — torso-only second batch (~83 pool roots)**: roots with exactly one
+  baked Body part and no leg/Underwear art (elves, gnomes, gith raiders, halfling male guard
+  bodies e682cca7 etc.) show bare legs under armor — historically accepted cosmetic (obs007),
+  NOT in the obs043 systemic scope (owner ruling covered the 39 queue + sighted families +
+  naked-shape queue-gap roots). If the obs043 donor-swap pattern proves out, the same
+  per-family ladder approach extends to these; list derivable from build/obs043-visual-audit/
+  audit.csv (slots with exactly one Body, no Underwear).
+- **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
+  "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).

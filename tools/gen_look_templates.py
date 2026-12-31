@@ -460,6 +460,224 @@ DRESSED = {
             },
         ],
     },
+    # obs043 (2026-12-31) - SYSTEMIC clothing probe ladders, owner scope "all 39+".
+    # Beta-tester screenshots (docs/disposable-text/screenshots/043-1/) showed pool-mode spawns
+    # naked / underwear-only / torso-only; the offline visual-chain audit
+    # (build/obs043-visual-audit/) showed the same defect on ~80 pool roots: generic
+    # BASE_<Race> equipment-race visuals with Head-only slots + ShowEquipmentVisuals=False
+    # (nothing baked, nothing composes), or single-Body-part torso-only bank bodies with no leg
+    # art (our CHAOS_EQ_* packs carry no leg entries either). None of these roots has a
+    # CHAOS_DRESSED mapping, so they spawn as the raw vanilla root.
+    # ALL entries below are PROBE-ONLY (no `pool` key): minted children of one representative
+    # root per body family, CVRID-only donor swaps + VisualTemplate cleared (the proven
+    # obs011/012 shape; no parent override - obs029 level/race confound). `!chaos_look <nm>`
+    # spawns BARE (the naked control) + every donor candidate; the owner eye-tests and picks a
+    # winner per family, then promotion adds one `pool` entry per affected root of that family.
+    # Donor CVRIDs resolved offline from the current-vanilla index (docs/disposable-text/
+    # 043-donor-scan*.txt, 043-fullguids.txt); every donor still needs the in-game eye test.
+    # Queue-gap families (same defect shape, missed by the audit's equipment-race-visual class
+    # filter): HalflingMGuild, HalfElfMDrow, TieflingF (proven live-naked obs031), HumanF host,
+    # Gnome/Goblin commoners - included per the systemic scope; drop any family before the dev
+    # pak if the owner wants them out.
+    "Githyanki_Male_Guard_Ranger_4feb6c99-2f09-4f80-bff1-0833a2fb58ea": {
+        "nm": "GithM",
+        "variants": [
+            {"label": "GUARDMELEE", "short": "GithMGuardMelee", "stats": "Githyanki_Ranger",
+             "cvrid": "c217f7f3-ea9c-8a64-a658-c840cf351768", "visual": "",
+             "note": "obs043: own body of Githyanki_Male_Guard_Melee (8 slots, native EQP_Shortsword_Gith; the gith_m team melee stamp) - armoured guard body"},
+            {"label": "WARRIOR", "short": "GithMWarrior", "stats": "Githyanki_Ranger",
+             "cvrid": "b1e09345-43ff-f39e-aa5c-47a8500abca6", "visual": "",
+             "note": "obs043: Githyanki_Male_Warrior body (8 slots, native EQP_Greatsword_HalfPlate; the gith_m team ranged stamp)"},
+            {"label": "GISH", "short": "GithMGish", "stats": "Githyanki_Ranger",
+             "cvrid": "24c94e47-503d-577f-9f08-17119ddb9831", "visual": "",
+             "note": "obs043: Githyanki_Male_Gish body (cloak, native EQP_Longsword)"},
+            {"label": "SPAWNEQP", "short": "GithMSpawnEqp", "stats": "Githyanki_Ranger",
+             "cvrid": "f0656351-448d-1421-fde6-ba2e9ade0a7f", "equipment": "EQP_Leather",
+             "note": "obs043 diagnostic: same naked BASE_Githyanki_Male body + spawn-time EQP_Leather - can spawn-time composition clothe a naked base body at all? (no-EquipMob control; !chaos_look bypasses EquipMob)"},
+        ],
+    },
+    "Githyanki_Female_Guard_Ranger_dc2edbd2-e404-43bf-8279-6d42ecc727e0": {
+        "nm": "GithF",
+        "variants": [
+            {"label": "GUARDMELEE", "short": "GithFGuardMelee", "stats": "Githyanki_Ranger",
+             "cvrid": "bd657508-6f0c-a48a-7619-4f50ac086a28", "visual": "",
+             "note": "obs043: own body of Githyanki_Female_Guard_Melee (8 slots, native EQP_Shortsword_Gith)"},
+            {"label": "WARRIOR", "short": "GithFWarrior", "stats": "Githyanki_Ranger",
+             "cvrid": "3b0c8b0a-8f5f-47de-a4fd-f61bef9e39c3", "visual": "",
+             "note": "obs043: Githyanki_Female_Warrior body (7 slots, native EQP_Greatsword_HalfPlate)"},
+            {"label": "GISH", "short": "GithFGish", "stats": "Githyanki_Ranger",
+             "cvrid": "56a1a028-ee25-136d-be76-2687fe5a3e46", "visual": "",
+             "note": "obs043: Githyanki_Female_Gish body (cloak, native EQP_Longsword)"},
+        ],
+    },
+    "Halflings_Female_Guard_Melee_1884c536-0594-4747-90be-ba16a20cbc9b": {
+        "nm": "HalflingF",
+        "variants": [
+            {"label": "CIVILIAN", "short": "HalflingFCivilian", "stats": "Halfling_Melee",
+             "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba", "visual": "",
+             "note": "proven live obs030: female civilian outfit with trousers/boots on the CHAOST parent"},
+            {"label": "REFUGEE", "short": "HalflingFRefugee", "stats": "Halfling_Melee",
+             "cvrid": "e9363efc-422b-0db2-ef1c-ba9aa20e448a", "visual": "",
+             "note": "proven live obs030 hooded outfit; the one bare thigh/knee is vanilla donor art fidelity (obs030-3)"},
+            {"label": "FEMCIV", "short": "HalflingFFemCiv", "stats": "Halfling_Melee",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 new candidate: BASE_Halflings_Female_Civilian body (6 slots incl Hair+Underwear)"},
+        ],
+    },
+    "Halflings_Male_Guild_Melee_00eb30d7-79cd-46fc-bcf7-265347630efc": {
+        "nm": "HalflingMGuild",
+        "variants": [
+            {"label": "REFUGEE", "short": "HalflingMGuildRefugee", "stats": "Halfling_Melee",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
+             "note": "proven live obs029: fully-clothed male refugee body"},
+            {"label": "CIVILIAN", "short": "HalflingMGuildCivilian", "stats": "Halfling_Melee",
+             "cvrid": "c202056e-b640-2de7-7a0d-208fa6ff7512", "visual": "",
+             "note": "proven live obs029-4: one of the four complete distinct male outfits"},
+            {"label": "HARPER", "short": "HalflingMGuildHarper", "stats": "Halfling_Melee",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "proven live obs029-4: male harper body"},
+        ],
+    },
+    "HalfElves_Male_High_Guard_Melee_a5f66d31-82d5-4bb2-910b-f197a4a612e0": {
+        "nm": "HalfElfM",
+        "variants": [
+            {"label": "HIGHCIV", "short": "HalfElfMHighCiv", "stats": "HalfElf_Melee",
+             "cvrid": "5d094902-ff41-cbb8-6811-007b715719a7", "visual": "",
+             "note": "obs043: HalfElves_Male_High_Civilian body (5 slots, 2 Body parts)"},
+            {"label": "WOODCIV", "short": "HalfElfMWoodCiv", "stats": "HalfElf_Melee",
+             "cvrid": "cc9f4cfa-2a0c-2c0f-14fc-c9d156a42c47", "visual": "",
+             "note": "obs043: HalfElves_Male_Wood_Civilian body (5 slots, 2 Body parts)"},
+            {"label": "CITYWATCH", "short": "HalfElfMCityWatch", "stats": "HalfElf_Melee",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043: QUEST_END_HalfElves_Male_CityWatch_Melee body (7 slots incl Headwear+Gloves, native EQP_END_CityWatch_Melee; story root like the vampire donors)"},
+            {"label": "SPAWNEQP", "short": "HalfElfMSpawnEqp", "stats": "HalfElf_Melee",
+             "cvrid": "eaf54c93-b352-2b0d-4826-a8612b89b277", "equipment": "EQP_Leather",
+             "note": "obs043 diagnostic: the root's OWN torso-only body + spawn-time EQP_Leather - can spawn-time composition add the missing legs on a bank body? (no-EquipMob control, obs031-4)"},
+        ],
+    },
+    "HalfElves_Male_Drow_Guard_Melee_88e00187-94ae-45aa-9ced-8cdfa3a8bb8a": {
+        "nm": "HalfElfMDrow",
+        "variants": [
+            {"label": "HIGHCIV", "short": "HalfElfMDrowHighCiv", "stats": "HalfElf_Melee",
+             "cvrid": "5d094902-ff41-cbb8-6811-007b715719a7", "visual": "",
+             "note": "obs043: NO same-subrace male drow donor exists offline (all HalfElves_Male_Drow* share the thin e5b5fa7e body) - high-elf civilian body on a drow root, subrace mismatch; owner verdict needed"},
+            {"label": "CITYWATCH", "short": "HalfElfMDrowCityWatch", "stats": "HalfElf_Melee",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043: city-watch body on a drow root - subrace mismatch candidate"},
+        ],
+    },
+    "Dwarves_Male_Hill_Guard_Melee_056c36f8-eaa6-4d85-926a-41ca66dde1b8": {
+        "nm": "DwarfM",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfMDefender", "stats": "Dwarf_Melee",
+             "cvrid": "7fa5eaf2-f2cf-8ab2-0ab1-4fa73d8fb67f", "visual": "",
+             "note": "obs043: Dwarves_Male_Hill_FlamingFist_Melee_Defender body (8 slots, native EQP_Spear_Chainmail_Shield; in-pool sibling with a complete own body)"},
+            {"label": "RANGERB", "short": "DwarfMRangerB", "stats": "Dwarf_Melee",
+             "cvrid": "fb4ef2bf-0900-14be-3043-71939d113723", "visual": "",
+             "note": "obs043: Dwarves_Male_Hill_FlamingFist_Ranger_B body (9 slots, native EQP_HeavyCrossbow_Leather; in-pool sibling)"},
+            {"label": "CIVILIAN", "short": "DwarfMCivilian", "stats": "Dwarf_Melee",
+             "cvrid": "fa819f8b-5e46-e292-c1cb-4acabc5353b2", "visual": "",
+             "note": "obs043: BASE_Dwarves_Male_Hill_Civilian body (6 slots)"},
+        ],
+    },
+    "Humans_Female_Zhentarim_Ranger_7201328a-c191-4347-a00e-b909ca32e270": {
+        "nm": "HumanF",
+        "variants": [
+            {"label": "DEFENDER", "short": "HumanFDefender", "stats": "Human_Ranger",
+             "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
+             "note": "obs043: Humans_Female_FlamingFist_Melee_Defender body (7 slots, native EQP_Spear_Chainmail_Shield; in-pool sibling)"},
+            {"label": "RANGERB", "short": "HumanFRangerB", "stats": "Human_Ranger",
+             "cvrid": "3d114dfe-a60b-131d-15fc-702da2ad7cfe", "visual": "",
+             "note": "obs043: Humans_Female_FlamingFist_Ranger_B body (7 slots, native EQP_HeavyCrossbow_Leather; in-pool sibling)"},
+            {"label": "GUILD", "short": "HumanFGuild", "stats": "Human_Ranger",
+             "cvrid": "19b3b125-b450-15e6-20f0-11830c150741", "visual": "",
+             "note": "obs043: Cine_Humans_Female_Guild_Melee_01 body - female analog of the proven male GUILD donor 2f4005b0"},
+            {"label": "CIVILIAN", "short": "HumanFCivilian", "stats": "Human_Ranger",
+             "cvrid": "9bc5bfe0-9df4-f629-54b1-60136772c70b", "visual": "",
+             "note": "obs043: Humans_Female_Civilian body (5 slots)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Guard_Melee_80fa035d-5248-45c3-a9c2-1c74749833dc": {
+        "nm": "TieflingM",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043: Tieflings_Male_Asmodeus_Civilian body (7 slots) - same sex + subrace"},
+            {"label": "GUARD_F", "short": "TieflingMGuardF", "stats": "Tiefling_Melee",
+             "cvrid": "d358b064-1cbe-0dad-c25c-41dad491d782", "visual": "",
+             "note": "proven live obs015: the female Asmodeus Guard_Ranger body already stamped on male tiefling TEAMS (owner-accepted female silhouette)"},
+            {"label": "CINEGEN", "short": "TieflingMCineGen", "stats": "Tiefling_Melee",
+             "cvrid": "b8888288-bf11-fafe-26dd-9e1fdc81a740", "visual": "",
+             "note": "obs043: CINE_Tieflings_Male_Generic_01 body (7 slots)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Zhentarim_Ranger_2032e492-461b-43c0-843f-af46edb3b76b": {
+        "nm": "TieflingF",
+        "variants": [
+            {"label": "GUARD_RANGER", "short": "TieflingFGuardRanger", "stats": "Tiefling_Ranger",
+             "cvrid": "d358b064-1cbe-0dad-c25c-41dad491d782", "visual": "",
+             "note": "proven live obs015: Tieflings_Female_Asmodeus_Guard_Ranger own body (in-pool sibling, native EQP_Longbow_Leather); host root is the obs031-proven naked 0d301a8e body"},
+            {"label": "CIVILIAN", "short": "TieflingFCivilian", "stats": "Tiefling_Ranger",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043: Tieflings_Female_Asmodeus_Civilian body (8 slots)"},
+            {"label": "CINEGEN", "short": "TieflingFCineGen", "stats": "Tiefling_Ranger",
+             "cvrid": "aabe0a8c-22cf-ebcf-0f58-0d680ee946c1", "visual": "",
+             "note": "obs043: CINE_Tieflings_Female_Generic_02 body (7 slots)"},
+        ],
+    },
+    "BASE_Elves_0bbd332f-747c-406c-b397-d2f607a49900": {
+        "nm": "ElfMCommoner",
+        "variants": [
+            {"label": "CITYWATCH", "short": "ElfMCityWatch", "stats": "Elf_Commoner",
+             "cvrid": "b4ef121e-94f2-7e6f-4b4b-b840dff92082", "visual": "",
+             "note": "obs043: QUEST_END_Elves_Male_CityWatch_Melee body (7 slots, native EQP_END_CityWatch_Melee)"},
+            {"label": "PRIEST", "short": "ElfMPriest", "stats": "Elf_Commoner",
+             "cvrid": "8ab33c48-832e-8a14-382b-3b152354526c", "visual": "",
+             "note": "obs043: CINE_EPI_BrainBattle_Priest_Elves_Male_High_02 body (7 slots, robes)"},
+            {"label": "CINEGEN", "short": "ElfMCineGen", "stats": "Elf_Commoner",
+             "cvrid": "29287e7e-9e11-ccef-57af-dd9b189cb6f0", "visual": "",
+             "note": "obs043: CINE_Elves_Male_Generic_01 body (6 slots)"},
+        ],
+    },
+    "BASE_HalfOrcs_18d1c8fb-dafe-47b6-8001-246a067451f4": {
+        "nm": "HalfOrcCommoner",
+        "variants": [
+            {"label": "MELEE_M", "short": "HalfOrcMeleeM", "stats": "HalfOrc_Melee",
+             "cvrid": "815f28c9-17ff-5e92-b14b-9c28ca7ad13e", "visual": "",
+             "note": "obs043: HalfOrcs_Male_Melee body (7 slots, native EQP_Warhammer; the halforc_m team stamp, in-pool sibling)"},
+            {"label": "MELEE_F", "short": "HalfOrcMeleeF", "stats": "HalfOrc_Melee",
+             "cvrid": "2572d868-df2e-47ae-12d3-f7c159bf0339", "visual": "",
+             "note": "obs043: HalfOrcs_Female_Melee body (6 slots) - female-on-male contrast candidate (obs015 precedent)"},
+        ],
+    },
+    "BASE_Gnomes_3906a481-1ea0-40ea-9d7c-404b8ff28218": {
+        "nm": "GnomeCommoner",
+        "variants": [
+            {"label": "CIVILIAN", "short": "GnomeCivilian", "stats": "Gnome_Commoner",
+             "cvrid": "edd389a4-24b7-4658-78d3-b3609d3b85a9", "visual": "",
+             "note": "obs043: Gnomes_Male_Civilian body (4 slots, 2 Body parts)"},
+            {"label": "REGCIV", "short": "GnomeRegCiv", "stats": "Gnome_Commoner",
+             "cvrid": "01e3feb3-050e-18fe-9d35-ceaf0ef54da7", "visual": "",
+             "note": "obs043: BASE_Gnomes_Male_Regular_Civilian body (5 slots)"},
+            {"label": "DEEPCIV", "short": "GnomeDeepCiv", "stats": "Gnome_Commoner",
+             "cvrid": "d27cb61a-0812-e5bf-1529-65bf4c385f47", "visual": "",
+             "note": "obs043: BASE_Gnomes_Male_Deep_Civilian body (5 slots)"},
+        ],
+    },
+    "BASE_Goblins_1a1415cd-0e96-4e9f-961e-480dc29bc008": {
+        "nm": "GoblinCommoner",
+        "variants": [
+            {"label": "GUARD", "short": "GoblinGuard", "stats": "Goblin",
+             "cvrid": "fd51396f-20ee-e253-0b8e-9392b4ad5dd3", "visual": "",
+             "note": "obs043: Goblins_Male_Guard body (6 slots, native EQP_Goblin_Scimitar; the goblin_m team melee stamp, in-pool sibling)"},
+            {"label": "TIER2", "short": "GoblinTier2", "stats": "Goblin",
+             "cvrid": "fb5c6d24-df28-3719-abda-c7c3b46c1795", "visual": "",
+             "note": "obs043: Goblins_Male_Guard_Melee_Tier2 body (7 slots, native EQP_Goblin_Greataxe; in-pool sibling)"},
+            {"label": "CIVILIAN", "short": "GoblinCivilian", "stats": "Goblin",
+             "cvrid": "274b7ebe-4283-d824-7733-b800990abf25", "visual": "",
+             "note": "obs043: Goblins_Male_Civilian body (5 slots, native EQP_Goblin_Scimitar)"},
+        ],
+    },
 }
 
 # Curated dead ends (live verdicts): keep so nobody re-tries a body resource that cannot work.
