@@ -31,10 +31,10 @@
                    <attribute id="Tags" type="LSString" value=""/>
                    <attribute id="Type" type="int32" value="1"/>
                    <attribute id="UUID" type="FixedString" value="d5afd252-101b-449b-ae74-c792a73d64ff"/>
-                   <attribute id="Version64" type="int64" value="145381825471053824"/>
+                   <attribute id="Version64" type="int64" value="180143985094819840"/>
                    <children>
                        <node id="PublishVersion">
-                           <attribute id="Version64" type="int64" value="145381825471053824"/>
+                           <attribute id="Version64" type="int64" value="180143985094819840"/>
                        </node>
                        <node id="TargetModes">
                            <children>
