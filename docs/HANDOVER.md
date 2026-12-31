@@ -7,7 +7,10 @@
   the party levels (tester ~lvl 9 in Act 1; XP from our spawns intended). Owner direction:
   **universal stat-anchored scaling for ALL non-humanoids** (real `Ability()` boosts,
   60/30/10 primary/secondary/tertiary, points = clamp(host−2, 0, 20), HP via IncreaseMaxHP
-  bands or a Vitality lever, pure scaling — no band-gating), **probe-first**. Probe =
+  bands or a Vitality lever, pure scaling — no band-gating), **probe-first** (+ runtime
+  ExtraAttack-grant probe, owner ask: `ea` = proven Osi.AddPassive route, `eastatus` =
+  unproven status-Boost UnlockPassive candidate; combat log answers whether a granted
+  ExtraAttack actually double-attacks). Probe =
   `!chaos_scaleprobe` (Server/ScaleProbe.lua + CHAOS_PROBE_* statuses in CHAOS_Boosts.txt +
   BootstrapServer require + console-commands §3.22 runbook). **Next: owner install approval
   with BG3 closed → run the probe → send back log lines + combat-log attack roll + difficulty.**

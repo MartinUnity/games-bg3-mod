@@ -48,7 +48,7 @@ the approved build/install noted in their entries.
 | `!chaos_log [all]` | Read-only deterministic spawn-registry dump to `Script Extender/Chaos_spawn_log.txt`: canonical GUID union of eight in-memory/persistent sources, aliases/groups/names, live HP/abilities/statuses/spells/stats/gear. Host skipped; name ledger is **not** leader proof; no `leaders` filter (§3.19) | nothing; report + mod log only |
 | `!chaos_tagprobe <guid>` | **MUTATING OBS034 diagnostic — local commit `bd841a2`, NOT installed / approval pending.** On one explicit **living, registered, non-host mod spawn**, persists a report before writing, tries the hardcoded GUID-suffixed candidate `CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3`, reads full/raw `IsTagged` + actual `Tag.Tags`, then synchronously `ClearTag`s before any timer; +500ms/+2s cleanup readbacks with at most one retry (§3.20) | one candidate SetTag/ClearTag pair (plus bounded cleanup retry) on that actor only; no spawn/delete/save/status/gear/level/faction/registry writes |
 | `!chaos_tagprobe2 <guid> [readonly]` | **MUTATING OBS035 diagnostic + READ-ONLY witness mode — INSTALLED (install-3/4); obs 036/037 live.** Mutating mode: one explicit **living, registered, non-host mod spawn**, report-before-write fail-closed, IsTagged controls, SetTag arity discrimination on a nonexistent GUID, unknown-candidate + known-tag writes with async-aware cleanup (§3.21). `readonly` mode: **zero writes**, skips the registry gate (works on reloaded/unregistered actors), dumps component scan + candidate IsTagged full/raw + legacy bare-name contrast to a SEPARATE report `Chaos_tag_read.txt` (§3.21) | mutating: one supervised write/clear cycle on that actor only; readonly: nothing |
-| `!chaos_scaleprobe <sub>` | **OBS042 scale-design probe — local commit on `feat-scale-probe`, NOT installed / approval pending.** Non-humanoid scaling feasibility: `spawn` (neutral probe boar at host + baseline readback), `read`, `str`/`stack`/`con`/`hp`/`ownerlvl` (apply one CHAOS_PROBE_* status + auto-readback at +600ms), `hostile` (EVIL + combat — owner watches the combat-log attack roll), `vit` (READ-ONLY Vitality/Ext.Stats/entity-component discovery), `cleanup` (delete probe mob) (§3.22) | probe statuses + one neutral spawn/delete on the probe mob only; vanilla actors never touched |
+| `!chaos_scaleprobe <sub>` | **OBS042 scale-design probe — local commit on `feat-scale-probe`, NOT installed / approval pending.** Non-humanoid scaling feasibility: `spawn` (neutral probe boar at host + baseline readback), `read`, `str`/`stack`/`con`/`hp`/`ownerlvl` (apply one CHAOS_PROBE_* status + auto-readback at +600ms), `ea`/`eastatus` (grant ExtraAttack via proven Osi.AddPassive / unproven status-Boost UnlockPassive candidate), `hostile` (EVIL + combat — owner watches the combat-log attack roll AND attack count per round), `vit` (READ-ONLY Vitality/Ext.Stats/entity-component discovery), `cleanup` (delete probe mob) (§3.22) | probe statuses + one neutral spawn/delete on the probe mob only; vanilla actors never touched |
 | `!chaos_rounds` | Round clock snapshot (v3.83): open combats, their round number and **which source drives it** (`osiris` vs `turns`) (§3.11) | nothing, read-only |
 | `!chaos_round [n]` | Push the open combat's round clock n rounds (default 1) — tests round-gated arrival + escalation without fighting them (§3.12) | the rounds themselves; gates still respected |
 | `!chaos_toast [ms] [text]` | Fire an IMGUI toast on demand — checks the channel, the wording width and the stay length (v3.83) (§3.13) | n/a (direct announce) |
@@ -1076,19 +1076,32 @@ Run order (everything logs to `ChaosReinforcements.log`; watch with `tail -f`):
 6. `!chaos_scaleprobe ownerlvl` — CHAOS_PROBE_OWNERLVL (`IncreaseMaxHP(Owner.Level)`;
    vanilla-proven syntax). **Answers: does `Owner.Level` work in a boost, and what is the
    mob's effective level?** (pool mobs expected level 1)
-7. `!chaos_scaleprobe hostile` — ⚠️ flips the probe boar EVIL + enters combat. **Answers:
-   does the boosted Strength actually move the ATTACK ROLL?** Watch the combat log: the
-   boar's attack total vs your AC (d20 + Str mod). Run somewhere safe, then cleanup.
-8. `!chaos_scaleprobe vit` — READ-ONLY discovery, zero writes: the boar's stat-entry
+7. `!chaos_scaleprobe ea` — `Osi.AddPassive(guid, "ExtraAttack")` — the PROVEN runtime
+   route (Toggle.lua grants the config passive this way; the readback logs `HasPassive
+   ExtraAttack` + a negative control + Osi.AddPassive/RemovePassive existence).
+   **Answers: can we grant a passive at runtime without a new root template?**
+   (expected: yes)
+8. `!chaos_scaleprobe eastatus` — applies CHAOS_PROBE_EA (status-Boost
+   `UnlockPassive(ExtraAttack)` — NOT vanilla-proven syntax; candidate because a status
+   persists in the savegame, a bare AddPassive may not). **Answers: does the status
+   route work too?** If yes, prefer it for spawn-time mass application.
+9. `!chaos_scaleprobe hostile` — ⚠️ flips the probe boar EVIL + enters combat. **Answers:
+   does the boosted Strength actually move the ATTACK ROLL, and does the granted
+   ExtraAttack produce a SECOND ATTACK per round?** Watch the combat log: attack totals
+   vs your AC (d20 + Str mod) and the attack count per round. Run somewhere safe.
+10. `!chaos_scaleprobe vit` — READ-ONLY discovery, zero writes: the boar's stat-entry
    `Vitality` via `Ext.Stats.Get` (incl. the level-scaled `Get(stat, 5)` read) + an entity
-   component name scan (stat/health/hp-ish shapes). **Answers: is Vitality readable, and is
-   there a per-instance stats component that could carry a per-mob Vitality write?**
-   (the owner's Vitality-lever idea)
-9. `!chaos_scaleprobe cleanup` — `RequestDeleteTemporary` (proven non-combat route).
+   component name scan (stat/health/hp/passive-ish shapes). **Answers: is Vitality
+   readable, and is there a per-instance stats component that could carry a per-mob
+   Vitality write?** (the owner's Vitality-lever idea)
+11. `!chaos_scaleprobe cleanup` — `RequestDeleteTemporary` (proven non-combat route).
 
-Send back: the `scaleprobe` log lines + the combat-log attack roll from step 7 + your
-difficulty. Findings get promoted to `docs/GOTCHAS.md`; the scaling design is finalized
-from them. The CHAOS_PROBE_* statuses are removed after OBS042.
+Send back: the `scaleprobe` log lines + the combat-log attack roll AND attack count per
+round from step 9 + your difficulty. Open follow-up if `ea` works: does a bare
+`Osi.AddPassive` grant survive a save/reload (the `!chaos_persist` pattern) — that
+decides AddPassive vs status route for production. Findings get promoted to
+`docs/GOTCHAS.md`; the scaling design is finalized from them. The CHAOS_PROBE_*
+statuses are removed after OBS042.
 
 ## 4. Raw Lua (not a command, but powerful — and CLIENT-side)
 

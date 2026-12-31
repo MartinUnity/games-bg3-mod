@@ -3,6 +3,8 @@
 -- levels (beta feedback), while humanoids scale via CHAOST teams. Chosen direction:
 -- universal stat-anchored scaling for ALL non-humanoids (real Ability() boosts, not flat
 -- RollBonus), pure scaling (no band-gating). This command is the feasibility probe.
+-- Owner add-on (same session): can we grant passives at runtime - ExtraAttack in
+-- particular - without a new root template? Probe covers both routes (below).
 --
 -- Server-VM console command: !chaos_scaleprobe <sub> (registered here, like !chaos_kit).
 -- Memory-only: the probe mob guid lives in a module local; no registry writes, no mod
@@ -10,19 +12,25 @@
 -- _Temporary boar at the host (same primitive class as !chaos_wolf / despawnprobe
 -- control) - vanilla actors are never touched.
 -- Readbacks use only the proven Osi queries (GetStatString / GetLevel / GetHitpoints /
--- GetMaxHitpoints / GetAbility - see !chaos_kit) plus pcall-wrapped Ext.Stats/Entity
--- discovery. Never == nil an SE object: type()/truthiness only.
+-- GetMaxHitpoints / GetAbility / HasPassive - see !chaos_kit / IdentityProbe) plus
+-- pcall-wrapped Ext.Stats/Entity discovery. Never == nil an SE object: type()/truthiness.
 --
 -- Subcommands (full runbook: docs/console-commands.md §3.22):
 --   spawn     neutral probe boar at the host + baseline readback (+800ms settle)
---   read      readback only (stat, level, HP/max, six abilities, probe statuses)
+--   read      readback only (stat, level, HP/max, six abilities, probe statuses,
+--             HasPassive ExtraAttack + negative control, Osi passive-API existence)
 --   str       apply CHAOS_PROBE_STR4  (Ability(Strength,4))      + readback +600ms
 --   stack     apply CHAOS_PROBE_STR2  (Ability(Strength,2), other StackId) + readback
 --   con       apply CHAOS_PROBE_CON4  (Ability(Constitution,4))  + readback
 --   hp        apply CHAOS_PROBE_HP    (IncreaseMaxHP(50%);IncreaseMaxHP(2d20)) + readback
 --   ownerlvl  apply CHAOS_PROBE_OWNERLVL (IncreaseMaxHP(Owner.Level)) + readback
+--   ea        Osi.AddPassive(guid, "ExtraAttack") - PROVEN API (Toggle.lua grants the
+--             config passive this way) + readback +600ms
+--   eastatus  apply CHAOS_PROBE_EA (status-Boost UnlockPassive(ExtraAttack)) - NOT
+--             vanilla-proven syntax; candidate because a status persists in the
+--             savegame, a bare AddPassive may not + readback +600ms
 --   hostile   WARNING: flip probe mob EVIL + enter combat (owner watches the combat-log
---             attack roll vs the boosted Strength)
+--             attack roll vs the boosted Strength AND the attack count per round)
 --   vit       READ-ONLY Vitality discovery (Ext.Stats.Get entry.Vitality incl. the
 --             level-scaled Get(stat,5) read + entity component name scan) - zero writes
 --   cleanup   RequestDeleteTemporary on the probe mob (proven non-combat route)
@@ -34,7 +42,7 @@ local HERO = "Hero_a1542c81-6895-929e-4522-10ce218bb360"   -- DespawnProbe.lua (
 local PROBE_TEMPLATE = "BOAR_A_b9186958-8507-4076-ade5-0a3b43763997"  -- str 13 / hp 11 boar
 local PROBE_STATUSES = {
     "CHAOS_PROBE_STR4", "CHAOS_PROBE_STR2", "CHAOS_PROBE_CON4",
-    "CHAOS_PROBE_HP", "CHAOS_PROBE_OWNERLVL",
+    "CHAOS_PROBE_HP", "CHAOS_PROBE_OWNERLVL", "CHAOS_PROBE_EA",
 }
 local APPLY = {
     str = "CHAOS_PROBE_STR4",
@@ -42,6 +50,7 @@ local APPLY = {
     con = "CHAOS_PROBE_CON4",
     hp = "CHAOS_PROBE_HP",
     ownerlvl = "CHAOS_PROBE_OWNERLVL",
+    eastatus = "CHAOS_PROBE_EA",
 }
 
 local probeGuid = nil
@@ -49,6 +58,11 @@ local probeGuid = nil
 local function s(v)   -- safe tostring
     local ok, t = pcall(tostring, v)
     return ok and t or ("<" .. type(v) .. ">")
+end
+
+local function apiType(name)   -- Osi function existence scan (IdentityProbe pattern)
+    local ok, v = pcall(function () return Osi[name] end)
+    return ok and type(v) or "ERR"
 end
 
 local function readback(tag)
@@ -77,6 +91,13 @@ local function readback(tag)
     end
     log("scaleprobe:", tag, "| probe statuses active:",
         (#st > 0) and table.concat(st, ",") or "none")
+    -- passive readback (Osi.HasPassive proven - IdentityProbe.lua) + API existence scan
+    local okP, hasEA = pcall(Osi.HasPassive, g, "ExtraAttack")
+    local okN, hasNope = pcall(Osi.HasPassive, g, "CHAOS_NOPE")
+    log("scaleprobe:", tag, "| HasPassive ExtraAttack=", (okP and s(hasEA) or "ERR"),
+        "neg-control CHAOS_NOPE=", (okN and s(hasNope) or "ERR"),
+        "| Osi.AddPassive=", apiType("AddPassive"),
+        "Osi.RemovePassive=", apiType("RemovePassive"))
 end
 
 local function applyAndRead(sub, statusName)
@@ -95,7 +116,7 @@ end
 Ext.RegisterConsoleCommand("chaos_scaleprobe", function (_, arg)
     local sub = tostring(arg or ""):lower()
     if sub == "" or sub == "help" then
-        log("scaleprobe: subcommands: spawn | read | str | stack | con | hp | ownerlvl | hostile | vit | cleanup")
+        log("scaleprobe: subcommands: spawn | read | str | stack | con | hp | ownerlvl | ea | eastatus | hostile | vit | cleanup")
         return
     end
     if sub == "spawn" then
@@ -113,13 +134,24 @@ Ext.RegisterConsoleCommand("chaos_scaleprobe", function (_, arg)
     end
     if sub == "read" then readback("read") return end
     if APPLY[sub] then applyAndRead(sub, APPLY[sub]) return end
+    if sub == "ea" then
+        -- proven runtime passive grant (Toggle.lua: Osi.AddPassive for the config passive)
+        if not probeGuid or probeGuid == "" then log("scaleprobe: ea - no probe mob") return end
+        local g = probeGuid
+        local ok, err = pcall(Osi.AddPassive, g, "ExtraAttack")
+        log("scaleprobe: ea AddPassive(ExtraAttack) ok=" .. s(ok),
+            (ok and "" or ("err=" .. s(err))))
+        pcall(Ext.Timer.WaitForRealtime, 600, function () readback("ea +600ms") end)
+        return
+    end
     if sub == "hostile" then
         if not probeGuid or probeGuid == "" then log("scaleprobe: hostile - no probe mob") return end
         local host = Osi.GetHostCharacter()
         pcall(Osi.SetFaction, probeGuid, EVIL)
         local okX, eX = pcall(Osi.SetHostileAndEnterCombat, EVIL, HERO, probeGuid, host)
         log("scaleprobe: hostile ok=" .. s(okX), (okX and "" or ("err=" .. s(eX))),
-            "- WATCH THE COMBAT LOG: attack roll total vs AC (boosted Str should show);",
+            "- WATCH THE COMBAT LOG: attack roll total vs AC (boosted Str should show)",
+            "AND the attack count per round (granted ExtraAttack should double it);",
             "then: !chaos_scaleprobe cleanup")
         return
     end
@@ -153,11 +185,12 @@ Ext.RegisterConsoleCommand("chaos_scaleprobe", function (_, arg)
             local hits = {}
             for k, v in pairs(ent) do
                 local kn = tostring(k):lower()
-                if kn:find("stat") or kn:find("health") or kn:find("hitpoint") or kn:find("hp") then
+                if kn:find("stat") or kn:find("health") or kn:find("hitpoint") or kn:find("hp")
+                    or kn:find("passive") then
                     hits[#hits + 1] = tostring(k) .. ":" .. type(v)
                 end
             end
-            log("scaleprobe: vit | entity stat/health-ish components:",
+            log("scaleprobe: vit | entity stat/health/passive-ish components:",
                 (#hits > 0) and table.concat(hits, ", ") or "none")
         end)
         return
