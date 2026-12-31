@@ -468,11 +468,13 @@ DRESSED = {
     # (nothing baked, nothing composes), or single-Body-part torso-only bank bodies with no leg
     # art (our CHAOS_EQ_* packs carry no leg entries either). None of these roots has a
     # CHAOS_DRESSED mapping, so they spawn as the raw vanilla root.
-    # ALL entries below are PROBE-ONLY (no `pool` key): minted children of one representative
-    # root per body family, CVRID-only donor swaps + VisualTemplate cleared (the proven
-    # obs011/012 shape; no parent override - obs029 level/race confound). `!chaos_look <nm>`
-    # spawns BARE (the naked control) + every donor candidate; the owner eye-tests and picks a
-    # winner per family, then promotion adds one `pool` entry per affected root of that family.
+    # Round-3 eye test DONE (2026-12-31) and the owner confirmed the winners: every ladder
+    # host below now carries a `pool` key (live) and the PROMOTION block at the bottom of
+    # DRESSED adds one live entry per remaining affected root (75 more, 89 roots total).
+    # The ladders themselves stay as !chaos_look probes (BARE control + every donor candidate,
+    # CVRID-only donor swaps + VisualTemplate cleared - the proven obs011/012 shape; no parent
+    # override - obs029 level/race confound). Second cycle (owner-decided, NOT yet built):
+    # DwarfF (11 roots) + BASE_Dragonborn + BASE_Kobolds ladders.
     # Donor CVRIDs resolved offline from the current-vanilla index (docs/disposable-text/
     # 043-donor-scan*.txt, 043-fullguids.txt); every donor still needs the in-game eye test.
     # Queue-gap families (same defect shape, missed by the audit's equipment-race-visual class
@@ -481,6 +483,7 @@ DRESSED = {
     # pak if the owner wants them out.
     "Githyanki_Male_Guard_Ranger_4feb6c99-2f09-4f80-bff1-0833a2fb58ea": {
         "nm": "GithM",
+        "pool": "WARRIOR",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "GUARDMELEE", "short": "GithMGuardMelee", "stats": "Githyanki_Ranger",
              "cvrid": "c217f7f3-ea9c-8a64-a658-c840cf351768", "visual": "",
@@ -498,6 +501,7 @@ DRESSED = {
     },
     "Githyanki_Female_Guard_Ranger_dc2edbd2-e404-43bf-8279-6d42ecc727e0": {
         "nm": "GithF",
+        "pool": "GISH",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "GUARDMELEE", "short": "GithFGuardMelee", "stats": "Githyanki_Ranger",
              "cvrid": "bd657508-6f0c-a48a-7619-4f50ac086a28", "visual": "",
@@ -512,6 +516,7 @@ DRESSED = {
     },
     "Halflings_Female_Guard_Melee_1884c536-0594-4747-90be-ba16a20cbc9b": {
         "nm": "HalflingF",
+        "pool": "FEMCIV",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "CIVILIAN", "short": "HalflingFCivilian", "stats": "Halfling_Melee",
              "cvrid": "8d56822f-32da-9857-548d-fa4ffa8054ba", "visual": "",
@@ -526,6 +531,7 @@ DRESSED = {
     },
     "Halflings_Male_Guild_Melee_00eb30d7-79cd-46fc-bcf7-265347630efc": {
         "nm": "HalflingMGuild",
+        "pool": "HARPER",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "REFUGEE", "short": "HalflingMGuildRefugee", "stats": "Halfling_Melee",
              "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
@@ -540,6 +546,7 @@ DRESSED = {
     },
     "HalfElves_Male_High_Guard_Melee_a5f66d31-82d5-4bb2-910b-f197a4a612e0": {
         "nm": "HalfElfM",
+        "pool": "CITYWATCH",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "HIGHCIV", "short": "HalfElfMHighCiv", "stats": "HalfElf_Melee",
              "cvrid": "5d094902-ff41-cbb8-6811-007b715719a7", "visual": "",
@@ -557,6 +564,7 @@ DRESSED = {
     },
     "HalfElves_Male_Drow_Guard_Melee_88e00187-94ae-45aa-9ced-8cdfa3a8bb8a": {
         "nm": "HalfElfMDrow",
+        "pool": "CITYWATCH",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "HIGHCIV", "short": "HalfElfMDrowHighCiv", "stats": "HalfElf_Melee",
              "cvrid": "5d094902-ff41-cbb8-6811-007b715719a7", "visual": "",
@@ -568,6 +576,7 @@ DRESSED = {
     },
     "Dwarves_Male_Hill_Guard_Melee_056c36f8-eaa6-4d85-926a-41ca66dde1b8": {
         "nm": "DwarfM",
+        "pool": "DEFENDER",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "DEFENDER", "short": "DwarfMDefender", "stats": "Dwarf_Melee",
              "cvrid": "7fa5eaf2-f2cf-8ab2-0ab1-4fa73d8fb67f", "visual": "",
@@ -582,6 +591,7 @@ DRESSED = {
     },
     "Humans_Female_Zhentarim_Ranger_7201328a-c191-4347-a00e-b909ca32e270": {
         "nm": "HumanF",
+        "pool": "RANGERB",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "DEFENDER", "short": "HumanFDefender", "stats": "Human_Ranger",
              "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
@@ -599,6 +609,7 @@ DRESSED = {
     },
     "Tieflings_Male_Asmodeus_Guard_Melee_80fa035d-5248-45c3-a9c2-1c74749833dc": {
         "nm": "TieflingM",
+        "pool": "CIVILIAN",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "CIVILIAN", "short": "TieflingMCivilian", "stats": "Tiefling_Melee",
              "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
@@ -613,6 +624,7 @@ DRESSED = {
     },
     "Tieflings_Female_Asmodeus_Zhentarim_Ranger_2032e492-461b-43c0-843f-af46edb3b76b": {
         "nm": "TieflingF",
+        "pool": "CIVILIAN",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "GUARD_RANGER", "short": "TieflingFGuardRanger", "stats": "Tiefling_Ranger",
              "cvrid": "d358b064-1cbe-0dad-c25c-41dad491d782", "visual": "",
@@ -627,6 +639,7 @@ DRESSED = {
     },
     "BASE_Elves_0bbd332f-747c-406c-b397-d2f607a49900": {
         "nm": "ElfMCommoner",
+        "pool": "CINEGEN",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "CITYWATCH", "short": "ElfMCityWatch", "stats": "Elf_Commoner",
              "cvrid": "b4ef121e-94f2-7e6f-4b4b-b840dff92082", "visual": "",
@@ -641,6 +654,7 @@ DRESSED = {
     },
     "BASE_HalfOrcs_18d1c8fb-dafe-47b6-8001-246a067451f4": {
         "nm": "HalfOrcCommoner",
+        "pool": "MELEE_M",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "MELEE_M", "short": "HalfOrcMeleeM", "stats": "HalfOrc_Melee",
              "cvrid": "815f28c9-17ff-5e92-b14b-9c28ca7ad13e", "visual": "",
@@ -652,6 +666,7 @@ DRESSED = {
     },
     "BASE_Gnomes_3906a481-1ea0-40ea-9d7c-404b8ff28218": {
         "nm": "GnomeCommoner",
+        "pool": "CIVILIAN",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "CIVILIAN", "short": "GnomeCivilian", "stats": "Gnome_Commoner",
              "cvrid": "edd389a4-24b7-4658-78d3-b3609d3b85a9", "visual": "",
@@ -666,6 +681,7 @@ DRESSED = {
     },
     "BASE_Goblins_1a1415cd-0e96-4e9f-961e-480dc29bc008": {
         "nm": "GoblinCommoner",
+        "pool": "TIER2",  # obs043 promoted (round-3 eye test)
         "variants": [
             {"label": "GUARD", "short": "GoblinGuard", "stats": "Goblin",
              "cvrid": "fd51396f-20ee-e253-0b8e-9392b4ad5dd3", "visual": "",
@@ -676,6 +692,693 @@ DRESSED = {
             {"label": "CIVILIAN", "short": "GoblinCivilian", "stats": "Goblin",
              "cvrid": "274b7ebe-4283-d824-7733-b800990abf25", "visual": "",
              "note": "obs043: Goblins_Male_Civilian body (5 slots, native EQP_Goblin_Scimitar)"},
+        ],
+    },
+    # obs043 PROMOTION (2026-12-31, owner-confirmed after the round-3 eye test): one
+    # live entry per affected pool root of each eye-tested family (89 roots total; the 14
+    # ladder hosts above only gained a `pool` key). Winner per family as eye-tested;
+    # DwarfM/HumanF role-matched (Melee->DEFENDER, Ranger->RANGERB, Caster->CIVILIAN,
+    # HumanF Guild_*->GUILD). Each minted child carries the root's OWN stats entry
+    # (audit CSV stats column, aligns with the CreatureDB inline stats), the winning
+    # donor CVRID + VisualTemplate cleared (proven obs011/012 shape), CVRID-only (no
+    # parent override - obs029 confound). Native Equipment is inherited and composes on
+    # the donor body (HumanF bows, round 3). NOT promoted (owner decisions): DwarfF 11
+    # roots + BASE_Dragonborn + BASE_Kobolds (second-cycle ladders), Meazel (L5 story
+    # root), Sahuagin/Kuotoa (intended fish-folk anatomy). Root lists:
+    # docs/disposable-text/043-promotion-plan-roots.txt.
+    "BASE_Githyanki_9ab35976-3555-4ed7-9343-7e52d8facad5": {
+        "nm": "GithMCommoner",
+        "pool": "WARRIOR",
+        "variants": [
+            {"label": "WARRIOR", "short": "GithMCommonerWarrior", "stats": "Githyanki_Commoner",
+             "cvrid": "b1e09345-43ff-f39e-aa5c-47a8500abca6", "visual": "",
+             "note": "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back)"},
+        ],
+    },
+    "Githyanki_Male_Guard_Caster_49567bbf-6d5c-4685-80ce-cde321572841": {
+        "nm": "GithMGuardCaster",
+        "pool": "WARRIOR",
+        "variants": [
+            {"label": "WARRIOR", "short": "GithMGuardCasterWarrior", "stats": "Githyanki_Caster",
+             "cvrid": "b1e09345-43ff-f39e-aa5c-47a8500abca6", "visual": "",
+             "note": "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back)"},
+        ],
+    },
+    "Githyanki_Female_Guard_Caster_1d6890c3-6973-43fe-92ad-4641921c3964": {
+        "nm": "GithFGuardCaster",
+        "pool": "GISH",
+        "variants": [
+            {"label": "GISH", "short": "GithFGuardCasterGish", "stats": "Githyanki_Caster",
+             "cvrid": "56a1a028-ee25-136d-be76-2687fe5a3e46", "visual": "",
+             "note": "obs043 promotion (owner-confirmed GithF winner): Githyanki_Female_Gish armor+coat body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Halflings_Female_FlamingFist_Melee_6414c50c-8f42-4923-9b2f-bf408846b200": {
+        "nm": "HalflingFFlamingFistMelee",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFFlamingFistMeleeFemCiv", "stats": "Halfling_Melee",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_FlamingFist_Ranger_f4a6f0cb-bafb-4e62-bfc3-15ad328631cd": {
+        "nm": "HalflingFFlamingFistRanger",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFFlamingFistRangerFemCiv", "stats": "Halfling_Ranger",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Guard_Caster_c151fed8-8992-424d-b76b-6ba0e2d5bb5d": {
+        "nm": "HalflingFGuardCaster",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFGuardCasterFemCiv", "stats": "Halfling_Caster",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Guard_Ranger_8ef7d8bf-fa69-4359-b1b6-502159d6e316": {
+        "nm": "HalflingFGuardRanger",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFGuardRangerFemCiv", "stats": "Halfling_Ranger",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Harper_Caster_fad724b7-f51b-4bf4-9c64-4213c965b96b": {
+        "nm": "HalflingFHarperCaster",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFHarperCasterFemCiv", "stats": "Halfling_Caster",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Harper_Melee_47f1d80d-8012-49ab-b547-4a453c09aa6c": {
+        "nm": "HalflingFHarperMelee",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFHarperMeleeFemCiv", "stats": "Halfling_Melee",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Harper_Ranger_875c0e77-816d-4e1d-b850-d3f1112703ef": {
+        "nm": "HalflingFHarperRanger",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFHarperRangerFemCiv", "stats": "Halfling_Ranger",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Zhentarim_Caster_5ad2752b-538c-4cf7-8cd9-45edc6e4cb20": {
+        "nm": "HalflingFZhentarimCaster",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFZhentarimCasterFemCiv", "stats": "Halfling_Caster",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Zhentarim_Melee_41efbf4e-d249-4ae0-84ca-986694804d6a": {
+        "nm": "HalflingFZhentarimMelee",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFZhentarimMeleeFemCiv", "stats": "Halfling_Melee",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Female_Zhentarim_Ranger_aecefe2c-ee84-49fc-88d0-d77e72359959": {
+        "nm": "HalflingFZhentarimRanger",
+        "pool": "FEMCIV",
+        "variants": [
+            {"label": "FEMCIV", "short": "HalflingFZhentarimRangerFemCiv", "stats": "Halfling_Ranger",
+             "cvrid": "09b051a1-1a5e-78ca-2131-2aa9883960b5", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingF winner): BASE_Halflings_Female_Civilian body (eye-tested round 3, best-looking)"},
+        ],
+    },
+    "Halflings_Male_FlamingFist_Melee_6b65c27b-7e73-401b-af63-87f9edc28f71": {
+        "nm": "HalflingMFlamingFistMelee",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMFlamingFistMeleeHarper", "stats": "Halfling_Melee",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Guard_Caster_a693fefc-49e7-42f0-b661-064bb0974527": {
+        "nm": "HalflingMGuardCaster",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMGuardCasterHarper", "stats": "Halfling_Caster",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Guard_Melee_91a91eee-e4be-49de-aec4-8cf41931b1af": {
+        "nm": "HalflingMGuardMelee",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMGuardMeleeHarper", "stats": "Halfling_Melee",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Guard_Ranger_3ada6edf-260a-4164-b05c-570d37addc59": {
+        "nm": "HalflingMGuardRanger",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMGuardRangerHarper", "stats": "Halfling_Ranger",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Guild_Ranger_97ef1168-55a9-473e-a3b5-edc973be0df0": {
+        "nm": "HalflingMGuildRanger",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMGuildRangerHarper", "stats": "Halfling_Ranger",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Harper_Caster_93d7e3e9-cee1-4314-8403-0f8259ea29ec": {
+        "nm": "HalflingMHarperCaster",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMHarperCasterHarper", "stats": "Halfling_Caster",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Harper_Ranger_cd569210-c351-4b3b-98d6-a502a8f72047": {
+        "nm": "HalflingMHarperRanger",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMHarperRangerHarper", "stats": "Halfling_Ranger",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Zhentarim_Caster_cc99709f-fdf5-42cc-9876-c6b33b34e8a4": {
+        "nm": "HalflingMZhentarimCaster",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMZhentarimCasterHarper", "stats": "Halfling_Caster",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Zhentarim_Melee_94738700-7ec7-40ff-ba45-fc97adc60144": {
+        "nm": "HalflingMZhentarimMelee",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMZhentarimMeleeHarper", "stats": "Halfling_Melee",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "Halflings_Male_Zhentarim_Ranger_b9bdf7b6-5539-42a0-ba97-a9c870e01252": {
+        "nm": "HalflingMZhentarimRanger",
+        "pool": "HARPER",
+        "variants": [
+            {"label": "HARPER", "short": "HalflingMZhentarimRangerHarper", "stats": "Halfling_Ranger",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalflingM winner): male harper body, proven live obs029 + eye-tested round 3 (ornate coat)"},
+        ],
+    },
+    "BASE_HalfElves_2fbd8b06-7c21-4be8-8de7-78d8819a05ba": {
+        "nm": "HalfElfMCommoner",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMCommonerCityWatch", "stats": "HalfElf_Commoner",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_FlamingFist_Caster_81631c30-85d5-43d5-9b90-81644e97242a": {
+        "nm": "HalfElfMFlamingFistCaster",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMFlamingFistCasterCityWatch", "stats": "HalfElf_Caster",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_FlamingFist_Melee_3176fc0a-ef22-45fc-927e-a3a21c536bca": {
+        "nm": "HalfElfMFlamingFistMelee",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMFlamingFistMeleeCityWatch", "stats": "HalfElf_Melee",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_FlamingFist_Ranger_ca0da44d-c732-42da-b24b-a73a684ec53d": {
+        "nm": "HalfElfMFlamingFistRanger",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMFlamingFistRangerCityWatch", "stats": "HalfElf_Ranger",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Guard_Caster_78350414-6ebd-4bd8-bd16-b7954051337f": {
+        "nm": "HalfElfMGuardCaster",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMGuardCasterCityWatch", "stats": "HalfElf_Caster",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Guard_Ranger_0d051913-6466-408c-ba25-39d3286b71f7": {
+        "nm": "HalfElfMGuardRanger",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMGuardRangerCityWatch", "stats": "HalfElf_Ranger",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Harper_Caster_c83c977a-a785-4b59-92df-0f9bf45e4c50": {
+        "nm": "HalfElfMHarperCaster",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMHarperCasterCityWatch", "stats": "HalfElf_Caster",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Harper_Melee_d6a4cce1-2ee5-45f6-b45c-53badbe3dc60": {
+        "nm": "HalfElfMHarperMelee",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMHarperMeleeCityWatch", "stats": "HalfElf_Melee",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Harper_Ranger_76dd9a1f-ee43-45b1-b147-1957f231ac5d": {
+        "nm": "HalfElfMHarperRanger",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMHarperRangerCityWatch", "stats": "HalfElf_Ranger",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Zhentarim_Caster_0e31d88e-2017-415f-81df-260f48cfe308": {
+        "nm": "HalfElfMZhentarimCaster",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMZhentarimCasterCityWatch", "stats": "HalfElf_Caster",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Zhentarim_Melee_c429b71c-4fc8-493e-95bf-8e0cc946e214": {
+        "nm": "HalfElfMZhentarimMelee",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMZhentarimMeleeCityWatch", "stats": "HalfElf_Melee",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_High_Zhentarim_Ranger_191a895a-06e5-4c8c-a465-6506ed54d99a": {
+        "nm": "HalfElfMZhentarimRanger",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMZhentarimRangerCityWatch", "stats": "HalfElf_Ranger",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+        ],
+    },
+    "BASE_HalfElves_Male_Drow_9335e9a8-ad69-4180-b286-6e86c8e444a9": {
+        "nm": "HalfElfMDrowCommoner",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMDrowCommonerCityWatch", "stats": "HalfDrow_Commoner",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfMDrow winner): city-watch plate on drow root - subrace mismatch OWNER-ACCEPTED (helmet hides it, eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_Drow_Guard_Caster_a552fa57-53da-474a-9849-2e7967e9f6f2": {
+        "nm": "HalfElfMDrowGuardCaster",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMDrowGuardCasterCityWatch", "stats": "HalfElf_Caster",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfMDrow winner): city-watch plate on drow root - subrace mismatch OWNER-ACCEPTED (helmet hides it, eye-tested round 3)"},
+        ],
+    },
+    "HalfElves_Male_Drow_Guard_Ranger_1070dc5a-7e1f-4385-97ab-4d16e3830b98": {
+        "nm": "HalfElfMDrowGuardRanger",
+        "pool": "CITYWATCH",
+        "variants": [
+            {"label": "CITYWATCH", "short": "HalfElfMDrowGuardRangerCityWatch", "stats": "HalfElf_Ranger",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HalfElfMDrow winner): city-watch plate on drow root - subrace mismatch OWNER-ACCEPTED (helmet hides it, eye-tested round 3)"},
+        ],
+    },
+    "Dwarves_Male_Hill_FlamingFist_Melee_fd0a956a-7522-4ee0-9f67-ae2ff33d5fb6": {
+        "nm": "DwarfMFlamingFistMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfMFlamingFistMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "7fa5eaf2-f2cf-8ab2-0ab1-4fa73d8fb67f", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_FlamingFist_Ranger_9d69a887-606c-4d33-b510-cc0dbeed425f": {
+        "nm": "DwarfMFlamingFistRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfMFlamingFistRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "fb4ef2bf-0900-14be-3043-71939d113723", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Guard_Caster_e7ee1868-f82b-4a7e-9607-81c2d398c881": {
+        "nm": "DwarfMGuardCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "DwarfMGuardCasterCivilian", "stats": "Dwarf_Caster",
+             "cvrid": "fa819f8b-5e46-e292-c1cb-4acabc5353b2", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): BASE_Dwarves_Male_Hill_Civilian body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Guard_Ranger_39880c24-9d0d-4c70-8ca0-571807fdff84": {
+        "nm": "DwarfMGuardRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfMGuardRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "fb4ef2bf-0900-14be-3043-71939d113723", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Harper_Caster_12c8155f-41ba-4b49-84f0-0e24c7c3b25e": {
+        "nm": "DwarfMHarperCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "DwarfMHarperCasterCivilian", "stats": "Dwarf_Caster",
+             "cvrid": "fa819f8b-5e46-e292-c1cb-4acabc5353b2", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): BASE_Dwarves_Male_Hill_Civilian body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Harper_Melee_8b063e91-aecd-47f4-b08c-36584da2fab4": {
+        "nm": "DwarfMHarperMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfMHarperMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "7fa5eaf2-f2cf-8ab2-0ab1-4fa73d8fb67f", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Harper_Ranger_ef6fbfe3-5f99-4d18-b8fb-9f65345056b3": {
+        "nm": "DwarfMHarperRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfMHarperRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "fb4ef2bf-0900-14be-3043-71939d113723", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Zhentarim_Caster_ef5bbd02-b7c6-45c4-8019-2eddee753cdd": {
+        "nm": "DwarfMZhentarimCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "DwarfMZhentarimCasterCivilian", "stats": "Dwarf_Caster",
+             "cvrid": "fa819f8b-5e46-e292-c1cb-4acabc5353b2", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): BASE_Dwarves_Male_Hill_Civilian body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Zhentarim_Melee_9488fd37-bc2b-4e26-9d42-4ceb33b2c452": {
+        "nm": "DwarfMZhentarimMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfMZhentarimMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "7fa5eaf2-f2cf-8ab2-0ab1-4fa73d8fb67f", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Dwarves_Male_Hill_Zhentarim_Ranger_c8b6b9a0-4924-45f6-96e6-e6fcb37a8d50": {
+        "nm": "DwarfMZhentarimRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfMZhentarimRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "fb4ef2bf-0900-14be-3043-71939d113723", "visual": "",
+             "note": "obs043 promotion (owner-confirmed DwarfM winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_FlamingFist_Melee_23390aab-1411-42de-80b9-14043cc50bc5": {
+        "nm": "HumanFFlamingFistMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "HumanFFlamingFistMeleeDefender", "stats": "Human_Melee",
+             "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_FlamingFist_Ranger_7b67816a-34e7-403d-b39d-508575c46aee": {
+        "nm": "HumanFFlamingFistRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "HumanFFlamingFistRangerRangerB", "stats": "Human_Ranger",
+             "cvrid": "3d114dfe-a60b-131d-15fc-702da2ad7cfe", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Guard_Melee_07323556-2afa-432a-872c-546277124106": {
+        "nm": "HumanFGuardMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "HumanFGuardMeleeDefender", "stats": "Human_Melee",
+             "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Guard_Ranger_fd9a7b67-8f7d-40e3-a38d-3698e2c7d317": {
+        "nm": "HumanFGuardRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "HumanFGuardRangerRangerB", "stats": "Human_Ranger",
+             "cvrid": "3d114dfe-a60b-131d-15fc-702da2ad7cfe", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Guild_Melee_827aae38-7cb2-437d-9390-88297f3811aa": {
+        "nm": "HumanFGuildMelee",
+        "pool": "GUILD",
+        "variants": [
+            {"label": "GUILD", "short": "HumanFGuildMeleeGuild", "stats": "Human_Melee",
+             "cvrid": "19b3b125-b450-15e6-20f0-11830c150741", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): Cine_Humans_Female_Guild_Melee_01 body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Guild_Ranger_d3378977-3240-4233-8f72-4970d38b1125": {
+        "nm": "HumanFGuildRanger",
+        "pool": "GUILD",
+        "variants": [
+            {"label": "GUILD", "short": "HumanFGuildRangerGuild", "stats": "Human_Ranger",
+             "cvrid": "19b3b125-b450-15e6-20f0-11830c150741", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): Cine_Humans_Female_Guild_Melee_01 body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Harper_Melee_285ac2fd-1858-470f-80f5-a120d6ffe13f": {
+        "nm": "HumanFHarperMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "HumanFHarperMeleeDefender", "stats": "Human_Melee",
+             "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Harper_Ranger_b8f53895-c394-41f9-a842-cab00cea6246": {
+        "nm": "HumanFHarperRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "HumanFHarperRangerRangerB", "stats": "Human_Ranger",
+             "cvrid": "3d114dfe-a60b-131d-15fc-702da2ad7cfe", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Ranger_B body (eye-tested round 3, clean)"},
+        ],
+    },
+    "Humans_Female_Zhentarim_Melee_3012143b-699b-4c7f-a3f8-cc0ad76e8dd2": {
+        "nm": "HumanFZhentarimMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "HumanFZhentarimMeleeDefender", "stats": "Human_Melee",
+             "cvrid": "3d78a458-34aa-9815-7dc5-9b792aff2bd0", "visual": "",
+             "note": "obs043 promotion (owner-confirmed HumanF winner): FlamingFist_Melee_Defender body (eye-tested round 3, clean)"},
+        ],
+    },
+    "BASE_Tieflings_67432cf5-52a4-4ca9-bba6-d6103869cc44": {
+        "nm": "TieflingMCommoner",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMCommonerCivilian", "stats": "Tiefling_Commoner",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_FlamingFist_Caster_17edfd5e-5686-430f-a0f8-2e079757022b": {
+        "nm": "TieflingMFlamingFistCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMFlamingFistCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Guard_Caster_806815fc-a6ae-4ad0-b928-10c189597abb": {
+        "nm": "TieflingMGuardCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMGuardCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Guard_Ranger_eb7dcd02-4507-49b7-8d53-44bceae7e24d": {
+        "nm": "TieflingMGuardRanger",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMGuardRangerCivilian", "stats": "Tiefling_Ranger",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Harper_Caster_f8f24658-168a-4949-b0a1-52e8f639ee0c": {
+        "nm": "TieflingMHarperCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMHarperCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Harper_Melee_51e399b3-7537-4f82-8f4b-484904957e32": {
+        "nm": "TieflingMHarperMelee",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMHarperMeleeCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Harper_Ranger_97d940b7-0907-43b5-8161-995c79190601": {
+        "nm": "TieflingMHarperRanger",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMHarperRangerCivilian", "stats": "Tiefling_Ranger",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Zhentarim_Caster_a0a33e44-6769-40c7-8927-a0140d7b2076": {
+        "nm": "TieflingMZhentarimCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMZhentarimCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Zhentarim_Melee_8921c09f-a1a8-4d64-af22-d59675eada68": {
+        "nm": "TieflingMZhentarimMelee",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMZhentarimMeleeCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Male_Asmodeus_Zhentarim_Ranger_ec350ba3-3d82-4f84-9375-5eae885b9ae0": {
+        "nm": "TieflingMZhentarimRanger",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingMZhentarimRangerCivilian", "stats": "Tiefling_Ranger",
+             "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_FlamingFist_Caster_e5f80c42-f6d1-4914-9fd6-685fb58c2574": {
+        "nm": "TieflingFFlamingFistCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFFlamingFistCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Guard_Caster_95a5fe31-72d7-4443-bc35-5ff2b8756995": {
+        "nm": "TieflingFGuardCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFGuardCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Guard_Melee_fc3ff4f7-eff0-4512-a82d-2bac0336f76a": {
+        "nm": "TieflingFGuardMelee",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFGuardMeleeCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Harper_Caster_8772125c-20aa-4f87-bfd9-cb9552047924": {
+        "nm": "TieflingFHarperCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFHarperCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Harper_Melee_9f14b510-297a-43db-b784-f7c784117013": {
+        "nm": "TieflingFHarperMelee",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFHarperMeleeCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Harper_Ranger_76c8a05f-5491-411d-97e7-c199e65384c0": {
+        "nm": "TieflingFHarperRanger",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFHarperRangerCivilian", "stats": "Tiefling_Ranger",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Zhentarim_Caster_adab2bae-489d-4d4d-b477-fb5af4c7ddd2": {
+        "nm": "TieflingFZhentarimCaster",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFZhentarimCasterCivilian", "stats": "Tiefling_Caster",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
+        ],
+    },
+    "Tieflings_Female_Asmodeus_Zhentarim_Melee_9905008a-3f70-477d-82e3-312b8cbab480": {
+        "nm": "TieflingFZhentarimMelee",
+        "pool": "CIVILIAN",
+        "variants": [
+            {"label": "CIVILIAN", "short": "TieflingFZhentarimMeleeCivilian", "stats": "Tiefling_Melee",
+             "cvrid": "c6077438-66ea-0737-36f6-b9f3e1f39382", "visual": "",
+             "note": "obs043 promotion (owner-confirmed TieflingF winner): Tieflings_Female_Asmodeus_Civilian body (eye-tested round 3, best match)"},
         ],
     },
 }

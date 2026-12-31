@@ -96,6 +96,7 @@ file before acting on any of these.
 - ⚠️ Spawn location rules = shared `ChaosLocationGate` (Common.lua) — wild + nemesis use the
   same pipeline; add safe havens to the Common.lua pattern lists, never per-channel. Nemesis
   difficulty = in-game knob `Chaos Tune: Nemesis Tier` (Easy/Normal/Hard; Normal = sweet spot).
+- ⚠️ `pack_mod.sh` rebuilds on EVERY invocation and divine paks are NOT byte-stable — run it once per candidate, hash immediately, never re-run for log inspection; verify the INSTALLED file (GOTCHAS §21).
 - ⚠️ Proton: `WINEDLLOVERRIDES="DWrite.dll=n,b"` to launch; black screen → **Borderless
   window**; live load order = `PlayerProfiles/Public/modsettings.lsx` (base module GustavX).
 - Loaded mod = modded save (achievements off — owner-accepted).

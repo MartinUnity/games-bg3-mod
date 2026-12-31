@@ -1938,3 +1938,20 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   silently — probe pcall swallowed the error; logging gap to fix).
 - Probe hygiene gaps found: vit component scan logs nothing on failure; eastatus must run
   on a fresh mob; always run cleanup (probe boar left alive in the save).
+
+## 21. Divine pak rebuilds are NOT byte-stable — hash the candidate once, never re-run the packer (2026-12-31, obs043 promotion)
+- `tools/pack_mod.sh` rebuilds the pak from source on EVERY invocation (even when you only
+  wanted to re-read the audit output). Two builds of identical source produced different
+  bytes: 957,403 B `27ec5775…` vs 957,081 B `fe89b87b…` (observed during the obs043
+  promotion install). Timestamp/header encoding differences change size, not just hash.
+- Rule: run the packer exactly ONCE per candidate → sha256sum the artifact immediately →
+  extraction-verify THOSE bytes → install THOSE bytes. Never re-invoke pack_mod.sh to
+  "just check the log" afterwards (pipe the first run's full output to a file instead).
+  Never cite a hash taken from an earlier build; after any rebuild, re-hash and re-verify.
+- Install-time verification must extract THE INSTALLED FILE (profile copy), not the build
+  dir copy — that is what caught the wrong-hash record during obs043 (record:
+  build/obs043-promotion/install-verification.md).
+- divine.sh syntax that works: `tools/divine.sh -g bg3 -a list-package|extract-package|
+  convert-resource -s <abs> -d <abs>` (the `--action=` form in the script header comment is
+  stale/wrong; `convert-resource` does lsf→lsx round-trips, `convert-lsf` is not a valid
+  action name).

@@ -82,10 +82,10 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(parent["stats"], "CHAOST_fighter_dual_L8")
         self.assertEqual(parent["cvrid"], PARENT_CVRID)
         self.assertNotIn("equipment", parent)
-        self.assertEqual(len(G.DRESSED), 36)          # 22 pre-obs043 + 14 obs043 systemic ladders
-        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 83)  # 40 + 43 obs043
-        self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 13)
-        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 23)
+        self.assertEqual(len(G.DRESSED), 111)         # 22 pre-obs043 + 14 ladders + 75 promoted
+        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 158)  # 83 + 75 promoted
+        self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 102)  # 13 + 89 obs043 live
+        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 9)
 
     def test_base_id_matches_the_real_chaost_parent(self):
         source = Path(G.WS) / "Public" / "ChaosReinforcements" / "RootTemplates" / "ChaosTeams.lsx"
@@ -180,52 +180,58 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(tagged, [("H2Female", "F-REFUGEE-ICON"), ("H2Female", "F-CIVILIAN-ICON")])
         self.assertNotIn("h2female", ICON_FILTER.lower())  # existing !chaos_look H2Female fragment stays unique
 
-    def test_obs043_systemic_ladders_are_probe_only_with_exact_scope(self):
-        """obs043: 14 body-family ladders over the ~80 naked/torso-only pool roots.
+    def test_obs043_systemic_ladders_promoted_with_exact_scope(self):
+        """obs043: 14 body-family ladders over the 89 naked/torso-only pool roots, PROMOTED
+        after the round-3 eye test (owner-confirmed winners, 2026-12-31).
 
-        Every entry is probe-only (no `pool` key -> never joins CHAOS_DRESSED), keyed by a real
-        CreatureDB pool id, CVRID-only donor swaps with VisualTemplate cleared, plus two
-        SPAWNEQP no-EquipMob diagnostics (spawn-time EQP_Leather, VisualTemplate inherited).
+        Every ladder host carries a `pool` key (live winner) and 75 single-winner entries cover
+        the remaining affected roots: one minted child per root carrying the root's OWN stats
+        entry, the winning donor CVRID + VisualTemplate cleared, CVRID-only (no parent
+        override). The ladders stay as !chaos_look probes; the two SPAWNEQP no-EquipMob
+        diagnostics remain on GithM/HalfElfM. Second cycle (owner-decided, not built yet):
+        DwarfF (11 roots), BASE_Dragonborn, BASE_Kobolds.
         """
         expected = {
             "GithM": ("Githyanki_Male_Guard_Ranger_4feb6c99-2f09-4f80-bff1-0833a2fb58ea",
-                      "Githyanki_Ranger", ["GUARDMELEE", "WARRIOR", "GISH", "SPAWNEQP"]),
+                      "Githyanki_Ranger", "WARRIOR",
+                      ["GUARDMELEE", "WARRIOR", "GISH", "SPAWNEQP"]),
             "GithF": ("Githyanki_Female_Guard_Ranger_dc2edbd2-e404-43bf-8279-6d42ecc727e0",
-                      "Githyanki_Ranger", ["GUARDMELEE", "WARRIOR", "GISH"]),
+                      "Githyanki_Ranger", "GISH", ["GUARDMELEE", "WARRIOR", "GISH"]),
             "HalflingF": ("Halflings_Female_Guard_Melee_1884c536-0594-4747-90be-ba16a20cbc9b",
-                          "Halfling_Melee", ["CIVILIAN", "REFUGEE", "FEMCIV"]),
+                          "Halfling_Melee", "FEMCIV", ["CIVILIAN", "REFUGEE", "FEMCIV"]),
             "HalflingMGuild": ("Halflings_Male_Guild_Melee_00eb30d7-79cd-46fc-bcf7-265347630efc",
-                               "Halfling_Melee", ["REFUGEE", "CIVILIAN", "HARPER"]),
+                               "Halfling_Melee", "HARPER", ["REFUGEE", "CIVILIAN", "HARPER"]),
             "HalfElfM": ("HalfElves_Male_High_Guard_Melee_a5f66d31-82d5-4bb2-910b-f197a4a612e0",
-                         "HalfElf_Melee", ["HIGHCIV", "WOODCIV", "CITYWATCH", "SPAWNEQP"]),
+                         "HalfElf_Melee", "CITYWATCH",
+                         ["HIGHCIV", "WOODCIV", "CITYWATCH", "SPAWNEQP"]),
             "HalfElfMDrow": ("HalfElves_Male_Drow_Guard_Melee_88e00187-94ae-45aa-9ced-8cdfa3a8bb8a",
-                             "HalfElf_Melee", ["HIGHCIV", "CITYWATCH"]),
+                             "HalfElf_Melee", "CITYWATCH", ["HIGHCIV", "CITYWATCH"]),
             "DwarfM": ("Dwarves_Male_Hill_Guard_Melee_056c36f8-eaa6-4d85-926a-41ca66dde1b8",
-                       "Dwarf_Melee", ["DEFENDER", "RANGERB", "CIVILIAN"]),
+                       "Dwarf_Melee", "DEFENDER", ["DEFENDER", "RANGERB", "CIVILIAN"]),
             "HumanF": ("Humans_Female_Zhentarim_Ranger_7201328a-c191-4347-a00e-b909ca32e270",
-                       "Human_Ranger", ["DEFENDER", "RANGERB", "GUILD", "CIVILIAN"]),
+                       "Human_Ranger", "RANGERB", ["DEFENDER", "RANGERB", "GUILD", "CIVILIAN"]),
             "TieflingM": ("Tieflings_Male_Asmodeus_Guard_Melee_80fa035d-5248-45c3-a9c2-1c74749833dc",
-                          "Tiefling_Melee", ["CIVILIAN", "GUARD_F", "CINEGEN"]),
+                          "Tiefling_Melee", "CIVILIAN", ["CIVILIAN", "GUARD_F", "CINEGEN"]),
             "TieflingF": ("Tieflings_Female_Asmodeus_Zhentarim_Ranger_2032e492-461b-43c0-843f-af46edb3b76b",
-                          "Tiefling_Ranger", ["GUARD_RANGER", "CIVILIAN", "CINEGEN"]),
+                          "Tiefling_Ranger", "CIVILIAN", ["GUARD_RANGER", "CIVILIAN", "CINEGEN"]),
             "ElfMCommoner": ("BASE_Elves_0bbd332f-747c-406c-b397-d2f607a49900",
-                             "Elf_Commoner", ["CITYWATCH", "PRIEST", "CINEGEN"]),
+                             "Elf_Commoner", "CINEGEN", ["CITYWATCH", "PRIEST", "CINEGEN"]),
             "HalfOrcCommoner": ("BASE_HalfOrcs_18d1c8fb-dafe-47b6-8001-246a067451f4",
-                                "HalfOrc_Melee", ["MELEE_M", "MELEE_F"]),
+                                "HalfOrc_Melee", "MELEE_M", ["MELEE_M", "MELEE_F"]),
             "GnomeCommoner": ("BASE_Gnomes_3906a481-1ea0-40ea-9d7c-404b8ff28218",
-                              "Gnome_Commoner", ["CIVILIAN", "REGCIV", "DEEPCIV"]),
+                              "Gnome_Commoner", "CIVILIAN", ["CIVILIAN", "REGCIV", "DEEPCIV"]),
             "GoblinCommoner": ("BASE_Goblins_1a1415cd-0e96-4e9f-961e-480dc29bc008",
-                               "Goblin", ["GUARD", "TIER2", "CIVILIAN"]),
+                               "Goblin", "TIER2", ["GUARD", "TIER2", "CIVILIAN"]),
         }
         entries = {e["nm"]: (pid, e) for pid, e in G.DRESSED.items() if e["nm"] in expected}
         self.assertEqual(set(entries), set(expected))
         creature_db = (Path(G.WS) / "Mods" / "ChaosReinforcements" / "ScriptExtender" / "Lua" /
                        "Server" / "CreatureDB.lua").read_text()
-        for nm, (pool_id, stats, labels) in expected.items():
+        for nm, (pool_id, stats, winner, labels) in expected.items():
             pid, entry = entries[nm]
             self.assertEqual(pid, pool_id)
             self.assertIn(f'id = "{pool_id}"', creature_db)   # host is a real pool root
-            self.assertNotIn("pool", entry)                   # probe-only: never live
+            self.assertEqual(entry.get("pool"), winner)       # PROMOTED: live winner
             self.assertEqual([v["label"] for v in entry["variants"]], labels)
             for v in entry["variants"]:
                 self.assertEqual(v["stats"], stats)
@@ -242,6 +248,66 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual([e["nm"] for e in G.DRESSED.values()
                           if any(v["label"] == "SPAWNEQP" for v in e["variants"])],
                          ["GithM", "HalfElfM"])
+        # 75 single-winner promotion entries: one per remaining affected root (14 hosts + 75
+        # = the 89 eye-tested roots; owner-confirmed winners, round-3 eye test 2026-12-31)
+        promo = {pid: e for pid, e in G.DRESSED.items()
+                 if e["variants"][0]["note"].startswith("obs043 promotion")}
+        self.assertEqual(len(promo), 75)
+        for pid, e in promo.items():
+            self.assertEqual(len(e["variants"]), 1)
+            v = e["variants"][0]
+            self.assertEqual(e.get("pool"), v["label"])       # live
+            self.assertEqual(v.get("visual"), "")             # cleared
+            self.assertNotIn("parent", v)                     # CVRID-only
+            self.assertNotIn("equipment", v)                  # native Equipment inherited
+            self.assertNotIn(v["cvrid"], G.BAD_DONORS)
+            self.assertIn(f'id = "{pid}"', creature_db)        # real pool root
+        # spot-check family + role-matched winners carry the root's OWN stats entry
+        WARRIOR = "b1e09345-43ff-f39e-aa5c-47a8500abca6"
+        CITYWATCH = "c352110b-1462-c45e-5697-dc244e948a91"
+        spots = {
+            "BASE_Githyanki_9ab35976-3555-4ed7-9343-7e52d8facad5":
+                ("GithMCommoner", "WARRIOR", "Githyanki_Commoner", WARRIOR),
+            "Githyanki_Male_Guard_Caster_49567bbf-6d5c-4685-80ce-cde321572841":
+                ("GithMGuardCaster", "WARRIOR", "Githyanki_Caster", WARRIOR),
+            "Halflings_Female_Zhentarim_Caster_5ad2752b-538c-4cf7-8cd9-45edc6e4cb20":
+                ("HalflingFZhentarimCaster", "FEMCIV", "Halfling_Caster",
+                 "09b051a1-1a5e-78ca-2131-2aa9883960b5"),
+            "Halflings_Male_Zhentarim_Ranger_b9bdf7b6-5539-42a0-ba97-a9c870e01252":
+                ("HalflingMZhentarimRanger", "HARPER", "Halfling_Ranger",
+                 "a682a222-2d89-ccd5-569a-6c20fc482565"),
+            "BASE_HalfElves_2fbd8b06-7c21-4be8-8de7-78d8819a05ba":
+                ("HalfElfMCommoner", "CITYWATCH", "HalfElf_Commoner", CITYWATCH),
+            "HalfElves_Male_High_Harper_Ranger_76dd9a1f-ee43-45b1-b147-1957f231ac5d":
+                ("HalfElfMHarperRanger", "CITYWATCH", "HalfElf_Ranger", CITYWATCH),
+            "HalfElves_Male_Drow_Guard_Ranger_1070dc5a-7e1f-4385-97ab-4d16e3830b98":
+                ("HalfElfMDrowGuardRanger", "CITYWATCH", "HalfElf_Ranger", CITYWATCH),
+            "Dwarves_Male_Hill_Guard_Caster_e7ee1868-f82b-4a7e-9607-81c2d398c881":
+                ("DwarfMGuardCaster", "CIVILIAN", "Dwarf_Caster",
+                 "fa819f8b-5e46-e292-c1cb-4acabc5353b2"),
+            "Dwarves_Male_Hill_Guard_Ranger_39880c24-9d0d-4c70-8ca0-571807fdff84":
+                ("DwarfMGuardRanger", "RANGERB", "Dwarf_Ranger",
+                 "fb4ef2bf-0900-14be-3043-71939d113723"),
+            "Humans_Female_Guild_Melee_827aae38-7cb2-437d-9390-88297f3811aa":
+                ("HumanFGuildMelee", "GUILD", "Human_Melee",
+                 "19b3b125-b450-15e6-20f0-11830c150741"),
+            "Humans_Female_Guard_Ranger_fd9a7b67-8f7d-40e3-a38d-3698e2c7d317":
+                ("HumanFGuardRanger", "RANGERB", "Human_Ranger",
+                 "3d114dfe-a60b-131d-15fc-702da2ad7cfe"),
+            "BASE_Tieflings_67432cf5-52a4-4ca9-bba6-d6103869cc44":
+                ("TieflingMCommoner", "CIVILIAN", "Tiefling_Commoner",
+                 "be6f2283-b6e7-8298-4224-0d76b44f9161"),
+            "Tieflings_Female_Asmodeus_Harper_Melee_9f14b510-297a-43db-b784-f7c784117013":
+                ("TieflingFHarperMelee", "CIVILIAN", "Tiefling_Melee",
+                 "c6077438-66ea-0737-36f6-b9f3e1f39382"),
+        }
+        for pid, (nm, label, stats, cvrid) in spots.items():
+            self.assertIn(pid, promo)
+            e = promo[pid]
+            self.assertEqual(e["nm"], nm)
+            self.assertEqual(e["pool"], label)
+            self.assertEqual(e["variants"][0]["stats"], stats)
+            self.assertEqual(e["variants"][0]["cvrid"], cvrid)
 
     def test_generation_is_deterministic_and_never_promotes_the_probe(self):
         old_out_tpl, old_out_lua = G.OUT_TPL, G.OUT_LUA
@@ -259,7 +325,7 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 83)
+                self.assertEqual(len(nodes), 158)
                 heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
                 self.assertEqual(heavy["Equipment"], "EQP_Splint")
                 self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
@@ -316,17 +382,17 @@ class LookTemplateTests(unittest.TestCase):
                 live_section = lua.split("CHAOS_LOOK = {", 1)[0]
                 self.assertNotIn(BASE_ID, live_section)
                 mapping_lines = [line for line in live_section.splitlines() if line.lstrip().startswith('["')]
-                self.assertEqual(len(mapping_lines), 13)
+                self.assertEqual(len(mapping_lines), 102)   # 13 pre-obs043 + 89 promoted
                 probe_ids = {pool_id for pool_id, entry in G.DRESSED.items() if "pool" not in entry}
-                self.assertEqual(len(probe_ids), 23)
+                self.assertEqual(len(probe_ids), 9)   # 14 obs043 hosts promoted to live
                 for probe_id in sorted(probe_ids):
                     self.assertNotIn(probe_id, live_section)
                 for pool_id, entry in G.DRESSED.items():
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)
                 look_entries = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "', lua, re.M)
-                self.assertEqual(len(look_entries), 37)   # 23 pre-obs043 + 14 obs043 family ladders
-                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 38)))
+                self.assertEqual(len(look_entries), 112)  # 37 pre-promotion + 75 promoted roots
+                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 113)))
                 self.assertEqual(sum(row[1].startswith("H2") for row in look_entries), 9)
                 self.assertEqual(look_entries[-1][1], ICON_FILTER)
                 self.assertEqual(look_entries[-1][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
