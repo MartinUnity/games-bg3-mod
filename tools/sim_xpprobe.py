@@ -180,6 +180,30 @@ function simHasTimer(ms)
     for _, t in ipairs(rec.timers) do if t.ms == ms then return true end end
     return false
 end
+-- fire every pending timer EXCEPT the 30 s watchdogs, in ascending-ms order
+-- (leaves earlier runs' watchdogs pending to test the generation guard)
+function simFireAllButWatchdog()
+    while true do
+        local bi, bms = nil, nil
+        for i, t in ipairs(rec.timers) do
+            if t.ms ~= 30000 and (bms == nil or t.ms < bms) then bi, bms = i, t.ms end
+        end
+        if not bi then return end
+        local t = table.remove(rec.timers, bi)
+        t.fn()
+    end
+end
+-- fire the FIRST pending timer with the given ms (true if one existed)
+function simFireWhere(ms)
+    for i, t in ipairs(rec.timers) do
+        if t.ms == ms then
+            local t2 = table.remove(rec.timers, i)
+            t2.fn()
+            return true
+        end
+    end
+    return false
+end
 function simCalls() return table.concat(rec.calls, " | ") end
 function simResetCalls() rec.calls = {} end
 function simLog() return rec.files["ChaosReinforcements.log"] or "" end
@@ -406,6 +430,35 @@ def main():
     check("van: RUN COMPLETE logged", "RUN COMPLETE" in log)
     check("van: pre-swap verified against GetStatString",
           "pre-swap verified" in log or "WARNING pre-swapped" in log)
+
+    # ---- stale watchdog from an earlier run must not cross into a new run -----
+    # (obs044-2 live finding: the old global-busy watchdog fired during the next
+    # run and crossed the restore chain; the generation guard must prevent it.
+    # The stale watchdog must fire while run B is MID-FLIGHT — in the real log
+    # the owner started run B ~20-30 s after run A, so A's 30 s watchdog landed
+    # inside B's ~10 s chain. Firing everything in ms order would let B finish
+    # first and never exercise the bug.)
+    # NB: flush() rewrites the FULL log history each line — use offset tails.
+    gg.simResetWorld()
+    gg.simResetCalls()
+    log_len = len(gg.simLog())
+    lua("XPProbeRun('miniboss', '1', 'pre')")   # run A
+    gg.simFireAllButWatchdog()                   # A completes; A's watchdog stays pending
+    check("stale: run A completed with its watchdog still pending",
+          "RUN COMPLETE" in gg.simLog()[log_len:] and lua("simHasTimer(30000)"))
+    lua("XPProbeRun('zero', '1', 'pre')")       # run B starts (busy=true, gen bumped)
+    check("stale: run B settle timer pending", lua("simFireWhere(1000)"))  # B mid-flight now
+    check("stale: run B kill timer armed (mid-flight)", lua("simHasTimer(1500)"))
+    check("stale: firing the earlier run's stale watchdog now", lua("simFireWhere(30000)"))
+    tail = gg.simLog()[log_len:]
+    check("stale: earlier run's watchdog did NOT fire into run B",
+          "WATCHDOG" not in tail, tail[-300:])
+    fire_all_timers()                            # drain B's remaining chain + watchdogs
+    tail = gg.simLog()[log_len:]
+    check("stale: run B completed normally",
+          "RUN COMPLETE - run zero rung 1 pre" in tail, tail[-200:])
+    check("stale: entry restored to Miniboss after run B",
+          lua("SIM.stats['CHAOST_fighter_brute_L1'].XPReward") == "206b753f-bc3b-46af-98b9-0c711d98c678")
 
     # ---- summary -----------------------------------------------------------------
     failed = [r for r in results if not r[1]]

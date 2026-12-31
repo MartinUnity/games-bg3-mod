@@ -2032,3 +2032,18 @@ screenshots: docs/disposable-text/screenshots/042-1/.
 - Quirk: `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
   every obs044 read (27214->27504, both fields) — do not treat cur/next as
   progress/requirement without care (nemesis XP pacing reads cur/next).
+- ⚠️ obs044 round 2 (log 044-2-limit-xp-options.log) — PRE-SPAWN SWAPS WORK:
+  `run zero 1 pre` paid +0, `run custom 1 pre` paid +7 (the mod-pak
+  CHAOS_XP_PROBE node merges + resolves), `van zero`/`van custom` on the vanilla
+  Boar entry paid +0/+7 vs its Pack baseline. So: (a) the tier knob swaps
+  entry GUIDs BEFORE CreateAtObject (at tier change + on load; mobs already
+  alive keep their spawn-time rate); (b) FULL coverage is feasible via a
+  swap->spawn->restore window around each vanilla-template spawn (our spawn
+  sites: Chaos.lua spawnCreature, Wild.lua, Nemesis.lua) — no clawback needed;
+  (c) custom ExperienceRewards nodes shipped in our own pak's Levelmaps work.
+- ⚠️ Timer hygiene landmine (obs044-2): long-lived timers must be guarded by a
+  PER-RUN GENERATION counter, not a global busy flag — a previous run's 30 s
+  watchdog fired during the next run and crossed the restore chain (results
+  stayed valid only because every mob had snapshotted first). Pattern:
+  Nemesis.lua fleePoll's generation counter; sim regression test in
+  tools/sim_xpprobe.py (validated against unfixed code).

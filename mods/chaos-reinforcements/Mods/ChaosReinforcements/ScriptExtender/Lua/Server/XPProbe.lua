@@ -83,6 +83,11 @@ local XP_WATCHDOG_MS = 30000                 -- force-clear a stuck run (timers 
 
 local xpBusy = false
 local xpPending = nil   -- { stat=..., guid=... } original captured, restore pending
+local xpGen = 0         -- run generation: invalidates stale timers from earlier
+                        -- runs (obs044-2: a previous run's 30 s watchdog fired
+                        -- during the next run and crossed the restore chain —
+                        -- same pattern as Nemesis.lua fleePoll's generation
+                        -- counter; EVERY run timer must check its gen)
 
 local function xpSafe(v)   -- safe tostring
     local ok, t = pcall(tostring, v)
@@ -215,7 +220,7 @@ end
 
 -- shared measurement tail: 1-HP setup -> auto-kill -> XP polls -> restore ->
 -- corpse cleanup. label = free-text run identifier for the COMPLETE line.
-local function xpMeasureTail(host, mob, before, label)
+local function xpMeasureTail(host, mob, before, label, gen)
     local hp, hpSrc = xpReadHp(mob)
     if hp and hp > 1 then
         pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
@@ -224,11 +229,13 @@ local function xpMeasureTail(host, mob, before, label)
         log("xpprobe: HP not ready (", xpSafe(hp), ") - auto-kill uses 999999")
     end
     pcall(Ext.Timer.WaitForRealtime, XP_KILL_MS, function ()
+        if gen ~= xpGen then return end   -- stale timer from an earlier run
         pcall(Osi.ApplyDamage, mob, 999999, "Bludgeoning", host)
         log("xpprobe: auto-kill sent (999999 bludgeoning)")
         for _, ms in ipairs(XP_POLL_MS) do
             local delay = ms   -- per-iteration capture for the closure
             pcall(Ext.Timer.WaitForRealtime, delay, function ()
+                if gen ~= xpGen then return end   -- stale timer
                 local okD, dead = pcall(Osi.IsDead, mob)
                 log("xpprobe: @kill+", delay, "ms IsDead=",
                     (okD and xpSafe(dead) or "threw"),
@@ -236,6 +243,7 @@ local function xpMeasureTail(host, mob, before, label)
             end)
         end
         pcall(Ext.Timer.WaitForRealtime, XP_RESTORE_MS, function ()
+            if gen ~= xpGen then return end   -- stale timer
             xpRestore("end-of-run")
             local okX, xerr = pcall(Osi.RequestDeleteTemporary, mob)
             log("xpprobe: corpse cleanup ok=", xpSafe(okX),
@@ -249,7 +257,7 @@ end
 -- spawn + verify + measure. mode "pre": caller already swapped statNamePre
 -- before CreateAtObject (round-2 decisive path); mode "post": swap after spawn
 -- using the GetStatString read (round-1 behavior, A/B control).
-local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode, label)
+local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode, label, gen)
     local before = xpSnap()
     log("xpprobe: party XP before:", xpDump(before))
     local okC, mob = pcall(Osi.CreateAtObject, templateId, host, 1, 0, "", 1)
@@ -263,6 +271,7 @@ local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, targ
     pcall(Osi.SetCanFight, mob, 0)   -- neutral: never fights back (fleetest pattern)
     -- watchdog: timers die on a level transition; never leave busy stuck
     pcall(Ext.Timer.WaitForRealtime, XP_WATCHDOG_MS, function ()
+        if gen ~= xpGen then return end   -- stale watchdog from an earlier run
         if xpBusy then
             log("xpprobe: WATCHDOG - run timed out (level change?); force-clearing busy")
             xpRestore("watchdog")
@@ -270,6 +279,7 @@ local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, targ
         end
     end)
     pcall(Ext.Timer.WaitForRealtime, XP_SETTLE_MS, function ()
+        if gen ~= xpGen then return end   -- stale timer
         local okS, statName = pcall(Osi.GetStatString, mob)
         statName = (okS and type(statName) == "string" and statName ~= "") and statName or nil
         local okML, mlvl = pcall(Osi.GetLevel, mob)
@@ -287,7 +297,7 @@ local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, targ
         else
             log("xpprobe: no stats name - kill measures the UNSWAPPED rate")
         end
-        xpMeasureTail(host, mob, before, label)
+        xpMeasureTail(host, mob, before, label, gen)
     end)
 end
 
@@ -333,6 +343,8 @@ function XPProbeRun(rewardName, rungArg, mode)
         return
     end
     local templateId = list[1]
+    xpGen = xpGen + 1
+    local gen = xpGen
     -- deterministic stats entry name: the generator guarantees template
     -- CHAOST_<build>_L<rung>_<race>_<sex> carries Stats CHAOST_<build>_L<rung>
     local statNamePre = "CHAOST_" .. XP_PROBE_BUILD .. "_L" .. rung
@@ -341,7 +353,7 @@ function XPProbeRun(rewardName, rungArg, mode)
         xpArmSwap(statNamePre, target, XP_REWARD_GUIDS.miniboss)
     end
     xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode,
-        "run " .. rewardName .. " rung " .. rung .. " " .. mode)
+        "run " .. rewardName .. " rung " .. rung .. " " .. mode, gen)
 end
 
 function XPProbeVan(rewardName)
@@ -350,8 +362,9 @@ function XPProbeVan(rewardName)
     log("xpprobe: template=", XP_VAN_TEMPLATE, "| pre-swap entry=", XP_VAN_STAT,
         "(vanilla original = Pack", XP_VAN_ORIGINAL .. ")")
     xpArmSwap(XP_VAN_STAT, target, XP_VAN_ORIGINAL)
+    xpGen = xpGen + 1
     xpSpawnAndMeasure(host, px, py, pz, XP_VAN_TEMPLATE, XP_VAN_STAT, target, "pre",
-        "van " .. rewardName)
+        "van " .. rewardName, xpGen)
 end
 
 function XPProbeStatus()
