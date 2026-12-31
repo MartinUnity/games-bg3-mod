@@ -936,6 +936,44 @@
 						</children>
 					</node>
 					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFFlamingFistMeleeDefender" />
+						<attribute id="MapKey" type="FixedString" value="43592c88-c7ad-5046-8948-9fb7f6332d11" />
+						<attribute id="ParentTemplateId" type="FixedString" value="26102b03-9e5c-400d-8174-1af60192ad31" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="5470ebb9-b1ab-1b6d-bbef-e0f2951f124c" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFGuardCasterCasterB" />
+						<attribute id="MapKey" type="FixedString" value="3313d1ef-e39e-56c0-a9ff-8504b363b253" />
+						<attribute id="ParentTemplateId" type="FixedString" value="23638530-bd4d-4b3a-b8ff-8094c4ad4f9b" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="cc8c1fda-ba55-a65e-bdea-7252e6f66661" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
 						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFDefender" />
 						<attribute id="MapKey" type="FixedString" value="a727c252-e732-596f-a102-17255a64353e" />
 						<attribute id="ParentTemplateId" type="FixedString" value="5a03ee6c-fc5e-46b9-90c4-63021fce1420" />
@@ -1001,6 +1039,158 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="cc8c1fda-ba55-a65e-bdea-7252e6f66661" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFGuardRangerRangerB" />
+						<attribute id="MapKey" type="FixedString" value="a5a93b85-b4ef-5cf4-a4d0-1c17164c9610" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d7c250e0-95d1-456b-94a5-b641b719fd09" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="f29cc99a-458b-a862-21b8-9d46b095d185" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFGuildMeleeDefender" />
+						<attribute id="MapKey" type="FixedString" value="12ad6378-9e92-59fe-a299-feffaa7a1c4f" />
+						<attribute id="ParentTemplateId" type="FixedString" value="aeae5751-315a-492c-af02-f89e91479978" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="5470ebb9-b1ab-1b6d-bbef-e0f2951f124c" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFHarperCasterCasterB" />
+						<attribute id="MapKey" type="FixedString" value="c787114a-5225-5d31-ae20-7e63f5458b80" />
+						<attribute id="ParentTemplateId" type="FixedString" value="423a17fc-75e9-4a50-8967-cad670f6d6e8" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="cc8c1fda-ba55-a65e-bdea-7252e6f66661" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFHarperMeleeDefender" />
+						<attribute id="MapKey" type="FixedString" value="67be3d40-166b-54b3-8a6c-d4cb10b26864" />
+						<attribute id="ParentTemplateId" type="FixedString" value="2e5a928b-e6a6-43be-aecc-c59dc1202d2f" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="5470ebb9-b1ab-1b6d-bbef-e0f2951f124c" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFHarperRangerRangerB" />
+						<attribute id="MapKey" type="FixedString" value="b92aba7e-40df-5710-9831-6bac3079a809" />
+						<attribute id="ParentTemplateId" type="FixedString" value="dc2909fb-1335-4b89-9042-b3a4aa5aa05a" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="f29cc99a-458b-a862-21b8-9d46b095d185" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFZhentarimCasterCasterB" />
+						<attribute id="MapKey" type="FixedString" value="ecb08b61-4c2d-506f-8ea7-c0bbd8a2f122" />
+						<attribute id="ParentTemplateId" type="FixedString" value="ae65a281-41f2-4111-bf06-aef2afa4f8e6" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="cc8c1fda-ba55-a65e-bdea-7252e6f66661" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFZhentarimMeleeDefender" />
+						<attribute id="MapKey" type="FixedString" value="275931a3-2271-55b2-b4f1-d8f662378d46" />
+						<attribute id="ParentTemplateId" type="FixedString" value="4d6586ad-7bf3-4170-add4-2025044ffd8f" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="5470ebb9-b1ab-1b6d-bbef-e0f2951f124c" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_DwarfFZhentarimRangerRangerB" />
+						<attribute id="MapKey" type="FixedString" value="aa52a112-ea47-5a32-9686-417014626b43" />
+						<attribute id="ParentTemplateId" type="FixedString" value="467c88c9-d38a-4781-be2c-d4e69e405546" />
+						<attribute id="Stats" type="FixedString" value="Dwarf_Ranger" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="f29cc99a-458b-a862-21b8-9d46b095d185" />
 						<children>
 							<node id="Tags">
 								<children>

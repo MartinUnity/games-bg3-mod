@@ -589,14 +589,17 @@ DRESSED = {
              "note": "obs043: BASE_Dwarves_Male_Hill_Civilian body (6 slots)"},
         ],
     },
-    # obs043 cycle 2 (2026-12-31, owner: do the 3 parked groups as well) - PROBE-ONLY ladders.
-    # No `pool` keys: nothing rewrites CHAOS_DB until the owner eye-tests and confirms winners.
-    # Donors are complete bodies (Body slot present) CVRID-verified against the vanilla index
-    # (scan: docs/disposable-text/043-cycle2-donor-scan.txt). All three target chains carry REAL
-    # portrait icons (BASE_Dwarves_Female Icon_Dwarf_Female, BASE_Dragonborn Icon_Dragonborn_Male,
-    # BASE_Kobolds Icon_Kobold), so no Portrait_Unknown follow-up is expected this cycle.
+    # obs043 cycle 2 (2026-12-31, owner: do the 3 parked groups as well). Eye test DONE
+    # (screenshots/043-4/, log 043-2-investigate-clothing-round-3.log): all 11 donors render
+    # complete clothed/geared bodies, portraits on everyone incl. BARE. Owner-confirmed winners
+    # 2026-12-31: DwarfF Melee->DEFENDER / Ranger->RANGERB / Caster->CASTERB; Dragonborn ->
+    # CHAINMAIL-M; Kobold -> MELEE. Donors CVRID-verified complete (Body slot present) against
+    # the vanilla index (scan: docs/disposable-text/043-cycle2-donor-scan.txt). All three target
+    # chains carry REAL portrait icons (BASE_Dwarves_Female Icon_Dwarf_Female, BASE_Dragonborn
+    # Icon_Dragonborn_Male, BASE_Kobolds Icon_Kobold), so no Portrait_Unknown follow-up.
     "Dwarves_Female_Hill_Guard_Melee_5a03ee6c-fc5e-46b9-90c4-63021fce1420": {
         "nm": "DwarfF",
+        "pool": "DEFENDER",  # obs043 cycle2 promoted (owner-confirmed, eye test 2026-12-31)
         "variants": [
             {"label": "DEFENDER", "short": "DwarfFDefender", "stats": "Dwarf_Melee",
              "cvrid": "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c", "visual": "",
@@ -612,8 +615,102 @@ DRESSED = {
              "note": "obs043 cycle2: Dwarves_Female_Hill_FlamingFist_Caster_B robe body (native EQP_Staff_Robe) - caster-role option beyond CIVILIAN"},
         ],
     },
+    # obs043 cycle2 promotion - the 10 remaining DwarfF roots (host = Guard_Melee above).
+    # Owner-confirmed role mapping 2026-12-31: Melee->DEFENDER, Ranger->RANGERB, Caster->CASTERB.
+    # Each entry carries the root's OWN stats; one minted winner variant per root.
+    "Dwarves_Female_Hill_FlamingFist_Melee_26102b03-9e5c-400d-8174-1af60192ad31": {
+        "nm": "DwarfFFlamingFistMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfFFlamingFistMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF melee winner): FlamingFist_Melee_Defender body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Guard_Caster_23638530-bd4d-4b3a-b8ff-8094c4ad4f9b": {
+        "nm": "DwarfFGuardCaster",
+        "pool": "CASTERB",
+        "variants": [
+            {"label": "CASTERB", "short": "DwarfFGuardCasterCasterB", "stats": "Dwarf_Caster",
+             "cvrid": "cc8c1fda-ba55-a65e-bdea-7252e6f66661", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF caster winner): FlamingFist_Caster_B robe body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Guard_Ranger_d7c250e0-95d1-456b-94a5-b641b719fd09": {
+        "nm": "DwarfFGuardRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfFGuardRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "f29cc99a-458b-a862-21b8-9d46b095d185", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF ranger winner): FlamingFist_Ranger_B body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Guild_Melee_aeae5751-315a-492c-af02-f89e91479978": {
+        "nm": "DwarfFGuildMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfFGuildMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF melee winner): FlamingFist_Melee_Defender body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Harper_Caster_423a17fc-75e9-4a50-8967-cad670f6d6e8": {
+        "nm": "DwarfFHarperCaster",
+        "pool": "CASTERB",
+        "variants": [
+            {"label": "CASTERB", "short": "DwarfFHarperCasterCasterB", "stats": "Dwarf_Caster",
+             "cvrid": "cc8c1fda-ba55-a65e-bdea-7252e6f66661", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF caster winner): FlamingFist_Caster_B robe body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Harper_Melee_2e5a928b-e6a6-43be-aecc-c59dc1202d2f": {
+        "nm": "DwarfFHarperMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfFHarperMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF melee winner): FlamingFist_Melee_Defender body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Harper_Ranger_dc2909fb-1335-4b89-9042-b3a4aa5aa05a": {
+        "nm": "DwarfFHarperRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfFHarperRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "f29cc99a-458b-a862-21b8-9d46b095d185", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF ranger winner): FlamingFist_Ranger_B body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Zhentarim_Caster_ae65a281-41f2-4111-bf06-aef2afa4f8e6": {
+        "nm": "DwarfFZhentarimCaster",
+        "pool": "CASTERB",
+        "variants": [
+            {"label": "CASTERB", "short": "DwarfFZhentarimCasterCasterB", "stats": "Dwarf_Caster",
+             "cvrid": "cc8c1fda-ba55-a65e-bdea-7252e6f66661", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF caster winner): FlamingFist_Caster_B robe body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Zhentarim_Melee_4d6586ad-7bf3-4170-add4-2025044ffd8f": {
+        "nm": "DwarfFZhentarimMelee",
+        "pool": "DEFENDER",
+        "variants": [
+            {"label": "DEFENDER", "short": "DwarfFZhentarimMeleeDefender", "stats": "Dwarf_Melee",
+             "cvrid": "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF melee winner): FlamingFist_Melee_Defender body (eye-tested cycle 2, clean)"},
+        ],
+    },
+    "Dwarves_Female_Hill_Zhentarim_Ranger_467c88c9-d38a-4781-be2c-d4e69e405546": {
+        "nm": "DwarfFZhentarimRanger",
+        "pool": "RANGERB",
+        "variants": [
+            {"label": "RANGERB", "short": "DwarfFZhentarimRangerRangerB", "stats": "Dwarf_Ranger",
+             "cvrid": "f29cc99a-458b-a862-21b8-9d46b095d185", "visual": "",
+             "note": "obs043 cycle2 promotion (owner-confirmed DwarfF ranger winner): FlamingFist_Ranger_B body (eye-tested cycle 2, clean)"},
+        ],
+    },
     "BASE_Dragonborn_58e12bc7-bdbd-4734-b47d-0ebd01b1f6cf": {
         "nm": "Dragonborn",
+        "pool": "CHAINMAIL-M",  # obs043 cycle2 promoted (owner-confirmed, eye test 2026-12-31)
         "variants": [
             {"label": "CIVILIAN-M", "short": "DragonbornCivilianM", "stats": "Dragonborn_Melee",
              "cvrid": "14c28eb2-aa97-bdfe-fdc1-305182f68d53", "visual": "",
@@ -631,6 +728,7 @@ DRESSED = {
     },
     "BASE_Kobolds_cfd89ae1-16dc-4bb9-b9cf-451fb224084d": {
         "nm": "Kobold",
+        "pool": "MELEE",  # obs043 cycle2 promoted (owner-confirmed, eye test 2026-12-31)
         "variants": [
             {"label": "MELEE", "short": "KoboldMelee", "stats": "Kobold",
              "cvrid": "ee9ba200-9d3d-890a-ae00-e62bb9e80974", "visual": "",
