@@ -218,6 +218,7 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
             -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
             -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
             applyHumanoidHpGuard(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+          applyLevelScale(created, entry, base, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)   -- OBS042 non-humanoid scaling
             if doEquip then EquipMob(created, base or 1, entry) end
             return created
         else
@@ -477,7 +478,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
         end
         local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
         if created then
-            spawned, spent = spawned + 1, spent + effective_cost(e)
+            spawned, spent = spawned + 1, spent + effective_cost(e) * scaleCostFactor(base, etype)   -- OBS042: scaled mobs cost more per band
         else
             fails = fails + 1   -- over-level despawn or spawn failure: re-pick
             if fails >= 3 then log("pack: giving up after 3 failed spawns"); break end

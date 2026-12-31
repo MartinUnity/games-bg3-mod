@@ -736,6 +736,7 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                         applyHonourBoost(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
                         -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
                         applyHumanoidHpGuard(mob, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+                        applyLevelScale(mob, entry, base, tostring(entry.id):find("CHAOST_", 1, true) ~= nil)   -- OBS042 non-humanoid scaling
                         if EquipMob then pcall(EquipMob, mob, base, entry) end
                         NEM_ACTIVE[mob] = m.name
                         -- phase 3: every real member carries the MMM death chain

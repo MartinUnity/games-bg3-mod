@@ -469,6 +469,7 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
         -- spawns are humanoids and skip it (guardrail B), pool spawns read race live
         -- v4.4 obs 027-10: humanoids get the immunity guard, not a removal call
         applyHumanoidHpGuard(mob, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
+        applyLevelScale(mob, entry, base, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)   -- OBS042 non-humanoid scaling
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
         -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)
@@ -863,7 +864,7 @@ local function spawnWildGroup(host, base)
             local isLeader = (not isBoss) and leadersPending > 0 and spawned >= 1
             local guid = spawnMember(entry, isBoss, isLeader)
             if guid then
-                spent = spent + effective_cost(entry)
+                spent = spent + effective_cost(entry) * scaleCostFactor(base, etype)   -- OBS042: scaled mobs cost more per band
                 if isBoss then bossPending = false
                 elseif isLeader then leadersPending = leadersPending - 1 end
             else

@@ -1482,3 +1482,31 @@ need owner references / in-game verdicts before tuning:
   v3.113): a per-member post-spawn reachability check, only if playtests still show packs
   spawning inside geometry (the half-in/half-out split came from per-member
   `AppearAtPosition` fallback solves, which center-only gating cannot fully catch).
+
+## OBS042 scaling follow-ups (parked 2026-12-31, feat-scale-probe)
+
+- **Round-2 mini-probe** (needs rebuild+reinstall): fresh-mob `eastatus` (status-Boost
+  UnlockPassive — first run was confounded by a prior AddPassive in the same session);
+  AddPassive/status save-reload persistence (!chaos_persist pattern) — decides the
+  production passive route; Osi.RemovePassive behavior (exists, untested); vit entity
+  component scan with error logging (first run failed silently — pcall swallowed it);
+  per-instance Vitality write feasibility (owner's HP-lever idea; Ext.Stats.Get reads
+  entry.Vitality fine but a per-mob write is unknown).
+- **CSV scale_prio column**: plumbing (csv_to_threat.py -> tools/db_scale_prio.txt ->
+  build_creature_db.py sp/ss/st emission) in progress; the column header still needs
+  adding to curation/pool-evidence.csv (owner's file, uncommitted edits present) plus
+  owner values for exception mobs.
+- **Budget coupling precision**: spent accumulators coupled (Chaos.lua pack loop,
+  Wild.lua pool mode) but pick-fitting (pickFromPool maxCost) stays uncoupled ->
+  bounded overshoot of at most one mob per wave; mixed-type wild pools (neutral/themed)
+  couple by dominant etype. Review after first playtest.
+- **Knob review**: HP band 40+ (CHAOS_SCALE_HP_6) and cost x3.0 were added beyond the
+  accepted 25+ top band so scaling does not flatline before the lvl-50 cap — owner
+  confirm or revert. EA floor host 5 grants ExtraAttack to ALL non-humanoids (doubles
+  their attack output) — the most sensitive knob; GATES bans native ea below host 5.
+- **obs037 broken logfile link**: the obs042 capture was saved under obs037's logfile
+  name (037-minted-...-tag-rid.log); the original install-4 log may have been
+  overwritten (disposable-text is gitignored, no build/ copy) — owner decision:
+  repoint obs037's logfile: line at a surviving 037-* file or mark it lost.
+- **Probe hygiene**: ScaleProbe.lua vit scan swallows errors (silent pcall); always run
+  !chaos_scaleprobe cleanup (probe boar left alive in the save).
