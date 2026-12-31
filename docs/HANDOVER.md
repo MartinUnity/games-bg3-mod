@@ -2,7 +2,7 @@
 
 ## Open right now
 
-- **OBS042 scale probe PREPARED, NOT installed (2026-12-31, branch `feat-scale-probe`).**
+- **OBS042 scale probe INSTALLED (2026-12-31, owner-approved, BG3 closed per owner; branch `feat-scale-probe`, commits `42d2263`+`d522356`).** Profile `Mods/ChaosReinforcements-Extended.pak` = probe bytes 908,181 B SHA256 `ce2b9320…` (cmp byte-identical to `build/obs042-scale-probe/extended/`); v4.9 backup 902,778 B `1a529f13…` + modsettings.lsx in `build/obs042-scale-probe/pre-install/`; modsettings.lsx NOT edited; record: `build/obs042-scale-probe/install-verification.md`.
   Beta feedback: non-humanoids (beasts etc.) spawn at native stats and become irrelevant as
   the party levels (tester ~lvl 9 in Act 1; XP from our spawns intended). Owner direction:
   **universal stat-anchored scaling for ALL non-humanoids** (real `Ability()` boosts,
@@ -12,8 +12,7 @@
   unproven status-Boost UnlockPassive candidate; combat log answers whether a granted
   ExtraAttack actually double-attacks). Probe =
   `!chaos_scaleprobe` (Server/ScaleProbe.lua + CHAOS_PROBE_* statuses in CHAOS_Boosts.txt +
-  BootstrapServer require + console-commands §3.22 runbook). **Next: owner install approval
-  with BG3 closed → run the probe → send back log lines + combat-log attack roll + difficulty.**
+  BootstrapServer require + console-commands §3.22 runbook). **Next: owner runs the §3.22 probe in-game → send back log lines + combat-log attack roll + attack count/round + difficulty; copy `ChaosReinforcements.log` to `docs/disposable-text/` after the session (live log overwritten every session). Restore v4.9 from `pre-install/` when done.**
   Findings → docs/GOTCHAS.md, then the scaling design is finalized. Owner's uncommitted
   `curation/pool-evidence.csv` edits are deliberately NOT part of this branch's commits.
 - **INSTALL-12 DONE — RELEASED v4.9 Extended pak INSTALLED (2026-12-31, owner-approved,
