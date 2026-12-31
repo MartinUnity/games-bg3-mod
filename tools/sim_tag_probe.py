@@ -27,6 +27,7 @@ RAW = "7dbec34c-6623-5560-9064-d31f69aeb3e3"
 
 PRELUDE = r"""
 rec = { files = {}, timers = {}, commands = {}, calls = {}, logs = {}, savePhases = {} }
+function probesEnabled() return true end   -- OBS042 probe gate: harness runs with probes enabled
 SIM = {}
 local FULL = "CHAOS_Spawn_7dbec34c-6623-5560-9064-d31f69aeb3e3"
 local RAW = "7dbec34c-6623-5560-9064-d31f69aeb3e3"

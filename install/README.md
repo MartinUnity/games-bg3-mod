@@ -1,7 +1,7 @@
-# Chaos Reinforcements — installer (v4.9, Core + Extended)
+# Chaos Reinforcements — installer (v5.0, Core + Extended)
 
 **This release publishes both variants.** Core and Extended share one mod UUID —
-install exactly one at a time, and do not mix v4.8.1 paks with v4.9 paks. The
+install exactly one at a time, and do not mix v4.9 paks with v5.0 paks. The
 recurring nemesis party is **enabled on Extended** (behind the shared location
 gate and the in-game tier knob, which has an **Off** position); Core stays
 nemesis-free.
@@ -10,10 +10,10 @@ nemesis-free.
   game changes — combat reinforcements, wild ambushes, class-build rosters,
   custom gear, reworked loot/treasure tables, balance edits (level cap 50,
   tuned XP curves, 3 short rests, increased carry weight, Prayer of Healing as a
-  level-1 spell, …), **and the nemesis party**. 52 packed files.
+  level-1 spell, …), **and the nemesis party**. 53 packed files.
 - **Core** (`ChaosReinforcements.pak`): the chaos engine and all mod content
   (Lua, root templates, Tags, loca, the mod's own stats) **without** the
-  extended-flagged direct game changes — 44 packed files. All Lua, templates and
+  extended-flagged direct game changes — 45 packed files. All Lua, templates and
   the ownership Tag are byte-identical to Extended; only the curated stats subset
   differs. The nemesis Lua ships in Core too but its variant gate refuses every
   spawn route there.
@@ -23,7 +23,7 @@ nemesis-free.
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v4.9:
+- **UtutsCoreLibrary** remains required in v5.0:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
   progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
@@ -33,8 +33,8 @@ nemesis-free.
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub v4.9 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.9):
-`ChaosReinforcements-Core-v4.9.zip` or `ChaosReinforcements-Extended-v4.9.zip`.
+[GitHub v5.0 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.0):
+`ChaosReinforcements-Core-v5.0.zip` or `ChaosReinforcements-Extended-v5.0.zip`.
 Each zip contains that variant's pak plus the install scripts, this README and a
 SHA256SUMS.txt. Extract it, keep everything in the same folder, and verify the pak
 with `sha256sum -c SHA256SUMS.txt`. The install scripts only copy files from that
@@ -67,86 +67,98 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v4.8.1
+## What changed since v4.9
 
-v4.9 is a **loot-band redesign** (D1–D5), root-caused from a beta report: at host
-level 6 a humanoid team dropped 14x wyvern poison + 12x lightning arrows, mostly
-off **level-1** mobs. The support-slot pool band followed the *group* tier, not
-the member's level, so every member of a tier-2/3 group drew from the top pool
-regardless of its own level. All pools are now owner-curated
-(`tools/db_loot.csv`, 308 rows reviewed) and generated into `Server/LootPools.lua`:
+v5.0 is the **non-humanoid scaling release** (OBS042), root-caused from a beta
+report: beasts and other non-humanoids spawned at native stats and became
+irrelevant as the party leveled (a host-9 party faced the same 11-HP boar a
+host-2 party did), while humanoids already scaled via class-build teams. A live
+probe session (OBS042) confirmed the levers first — `Ability(Stat,N)` statuses
+move live monster ability scores and stack additively across statuses; monster
+attack rolls decompose as **d20 + Proficiency (+2) + ability modifier**; 
+`Ability(Constitution)` does **not** move baked monster HP; `Osi.AddPassive`
+grants ExtraAttack at runtime and the mob really attacks twice. The engine is
+built on exactly those confirmed levers:
 
-- **Member-level clamp (D2):** a mob's loot band ceiling is now
-  `min(group band, member band)` with member band = lvl 1–3 → 1, 4–8 → 2, 9+ → 3.
-  A level-1 mob can no longer roll top-band poison/arrows no matter the group.
-- **Cumulative bands, uniform over union (D1):** a band-N draw picks uniformly
-  from the union of pools 1..N (deduped — each distinct item equally likely), so
-  higher-band mobs also roll lower-band items instead of only the top pool. This
-  now also covers the **consumables/potion pools**: mobs keep their baseline
-  healing potion and get one chance-gated extra roll from the cumulative
-  consumables union — expect more healing potions on mobs, which makes fights
-  noticeably harder.
-- **Casters get 0–1 scrolls (D3)** of appropriate level (replaces the 0–4
-  binomial count), at the tier probability (30/60/80/100%); the scroll cast-cap
-  table is generated and cross-checked against the spell registry (41/41 levels
-  resolved, fail-closed on missing data).
-- **Pool curation (D4):** band 1 melee is now Basic poison (was serpent venom);
-  band 2 = serpent fang + drow poison; malice and crawler mucus moved up;
-  **lightning arrows are band 3 only** (out of band 1); healing potions are in
-  the consumables pools; the Chromatic Orb scroll now uses the correct template
-  GUID; Chain Lightning / Disintegrate / Sunbeam scrolls removed (above the
-  curated ceiling).
-- **Best-of-4 pack filling (D5):** `pickFromPool` now picks the most expensive
-  of 4 random fitting candidates, so level-1/2 units become filler instead of
-  the default fill for every pack.
+- **Universal stat-anchored scaling** (`applyLevelScale`, hooked at all three
+  spawn sites — reinforcement waves, wild packs, nemesis): every non-humanoid
+  spawn gets stat points = `clamp(host-2, 0, 20)`, distributed per point
+  60% primary / 30% secondary / 10% tertiary (rolled per mob, so packs vary).
+  Priority is auto-derived (highest of str/dex/wis/cha → primary — casters
+  emerge naturally via wis/cha; con → secondary) with an optional owner override
+  column (`scale_prio` in the curation CSV, e.g. `str>con>dex`). Humanoids skip
+  (they already scale via teams). Host 1–2 stays untouched.
+- **Binary `Ability()` status ladders** (30 generated statuses, +1/+2/+4/+8/+16
+  per stat) compose any point total — stacking across statuses was
+  probe-confirmed. Boosted strength moves both attack rolls and damage (probe
+  combat log: `18 (1d20) + 2 (Proficiency) + 4 (Strength) = 24` vs AC 16).
+- **HP bands** via `IncreaseMaxHP` (% + dice) at host floors 5 / 9 / 15 / 25 /
+  40 (host 1–4 intentionally unscaled) — monster HP is baked, so `Ability(Con)`
+  cannot scale it.
+- **ExtraAttack via `Osi.AddPassive`** — no new templates needed. Groundrules:
+  **casters never get it** (only str/dex-primary mobs are eligible), and
+  physical mobs roll a per-mob chance: **50% at host 5, +10% per level,
+  guaranteed from host 10+**. Native ExtraAttack is never touched.
+- **Budget coupling**: non-humanoid picks cost ×1.25 / ×1.5 / ×2.0 / ×2.5 / ×3.0
+  by host band at spend time, so waves field fewer-but-stronger mobs as you
+  level (pick-fitting stays uncoupled → bounded overshoot of at most one mob
+  per wave). Humanoid waves are unaffected.
+- **Blocklist applied:** the two raven templates (`Beast_Raven`,
+  `BASE_Bipedal_Beast_Raven`) and `FOR_PhaseSpider_Spawn` are out of the
+  creature DB (owner curation marks; DB regen verified to differ by exactly
+  those 3 entries).
+- **Probe gate:** all probe console commands sit behind a single code-only
+  global `PROBES_ENABLED` in `Server/Common.lua`. **This release ships with it
+  `false`.** For probe sessions, flip that one line to `true` and repack — it is
+  deliberately not console- or in-game-overridable. Read-only inspectors
+  (`!chaos_kit`, `!chaos_log`, …) are not gated.
 
-Everything else (nemesis, wild ambushes, tuning knobs, location gate) is
-unchanged from v4.8.1 — see the
-[v4.8.1](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8.1) and
-[v4.8](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.8) release
+Everything else (nemesis, wild ambushes, loot bands D1–D5, tuning knobs,
+location gate) is unchanged from v4.9 — see the
+[v4.9](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v4.9) release
 notes.
 
 ## Verification scope and beta notes
 
-- **Offline gates:** 32/32 Lua logic sims pass — incl. the rewritten
-  `sim_loot_bands.py` (50,027 checks: member-band clamps, deduped-union draws,
-  potion rolls) and `sim_scroll_levels.py` (18,053 checks, 16 registry-verified
-  scroll levels + 25 wiki-sourced), `sim_pack_pick.py` (793 checks + pack-name
-  gate 31/31) — plus Lua lint (26 files, 0 errors); 147 pytest tests + 1 skipped
-  + 26 subtests; boost-overlap gate OK; pack-entry gate PASS; variant gate CHECK
-  OK; workspace treasure 0 errors (364 known warnings); strict content audits
-  0 findings on **both** extracted paks; staged treasure 0/0 on both.
-- **Pak verification:** both paks extracted and audited; Core 44 files /
-  Extended 52 files; all Lua byte-identical to the release branch apart from the
-  variant stamp. The delta vs the v4.8.1 paks is exactly 9 entries per variant:
-  `meta.lsx` (Version64 4.8.1.0 → 4.9.0.0, two lines), `BootstrapServer.lua`
-  (requires the new `LootPools.lua`), `Common.lua` (best-of-4), `Equip.lua`
-  (band clamp + union draws), new `Server/LootPools.lua` (generated pools), and
-  the 4 `.lsf` repack artifacts (lsx round-trips old == new == cross-variant,
-  proven). Unchanged files (e.g. `CreatureDB.lua`, `Progressions.lsx`) are
-  byte-identical to v4.8.1. Cross-variant delta: only the variant stamp, the 4
+- **Offline gates:** full sim suite green (`GATE_SUITE_DONE fail=0` — 33 sims
+  incl. the new `sim_scale.py`, which parses the shipped knobs + statuses and
+  fails on drift, and the coupling-updated `sim_wild_budget.py` with a new
+  humanoid-unaffected check) plus Lua lint (27 files, 0 errors); 168 pytest
+  tests + 1 skipped + 26 subtests; boost-overlap gate OK; pack-entry gate PASS;
+  variant gate OK; workspace treasure 0 errors (364 known warnings = accepted
+  baseline); strict content audits **0 findings on both** extracted paks;
+  staged treasure 0/0 on both.
+- **Pak verification:** both paks extracted and audited; Core 45 files /
+  Extended 53 files. The delta vs the v4.9 paks is exactly 17 entries per
+  variant: `meta.lsx` (Version64 4.9.0.0 → 5.0.0.0, two lines), `Common.lua`
+  (scaling engine + probe gate), `Chaos.lua` / `Wild.lua` / `Nemesis.lua`
+  (spawn hooks + budget coupling), `BootstrapServer.lua` (probe require), the
+  five gated probe files, new `Server/ScaleProbe.lua`, `CreatureDB.lua`
+  (exactly 3 blocklisted entries removed), `CHAOS_Boosts.txt` (scaling ladders +
+  probe statuses), and the 4 `.lsf` repack artifacts (lsx round-trips
+  old == new, proven). Unchanged files (e.g. `Progressions.lsx`) are
+  byte-identical to v4.9. Cross-variant delta: only the variant stamp, the 4
   `.lsf` and the 8 extended-flagged stats files. Candidates: Core
-  `ChaosReinforcements.pak` 868,388 bytes SHA256 `25e9ac34…`; Extended
-  `ChaosReinforcements-Extended.pak` 902,778 bytes SHA256 `1a529f13…` (full
+  `ChaosReinforcements.pak` 878,143 bytes SHA256 `3d1c2686…`; Extended
+  `ChaosReinforcements-Extended.pak` 912,659 bytes SHA256 `6b1cd461…` (full
   hashes in SHA256SUMS.txt).
-- **Production evidence:** v4.8.1's changes were exercised in the beta round
-  that produced the loot report above. **The v4.9 loot changes have NO live pass
-  yet** — that is what this beta round is for.
-- **Beta requests:** (1) Loot bands — report any **level 1–3** mob carrying
-  top-band loot (wyvern/purple worm poison, malice, lightning/smokepowder
-  arrows): that would mean the member-level clamp failed. Include log + save +
-  the mob's level. (2) Potions — mobs can now roll a second healing potion;
-  report fights that feel unfair because of potion spam (or confirm the
-  increased difficulty feels right). (3) Nemesis — the **Off** position on
-  **Chaos Tune: Nemesis Tier** still applies; keep reporting if the team is a
-  problem. (4) Location gate — report any nemesis/wild spawn inside a town, the
-  grove, camp or another safe haven with the log line (`gate: location - …`)
-  and your level/region. (5) The HP calibration P1 is still open
-  (`ucl_hp_scale.txt` at 1.0; humanoids may still be too healthy at levels 3–4)
-  — report unfair fights with log + save.
-- **Clothing is closed; leftovers are parked (P3).** Include variant, installed
-  pak SHA256, full `ChaosReinforcements.log`, live `modsettings.lsx`, and
-  save/party/location/race/sex/pack/template details with any appearance report.
+- **Production evidence — read this honestly:** the individual levers were
+  **live-probe-verified** (OBS042 probe session on a neutral boar: ability
+  boosts move live stats and stack, `IncreaseMaxHP` works, `AddPassive`
+  ExtraAttack double-attacks, attack-roll decomposition captured in combat-log
+  screenshots). **The integrated v5.0 scaling engine itself has NO live pass
+  yet** — that is what this beta round is for. Expect the tuning knobs
+  (`SCALE_*` in `Common.lua`) to need adjustment from real fights.
+- **Beta requests:** (1) Scaling — watch the `scale:` line per non-humanoid
+  spawn in `ChaosReinforcements.log` (points, stat tiers, HP band, EA outcome).
+  Report any **beast** logging `scale skipped (humanoid)` (race-read misfire),
+  any **caster** getting ExtraAttack (should log `caster-skip`), or any EA
+  grant below host 5. (2) Calibration — report fights that feel too easy or
+  too hard at your level with the `scale:` lines + wave logs; that is knob
+  evidence, not a bug. (3) Blocklist — confirm no ravens / phase spider spawns
+  appear. (4) Carried over from v4.9 (still open): loot-band clamp violations
+  on level 1–3 mobs, potion spam, nemesis difficulty, location-gate leaks into
+  safe havens, and the humanoid HP calibration P1 — report with log + save.
 - Local test items and the local Dev variant are not released. Use a disposable
   save: SE mods mark saves as modded and disable achievements.
 

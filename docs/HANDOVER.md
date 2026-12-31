@@ -2,6 +2,33 @@
 
 ## Open right now
 
+- **v5.0 release candidate CUT, publish authorized (2026-12-31, branch `release/v5.0`).**
+  Cut from `feat-scale-probe` tip; accumulates the OBS042 arc + blocklist marks
+  (ravens + phase spider spawn out of the DB, regen diff exactly 3 entries) +
+  probe gate (`PROBES_ENABLED` code-only global, shipped **false** in released
+  bytes) + Version64 5.0.0.0 (`180143985094819840`, UCL dep untouched). Candidates:
+  Core 878,143 B `3d1c2686…`, Extended 912,659 B `6b1cd461…`; zips Core 621,989 B
+  `c26dfd7f…`, Extended 649,765 B `fd095a00…` (both hash-verified). Full evidence:
+  `build/v5.0-release/verification.md`; gates all green (33 sims + lint, 168 pytest,
+  strict audits 0 findings both paks, delta vs v4.9 exactly 17 intended entries per
+  variant, .lsf round-trip proof). **Honest caveat: integrated engine has NO live
+  pass yet** (levers probe-verified only) — stated in the release notes. Publish
+  per release-cycle §8 authorized (push + PR + merge + tag + GitHub release, both
+  zips); owner installs the released Extended zip himself. Post-release: HANDOVER
+  completion commit direct on main with PR/sha/tag/URL.
+- **OBS042 scale probe INSTALLED (2026-12-31, owner-approved, BG3 closed per owner; branch `feat-scale-probe`, commits `42d2263`+`d522356`).** Profile `Mods/ChaosReinforcements-Extended.pak` = probe bytes 908,181 B SHA256 `ce2b9320…` (cmp byte-identical to `build/obs042-scale-probe/extended/`); v4.9 backup 902,778 B `1a529f13…` + modsettings.lsx in `build/obs042-scale-probe/pre-install/`; modsettings.lsx NOT edited; record: `build/obs042-scale-probe/install-verification.md`.
+  Beta feedback: non-humanoids (beasts etc.) spawn at native stats and become irrelevant as
+  the party levels (tester ~lvl 9 in Act 1; XP from our spawns intended). Owner direction:
+  **universal stat-anchored scaling for ALL non-humanoids** (real `Ability()` boosts,
+  60/30/10 primary/secondary/tertiary, points = clamp(host−2, 0, 20), HP via IncreaseMaxHP
+  bands or a Vitality lever, pure scaling — no band-gating), **probe-first** (+ runtime
+  ExtraAttack-grant probe, owner ask: `ea` = proven Osi.AddPassive route, `eastatus` =
+  unproven status-Boost UnlockPassive candidate; combat log answers whether a granted
+  ExtraAttack actually double-attacks). Probe =
+  `!chaos_scaleprobe` (Server/ScaleProbe.lua + CHAOS_PROBE_* statuses in CHAOS_Boosts.txt +
+  BootstrapServer require + console-commands §3.22 runbook). **RESULTS IN (2026-12-31, obs042):** stat scaling via Ability() statuses CONFIRMED (live monster ability scores move; same-stat statuses stack additively → composable ladders); monster attack = d20 + Proficiency(+2) + ability mod (combat-log decomposition, screenshots/042-1); Con does NOT move baked HP; IncreaseMaxHP works (11→39), Owner.Level useless (mob lvl 1); Osi.AddPassive(ExtraAttack) CONFIRMED and double-attacks; Osi.RemovePassive exists (untested); status-UnlockPassive inconclusive (confounded readback); Vitality readable via Ext.Stats.Get (Boar=11) but per-instance write unknown. Findings promoted to GOTCHAS §20; log linked as obs042 via link-log.py. **ENGINE BUILT, NOT installed (2026-12-31, feat-scale-probe):** `applyLevelScale` (Common.lua) hooked at all 3 spawn sites (Chaos/Wild/Nemesis); binary Ability() ladders + HP bands generated into CHAOS_Boosts.txt by tools/gen_scale_statuses.py (marked block, ASCII/CRLF); knobs SCALE_* in Common.lua (points=clamp(host-2,0,20), 60/30/10 priority, HP bands at host 5/9/15/25/40, cost x1.25-3.0, EA floor host 5 with 50%+10%/lvl per-mob chance and caster exclusion); budget coupling wired at the 2 spent accumulators (pick-fitting uncoupled, bounded overshoot); auto stat priority (highest of str/dex/wis/cha > con > next) with CSV scale_prio override plumbing DONE (commit 442fa52). Gates: lint 27/0, pytest 152 passed, sim_scale ALL PASS, pack --audit-strict PASS both variants; paks in build/scale-engine/. **Owner reviews DONE 2026-12-31:** EA groundrules implemented (casters never get EA — str/dex primary only; per-mob chance 50% at host 5, +10%/level, guaranteed from 10+); HP band 40+ approved; CSV scale_prio header added (working tree, uncommitted alongside the owner's blocklist marks); obs037 marked LOST per owner ruling. **ENGINE INSTALLED 2026-12-31 (owner-approved, BG3 closed):** profile `Mods/ChaosReinforcements-Extended.pak` = engine bytes 912,210 B SHA256 `13e20ff0…` (cmp byte-identical to `build/scale-engine/extended/`); probe pak backup (908,181 B `ce2b9320…`) + modsettings.lsx in `build/scale-engine/pre-install/`; v4.9 release backup still in `build/obs042-scale-probe/pre-install/`; record: `build/scale-engine/install-verification.md`. EA groundrules live (caster exclusion + 50%@5/+10%/lvl chance, guaranteed 10+); CSV scale_prio header in working tree (uncommitted with owner's marks). **Next: owner playtest (new game to ~lvl 8-10) — watch `scale:` log lines per non-humanoid spawn (pts/tiers/hp band/ea outcome incl. caster-skip, rolled-no), notes for the scale_prio column, copy ChaosReinforcements.log to docs/disposable-text/ after; tune SCALE_* knobs from findings; restore chain in the install record when done.**
+  Findings → docs/GOTCHAS.md, then the scaling design is finalized. Owner's uncommitted
+  `curation/pool-evidence.csv` edits are deliberately NOT part of this branch's commits.
 - **INSTALL-12 DONE — RELEASED v4.9 Extended pak INSTALLED (2026-12-31, owner-approved,
   BG3 confirmed closed).** Backup of the v4.8.1 pak (SHA256 `4d32f6c3…` = old release
   hash) + modsettings.lsx in `build/v4.9-install/pre-install/`; installed the RELEASED

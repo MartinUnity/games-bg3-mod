@@ -462,6 +462,7 @@ function TagProbe2ReadOnly(target)
 end
 
 Ext.RegisterConsoleCommand("chaos_tagprobe2", function (_, target, mode)
+    if not probesEnabled() then log("chaos_tagprobe2: probes disabled (PROBES_ENABLED in Common.lua)") return end
     local fn, label = TagProbe2Start, "mutating"
     if tostring(mode or ""):lower() == "readonly" then
         fn, label = TagProbe2ReadOnly, "readonly"

@@ -273,6 +273,7 @@ function IdentityProbeReport(radius, scanCap)
 end
 
 Ext.RegisterConsoleCommand("chaos_identityprobe", function (_, arg)
+    if not probesEnabled() then log("chaos_identityprobe: probes disabled (PROBES_ENABLED in Common.lua)") return end
     local ok, lines = pcall(IdentityProbeReport, arg)
     if not ok then
         log("chaos_identityprobe: report FAILED -", lines)

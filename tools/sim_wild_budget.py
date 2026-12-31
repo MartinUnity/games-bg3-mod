@@ -166,7 +166,9 @@ def main():
     check("spawnWildGroup exposed", lua("type(spawnWildGroup)") == "function")
 
     # ---- T1/T2: emergent spending + threat changes what the budget buys -------
-    # base 8, party 4x8 -> total 32, roll 4 -> budget 32 (band 1.0, tier 1)
+    # base 8, party 4x8 -> total 32, roll 4 -> budget 32 (band 1.0, tier 1).
+    # OBS042: non-humanoid spend is coupled (scaleCostFactor x1.25 at base 8);
+    # pick-fitting stays uncoupled -> bounded overshoot of at most one mob.
     POOL_THREAT = ("{ Beast = {"
                    " { id = 'Wolf_1', hp = 11, cost = 1 },"
                    " { id = 'Harpy_1', hp = 30, cost = 3 },"
@@ -179,9 +181,9 @@ def main():
     set_party([8, 8, 8, 8])
     check("T1 group spawns", run_group(8) is True)
     sp = spawns()
-    check("T1 emergent size: 1 owlbear (22.5) + 9 wolves = 10 members on budget 32",
-          len(sp) == 10 and sp[0]["id"] == "Owlbear_1"
-          and sum(1 for s in sp if s["id"] == "Wolf_1") == 9,
+    check("T1 emergent size (coupled x1.25 at base 8): 1 owlbear (28.125) + 3 wolves = 4 members on budget 32",
+          len(sp) == 4 and sp[0]["id"] == "Owlbear_1"
+          and sum(1 for s in sp if s["id"] == "Wolf_1") == 3,
           f"n={len(sp)} ids={[s['id'] for s in sp]}")
     check("T1 stops when nothing fits the remaining budget",
           any("nothing fits budget" in l for l in logs()))
@@ -192,21 +194,24 @@ def main():
     set_party([8, 8, 8, 8])
     run_group(8)
     sp = spawns()
-    check("T2 same budget without threat buys 3 owlbears (vs 1 with threat 2.5)",
+    # OBS042: fitting uncoupled (owlbear 9) but spend coupled (11.25) -> the third
+    # owlbear fits the picker yet overshoots the budget (33.75 > 32): the bounded
+    # one-mob overshoot, by design.
+    check("T2 same budget without threat buys 3 owlbears (vs 1 with threat 2.5) - bounded overshoot",
           sum(1 for s in sp if s["id"] == "Owlbear_1") == 3,
           f"owlbears={sum(1 for s in sp if s['id'] == 'Owlbear_1')} n={len(sp)}")
 
-    # ---- T3: v4.4/v4.7 band overlay applies to wild --------------------------------
+    # ---- T3: band overlay + OBS042 cost coupling apply to wild ------------------
     POOL_HARPY = "{ Beast = { { id = 'Harpy_1', hp = 30, cost = 3 } } }"
     counts = {}
-    for base, want in ((4, 4), (6, 8), (8, 10)):
+    for base, want in ((4, 4), (6, 6), (8, 8)):
         reset()
         exec("CHAOS_DB = " + POOL_HARPY)
         exec("WILD_FORCE.type = 'Beast'")
         set_party([base] * 4)
         run_group(base)
         counts[base] = len(spawns())
-        check(f"T3 base {base}: band overlay -> {want} harpies", counts[base] == want,
+        check(f"T3 base {base}: band overlay + cost coupling -> {want} harpies", counts[base] == want,
               f"got {counts[base]}")
     check("T3 band monotonic 4 < 6 < 8", counts[4] < counts[6] < counts[8])
 
@@ -216,9 +221,18 @@ def main():
     exec("WILD_FORCE.type = 'Beast' WILD_FORCE.tier = 1")
     set_party([8, 8, 8, 8])
     run_group(8)
-    check("T4 tier 1 (x1.0): 10 members, no boss/leader",
-          len(spawns()) == 10 and len(leader_calls()) == 0
+    check("T4 tier 1 (x1.0, coupled): 8 members, no boss/leader",
+          len(spawns()) == 8 and len(leader_calls()) == 0
           and all(not s["isBoss"] and not s["isLeader"] for s in spawns()))
+
+    # ---- T5: OBS042 cost coupling applies to non-humanoids only ----------------
+    reset()
+    exec("CHAOS_DB = { Humanoid = { { id = 'Harpy_1', hp = 30, cost = 3 } } }")
+    exec("WILD_FORCE.type = 'Humanoid'")
+    set_party([8, 8, 8, 8])
+    run_group(8)
+    check("T5 coupling: humanoid wave at base 8 unaffected (10 members, factor 1)",
+          len(spawns()) == 10, f"got {len(spawns())}")
 
     reset()
     exec("CHAOS_DB = " + POOL_HARPY)

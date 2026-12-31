@@ -56,8 +56,11 @@ BASE_Aberration_VampireSquid
 VampireSquid
 BASE_Mindflayer_NPC
 Intellect_Detonator
+FOR_PhaseSpider_Spawn
 Raven_Dire_ShadowCursed
+BASE_Bipedal_Beast_Raven
 BASE_Quadruped_Beast_Boar
+Beast_Raven
 BASE_Quadruped_Beast_Spider
 BASE_Quadruped_Beast_Bear
 BASE_Quadruped_Beast_Wolf

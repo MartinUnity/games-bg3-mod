@@ -17,10 +17,19 @@ for that entry (both directions); the tagged-level rules (v4.1 no-lvl>=5
 before host 5) and the post-spawn backstops stay absolute. Rows whose intent
 matches the native gates get NO row (they keep following the live gates).
 
+Stat-scaling curation: the CSV `scale_prio` column is an optional OWNER OVERRIDE
+for non-humanoid stat-scaling priority — "str>con>dex" style, 2 or 3 ability
+tokens (str dex con int wis cha) separated by ">" meaning primary>secondary>
+tertiary stat for level-scaling point distribution. Empty/missing = auto-derive
+(no override, no row). Valid rows are emitted into tools/db_scale_prio.txt as
+"<TemplateName> <prio>" (same last-space name rules as db_hosts.txt); the
+builder turns them into sp/ss/st fields on the matched CreatureDB.lua entries.
+Invalid values warn + skip the row. Pure CSV parsing — no lupa needed.
+
 Rows marked in `add_to_db_blocklist.txt` are skipped (they belong to
-tools/db_blocklist.txt and must not get threat/host rows). Names are emitted
-exactly as in the CSV (trailing spaces matter — the builder splits name from
-value on the LAST space, so trailing-space names round-trip).
+tools/db_blocklist.txt and must not get threat/host/scale-prio rows). Names are
+emitted exactly as in the CSV (trailing spaces matter — the builder splits name
+from value on the LAST space, so trailing-space names round-trip).
 
 --check-gates boots the same real gates and reports rows whose CSV `first_host`
 intent differs from CURRENT production (i.e. after overrides are applied —
@@ -35,10 +44,10 @@ entries blocklisted outside the CSV — earlier manual sections — are kept).
 Usage:
   python3 tools/csv_to_threat.py [--csv PATH] [--write] [--check-gates]
                                  [--sync-blocklist]
-Default (dry-run): prints a summary + writes build/db_threat.from-csv.txt and
-build/db_hosts.from-csv.txt.
---write: replaces the entry lines of tools/db_threat.txt AND tools/db_hosts.txt
-(comment headers kept). REQUIRES the lupa venv (native-gate computation):
+Default (dry-run): prints a summary + writes build/db_threat.from-csv.txt,
+build/db_hosts.from-csv.txt and build/db_scale_prio.from-csv.txt.
+--write: replaces the entry lines of tools/db_threat.txt, tools/db_hosts.txt
+AND tools/db_scale_prio.txt (comment headers kept, idempotent re-runs). REQUIRES the lupa venv (native-gate computation):
   /tmp/opencode/luachk/bin/python3 tools/csv_to_threat.py --sync-blocklist --write
 --check-gates needs the lupa venv too.
 """
@@ -54,8 +63,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_CSV = ROOT / "curation" / "pool-evidence.csv"
 DEFAULT_OUT = ROOT / "tools" / "db_threat.txt"
 HOSTS_OUT = ROOT / "tools" / "db_hosts.txt"
+SCALE_PRIO_OUT = ROOT / "tools" / "db_scale_prio.txt"
 DRY_OUT = ROOT / "build" / "db_threat.from-csv.txt"
 DRY_HOSTS_OUT = ROOT / "build" / "db_hosts.from-csv.txt"
+DRY_SCALE_PRIO_OUT = ROOT / "build" / "db_scale_prio.from-csv.txt"
 DB_PATH = (ROOT / "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
            "ScriptExtender/Lua/Server/CreatureDB.lua")
 HEAVY_TYPES = {"Dragon", "Giant", "Celestial"}   # mirrors Common.lua
@@ -216,6 +227,45 @@ def compute_hosts(rows, g, info):
     return host_rows, warnings, notes
 
 
+SCALE_TOKENS = ("str", "dex", "con", "int", "wis", "cha")
+
+
+def parse_scale_prio(raw):
+    """'a>b>c' -> tuple of lowercased valid tokens. Raises ValueError when the
+    value has a bad format (not 2 or 3 '>'-separated tokens) or an invalid
+    token. Caller warns + skips the row."""
+    parts = tuple(p.strip().lower() for p in raw.split(">"))
+    if len(parts) not in (2, 3):
+        raise ValueError(f"expected 2 or 3 '>'-separated tokens, got {len(parts)}")
+    bad = [p for p in parts if p not in SCALE_TOKENS]
+    if bad:
+        raise ValueError(f"invalid token(s) {bad} - valid tokens: "
+                         f"{' '.join(SCALE_TOKENS)}")
+    return parts
+
+
+def compute_scale_prio(rows):
+    """Emit scale-priority override rows from the CSV `scale_prio` column.
+    Pure CSV parsing (no gates/lupa). Empty/missing value = auto-derive, no
+    row. Blocklisted rows are skipped (same rule as threat/host rows).
+    Returns (scale_rows, warnings); scale_rows = [(name, tokens_tuple)]."""
+    out, warnings = [], []
+    for r in rows:
+        if r.get("add_to_db_blocklist.txt", "").strip():
+            continue
+        raw = (r.get("scale_prio") or "").strip()
+        if not raw:
+            continue                      # auto-derive: no override row
+        try:
+            tokens = parse_scale_prio(raw)
+        except ValueError as e:
+            warnings.append(f"{r['name']}: bad scale_prio {raw!r} - {e} "
+                            f"(row skipped)")
+            continue
+        out.append((r["name"], tokens))
+    return out, warnings
+
+
 def check_gates(rows, g):
     """Compare CSV first_host intent against CURRENT production gates (exact
     pre-GUID name matching; overrides already applied count as honored)."""
@@ -256,7 +306,9 @@ def sync_blocklist(csv_path):
 
 def write_generated(path, lines, csv_path, label):
     """Replace the entry lines of a hand-maintained file, keeping its comment
-    header, and mark the generated section."""
+    header, and mark the generated section. Idempotent: a previously written
+    marker pair is dropped before the new one is appended (otherwise markers
+    would accumulate on every re-run)."""
     existing = path.read_text(encoding="utf-8") if path.exists() else ""
     header = []
     for line in existing.splitlines():
@@ -266,6 +318,12 @@ def write_generated(path, lines, csv_path, label):
             break
     while header and not header[-1].strip():
         header.pop()
+    # drop the marker pair this function wrote on a previous run (the second
+    # line carries the --csv relpath, so match on the fixed first line only)
+    for i, line in enumerate(header):
+        if line.strip() == "# Entries below generated by tools/csv_to_threat.py from":
+            del header[i:i + 2]
+            break
     header.append(f"# Entries below generated by tools/csv_to_threat.py from")
     header.append(f"# {os.path.relpath(csv_path, ROOT)} — edit the CSV, not this file.")
     path.write_text("\n".join(header) + "\n" + "\n".join(lines) + "\n",
@@ -294,6 +352,16 @@ def main():
         print("top 10 derived:")
         for name, mult, src in sorted(derived, key=lambda x: -x[1])[:10]:
             print(f"  {name:<34} {fmt(mult):>6}  (from {src})")
+
+    # ---- stat-scaling priority overrides (pure CSV parsing, no lupa) -----------
+    scale_rows, scale_warnings = compute_scale_prio(rows)
+    scale_lines = [f"{name} {'>'.join(tokens)}" for name, tokens in scale_rows]
+    print(f"\nscale-priority overrides: {len(scale_rows)} rows "
+          f"(CSV scale_prio non-empty and valid)")
+    for name, tokens in scale_rows:
+        print(f"  {name:<34} {'>'.join(tokens)}")
+    for w in scale_warnings:
+        print(f"  WARNING: {w}")
 
     # ---- first-host overrides (needs the real gates via lupa) -------------------
     g = None
@@ -324,6 +392,8 @@ def main():
     DRY_OUT.parent.mkdir(parents=True, exist_ok=True)
     DRY_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"dry-run output: {DRY_OUT}")
+    DRY_SCALE_PRIO_OUT.write_text("\n".join(scale_lines) + "\n", encoding="utf-8")
+    print(f"dry-run output: {DRY_SCALE_PRIO_OUT}")
     if g is not None:
         DRY_HOSTS_OUT.write_text("\n".join(host_lines) + "\n", encoding="utf-8")
         print(f"dry-run output: {DRY_HOSTS_OUT}")
@@ -337,6 +407,8 @@ def main():
     if args.write:
         write_generated(DEFAULT_OUT, lines, args.csv, "entries")
         write_generated(HOSTS_OUT, host_lines, args.csv, "host overrides")
+        write_generated(SCALE_PRIO_OUT, scale_lines, args.csv,
+                        "scale-priority overrides")
         print("next: python3 tools/build_creature_db.py  (owner-triggered regeneration)")
 
 

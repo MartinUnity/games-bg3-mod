@@ -499,6 +499,148 @@ function mobIsHumanoid(guid, hint)
     return mobHumanoidState(guid, hint) == "humanoid"
 end
 
+-- ===================== probe gate (owner 2026-12-31) =====================
+-- Single CODE-ONLY switch for all probe console commands (!chaos_scaleprobe,
+-- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2).
+-- NOT console-/in-game-overridable by design: flip this one line and repack.
+-- Working branches keep it true; the released pak ships with false (flipped in
+-- the release-prep commit) so official bytes carry no live probe surface.
+-- v5.0 release: false. For probe sessions flip this one line to true and repack.
+PROBES_ENABLED = false
+function probesEnabled() return PROBES_ENABLED end
+
+-- ===================== OBS042 non-humanoid level scaling (2026-12-31) =============
+-- Owner direction: universal stat-anchored scaling for ALL non-humanoids (humanoids
+-- already scale via CHAOST teams). Levers live-confirmed by the OBS042 probe
+-- (docs/GOTCHAS.md sec.20): Ability(Stat,N) statuses move live monster ability scores
+-- and same-stat boosts from different statuses STACK additively; monster attack =
+-- d20 + Proficiency + ability mod; Ability(Con) does NOT move baked HP (HP lever =
+-- IncreaseMaxHP); Osi.AddPassive(guid,"ExtraAttack") works at runtime and double-attacks.
+-- Knobs below are OWNER-TUNABLE; sim: tools/sim_scale.py (parses this file + the
+-- generated statuses, fails on drift). Ladders generated into CHAOS_Boosts.txt by
+-- tools/gen_scale_statuses.py (marked block; stats categories are file-name keyed).
+SCALE_POINTS_MAX = 20          -- stat points cap; points = clamp(host-2, 0, MAX)
+SCALE_EA_MIN_HOST = 5          -- ExtraAttack grant floor (SENSITIVE knob: native ea is
+                               -- banned below host 5 by GATES ("TPK fuel") - keep aligned)
+SCALE_EA_CHANCE_BASE = 0.5     -- owner groundrule 2026-12-31: per-mob EA roll chance at
+SCALE_EA_CHANCE_STEP = 0.1     -- the floor host (50% at lvl5), +10% per level above it,
+                               -- guaranteed from host 10+. Casters never get EA (below).
+SCALE_HP_BANDS = {             -- descending host floors -> generated status (host 1-4: none)
+  { 40, "CHAOS_SCALE_HP_6" },   -- host 40+ (level cap is 50; added beyond the accepted
+  { 25, "CHAOS_SCALE_HP_5" },   -- 25+ top band so scaling does not flatline - owner review)
+  { 15, "CHAOS_SCALE_HP_4" },
+  { 9,  "CHAOS_SCALE_HP_3" },
+  { 5,  "CHAOS_SCALE_HP_2" },
+}
+SCALE_COST_BANDS = {           -- descending host floors -> spent-cost multiplier for
+  { 40, 3.0 },                 -- non-humanoid picks (budget coupling). Pick-fitting stays
+  { 25, 2.5 },                 -- uncoupled -> bounded overshoot of at most one mob per wave.
+  { 15, 2.0 },
+  { 9,  1.5 },
+  { 5,  1.25 },
+}
+SCALE_PRIO_W = { 0.6, 0.3, 0.1 }   -- per-point primary/secondary/tertiary weights
+local SCALE_TOKEN = { str = "Strength", dex = "Dexterity", con = "Constitution",
+                      int = "Intelligence", wis = "Wisdom", cha = "Charisma" }
+local SCALE_TIERS = { 16, 8, 4, 2, 1 }   -- binary ladder tiers (stacking confirmed)
+
+local function scaleBandRow(rows, base)
+  for _, row in ipairs(rows) do if base >= row[1] then return row[2] end end
+  return nil
+end
+
+-- effective_cost multiplier for scaled (non-humanoid) picks; 1 = uncoupled.
+-- Wired into the spent accumulators (Chaos.lua pack loop, Wild.lua pool mode);
+-- pick-fitting intentionally stays uncoupled (bounded overshoot, see SCALE_COST_BANDS).
+function scaleCostFactor(base, typeName)
+  if not base or typeName == "Humanoid" then return 1 end
+  return scaleBandRow(SCALE_COST_BANDS, base) or 1
+end
+
+-- primary = highest of str/dex/wis/cha (casters emerge naturally: wis/cha dominate
+-- their stat blocks); secondary = con (saves - con never drives monster offense since
+-- HP is baked); tertiary = next highest of str/dex/wis/cha. A CSV scale_prio override
+-- (builder-emitted sp/ss/st short tokens) wins when present.
+local function scalePriority(e)
+  if e and e.sp and e.ss then
+    return e.sp, e.ss, e.st or e.ss
+  end
+  local function val(k) return tonumber(e and e[k]) or 0 end
+  local off = { str = val("str"), dex = val("dex"), wis = val("wis"), cha = val("cha") }
+  local order = { "str", "dex", "wis", "cha" }
+  table.sort(order, function (a, b) return off[a] > off[b] end)
+  return order[1], "con", order[2]
+end
+
+local function applyScaleStatus(guid, name)
+  local okHas, has = pcall(Osi.HasActiveStatus, guid, name)
+  if okHas and (has == 1 or has == true) then return false end  -- never re-apply
+  return pcall(Osi.ApplyStatus, guid, name, -1, 1, guid)
+end
+
+-- Call at our 3 spawn sites (Chaos.lua spawnCreature, Wild.lua spawnWildMob,
+-- Nemesis.lua spawnParty) right after applyHumanoidHpGuard; hint = the same CHAOST_
+-- prefix expression passed to applyHonourBoost. Only OUR spawns are ever passed here
+-- (vanilla world mobs and the combat-discovery honour-boost path are NOT scaled).
+function applyLevelScale(guid, entry, base, hint)
+  if not guid or guid == "" or not base then return end
+  if mobIsHumanoid(guid, hint) then
+    log("scale skipped (humanoid):", guid)
+    return
+  end
+  entry = entry or {}
+  local points = math.max(0, math.min(SCALE_POINTS_MAX, base - 2))
+  local p, s, t = scalePriority(entry)
+  local amounts = {}
+  local function bump(code) amounts[code] = (amounts[code] or 0) + 1 end
+  for _ = 1, points do
+    local r = math.random()
+    if r < SCALE_PRIO_W[1] then bump(p)
+    elseif r < SCALE_PRIO_W[1] + SCALE_PRIO_W[2] then bump(s)
+    else bump(t) end
+  end
+  local applied = {}
+  for code, amt in pairs(amounts) do
+    if SCALE_TOKEN[code] then
+      for _, tier in ipairs(SCALE_TIERS) do
+        while amt >= tier do
+          if applyScaleStatus(guid, "CHAOS_SCALE_" .. code:upper() .. "_" .. tier) then
+            applied[#applied + 1] = code .. "+" .. tier
+          end
+          amt = amt - tier
+        end
+      end
+    end
+  end
+  local hpStatus = scaleBandRow(SCALE_HP_BANDS, base)
+  if hpStatus then applyScaleStatus(guid, hpStatus) end
+  local ea = "no"
+  if entry.ea then
+    ea = "native"
+  elseif base >= SCALE_EA_MIN_HOST and (p == "str" or p == "dex") then
+    -- owner groundrule 2026-12-31: casters (wis/cha/int primary) NEVER get EA;
+    -- physical attackers roll a per-mob chance rising with host level.
+    local okHas, has = pcall(Osi.HasPassive, guid, "ExtraAttack")
+    if okHas and (has == 1 or has == true) then
+      ea = "present"
+    else
+      local chance = math.min(1, SCALE_EA_CHANCE_BASE
+                              + SCALE_EA_CHANCE_STEP * (base - SCALE_EA_MIN_HOST))
+      if math.random() < chance then
+        local okEA = pcall(Osi.AddPassive, guid, "ExtraAttack")
+        ea = okEA and "granted" or "failed"
+      else
+        ea = "rolled-no"
+      end
+    end
+  elseif base >= SCALE_EA_MIN_HOST then
+    ea = "caster-skip"
+  end
+  log("scale: host", base, "pts", points, "->",
+      (#applied > 0) and table.concat(applied, ",") or "none",
+      "| hp", hpStatus or "none", "| ea", ea)
+end
+
 function applyHonourBoost(guid, skipHumanoid)
     if difficultyTier() ~= "honour" then return end
     if not guid or guid == "" then return end

@@ -215,6 +215,7 @@ function TagProbeStart(target)
 end
 
 Ext.RegisterConsoleCommand("chaos_tagprobe", function (_, target)
+    if not probesEnabled() then log("chaos_tagprobe: probes disabled (PROBES_ENABLED in Common.lua)") return end
     local ok, err = pcall(TagProbeStart, target)
     if not ok then log("chaos_tagprobe: FAILED -", stringify(err)) end
 end)
