@@ -1,7 +1,7 @@
-# Chaos Reinforcements — installer (v5.1, Core + Extended)
+# Chaos Reinforcements — installer (v5.2, Core + Extended)
 
 **This release publishes both variants.** Core and Extended share one mod UUID —
-install exactly one at a time, and do not mix v5.0 paks with v5.1 paks. The
+install exactly one at a time, and do not mix v5.1 paks with v5.2 paks. The
 recurring nemesis party is **enabled on Extended** (behind the shared location
 gate and the in-game tier knob, which has an **Off** position); Core stays
 nemesis-free.
@@ -23,7 +23,7 @@ nemesis-free.
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v5.1:
+- **UtutsCoreLibrary** remains required in v5.2:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
   progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
@@ -33,8 +33,8 @@ nemesis-free.
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub v5.1 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.1):
-`ChaosReinforcements-Core-v5.1.zip` or `ChaosReinforcements-Extended-v5.1.zip`.
+[GitHub v5.2 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.2):
+`ChaosReinforcements-Core-v5.2.zip` or `ChaosReinforcements-Extended-v5.2.zip`.
 Each zip contains that variant's pak plus the install scripts, this README and a
 SHA256SUMS.txt. Extract it, keep everything in the same folder, and verify the pak
 with `sha256sum -c SHA256SUMS.txt`. The install scripts only copy files from that
@@ -67,84 +67,80 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v5.0
+## What changed since v5.1
 
-v5.1 is the **systemic clothing release** (OBS043), root-caused from beta
-screenshots: many humanoid pool spawns wore no clothes at all — their root
-templates point at bare/base bodies, and nothing in the spawn path ever dressed
-them. The fix promotes **89 pool roots to live-dressed variants**: each one now
-spawns as a minted `CHAOSDRESSED_*` root template that chains to a clothed
-donor body (owner-confirmed winners from the round-3 screenshot review), so the
-clothing is baked into the template instead of depending on spawn-time
-equipment rolls. Concretely:
+v5.2 is the **obs043 cycle-2 clothing release** — the second and final batch of
+the systemic clothing fix. v5.1 dressed 89 humanoid pool roots; this release
+dresses the last 13 parked roots, completing the humanoid pool:
 
-- **`CHAOS_DRESSED` mappings 13 → 102** (the 13 previous + 89 new): Githyanki
-  male/female, halfling male/female (all 11 roots each), half-elf male + drow
-  subrace, dwarf male, human female, tiefling male/female, and the elf /
-  half-orc / gnome / goblin commoners — role-matched winners (melee → defender
-  bodies, rangers → ranger bodies, casters → civilian robes, guild → guild
-  liveries, etc.).
-- **`!chaos_look` filters 23 → 112** — every promoted root is inspectable in
-  game with its variant ladder (BARE control = the unmodified vanilla root,
-  plus the dressed winner variants).
-- **Dressed root templates 40 → 158** in `ChaosDressed` (packed as binary
-  `.lsf`, which is the only form the game loads).
-- **Portrait follow-up fix:** the 7 promoted `BASE_*` commoner winners
-  (elves, githyanki, gnomes, goblins, half-elves, half-orcs, tieflings) rendered
-  the default shadowed-face portrait. Root cause: minted children inherit the
-  parent-chain `Icon`, and the `BASE_Bipedal_Civil → BASE_Bipedal` chain carries
-  `Icon='Portrait_Unknown'`. Fixed with explicit paired `Icon` +
-  `GeneratePortrait` attributes on those 7 winner variants (keys taken from
-  vanilla roots that carry real portraits). BARE controls intentionally still
-  show vanilla's placeholder — they are the unmodified vanilla roots.
-- **Version64** 5.0.0.0 → 5.1.0.0 (meta.lsx, both attributes).
+- **11 female hill-dwarf roots** (`Dwarves_Female_Hill_*`, all sharing the naked
+  `7c874905` base body) now spawn role-mapped dressed variants, owner-confirmed
+  from the cycle-2 eye test: **melee → DEFENDER** (full Flaming Fist armor:
+  helmet, chainmail, red tabard), **ranger → RANGERB** (red leather ranger
+  armor), **caster → CASTERB** (long red robe). Each root keeps its own vanilla
+  stats (Dwarf_Melee / Dwarf_Ranger / Dwarf_Caster).
+- **BASE_Dragonborn** (the "Dragonborn Melee" pool entry) → **CHAINMAIL-M**
+  (ornate gold chainmail + tabard body).
+- **BASE_Kobolds** (the "Kobold" pool entry) → **MELEE** (the vanilla
+  Kobolds_Melee gear look — spiked shoulder guard + wraps; all three kobold
+  donors are vanilla's own direct children of BASE_Kobolds).
+- **Counts:** live `CHAOS_DRESSED` mappings **102 → 115**, `!chaos_look` filters
+  **112 → 125**, dressed root templates **158 → 179**. Portraits render on all
+  of them (these root chains carry real icons — `Icon_Dwarf_Female` /
+  `Icon_Dragonborn_Male` / `Icon_Kobold` — so no shadowed-face follow-up was
+  needed this cycle).
+- **Version64** 5.1.0.0 → 5.2.0.0 (meta.lsx, both attributes).
+- Still excluded by owner decision: Meazel (level-5 story root) and the
+  Sahuagin/Kuotoa fish folk (their Head-only slots are intended anatomy).
 
-Everything else (the v5.0 non-humanoid scaling engine, nemesis, wild ambushes,
-loot bands D1–D5, tuning knobs, location gate, probe gate with
-`PROBES_ENABLED = false`) is unchanged from v5.0 — see the
+Everything else (the v5.1 systemic clothing batch, the v5.0 non-humanoid scaling
+engine, nemesis, wild ambushes, loot bands D1–D5, tuning knobs, location gate,
+probe gate with `PROBES_ENABLED = false`) is unchanged — see the
+[v5.1](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.1) and
 [v5.0](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.0) release
 notes.
 
 ## Verification scope and beta notes
 
 - **Offline gates:** full sim suite green (`GATE_SUITE_DONE fail=0` — 33 sims)
-  plus Lua lint (27 files, 0 errors); 169 pytest tests + 1 skipped + 26
+  plus Lua lint (27 files, 0 errors); 170 pytest tests + 1 skipped + 26
   subtests; boost-overlap gate OK; pack-entry gate PASS; variant gate OK;
   workspace treasure 0 errors (364 known warnings = accepted baseline);
   link-log check 0 problems; visual-chain audit structural=0 (3 intended
   needs-probe review rows); strict content audits **0 findings on both**
   extracted paks; staged treasure 0/0 on both.
 - **Pak verification:** both paks extracted and audited; Core 45 files /
-  Extended 53 files (unchanged from v5.0). The delta vs the v5.0 paks is
-  exactly 7 entries per variant: `meta.lsx` (Version64 5.0.0.0 → 5.1.0.0, two
-  lines), `LookTemplates.lua` (13→102 mappings, 23→112 filters, 40→158 variant
-  labels, 2→9 portrait icons), `ChaosDressed.lsx` + `ChaosDressed.lsf`
-  (40→158 root templates, 7 new Icon/GeneratePortrait pairs), and the 3 usual
-  `.lsf` repack artifacts (`ChaosItems`/`ChaosTeams`/`Tags` — lsx round-trips
-  old == new, proven pure repack). The packed `ChaosDressed.lsf` binary was
-  round-tripped and matches its shipped `.lsx` on every key attribute
-  (MapKey/Name/Icon/GeneratePortrait/CVRID/ParentTemplateId). Unchanged files
-  (`CreatureDB.lua`, `Progressions.lsx`, …) are byte-identical to v5.0.
-  Cross-variant delta: only the variant stamp, the 4 `.lsf` (round-trip
+  Extended 53 files (unchanged from v5.1). The delta vs the v5.1 paks is
+  exactly 7 entries per variant: `meta.lsx` (Version64 5.1.0.0 → 5.2.0.0, two
+  lines), `LookTemplates.lua` (102→115 mappings, 112→125 filters, 158→179
+  variant labels, portrait icons unchanged at 9), `ChaosDressed.lsx` +
+  `ChaosDressed.lsf` (158→179 root templates), and the 3 usual `.lsf` repack
+  artifacts (`ChaosItems`/`ChaosTeams`/`Tags` — lsx round-trips old == new,
+  proven pure repack). The packed `ChaosDressed.lsf` binary was round-tripped
+  and matches its shipped `.lsx` on every key attribute (MapKey/Name/Icon/
+  GeneratePortrait/CVRID/ParentTemplateId/Stats). Unchanged files
+  (`CreatureDB.lua`, `Progressions.lsx`, `Common.lua`, …) are byte-identical to
+  v5.1. Cross-variant delta: only the variant stamp, the 4 `.lsf` (round-trip
   content identical between variants) and the 8 extended-flagged stats files.
-  Candidates: Core `ChaosReinforcements.pak` 921,541 bytes SHA256 `c244d566…`;
-  Extended `ChaosReinforcements-Extended.pak` 956,186 bytes SHA256 `3a3c19e3…`
+  Candidates: Core `ChaosReinforcements.pak` 930,821 bytes SHA256 `ec33f3cb…`;
+  Extended `ChaosReinforcements-Extended.pak` 965,339 bytes SHA256 `ceba5c08…`
   (full hashes in SHA256SUMS.txt).
-- **Production evidence — read this honestly:** the clothing promotion and the
-  portrait fix were **live-verified in-game by the owner** on a dev-variant pak
-  built from the same source (every promoted root wears its confirmed winner
-  body; every race's spawn set has portrait-bearing actors; BARE controls show
-  vanilla's placeholder, which is intended). **The release candidate bytes
-  themselves have not been loaded yet** — installing this pak and loading a save
-  is the remaining live pass; report anything that looks off.
+- **Production evidence — read this honestly:** the cycle-2 promotion was
+  **live-verified in-game by the owner** on a dev-variant pak built from the
+  same source (log: `pool dressed - 115 entries` at load; every `!chaos_look`
+  filter logs its live winner; real pool spawns wear the role-mapped winners;
+  portraits render; stats unchanged). **The release candidate bytes themselves
+  have not been loaded yet** — installing this pak and loading a save is the
+  remaining live pass; report anything that looks off.
 - **Beta requests:** (1) Clothing — report any humanoid pool spawn that still
   appears naked or mis-dressed (race + name + the `ChaosReinforcements.log`
-  lines around the spawn). (2) Portraits — report any dressed commoner still
-  showing the shadowed-face placeholder. (3) Carried over from v5.0 (still
-  open): scaling calibration (`scale:` lines per non-humanoid spawn), loot-band
-  clamp violations on level 1–3 mobs, potion spam, nemesis difficulty,
-  location-gate leaks into safe havens, and the humanoid HP calibration P1 —
-  report with log + save.
+  lines around the spawn); with v5.2 the dressed humanoid pool is complete
+  except the owner-excluded Meazel and fish folk. (2) Portraits — report any
+  dressed spawn showing the shadowed-face placeholder. (3) Carried over from
+  v5.0/v5.1 (still open): scaling calibration (`scale:` lines per non-humanoid
+  spawn), loot-band clamp violations on level 1–3 mobs, potion spam, nemesis
+  difficulty, location-gate leaks into safe havens, and the humanoid HP
+  calibration P1 — report with log + save.
 - Local test items and the local Dev variant are not released. Use a disposable
   save: SE mods mark saves as modded and disable achievements.
 
