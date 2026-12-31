@@ -505,7 +505,8 @@ end
 -- NOT console-/in-game-overridable by design: flip this one line and repack.
 -- Working branches keep it true; the released pak ships with false (flipped in
 -- the release-prep commit) so official bytes carry no live probe surface.
-PROBES_ENABLED = true
+-- v5.0 release: false. For probe sessions flip this one line to true and repack.
+PROBES_ENABLED = false
 function probesEnabled() return PROBES_ENABLED end
 
 -- ===================== OBS042 non-humanoid level scaling (2026-12-31) =============
