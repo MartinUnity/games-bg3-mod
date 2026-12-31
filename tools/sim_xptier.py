@@ -7,11 +7,21 @@ obs044 rounds 1-3, docs/GOTCHAS.md §23): CHAOST_* entries get one session-wide
 swap (XPApplyChaosEntries), vanilla-template spawns at the two gameplay spawn
 sites get a refcounted swap window around CreateAtObject (XPSpawnWrapped).
 
+Quarter semantics (owner decision 2026-01-01): TRUE 25%-of-current PER MOB.
+CHAOST entries (Miniboss-native) swap to CHAOS_XP_QUARTER = floor(1/4 Miniboss);
+a vanilla entry swaps to the quarter node of ITS OWN native category
+(XP_QUARTER_MAP: Combatant/Pack/Elite/Miniboss -> minted nodes, Civilian/Zero ->
+the Zero GUID). Unknown categories refuse the window (native rate, logged).
+
 Drives the REAL XPTier.lua against stubbed Ext/Osi and asserts:
   - tier reader: absent/broken TuneXPTier -> Full (the safe native default);
   - Full tier / CHAOST_ template id / missing stat field / unreadable entry
     -> plain spawn, no swap, no timer (the skip matrix);
-  - Quarter tier -> window swap before the spawn, delayed restore after;
+  - Quarter tier -> per-category window swap before the spawn (Pack-native Boar
+    -> CHAOS_XP_QUARTER_PACK, Combatant-native -> _COMBATANT, Civilian -> Zero),
+    delayed restore after; Zero-native entries need no swap at all;
+  - unknown native category -> window REFUSED, plain spawn, nothing bent;
+  - None tier -> every window swaps to the vanilla Zero GUID;
   - refcount: two overlapping opens share ONE swap; first close timer does not
     restore, second does;
   - stale-timer identity: force-close + reopen makes the OLD timer a no-op;
@@ -23,11 +33,12 @@ Drives the REAL XPTier.lua against stubbed Ext/Osi and asserts:
   - the LevelGameplayStarted listener force-closes open windows;
   - XPApplyChaosEntries filters ^CHAOST_, skips entries already at the tier
     GUID, refuses unreadable ones, and never touches vanilla entries.
-Python-side wiring cross-checks: the CHAOS_XP_QUARTER node UUID in the shipped
-Levelmaps lsx matches XPTier.lua, BootstrapServer requires XPTier.lua after
-Tune.lua, both spawn sites guard with type(XPSpawnWrapped), Common.lua's
-RunLoadWork hooks XPApplyChaosEntries, and every CreatureDB entry carries the
-`stat` field the windows need.
+Python-side wiring cross-checks: every quarter node (name, UUID, L1-12 columns
+= floor(1/4 of the vanilla category)) in the shipped Levelmaps lsx is referenced
+in XPTier.lua, the XP_QUARTER_MAP keys are the vanilla category GUIDs,
+BootstrapServer requires XPTier.lua after Tune.lua, both spawn sites guard with
+type(XPSpawnWrapped), Common.lua's RunLoadWork hooks XPApplyChaosEntries, and
+every CreatureDB entry carries the `stat` field the windows need.
 
 Timers are fired BY INDEX in the order each test needs (not ms order) - the
 stale-timer scenarios depend on firing an old timer while a new window lives.
@@ -111,10 +122,19 @@ function chk(name, ok, extra)
     if not ok then fail = fail + 1 end
 end
 
-GUID_FULL    = "206b753f-bc3b-46af-98b9-0c711d98c678"   -- vanilla Miniboss
-GUID_QUARTER = "7a45e11f-7a43-4d45-bdfc-d2c0529916a3"   -- CHAOS_XP_QUARTER (this pak)
-GUID_ZERO    = "40806669-8c6b-4068-8bc4-07e4981bb020"   -- vanilla Zero
-GUID_PACK    = "c1d87aaa-7548-44da-b9dd-d17b027a3885"   -- Boar's native reward
+-- tier targets
+GUID_FULL    = "206b753f-bc3b-46af-98b9-0c711d98c678"   -- vanilla Miniboss (= Miniboss category)
+GUID_QUARTER = "7a45e11f-7a43-4d45-bdfc-d2c0529916a3"   -- CHAOS_XP_QUARTER (Miniboss-derived)
+GUID_ZERO    = "40806669-8c6b-4068-8bc4-07e4981bb020"   -- vanilla Zero (= Zero category)
+-- per-category quarter nodes (this pak's Levelmaps)
+GUID_Q_COMBATANT = "829816ca-71e1-426e-86e8-c51a3f34ff22"
+GUID_Q_PACK      = "537270e4-3ec4-49b6-ad92-20fa5f425a97"
+GUID_Q_ELITE     = "b2838b0c-95aa-44a2-b29a-542b37416887"
+-- vanilla native category GUIDs (XP_QUARTER_MAP keys)
+GUID_CAT_COMBATANT = "810b5510-6748-4c8e-bef0-d990880ed1dd"
+GUID_CAT_PACK      = "c1d87aaa-7548-44da-b9dd-d17b027a3885"   -- Boar's native reward
+GUID_CAT_ELITE     = "4ee02692-eb98-43a6-803f-2da645364568"
+GUID_CAT_CIVILIAN  = "c83d6caa-c5c3-4356-b55c-8d634535976c"
 
 local function mkStat(name, guid)
     local e = { XPReward = guid, _name = name }
@@ -157,44 +177,44 @@ chk("LevelGameplayStarted listener registered (arity 2, after)",
 -- 1. absent tier reader -> Full: plain spawn, no swap, no timer
 resetSim()
 TuneXPTier = nil
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 local r1 = XPSpawnWrapped(BOAR, "host")
 chk("absent TuneXPTier = Full: plain spawn, entry untouched, no timer",
-    r1 == "mob-1" and SIM.stats.Boar.XPReward == GUID_PACK
+    r1 == "mob-1" and SIM.stats.Boar.XPReward == GUID_CAT_PACK
     and pendingTimers() == 0 and #rec.spawns == 1,
     "r=" .. tostring(r1) .. " xp=" .. tostring(SIM.stats.Boar.XPReward))
 
--- 2. Quarter tier: window swap BEFORE the spawn, restore armed
+-- 2. Quarter tier, Pack-native entry: window swaps to the PACK quarter node
 resetSim()
 SIM.tier = 2
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 local r2 = XPSpawnWrapped(BOAR, "host")
-chk("Quarter: entry swapped to the quarter GUID around the spawn",
-    r2 == "mob-1" and SIM.stats.Boar.XPReward == GUID_QUARTER
+chk("Quarter: Pack-native entry swapped to the PACK quarter node around the spawn",
+    r2 == "mob-1" and SIM.stats.Boar.XPReward == GUID_Q_PACK
     and pendingTimers() == 1 and syncCount("Boar") == 1,
     "xp=" .. tostring(SIM.stats.Boar.XPReward) .. " timers=" .. pendingTimers())
 
 -- 3. refcount: a second overlapping open shares the swap; closes in order
 local r3 = XPSpawnWrapped(BOAR, "host")
 chk("second open shares the ONE swap (no re-sync)",
-    r3 == "mob-1" and SIM.stats.Boar.XPReward == GUID_QUARTER
+    r3 == "mob-1" and SIM.stats.Boar.XPReward == GUID_Q_PACK
     and syncCount("Boar") == 1 and pendingTimers() == 2,
     "syncs=" .. syncCount("Boar") .. " timers=" .. pendingTimers())
 fireTimer(1)
 chk("first close timer does NOT restore while count > 0",
-    SIM.stats.Boar.XPReward == GUID_QUARTER and pendingTimers() == 1)
+    SIM.stats.Boar.XPReward == GUID_Q_PACK and pendingTimers() == 1)
 fireTimer(2)
 chk("second close timer restores the original GUID",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 0,
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 0,
     "xp=" .. tostring(SIM.stats.Boar.XPReward))
 
 -- 4. Full tier: plain spawn even with a stat field present
 resetSim()
 SIM.tier = 1
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 XPSpawnWrapped(BOAR, "host")
 chk("Full tier: plain spawn, no swap, no timer",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 0 and #rec.spawns == 1)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 0 and #rec.spawns == 1)
 
 -- 5. CHAOST_ template id: covered by the session swap, never a window
 resetSim()
@@ -222,82 +242,124 @@ chk("unreadable entries: swap refused, plain spawns, no timers, nothing bent",
     pendingTimers() == 0 and #rec.spawns == 2
     and SIM.stats.Ghost.XPReward == nil and syncCount("Ghost") == 0)
 
+-- 7b. per-category Quarter targets
+resetSim()
+SIM.tier = 2
+mkStat("Wolf", GUID_CAT_COMBATANT)
+mkStat("Rat", GUID_CAT_CIVILIAN)
+mkStat("Critter", GUID_ZERO)
+mkStat("Mystery", "deedbeef-0000-4000-8000-000000000000")   -- unknown category
+XPSpawnWrapped({ id = "Wolf_x", stat = "Wolf" }, "host")
+XPSpawnWrapped({ id = "Rat_x", stat = "Rat" }, "host")
+XPSpawnWrapped({ id = "Critter_x", stat = "Critter" }, "host")
+XPSpawnWrapped({ id = "Mystery_x", stat = "Mystery" }, "host")
+chk("Quarter per-category: Combatant -> _COMBATANT node, Civilian -> Zero",
+    SIM.stats.Wolf.XPReward == GUID_Q_COMBATANT
+    and SIM.stats.Rat.XPReward == GUID_ZERO,
+    "wolf=" .. tostring(SIM.stats.Wolf.XPReward) .. " rat=" .. tostring(SIM.stats.Rat.XPReward))
+chk("Zero-native entry needs no swap (orig == target): no timer, no sync",
+    SIM.stats.Critter.XPReward == GUID_ZERO and syncCount("Critter") == 0)
+chk("unknown native category: window REFUSED, entry untouched",
+    SIM.stats.Mystery.XPReward == "deedbeef-0000-4000-8000-000000000000"
+    and syncCount("Mystery") == 0)
+chk("exactly two windows armed (Wolf + Rat), four plain spawns happened",
+    pendingTimers() == 2 and #rec.spawns == 4, "timers=" .. pendingTimers())
+fireTimer(1); fireTimer(2)
+chk("both windows restore their own originals",
+    SIM.stats.Wolf.XPReward == GUID_CAT_COMBATANT
+    and SIM.stats.Rat.XPReward == GUID_CAT_CIVILIAN)
+
+-- 7c. None tier: every window swaps to the vanilla Zero GUID
+resetSim()
+SIM.tier = 3
+mkStat("Boar", GUID_CAT_PACK)
+mkStat("Wolf", GUID_CAT_COMBATANT)
+XPSpawnWrapped(BOAR, "host")
+XPSpawnWrapped({ id = "Wolf_x", stat = "Wolf" }, "host")
+chk("None tier: Pack-native and Combatant-native both swap to Zero",
+    SIM.stats.Boar.XPReward == GUID_ZERO and SIM.stats.Wolf.XPReward == GUID_ZERO
+    and pendingTimers() == 2)
+fireTimer(1); fireTimer(2)
+chk("None windows restore the native categories",
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK
+    and SIM.stats.Wolf.XPReward == GUID_CAT_COMBATANT)
+
 -- 8. stale-timer identity: force-close + reopen -> the OLD timer is a no-op
 resetSim()
 SIM.tier = 2
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 XPSpawnWrapped(BOAR, "host")              -- timer 1
 XPForceCloseAll("test")
 chk("force-close restores the original and clears the window",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 1)   -- timer 1 still pending
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 1)   -- timer 1 still pending
 XPSpawnWrapped(BOAR, "host")              -- timer 2, fresh window
 fireTimer(1)                              -- the STALE timer
 chk("stale timer no-ops against the reopened window",
-    SIM.stats.Boar.XPReward == GUID_QUARTER and pendingTimers() == 1,
+    SIM.stats.Boar.XPReward == GUID_Q_PACK and pendingTimers() == 1,
     "xp=" .. tostring(SIM.stats.Boar.XPReward))
 fireTimer(2)
 chk("the new window's own timer still restores",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 0)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 0)
 
 -- 9. XPOnTierChanged: windows force-close, CHAOST swap re-applies at the new tier
 resetSim()
 SIM.tier = 2
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 mkStat("CHAOST_a", GUID_FULL)
 SIM.statNames = { "CHAOST_a", "Boar" }
-XPSpawnWrapped(BOAR, "host")              -- window open (timer 1)
+XPSpawnWrapped(BOAR, "host")              -- window open (timer 1, Boar -> Q_PACK)
 XPApplyChaosEntries("test")
-chk("apply at Quarter swaps CHAOST entries, leaves vanilla alone",
+chk("apply at Quarter swaps CHAOST entries to the Miniboss-derived node, leaves vanilla alone",
     SIM.stats.CHAOST_a.XPReward == GUID_QUARTER
-    and SIM.stats.Boar.XPReward == GUID_QUARTER   -- the window's doing, not the apply's
+    and SIM.stats.Boar.XPReward == GUID_Q_PACK   -- the window's doing, not the apply's
     and syncCount("Boar") == 1)
 SIM.tier = 3
 XPOnTierChanged("test")
 chk("tier change force-closes the window and re-applies CHAOST at None",
-    SIM.stats.Boar.XPReward == GUID_PACK
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK
     and SIM.stats.CHAOST_a.XPReward == GUID_ZERO,
     "boar=" .. tostring(SIM.stats.Boar.XPReward)
     .. " chaost=" .. tostring(SIM.stats.CHAOST_a.XPReward))
 fireTimer(1)                              -- stranded window timer
 chk("stranded timer cannot re-bend the restored entry",
-    SIM.stats.Boar.XPReward == GUID_PACK)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK)
 
 -- 10. a throwing CreateAtObject still gets its window closed (armed BEFORE spawn)
 resetSim()
 SIM.tier = 2
 SIM.spawnThrows = true
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 local okJ = pcall(XPSpawnWrapped, BOAR, "host")
 chk("spawn throw propagates (callers pcall as before)",
     okJ == false)
 chk("the armed timer still closes the window after a throw",
-    SIM.stats.Boar.XPReward == GUID_QUARTER and pendingTimers() == 1)
+    SIM.stats.Boar.XPReward == GUID_Q_PACK and pendingTimers() == 1)
 fireTimer(1)
 chk("...and restores the original",
-    SIM.stats.Boar.XPReward == GUID_PACK)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK)
 
 -- 11. failed timer arm never strands a swapped entry
 resetSim()
 SIM.tier = 2
 SIM.timerThrows = true
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 local r11 = XPSpawnWrapped(BOAR, "host")
 chk("timer-arm failure: window closed + restored at once, spawn still happens",
-    r11 == "mob-1" and SIM.stats.Boar.XPReward == GUID_PACK
+    r11 == "mob-1" and SIM.stats.Boar.XPReward == GUID_CAT_PACK
     and pendingTimers() == 0 and #rec.spawns == 1,
     "r=" .. tostring(r11) .. " xp=" .. tostring(SIM.stats.Boar.XPReward))
 
 -- 12. LevelGameplayStarted force-closes open windows
 resetSim()
 SIM.tier = 2
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 XPSpawnWrapped(BOAR, "host")              -- timer 1
 rec.osiris.LevelGameplayStarted.fn()
 chk("LevelGameplayStarted force-closes the window",
-    SIM.stats.Boar.XPReward == GUID_PACK)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK)
 fireTimer(1)
 chk("the stranded timer no-ops afterwards",
-    SIM.stats.Boar.XPReward == GUID_PACK)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK)
 
 -- 13. XPApplyChaosEntries filter/skip/refuse matrix
 resetSim()
@@ -306,7 +368,7 @@ mkStat("CHAOST_a", GUID_FULL)
 mkStat("CHAOST_b", GUID_FULL)
 mkStat("CHAOST_c", GUID_QUARTER)          -- already at the tier GUID
 mkStat("CHAOST_d", nil)                   -- unreadable -> refused
-mkStat("Boar", GUID_PACK)                 -- vanilla -> never touched
+mkStat("Boar", GUID_CAT_PACK)             -- vanilla -> never touched
 SIM.statNames = { "CHAOST_a", "CHAOST_b", "CHAOST_c", "CHAOST_d", "Boar" }
 XPApplyChaosEntries("test")
 chk("apply swaps only ^CHAOST_ entries not already at the tier GUID",
@@ -316,46 +378,88 @@ chk("apply swaps only ^CHAOST_ entries not already at the tier GUID",
     and syncCount("CHAOST_a") == 1 and syncCount("CHAOST_b") == 1
     and syncCount("CHAOST_c") == 0
     and SIM.stats.CHAOST_d.XPReward == nil and syncCount("CHAOST_d") == 0
-    and SIM.stats.Boar.XPReward == GUID_PACK and syncCount("Boar") == 0)
+    and SIM.stats.Boar.XPReward == GUID_CAT_PACK and syncCount("Boar") == 0)
 SIM.tier = 1
 XPApplyChaosEntries("test")
 chk("apply at Full restores the Miniboss default on every CHAOST entry",
     SIM.stats.CHAOST_a.XPReward == GUID_FULL
     and SIM.stats.CHAOST_b.XPReward == GUID_FULL
     and SIM.stats.CHAOST_c.XPReward == GUID_FULL
-    and SIM.stats.Boar.XPReward == GUID_PACK)
+    and SIM.stats.Boar.XPReward == GUID_CAT_PACK)
 
 -- 14. broken tier reader (throws / bad value) -> Full, the safe default
 resetSim()
 TuneXPTier = function () error("reader boom") end
-mkStat("Boar", GUID_PACK)
+mkStat("Boar", GUID_CAT_PACK)
 XPSpawnWrapped(BOAR, "host")
 chk("throwing tier reader degrades to Full (plain spawn)",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 0 and #rec.spawns == 1)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 0 and #rec.spawns == 1)
 TuneXPTier = function () return 99 end
 XPSpawnWrapped(BOAR, "host")
 chk("out-of-range tier index degrades to Full",
-    SIM.stats.Boar.XPReward == GUID_PACK and pendingTimers() == 0)
+    SIM.stats.Boar.XPReward == GUID_CAT_PACK and pendingTimers() == 0)
 """
+
+
+# expected quarter nodes: name -> (UUID, L1-12 columns = floor(1/4 x vanilla category))
+QUARTER_NODES = {
+    "CHAOS_XP_QUARTER": ("7a45e11f-7a43-4d45-bdfc-d2c0529916a3",
+                         [5, 10, 12, 25, 37, 57, 70, 87, 125, 160, 200, 250]),
+    "CHAOS_XP_QUARTER_COMBATANT": ("829816ca-71e1-426e-86e8-c51a3f34ff22",
+                                   [2, 3, 5, 10, 18, 22, 27, 35, 50, 62, 80, 100]),
+    "CHAOS_XP_QUARTER_PACK": ("537270e4-3ec4-49b6-ad92-20fa5f425a97",
+                              [0, 1, 2, 5, 10, 12, 15, 18, 27, 33, 42, 52]),
+    "CHAOS_XP_QUARTER_ELITE": ("b2838b0c-95aa-44a2-b29a-542b37416887",
+                               [3, 6, 10, 18, 22, 37, 45, 55, 78, 100, 127, 160]),
+}
+# vanilla native category GUIDs that XP_QUARTER_MAP must key on
+CATEGORY_GUIDS = [
+    "810b5510-6748-4c8e-bef0-d990880ed1dd",   # Combatant
+    "c1d87aaa-7548-44da-b9dd-d17b027a3885",   # Pack
+    "4ee02692-eb98-43a6-803f-2da645364568",   # Elite
+    "206b753f-bc3b-46af-98b9-0c711d98c678",   # Miniboss
+    "c83d6caa-c5c3-4356-b55c-8d634535976c",   # Civilian
+    "40806669-8c6b-4068-8bc4-07e4981bb020",   # Zero
+]
+
+
+def parse_lsx_nodes(lsx_text: str) -> dict:
+    nodes = {}
+    for m in re.finditer(r'<node id="ExperienceReward">(.*?)</node>', lsx_text, re.S):
+        body = m.group(1)
+        attrs = dict(re.findall(r'id="([^"]+)" type="[^"]+" value="([^"]*)"', body))
+        name = attrs.get("Name", "")
+        if name.startswith("CHAOS_XP"):
+            nodes[name] = attrs
+    return nodes
 
 
 def check_wiring(failures: list[str]) -> None:
     xptier = open(XPTIER, encoding="utf-8").read()
     lsx = open(LSX, encoding="utf-8").read()
+    nodes = parse_lsx_nodes(lsx)
 
-    # the Quarter GUID in XPTier.lua must be the CHAOS_XP_QUARTER node we ship
-    m = re.search(r'value="([0-9a-f-]{36})" />\s*</node>', lsx)
-    quarter = re.search(r'Name" type="FixedString" value="CHAOS_XP_QUARTER"', lsx)
-    node_uuid = re.search(
-        r'CHAOS_XP_QUARTER.*?UUID" type="guid" value="([0-9a-f-]{36})"', lsx, re.S)
-    if not node_uuid:
-        failures.append("lsx: no CHAOS_XP_QUARTER node UUID found")
-    elif node_uuid.group(1) not in xptier:
-        failures.append(f"lsx: CHAOS_XP_QUARTER UUID {node_uuid.group(1)} not referenced in XPTier.lua")
-    for guid, label in (("206b753f-bc3b-46af-98b9-0c711d98c678", "Full/Miniboss"),
-                        ("40806669-8c6b-4068-8bc4-07e4981bb020", "None/Zero")):
+    # every quarter node: present in the lsx with the exact floor(1/4) columns,
+    # and its UUID referenced in XPTier.lua
+    for name, (guid, cols) in QUARTER_NODES.items():
+        if name not in nodes:
+            failures.append(f"lsx: node {name} missing")
+            continue
+        attrs = nodes[name]
+        if attrs.get("UUID") != guid:
+            failures.append(f"lsx: {name} UUID {attrs.get('UUID')} != expected {guid}")
+        got = [int(attrs.get(f"Level{i}", -1)) for i in range(1, 13)]
+        if got != cols:
+            failures.append(f"lsx: {name} columns {got} != floor(1/4) expected {cols}")
+        if attrs.get("LevelSource") != "1" or attrs.get("RewardType") != "0":
+            failures.append(f"lsx: {name} LevelSource/RewardType shape wrong")
         if guid not in xptier:
-            failures.append(f"XPTier.lua: {label} GUID {guid} missing")
+            failures.append(f"XPTier.lua: {name} UUID {guid} not referenced")
+
+    # the map keys must be the vanilla category GUIDs
+    for g in CATEGORY_GUIDS:
+        if g not in xptier:
+            failures.append(f"XPTier.lua: category GUID {g} missing from XP_QUARTER_MAP")
 
     # bootstrap: XPTier required, after Tune
     boot = open(BOOTSTRAP, encoding="utf-8").read()
@@ -397,6 +501,7 @@ def check_wiring(failures: list[str]) -> None:
         failures.append(f"CreatureDB.lua: {len(entries) - len(with_stat)} entries lack the stat field")
     else:
         print(f"  creaturedb: {len(entries)} entries, all carry the stat field")
+    print(f"  lsx: {len(nodes)} CHAOS_XP nodes, {len(QUARTER_NODES)} quarter nodes column-checked")
 
 
 def main() -> int:

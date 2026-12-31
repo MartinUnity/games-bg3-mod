@@ -3,8 +3,14 @@
 --
 -- Tiers (Tune.lua knob "xp", shout Shout_CHAOS_TuneXP, console !chaos_tune xp):
 --   1 Full    - 100%, the current behavior (default)
---   2 Quarter - 25%, floor-rounded (owner decision 2026-01-01: never pays above 25%)
---   3 None    - 0%, battles + loot only, for purists
+--   2 Quarter - 25% of EACH mob's own current rate, floor-rounded (owner
+--               decisions 2026-01-01: true per-mob 25% + floor). CHAOST entries
+--               (Miniboss-native) swap to CHAOS_XP_QUARTER = floor(1/4 Miniboss);
+--               vanilla entries swap to the quarter node of THEIR native
+--               category (XP_QUARTER_MAP below) - measured coverage of all 470
+--               CreatureDB stats: Combatant 391, Pack 35, Civilian 23, Elite 14,
+--               Zero 6, Miniboss 1, all mapped.
+--   3 None    - 0%, battles + loot only, for purists (vanilla Zero GUID)
 --
 -- Mechanism (PROVEN in-game, obs044 rounds 1-3, docs/GOTCHAS.md §23): kill XP =
 -- ExperienceRewards[XPReward GUID][victim level], and the reward is SNAPSHOTTED
@@ -24,7 +30,8 @@
 --   2. Vanilla-template spawns at the two gameplay spawn sites (Chaos.lua
 --      spawnCreature, Wild.lua spawnWildMob): a refcounted swap WINDOW on the
 --      entry's own stats entry (CreatureDB `stat` field) around CreateAtObject -
---      swap to the tier GUID, spawn, delayed restore (XPSpawnWrapped).
+--      swap to the quarter node of the entry's native category (None: Zero),
+--      spawn, delayed restore (XPSpawnWrapped).
 --
 -- ⚠️ Blast radius (accepted, documented for the owner): during a ~2 s window the
 -- stats entry is swapped GLOBALLY - a same-type ENGINE spawn inside the window
@@ -47,10 +54,29 @@
 
 local XP_TIER_GUIDS = {
     [1] = "206b753f-bc3b-46af-98b9-0c711d98c678",   -- Full: vanilla Miniboss = the CHAOST pak default
-    [2] = "7a45e11f-7a43-4d45-bdfc-d2c0529916a3",   -- Quarter: CHAOS_XP_QUARTER node (this pak's Levelmaps/ExperienceRewards.lsx)
+    [2] = "7a45e11f-7a43-4d45-bdfc-d2c0529916a3",   -- Quarter (CHAOST session swap): CHAOS_XP_QUARTER = floor(1/4 Miniboss) = exactly 25% of the CHAOST native rate
     [3] = "40806669-8c6b-4068-8bc4-07e4981bb020",   -- None: vanilla Zero (all columns 0)
 }
 local XP_TIER_LABELS = { [1] = "Full", [2] = "Quarter", [3] = "None" }
+
+-- Quarter targets for VANILLA entries (owner decision 2026-01-01: true
+-- 25%-of-current PER MOB, not one flat table). Key = the entry's native
+-- XPReward category GUID (read live at window open), value = the quarter node
+-- for THAT category (floor(1/4 x the category's own L1-12 columns), minted in
+-- this pak's Levelmaps/ExperienceRewards.lsx). Civilian and Zero map to the
+-- Zero GUID because floor(1/4) of their rates is 0 at every level. Categories
+-- outside this map (vanilla patch drift, a leaked quarter GUID) REFUSE the
+-- window - the spawn keeps its native rate rather than paying a wrong one.
+-- Measured coverage of the 470 CreatureDB stats: Combatant 391, Pack 35,
+-- Civilian 23, Elite 14, Zero 6, Miniboss 1 - all mapped.
+local XP_QUARTER_MAP = {
+    ["810b5510-6748-4c8e-bef0-d990880ed1dd"] = "829816ca-71e1-426e-86e8-c51a3f34ff22",   -- Combatant -> CHAOS_XP_QUARTER_COMBATANT
+    ["c1d87aaa-7548-44da-b9dd-d17b027a3885"] = "537270e4-3ec4-49b6-ad92-20fa5f425a97",   -- Pack       -> CHAOS_XP_QUARTER_PACK
+    ["4ee02692-eb98-43a6-803f-2da645364568"] = "b2838b0c-95aa-44a2-b29a-542b37416887",   -- Elite      -> CHAOS_XP_QUARTER_ELITE
+    ["206b753f-bc3b-46af-98b9-0c711d98c678"] = "7a45e11f-7a43-4d45-bdfc-d2c0529916a3",   -- Miniboss   -> CHAOS_XP_QUARTER
+    ["c83d6caa-c5c3-4356-b55c-8d634535976c"] = "40806669-8c6b-4068-8bc4-07e4981bb020",   -- Civilian  -> Zero (floor(1/4 x 1) = 0)
+    ["40806669-8c6b-4068-8bc4-07e4981bb020"] = "40806669-8c6b-4068-8bc4-07e4981bb020",   -- Zero       -> Zero
+}
 
 -- Round 3 proved the snapshot copy is async (0 ms restore paid the original
 -- rate); round 2 proved an 8 s window pays the swapped rate. 2000 ms is the
@@ -72,22 +98,34 @@ local function xpTierIndex()
     return 1
 end
 
--- swap one stats entry's XPReward (pattern proven by XPProbe.lua rounds 1-3).
--- Returns writeOk, originalGuid. REFUSES the swap when the current value is
--- unreadable - an unrestorable swap would leave a vanilla entry permanently
--- bent, which is worse than a mob paying its native rate.
-local function xpSwap(statName, targetGuid)
+-- read one stats entry's current XPReward GUID (nil when unreadable)
+local function xpReadXPReward(statName)
     local okG, entry = pcall(Ext.Stats.Get, statName)
-    if not okG or type(entry) == "nil" then return false, nil end
+    if not okG or type(entry) == "nil" then return nil end
     local okR, cur = pcall(function () return entry.XPReward end)
-    local original = (okR and type(cur) == "string") and cur or nil
-    if not original then return false, nil end
-    if original == targetGuid then return true, original end   -- already there
+    return (okR and type(cur) == "string") and cur or nil
+end
+
+-- write one stats entry's XPReward + Sync (pattern proven by XPProbe.lua)
+local function xpWriteXPReward(statName, targetGuid)
+    local okG, entry = pcall(Ext.Stats.Get, statName)
+    if not okG or type(entry) == "nil" then return false end
     local okW = pcall(function ()
         entry.XPReward = targetGuid
         entry:Sync()
     end)
-    return okW, original
+    return okW
+end
+
+-- swap one stats entry's XPReward. Returns writeOk, originalGuid. REFUSES the
+-- swap when the current value is unreadable - an unrestorable swap would leave
+-- a vanilla entry permanently bent, which is worse than a mob paying its
+-- native rate.
+local function xpSwap(statName, targetGuid)
+    local original = xpReadXPReward(statName)
+    if not original then return false, nil end
+    if original == targetGuid then return true, original end   -- already there
+    return xpWriteXPReward(statName, targetGuid), original
 end
 
 -- route 1: swap every CHAOST_ Character entry to the tier GUID. Called from
@@ -148,18 +186,34 @@ end
 
 -- open a swap window on one stats entry (route 2). Refcounted: overlapping
 -- spawns of the same entry share ONE swap; each open arms its own close timer.
+-- The Quarter target is picked from the entry's OWN native category
+-- (XP_QUARTER_MAP) so every mob pays floor(25% of its current rate); None
+-- swaps to the vanilla Zero GUID. Unknown categories and unreadable entries
+-- REFUSE the window (native rate, logged) - never a wrong-rate swap.
 local function xpWindowOpen(statName)
-    local guid = XP_TIER_GUIDS[xpTierIndex()]
     local win = XP_WINDOWS[statName]
     if win then
         win.count = win.count + 1
         xpArmClose(statName, win)   -- arm failure undoes the increment inside
         return true
     end
-    local ok, orig = xpSwap(statName, guid)
-    if not ok then
+    local tier = xpTierIndex()
+    if tier == 1 then return true end   -- Full: no window (defensive; callers check)
+    local orig = xpReadXPReward(statName)
+    if not orig then
         log("xptier: window open REFUSED for", statName,
             "(entry unreadable) - the spawn keeps its native rate")
+        return false
+    end
+    local target = (tier == 3) and XP_TIER_GUIDS[3] or XP_QUARTER_MAP[orig]
+    if not target then
+        log("xptier: window open REFUSED for", statName, "- native category", orig,
+            "has no quarter node; the spawn keeps its native rate")
+        return false
+    end
+    if orig == target then return true end   -- already pays the tier rate (e.g. Zero-native): no swap needed
+    if not xpWriteXPReward(statName, target) then
+        log("xptier: window open FAILED for", statName, "- the spawn keeps its native rate")
         return false
     end
     win = { orig = orig, count = 1 }

@@ -47,6 +47,78 @@
 					<attribute id="RewardType" type="uint8" value="0" />
 					<attribute id="UUID" type="guid" value="7a45e11f-7a43-4d45-bdfc-d2c0529916a3" />
 				</node>
+				<!-- XP-tier per-category Quarter node (2026-01-01, owner decision:
+				     true 25%-of-current per mob). floor(1/4 x vanilla Combatant L1-12 10/15/20/40/75/90/110/140/200/250/320/400)
+				     = [2, 3, 5, 10, 18, 22, 27, 35, 50, 62, 80, 100]. Same shape as Miniboss: LevelSource=1,
+				     RewardType=0 (kill reward), L1-12 columns. Referenced by
+				     Server/XPTier.lua XP_QUARTER_MAP for vanilla entries whose
+				     native XPReward category is this table. -->
+				<node id="ExperienceReward">
+					<attribute id="Level1" type="uint32" value="2" />
+					<attribute id="Level10" type="uint32" value="62" />
+					<attribute id="Level11" type="uint32" value="80" />
+					<attribute id="Level12" type="uint32" value="100" />
+					<attribute id="Level2" type="uint32" value="3" />
+					<attribute id="Level3" type="uint32" value="5" />
+					<attribute id="Level4" type="uint32" value="10" />
+					<attribute id="Level5" type="uint32" value="18" />
+					<attribute id="Level6" type="uint32" value="22" />
+					<attribute id="Level7" type="uint32" value="27" />
+					<attribute id="Level8" type="uint32" value="35" />
+					<attribute id="Level9" type="uint32" value="50" />
+					<attribute id="LevelSource" type="uint8" value="1" />
+					<attribute id="Name" type="FixedString" value="CHAOS_XP_QUARTER_COMBATANT" />
+					<attribute id="RewardType" type="uint8" value="0" />
+					<attribute id="UUID" type="guid" value="829816ca-71e1-426e-86e8-c51a3f34ff22" />
+				</node>
+				<!-- XP-tier per-category Quarter node (2026-01-01, owner decision:
+				     true 25%-of-current per mob). floor(1/4 x vanilla Pack L1-12 3/5/10/20/40/50/60/75/110/135/170/210)
+				     = [0, 1, 2, 5, 10, 12, 15, 18, 27, 33, 42, 52]. Same shape as Miniboss: LevelSource=1,
+				     RewardType=0 (kill reward), L1-12 columns. Referenced by
+				     Server/XPTier.lua XP_QUARTER_MAP for vanilla entries whose
+				     native XPReward category is this table. -->
+				<node id="ExperienceReward">
+					<attribute id="Level1" type="uint32" value="0" />
+					<attribute id="Level10" type="uint32" value="33" />
+					<attribute id="Level11" type="uint32" value="42" />
+					<attribute id="Level12" type="uint32" value="52" />
+					<attribute id="Level2" type="uint32" value="1" />
+					<attribute id="Level3" type="uint32" value="2" />
+					<attribute id="Level4" type="uint32" value="5" />
+					<attribute id="Level5" type="uint32" value="10" />
+					<attribute id="Level6" type="uint32" value="12" />
+					<attribute id="Level7" type="uint32" value="15" />
+					<attribute id="Level8" type="uint32" value="18" />
+					<attribute id="Level9" type="uint32" value="27" />
+					<attribute id="LevelSource" type="uint8" value="1" />
+					<attribute id="Name" type="FixedString" value="CHAOS_XP_QUARTER_PACK" />
+					<attribute id="RewardType" type="uint8" value="0" />
+					<attribute id="UUID" type="guid" value="537270e4-3ec4-49b6-ad92-20fa5f425a97" />
+				</node>
+				<!-- XP-tier per-category Quarter node (2026-01-01, owner decision:
+				     true 25%-of-current per mob). floor(1/4 x vanilla Elite L1-12 15/25/40/75/90/150/180/220/315/400/510/640)
+				     = [3, 6, 10, 18, 22, 37, 45, 55, 78, 100, 127, 160]. Same shape as Miniboss: LevelSource=1,
+				     RewardType=0 (kill reward), L1-12 columns. Referenced by
+				     Server/XPTier.lua XP_QUARTER_MAP for vanilla entries whose
+				     native XPReward category is this table. -->
+				<node id="ExperienceReward">
+					<attribute id="Level1" type="uint32" value="3" />
+					<attribute id="Level10" type="uint32" value="100" />
+					<attribute id="Level11" type="uint32" value="127" />
+					<attribute id="Level12" type="uint32" value="160" />
+					<attribute id="Level2" type="uint32" value="6" />
+					<attribute id="Level3" type="uint32" value="10" />
+					<attribute id="Level4" type="uint32" value="18" />
+					<attribute id="Level5" type="uint32" value="22" />
+					<attribute id="Level6" type="uint32" value="37" />
+					<attribute id="Level7" type="uint32" value="45" />
+					<attribute id="Level8" type="uint32" value="55" />
+					<attribute id="Level9" type="uint32" value="78" />
+					<attribute id="LevelSource" type="uint8" value="1" />
+					<attribute id="Name" type="FixedString" value="CHAOS_XP_QUARTER_ELITE" />
+					<attribute id="RewardType" type="uint8" value="0" />
+					<attribute id="UUID" type="guid" value="b2838b0c-95aa-44a2-b29a-542b37416887" />
+				</node>
 			</children>
 		</node>
 	</region>
