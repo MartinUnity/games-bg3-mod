@@ -1531,15 +1531,14 @@ need owner references / in-game verdicts before tuning:
   one-Body slot shape is NOT a reliable defect predictor for halfling males — eye-test before
   extending. List derivable from build/obs043-visual-audit/audit.csv (slots with exactly one
   Body, no Underwear).
-- **obs043 second cycle (owner-decided 2026-12-31, NOT built)**: probe ladders + eye tests for
-  (a) DwarfF — 11 Dwarves_Female_Hill_* roots sharing body 7c874905 (Head-only, SeqVis=False,
-  naked; audit queue gap, same shape as the promoted DwarfM). Offline donors: Dwarves_Female_
-  Hill_FlamingFist_Melee_Defender 5470ebb9 (complete own body), Dwarves_Female_Duergar_*
-  (complete bodies). (b) BASE_Dragonborn ("Dragonborn Melee" pool entry, body 328c0147) and
-  (c) BASE_Kobolds ("Kobold" pool entry, body 42198e56; the specific Kobolds_Melee/Ranger/
-  Inventor roots have Body slots and are fine). EXCLUDED by owner: Meazel (level-5 story root,
-  unique stats) and Sahuagin x3 + BASE_Kuotoa (fish folk tagged Humanoid; Head-only slots are
-  intended anatomy). Root lists: docs/disposable-text/043-promotion-plan-roots.txt.
+- **obs043 second cycle — DONE 2026-12-31 (branch feat-obs043-cycle2, commits 47bd935/a6cab46/6bddffb)**:
+  probe ladders + eye test (screenshots/043-4/) + promotion + owner in-game verification
+  (log 043-3-investigate-clothing-round-3.log: "pool dressed - 115 entries", all 13 filters log
+  live winners). Winners: DwarfF Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB (11 roots,
+  role-mapped, own stats), BASE_Dragonborn→CHAINMAIL-M, BASE_Kobolds→MELEE. Live mappings
+  102→115, templates 169→179, !chaos_look filters 115→125. Still EXCLUDED by owner: Meazel
+  (level-5 story root) and Sahuagin x3 + BASE_Kuotoa (fish folk). Awaiting owner release
+  decision (v5.2).
 - **obs043 follow-up — CHAOST team stamps with torso-only bodies**: the halfelf_m melee team
   stamp is eaf54c93 (HalfElves_Male_High_Guard_Melee's own single-Body body) and the halfling
   team stamp e682cca7 was proven bare-legs obs028 — team spawns share the defect shape but were

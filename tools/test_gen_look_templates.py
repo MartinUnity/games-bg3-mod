@@ -82,10 +82,90 @@ class LookTemplateTests(unittest.TestCase):
         self.assertEqual(parent["stats"], "CHAOST_fighter_dual_L8")
         self.assertEqual(parent["cvrid"], PARENT_CVRID)
         self.assertNotIn("equipment", parent)
-        self.assertEqual(len(G.DRESSED), 111)         # 22 pre-obs043 + 14 ladders + 75 promoted
-        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 158)  # 83 + 75 promoted
-        self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 102)  # 13 + 89 obs043 live
-        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 9)
+        self.assertEqual(len(G.DRESSED), 124)         # 111 + 3 cycle2 hosts + 10 cycle2 single-winner roots
+        self.assertEqual(sum(len(e["variants"]) for e in G.DRESSED.values()), 179)  # 169 + 10 cycle2 single-winner variants
+        self.assertEqual(sum(1 for e in G.DRESSED.values() if e.get("pool")), 115)  # 102 + 13 obs043 cycle2 promoted
+        self.assertEqual(sum(1 for e in G.DRESSED.values() if not e.get("pool")), 9)  # 12 - 3 cycle2 hosts promoted
+
+    def test_obs043_cycle2_winners_promoted(self):
+        # obs043 cycle 2 (2026-12-31): DwarfF / Dragonborn / Kobold. Eye test DONE
+        # (screenshots/043-4/); owner-confirmed winners: DwarfF Melee->DEFENDER /
+        # Ranger->RANGERB / Caster->CASTERB, Dragonborn->CHAINMAIL-M, Kobold->MELEE.
+        hosts = {
+            "Dwarves_Female_Hill_Guard_Melee_5a03ee6c-fc5e-46b9-90c4-63021fce1420":
+                ("DwarfF", "DEFENDER", "Dwarf_Melee",
+                 [("DEFENDER", "DwarfFDefender", "5470ebb9-b1ab-1b6d-bbef-e0f2951f124c"),
+                  ("RANGERB", "DwarfFRangerB", "f29cc99a-458b-a862-21b8-9d46b095d185"),
+                  ("CIVILIAN", "DwarfFCivilian", "8cc9e7d9-781e-e573-5813-97b44828f8e1"),
+                  ("CASTERB", "DwarfFCasterB", "cc8c1fda-ba55-a65e-bdea-7252e6f66661")]),
+            "BASE_Dragonborn_58e12bc7-bdbd-4734-b47d-0ebd01b1f6cf":
+                ("Dragonborn", "CHAINMAIL-M", "Dragonborn_Melee",
+                 [("CIVILIAN-M", "DragonbornCivilianM", "14c28eb2-aa97-bdfe-fdc1-305182f68d53"),
+                  ("CHAINMAIL-M", "DragonbornChainmailM", "69ef2157-e33c-98da-5794-a3db2bc745e9"),
+                  ("PLATE-M", "DragonbornPlateM", "33c9f76c-247f-0b29-e6f2-afaab217fb1a"),
+                  ("CIVILIAN-F", "DragonbornCivilianF", "8dfdaea0-b7a8-2d48-f687-09c2eb5ac8e7")]),
+            "BASE_Kobolds_cfd89ae1-16dc-4bb9-b9cf-451fb224084d":
+                ("Kobold", "MELEE", "Kobold",
+                 [("MELEE", "KoboldMelee", "ee9ba200-9d3d-890a-ae00-e62bb9e80974"),
+                  ("RANGER", "KoboldRanger", "56f87258-6053-6818-d4f5-64cf701eded3"),
+                  ("INVENTOR", "KoboldInventor", "00c4641c-574f-3514-226d-ff47b2eb422e")]),
+        }
+        for pool_id, (nm, winner, stats, variants) in hosts.items():
+            self.assertIn(pool_id, G.DRESSED)
+            entry = G.DRESSED[pool_id]
+            self.assertEqual(entry.get("pool"), winner)   # promoted: live CHAOS_DB rewrite
+            self.assertEqual(entry["nm"], nm)
+            self.assertEqual([v["label"] for v in entry["variants"]],
+                             [label for label, _, _ in variants])
+            for v, (label, short, cvrid) in zip(entry["variants"], variants):
+                self.assertEqual(v["short"], short)
+                self.assertEqual(v["stats"], stats)   # the host root's own vanilla stats
+                self.assertEqual(v["cvrid"], cvrid)   # CVRID-verified complete donor body
+                self.assertEqual(v.get("visual"), "")  # cleared VisualTemplate
+                self.assertNotIn("equipment", v)       # clothes are baked into the donor body
+                self.assertNotIn("icon", v)            # target chains carry real icons already
+                self.assertNotIn("generate_portrait", v)
+
+        # the 10 remaining DwarfF roots: one single-winner entry each, own stats,
+        # role-mapped winner (Melee->DEFENDER, Ranger->RANGERB, Caster->CASTERB)
+        DEF, RAN, CAS = ("5470ebb9-b1ab-1b6d-bbef-e0f2951f124c",
+                         "f29cc99a-458b-a862-21b8-9d46b095d185",
+                         "cc8c1fda-ba55-a65e-bdea-7252e6f66661")
+        roots = {
+            "Dwarves_Female_Hill_FlamingFist_Melee_26102b03-9e5c-400d-8174-1af60192ad31":
+                ("DwarfFFlamingFistMelee", "DEFENDER", "Dwarf_Melee", DEF),
+            "Dwarves_Female_Hill_Guard_Caster_23638530-bd4d-4b3a-b8ff-8094c4ad4f9b":
+                ("DwarfFGuardCaster", "CASTERB", "Dwarf_Caster", CAS),
+            "Dwarves_Female_Hill_Guard_Ranger_d7c250e0-95d1-456b-94a5-b641b719fd09":
+                ("DwarfFGuardRanger", "RANGERB", "Dwarf_Ranger", RAN),
+            "Dwarves_Female_Hill_Guild_Melee_aeae5751-315a-492c-af02-f89e91479978":
+                ("DwarfFGuildMelee", "DEFENDER", "Dwarf_Melee", DEF),
+            "Dwarves_Female_Hill_Harper_Caster_423a17fc-75e9-4a50-8967-cad670f6d6e8":
+                ("DwarfFHarperCaster", "CASTERB", "Dwarf_Caster", CAS),
+            "Dwarves_Female_Hill_Harper_Melee_2e5a928b-e6a6-43be-aecc-c59dc1202d2f":
+                ("DwarfFHarperMelee", "DEFENDER", "Dwarf_Melee", DEF),
+            "Dwarves_Female_Hill_Harper_Ranger_dc2909fb-1335-4b89-9042-b3a4aa5aa05a":
+                ("DwarfFHarperRanger", "RANGERB", "Dwarf_Ranger", RAN),
+            "Dwarves_Female_Hill_Zhentarim_Caster_ae65a281-41f2-4111-bf06-aef2afa4f8e6":
+                ("DwarfFZhentarimCaster", "CASTERB", "Dwarf_Caster", CAS),
+            "Dwarves_Female_Hill_Zhentarim_Melee_4d6586ad-7bf3-4170-add4-2025044ffd8f":
+                ("DwarfFZhentarimMelee", "DEFENDER", "Dwarf_Melee", DEF),
+            "Dwarves_Female_Hill_Zhentarim_Ranger_467c88c9-d38a-4781-be2c-d4e69e405546":
+                ("DwarfFZhentarimRanger", "RANGERB", "Dwarf_Ranger", RAN),
+        }
+        for pool_id, (nm, winner, stats, cvrid) in roots.items():
+            self.assertIn(pool_id, G.DRESSED)
+            entry = G.DRESSED[pool_id]
+            self.assertEqual(entry.get("pool"), winner)
+            self.assertEqual(entry["nm"], nm)
+            self.assertEqual(len(entry["variants"]), 1)   # single-winner entry
+            v = entry["variants"][0]
+            self.assertEqual(v["label"], winner)
+            self.assertEqual(v["stats"], stats)           # the root's OWN vanilla stats
+            self.assertEqual(v["cvrid"], cvrid)
+            self.assertEqual(v.get("visual"), "")
+            self.assertNotIn("equipment", v)
+            self.assertTrue(v["note"].startswith("obs043 cycle2 promotion"))
 
     def test_base_id_matches_the_real_chaost_parent(self):
         source = Path(G.WS) / "Public" / "ChaosReinforcements" / "RootTemplates" / "ChaosTeams.lsx"
@@ -348,7 +428,7 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 158)
+                self.assertEqual(len(nodes), 179)   # 169 + 10 obs043 cycle2 single-winner variants
                 heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
                 self.assertEqual(heavy["Equipment"], "EQP_Splint")
                 self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
@@ -405,17 +485,17 @@ class LookTemplateTests(unittest.TestCase):
                 live_section = lua.split("CHAOS_LOOK = {", 1)[0]
                 self.assertNotIn(BASE_ID, live_section)
                 mapping_lines = [line for line in live_section.splitlines() if line.lstrip().startswith('["')]
-                self.assertEqual(len(mapping_lines), 102)   # 13 pre-obs043 + 89 promoted
+                self.assertEqual(len(mapping_lines), 115)  # 102 + 13 obs043 cycle2 promoted
                 probe_ids = {pool_id for pool_id, entry in G.DRESSED.items() if "pool" not in entry}
-                self.assertEqual(len(probe_ids), 9)   # 14 obs043 hosts promoted to live
+                self.assertEqual(len(probe_ids), 9)   # 12 - 3 obs043 cycle2 hosts promoted to live
                 for probe_id in sorted(probe_ids):
                     self.assertNotIn(probe_id, live_section)
                 for pool_id, entry in G.DRESSED.items():
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)
                 look_entries = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "', lua, re.M)
-                self.assertEqual(len(look_entries), 112)  # 37 pre-promotion + 75 promoted roots
-                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 113)))
+                self.assertEqual(len(look_entries), 125)  # 115 + 10 obs043 cycle2 single-winner filters
+                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 126)))
                 self.assertEqual(sum(row[1].startswith("H2") for row in look_entries), 9)
                 self.assertEqual(look_entries[-1][1], ICON_FILTER)
                 self.assertEqual(look_entries[-1][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
