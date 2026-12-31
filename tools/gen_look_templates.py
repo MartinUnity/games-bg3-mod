@@ -649,7 +649,9 @@ DRESSED = {
              "note": "obs043: CINE_EPI_BrainBattle_Priest_Elves_Male_High_02 body (7 slots, robes)"},
             {"label": "CINEGEN", "short": "ElfMCineGen", "stats": "Elf_Commoner",
              "cvrid": "29287e7e-9e11-ccef-57af-dd9b189cb6f0", "visual": "",
-             "note": "obs043: CINE_Elves_Male_Generic_01 body (6 slots)"},
+             "icon": "7d4dc54b-d531-312b-fbb2-0ff3efadad95-_(Icon_Elf_Male)",
+             "generate_portrait": "Icon_Elf_Male",
+             "note": "obs043: CINE_Elves_Male_Generic_01 body (6 slots); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from CINE_Elf_Male_Generic_Civilian_A (winner body carrier has Portrait_Unknown))"},
         ],
     },
     "BASE_HalfOrcs_18d1c8fb-dafe-47b6-8001-246a067451f4": {
@@ -658,7 +660,9 @@ DRESSED = {
         "variants": [
             {"label": "MELEE_M", "short": "HalfOrcMeleeM", "stats": "HalfOrc_Melee",
              "cvrid": "815f28c9-17ff-5e92-b14b-9c28ca7ad13e", "visual": "",
-             "note": "obs043: HalfOrcs_Male_Melee body (7 slots, native EQP_Warhammer; the halforc_m team stamp, in-pool sibling)"},
+             "icon": "9ec94019-3f5c-3717-dc7d-92612431de15-_(Icon_HalfOrcs_Male)",
+             "generate_portrait": "Icon_HalfOrcs_Male",
+             "note": "obs043: HalfOrcs_Male_Melee body (7 slots, native EQP_Warhammer; the halforc_m team stamp, in-pool sibling); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from HalfOrcs_Male_Guard_Melee)"},
             {"label": "MELEE_F", "short": "HalfOrcMeleeF", "stats": "HalfOrc_Melee",
              "cvrid": "2572d868-df2e-47ae-12d3-f7c159bf0339", "visual": "",
              "note": "obs043: HalfOrcs_Female_Melee body (6 slots) - female-on-male contrast candidate (obs015 precedent)"},
@@ -670,7 +674,9 @@ DRESSED = {
         "variants": [
             {"label": "CIVILIAN", "short": "GnomeCivilian", "stats": "Gnome_Commoner",
              "cvrid": "edd389a4-24b7-4658-78d3-b3609d3b85a9", "visual": "",
-             "note": "obs043: Gnomes_Male_Civilian body (4 slots, 2 Body parts)"},
+             "icon": "edd389a4-24b7-4658-78d3-b3609d3b85a9-_(Icon_Gnomes_Male)",
+             "generate_portrait": "Icon_Gnomes_Male",
+             "note": "obs043: Gnomes_Male_Civilian body (4 slots, 2 Body parts); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Gnomes_Male_Civilian (winner body))"},
             {"label": "REGCIV", "short": "GnomeRegCiv", "stats": "Gnome_Commoner",
              "cvrid": "01e3feb3-050e-18fe-9d35-ceaf0ef54da7", "visual": "",
              "note": "obs043: BASE_Gnomes_Male_Regular_Civilian body (5 slots)"},
@@ -688,7 +694,9 @@ DRESSED = {
              "note": "obs043: Goblins_Male_Guard body (6 slots, native EQP_Goblin_Scimitar; the goblin_m team melee stamp, in-pool sibling)"},
             {"label": "TIER2", "short": "GoblinTier2", "stats": "Goblin",
              "cvrid": "fb5c6d24-df28-3719-abda-c7c3b46c1795", "visual": "",
-             "note": "obs043: Goblins_Male_Guard_Melee_Tier2 body (7 slots, native EQP_Goblin_Greataxe; in-pool sibling)"},
+             "icon": "fb5c6d24-df28-3719-abda-c7c3b46c1795-EQP_Goblin_Greataxe_(Icon_Goblin_Male)",
+             "generate_portrait": "Icon_Goblin_Male",
+             "note": "obs043: Goblins_Male_Guard_Melee_Tier2 body (7 slots, native EQP_Goblin_Greataxe; in-pool sibling); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Goblins_Male_Guard_Melee_Tier2 (winner body))"},
             {"label": "CIVILIAN", "short": "GoblinCivilian", "stats": "Goblin",
              "cvrid": "274b7ebe-4283-d824-7733-b800990abf25", "visual": "",
              "note": "obs043: Goblins_Male_Civilian body (5 slots, native EQP_Goblin_Scimitar)"},
@@ -712,7 +720,9 @@ DRESSED = {
         "variants": [
             {"label": "WARRIOR", "short": "GithMCommonerWarrior", "stats": "Githyanki_Commoner",
              "cvrid": "b1e09345-43ff-f39e-aa5c-47a8500abca6", "visual": "",
-             "note": "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back)"},
+             "icon": "f0656351-448d-1421-fde6-ba2e9ade0a7f-_(Icon_Githyanki_Male)",
+             "generate_portrait": "Icon_Githyanki_Male",
+             "note": "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Githyanki_Male_Guard_Ranger)"},
         ],
     },
     "Githyanki_Male_Guard_Caster_49567bbf-6d5c-4685-80ce-cde321572841": {
@@ -919,7 +929,9 @@ DRESSED = {
         "variants": [
             {"label": "CITYWATCH", "short": "HalfElfMCommonerCityWatch", "stats": "HalfElf_Commoner",
              "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
-             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)"},
+             "icon": "c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)",
+             "generate_portrait": "Icon_HalfElf_Male",
+             "note": "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from QUEST_END_HalfElves_Male_CityWatch_Melee (winner body))"},
         ],
     },
     "HalfElves_Male_High_FlamingFist_Caster_81631c30-85d5-43d5-9b90-81644e97242a": {
@@ -1225,7 +1237,9 @@ DRESSED = {
         "variants": [
             {"label": "CIVILIAN", "short": "TieflingMCommonerCivilian", "stats": "Tiefling_Commoner",
              "cvrid": "be6f2283-b6e7-8298-4224-0d76b44f9161", "visual": "",
-             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)"},
+             "icon": "576a9e8f-88f2-fbdc-5103-4591553e6bef-_(Icon_Tiefling_Male)",
+             "generate_portrait": "Icon_Tiefling_Male",
+             "note": "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Tieflings_Male_Asmodeus_* faction roots)"},
         ],
     },
     "Tieflings_Male_Asmodeus_FlamingFist_Caster_17edfd5e-5686-430f-a0f8-2e079757022b": {

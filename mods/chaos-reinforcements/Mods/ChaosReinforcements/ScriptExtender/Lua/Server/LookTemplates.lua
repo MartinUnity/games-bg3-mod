@@ -110,27 +110,27 @@ CHAOS_LOOK = {
     variants = {
       { label = "CITYWATCH", id = "CHAOSDRESSED_ElfMCityWatch_92090d7a-b7b0-5db4-9bb9-47d5cc818711", cvrid = "b4ef121e-94f2-7e6f-4b4b-b840dff92082", visual = "cleared", equipment = "", note = "obs043: QUEST_END_Elves_Male_CityWatch_Melee body (7 slots, native EQP_END_CityWatch_Melee)" },
       { label = "PRIEST", id = "CHAOSDRESSED_ElfMPriest_2d9b93e0-2b4b-5537-9107-6c55556a3237", cvrid = "8ab33c48-832e-8a14-382b-3b152354526c", visual = "cleared", equipment = "", note = "obs043: CINE_EPI_BrainBattle_Priest_Elves_Male_High_02 body (7 slots, robes)" },
-      { label = "CINEGEN", id = "CHAOSDRESSED_ElfMCineGen_eb33ff53-3f39-54e2-ba9c-9a7629d9d8ec", cvrid = "29287e7e-9e11-ccef-57af-dd9b189cb6f0", visual = "cleared", equipment = "", note = "obs043: CINE_Elves_Male_Generic_01 body (6 slots)" },
+      { label = "CINEGEN", id = "CHAOSDRESSED_ElfMCineGen_eb33ff53-3f39-54e2-ba9c-9a7629d9d8ec", cvrid = "29287e7e-9e11-ccef-57af-dd9b189cb6f0", visual = "cleared", equipment = "", note = "obs043: CINE_Elves_Male_Generic_01 body (6 slots); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from CINE_Elf_Male_Generic_Civilian_A (winner body carrier has Portrait_Unknown))", icon = "7d4dc54b-d531-312b-fbb2-0ff3efadad95-_(Icon_Elf_Male)", generatePortrait = "Icon_Elf_Male" },
     } },
   { idx = 2, nm = "GithMCommoner", base = "BASE_Githyanki_9ab35976-3555-4ed7-9343-7e52d8facad5", dressed = "CHAOSDRESSED_GithMCommonerWarrior_e7167907-eb92-5ad7-a39f-0174ca23c274",
     variants = {
-      { label = "WARRIOR", id = "CHAOSDRESSED_GithMCommonerWarrior_e7167907-eb92-5ad7-a39f-0174ca23c274", cvrid = "b1e09345-43ff-f39e-aa5c-47a8500abca6", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back)" },
+      { label = "WARRIOR", id = "CHAOSDRESSED_GithMCommonerWarrior_e7167907-eb92-5ad7-a39f-0174ca23c274", cvrid = "b1e09345-43ff-f39e-aa5c-47a8500abca6", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed GithM winner): Githyanki_Male_Warrior plate body (eye-tested round 3, clean front+back); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Githyanki_Male_Guard_Ranger)", icon = "f0656351-448d-1421-fde6-ba2e9ade0a7f-_(Icon_Githyanki_Male)", generatePortrait = "Icon_Githyanki_Male" },
     } },
   { idx = 3, nm = "GnomeCommoner", base = "BASE_Gnomes_3906a481-1ea0-40ea-9d7c-404b8ff28218", dressed = "CHAOSDRESSED_GnomeCivilian_5759b94c-6a5a-53b6-962a-75e1762bead1",
     variants = {
-      { label = "CIVILIAN", id = "CHAOSDRESSED_GnomeCivilian_5759b94c-6a5a-53b6-962a-75e1762bead1", cvrid = "edd389a4-24b7-4658-78d3-b3609d3b85a9", visual = "cleared", equipment = "", note = "obs043: Gnomes_Male_Civilian body (4 slots, 2 Body parts)" },
+      { label = "CIVILIAN", id = "CHAOSDRESSED_GnomeCivilian_5759b94c-6a5a-53b6-962a-75e1762bead1", cvrid = "edd389a4-24b7-4658-78d3-b3609d3b85a9", visual = "cleared", equipment = "", note = "obs043: Gnomes_Male_Civilian body (4 slots, 2 Body parts); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Gnomes_Male_Civilian (winner body))", icon = "edd389a4-24b7-4658-78d3-b3609d3b85a9-_(Icon_Gnomes_Male)", generatePortrait = "Icon_Gnomes_Male" },
       { label = "REGCIV", id = "CHAOSDRESSED_GnomeRegCiv_de151ddb-1cdf-54f3-9ac9-4ec468682872", cvrid = "01e3feb3-050e-18fe-9d35-ceaf0ef54da7", visual = "cleared", equipment = "", note = "obs043: BASE_Gnomes_Male_Regular_Civilian body (5 slots)" },
       { label = "DEEPCIV", id = "CHAOSDRESSED_GnomeDeepCiv_b1312e9d-faab-5c14-9363-bf046fcea459", cvrid = "d27cb61a-0812-e5bf-1529-65bf4c385f47", visual = "cleared", equipment = "", note = "obs043: BASE_Gnomes_Male_Deep_Civilian body (5 slots)" },
     } },
   { idx = 4, nm = "GoblinCommoner", base = "BASE_Goblins_1a1415cd-0e96-4e9f-961e-480dc29bc008", dressed = "CHAOSDRESSED_GoblinTier2_d2ffded7-ee18-57e8-9bee-d05ed40cdd98",
     variants = {
       { label = "GUARD", id = "CHAOSDRESSED_GoblinGuard_dd5a3153-6b94-5341-9f3b-961b5bd5e9f6", cvrid = "fd51396f-20ee-e253-0b8e-9392b4ad5dd3", visual = "cleared", equipment = "", note = "obs043: Goblins_Male_Guard body (6 slots, native EQP_Goblin_Scimitar; the goblin_m team melee stamp, in-pool sibling)" },
-      { label = "TIER2", id = "CHAOSDRESSED_GoblinTier2_d2ffded7-ee18-57e8-9bee-d05ed40cdd98", cvrid = "fb5c6d24-df28-3719-abda-c7c3b46c1795", visual = "cleared", equipment = "", note = "obs043: Goblins_Male_Guard_Melee_Tier2 body (7 slots, native EQP_Goblin_Greataxe; in-pool sibling)" },
+      { label = "TIER2", id = "CHAOSDRESSED_GoblinTier2_d2ffded7-ee18-57e8-9bee-d05ed40cdd98", cvrid = "fb5c6d24-df28-3719-abda-c7c3b46c1795", visual = "cleared", equipment = "", note = "obs043: Goblins_Male_Guard_Melee_Tier2 body (7 slots, native EQP_Goblin_Greataxe; in-pool sibling); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Goblins_Male_Guard_Melee_Tier2 (winner body))", icon = "fb5c6d24-df28-3719-abda-c7c3b46c1795-EQP_Goblin_Greataxe_(Icon_Goblin_Male)", generatePortrait = "Icon_Goblin_Male" },
       { label = "CIVILIAN", id = "CHAOSDRESSED_GoblinCivilian_a9ed1daf-1a5d-5c1d-b049-457ea3514571", cvrid = "274b7ebe-4283-d824-7733-b800990abf25", visual = "cleared", equipment = "", note = "obs043: Goblins_Male_Civilian body (5 slots, native EQP_Goblin_Scimitar)" },
     } },
   { idx = 5, nm = "HalfElfMCommoner", base = "BASE_HalfElves_2fbd8b06-7c21-4be8-8de7-78d8819a05ba", dressed = "CHAOSDRESSED_HalfElfMCommonerCityWatch_fe923c5e-20fb-5477-8135-97c857da43bf",
     variants = {
-      { label = "CITYWATCH", id = "CHAOSDRESSED_HalfElfMCommonerCityWatch_fe923c5e-20fb-5477-8135-97c857da43bf", cvrid = "c352110b-1462-c45e-5697-dc244e948a91", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3)" },
+      { label = "CITYWATCH", id = "CHAOSDRESSED_HalfElfMCommonerCityWatch_fe923c5e-20fb-5477-8135-97c857da43bf", cvrid = "c352110b-1462-c45e-5697-dc244e948a91", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed HalfElfM winner): QUEST_END_HalfElves_Male_CityWatch_Melee plate body (eye-tested round 3); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from QUEST_END_HalfElves_Male_CityWatch_Melee (winner body))", icon = "c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)", generatePortrait = "Icon_HalfElf_Male" },
     } },
   { idx = 6, nm = "HalfElfMDrowCommoner", base = "BASE_HalfElves_Male_Drow_9335e9a8-ad69-4180-b286-6e86c8e444a9", dressed = "CHAOSDRESSED_HalfElfMDrowCommonerCityWatch_ed8825dc-8f1f-5e8c-9a60-35c3e2612b57",
     variants = {
@@ -138,7 +138,7 @@ CHAOS_LOOK = {
     } },
   { idx = 7, nm = "HalfOrcCommoner", base = "BASE_HalfOrcs_18d1c8fb-dafe-47b6-8001-246a067451f4", dressed = "CHAOSDRESSED_HalfOrcMeleeM_dfc78b65-ee98-5f0d-b568-6679e55306a2",
     variants = {
-      { label = "MELEE_M", id = "CHAOSDRESSED_HalfOrcMeleeM_dfc78b65-ee98-5f0d-b568-6679e55306a2", cvrid = "815f28c9-17ff-5e92-b14b-9c28ca7ad13e", visual = "cleared", equipment = "", note = "obs043: HalfOrcs_Male_Melee body (7 slots, native EQP_Warhammer; the halforc_m team stamp, in-pool sibling)" },
+      { label = "MELEE_M", id = "CHAOSDRESSED_HalfOrcMeleeM_dfc78b65-ee98-5f0d-b568-6679e55306a2", cvrid = "815f28c9-17ff-5e92-b14b-9c28ca7ad13e", visual = "cleared", equipment = "", note = "obs043: HalfOrcs_Male_Melee body (7 slots, native EQP_Warhammer; the halforc_m team stamp, in-pool sibling); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from HalfOrcs_Male_Guard_Melee)", icon = "9ec94019-3f5c-3717-dc7d-92612431de15-_(Icon_HalfOrcs_Male)", generatePortrait = "Icon_HalfOrcs_Male" },
       { label = "MELEE_F", id = "CHAOSDRESSED_HalfOrcMeleeF_edfc0872-abed-5497-a5e8-85e4ca97e497", cvrid = "2572d868-df2e-47ae-12d3-f7c159bf0339", visual = "cleared", equipment = "", note = "obs043: HalfOrcs_Female_Melee body (6 slots) - female-on-male contrast candidate (obs015 precedent)" },
     } },
   { idx = 8, nm = "Commoner", base = "BASE_Humans_26287685-17a9-443d-ab87-9d00f9fa7b3d", dressed = "CHAOSDRESSED_CommonerCrowd_a1dfe3f5-54c1-532f-84eb-f0224be8716a",
@@ -152,7 +152,7 @@ CHAOS_LOOK = {
     } },
   { idx = 10, nm = "TieflingMCommoner", base = "BASE_Tieflings_67432cf5-52a4-4ca9-bba6-d6103869cc44", dressed = "CHAOSDRESSED_TieflingMCommonerCivilian_ebddf4bc-e297-5ed5-90c8-277c08b1b31c",
     variants = {
-      { label = "CIVILIAN", id = "CHAOSDRESSED_TieflingMCommonerCivilian_ebddf4bc-e297-5ed5-90c8-277c08b1b31c", cvrid = "be6f2283-b6e7-8298-4224-0d76b44f9161", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match)" },
+      { label = "CIVILIAN", id = "CHAOSDRESSED_TieflingMCommonerCivilian_ebddf4bc-e297-5ed5-90c8-277c08b1b31c", cvrid = "be6f2283-b6e7-8298-4224-0d76b44f9161", visual = "cleared", equipment = "", note = "obs043 promotion (owner-confirmed TieflingM winner): Tieflings_Male_Asmodeus_Civilian body (eye-tested round 3, perfect match); portrait Icon+GeneratePortrait added (obs043 follow-up 2026-12-31: root chain inherits Portrait_Unknown = shadowed face; key from Tieflings_Male_Asmodeus_* faction roots)", icon = "576a9e8f-88f2-fbdc-5103-4591553e6bef-_(Icon_Tiefling_Male)", generatePortrait = "Icon_Tiefling_Male" },
     } },
   { idx = 11, nm = "Vampire", base = "BASE_Undead_Vampire_d9f878df-5c96-4ab1-87e4-a6c9d655dfae", dressed = "CHAOSDRESSED_Vampire_9b57719f-0849-5e75-be9f-7ff7c8f683ef",
     variants = {

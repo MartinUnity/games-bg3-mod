@@ -308,6 +308,29 @@ class LookTemplateTests(unittest.TestCase):
             self.assertEqual(e["pool"], label)
             self.assertEqual(e["variants"][0]["stats"], stats)
             self.assertEqual(e["variants"][0]["cvrid"], cvrid)
+        # obs043 follow-up (2026-12-31): the seven BASE_* commoners inherit
+        # Portrait_Unknown from BASE_Bipedal (shadowed-face portrait, owner-reported
+        # on Tiefling/Goblin commoners); their live winner variants carry an explicit
+        # paired Icon+GeneratePortrait (obs030-2 live-proven shape) so a real portrait
+        # renders. Keys chosen per root: own-body key where one exists and is proven
+        # rendering (Tiefling/Githyanki/HalfOrc), else the winner donor's key.
+        portrait_fix = {
+            "TieflingMCommonerCivilian": ("576a9e8f-88f2-fbdc-5103-4591553e6bef-_(Icon_Tiefling_Male)", "Icon_Tiefling_Male"),
+            "GithMCommonerWarrior": ("f0656351-448d-1421-fde6-ba2e9ade0a7f-_(Icon_Githyanki_Male)", "Icon_Githyanki_Male"),
+            "HalfOrcMeleeM": ("9ec94019-3f5c-3717-dc7d-92612431de15-_(Icon_HalfOrcs_Male)", "Icon_HalfOrcs_Male"),
+            "GoblinTier2": ("fb5c6d24-df28-3719-abda-c7c3b46c1795-EQP_Goblin_Greataxe_(Icon_Goblin_Male)", "Icon_Goblin_Male"),
+            "HalfElfMCommonerCityWatch": ("c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)", "Icon_HalfElf_Male"),
+            "ElfMCineGen": ("7d4dc54b-d531-312b-fbb2-0ff3efadad95-_(Icon_Elf_Male)", "Icon_Elf_Male"),
+            "GnomeCivilian": ("edd389a4-24b7-4658-78d3-b3609d3b85a9-_(Icon_Gnomes_Male)", "Icon_Gnomes_Male"),
+        }
+        by_short = {v["short"]: v for e in G.DRESSED.values() for v in e["variants"]}
+        for short, (icon, gp) in portrait_fix.items():
+            v = by_short[short]
+            self.assertEqual(v.get("icon"), icon)
+            self.assertEqual(v.get("generate_portrait"), gp)
+        # exactly these 7 + the 2 pre-existing obs030 icon probes carry the pair
+        self.assertEqual(sum(1 for e in G.DRESSED.values() for v in e["variants"]
+                             if "icon" in v), 9)
 
     def test_generation_is_deterministic_and_never_promotes_the_probe(self):
         old_out_tpl, old_out_lua = G.OUT_TPL, G.OUT_LUA

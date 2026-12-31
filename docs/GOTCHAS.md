@@ -1955,3 +1955,22 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   convert-resource -s <abs> -d <abs>` (the `--action=` form in the script header comment is
   stale/wrong; `convert-resource` does lsf→lsx round-trips, `convert-lsf` is not a valid
   action name).
+
+## 22. Portraits: minted children inherit the parent chain's Icon; BASE_* commoners inherit Portrait_Unknown (2026-12-31, obs043 follow-up)
+- Portrait mechanics (obs030 + obs043 live proof): body CVRID and portrait Icon are
+  INDEPENDENT. A minted child that omits Icon inherits the first Icon up its
+  ParentTemplateId chain. Icon key format: "<body-cvrid>[-<equipment>]_((Icon_<Race>_<Sex>))";
+  the atlas lookup is STATIC template text — children wearing donor bodies different from
+  the icon-key body still render the keyed portrait (HumanF round-3/promoted proof), so
+  equipment infixes in the key are safe.
+- All seven BASE_* commoner roots (Elves/Githyanki/Gnomes/Goblins/HalfElves/HalfOrcs/
+  Tieflings) chain -> BASE_Bipedal_Civil -> BASE_Bipedal, whose Icon = 'Portrait_Unknown'
+  (Shared.lsx) = the shadowed-face placeholder. Any minted child of these roots renders
+  the placeholder unless given an explicit Icon. Owner report + round-3 screenshot
+  205418 (goblin commoner) confirm live.
+- Fix shape (live-proven obs030-2, owner-accepted): set BOTH Icon and GeneratePortrait on
+  the variant (generator enforces the pairing); GeneratePortrait = the icon name portion
+  inside _( ). Choose keys that vanilla roots actually carry (key must exist in shipped
+  atlases); prefer no-equipment-infix keys and own-body/proven-rendering keys.
+- Faction roots are unaffected: their chains carry real icons keyed to their (naked)
+  bodies, which render real portraits (round-3 shots 204811/204903).

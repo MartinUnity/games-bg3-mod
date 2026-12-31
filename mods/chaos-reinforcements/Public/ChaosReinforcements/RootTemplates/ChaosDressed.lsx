@@ -51,6 +51,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="29287e7e-9e11-ccef-57af-dd9b189cb6f0" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Elf_Male" />
+						<attribute id="Icon" type="FixedString" value="7d4dc54b-d531-312b-fbb2-0ff3efadad95-_(Icon_Elf_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -70,6 +72,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="b1e09345-43ff-f39e-aa5c-47a8500abca6" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Githyanki_Male" />
+						<attribute id="Icon" type="FixedString" value="f0656351-448d-1421-fde6-ba2e9ade0a7f-_(Icon_Githyanki_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -89,6 +93,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="edd389a4-24b7-4658-78d3-b3609d3b85a9" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Gnomes_Male" />
+						<attribute id="Icon" type="FixedString" value="edd389a4-24b7-4658-78d3-b3609d3b85a9-_(Icon_Gnomes_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -165,6 +171,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="fb5c6d24-df28-3719-abda-c7c3b46c1795" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Goblin_Male" />
+						<attribute id="Icon" type="FixedString" value="fb5c6d24-df28-3719-abda-c7c3b46c1795-EQP_Goblin_Greataxe_(Icon_Goblin_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -203,6 +211,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_HalfElf_Male" />
+						<attribute id="Icon" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -241,6 +251,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="815f28c9-17ff-5e92-b14b-9c28ca7ad13e" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_HalfOrcs_Male" />
+						<attribute id="Icon" type="FixedString" value="9ec94019-3f5c-3717-dc7d-92612431de15-_(Icon_HalfOrcs_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
@@ -336,6 +348,8 @@
 						<attribute id="Type" type="FixedString" value="character" />
 						<attribute id="VisualTemplate" type="FixedString" value="" />
 						<attribute id="CharacterVisualResourceID" type="FixedString" value="be6f2283-b6e7-8298-4224-0d76b44f9161" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Tiefling_Male" />
+						<attribute id="Icon" type="FixedString" value="576a9e8f-88f2-fbdc-5103-4591553e6bef-_(Icon_Tiefling_Male)" />
 						<children>
 							<node id="Tags">
 								<children>
