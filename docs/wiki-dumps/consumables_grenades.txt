@@ -1,0 +1,1574 @@
+   #[1]Edit [2]bg3.wiki (en) [3]bg3.wiki Atom feed
+
+   Ad placeholder
+
+Grenades
+
+   From bg3.wiki
+   [4]Jump to navigation [5]Jump to search
+   [6][List_of_Grenades_Alchemy.png] A list of Grenades in the [7]Alchemy
+   window.
+
+   Grenades are [8]Consumables which can be [9]Thrown  [10]Thrown to deal
+   [11]Damage, inflict [12]Conditions, create [13]Surfaces, Knock back
+   [14]creatures, or produce other effects. Most [15]Coatings,
+   [16]Elixirs, and [17]Potions can also act as Grenades when thrown. Many
+   grenades also can [18]explode.
+   [ ]
+
+Contents
+
+     * [19]1 Overview
+     * [20]2 Grenades
+          + [21]2.1 Regular Grenades
+          + [22]2.2 Special Grenades
+     * [23]3 Satchels and Barrels
+     * [24]4 Other
+
+Overview[[25]edit section | [26]visual editor]
+
+   Most grenades trigger their respective effects when destroyed, usually
+   through the 1⁠ Bludgeoning ⁠[27]Bludgeoning damage dealt to light items
+   when [28]thrown. However, grenades dropped in the world can also be
+   triggered by any other sources of [29]damage, such as [30]attacks,
+   damaging [31]surfaces (e.g. [32]Fire  [33]Fire) or other grenades.
+
+   Multiple grenades in one item stack detonate identically to a single
+   grenade. Thus, it is advisable to first split the item stack into
+   single items prior to usage.
+
+   When placed in destructible [34]containers, multiple grenades can be
+   thrown at once by throwing the container. However, grenades dispersed
+   in this way do not take damage from the throw and must be triggered
+   manually by a secondary damage source.
+
+   Grenades can be looted, bought from vendors, or crafted with the
+   [35]Alchemy system. Some grenades can only be acquired through some,
+   but not all of these methods.
+
+Grenades[[36]edit section | [37]visual editor]
+
+Regular Grenades[[38]edit section | [39]visual editor]
+
+   See also: [40]Explosives#Regular Grenades
+
+   Grenades that can be commonly found across the world, bought from
+   traders or crafted with [41]Alchemy. There is no level requirement for
+   buying these grenades, though some are only sold by a specific trader,
+   listed in the table below.
+   Name AOE
+   Radius Damage Area or
+   Condition Craftable Other
+   [42]Acid Vial 2 m
+   7 ft 2d6⁠ Acid ⁠[43]Acid [44]Acid  [45]Acid
+   [46]Acid  [47]Acid No DC 13 Dexterity Saving Throw  [48]DC 13
+   [49]Dexterity [50]Saving Throw to negate damage
+   [51]Alchemist's Fire 3 m
+   10 ft - [52]Fire  [53]Fire (3 turns)
+   [54]Burning  [55]Burning (1 turn) Yes -
+   [56]Caustic Bulb 3 m
+   10 ft - [57]Caustic Brine  [58]Caustic Brine
+   [59]Caustic Brine  [60]Caustic Brine No Sold by [61]Omeluum
+    [62]Omeluum.
+   [63]Flashblinder 6 m
+   20 ft - [64]Blinded  [65]Blinded (10 turns)
+   [66]Malfunctioning  [67]Malfunctioning (2 turns) Yes DC 16 Constitution
+   Saving Throw  [68]DC 16 [69]Constitution [70]Saving Throw to negate
+   Blindness.
+   No save for [71]Malfunctioning  [72]Malfunctioning vs [73]Steel Watcher
+   or [74]Scrying Eye. Sold by [75]Bumpnagel  [76]Bumpnagel.
+   [77]Fungal Bamboozler 2 m
+   7 ft 2d4+1⁠ Poison ⁠[78]Poison [79]Timmask Spores  [80]Timmask Spores
+   (3 turns)
+   [81]Befuddled  [82]Befuddled (1 turn) Yes Damage depends on successful
+   ranged spell attack and applies to the target only.
+   [83]Grease Bottle 3 m
+   10 ft - [84]Grease  [85]Grease
+   [86]Difficult Terrain  [87]Difficult Terrain
+   [88]Prone  [89]Prone No DC 12 Dexterity Saving Throw  [90]DC 12
+   [91]Dexterity [92]Saving Throw to negate Prone.
+   [93]Haste Spore Grenade 2 m
+   7 ft – [94]Haste Spores  [95]Haste Spores (3 turns)
+   [96]Haste Spores  [97]Haste Spores (1 turn) Yes -
+   [98]Hearthlight Bomb 9 m
+   30 ft - [99]Dancing Lights  [100]Dancing Lights (10 turns) Yes -
+   [101]Holy Water 2 m
+   7 ft 3d6⁠ Radiant ⁠[102]Radiant [103]Water  [104]Water No Damage dealt
+   only to [105]Fiends and [106]Undead. DC 13 Dexterity Saving Throw
+    [107]DC 13 [108]Dexterity [109]Saving Throw to halve damage.
+   [110]Noxious Spore Grenade 2 m
+   7 ft 2d4+1⁠ Poison ⁠[111]Poison
+   1d4⁠ Poison ⁠[112]Poison (per turn)
+   2d4⁠ Poison ⁠[113]Poison (per turn) [114]Noxious Fumes  [115]Noxious
+   Fumes (3 turns)
+   [116]Noxious Fumes  [117]Noxious Fumes Yes Initial damage depends on
+   successful ranged spell attack and applies to the target only.
+   DC 15 Constitution Saving Throw  [118]DC 15 [119]Constitution
+   [120]Saving Throw to halve the per turn damage to 2d4⁠ Poison
+   ⁠[121]Poison.
+   [122]Ochre Jelly Slime 1 m
+   3 ft 1d4+2⁠ Fire ⁠[123]Fire [124]Burning  [125]Burning (5 turns)
+   No^[126][1] -
+   [127]Oil Flask 3 m
+   10 ft - [128]Oil  [129]Oil No -
+   [130]Sanguine Explosive 2 m
+   7 ft 4d8⁠ Force ⁠[131]Force
+   4d8⁠ Fire ⁠[132]Fire [133]Burning  [134]Burning (2 turns) No DC 17
+   Dexterity Saving Throw  [135]DC 17 [136]Dexterity [137]Saving Throw to
+   halve damage and negate Burning. Sold by [138]Araj Oblodra  [139]Araj
+   Oblodra.
+   [140]Smokepowder Bomb 4 m
+   13 ft 3d4+9⁠ Force ⁠[141]Force - No DC 12 Dexterity Saving Throw
+    [142]DC 12 [143]Dexterity [144]Saving Throw to halve damage
+   [145]Spiked Bulb 4 m
+   13 ft 1⁠ Piercing ⁠[146]Piercing [147]Bleeding  [148]Bleeding (1 turn)
+   No Sold by [149]Omeluum  [150]Omeluum.
+   [151]Void Bulb 6 m
+   20 ft 1⁠ Force ⁠[152]Force - No Pulls creatures caught 5 m (17 ft)
+   towards the point of impact ( DC 18 Strength Saving Throw  [153]DC 18
+   [154]Strength [155]Saving Throw to negate). Sold by [156]Omeluum
+    [157]Omeluum.
+   [158]Web Grenade 3 m
+   10 ft - [159]Web  [160]Web (10 turns). Yes Sold by [161]Helsik
+    [162]Helsik.
+
+Special Grenades[[163]edit section | [164]visual editor]
+
+   See also: [165]Explosives#Special Grenades
+
+   Grenades that are difficult to find and extremely limited in number,
+   not intended for regular use.
+   Name AOE
+   Radius Damage Area or
+   Condition Other
+   [166]Brilliant Retort 4 m
+   13 ft 3d4+9⁠ Force ⁠[167]Force [168]Silenced  [169]Silenced (2 turns)
+   DC 12 Dexterity Saving Throw  [170]DC 12 [171]Dexterity [172]Saving
+   Throw to halve damage and negate Silenced
+   [173]Concussion Grenade 2 m
+   7 ft 5d10+18⁠ Thunder ⁠[174]Thunder - DC 18 Dexterity Saving Throw
+    [175]DC 18 [176]Dexterity [177]Saving Throw to halve damage
+   [178]Flammable Slime Bomb 3 m
+   10 ft 1d4+2⁠ Fire ⁠[179]Fire [180]Fire  [181]Fire (2 turns)
+   [182]Burning  [183]Burning (5 turns) Identical to the  [184]Ochre Jelly
+   Slime
+   [185]Hag's Bane - - - Forces a hag that has consumed a child to
+   disgorge it instantly.
+   [186]Haste Spore Flask 3 m
+   10 ft - [187]Haste Spores  [188]Haste Spores (indefinite)
+   [189]Haste Spores  [190]Haste Spores (1 turn) -
+   [191]Iron Flask - - - Releases a [192]Spectator that is hostile to all
+   nearby creatures (including the party).
+   [193]Karabasan's Gift 3 m
+   10 ft - [194]Ingested Karabasan's Gift  [195]Ingested Karabasan's Gift
+   (1 turn)
+   [196]Paralysed  [197]Paralysed (2 turns) DC 15 Constitution Saving
+   Throw  [198]DC 15 [199]Constitution [200]Saving Throw to avoid being
+   Paralysed.
+   [201]Merregon Potion 2 m
+   7 ft 2d4+1⁠ Poison ⁠[202]Poison [203]Timmask Spores  [204]Timmask
+   Spores (3 turns)
+   [205]Befuddled  [206]Befuddled (1 turn) Damage depends on successful
+   ranged spell attack and applies to the target only.
+   [207]Orthon Explosive 4 m
+   13 ft 3d6⁠ Fire ⁠[208]Fire [209]Infernal Burning  [210]Infernal Burning
+   (3 turns) DC 13 Dexterity Saving Throw  [211]DC 13 [212]Dexterity
+   [213]Saving Throw to halve damage and negate Infernal Burning.
+   [214]Orthonic Handbomb 2 m
+   7 ft 4d8⁠ Force ⁠[215]Force
+   4d8⁠ Fire ⁠[216]Fire [217]Burning  [218]Burning (2 turns) DC 17
+   Dexterity Saving Throw  [219]DC 17 [220]Dexterity [221]Saving Throw to
+   halve damage and negate Burning.
+   [222]Phase Optimiser 4 m
+   13 ft - [223]Phase Optimiser Active  [224]Phase Optimiser Active (2
+   turns) Condition is only granted to [225]Steel Watchers.
+   [226]Poisonous Slime Bomb 3 m
+   10 ft 1d4+1⁠ Poison ⁠[227]Poison [228]Poison Cloud  [229]Poison Cloud
+   (10 turns)
+   [230]Poisoned  [231]Poisoned (1 turn) DC 11 Constitution Saving Throw
+    [232]DC 11 [233]Constitution [234]Saving Throw to avoid being Poisoned
+   [235]Reflectoguard 2 m
+   7 ft - [236]Reflectoguard Active  [237]Reflectoguard Active (2 turns) -
+   [238]Scrap and Shrapnel Grenade 4 m
+   13 ft 1⁠ Piercing ⁠[239]Piercing [240]Bleeding  [241]Bleeding (1 turn)
+   Identical to  [242]Spiked Bulb.
+   [243]Surprise-Based Teddy Bear 4 m
+   13 ft 6d6⁠ Fire ⁠[244]Fire - DC 15 Dexterity Saving Throw  [245]DC 15
+   [246]Dexterity [247]Saving Throw to halve damage.
+   [248]Volo's Jar of Moustache Wax 3 m
+   10 ft - [249]Grease  [250]Grease
+   [251]Difficult Terrain  [252]Difficult Terrain
+   [253]Prone  [254]Prone DC 12 Dexterity Saving Throw  [255]DC 12
+   [256]Dexterity [257]Saving Throw to negate Prone.
+   Identical to  [258]Grease Bottle
+
+Satchels and Barrels[[259]edit section | [260]visual editor]
+
+   See also: [261]Explosives#Satchels and Barrels
+
+   Items that can be thrown and produce an explosive effect. Unlike other
+   grenades however, these explosives must be ignited or take significant
+   damage to explode. Like special grenades, some of these items are rare
+   and difficult to obtain. These items do not have the GRENADE tag in the
+   gamefiles.
+   Name AOE
+   Radius Value Type Effect
+   [262]Firewine Barrel 6 m
+   20 ft 5 Damage Deals 4d6⁠ Fire ⁠[263]Fire( Dexterity Saving Throw
+    [264]Dexterity [265]Saving Throw to halve).
+   [266]Nautiloid Tank 6 m
+   20 ft 1 Damage Deals 6d6⁠ Fire ⁠[267]Fire( Dexterity Saving Throw
+    [268]Dexterity [269]Saving Throw to halve).
+   [270]Oil Barrel 6 m
+   20 ft 5 Damage Deals 6d6⁠ Fire ⁠[271]Fire( Dexterity Saving Throw
+    [272]Dexterity [273]Saving Throw to halve).
+   [274]Runepowder Barrel 18 m
+   60 ft 2500 Damage Deals 10d8+40⁠ Force ⁠[275]Force( Dexterity Saving
+   Throw  [276]Dexterity [277]Saving Throw to halve). Automatically
+   Critically Hits objects and environments.
+   [278]Runepowder Bomb 18 m
+   60 ft 2500 Damage Deals 10d8+40⁠ Force ⁠[279]Force( Dexterity Saving
+   Throw  [280]Dexterity [281]Saving Throw to halve). Automatically
+   Critically Hits objects and environments.
+   [282]Runepowder Vial 8 m
+   27 ft 50 Damage Deals 5d4+18⁠ Force ⁠[283]Force( Dexterity Saving Throw
+    [284]Dexterity [285]Saving Throw to halve). Automatically Critically
+   Hits objects and environments.
+   [286]Smokepowder Barrel 6 m
+   20 ft 5 Damage Deals 4d4+18⁠ Force ⁠[287]Force( Dexterity Saving Throw
+    [288]Dexterity [289]Saving Throw to halve). Automatically Critically
+   Hits objects and environments.
+   [290]Smokepowder Satchel 4 m
+   13 ft 90 Damage Deals 3d4+9⁠ Force ⁠[291]Force( Dexterity Saving Throw
+    [292]Dexterity [293]Saving Throw to halve). Automatically Critically
+   Hits objects and environments.
+
+Other[[294]edit section | [295]visual editor]
+
+   Strictly speaking, not a Grenade. Nonetheless, if Thrown, it functions
+   as a particularly powerful poison Grenade.
+     *  [296]Suspicious Poison
+
+   Gameplay
+     * [297]v
+     * [298]t
+     * [299]e
+
+   [300]Gameplay mechanics
+   [301]Turn-based
+     * [302]Actions  [303]Actions
+     * [304]Initiative  [305]Initiative
+     * [306]Movement speed  [307]Movement speed
+     * [308]Reactions  [309]Reactions
+     * [310]Resources  [311]Resources
+
+   [312]Dice rolls
+     * [313]Abilities  [314]Abilities
+     * [315]Advantage  [316]Advantage
+     * [317]Attacks  [318]Attacks
+     * [319]Concentration  [320]Concentration
+     * [321]Damage  [322]Damage
+          + [323]Critical Hit
+          + [324]Mechanics
+     * [325]Healing  [326]Healing
+     * [327]Inspiration  [328]Inspiration
+     * [329]Saving throw  [330]Saving throw
+
+   [331]Downtime
+     * [332]Alchemy  [333]Alchemy
+     * [334]Approval  [335]Approval
+          + [336]Dialogue
+          + [337]Romance
+          + [338]Tags
+     * [339]Barter  [340]Barter
+          + [341]Traders  [342]Traders • [343]Trading and item pricing
+          + [344]Attitude  [345]Attitude
+
+   [346]Campsite
+     * [347]Camp Events  [348]Camp Events
+          + [349]Act One
+          + [350]Act Two
+          + [351]Act Three
+     * [352]Magic Mirror  [353]Magic Mirror
+     * [354]Resting  [355]Resting
+     * [356]Traveller's Chest  [357]Traveller's Chest
+     * [358]Withers' Wardrobe of Wayward Friends  [359]Withers' Wardrobe
+       of Wayward Friends
+
+   [360]Environment
+     * [361]Clouds  [362]Clouds
+     * [363]Darkvision  [364]Darkvision
+     * [365]Difficult Terrain  [366]Difficult Terrain
+     * [367]High Ground  [368]High Ground
+     * [369]Obscurity  [370]Obscurity
+     * [371]Sight  [372]Sight
+     * [373]Surfaces  [374]Surfaces
+     * [375]Traps  [376]Traps
+
+   [377]Items
+   [378]Equipment
+     * [379]Amulets  [380]Amulets
+     * [381]Armour  [382]Armour
+     * [383]Cloaks  [384]Cloaks
+     * [385]Clothing  [386]Clothing
+     * [387]Footwear  [388]Footwear
+     * [389]Handwear  [390]Handwear
+     * [391]Headwear  [392]Headwear
+     * [393]Light Sources  [394]Light Sources
+     * [395]Musical Instruments  [396]Musical Instruments
+     * [397]Rings  [398]Rings
+     * [399]Shields  [400]Shields
+     * [401]Weapons  [402]Weapons
+
+   [403]Other
+     * [404]Consumables  [405]Consumables
+          + [406]Arrows
+          + [407]Coatings
+          + [408]Dyes
+          + [409]Elixirs
+          + Grenades
+          + [410]Potions
+          + [411]Scrolls
+     * [412]Containers  [413]Containers
+     * [414]Miscellaneous  [415]Miscellaneous
+
+     * [416]v
+     * [417]t
+     * [418]e
+
+   [419]Creature statistics
+   [420]Ability scores
+     * [421]Charisma  [422]Charisma
+     * [423]Constitution  [424]Constitution
+     * [425]Dexterity  [426]Dexterity
+     * [427]Intelligence  [428]Intelligence
+     * [429]Strength  [430]Strength
+     * [431]Wisdom  [432]Wisdom
+
+   [433]Skills
+     * [434]Acrobatics  [435]Acrobatics
+     * [436]Animal Handling  [437]Animal Handling
+     * [438]Arcana  [439]Arcana
+     * [440]Athletics  [441]Athletics
+     * [442]Deception  [443]Deception
+     * [444]History  [445]History
+     * [446]Insight  [447]Insight
+     * [448]Intimidation  [449]Intimidation
+     * [450]Investigation  [451]Investigation
+     * [452]Medicine  [453]Medicine
+     * [454]Nature  [455]Nature
+     * [456]Perception  [457]Perception
+     * [458]Performance  [459]Performance
+     * [460]Persuasion  [461]Persuasion
+     * [462]Religion  [463]Religion
+     * [464]Sleight of Hand  [465]Sleight of Hand
+     * [466]Stealth  [467]Stealth
+     * [468]Survival  [469]Survival
+
+   [470]Features
+     * [471]Conditions  [472]Conditions
+     * [473]Feats  [474]Feats
+     * [475]Illithid powers  [476]Illithid powers
+     * [477]Passive features  [478]Passive features
+     * [479]Permanent bonuses  [480]Permanent bonuses
+     * [481]Spells  [482]Spells
+          + [483]List
+
+   Other
+     * [484]Armour Class  [485]Armour Class
+     * [486]Creature sizes  [487]Creature sizes
+     * [488]Creature types  [489]Creature types
+     * [490]Hit points  [491]Hit points
+     * [492]Experience  [493]Experience
+     * [494]Point Buy  [495]Point Buy
+     * [496]Proficiency  [497]Proficiency
+     * [498]Resistances  [499]Resistances
+
+     * [500]v
+     * [501]t
+     * [502]e
+
+   [503]Character creation
+   [504]Classes
+     * [505]Barbarian  [506]Barbarian
+     * [507]Bard  [508]Bard
+     * [509]Cleric  [510]Cleric
+     * [511]Druid  [512]Druid
+     * [513]Fighter  [514]Fighter
+     * [515]Monk  [516]Monk
+     * [517]Paladin  [518]Paladin
+     * [519]Ranger  [520]Ranger
+     * [521]Rogue  [522]Rogue
+     * [523]Sorcerer  [524]Sorcerer
+     * [525]Warlock  [526]Warlock
+     * [527]Wizard  [528]Wizard
+
+   [529]Backgrounds
+     * [530]Acolyte  [531]Acolyte
+     * [532]Charlatan  [533]Charlatan
+     * [534]Criminal  [535]Criminal
+     * [536]Entertainer  [537]Entertainer
+     * [538]Folk Hero  [539]Folk Hero
+     * [540]Guild Artisan  [541]Guild Artisan
+     * [542]Haunted One  [543]Haunted One
+     * [544]Noble  [545]Noble
+     * [546]Outlander  [547]Outlander
+     * [548]Sage  [549]Sage
+     * [550]Soldier  [551]Soldier
+     * [552]Urchin  [553]Urchin
+
+   [554]Races
+     * [555]Dragonborn  [556]Dragonborn
+     * [557]Drow  [558]Drow
+     * [559]Dwarf  [560]Dwarf
+     * [561]Elf  [562]Elf
+     * [563]Githyanki  [564]Githyanki
+     * [565]Gnome  [566]Gnome
+     * [567]Half-Elf  [568]Half-Elf
+     * [569]Half-Orc  [570]Half-Orc
+     * [571]Halfling  [572]Halfling
+     * [573]Human  [574]Human
+     * [575]Tiefling  [576]Tiefling
+
+   [577]Deities
+     * [578]Bahamut  [579]Bahamut
+     * [580]Corellon Larethian  [581]Corellon Larethian
+     * [582]Eilistraee  [583]Eilistraee
+     * [584]Garl Glittergold  [585]Garl Glittergold
+     * [586]Gruumsh  [587]Gruumsh
+     * [588]Helm  [589]Helm
+     * [590]Ilmater  [591]Ilmater
+     * [592]Laduguer  [593]Laduguer
+     * [594]Lathander  [595]Lathander
+     * [596]Lolth  [597]Lolth
+     * [598]Kelemvor  [599]Kelemvor
+     * [600]Mielikki  [601]Mielikki
+     * [602]Moradin  [603]Moradin
+     * [604]Mystra  [605]Mystra
+     * [606]Oghma  [607]Oghma
+     * [608]Selûne  [609]Selûne
+     * [610]Shar  [611]Shar
+     * [612]Talos  [613]Talos
+     * [614]Tempus  [615]Tempus
+     * [616]Tiamat  [617]Tiamat
+     * [618]Tyr  [619]Tyr
+     * [620]Vlaakith  [621]Vlaakith
+     * [622]Yondalla  [623]Yondalla
+
+    1. [624]↑ This is an alchemical ingredient, so in a sense it's more
+       than craftable.
+
+   Spotted an issue with this page? [625]Leave a comment! Note that your
+   IP address will be publicly logged unless you [626]create an account.
+   You can also [627]edit the page to fix the issue. See [628]How to
+   Contribute to get started, and maybe [629]join our Discord so we can
+   coordinate our efforts.
+
+   Retrieved from
+   "[630]https://bg3.wiki/w/index.php?title=Grenades&oldid=449513"
+
+   [631]Categories:
+     * [632]Consumables
+     * [633]Gameplay mechanics
+     * [634]Items
+
+Navigation menu
+
+Personal tools
+
+     * Not logged in
+     * [635]Talk
+     * [636]Contributions
+     * [637]Create account
+     * [638]Log in
+
+Namespaces
+
+     * [639]Page
+     * [640]Discussion
+
+   [ ] English
+
+Views
+
+     * [641]Read
+     * [642]Edit page
+     * [643]Visual editor
+     * [644]View history
+
+   [ ] More
+
+Search
+
+   ____________________ Search Go
+
+Navigation
+
+     * [645]Main page
+     * [646]Help index
+     * [647]Learn to edit
+     * [648]Navigation
+     * [649]Guides
+     * [650]Modding
+     * [651]Upload file
+     * [652]Discord
+     * [653]Backups
+
+Special
+
+     * [654]Recent changes
+     * [655]Newly added files
+     * [656]Special pages
+     * [657]Random page
+     * [658]Maintenance
+     * [659]Version
+
+Tools
+
+     * [660]What links here
+     * [661]Related changes
+     * [662]Special pages
+     * [663]Printable version
+     * [664]Permanent link
+     * [665]Page information
+     * [666]Cargo data
+
+Advertisement
+
+     * [667]About ads on bg3.wiki
+     * [668]Please report bad ads
+
+   Ad placeholder
+
+     * This page was last edited on 3 December 2026, at 16:50.
+     * Content is available under [669]CC BY-NC-SA 4.0 or CC BY-SA 4.0;
+       please see the linked page for details.
+
+     * [670]Privacy policy
+     * [671]About bg3.wiki
+     * [672]Copyrights
+     * [673]Mobile view
+
+     * [674]Powered by MediaWiki
+
+References
+
+   Visible links:
+   1. https://bg3.wiki/w/index.php?title=Grenades&action=edit
+   2. https://bg3.wiki/w/rest.php/v1/search
+   3. https://bg3.wiki/w/index.php?title=Special:RecentChanges&feed=atom
+   4. https://bg3.wiki/wiki/Grenades#mw-head
+   5. https://bg3.wiki/wiki/Grenades#searchInput
+   6. https://bg3.wiki/wiki/File:List_of_Grenades_Alchemy.png
+   7. https://bg3.wiki/wiki/Alchemy
+   8. https://bg3.wiki/wiki/Consumables
+   9. https://bg3.wiki/wiki/Throw
+  10. https://bg3.wiki/wiki/Throw
+  11. https://bg3.wiki/wiki/Damage
+  12. https://bg3.wiki/wiki/Conditions
+  13. https://bg3.wiki/wiki/Surface
+  14. https://bg3.wiki/wiki/Explosives
+  15. https://bg3.wiki/wiki/Coating
+  16. https://bg3.wiki/wiki/Elixir
+  17. https://bg3.wiki/wiki/Potions
+  18. https://bg3.wiki/wiki/Explosives
+  19. https://bg3.wiki/wiki/Grenades#Overview
+  20. https://bg3.wiki/wiki/Grenades#Grenades
+  21. https://bg3.wiki/wiki/Grenades#Regular_Grenades
+  22. https://bg3.wiki/wiki/Grenades#Special_Grenades
+  23. https://bg3.wiki/wiki/Grenades#Satchels_and_Barrels
+  24. https://bg3.wiki/wiki/Grenades#Other
+  25. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=1
+  26. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=1
+  27. https://bg3.wiki/wiki/Bludgeoning
+  28. https://bg3.wiki/wiki/Throw
+  29. https://bg3.wiki/wiki/Damage
+  30. https://bg3.wiki/wiki/Attacks
+  31. https://bg3.wiki/wiki/Surface
+  32. https://bg3.wiki/wiki/Fire_(surface)
+  33. https://bg3.wiki/wiki/Fire_(surface)
+  34. https://bg3.wiki/wiki/Containers
+  35. https://bg3.wiki/wiki/Alchemy
+  36. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=2
+  37. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=2
+  38. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=3
+  39. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=3
+  40. https://bg3.wiki/wiki/Explosives#Regular_Grenades
+  41. https://bg3.wiki/wiki/Alchemy
+  42. https://bg3.wiki/wiki/Acid_Vial
+  43. https://bg3.wiki/wiki/Acid
+  44. https://bg3.wiki/wiki/Acid_(surface)
+  45. https://bg3.wiki/wiki/Acid_(surface)
+  46. https://bg3.wiki/wiki/Acid_(condition)
+  47. https://bg3.wiki/wiki/Acid_(condition)
+  48. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+  49. https://bg3.wiki/wiki/Dexterity
+  50. https://bg3.wiki/wiki/Saving_Throw
+  51. https://bg3.wiki/wiki/Alchemist's_Fire
+  52. https://bg3.wiki/wiki/Fire_(surface)
+  53. https://bg3.wiki/wiki/Fire_(surface)
+  54. https://bg3.wiki/wiki/Burning
+  55. https://bg3.wiki/wiki/Burning
+  56. https://bg3.wiki/wiki/Caustic_Bulb
+  57. https://bg3.wiki/wiki/Caustic_Brine
+  58. https://bg3.wiki/wiki/Caustic_Brine
+  59. https://bg3.wiki/wiki/Caustic_Brine_(condition)
+  60. https://bg3.wiki/wiki/Caustic_Brine_(condition)
+  61. https://bg3.wiki/wiki/Omeluum
+  62. https://bg3.wiki/wiki/Omeluum
+  63. https://bg3.wiki/wiki/Flashblinder
+  64. https://bg3.wiki/wiki/Blinded
+  65. https://bg3.wiki/wiki/Blinded
+  66. https://bg3.wiki/wiki/Malfunctioning
+  67. https://bg3.wiki/wiki/Malfunctioning
+  68. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+  69. https://bg3.wiki/wiki/Constitution
+  70. https://bg3.wiki/wiki/Saving_Throw
+  71. https://bg3.wiki/wiki/Malfunctioning
+  72. https://bg3.wiki/wiki/Malfunctioning
+  73. https://bg3.wiki/wiki/Steel_Watcher_(creature)
+  74. https://bg3.wiki/wiki/Scrying_Eye_(creature)
+  75. https://bg3.wiki/wiki/Bumpnagel
+  76. https://bg3.wiki/wiki/Bumpnagel
+  77. https://bg3.wiki/wiki/Fungal_Bamboozler
+  78. https://bg3.wiki/wiki/Poison
+  79. https://bg3.wiki/wiki/Timmask_Spores_(cloud)
+  80. https://bg3.wiki/wiki/Timmask_Spores_(cloud)
+  81. https://bg3.wiki/wiki/Befuddled_(Timmask_Spores)
+  82. https://bg3.wiki/wiki/Befuddled_(Timmask_Spores)
+  83. https://bg3.wiki/wiki/Grease_Bottle
+  84. https://bg3.wiki/wiki/Grease_(surface)
+  85. https://bg3.wiki/wiki/Grease_(surface)
+  86. https://bg3.wiki/wiki/Difficult_Terrain
+  87. https://bg3.wiki/wiki/Difficult_Terrain
+  88. https://bg3.wiki/wiki/Prone
+  89. https://bg3.wiki/wiki/Prone
+  90. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+  91. https://bg3.wiki/wiki/Dexterity
+  92. https://bg3.wiki/wiki/Saving_Throw
+  93. https://bg3.wiki/wiki/Haste_Spore_Grenade
+  94. https://bg3.wiki/wiki/Haste_Spores_(cloud)
+  95. https://bg3.wiki/wiki/Haste_Spores_(cloud)
+  96. https://bg3.wiki/wiki/Haste_Spores_(condition)
+  97. https://bg3.wiki/wiki/Haste_Spores_(condition)
+  98. https://bg3.wiki/wiki/Hearthlight_Bomb
+  99. https://bg3.wiki/wiki/Dancing_Lights_(area)
+ 100. https://bg3.wiki/wiki/Dancing_Lights_(area)
+ 101. https://bg3.wiki/wiki/Holy_Water
+ 102. https://bg3.wiki/wiki/Radiant
+ 103. https://bg3.wiki/wiki/Water_(surface)
+ 104. https://bg3.wiki/wiki/Water_(surface)
+ 105. https://bg3.wiki/wiki/List_of_Creature_Types
+ 106. https://bg3.wiki/wiki/List_of_Creature_Types
+ 107. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 108. https://bg3.wiki/wiki/Dexterity
+ 109. https://bg3.wiki/wiki/Saving_Throw
+ 110. https://bg3.wiki/wiki/Noxious_Spore_Grenade
+ 111. https://bg3.wiki/wiki/Poison
+ 112. https://bg3.wiki/wiki/Poison
+ 113. https://bg3.wiki/wiki/Poison
+ 114. https://bg3.wiki/wiki/Noxious_Fumes
+ 115. https://bg3.wiki/wiki/Noxious_Fumes
+ 116. https://bg3.wiki/wiki/Noxious_Fumes_(Bibberbang,_condition)
+ 117. https://bg3.wiki/wiki/Noxious_Fumes_(Bibberbang,_condition)
+ 118. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 119. https://bg3.wiki/wiki/Constitution
+ 120. https://bg3.wiki/wiki/Saving_Throw
+ 121. https://bg3.wiki/wiki/Poison
+ 122. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 123. https://bg3.wiki/wiki/Fire
+ 124. https://bg3.wiki/wiki/Burning
+ 125. https://bg3.wiki/wiki/Burning
+ 126. https://bg3.wiki/wiki/Grenades#cite_note-ingredient-1
+ 127. https://bg3.wiki/wiki/Oil_Flask
+ 128. https://bg3.wiki/wiki/Oil
+ 129. https://bg3.wiki/wiki/Oil
+ 130. https://bg3.wiki/wiki/Sanguine_Explosive
+ 131. https://bg3.wiki/wiki/Force
+ 132. https://bg3.wiki/wiki/Fire
+ 133. https://bg3.wiki/wiki/Burning_(Orthonic)
+ 134. https://bg3.wiki/wiki/Burning_(Orthonic)
+ 135. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 136. https://bg3.wiki/wiki/Dexterity
+ 137. https://bg3.wiki/wiki/Saving_Throw
+ 138. https://bg3.wiki/wiki/Araj_Oblodra
+ 139. https://bg3.wiki/wiki/Araj_Oblodra
+ 140. https://bg3.wiki/wiki/Smokepowder_Bomb
+ 141. https://bg3.wiki/wiki/Force
+ 142. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 143. https://bg3.wiki/wiki/Dexterity
+ 144. https://bg3.wiki/wiki/Saving_Throw
+ 145. https://bg3.wiki/wiki/Spiked_Bulb
+ 146. https://bg3.wiki/wiki/Piercing
+ 147. https://bg3.wiki/wiki/Bleeding
+ 148. https://bg3.wiki/wiki/Bleeding
+ 149. https://bg3.wiki/wiki/Omeluum
+ 150. https://bg3.wiki/wiki/Omeluum
+ 151. https://bg3.wiki/wiki/Void_Bulb
+ 152. https://bg3.wiki/wiki/Force
+ 153. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 154. https://bg3.wiki/wiki/Strength
+ 155. https://bg3.wiki/wiki/Saving_Throw
+ 156. https://bg3.wiki/wiki/Omeluum
+ 157. https://bg3.wiki/wiki/Omeluum
+ 158. https://bg3.wiki/wiki/Web_Grenade
+ 159. https://bg3.wiki/wiki/Web_(surface)
+ 160. https://bg3.wiki/wiki/Web_(surface)
+ 161. https://bg3.wiki/wiki/Helsik
+ 162. https://bg3.wiki/wiki/Helsik
+ 163. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=4
+ 164. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=4
+ 165. https://bg3.wiki/wiki/Explosives#Special_Grenades
+ 166. https://bg3.wiki/wiki/Brilliant_Retort
+ 167. https://bg3.wiki/wiki/Force
+ 168. https://bg3.wiki/wiki/Silenced
+ 169. https://bg3.wiki/wiki/Silenced
+ 170. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 171. https://bg3.wiki/wiki/Dexterity
+ 172. https://bg3.wiki/wiki/Saving_Throw
+ 173. https://bg3.wiki/wiki/Concussion_Grenade
+ 174. https://bg3.wiki/wiki/Thunder
+ 175. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 176. https://bg3.wiki/wiki/Dexterity
+ 177. https://bg3.wiki/wiki/Saving_Throw
+ 178. https://bg3.wiki/wiki/Flammable_Slime_Bomb
+ 179. https://bg3.wiki/wiki/Fire
+ 180. https://bg3.wiki/wiki/Fire_(surface)
+ 181. https://bg3.wiki/wiki/Fire_(surface)
+ 182. https://bg3.wiki/wiki/Burning
+ 183. https://bg3.wiki/wiki/Burning
+ 184. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 185. https://bg3.wiki/wiki/Hag's_Bane
+ 186. https://bg3.wiki/wiki/Haste_Spore_Flask
+ 187. https://bg3.wiki/wiki/Haste_Spores_(cloud)
+ 188. https://bg3.wiki/wiki/Haste_Spores_(cloud)
+ 189. https://bg3.wiki/wiki/Haste_Spores_(condition)
+ 190. https://bg3.wiki/wiki/Haste_Spores_(condition)
+ 191. https://bg3.wiki/wiki/Iron_Flask
+ 192. https://bg3.wiki/wiki/Spectator
+ 193. https://bg3.wiki/wiki/Karabasan's_Gift
+ 194. https://bg3.wiki/wiki/Ingested_Karabasan's_Gift
+ 195. https://bg3.wiki/wiki/Ingested_Karabasan's_Gift
+ 196. https://bg3.wiki/wiki/Paralysed
+ 197. https://bg3.wiki/wiki/Paralysed
+ 198. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 199. https://bg3.wiki/wiki/Constitution
+ 200. https://bg3.wiki/wiki/Saving_Throw
+ 201. https://bg3.wiki/wiki/Merregon_Potion
+ 202. https://bg3.wiki/wiki/Poison
+ 203. https://bg3.wiki/wiki/Timmask_Spores_(cloud)
+ 204. https://bg3.wiki/wiki/Timmask_Spores_(cloud)
+ 205. https://bg3.wiki/wiki/Befuddled_(Timmask_Spores)
+ 206. https://bg3.wiki/wiki/Befuddled_(Timmask_Spores)
+ 207. https://bg3.wiki/wiki/Orthon_Explosive
+ 208. https://bg3.wiki/wiki/Fire
+ 209. https://bg3.wiki/wiki/Infernal_Burning
+ 210. https://bg3.wiki/wiki/Infernal_Burning
+ 211. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 212. https://bg3.wiki/wiki/Dexterity
+ 213. https://bg3.wiki/wiki/Saving_Throw
+ 214. https://bg3.wiki/wiki/Orthonic_Handbomb
+ 215. https://bg3.wiki/wiki/Force
+ 216. https://bg3.wiki/wiki/Fire
+ 217. https://bg3.wiki/wiki/Burning_(Orthonic)
+ 218. https://bg3.wiki/wiki/Burning_(Orthonic)
+ 219. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 220. https://bg3.wiki/wiki/Dexterity
+ 221. https://bg3.wiki/wiki/Saving_Throw
+ 222. https://bg3.wiki/wiki/Phase_Optimiser
+ 223. https://bg3.wiki/wiki/Phase_Optimiser_Active
+ 224. https://bg3.wiki/wiki/Phase_Optimiser_Active
+ 225. https://bg3.wiki/wiki/Steel_Watcher_(creature)
+ 226. https://bg3.wiki/wiki/Poisonous_Slime_Bomb
+ 227. https://bg3.wiki/wiki/Poison
+ 228. https://bg3.wiki/wiki/Poison_Cloud
+ 229. https://bg3.wiki/wiki/Poison_Cloud
+ 230. https://bg3.wiki/wiki/Poisoned
+ 231. https://bg3.wiki/wiki/Poisoned
+ 232. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 233. https://bg3.wiki/wiki/Constitution
+ 234. https://bg3.wiki/wiki/Saving_Throw
+ 235. https://bg3.wiki/wiki/Reflectoguard
+ 236. https://bg3.wiki/wiki/Reflectoguard_Active
+ 237. https://bg3.wiki/wiki/Reflectoguard_Active
+ 238. https://bg3.wiki/wiki/Scrap_and_Shrapnel_Grenade
+ 239. https://bg3.wiki/wiki/Piercing
+ 240. https://bg3.wiki/wiki/Bleeding
+ 241. https://bg3.wiki/wiki/Bleeding
+ 242. https://bg3.wiki/wiki/Spiked_Bulb
+ 243. https://bg3.wiki/wiki/Surprise-Based_Teddy_Bear
+ 244. https://bg3.wiki/wiki/Fire
+ 245. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 246. https://bg3.wiki/wiki/Dexterity
+ 247. https://bg3.wiki/wiki/Saving_Throw
+ 248. https://bg3.wiki/wiki/Volo's_Jar_of_Moustache_Wax
+ 249. https://bg3.wiki/wiki/Grease_(surface)
+ 250. https://bg3.wiki/wiki/Grease_(surface)
+ 251. https://bg3.wiki/wiki/Difficult_Terrain
+ 252. https://bg3.wiki/wiki/Difficult_Terrain
+ 253. https://bg3.wiki/wiki/Prone
+ 254. https://bg3.wiki/wiki/Prone
+ 255. https://bg3.wiki/wiki/Dice_rolls#Save_DCs
+ 256. https://bg3.wiki/wiki/Dexterity
+ 257. https://bg3.wiki/wiki/Saving_Throw
+ 258. https://bg3.wiki/wiki/Grease_Bottle
+ 259. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=5
+ 260. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=5
+ 261. https://bg3.wiki/wiki/Explosives#Satchels_and_Barrels
+ 262. https://bg3.wiki/wiki/Firewine_Barrel
+ 263. https://bg3.wiki/wiki/Fire
+ 264. https://bg3.wiki/wiki/Dexterity
+ 265. https://bg3.wiki/wiki/Saving_Throw
+ 266. https://bg3.wiki/wiki/Nautiloid_Tank
+ 267. https://bg3.wiki/wiki/Fire
+ 268. https://bg3.wiki/wiki/Dexterity
+ 269. https://bg3.wiki/wiki/Saving_Throw
+ 270. https://bg3.wiki/wiki/Oil_Barrel
+ 271. https://bg3.wiki/wiki/Fire
+ 272. https://bg3.wiki/wiki/Dexterity
+ 273. https://bg3.wiki/wiki/Saving_Throw
+ 274. https://bg3.wiki/wiki/Runepowder_Barrel
+ 275. https://bg3.wiki/wiki/Force
+ 276. https://bg3.wiki/wiki/Dexterity
+ 277. https://bg3.wiki/wiki/Saving_Throw
+ 278. https://bg3.wiki/wiki/Runepowder_Bomb
+ 279. https://bg3.wiki/wiki/Force
+ 280. https://bg3.wiki/wiki/Dexterity
+ 281. https://bg3.wiki/wiki/Saving_Throw
+ 282. https://bg3.wiki/wiki/Runepowder_Vial
+ 283. https://bg3.wiki/wiki/Force
+ 284. https://bg3.wiki/wiki/Dexterity
+ 285. https://bg3.wiki/wiki/Saving_Throw
+ 286. https://bg3.wiki/wiki/Smokepowder_Barrel
+ 287. https://bg3.wiki/wiki/Force
+ 288. https://bg3.wiki/wiki/Dexterity
+ 289. https://bg3.wiki/wiki/Saving_Throw
+ 290. https://bg3.wiki/wiki/Smokepowder_Satchel
+ 291. https://bg3.wiki/wiki/Force
+ 292. https://bg3.wiki/wiki/Dexterity
+ 293. https://bg3.wiki/wiki/Saving_Throw
+ 294. https://bg3.wiki/w/index.php?title=Grenades&action=edit&section=6
+ 295. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit&section=6
+ 296. https://bg3.wiki/wiki/Suspicious_Poison
+ 297. https://bg3.wiki/wiki/Template:Gameplay_mechanics
+ 298. https://bg3.wiki/wiki/Template_talk:Gameplay_mechanics
+ 299. https://bg3.wiki/wiki/Special:EditPage/Template:Gameplay_mechanics
+ 300. https://bg3.wiki/wiki/Gameplay_mechanics
+ 301. https://bg3.wiki/wiki/Turn-based_mode
+ 302. https://bg3.wiki/wiki/Actions
+ 303. https://bg3.wiki/wiki/Actions
+ 304. https://bg3.wiki/wiki/Initiative
+ 305. https://bg3.wiki/wiki/Initiative
+ 306. https://bg3.wiki/wiki/Movement_speed
+ 307. https://bg3.wiki/wiki/Movement_speed
+ 308. https://bg3.wiki/wiki/Reactions
+ 309. https://bg3.wiki/wiki/Reactions
+ 310. https://bg3.wiki/wiki/Resources
+ 311. https://bg3.wiki/wiki/Resources
+ 312. https://bg3.wiki/wiki/Dice_rolls
+ 313. https://bg3.wiki/wiki/Abilities
+ 314. https://bg3.wiki/wiki/Abilities
+ 315. https://bg3.wiki/wiki/Advantage
+ 316. https://bg3.wiki/wiki/Advantage
+ 317. https://bg3.wiki/wiki/Attacks
+ 318. https://bg3.wiki/wiki/Attacks
+ 319. https://bg3.wiki/wiki/Concentration
+ 320. https://bg3.wiki/wiki/Concentration
+ 321. https://bg3.wiki/wiki/Damage
+ 322. https://bg3.wiki/wiki/Damage
+ 323. https://bg3.wiki/wiki/Critical_hit
+ 324. https://bg3.wiki/wiki/Damage_mechanics
+ 325. https://bg3.wiki/wiki/Healing
+ 326. https://bg3.wiki/wiki/Healing
+ 327. https://bg3.wiki/wiki/Inspiration
+ 328. https://bg3.wiki/wiki/Inspiration
+ 329. https://bg3.wiki/wiki/Saving_throws
+ 330. https://bg3.wiki/wiki/Saving_throws
+ 331. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 332. https://bg3.wiki/wiki/Alchemy
+ 333. https://bg3.wiki/wiki/Alchemy
+ 334. https://bg3.wiki/wiki/Approval
+ 335. https://bg3.wiki/wiki/Approval
+ 336. https://bg3.wiki/wiki/Dialogue
+ 337. https://bg3.wiki/wiki/Romance
+ 338. https://bg3.wiki/wiki/Tags
+ 339. https://bg3.wiki/wiki/Barter
+ 340. https://bg3.wiki/wiki/Barter
+ 341. https://bg3.wiki/wiki/Traders
+ 342. https://bg3.wiki/wiki/Traders
+ 343. https://bg3.wiki/wiki/Trading_and_item_pricing
+ 344. https://bg3.wiki/wiki/Attitude
+ 345. https://bg3.wiki/wiki/Attitude
+ 346. https://bg3.wiki/wiki/Campsite
+ 347. https://bg3.wiki/wiki/Camp_Events
+ 348. https://bg3.wiki/wiki/Camp_Events
+ 349. https://bg3.wiki/wiki/Act_One/Camp_Events
+ 350. https://bg3.wiki/wiki/Act_Two/Camp_Events
+ 351. https://bg3.wiki/wiki/Act_Three/Camp_Events
+ 352. https://bg3.wiki/wiki/Magic_Mirror
+ 353. https://bg3.wiki/wiki/Magic_Mirror
+ 354. https://bg3.wiki/wiki/Resting
+ 355. https://bg3.wiki/wiki/Resting
+ 356. https://bg3.wiki/wiki/Traveller's_Chest
+ 357. https://bg3.wiki/wiki/Traveller's_Chest
+ 358. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 359. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 360. https://bg3.wiki/wiki/Environment
+ 361. https://bg3.wiki/wiki/Clouds
+ 362. https://bg3.wiki/wiki/Clouds
+ 363. https://bg3.wiki/wiki/Darkvision_mechanics
+ 364. https://bg3.wiki/wiki/Darkvision_mechanics
+ 365. https://bg3.wiki/wiki/Difficult_Terrain
+ 366. https://bg3.wiki/wiki/Difficult_Terrain
+ 367. https://bg3.wiki/wiki/High_ground_rules
+ 368. https://bg3.wiki/wiki/High_ground_rules
+ 369. https://bg3.wiki/wiki/Obscurity
+ 370. https://bg3.wiki/wiki/Obscurity
+ 371. https://bg3.wiki/wiki/Sight_mechanics
+ 372. https://bg3.wiki/wiki/Sight_mechanics
+ 373. https://bg3.wiki/wiki/Surfaces
+ 374. https://bg3.wiki/wiki/Surfaces
+ 375. https://bg3.wiki/wiki/Trap
+ 376. https://bg3.wiki/wiki/Trap
+ 377. https://bg3.wiki/wiki/Items
+ 378. https://bg3.wiki/wiki/Equipment
+ 379. https://bg3.wiki/wiki/Amulets
+ 380. https://bg3.wiki/wiki/Amulets
+ 381. https://bg3.wiki/wiki/Armour
+ 382. https://bg3.wiki/wiki/Armour
+ 383. https://bg3.wiki/wiki/Cloaks
+ 384. https://bg3.wiki/wiki/Cloaks
+ 385. https://bg3.wiki/wiki/Clothing
+ 386. https://bg3.wiki/wiki/Clothing
+ 387. https://bg3.wiki/wiki/Footwear
+ 388. https://bg3.wiki/wiki/Footwear
+ 389. https://bg3.wiki/wiki/Handwear
+ 390. https://bg3.wiki/wiki/Handwear
+ 391. https://bg3.wiki/wiki/Headwear
+ 392. https://bg3.wiki/wiki/Headwear
+ 393. https://bg3.wiki/wiki/Light_Sources
+ 394. https://bg3.wiki/wiki/Light_Sources
+ 395. https://bg3.wiki/wiki/Musical_Instruments
+ 396. https://bg3.wiki/wiki/Musical_Instruments
+ 397. https://bg3.wiki/wiki/Rings
+ 398. https://bg3.wiki/wiki/Rings
+ 399. https://bg3.wiki/wiki/Shields
+ 400. https://bg3.wiki/wiki/Shields
+ 401. https://bg3.wiki/wiki/Weapons
+ 402. https://bg3.wiki/wiki/Weapons
+ 403. https://bg3.wiki/wiki/Items
+ 404. https://bg3.wiki/wiki/Consumables
+ 405. https://bg3.wiki/wiki/Consumables
+ 406. https://bg3.wiki/wiki/Arrows
+ 407. https://bg3.wiki/wiki/Coatings
+ 408. https://bg3.wiki/wiki/Dyes
+ 409. https://bg3.wiki/wiki/Elixirs
+ 410. https://bg3.wiki/wiki/Potions
+ 411. https://bg3.wiki/wiki/Scrolls
+ 412. https://bg3.wiki/wiki/Containers
+ 413. https://bg3.wiki/wiki/Containers
+ 414. https://bg3.wiki/wiki/Miscellaneous
+ 415. https://bg3.wiki/wiki/Miscellaneous
+ 416. https://bg3.wiki/wiki/Template:Creature_statistics
+ 417. https://bg3.wiki/wiki/Template_talk:Creature_statistics
+ 418. https://bg3.wiki/wiki/Special:EditPage/Template:Creature_statistics
+ 419. https://bg3.wiki/wiki/Creatures
+ 420. https://bg3.wiki/wiki/Ability_scores
+ 421. https://bg3.wiki/wiki/Charisma
+ 422. https://bg3.wiki/wiki/Charisma
+ 423. https://bg3.wiki/wiki/Constitution
+ 424. https://bg3.wiki/wiki/Constitution
+ 425. https://bg3.wiki/wiki/Dexterity
+ 426. https://bg3.wiki/wiki/Dexterity
+ 427. https://bg3.wiki/wiki/Intelligence
+ 428. https://bg3.wiki/wiki/Intelligence
+ 429. https://bg3.wiki/wiki/Strength
+ 430. https://bg3.wiki/wiki/Strength
+ 431. https://bg3.wiki/wiki/Wisdom
+ 432. https://bg3.wiki/wiki/Wisdom
+ 433. https://bg3.wiki/wiki/Skills
+ 434. https://bg3.wiki/wiki/Acrobatics
+ 435. https://bg3.wiki/wiki/Acrobatics
+ 436. https://bg3.wiki/wiki/Animal_Handling
+ 437. https://bg3.wiki/wiki/Animal_Handling
+ 438. https://bg3.wiki/wiki/Arcana
+ 439. https://bg3.wiki/wiki/Arcana
+ 440. https://bg3.wiki/wiki/Athletics
+ 441. https://bg3.wiki/wiki/Athletics
+ 442. https://bg3.wiki/wiki/Deception
+ 443. https://bg3.wiki/wiki/Deception
+ 444. https://bg3.wiki/wiki/History
+ 445. https://bg3.wiki/wiki/History
+ 446. https://bg3.wiki/wiki/Insight
+ 447. https://bg3.wiki/wiki/Insight
+ 448. https://bg3.wiki/wiki/Intimidation
+ 449. https://bg3.wiki/wiki/Intimidation
+ 450. https://bg3.wiki/wiki/Investigation
+ 451. https://bg3.wiki/wiki/Investigation
+ 452. https://bg3.wiki/wiki/Medicine
+ 453. https://bg3.wiki/wiki/Medicine
+ 454. https://bg3.wiki/wiki/Nature
+ 455. https://bg3.wiki/wiki/Nature
+ 456. https://bg3.wiki/wiki/Perception
+ 457. https://bg3.wiki/wiki/Perception
+ 458. https://bg3.wiki/wiki/Performance
+ 459. https://bg3.wiki/wiki/Performance
+ 460. https://bg3.wiki/wiki/Persuasion
+ 461. https://bg3.wiki/wiki/Persuasion
+ 462. https://bg3.wiki/wiki/Religion
+ 463. https://bg3.wiki/wiki/Religion
+ 464. https://bg3.wiki/wiki/Sleight_of_Hand
+ 465. https://bg3.wiki/wiki/Sleight_of_Hand
+ 466. https://bg3.wiki/wiki/Stealth
+ 467. https://bg3.wiki/wiki/Stealth
+ 468. https://bg3.wiki/wiki/Survival
+ 469. https://bg3.wiki/wiki/Survival
+ 470. https://bg3.wiki/wiki/Features
+ 471. https://bg3.wiki/wiki/Conditions
+ 472. https://bg3.wiki/wiki/Conditions
+ 473. https://bg3.wiki/wiki/Feats
+ 474. https://bg3.wiki/wiki/Feats
+ 475. https://bg3.wiki/wiki/Illithid_powers
+ 476. https://bg3.wiki/wiki/Illithid_powers
+ 477. https://bg3.wiki/wiki/Passive_feature
+ 478. https://bg3.wiki/wiki/Passive_feature
+ 479. https://bg3.wiki/wiki/Permanent_bonuses
+ 480. https://bg3.wiki/wiki/Permanent_bonuses
+ 481. https://bg3.wiki/wiki/Spells
+ 482. https://bg3.wiki/wiki/Spells
+ 483. https://bg3.wiki/wiki/List_of_all_spells
+ 484. https://bg3.wiki/wiki/Armour_Class
+ 485. https://bg3.wiki/wiki/Armour_Class
+ 486. https://bg3.wiki/wiki/Creature_sizes
+ 487. https://bg3.wiki/wiki/Creature_sizes
+ 488. https://bg3.wiki/wiki/List_of_creature_types
+ 489. https://bg3.wiki/wiki/List_of_creature_types
+ 490. https://bg3.wiki/wiki/Hit_points
+ 491. https://bg3.wiki/wiki/Hit_points
+ 492. https://bg3.wiki/wiki/Experience
+ 493. https://bg3.wiki/wiki/Experience
+ 494. https://bg3.wiki/wiki/Point_Buy
+ 495. https://bg3.wiki/wiki/Point_Buy
+ 496. https://bg3.wiki/wiki/Proficiency
+ 497. https://bg3.wiki/wiki/Proficiency
+ 498. https://bg3.wiki/wiki/Resistances
+ 499. https://bg3.wiki/wiki/Resistances
+ 500. https://bg3.wiki/wiki/Template:Character_creation
+ 501. https://bg3.wiki/w/index.php?title=Template_talk:Character_creation&action=edit&redlink=1
+ 502. https://bg3.wiki/wiki/Special:EditPage/Template:Character_creation
+ 503. https://bg3.wiki/wiki/Character_creation
+ 504. https://bg3.wiki/wiki/Classes
+ 505. https://bg3.wiki/wiki/Barbarian
+ 506. https://bg3.wiki/wiki/Barbarian
+ 507. https://bg3.wiki/wiki/Bard
+ 508. https://bg3.wiki/wiki/Bard
+ 509. https://bg3.wiki/wiki/Cleric
+ 510. https://bg3.wiki/wiki/Cleric
+ 511. https://bg3.wiki/wiki/Druid
+ 512. https://bg3.wiki/wiki/Druid
+ 513. https://bg3.wiki/wiki/Fighter
+ 514. https://bg3.wiki/wiki/Fighter
+ 515. https://bg3.wiki/wiki/Monk
+ 516. https://bg3.wiki/wiki/Monk
+ 517. https://bg3.wiki/wiki/Paladin
+ 518. https://bg3.wiki/wiki/Paladin
+ 519. https://bg3.wiki/wiki/Ranger
+ 520. https://bg3.wiki/wiki/Ranger
+ 521. https://bg3.wiki/wiki/Rogue
+ 522. https://bg3.wiki/wiki/Rogue
+ 523. https://bg3.wiki/wiki/Sorcerer
+ 524. https://bg3.wiki/wiki/Sorcerer
+ 525. https://bg3.wiki/wiki/Warlock
+ 526. https://bg3.wiki/wiki/Warlock
+ 527. https://bg3.wiki/wiki/Wizard
+ 528. https://bg3.wiki/wiki/Wizard
+ 529. https://bg3.wiki/wiki/Backgrounds
+ 530. https://bg3.wiki/wiki/Acolyte
+ 531. https://bg3.wiki/wiki/Acolyte
+ 532. https://bg3.wiki/wiki/Charlatan
+ 533. https://bg3.wiki/wiki/Charlatan
+ 534. https://bg3.wiki/wiki/Criminal
+ 535. https://bg3.wiki/wiki/Criminal
+ 536. https://bg3.wiki/wiki/Entertainer
+ 537. https://bg3.wiki/wiki/Entertainer
+ 538. https://bg3.wiki/wiki/Folk_Hero
+ 539. https://bg3.wiki/wiki/Folk_Hero
+ 540. https://bg3.wiki/wiki/Guild_Artisan
+ 541. https://bg3.wiki/wiki/Guild_Artisan
+ 542. https://bg3.wiki/wiki/Haunted_One
+ 543. https://bg3.wiki/wiki/Haunted_One
+ 544. https://bg3.wiki/wiki/Noble
+ 545. https://bg3.wiki/wiki/Noble
+ 546. https://bg3.wiki/wiki/Outlander
+ 547. https://bg3.wiki/wiki/Outlander
+ 548. https://bg3.wiki/wiki/Sage
+ 549. https://bg3.wiki/wiki/Sage
+ 550. https://bg3.wiki/wiki/Soldier
+ 551. https://bg3.wiki/wiki/Soldier
+ 552. https://bg3.wiki/wiki/Urchin
+ 553. https://bg3.wiki/wiki/Urchin
+ 554. https://bg3.wiki/wiki/Races
+ 555. https://bg3.wiki/wiki/Dragonborn
+ 556. https://bg3.wiki/wiki/Dragonborn
+ 557. https://bg3.wiki/wiki/Drow
+ 558. https://bg3.wiki/wiki/Drow
+ 559. https://bg3.wiki/wiki/Dwarf
+ 560. https://bg3.wiki/wiki/Dwarf
+ 561. https://bg3.wiki/wiki/Elf
+ 562. https://bg3.wiki/wiki/Elf
+ 563. https://bg3.wiki/wiki/Githyanki
+ 564. https://bg3.wiki/wiki/Githyanki
+ 565. https://bg3.wiki/wiki/Gnome
+ 566. https://bg3.wiki/wiki/Gnome
+ 567. https://bg3.wiki/wiki/Half-Elf
+ 568. https://bg3.wiki/wiki/Half-Elf
+ 569. https://bg3.wiki/wiki/Half-Orc
+ 570. https://bg3.wiki/wiki/Half-Orc
+ 571. https://bg3.wiki/wiki/Halfling
+ 572. https://bg3.wiki/wiki/Halfling
+ 573. https://bg3.wiki/wiki/Human
+ 574. https://bg3.wiki/wiki/Human
+ 575. https://bg3.wiki/wiki/Tiefling
+ 576. https://bg3.wiki/wiki/Tiefling
+ 577. https://bg3.wiki/wiki/Deities
+ 578. https://bg3.wiki/wiki/Bahamut
+ 579. https://bg3.wiki/wiki/Bahamut
+ 580. https://bg3.wiki/wiki/Corellon_Larethian
+ 581. https://bg3.wiki/wiki/Corellon_Larethian
+ 582. https://bg3.wiki/wiki/Eilistraee
+ 583. https://bg3.wiki/wiki/Eilistraee
+ 584. https://bg3.wiki/wiki/Garl_Glittergold
+ 585. https://bg3.wiki/wiki/Garl_Glittergold
+ 586. https://bg3.wiki/wiki/Gruumsh
+ 587. https://bg3.wiki/wiki/Gruumsh
+ 588. https://bg3.wiki/wiki/Helm_(deity)
+ 589. https://bg3.wiki/wiki/Helm_(deity)
+ 590. https://bg3.wiki/wiki/Ilmater
+ 591. https://bg3.wiki/wiki/Ilmater
+ 592. https://bg3.wiki/wiki/Laduguer
+ 593. https://bg3.wiki/wiki/Laduguer
+ 594. https://bg3.wiki/wiki/Lathander
+ 595. https://bg3.wiki/wiki/Lathander
+ 596. https://bg3.wiki/wiki/Lolth
+ 597. https://bg3.wiki/wiki/Lolth
+ 598. https://bg3.wiki/wiki/Kelemvor
+ 599. https://bg3.wiki/wiki/Kelemvor
+ 600. https://bg3.wiki/wiki/Mielikki
+ 601. https://bg3.wiki/wiki/Mielikki
+ 602. https://bg3.wiki/wiki/Moradin
+ 603. https://bg3.wiki/wiki/Moradin
+ 604. https://bg3.wiki/wiki/Mystra
+ 605. https://bg3.wiki/wiki/Mystra
+ 606. https://bg3.wiki/wiki/Oghma
+ 607. https://bg3.wiki/wiki/Oghma
+ 608. https://bg3.wiki/wiki/Selûne
+ 609. https://bg3.wiki/wiki/Selûne
+ 610. https://bg3.wiki/wiki/Shar
+ 611. https://bg3.wiki/wiki/Shar
+ 612. https://bg3.wiki/wiki/Talos
+ 613. https://bg3.wiki/wiki/Talos
+ 614. https://bg3.wiki/wiki/Tempus
+ 615. https://bg3.wiki/wiki/Tempus
+ 616. https://bg3.wiki/wiki/Tiamat
+ 617. https://bg3.wiki/wiki/Tiamat
+ 618. https://bg3.wiki/wiki/Tyr
+ 619. https://bg3.wiki/wiki/Tyr
+ 620. https://bg3.wiki/wiki/Vlaakith
+ 621. https://bg3.wiki/wiki/Vlaakith
+ 622. https://bg3.wiki/wiki/Yondalla
+ 623. https://bg3.wiki/wiki/Yondalla
+ 624. https://bg3.wiki/wiki/Grenades#cite_ref-ingredient_1-0
+ 625. https://bg3.wiki/wiki/Talk:Grenades
+ 626. https://bg3.wiki/w/index.php?title=Special:CreateAccount
+ 627. https://bg3.wiki/w/index.php?title=Grenades&action=edit
+ 628. https://bg3.wiki/wiki/Help:How_to_Contribute
+ 629. https://discord.gg/EYNTAQXaNs
+ 630. https://bg3.wiki/w/index.php?title=Grenades&oldid=449513
+ 631. https://bg3.wiki/wiki/Special:Categories
+ 632. https://bg3.wiki/wiki/Category:Consumables
+ 633. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 634. https://bg3.wiki/wiki/Category:Items
+ 635. https://bg3.wiki/wiki/Special:MyTalk
+ 636. https://bg3.wiki/wiki/Special:MyContributions
+ 637. https://bg3.wiki/w/index.php?title=Special:CreateAccount&returnto=Grenades
+ 638. https://bg3.wiki/w/index.php?title=Special:UserLogin&returnto=Grenades
+ 639. https://bg3.wiki/wiki/Grenades
+ 640. https://bg3.wiki/w/index.php?title=Talk:Grenades&action=edit&redlink=1
+ 641. https://bg3.wiki/wiki/Grenades
+ 642. https://bg3.wiki/w/index.php?title=Grenades&action=edit
+ 643. https://bg3.wiki/w/index.php?title=Grenades&veaction=edit
+ 644. https://bg3.wiki/w/index.php?title=Grenades&action=history
+ 645. https://bg3.wiki/
+ 646. https://bg3.wiki/wiki/Help:Index
+ 647. https://bg3.wiki/wiki/Help:Editing_manual
+ 648. https://bg3.wiki/wiki/bg3wiki:Navigation
+ 649. https://bg3.wiki/wiki/Guide:Guides
+ 650. https://bg3.wiki/wiki/Modding:Modding
+ 651. https://bg3.wiki/wiki/Special:Upload
+ 652. https://discord.gg/EYNTAQXaNs
+ 653. https://bg3.wiki/wiki/bg3wiki:Backups
+ 654. https://bg3.wiki/wiki/Special:RecentChanges
+ 655. https://bg3.wiki/wiki/Special:NewFiles
+ 656. https://bg3.wiki/wiki/Special:SpecialPages
+ 657. https://bg3.wiki/wiki/Special:Random
+ 658. https://bg3.wiki/wiki/Category:Wiki_maintenance
+ 659. https://bg3.wiki/wiki/Special:Version
+ 660. https://bg3.wiki/wiki/Special:WhatLinksHere/Grenades
+ 661. https://bg3.wiki/wiki/Special:RecentChangesLinked/Grenades
+ 662. https://bg3.wiki/wiki/Special:SpecialPages
+ 663. javascript:print();
+ 664. https://bg3.wiki/w/index.php?title=Grenades&oldid=449513
+ 665. https://bg3.wiki/w/index.php?title=Grenades&action=info
+ 666. https://bg3.wiki/w/index.php?title=Grenades&action=pagevalues
+ 667. https://bg3.wiki/wiki/bg3wiki:Ads
+ 668. https://bg3.wiki/wiki/bg3wiki:Report_ads
+ 669. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 670. https://bg3.wiki/wiki/bg3wiki:Privacy_policy
+ 671. https://bg3.wiki/wiki/bg3wiki:About
+ 672. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 673. https://bg3.wiki/w/index.php?title=Grenades&mobileaction=toggle_view_mobile
+ 674. https://www.mediawiki.org/
+
+   Hidden links:
+ 676. https://bg3.wiki/w/images/b/b3/List_of_Grenades_Alchemy.png
+ 677. https://bg3.wiki/w/images/e/e3/Throw_Icon.webp
+ 678. https://bg3.wiki/w/images/7/7d/Bludgeoning_Damage_Icon.png
+ 679. https://bg3.wiki/w/images/c/cb/Fire_surface_Icon.webp
+ 680. https://bg3.wiki/wiki/Acid_Vial
+ 681. https://bg3.wiki/w/images/7/73/GRN_Acid_Vial_Unfaded_Icon.png
+ 682. https://bg3.wiki/w/images/5/5f/Acid_Damage_Icon.png
+ 683. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 684. https://bg3.wiki/w/images/2/28/Acid_Condition_Icon.webp
+ 685. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 686. https://bg3.wiki/wiki/Alchemist%27s_Fire
+ 687. https://bg3.wiki/w/images/2/29/GRN_Alchemist%27s_Fire_Unfaded_Icon.png
+ 688. https://bg3.wiki/w/images/c/cb/Fire_surface_Icon.webp
+ 689. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 690. https://bg3.wiki/wiki/Caustic_Bulb
+ 691. https://bg3.wiki/w/images/7/7f/GRN_Caustic_Bulb_Unfaded_Icon.png
+ 692. https://bg3.wiki/w/images/7/75/Caustic_Brine_surface_Icon.webp
+ 693. https://bg3.wiki/w/images/2/28/Acid_Condition_Icon.webp
+ 694. https://bg3.wiki/w/images/7/7b/Portrait_Omeluum.png
+ 695. https://bg3.wiki/wiki/Flashblinder
+ 696. https://bg3.wiki/w/images/2/25/GRN_Flashblinder_Unfaded_Icon.png
+ 697. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 698. https://bg3.wiki/w/images/5/5b/Generic_Debuff_Condition_Icon.webp
+ 699. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 700. https://bg3.wiki/w/images/5/5b/Generic_Debuff_Condition_Icon.webp
+ 701. https://bg3.wiki/w/images/2/22/Portrait_Bumpnagel.png
+ 702. https://bg3.wiki/wiki/Fungal_Bamboozler
+ 703. https://bg3.wiki/w/images/e/e2/GRN_Noxious_Spore_Grenade_Unfaded_Icon.png
+ 704. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 705. https://bg3.wiki/w/images/b/b2/Timmask_Spores_cloud_Icon.webp
+ 706. https://bg3.wiki/w/images/a/ab/Befuddled_Condition_Icon.webp
+ 707. https://bg3.wiki/wiki/Grease_Bottle
+ 708. https://bg3.wiki/w/images/c/c2/GRN_Grease_Bottle_Unfaded_Icon.png
+ 709. https://bg3.wiki/w/images/f/f3/Grease_surface_Icon.webp
+ 710. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 711. https://bg3.wiki/w/images/8/8e/Prone_Condition_Icon.webp
+ 712. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 713. https://bg3.wiki/wiki/Haste_Spore_Grenade
+ 714. https://bg3.wiki/w/images/6/6f/GRN_Haste_Spore_Grenade_Unfaded_Icon.png
+ 715. https://bg3.wiki/w/images/a/ad/Haste_Spores_cloud_Icon.webp
+ 716. https://bg3.wiki/w/images/7/7d/Haste_Spores_Condition_Icon.webp
+ 717. https://bg3.wiki/wiki/Hearthlight_Bomb
+ 718. https://bg3.wiki/w/images/5/5e/GRN_Hearthlight_Bomb_Unfaded_Icon.png
+ 719. https://bg3.wiki/w/images/c/c2/Dancing_Lights_Unfaded_Icon.webp
+ 720. https://bg3.wiki/wiki/Holy_Water
+ 721. https://bg3.wiki/w/images/c/c1/GRN_Holy_Water_Unfaded_Icon.png
+ 722. https://bg3.wiki/w/images/7/78/Radiant_Damage_Icon.png
+ 723. https://bg3.wiki/w/images/1/1c/Water_surface_Icon.webp
+ 724. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 725. https://bg3.wiki/wiki/Noxious_Spore_Grenade
+ 726. https://bg3.wiki/w/images/e/e2/GRN_Noxious_Spore_Grenade_Unfaded_Icon.png
+ 727. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 728. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 729. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 730. https://bg3.wiki/w/images/7/76/Noxious_Fumes_cloud_Icon.webp
+ 731. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 732. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 733. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 734. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 735. https://bg3.wiki/w/images/c/c8/GRN_Flammable_Slime_Bomb_Unfaded_Icon.png
+ 736. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 737. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 738. https://bg3.wiki/wiki/Oil_Flask
+ 739. https://bg3.wiki/w/images/c/c2/GRN_Oil_Flask_Unfaded_Icon.png
+ 740. https://bg3.wiki/w/images/f/fd/Oil_surface_Icon.webp
+ 741. https://bg3.wiki/wiki/Sanguine_Explosive
+ 742. https://bg3.wiki/w/images/6/6e/Item_WPN_Grenade_BloodSurface_Unfaded_Icon.png
+ 743. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 744. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 745. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 746. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 747. https://bg3.wiki/w/images/3/3f/Portrait_Araj_Oblodra.png
+ 748. https://bg3.wiki/wiki/Smokepowder_Bomb
+ 749. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 750. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 751. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 752. https://bg3.wiki/wiki/Spiked_Bulb
+ 753. https://bg3.wiki/w/images/3/3d/GRN_Spiked_Bulb_Unfaded_Icon.png
+ 754. https://bg3.wiki/w/images/0/0b/Piercing_Damage_Icon.png
+ 755. https://bg3.wiki/w/images/2/25/Bleeding_Condition_Icon.webp
+ 756. https://bg3.wiki/w/images/7/7b/Portrait_Omeluum.png
+ 757. https://bg3.wiki/wiki/Void_Bulb
+ 758. https://bg3.wiki/w/images/5/5c/GRN_Void_Bulb_Unfaded_Icon.png
+ 759. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 760. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 761. https://bg3.wiki/w/images/7/7b/Portrait_Omeluum.png
+ 762. https://bg3.wiki/wiki/Web_Grenade
+ 763. https://bg3.wiki/w/images/6/61/GRN_Web_Grenade_Unfaded_Icon.png
+ 764. https://bg3.wiki/w/images/c/c7/Web_surface_Icon.webp
+ 765. https://bg3.wiki/w/images/8/8a/Portrait_Helsik.png
+ 766. https://bg3.wiki/wiki/Brilliant_Retort
+ 767. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 768. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 769. https://bg3.wiki/w/images/b/b6/Silenced_Condition_Icon.webp
+ 770. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 771. https://bg3.wiki/wiki/Concussion_Grenade
+ 772. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 773. https://bg3.wiki/w/images/8/87/Thunder_Damage_Icon.png
+ 774. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 775. https://bg3.wiki/wiki/Flammable_Slime_Bomb
+ 776. https://bg3.wiki/w/images/c/c8/GRN_Flammable_Slime_Bomb_Unfaded_Icon.png
+ 777. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 778. https://bg3.wiki/w/images/c/cb/Fire_surface_Icon.webp
+ 779. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 780. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 781. https://bg3.wiki/w/images/c/c8/GRN_Flammable_Slime_Bomb_Unfaded_Icon.png
+ 782. https://bg3.wiki/wiki/Hag%27s_Bane
+ 783. https://bg3.wiki/w/images/5/53/GRN_Hag%27s_Bane_Unfaded_Icon.png
+ 784. https://bg3.wiki/wiki/Haste_Spore_Flask
+ 785. https://bg3.wiki/w/images/6/67/GRN_Haste_Spore_Flask_Unfaded_Icon.png
+ 786. https://bg3.wiki/w/images/a/ad/Haste_Spores_cloud_Icon.webp
+ 787. https://bg3.wiki/w/images/7/7d/Haste_Spores_Condition_Icon.webp
+ 788. https://bg3.wiki/wiki/Iron_Flask
+ 789. https://bg3.wiki/w/images/b/b5/Iron_Flask_Unfaded_Icon.png
+ 790. https://bg3.wiki/wiki/Karabasan%27s_Gift
+ 791. https://bg3.wiki/w/images/1/1b/COAT_Karabasan%27s_Gift_Unfaded_Icon.png
+ 792. https://bg3.wiki/w/images/0/0a/Alcohol_Condition_Icon.webp
+ 793. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 794. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 795. https://bg3.wiki/wiki/Merregon_Potion
+ 796. https://bg3.wiki/w/images/e/e2/GRN_Noxious_Spore_Grenade_Unfaded_Icon.png
+ 797. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 798. https://bg3.wiki/w/images/b/b2/Timmask_Spores_cloud_Icon.webp
+ 799. https://bg3.wiki/w/images/a/ab/Befuddled_Condition_Icon.webp
+ 800. https://bg3.wiki/wiki/Orthon_Explosive
+ 801. https://bg3.wiki/w/images/a/a5/GRN_Orthonic_Handbomb_Unfaded_Icon.png
+ 802. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 803. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 804. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 805. https://bg3.wiki/wiki/Orthonic_Handbomb
+ 806. https://bg3.wiki/w/images/a/a5/GRN_Orthonic_Handbomb_Unfaded_Icon.png
+ 807. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 808. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 809. https://bg3.wiki/w/images/c/c8/Burning_Condition_Icon.webp
+ 810. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 811. https://bg3.wiki/wiki/Phase_Optimiser
+ 812. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 813. https://bg3.wiki/w/images/9/94/Generic_Buff_Condition_Icon.webp
+ 814. https://bg3.wiki/wiki/Poisonous_Slime_Bomb
+ 815. https://bg3.wiki/w/images/3/3d/GRN_Poisonous_Slime_Bomb_Unfaded_Icon.png
+ 816. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 817. https://bg3.wiki/w/images/7/79/Poison_Cloud_cloud_Icon.webp
+ 818. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 819. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 820. https://bg3.wiki/wiki/Reflectoguard
+ 821. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 822. https://bg3.wiki/w/images/9/94/Generic_Buff_Condition_Icon.webp
+ 823. https://bg3.wiki/wiki/Scrap_and_Shrapnel_Grenade
+ 824. https://bg3.wiki/w/images/4/48/GRN_Smokepowder_Bomb_Unfaded_Icon.png
+ 825. https://bg3.wiki/w/images/0/0b/Piercing_Damage_Icon.png
+ 826. https://bg3.wiki/w/images/2/25/Bleeding_Condition_Icon.webp
+ 827. https://bg3.wiki/wiki/Spiked_Bulb
+ 828. https://bg3.wiki/w/images/3/3d/GRN_Spiked_Bulb_Unfaded_Icon.png
+ 829. https://bg3.wiki/wiki/Surprise-Based_Teddy_Bear
+ 830. https://bg3.wiki/w/images/9/9a/MISC_Stuffed_Bear_Clean_Unfaded_Icon.png
+ 831. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 832. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 833. https://bg3.wiki/wiki/Volo%27s_Jar_of_Moustache_Wax
+ 834. https://bg3.wiki/w/images/c/c2/GRN_Grease_Bottle_Unfaded_Icon.png
+ 835. https://bg3.wiki/w/images/f/f3/Grease_surface_Icon.webp
+ 836. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 837. https://bg3.wiki/w/images/8/8e/Prone_Condition_Icon.webp
+ 838. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 839. https://bg3.wiki/wiki/Grease_Bottle
+ 840. https://bg3.wiki/w/images/c/c2/GRN_Grease_Bottle_Unfaded_Icon.png
+ 841. https://bg3.wiki/wiki/Firewine_Barrel
+ 842. https://bg3.wiki/w/images/5/52/Firewine_Barrel_Unfaded_Icon.png
+ 843. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 844. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 845. https://bg3.wiki/wiki/Nautiloid_Tank
+ 846. https://bg3.wiki/w/images/c/cb/Nautiloid_Tank_Unfaded_Icon.png
+ 847. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 848. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 849. https://bg3.wiki/wiki/Oil_Barrel
+ 850. https://bg3.wiki/w/images/f/f8/Oil_Barrel_Unfaded_Icon.png
+ 851. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 852. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 853. https://bg3.wiki/wiki/Runepowder_Barrel
+ 854. https://bg3.wiki/w/images/b/b4/Runepowder_Barrel_Unfaded_Icon.png
+ 855. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 856. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 857. https://bg3.wiki/wiki/Runepowder_Bomb
+ 858. https://bg3.wiki/w/images/e/ed/Runepowder_Bomb_Unfaded_Icon.png
+ 859. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 860. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 861. https://bg3.wiki/wiki/Runepowder_Vial
+ 862. https://bg3.wiki/w/images/b/b1/GRN_Runepowder_Vial_Unfaded_Icon.png
+ 863. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 864. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 865. https://bg3.wiki/wiki/Smokepowder_Barrel
+ 866. https://bg3.wiki/w/images/5/55/Smokepowder_Barrel_Unfaded_Icon.png
+ 867. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 868. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 869. https://bg3.wiki/wiki/Smokepowder_Satchel
+ 870. https://bg3.wiki/w/images/a/af/GRN_Smokepowder_Satchel_Unfaded_Icon.png
+ 871. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 872. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 873. https://bg3.wiki/wiki/Suspicious_Poison
+ 874. https://bg3.wiki/w/images/0/04/POT_Potion_of_Healing_Unfaded_Icon.png
+ 875. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 876. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+ 877. https://bg3.wiki/w/images/9/97/Movement_Speed_Icon.png
+ 878. https://bg3.wiki/w/images/c/c1/Reaction_Icon.png
+ 879. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 880. https://bg3.wiki/w/images/0/0a/Abilities_Icon.png
+ 881. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 882. https://bg3.wiki/w/images/f/fe/Attack_Save.png
+ 883. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 884. https://bg3.wiki/w/images/1/17/1d4_%2B_1d6_Poison.png
+ 885. https://bg3.wiki/w/images/a/ac/Healing_Icon.png
+ 886. https://bg3.wiki/w/images/8/85/Inspiration_Icon.png
+ 887. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 888. https://bg3.wiki/w/images/7/7c/Alchemy_Icon.png
+ 889. https://bg3.wiki/w/images/7/7e/Attitude_Yellow_Wiki_Icon.png
+ 890. https://bg3.wiki/w/images/2/26/Gold_Icon.png
+ 891. https://bg3.wiki/w/images/0/06/Trader_Map_Icon.png
+ 892. https://bg3.wiki/w/images/0/0f/Attitude_Green_UI_Icon.png
+ 893. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 894. https://bg3.wiki/w/images/e/e7/Magic_Mirror_Unfaded_Icon.png
+ 895. https://bg3.wiki/w/images/5/5b/Camp_Supplies_Icon.png
+ 896. https://bg3.wiki/w/images/c/c1/Common_Chest_A.webp
+ 897. https://bg3.wiki/w/images/0/03/Interactitem_Cupboard_Unfaded.webp
+ 898. https://bg3.wiki/w/images/d/dc/Fog_cloud_Icon.webp
+ 899. https://bg3.wiki/w/images/9/92/Darkvision_Icon.png
+ 900. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 901. https://bg3.wiki/w/images/6/68/Grenade_Icon.png
+ 902. https://bg3.wiki/w/images/b/b1/Lightly_Obscured_Condition_Icon.webp
+ 903. https://bg3.wiki/w/images/1/13/Clear_Area_Condition_Icon.webp
+ 904. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 905. https://bg3.wiki/w/images/8/86/Dungeon_Delver_Resist_Traps_Icon.webp
+ 906. https://bg3.wiki/w/images/e/e5/Amulets_Icon.png
+ 907. https://bg3.wiki/w/images/d/dd/Armour_Icon.png
+ 908. https://bg3.wiki/w/images/a/aa/Cloaks_Icon.png
+ 909. https://bg3.wiki/w/images/4/47/Clothing_Icon.png
+ 910. https://bg3.wiki/w/images/e/e5/Boots_Icon.png
+ 911. https://bg3.wiki/w/images/f/fa/Gloves_Icon.png
+ 912. https://bg3.wiki/w/images/9/99/Helmets_Icon.png
+ 913. https://bg3.wiki/w/images/4/48/Light_Sources_Icon.png
+ 914. https://bg3.wiki/w/images/7/74/Musical_Instruments_Icon.png
+ 915. https://bg3.wiki/w/images/c/c4/Rings_Icon.png
+ 916. https://bg3.wiki/w/images/a/af/Shields_Icon.png
+ 917. https://bg3.wiki/w/images/a/a1/Weapons_Icon.png
+ 918. https://bg3.wiki/w/images/a/af/Consumables_Icon.png
+ 919. https://bg3.wiki/w/images/e/e1/Backpack_A_Unfaded.png
+ 920. https://bg3.wiki/w/images/c/ce/Fishing_Rod_Unfaded.png
+ 921. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+ 922. https://bg3.wiki/w/images/6/6b/Constitution_Small_Icon.png
+ 923. https://bg3.wiki/w/images/d/d1/Dexterity_Small_Icon.png
+ 924. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+ 925. https://bg3.wiki/w/images/4/43/Strength_Small_Icon.png
+ 926. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+ 927. https://bg3.wiki/w/images/5/57/Acrobatics_Icon.png
+ 928. https://bg3.wiki/w/images/e/e0/Animal_Handling_Icon.png
+ 929. https://bg3.wiki/w/images/a/af/Arcana_Icon.png
+ 930. https://bg3.wiki/w/images/3/30/Athletics_Icon.png
+ 931. https://bg3.wiki/w/images/1/1c/Deception_Icon.png
+ 932. https://bg3.wiki/w/images/c/c5/History_Icon.png
+ 933. https://bg3.wiki/w/images/f/f9/Insight_Icon.png
+ 934. https://bg3.wiki/w/images/e/e2/Intimidation_Icon.png
+ 935. https://bg3.wiki/w/images/5/57/Investigation_Icon.png
+ 936. https://bg3.wiki/w/images/8/8f/Medicine_Icon.png
+ 937. https://bg3.wiki/w/images/f/fe/Nature_Icon.png
+ 938. https://bg3.wiki/w/images/9/92/Perception_Icon.png
+ 939. https://bg3.wiki/w/images/f/f3/Performance_Icon.png
+ 940. https://bg3.wiki/w/images/f/f7/Persuasion_Icon.png
+ 941. https://bg3.wiki/w/images/1/1a/Religion_Icon.png
+ 942. https://bg3.wiki/w/images/4/46/Sleight_of_Hand_Icon.png
+ 943. https://bg3.wiki/w/images/b/b9/Stealth_Icon.png
+ 944. https://bg3.wiki/w/images/2/2d/Survival_Icon.png
+ 945. https://bg3.wiki/w/images/8/8c/Guidance_Condition_Icon.webp
+ 946. https://bg3.wiki/w/images/b/b6/Feat_CC_Icon.png
+ 947. https://bg3.wiki/w/images/b/bb/Illithid_Power_Icon.png
+ 948. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 949. https://bg3.wiki/w/images/4/4b/Loviatar%27s_Love_Condition_Icon.webp
+ 950. https://bg3.wiki/w/images/8/81/Prepared_Spells_Icon.webp
+ 951. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+ 952. https://bg3.wiki/w/images/4/4b/Creature_Size_Icon.png
+ 953. https://bg3.wiki/w/images/9/93/Creature_Type_Icon.png
+ 954. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 955. https://bg3.wiki/w/images/2/27/Level_up_icon.webp
+ 956. https://bg3.wiki/w/images/1/1b/SpellSubSelectIndicator.png
+ 957. https://bg3.wiki/w/images/2/2d/Proficiency_Icon.png
+ 958. https://bg3.wiki/w/images/b/bd/Bludgeoning_Resistance_Full.png
+ 959. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+ 960. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+ 961. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+ 962. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+ 963. https://bg3.wiki/w/images/4/44/Class_Fighter_Hotbar_Icon.png
+ 964. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+ 965. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+ 966. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+ 967. https://bg3.wiki/w/images/e/e1/Class_Rogue_Hotbar_Icon.png
+ 968. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+ 969. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+ 970. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+ 971. https://bg3.wiki/w/images/2/2f/Background_Acolyte_Icon.png
+ 972. https://bg3.wiki/w/images/2/29/Background_Charlatan_Icon.png
+ 973. https://bg3.wiki/w/images/6/68/Background_Criminal_Icon.png
+ 974. https://bg3.wiki/w/images/c/c2/Background_Entertainer_Icon.png
+ 975. https://bg3.wiki/w/images/e/ec/Background_Folk_Hero_Icon.png
+ 976. https://bg3.wiki/w/images/3/3d/Background_Guild_Artisan_Icon.png
+ 977. https://bg3.wiki/w/images/8/8c/Background_Haunted_One_Icon.png
+ 978. https://bg3.wiki/w/images/b/b7/Background_Noble_Icon.png
+ 979. https://bg3.wiki/w/images/b/bf/Background_Outlander_Icon.png
+ 980. https://bg3.wiki/w/images/2/2e/Background_Sage_Icon.png
+ 981. https://bg3.wiki/w/images/b/ba/Background_Soldier_Icon.png
+ 982. https://bg3.wiki/w/images/3/39/Background_Urchin_Icon.png
+ 983. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 984. https://bg3.wiki/w/images/1/1a/Race_Drow.png
+ 985. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+ 986. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+ 987. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+ 988. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+ 989. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+ 990. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+ 991. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+ 992. https://bg3.wiki/w/images/6/6c/Race_Human.png
+ 993. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+ 994. https://bg3.wiki/w/images/f/fd/Bahamut_Icon.webp
+ 995. https://bg3.wiki/w/images/b/b3/Corellon_Larethian_Icon.webp
+ 996. https://bg3.wiki/w/images/e/e2/Eilistraee_Icon.webp
+ 997. https://bg3.wiki/w/images/c/ce/Garl_Glittergold_Icon.webp
+ 998. https://bg3.wiki/w/images/c/c3/Gruumsh_Icon.webp
+ 999. https://bg3.wiki/w/images/b/b5/Helm_Icon.webp
+1000. https://bg3.wiki/w/images/0/05/Ilmater_Icon.webp
+1001. https://bg3.wiki/w/images/0/04/Laduguer_Icon.webp
+1002. https://bg3.wiki/w/images/9/95/Lathander_Icon.webp
+1003. https://bg3.wiki/w/images/0/01/Lolth_Icon.webp
+1004. https://bg3.wiki/w/images/2/2e/Kelemvor_Icon.webp
+1005. https://bg3.wiki/w/images/4/4b/Mielikki_Icon.webp
+1006. https://bg3.wiki/w/images/a/ac/Moradin_Icon.webp
+1007. https://bg3.wiki/w/images/e/ec/Mystra_Icon.webp
+1008. https://bg3.wiki/w/images/9/9b/Oghma_Icon.webp
+1009. https://bg3.wiki/w/images/e/e1/Sel%C3%BBne_Icon.webp
+1010. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+1011. https://bg3.wiki/w/images/4/4d/Talos_Icon.webp
+1012. https://bg3.wiki/w/images/c/c0/Tempus_Icon.webp
+1013. https://bg3.wiki/w/images/9/9a/Tiamat_Icon.webp
+1014. https://bg3.wiki/w/images/d/df/Tyr_Icon.webp
+1015. https://bg3.wiki/w/images/b/ba/Vlaakith_Icon.webp
+1016. https://bg3.wiki/w/images/a/a9/Yondalla_Icon.webp
+1017. https://bg3.wiki/
