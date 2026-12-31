@@ -1,0 +1,1373 @@
+   #[1]Edit [2]bg3.wiki (en) [3]bg3.wiki Atom feed
+
+   Ad placeholder
+
+Coatings
+
+   From bg3.wiki
+   [4]Jump to navigation [5]Jump to search
+
+   [6][256px-Alchemy_Coatings_Menu.png.webp] A list of Coatings in the
+   [7]Alchemy window.
+   This page is about consumable items listed as Coatings on the Alchemy
+   tab. For a list of Potions, see [8]Potions. For a list of Elixirs, see
+   [9]Elixirs. For a full list of liquid consumables, see [10]Alchemy.
+
+   Coatings are [11]Consumables that can apply a variety of effects to
+   equipped weapons that aid in combat for a short period of time. Some
+   coatings apply poisons to deal extra damage, while others improve hit
+   chance, apply [12]Conditions, or impose [13]Disadvantage on the target.
+
+   Coatings can be looted, bought from vendors, or crafted with the
+   [14]Alchemy system.
+   [ ]
+
+Contents
+
+     * [15]1 How coatings work
+     * [16]2 List of coatings
+     * [17]3 How poisons and toxins work as grenades
+     * [18]4 Unavailable coatings
+     * [19]5 Unobtainable coatings
+
+How coatings work[[20]edit section | [21]visual editor]
+
+     * Coatings can be applied using a  [22]Bonus Action to grant an
+       effect to a single equipped weapon set regardless of the weapon
+       type.
+     * Summoned creatures can also apply coatings if they have a weapon by
+       using a potion which is, for example, on the ground.
+     * Coatings remain active on the weapon for 10 turns. Only one coating
+       may be applied to a weapon set at a time.
+     * When dual wielding, coatings are applied to both main hand and
+       off-hand weapons at the same time. Coatings are not applied to both
+       melee and ranged weapons in the same bonus action; each must be
+       applied separately.
+     * While all coatings can be thrown using the [23]Throw  [24]Throw
+       action, only some are able to inflict the coatings effect on
+       multiple creatures, other coatings simply have no effect if used in
+       such a manner. Using coatings as grenades reduces the effectiveness
+       of the coating, with the effects sometimes having lower resistance
+       checks and both the area created and the effect itself lasting for
+       a far shorter time, usually only 1 turn.
+     * [25]Dipping, which also uses a Bonus Action, applies an effect
+       which is for all intents and purposes a coating, and is mutually
+       exclusive with other coatings. Dipping can be considered a "free"
+       coating, as it does not require a consumable.
+     * Coatings do not add flat damage increases to weapon damage. They
+       instead inflict status effects, which deal damage at the end of the
+       afflicted characters turn. Thus multiple applications of the same
+       coating have no additional effect.
+          + However, the coating applied by [26]Broodmother's Revenge (and
+            the [27]Dipped in Poison condition applied by dipping your
+            weapon) results in a flat Poison damage increase; this
+            increase takes effect on hit, and not at the end of the turn
+            as the below poisons do.
+     * Poison damage from toxins can be applied multiple times to same
+       creature within the same turn, while the poison damage from
+       Thisobald's Brewed-Up Bellyglummer cannot.
+     * Most creatures immune to Poison ⁠[28]Poison are also immune to
+       following coatings which do not do Poison damage: Basic Poison,
+       Drow Poison, Crawler Mucus, Karabasan's Poison, and Malice.
+       However, there are exceptions (bugs?). For example, Ketheric Thorm
+       is not immune to Crawler Mucus, despite his Poison immunity.
+
+List of coatings[[29]edit section | [30]visual editor]
+
+   CAPTION: [32px-Dippable_Icon.png.webp] List of Coatings
+
+   Name Condition Duration DC Value Trade Level^[31][1] Throwable
+   Ingredient
+   [32]Arsonist's Oil [33]Arsonist's Oil  [34]Arsonist's Oil 2 - 25 1 No
+    [35]Frosted Ear
+   [36]Basic Poison [37]Poisoned  [38]Poisoned 3 11 (CON) 20 1 Yes
+    [39]Bonecap
+   [40]Crawler Mucus [41]Stricken with Crawler Mucus  [42]Stricken with
+   Crawler Mucus Until save 13 (CON) 50 9 Yes  [43]Carrion Crawler
+   Tentacle
+   [44]Diluted Oil of Sharpness - - - 25 1 No  [45]Viridian Crystal
+   [46]Drow Poison [47]Stricken with Drow Poison  [48]Stricken with Drow
+   Poison Until save 13 (CON) 30 6 Yes  [49]Swarming Toadstool
+   [50]Karabasan's Poison [51]Stricken with Crawler Mucus  [52]Stricken
+   with Crawler Mucus Until save 13 (CON) 50 1^[53][2] Yes (Not craftable)
+   [54]Malice [55]Stricken with Malice  [56]Stricken with Malice Until
+   save 15 (CON) 90 9 Yes  [57]Lolth's Candle
+   [58]Oil of Accuracy - - - 20 1 No  [59]Daggerroot
+   [60]Oil of Bane [61]Bane  [62]Bane 2 11 (CHA) 40 6 No  [63]Putrefied
+   Tumour
+   [64]Oil of Combustion [65]Oil of Combustion  [66]Oil of Combustion 2 -
+   30 6 No  [67]Heart-Shaped Rock
+   [68]Oil of Diminution [69]Reduced  [70]Reduced 2 11 (CON) 30 1 No
+    [71]Sylvan Stone
+   [72]Oil of Freezing [73]Encrusted with Frost  [74]Encrusted with Frost
+   2 - 50 –^[75][3] No  [76]Frost Salamander Tongue
+   [77]Purple Worm Toxin [78]Purple Worm Toxin  [79]Purple Worm Toxin 1 19
+   (CON) 160 6 Yes  [80]Purple Worm Gullet
+   [81]Serpent Fang Toxin [82]Serpent Fang Toxin  [83]Serpent Fang Toxin 1
+   13 (CON) 40 6 Yes  [84]Venomous Fang
+   [85]Simple Toxin [86]Simple Toxin  [87]Simple Toxin 1 11 (CON) 25 1 Yes
+    [88]Bullywug Trumpet
+   [89]Thisobald's Brewed-Up Bellyglummer [90]Brewed-Up Bellyglummer
+    [91]Brewed-Up Bellyglummer Until save 17 (CON) 65 –^[92][3] No
+    [93]Corpse Rose
+   [94]Wizardsbane Oil [95]Wizardsbane Oil  [96]Wizardsbane Oil 2 - 40 1
+   Yes  [97]Gremishka Tail
+   [98]Wyvern Toxin [99]Wyvern Toxin  [100]Wyvern Toxin 1 15 (CON) 65 6
+   Yes  [101]Wyvern Stinger
+    1. [102]↑ Trade level means here the level requirement for buying the
+       consumable item.
+    2. [103]↑ This item is only sold by [104]Sister Lidwin  [105]Sister
+       Lidwin. There are 4 of them availabe, and they do not replenish.
+    3. ↑ ^[106]3.0 ^[107]3.1 This item is not sold by any trader.
+
+How poisons and toxins work as grenades[[108]edit section | [109]visual
+editor]
+
+     * When poison or toxin potions are thrown they create a blast of
+       1.2^[[110]verify] m radius, which may apply the same condition as a
+       weapon with the corresponding coating.
+     * In addition to their normal effects, thrown toxins also create a
+       permanent surface of 1.0 m radius. This surface usually applies the
+       exact same condition as the blast. Similarly, most poisons, in
+       addition to their normal effects, also create a cloud of 1.0 m
+       radius. This cloud usually applies the same condition as the blast
+       (possibly with different specifications). The only exception is
+        [111]Thisobald's Brewed-Up Bellyglummer which creates neither a
+       cloud nor a surface, just a blast.
+     * To sum up, each thrown toxin may apply twice the same condition,
+       for example [112]Purple Worm Toxin  [113]Purple Worm Toxin, and
+       most thrown poisons may apply two slightly different versions of
+       the corresponding condition.
+     * The specifications of the surfaces and conditions are listed in the
+       table below.
+     * If a character fails the save against both conditions, they may
+       receive them both or only one version of them. The one that
+       overwrites the other is listed in the table below in the Primality
+       column.
+     * The DC of the blast is not the character's Spell save DC, even
+       though battle log shows that for calculations. However, the result
+       (which usually do not match the calculations) in battle log do show
+       the correct DC value.
+
+   CAPTION: [32px-Dippable_Icon.png.webp] List of Coatings as Grenades
+
+   Name Effect Effect Duration DC Condition Condition Duration Save
+   Primality
+   [114]Basic Poison Blast Instant 11 [115]Poisoned  [116]Poisoned Until
+   Long Rest End of turn Both
+   [117]Basic Poison Cloud 1 turn 11 [118]Poisoned  [119]Poisoned 1 Start
+   of turn Both
+   [120]Crawler Mucus Blast Instant 13 [121]Stricken with Crawler Mucus
+    [122]Stricken with Crawler Mucus Until Long Rest End of turn -
+   [123]Crawler Mucus Cloud 1 turn 11 [124]Stricken with Crawler Mucus
+    [125]Stricken with Crawler Mucus 1 End of turn Primary
+   [126]Drow Poison Blast Instant 13 [127]Stricken with Drow Poison
+    [128]Stricken with Drow Poison Until Long Rest End of turn -
+   [129]Drow Poison Cloud 1 turn 13 [130]Stricken with Drow Poison
+    [131]Stricken with Drow Poison 1 Start of turn Primary
+   [132]Karabasan's Poison Blast Instant 13 [133]Stricken with Crawler
+   Mucus  [134]Stricken with Crawler Mucus Until Long Rest End of turn -
+   [135]Karabasan's Poison Cloud 1 turn 11 [136]Stricken with Crawler
+   Mucus  [137]Stricken with Crawler Mucus 1 End of turn Primary
+   [138]Malice Blast Instant 15 [139]Stricken with Malice  [140]Stricken
+   with Malice Until Long Rest End of turn -
+   [141]Malice Cloud 1 turn 10 [142]Stricken with Malice  [143]Stricken
+   with Malice 1 End of turn Primary
+   [144]Purple Worm Toxin Blast Instant 19 [145]Purple Worm Toxin
+    [146]Purple Worm Toxin 1 - Both
+   [147]Purple Worm Toxin Surface Permanent 19 [148]Purple Worm Toxin
+    [149]Purple Worm Toxin 1 - Both
+   [150]Serpent Fang Toxin Blast Instant 13 [151]Serpent Fang Toxin
+    [152]Serpent Fang Toxin 1 - Both
+   [153]Serpent Fang Toxin Surface Permanent 13 [154]Serpent Fang Toxin
+    [155]Serpent Fang Toxin 1 - Both
+   [156]Simple Toxin Blast Instant 11 [157]Simple Toxin  [158]Simple Toxin
+   1 - Both
+   [159]Simple Toxin Surface Permanent 11 [160]Simple Toxin  [161]Simple
+   Toxin 1 - Both
+   [162]Thisobald's Brewed-Up Bellyglummer Blast Instant 17 [163]Brewed-Up
+   Bellyglummer  [164]Brewed-Up Bellyglummer Until Long Rest End of turn -
+   [165]Wyvern Toxin Blast Instant 15 [166]Wyvern Toxin  [167]Wyvern Toxin
+   1 - Both
+   [168]Wyvern Toxin Surface Permanent 15 [169]Wyvern Toxin  [170]Wyvern
+   Toxin 1 - Both
+
+Unavailable coatings[[171]edit section | [172]visual editor]
+
+   Coatings that cannot be obtained in the game, but are still able to be
+   spawned using 3rd party tools.
+     *  [173]Oil of Sharpness
+     *  [174]Assassin's Blood
+
+Unobtainable coatings[[175]edit section | [176]visual editor]
+
+   Coatings that cannot be obtained in the game and are not able to be
+   spawned using 3rd party tools.
+     * [177]Wyvern Poison
+
+   Gameplay
+     * [178]v
+     * [179]t
+     * [180]e
+
+   [181]Gameplay mechanics
+   [182]Turn-based
+     * [183]Actions  [184]Actions
+     * [185]Initiative  [186]Initiative
+     * [187]Movement speed  [188]Movement speed
+     * [189]Reactions  [190]Reactions
+     * [191]Resources  [192]Resources
+
+   [193]Dice rolls
+     * [194]Abilities  [195]Abilities
+     * [196]Advantage  [197]Advantage
+     * [198]Attacks  [199]Attacks
+     * [200]Concentration  [201]Concentration
+     * [202]Damage  [203]Damage
+          + [204]Critical Hit
+          + [205]Mechanics
+     * [206]Healing  [207]Healing
+     * [208]Inspiration  [209]Inspiration
+     * [210]Saving throw  [211]Saving throw
+
+   [212]Downtime
+     * [213]Alchemy  [214]Alchemy
+     * [215]Approval  [216]Approval
+          + [217]Dialogue
+          + [218]Romance
+          + [219]Tags
+     * [220]Barter  [221]Barter
+          + [222]Traders  [223]Traders • [224]Trading and item pricing
+          + [225]Attitude  [226]Attitude
+
+   [227]Campsite
+     * [228]Camp Events  [229]Camp Events
+          + [230]Act One
+          + [231]Act Two
+          + [232]Act Three
+     * [233]Magic Mirror  [234]Magic Mirror
+     * [235]Resting  [236]Resting
+     * [237]Traveller's Chest  [238]Traveller's Chest
+     * [239]Withers' Wardrobe of Wayward Friends  [240]Withers' Wardrobe
+       of Wayward Friends
+
+   [241]Environment
+     * [242]Clouds  [243]Clouds
+     * [244]Darkvision  [245]Darkvision
+     * [246]Difficult Terrain  [247]Difficult Terrain
+     * [248]High Ground  [249]High Ground
+     * [250]Obscurity  [251]Obscurity
+     * [252]Sight  [253]Sight
+     * [254]Surfaces  [255]Surfaces
+     * [256]Traps  [257]Traps
+
+   [258]Items
+   [259]Equipment
+     * [260]Amulets  [261]Amulets
+     * [262]Armour  [263]Armour
+     * [264]Cloaks  [265]Cloaks
+     * [266]Clothing  [267]Clothing
+     * [268]Footwear  [269]Footwear
+     * [270]Handwear  [271]Handwear
+     * [272]Headwear  [273]Headwear
+     * [274]Light Sources  [275]Light Sources
+     * [276]Musical Instruments  [277]Musical Instruments
+     * [278]Rings  [279]Rings
+     * [280]Shields  [281]Shields
+     * [282]Weapons  [283]Weapons
+
+   [284]Other
+     * [285]Consumables  [286]Consumables
+          + [287]Arrows
+          + Coatings
+          + [288]Dyes
+          + [289]Elixirs
+          + [290]Grenades
+          + [291]Potions
+          + [292]Scrolls
+     * [293]Containers  [294]Containers
+     * [295]Miscellaneous  [296]Miscellaneous
+
+     * [297]v
+     * [298]t
+     * [299]e
+
+   [300]Creature statistics
+   [301]Ability scores
+     * [302]Charisma  [303]Charisma
+     * [304]Constitution  [305]Constitution
+     * [306]Dexterity  [307]Dexterity
+     * [308]Intelligence  [309]Intelligence
+     * [310]Strength  [311]Strength
+     * [312]Wisdom  [313]Wisdom
+
+   [314]Skills
+     * [315]Acrobatics  [316]Acrobatics
+     * [317]Animal Handling  [318]Animal Handling
+     * [319]Arcana  [320]Arcana
+     * [321]Athletics  [322]Athletics
+     * [323]Deception  [324]Deception
+     * [325]History  [326]History
+     * [327]Insight  [328]Insight
+     * [329]Intimidation  [330]Intimidation
+     * [331]Investigation  [332]Investigation
+     * [333]Medicine  [334]Medicine
+     * [335]Nature  [336]Nature
+     * [337]Perception  [338]Perception
+     * [339]Performance  [340]Performance
+     * [341]Persuasion  [342]Persuasion
+     * [343]Religion  [344]Religion
+     * [345]Sleight of Hand  [346]Sleight of Hand
+     * [347]Stealth  [348]Stealth
+     * [349]Survival  [350]Survival
+
+   [351]Features
+     * [352]Conditions  [353]Conditions
+     * [354]Feats  [355]Feats
+     * [356]Illithid powers  [357]Illithid powers
+     * [358]Passive features  [359]Passive features
+     * [360]Permanent bonuses  [361]Permanent bonuses
+     * [362]Spells  [363]Spells
+          + [364]List
+
+   Other
+     * [365]Armour Class  [366]Armour Class
+     * [367]Creature sizes  [368]Creature sizes
+     * [369]Creature types  [370]Creature types
+     * [371]Hit points  [372]Hit points
+     * [373]Experience  [374]Experience
+     * [375]Point Buy  [376]Point Buy
+     * [377]Proficiency  [378]Proficiency
+     * [379]Resistances  [380]Resistances
+
+     * [381]v
+     * [382]t
+     * [383]e
+
+   [384]Character creation
+   [385]Classes
+     * [386]Barbarian  [387]Barbarian
+     * [388]Bard  [389]Bard
+     * [390]Cleric  [391]Cleric
+     * [392]Druid  [393]Druid
+     * [394]Fighter  [395]Fighter
+     * [396]Monk  [397]Monk
+     * [398]Paladin  [399]Paladin
+     * [400]Ranger  [401]Ranger
+     * [402]Rogue  [403]Rogue
+     * [404]Sorcerer  [405]Sorcerer
+     * [406]Warlock  [407]Warlock
+     * [408]Wizard  [409]Wizard
+
+   [410]Backgrounds
+     * [411]Acolyte  [412]Acolyte
+     * [413]Charlatan  [414]Charlatan
+     * [415]Criminal  [416]Criminal
+     * [417]Entertainer  [418]Entertainer
+     * [419]Folk Hero  [420]Folk Hero
+     * [421]Guild Artisan  [422]Guild Artisan
+     * [423]Haunted One  [424]Haunted One
+     * [425]Noble  [426]Noble
+     * [427]Outlander  [428]Outlander
+     * [429]Sage  [430]Sage
+     * [431]Soldier  [432]Soldier
+     * [433]Urchin  [434]Urchin
+
+   [435]Races
+     * [436]Dragonborn  [437]Dragonborn
+     * [438]Drow  [439]Drow
+     * [440]Dwarf  [441]Dwarf
+     * [442]Elf  [443]Elf
+     * [444]Githyanki  [445]Githyanki
+     * [446]Gnome  [447]Gnome
+     * [448]Half-Elf  [449]Half-Elf
+     * [450]Half-Orc  [451]Half-Orc
+     * [452]Halfling  [453]Halfling
+     * [454]Human  [455]Human
+     * [456]Tiefling  [457]Tiefling
+
+   [458]Deities
+     * [459]Bahamut  [460]Bahamut
+     * [461]Corellon Larethian  [462]Corellon Larethian
+     * [463]Eilistraee  [464]Eilistraee
+     * [465]Garl Glittergold  [466]Garl Glittergold
+     * [467]Gruumsh  [468]Gruumsh
+     * [469]Helm  [470]Helm
+     * [471]Ilmater  [472]Ilmater
+     * [473]Laduguer  [474]Laduguer
+     * [475]Lathander  [476]Lathander
+     * [477]Lolth  [478]Lolth
+     * [479]Kelemvor  [480]Kelemvor
+     * [481]Mielikki  [482]Mielikki
+     * [483]Moradin  [484]Moradin
+     * [485]Mystra  [486]Mystra
+     * [487]Oghma  [488]Oghma
+     * [489]Selûne  [490]Selûne
+     * [491]Shar  [492]Shar
+     * [493]Talos  [494]Talos
+     * [495]Tempus  [496]Tempus
+     * [497]Tiamat  [498]Tiamat
+     * [499]Tyr  [500]Tyr
+     * [501]Vlaakith  [502]Vlaakith
+     * [503]Yondalla  [504]Yondalla
+
+   Spotted an issue with this page? [505]Leave a comment! Note that your
+   IP address will be publicly logged unless you [506]create an account.
+   You can also [507]edit the page to fix the issue. See [508]How to
+   Contribute to get started, and maybe [509]join our Discord so we can
+   coordinate our efforts.
+
+   Retrieved from
+   "[510]https://bg3.wiki/w/index.php?title=Coatings&oldid=438130"
+
+   [511]Categories:
+     * [512]Consumables
+     * [513]Gameplay mechanics
+     * [514]Items
+
+   Hidden categories:
+     * [515]Pages with an explicit charlink alias
+     * [516]Articles needing verification
+
+Navigation menu
+
+Personal tools
+
+     * Not logged in
+     * [517]Talk
+     * [518]Contributions
+     * [519]Create account
+     * [520]Log in
+
+Namespaces
+
+     * [521]Page
+     * [522]Discussion
+
+   [ ] English
+
+Views
+
+     * [523]Read
+     * [524]Edit page
+     * [525]Visual editor
+     * [526]View history
+
+   [ ] More
+
+Search
+
+   ____________________ Search Go
+
+Navigation
+
+     * [527]Main page
+     * [528]Help index
+     * [529]Learn to edit
+     * [530]Navigation
+     * [531]Guides
+     * [532]Modding
+     * [533]Upload file
+     * [534]Discord
+     * [535]Backups
+
+Special
+
+     * [536]Recent changes
+     * [537]Newly added files
+     * [538]Special pages
+     * [539]Random page
+     * [540]Maintenance
+     * [541]Version
+
+Tools
+
+     * [542]What links here
+     * [543]Related changes
+     * [544]Special pages
+     * [545]Printable version
+     * [546]Permanent link
+     * [547]Page information
+     * [548]Cargo data
+
+Advertisement
+
+     * [549]About ads on bg3.wiki
+     * [550]Please report bad ads
+
+   Ad placeholder
+
+     * This page was last edited on 16 October 2026, at 10:53.
+     * Content is available under [551]CC BY-NC-SA 4.0 or CC BY-SA 4.0;
+       please see the linked page for details.
+
+     * [552]Privacy policy
+     * [553]About bg3.wiki
+     * [554]Copyrights
+     * [555]Mobile view
+
+     * [556]Powered by MediaWiki
+
+References
+
+   Visible links:
+   1. https://bg3.wiki/w/index.php?title=Coatings&action=edit
+   2. https://bg3.wiki/w/rest.php/v1/search
+   3. https://bg3.wiki/w/index.php?title=Special:RecentChanges&feed=atom
+   4. https://bg3.wiki/wiki/Coatings#mw-head
+   5. https://bg3.wiki/wiki/Coatings#searchInput
+   6. https://bg3.wiki/wiki/File:Alchemy_Coatings_Menu.png
+   7. https://bg3.wiki/wiki/Alchemy
+   8. https://bg3.wiki/wiki/Potions
+   9. https://bg3.wiki/wiki/Elixirs
+  10. https://bg3.wiki/wiki/Alchemy
+  11. https://bg3.wiki/wiki/Consumables
+  12. https://bg3.wiki/wiki/Conditions
+  13. https://bg3.wiki/wiki/Disadvantage
+  14. https://bg3.wiki/wiki/Alchemy
+  15. https://bg3.wiki/wiki/Coatings#How_coatings_work
+  16. https://bg3.wiki/wiki/Coatings#List_of_coatings
+  17. https://bg3.wiki/wiki/Coatings#How_poisons_and_toxins_work_as_grenades
+  18. https://bg3.wiki/wiki/Coatings#Unavailable_coatings
+  19. https://bg3.wiki/wiki/Coatings#Unobtainable_coatings
+  20. https://bg3.wiki/w/index.php?title=Coatings&action=edit&section=1
+  21. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit&section=1
+  22. https://bg3.wiki/wiki/Resources#Bonus_Action
+  23. https://bg3.wiki/wiki/Throw
+  24. https://bg3.wiki/wiki/Throw
+  25. https://bg3.wiki/wiki/Dip
+  26. https://bg3.wiki/wiki/Broodmother's_Revenge
+  27. https://bg3.wiki/wiki/Dipped_in_Poison_(condition)
+  28. https://bg3.wiki/wiki/Poison
+  29. https://bg3.wiki/w/index.php?title=Coatings&action=edit&section=2
+  30. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit&section=2
+  31. https://bg3.wiki/wiki/Coatings#cite_note-trade_level-1
+  32. https://bg3.wiki/wiki/Arsonist's_Oil
+  33. https://bg3.wiki/wiki/Arsonist's_Oil_(condition)
+  34. https://bg3.wiki/wiki/Arsonist's_Oil_(condition)
+  35. https://bg3.wiki/wiki/Frosted_Ear
+  36. https://bg3.wiki/wiki/Basic_Poison
+  37. https://bg3.wiki/wiki/Poisoned_(Basic_Poison)
+  38. https://bg3.wiki/wiki/Poisoned_(Basic_Poison)
+  39. https://bg3.wiki/wiki/Bonecap
+  40. https://bg3.wiki/wiki/Crawler_Mucus
+  41. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+  42. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+  43. https://bg3.wiki/wiki/Carrion_Crawler_Tentacle
+  44. https://bg3.wiki/wiki/Diluted_Oil_of_Sharpness
+  45. https://bg3.wiki/wiki/Viridian_Crystal
+  46. https://bg3.wiki/wiki/Drow_Poison
+  47. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+  48. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+  49. https://bg3.wiki/wiki/Swarming_Toadstool
+  50. https://bg3.wiki/wiki/Karabasan's_Poison
+  51. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+  52. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+  53. https://bg3.wiki/wiki/Coatings#cite_note-sold_by-2
+  54. https://bg3.wiki/wiki/Malice
+  55. https://bg3.wiki/wiki/Stricken_with_Malice
+  56. https://bg3.wiki/wiki/Stricken_with_Malice
+  57. https://bg3.wiki/wiki/Lolth's_Candle
+  58. https://bg3.wiki/wiki/Oil_of_Accuracy
+  59. https://bg3.wiki/wiki/Daggerroot
+  60. https://bg3.wiki/wiki/Oil_of_Bane
+  61. https://bg3.wiki/wiki/Bane_(condition)
+  62. https://bg3.wiki/wiki/Bane_(condition)
+  63. https://bg3.wiki/wiki/Putrefied_Tumour
+  64. https://bg3.wiki/wiki/Oil_of_Combustion
+  65. https://bg3.wiki/wiki/Oil_of_Combustion_(condition)
+  66. https://bg3.wiki/wiki/Oil_of_Combustion_(condition)
+  67. https://bg3.wiki/wiki/Heart-Shaped_Rock
+  68. https://bg3.wiki/wiki/Oil_of_Diminution
+  69. https://bg3.wiki/wiki/Reduced
+  70. https://bg3.wiki/wiki/Reduced
+  71. https://bg3.wiki/wiki/Sylvan_Stone
+  72. https://bg3.wiki/wiki/Oil_of_Freezing
+  73. https://bg3.wiki/wiki/Encrusted_with_Frost
+  74. https://bg3.wiki/wiki/Encrusted_with_Frost
+  75. https://bg3.wiki/wiki/Coatings#cite_note-not_for_sale-3
+  76. https://bg3.wiki/wiki/Frost_Salamander_Tongue
+  77. https://bg3.wiki/wiki/Purple_Worm_Toxin
+  78. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+  79. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+  80. https://bg3.wiki/wiki/Purple_Worm_Gullet
+  81. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+  82. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+  83. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+  84. https://bg3.wiki/wiki/Venomous_Fang
+  85. https://bg3.wiki/wiki/Simple_Toxin
+  86. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+  87. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+  88. https://bg3.wiki/wiki/Bullywug_Trumpet
+  89. https://bg3.wiki/wiki/Thisobald's_Brewed-Up_Bellyglummer
+  90. https://bg3.wiki/wiki/Brewed-Up_Bellyglummer
+  91. https://bg3.wiki/wiki/Brewed-Up_Bellyglummer
+  92. https://bg3.wiki/wiki/Coatings#cite_note-not_for_sale-3
+  93. https://bg3.wiki/wiki/Corpse_Rose
+  94. https://bg3.wiki/wiki/Wizardsbane_Oil
+  95. https://bg3.wiki/wiki/Wizardsbane_Oil_(condition)
+  96. https://bg3.wiki/wiki/Wizardsbane_Oil_(condition)
+  97. https://bg3.wiki/wiki/Gremishka_Tail
+  98. https://bg3.wiki/wiki/Wyvern_Toxin
+  99. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 100. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 101. https://bg3.wiki/wiki/Wyvern_Stinger
+ 102. https://bg3.wiki/wiki/Coatings#cite_ref-trade_level_1-0
+ 103. https://bg3.wiki/wiki/Coatings#cite_ref-sold_by_2-0
+ 104. https://bg3.wiki/wiki/Anna_Lidwin
+ 105. https://bg3.wiki/wiki/Anna_Lidwin
+ 106. https://bg3.wiki/wiki/Coatings#cite_ref-not_for_sale_3-0
+ 107. https://bg3.wiki/wiki/Coatings#cite_ref-not_for_sale_3-1
+ 108. https://bg3.wiki/w/index.php?title=Coatings&action=edit&section=3
+ 109. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit&section=3
+ 110. https://bg3.wiki/wiki/bg3wiki:Verification
+ 111. https://bg3.wiki/wiki/Thisobald's_Brewed-Up_Bellyglummer
+ 112. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 113. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 114. https://bg3.wiki/wiki/Basic_Poison
+ 115. https://bg3.wiki/wiki/Poisoned
+ 116. https://bg3.wiki/wiki/Poisoned
+ 117. https://bg3.wiki/wiki/Basic_Poison
+ 118. https://bg3.wiki/wiki/Poisoned
+ 119. https://bg3.wiki/wiki/Poisoned
+ 120. https://bg3.wiki/wiki/Crawler_Mucus
+ 121. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 122. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 123. https://bg3.wiki/wiki/Crawler_Mucus
+ 124. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 125. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 126. https://bg3.wiki/wiki/Drow_Poison
+ 127. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+ 128. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+ 129. https://bg3.wiki/wiki/Drow_Poison
+ 130. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+ 131. https://bg3.wiki/wiki/Stricken_with_Drow_Poison
+ 132. https://bg3.wiki/wiki/Karabasan's_Poison
+ 133. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 134. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 135. https://bg3.wiki/wiki/Karabasan's_Poison
+ 136. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 137. https://bg3.wiki/wiki/Stricken_with_Crawler_Mucus
+ 138. https://bg3.wiki/wiki/Malice
+ 139. https://bg3.wiki/wiki/Stricken_with_Malice
+ 140. https://bg3.wiki/wiki/Stricken_with_Malice
+ 141. https://bg3.wiki/wiki/Malice
+ 142. https://bg3.wiki/wiki/Stricken_with_Malice
+ 143. https://bg3.wiki/wiki/Stricken_with_Malice
+ 144. https://bg3.wiki/wiki/Purple_Worm_Toxin
+ 145. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 146. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 147. https://bg3.wiki/wiki/Purple_Worm_Toxin
+ 148. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 149. https://bg3.wiki/wiki/Purple_Worm_Toxin_(condition)
+ 150. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+ 151. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+ 152. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+ 153. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+ 154. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+ 155. https://bg3.wiki/wiki/Serpent_Fang_Toxin_(condition)
+ 156. https://bg3.wiki/wiki/Simple_Toxin
+ 157. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+ 158. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+ 159. https://bg3.wiki/wiki/Simple_Toxin
+ 160. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+ 161. https://bg3.wiki/wiki/Simple_Toxin_(condition)
+ 162. https://bg3.wiki/wiki/Thisobald's_Brewed-Up_Bellyglummer
+ 163. https://bg3.wiki/wiki/Brewed-Up_Bellyglummer
+ 164. https://bg3.wiki/wiki/Brewed-Up_Bellyglummer
+ 165. https://bg3.wiki/wiki/Wyvern_Toxin
+ 166. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 167. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 168. https://bg3.wiki/wiki/Wyvern_Toxin
+ 169. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 170. https://bg3.wiki/wiki/Wyvern_Toxin_(condition)
+ 171. https://bg3.wiki/w/index.php?title=Coatings&action=edit&section=4
+ 172. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit&section=4
+ 173. https://bg3.wiki/wiki/Oil_of_Sharpness
+ 174. https://bg3.wiki/wiki/Assassin's_Blood
+ 175. https://bg3.wiki/w/index.php?title=Coatings&action=edit&section=5
+ 176. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit&section=5
+ 177. https://bg3.wiki/wiki/Wyvern_Poison
+ 178. https://bg3.wiki/wiki/Template:Gameplay_mechanics
+ 179. https://bg3.wiki/wiki/Template_talk:Gameplay_mechanics
+ 180. https://bg3.wiki/wiki/Special:EditPage/Template:Gameplay_mechanics
+ 181. https://bg3.wiki/wiki/Gameplay_mechanics
+ 182. https://bg3.wiki/wiki/Turn-based_mode
+ 183. https://bg3.wiki/wiki/Actions
+ 184. https://bg3.wiki/wiki/Actions
+ 185. https://bg3.wiki/wiki/Initiative
+ 186. https://bg3.wiki/wiki/Initiative
+ 187. https://bg3.wiki/wiki/Movement_speed
+ 188. https://bg3.wiki/wiki/Movement_speed
+ 189. https://bg3.wiki/wiki/Reactions
+ 190. https://bg3.wiki/wiki/Reactions
+ 191. https://bg3.wiki/wiki/Resources
+ 192. https://bg3.wiki/wiki/Resources
+ 193. https://bg3.wiki/wiki/Dice_rolls
+ 194. https://bg3.wiki/wiki/Abilities
+ 195. https://bg3.wiki/wiki/Abilities
+ 196. https://bg3.wiki/wiki/Advantage
+ 197. https://bg3.wiki/wiki/Advantage
+ 198. https://bg3.wiki/wiki/Attacks
+ 199. https://bg3.wiki/wiki/Attacks
+ 200. https://bg3.wiki/wiki/Concentration
+ 201. https://bg3.wiki/wiki/Concentration
+ 202. https://bg3.wiki/wiki/Damage
+ 203. https://bg3.wiki/wiki/Damage
+ 204. https://bg3.wiki/wiki/Critical_hit
+ 205. https://bg3.wiki/wiki/Damage_mechanics
+ 206. https://bg3.wiki/wiki/Healing
+ 207. https://bg3.wiki/wiki/Healing
+ 208. https://bg3.wiki/wiki/Inspiration
+ 209. https://bg3.wiki/wiki/Inspiration
+ 210. https://bg3.wiki/wiki/Saving_throws
+ 211. https://bg3.wiki/wiki/Saving_throws
+ 212. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 213. https://bg3.wiki/wiki/Alchemy
+ 214. https://bg3.wiki/wiki/Alchemy
+ 215. https://bg3.wiki/wiki/Approval
+ 216. https://bg3.wiki/wiki/Approval
+ 217. https://bg3.wiki/wiki/Dialogue
+ 218. https://bg3.wiki/wiki/Romance
+ 219. https://bg3.wiki/wiki/Tags
+ 220. https://bg3.wiki/wiki/Barter
+ 221. https://bg3.wiki/wiki/Barter
+ 222. https://bg3.wiki/wiki/Traders
+ 223. https://bg3.wiki/wiki/Traders
+ 224. https://bg3.wiki/wiki/Trading_and_item_pricing
+ 225. https://bg3.wiki/wiki/Attitude
+ 226. https://bg3.wiki/wiki/Attitude
+ 227. https://bg3.wiki/wiki/Campsite
+ 228. https://bg3.wiki/wiki/Camp_Events
+ 229. https://bg3.wiki/wiki/Camp_Events
+ 230. https://bg3.wiki/wiki/Act_One/Camp_Events
+ 231. https://bg3.wiki/wiki/Act_Two/Camp_Events
+ 232. https://bg3.wiki/wiki/Act_Three/Camp_Events
+ 233. https://bg3.wiki/wiki/Magic_Mirror
+ 234. https://bg3.wiki/wiki/Magic_Mirror
+ 235. https://bg3.wiki/wiki/Resting
+ 236. https://bg3.wiki/wiki/Resting
+ 237. https://bg3.wiki/wiki/Traveller's_Chest
+ 238. https://bg3.wiki/wiki/Traveller's_Chest
+ 239. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 240. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 241. https://bg3.wiki/wiki/Environment
+ 242. https://bg3.wiki/wiki/Clouds
+ 243. https://bg3.wiki/wiki/Clouds
+ 244. https://bg3.wiki/wiki/Darkvision_mechanics
+ 245. https://bg3.wiki/wiki/Darkvision_mechanics
+ 246. https://bg3.wiki/wiki/Difficult_Terrain
+ 247. https://bg3.wiki/wiki/Difficult_Terrain
+ 248. https://bg3.wiki/wiki/High_ground_rules
+ 249. https://bg3.wiki/wiki/High_ground_rules
+ 250. https://bg3.wiki/wiki/Obscurity
+ 251. https://bg3.wiki/wiki/Obscurity
+ 252. https://bg3.wiki/wiki/Sight_mechanics
+ 253. https://bg3.wiki/wiki/Sight_mechanics
+ 254. https://bg3.wiki/wiki/Surfaces
+ 255. https://bg3.wiki/wiki/Surfaces
+ 256. https://bg3.wiki/wiki/Trap
+ 257. https://bg3.wiki/wiki/Trap
+ 258. https://bg3.wiki/wiki/Items
+ 259. https://bg3.wiki/wiki/Equipment
+ 260. https://bg3.wiki/wiki/Amulets
+ 261. https://bg3.wiki/wiki/Amulets
+ 262. https://bg3.wiki/wiki/Armour
+ 263. https://bg3.wiki/wiki/Armour
+ 264. https://bg3.wiki/wiki/Cloaks
+ 265. https://bg3.wiki/wiki/Cloaks
+ 266. https://bg3.wiki/wiki/Clothing
+ 267. https://bg3.wiki/wiki/Clothing
+ 268. https://bg3.wiki/wiki/Footwear
+ 269. https://bg3.wiki/wiki/Footwear
+ 270. https://bg3.wiki/wiki/Handwear
+ 271. https://bg3.wiki/wiki/Handwear
+ 272. https://bg3.wiki/wiki/Headwear
+ 273. https://bg3.wiki/wiki/Headwear
+ 274. https://bg3.wiki/wiki/Light_Sources
+ 275. https://bg3.wiki/wiki/Light_Sources
+ 276. https://bg3.wiki/wiki/Musical_Instruments
+ 277. https://bg3.wiki/wiki/Musical_Instruments
+ 278. https://bg3.wiki/wiki/Rings
+ 279. https://bg3.wiki/wiki/Rings
+ 280. https://bg3.wiki/wiki/Shields
+ 281. https://bg3.wiki/wiki/Shields
+ 282. https://bg3.wiki/wiki/Weapons
+ 283. https://bg3.wiki/wiki/Weapons
+ 284. https://bg3.wiki/wiki/Items
+ 285. https://bg3.wiki/wiki/Consumables
+ 286. https://bg3.wiki/wiki/Consumables
+ 287. https://bg3.wiki/wiki/Arrows
+ 288. https://bg3.wiki/wiki/Dyes
+ 289. https://bg3.wiki/wiki/Elixirs
+ 290. https://bg3.wiki/wiki/Grenades
+ 291. https://bg3.wiki/wiki/Potions
+ 292. https://bg3.wiki/wiki/Scrolls
+ 293. https://bg3.wiki/wiki/Containers
+ 294. https://bg3.wiki/wiki/Containers
+ 295. https://bg3.wiki/wiki/Miscellaneous
+ 296. https://bg3.wiki/wiki/Miscellaneous
+ 297. https://bg3.wiki/wiki/Template:Creature_statistics
+ 298. https://bg3.wiki/wiki/Template_talk:Creature_statistics
+ 299. https://bg3.wiki/wiki/Special:EditPage/Template:Creature_statistics
+ 300. https://bg3.wiki/wiki/Creatures
+ 301. https://bg3.wiki/wiki/Ability_scores
+ 302. https://bg3.wiki/wiki/Charisma
+ 303. https://bg3.wiki/wiki/Charisma
+ 304. https://bg3.wiki/wiki/Constitution
+ 305. https://bg3.wiki/wiki/Constitution
+ 306. https://bg3.wiki/wiki/Dexterity
+ 307. https://bg3.wiki/wiki/Dexterity
+ 308. https://bg3.wiki/wiki/Intelligence
+ 309. https://bg3.wiki/wiki/Intelligence
+ 310. https://bg3.wiki/wiki/Strength
+ 311. https://bg3.wiki/wiki/Strength
+ 312. https://bg3.wiki/wiki/Wisdom
+ 313. https://bg3.wiki/wiki/Wisdom
+ 314. https://bg3.wiki/wiki/Skills
+ 315. https://bg3.wiki/wiki/Acrobatics
+ 316. https://bg3.wiki/wiki/Acrobatics
+ 317. https://bg3.wiki/wiki/Animal_Handling
+ 318. https://bg3.wiki/wiki/Animal_Handling
+ 319. https://bg3.wiki/wiki/Arcana
+ 320. https://bg3.wiki/wiki/Arcana
+ 321. https://bg3.wiki/wiki/Athletics
+ 322. https://bg3.wiki/wiki/Athletics
+ 323. https://bg3.wiki/wiki/Deception
+ 324. https://bg3.wiki/wiki/Deception
+ 325. https://bg3.wiki/wiki/History
+ 326. https://bg3.wiki/wiki/History
+ 327. https://bg3.wiki/wiki/Insight
+ 328. https://bg3.wiki/wiki/Insight
+ 329. https://bg3.wiki/wiki/Intimidation
+ 330. https://bg3.wiki/wiki/Intimidation
+ 331. https://bg3.wiki/wiki/Investigation
+ 332. https://bg3.wiki/wiki/Investigation
+ 333. https://bg3.wiki/wiki/Medicine
+ 334. https://bg3.wiki/wiki/Medicine
+ 335. https://bg3.wiki/wiki/Nature
+ 336. https://bg3.wiki/wiki/Nature
+ 337. https://bg3.wiki/wiki/Perception
+ 338. https://bg3.wiki/wiki/Perception
+ 339. https://bg3.wiki/wiki/Performance
+ 340. https://bg3.wiki/wiki/Performance
+ 341. https://bg3.wiki/wiki/Persuasion
+ 342. https://bg3.wiki/wiki/Persuasion
+ 343. https://bg3.wiki/wiki/Religion
+ 344. https://bg3.wiki/wiki/Religion
+ 345. https://bg3.wiki/wiki/Sleight_of_Hand
+ 346. https://bg3.wiki/wiki/Sleight_of_Hand
+ 347. https://bg3.wiki/wiki/Stealth
+ 348. https://bg3.wiki/wiki/Stealth
+ 349. https://bg3.wiki/wiki/Survival
+ 350. https://bg3.wiki/wiki/Survival
+ 351. https://bg3.wiki/wiki/Features
+ 352. https://bg3.wiki/wiki/Conditions
+ 353. https://bg3.wiki/wiki/Conditions
+ 354. https://bg3.wiki/wiki/Feats
+ 355. https://bg3.wiki/wiki/Feats
+ 356. https://bg3.wiki/wiki/Illithid_powers
+ 357. https://bg3.wiki/wiki/Illithid_powers
+ 358. https://bg3.wiki/wiki/Passive_feature
+ 359. https://bg3.wiki/wiki/Passive_feature
+ 360. https://bg3.wiki/wiki/Permanent_bonuses
+ 361. https://bg3.wiki/wiki/Permanent_bonuses
+ 362. https://bg3.wiki/wiki/Spells
+ 363. https://bg3.wiki/wiki/Spells
+ 364. https://bg3.wiki/wiki/List_of_all_spells
+ 365. https://bg3.wiki/wiki/Armour_Class
+ 366. https://bg3.wiki/wiki/Armour_Class
+ 367. https://bg3.wiki/wiki/Creature_sizes
+ 368. https://bg3.wiki/wiki/Creature_sizes
+ 369. https://bg3.wiki/wiki/List_of_creature_types
+ 370. https://bg3.wiki/wiki/List_of_creature_types
+ 371. https://bg3.wiki/wiki/Hit_points
+ 372. https://bg3.wiki/wiki/Hit_points
+ 373. https://bg3.wiki/wiki/Experience
+ 374. https://bg3.wiki/wiki/Experience
+ 375. https://bg3.wiki/wiki/Point_Buy
+ 376. https://bg3.wiki/wiki/Point_Buy
+ 377. https://bg3.wiki/wiki/Proficiency
+ 378. https://bg3.wiki/wiki/Proficiency
+ 379. https://bg3.wiki/wiki/Resistances
+ 380. https://bg3.wiki/wiki/Resistances
+ 381. https://bg3.wiki/wiki/Template:Character_creation
+ 382. https://bg3.wiki/w/index.php?title=Template_talk:Character_creation&action=edit&redlink=1
+ 383. https://bg3.wiki/wiki/Special:EditPage/Template:Character_creation
+ 384. https://bg3.wiki/wiki/Character_creation
+ 385. https://bg3.wiki/wiki/Classes
+ 386. https://bg3.wiki/wiki/Barbarian
+ 387. https://bg3.wiki/wiki/Barbarian
+ 388. https://bg3.wiki/wiki/Bard
+ 389. https://bg3.wiki/wiki/Bard
+ 390. https://bg3.wiki/wiki/Cleric
+ 391. https://bg3.wiki/wiki/Cleric
+ 392. https://bg3.wiki/wiki/Druid
+ 393. https://bg3.wiki/wiki/Druid
+ 394. https://bg3.wiki/wiki/Fighter
+ 395. https://bg3.wiki/wiki/Fighter
+ 396. https://bg3.wiki/wiki/Monk
+ 397. https://bg3.wiki/wiki/Monk
+ 398. https://bg3.wiki/wiki/Paladin
+ 399. https://bg3.wiki/wiki/Paladin
+ 400. https://bg3.wiki/wiki/Ranger
+ 401. https://bg3.wiki/wiki/Ranger
+ 402. https://bg3.wiki/wiki/Rogue
+ 403. https://bg3.wiki/wiki/Rogue
+ 404. https://bg3.wiki/wiki/Sorcerer
+ 405. https://bg3.wiki/wiki/Sorcerer
+ 406. https://bg3.wiki/wiki/Warlock
+ 407. https://bg3.wiki/wiki/Warlock
+ 408. https://bg3.wiki/wiki/Wizard
+ 409. https://bg3.wiki/wiki/Wizard
+ 410. https://bg3.wiki/wiki/Backgrounds
+ 411. https://bg3.wiki/wiki/Acolyte
+ 412. https://bg3.wiki/wiki/Acolyte
+ 413. https://bg3.wiki/wiki/Charlatan
+ 414. https://bg3.wiki/wiki/Charlatan
+ 415. https://bg3.wiki/wiki/Criminal
+ 416. https://bg3.wiki/wiki/Criminal
+ 417. https://bg3.wiki/wiki/Entertainer
+ 418. https://bg3.wiki/wiki/Entertainer
+ 419. https://bg3.wiki/wiki/Folk_Hero
+ 420. https://bg3.wiki/wiki/Folk_Hero
+ 421. https://bg3.wiki/wiki/Guild_Artisan
+ 422. https://bg3.wiki/wiki/Guild_Artisan
+ 423. https://bg3.wiki/wiki/Haunted_One
+ 424. https://bg3.wiki/wiki/Haunted_One
+ 425. https://bg3.wiki/wiki/Noble
+ 426. https://bg3.wiki/wiki/Noble
+ 427. https://bg3.wiki/wiki/Outlander
+ 428. https://bg3.wiki/wiki/Outlander
+ 429. https://bg3.wiki/wiki/Sage
+ 430. https://bg3.wiki/wiki/Sage
+ 431. https://bg3.wiki/wiki/Soldier
+ 432. https://bg3.wiki/wiki/Soldier
+ 433. https://bg3.wiki/wiki/Urchin
+ 434. https://bg3.wiki/wiki/Urchin
+ 435. https://bg3.wiki/wiki/Races
+ 436. https://bg3.wiki/wiki/Dragonborn
+ 437. https://bg3.wiki/wiki/Dragonborn
+ 438. https://bg3.wiki/wiki/Drow
+ 439. https://bg3.wiki/wiki/Drow
+ 440. https://bg3.wiki/wiki/Dwarf
+ 441. https://bg3.wiki/wiki/Dwarf
+ 442. https://bg3.wiki/wiki/Elf
+ 443. https://bg3.wiki/wiki/Elf
+ 444. https://bg3.wiki/wiki/Githyanki
+ 445. https://bg3.wiki/wiki/Githyanki
+ 446. https://bg3.wiki/wiki/Gnome
+ 447. https://bg3.wiki/wiki/Gnome
+ 448. https://bg3.wiki/wiki/Half-Elf
+ 449. https://bg3.wiki/wiki/Half-Elf
+ 450. https://bg3.wiki/wiki/Half-Orc
+ 451. https://bg3.wiki/wiki/Half-Orc
+ 452. https://bg3.wiki/wiki/Halfling
+ 453. https://bg3.wiki/wiki/Halfling
+ 454. https://bg3.wiki/wiki/Human
+ 455. https://bg3.wiki/wiki/Human
+ 456. https://bg3.wiki/wiki/Tiefling
+ 457. https://bg3.wiki/wiki/Tiefling
+ 458. https://bg3.wiki/wiki/Deities
+ 459. https://bg3.wiki/wiki/Bahamut
+ 460. https://bg3.wiki/wiki/Bahamut
+ 461. https://bg3.wiki/wiki/Corellon_Larethian
+ 462. https://bg3.wiki/wiki/Corellon_Larethian
+ 463. https://bg3.wiki/wiki/Eilistraee
+ 464. https://bg3.wiki/wiki/Eilistraee
+ 465. https://bg3.wiki/wiki/Garl_Glittergold
+ 466. https://bg3.wiki/wiki/Garl_Glittergold
+ 467. https://bg3.wiki/wiki/Gruumsh
+ 468. https://bg3.wiki/wiki/Gruumsh
+ 469. https://bg3.wiki/wiki/Helm_(deity)
+ 470. https://bg3.wiki/wiki/Helm_(deity)
+ 471. https://bg3.wiki/wiki/Ilmater
+ 472. https://bg3.wiki/wiki/Ilmater
+ 473. https://bg3.wiki/wiki/Laduguer
+ 474. https://bg3.wiki/wiki/Laduguer
+ 475. https://bg3.wiki/wiki/Lathander
+ 476. https://bg3.wiki/wiki/Lathander
+ 477. https://bg3.wiki/wiki/Lolth
+ 478. https://bg3.wiki/wiki/Lolth
+ 479. https://bg3.wiki/wiki/Kelemvor
+ 480. https://bg3.wiki/wiki/Kelemvor
+ 481. https://bg3.wiki/wiki/Mielikki
+ 482. https://bg3.wiki/wiki/Mielikki
+ 483. https://bg3.wiki/wiki/Moradin
+ 484. https://bg3.wiki/wiki/Moradin
+ 485. https://bg3.wiki/wiki/Mystra
+ 486. https://bg3.wiki/wiki/Mystra
+ 487. https://bg3.wiki/wiki/Oghma
+ 488. https://bg3.wiki/wiki/Oghma
+ 489. https://bg3.wiki/wiki/Selûne
+ 490. https://bg3.wiki/wiki/Selûne
+ 491. https://bg3.wiki/wiki/Shar
+ 492. https://bg3.wiki/wiki/Shar
+ 493. https://bg3.wiki/wiki/Talos
+ 494. https://bg3.wiki/wiki/Talos
+ 495. https://bg3.wiki/wiki/Tempus
+ 496. https://bg3.wiki/wiki/Tempus
+ 497. https://bg3.wiki/wiki/Tiamat
+ 498. https://bg3.wiki/wiki/Tiamat
+ 499. https://bg3.wiki/wiki/Tyr
+ 500. https://bg3.wiki/wiki/Tyr
+ 501. https://bg3.wiki/wiki/Vlaakith
+ 502. https://bg3.wiki/wiki/Vlaakith
+ 503. https://bg3.wiki/wiki/Yondalla
+ 504. https://bg3.wiki/wiki/Yondalla
+ 505. https://bg3.wiki/wiki/Talk:Coatings
+ 506. https://bg3.wiki/w/index.php?title=Special:CreateAccount
+ 507. https://bg3.wiki/w/index.php?title=Coatings&action=edit
+ 508. https://bg3.wiki/wiki/Help:How_to_Contribute
+ 509. https://discord.gg/EYNTAQXaNs
+ 510. https://bg3.wiki/w/index.php?title=Coatings&oldid=438130
+ 511. https://bg3.wiki/wiki/Special:Categories
+ 512. https://bg3.wiki/wiki/Category:Consumables
+ 513. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 514. https://bg3.wiki/wiki/Category:Items
+ 515. https://bg3.wiki/wiki/Category:Pages_with_an_explicit_charlink_alias
+ 516. https://bg3.wiki/wiki/Category:Articles_needing_verification
+ 517. https://bg3.wiki/wiki/Special:MyTalk
+ 518. https://bg3.wiki/wiki/Special:MyContributions
+ 519. https://bg3.wiki/w/index.php?title=Special:CreateAccount&returnto=Coatings
+ 520. https://bg3.wiki/w/index.php?title=Special:UserLogin&returnto=Coatings
+ 521. https://bg3.wiki/wiki/Coatings
+ 522. https://bg3.wiki/w/index.php?title=Talk:Coatings&action=edit&redlink=1
+ 523. https://bg3.wiki/wiki/Coatings
+ 524. https://bg3.wiki/w/index.php?title=Coatings&action=edit
+ 525. https://bg3.wiki/w/index.php?title=Coatings&veaction=edit
+ 526. https://bg3.wiki/w/index.php?title=Coatings&action=history
+ 527. https://bg3.wiki/
+ 528. https://bg3.wiki/wiki/Help:Index
+ 529. https://bg3.wiki/wiki/Help:Editing_manual
+ 530. https://bg3.wiki/wiki/bg3wiki:Navigation
+ 531. https://bg3.wiki/wiki/Guide:Guides
+ 532. https://bg3.wiki/wiki/Modding:Modding
+ 533. https://bg3.wiki/wiki/Special:Upload
+ 534. https://discord.gg/EYNTAQXaNs
+ 535. https://bg3.wiki/wiki/bg3wiki:Backups
+ 536. https://bg3.wiki/wiki/Special:RecentChanges
+ 537. https://bg3.wiki/wiki/Special:NewFiles
+ 538. https://bg3.wiki/wiki/Special:SpecialPages
+ 539. https://bg3.wiki/wiki/Special:Random
+ 540. https://bg3.wiki/wiki/Category:Wiki_maintenance
+ 541. https://bg3.wiki/wiki/Special:Version
+ 542. https://bg3.wiki/wiki/Special:WhatLinksHere/Coatings
+ 543. https://bg3.wiki/wiki/Special:RecentChangesLinked/Coatings
+ 544. https://bg3.wiki/wiki/Special:SpecialPages
+ 545. javascript:print();
+ 546. https://bg3.wiki/w/index.php?title=Coatings&oldid=438130
+ 547. https://bg3.wiki/w/index.php?title=Coatings&action=info
+ 548. https://bg3.wiki/w/index.php?title=Coatings&action=pagevalues
+ 549. https://bg3.wiki/wiki/bg3wiki:Ads
+ 550. https://bg3.wiki/wiki/bg3wiki:Report_ads
+ 551. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 552. https://bg3.wiki/wiki/bg3wiki:Privacy_policy
+ 553. https://bg3.wiki/wiki/bg3wiki:About
+ 554. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 555. https://bg3.wiki/w/index.php?title=Coatings&mobileaction=toggle_view_mobile
+ 556. https://www.mediawiki.org/
+
+   Hidden links:
+ 558. https://bg3.wiki/w/images/9/91/Alchemy_Coatings_Menu.png
+ 559. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 560. https://bg3.wiki/w/images/e/e3/Throw_Icon.webp
+ 561. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 562. https://bg3.wiki/w/images/0/0a/Dippable_Icon.png
+ 563. https://bg3.wiki/wiki/Arsonist%27s_Oil
+ 564. https://bg3.wiki/w/images/d/de/Coat_Arsonist%27s_Oil_Unfaded_Icon.png
+ 565. https://bg3.wiki/w/images/d/de/Coat_Arsonist%27s_Oil_Unfaded_Icon.png
+ 566. https://bg3.wiki/wiki/Frosted_Ear
+ 567. https://bg3.wiki/w/images/1/13/Frosted_Ear_Item_Icon.png
+ 568. https://bg3.wiki/wiki/Basic_Poison
+ 569. https://bg3.wiki/w/images/0/0f/COAT_Basic_Poison_Unfaded_Icon.png
+ 570. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 571. https://bg3.wiki/wiki/Bonecap
+ 572. https://bg3.wiki/w/images/4/49/Bonecap_Item_Icon.png
+ 573. https://bg3.wiki/wiki/Crawler_Mucus
+ 574. https://bg3.wiki/w/images/8/83/COAT_Crawler_Mucus_Unfaded_Icon.png
+ 575. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 576. https://bg3.wiki/wiki/Carrion_Crawler_Tentacle
+ 577. https://bg3.wiki/w/images/9/9f/Carrion_Crawler_Tentacle_Item_Icon.png
+ 578. https://bg3.wiki/wiki/Diluted_Oil_of_Sharpness
+ 579. https://bg3.wiki/w/images/0/06/COAT_Diluted_Oil_of_Sharpness_Unfaded_Icon.png
+ 580. https://bg3.wiki/wiki/Viridian_Crystal
+ 581. https://bg3.wiki/w/images/f/f0/Viridian_Crystal_Item_Icon.png
+ 582. https://bg3.wiki/wiki/Drow_Poison
+ 583. https://bg3.wiki/w/images/8/8a/COAT_Drow_Poison_Unfaded_Icon.png
+ 584. https://bg3.wiki/w/images/3/35/Sleeping_Condition_Icon.webp
+ 585. https://bg3.wiki/wiki/Swarming_Toadstool
+ 586. https://bg3.wiki/w/images/7/71/Swarming_Toadstool_Item_Icon.png
+ 587. https://bg3.wiki/wiki/Karabasan%27s_Poison
+ 588. https://bg3.wiki/w/images/7/77/COAT_Karabasan%27s_Poison_Unfaded_Icon.png
+ 589. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 590. https://bg3.wiki/wiki/Malice
+ 591. https://bg3.wiki/w/images/9/93/COAT_Malice_Unfaded_Icon.png
+ 592. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 593. https://bg3.wiki/wiki/Lolth%27s_Candle
+ 594. https://bg3.wiki/w/images/6/6d/Lolth%27s_Candle_Item_Icon.png
+ 595. https://bg3.wiki/wiki/Oil_of_Accuracy
+ 596. https://bg3.wiki/w/images/5/52/COAT_Oil_of_Accuracy_Unfaded_Icon.png
+ 597. https://bg3.wiki/wiki/Daggerroot
+ 598. https://bg3.wiki/w/images/3/32/Daggerroot_Unfaded_Icon.png
+ 599. https://bg3.wiki/wiki/Oil_of_Bane
+ 600. https://bg3.wiki/w/images/4/4c/COAT_Oil_of_Bane_Unfaded_Icon.png
+ 601. https://bg3.wiki/w/images/2/2f/Bane_Condition_Icon.webp
+ 602. https://bg3.wiki/wiki/Putrefied_Tumour
+ 603. https://bg3.wiki/w/images/0/07/Putrefied_Tumour_Item_Icon.png
+ 604. https://bg3.wiki/wiki/Oil_of_Combustion
+ 605. https://bg3.wiki/w/images/5/57/COAT_Oil_of_Combustion_Unfaded_Icon.png
+ 606. https://bg3.wiki/w/images/5/57/COAT_Oil_of_Combustion_Unfaded_Icon.png
+ 607. https://bg3.wiki/wiki/Heart-Shaped_Rock
+ 608. https://bg3.wiki/w/images/a/a8/Heart-Shaped_Rock_Item_Icon.png
+ 609. https://bg3.wiki/wiki/Oil_of_Diminution
+ 610. https://bg3.wiki/w/images/6/6f/COAT_Oil_of_Diminution_Unfaded_Icon.png
+ 611. https://bg3.wiki/w/images/6/67/Reduced_Condition_Icon.webp
+ 612. https://bg3.wiki/wiki/Sylvan_Stone
+ 613. https://bg3.wiki/w/images/e/ee/Sylvan_Stone_Item_Icon.png
+ 614. https://bg3.wiki/wiki/Oil_of_Freezing
+ 615. https://bg3.wiki/w/images/f/f5/COAT_Oil_of_Freezing_Unfaded_Icon.png
+ 616. https://bg3.wiki/w/images/9/95/Encrusted_with_Frost_Condition_Icon.webp
+ 617. https://bg3.wiki/wiki/Frost_Salamander_Tongue
+ 618. https://bg3.wiki/w/images/8/8a/Frost_Salamander_Tongue_Item_Icon.png
+ 619. https://bg3.wiki/wiki/Purple_Worm_Toxin
+ 620. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 621. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 622. https://bg3.wiki/wiki/Purple_Worm_Gullet
+ 623. https://bg3.wiki/w/images/2/22/Purple_Worm_Gullet_Item_Icon.png
+ 624. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+ 625. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 626. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 627. https://bg3.wiki/wiki/Venomous_Fang
+ 628. https://bg3.wiki/w/images/c/c1/Venomous_Fang_Item_Icon.png
+ 629. https://bg3.wiki/wiki/Simple_Toxin
+ 630. https://bg3.wiki/w/images/c/c5/COAT_Simple_Toxin_Unfaded_Icon.png
+ 631. https://bg3.wiki/w/images/8/80/Simple_Toxin_Condition_Icon.webp
+ 632. https://bg3.wiki/wiki/Bullywug_Trumpet
+ 633. https://bg3.wiki/w/images/1/13/Bullywug_Trumpet_Item_Icon.png
+ 634. https://bg3.wiki/wiki/Thisobald%27s_Brewed-Up_Bellyglummer
+ 635. https://bg3.wiki/w/images/0/0a/COAT_Thisobald%27s_Brewed-Up_Bellyglummer_Unfaded_Icon.png
+ 636. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 637. https://bg3.wiki/wiki/Corpse_Rose
+ 638. https://bg3.wiki/w/images/4/4d/Corpse_Rose_Item_Icon.png
+ 639. https://bg3.wiki/wiki/Wizardsbane_Oil
+ 640. https://bg3.wiki/w/images/c/c1/GRN_Holy_Water_Unfaded_Icon.png
+ 641. https://bg3.wiki/w/images/c/c1/GRN_Holy_Water_Unfaded_Icon.png
+ 642. https://bg3.wiki/wiki/Gremishka_Tail
+ 643. https://bg3.wiki/w/images/a/a5/Gremishka_Tail_Item_Icon.png
+ 644. https://bg3.wiki/wiki/Wyvern_Toxin
+ 645. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 646. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 647. https://bg3.wiki/wiki/Wyvern_Stinger
+ 648. https://bg3.wiki/w/images/7/73/Wyvern_Stinger_Item_Icon.png
+ 649. https://bg3.wiki/w/images/1/1d/Portrait_Anna_Lidwin.png
+ 650. https://bg3.wiki/wiki/Thisobald%27s_Brewed-Up_Bellyglummer
+ 651. https://bg3.wiki/w/images/0/0a/COAT_Thisobald%27s_Brewed-Up_Bellyglummer_Unfaded_Icon.png
+ 652. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 653. https://bg3.wiki/w/images/0/0a/Dippable_Icon.png
+ 654. https://bg3.wiki/wiki/Basic_Poison
+ 655. https://bg3.wiki/w/images/0/0f/COAT_Basic_Poison_Unfaded_Icon.png
+ 656. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 657. https://bg3.wiki/wiki/Basic_Poison
+ 658. https://bg3.wiki/w/images/0/0f/COAT_Basic_Poison_Unfaded_Icon.png
+ 659. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 660. https://bg3.wiki/wiki/Crawler_Mucus
+ 661. https://bg3.wiki/w/images/8/83/COAT_Crawler_Mucus_Unfaded_Icon.png
+ 662. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 663. https://bg3.wiki/wiki/Crawler_Mucus
+ 664. https://bg3.wiki/w/images/8/83/COAT_Crawler_Mucus_Unfaded_Icon.png
+ 665. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 666. https://bg3.wiki/wiki/Drow_Poison
+ 667. https://bg3.wiki/w/images/8/8a/COAT_Drow_Poison_Unfaded_Icon.png
+ 668. https://bg3.wiki/w/images/3/35/Sleeping_Condition_Icon.webp
+ 669. https://bg3.wiki/wiki/Drow_Poison
+ 670. https://bg3.wiki/w/images/8/8a/COAT_Drow_Poison_Unfaded_Icon.png
+ 671. https://bg3.wiki/w/images/3/35/Sleeping_Condition_Icon.webp
+ 672. https://bg3.wiki/wiki/Karabasan%27s_Poison
+ 673. https://bg3.wiki/w/images/7/77/COAT_Karabasan%27s_Poison_Unfaded_Icon.png
+ 674. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 675. https://bg3.wiki/wiki/Karabasan%27s_Poison
+ 676. https://bg3.wiki/w/images/7/77/COAT_Karabasan%27s_Poison_Unfaded_Icon.png
+ 677. https://bg3.wiki/w/images/0/09/Paralysed_Condition_Icon.webp
+ 678. https://bg3.wiki/wiki/Malice
+ 679. https://bg3.wiki/w/images/9/93/COAT_Malice_Unfaded_Icon.png
+ 680. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 681. https://bg3.wiki/wiki/Malice
+ 682. https://bg3.wiki/w/images/9/93/COAT_Malice_Unfaded_Icon.png
+ 683. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 684. https://bg3.wiki/wiki/Purple_Worm_Toxin
+ 685. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 686. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 687. https://bg3.wiki/wiki/Purple_Worm_Toxin
+ 688. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 689. https://bg3.wiki/w/images/d/d0/COAT_Purple_Worm_Toxin_Unfaded_Icon.png
+ 690. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+ 691. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 692. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 693. https://bg3.wiki/wiki/Serpent_Fang_Toxin
+ 694. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 695. https://bg3.wiki/w/images/5/5b/COAT_Serpent_Fang_Toxin_Unfaded_Icon.png
+ 696. https://bg3.wiki/wiki/Simple_Toxin
+ 697. https://bg3.wiki/w/images/c/c5/COAT_Simple_Toxin_Unfaded_Icon.png
+ 698. https://bg3.wiki/w/images/8/80/Simple_Toxin_Condition_Icon.webp
+ 699. https://bg3.wiki/wiki/Simple_Toxin
+ 700. https://bg3.wiki/w/images/c/c5/COAT_Simple_Toxin_Unfaded_Icon.png
+ 701. https://bg3.wiki/w/images/8/80/Simple_Toxin_Condition_Icon.webp
+ 702. https://bg3.wiki/wiki/Thisobald%27s_Brewed-Up_Bellyglummer
+ 703. https://bg3.wiki/w/images/0/0a/COAT_Thisobald%27s_Brewed-Up_Bellyglummer_Unfaded_Icon.png
+ 704. https://bg3.wiki/w/images/e/e9/Poisoned_Condition_Icon.webp
+ 705. https://bg3.wiki/wiki/Wyvern_Toxin
+ 706. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 707. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 708. https://bg3.wiki/wiki/Wyvern_Toxin
+ 709. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 710. https://bg3.wiki/w/images/3/36/COAT_Wyvern_Toxin_Unfaded_Icon.png
+ 711. https://bg3.wiki/wiki/Oil_of_Sharpness
+ 712. https://bg3.wiki/w/images/f/fa/COAT_Oil_of_Sharpness_Unfaded_Icon.png
+ 713. https://bg3.wiki/wiki/Assassin%27s_Blood
+ 714. https://bg3.wiki/w/images/e/e3/COAT_Assassin%27s_Blood_Unfaded_Icon.png
+ 715. https://bg3.wiki/wiki/Wyvern_Poison
+ 716. https://bg3.wiki/w/images/2/2a/COAT_Wyvern_Poison_Unfaded_Icon.png
+ 717. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 718. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+ 719. https://bg3.wiki/w/images/9/97/Movement_Speed_Icon.png
+ 720. https://bg3.wiki/w/images/c/c1/Reaction_Icon.png
+ 721. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 722. https://bg3.wiki/w/images/0/0a/Abilities_Icon.png
+ 723. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 724. https://bg3.wiki/w/images/f/fe/Attack_Save.png
+ 725. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 726. https://bg3.wiki/w/images/1/17/1d4_%2B_1d6_Poison.png
+ 727. https://bg3.wiki/w/images/a/ac/Healing_Icon.png
+ 728. https://bg3.wiki/w/images/8/85/Inspiration_Icon.png
+ 729. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 730. https://bg3.wiki/w/images/7/7c/Alchemy_Icon.png
+ 731. https://bg3.wiki/w/images/7/7e/Attitude_Yellow_Wiki_Icon.png
+ 732. https://bg3.wiki/w/images/2/26/Gold_Icon.png
+ 733. https://bg3.wiki/w/images/0/06/Trader_Map_Icon.png
+ 734. https://bg3.wiki/w/images/0/0f/Attitude_Green_UI_Icon.png
+ 735. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 736. https://bg3.wiki/w/images/e/e7/Magic_Mirror_Unfaded_Icon.png
+ 737. https://bg3.wiki/w/images/5/5b/Camp_Supplies_Icon.png
+ 738. https://bg3.wiki/w/images/c/c1/Common_Chest_A.webp
+ 739. https://bg3.wiki/w/images/0/03/Interactitem_Cupboard_Unfaded.webp
+ 740. https://bg3.wiki/w/images/d/dc/Fog_cloud_Icon.webp
+ 741. https://bg3.wiki/w/images/9/92/Darkvision_Icon.png
+ 742. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 743. https://bg3.wiki/w/images/6/68/Grenade_Icon.png
+ 744. https://bg3.wiki/w/images/b/b1/Lightly_Obscured_Condition_Icon.webp
+ 745. https://bg3.wiki/w/images/1/13/Clear_Area_Condition_Icon.webp
+ 746. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 747. https://bg3.wiki/w/images/8/86/Dungeon_Delver_Resist_Traps_Icon.webp
+ 748. https://bg3.wiki/w/images/e/e5/Amulets_Icon.png
+ 749. https://bg3.wiki/w/images/d/dd/Armour_Icon.png
+ 750. https://bg3.wiki/w/images/a/aa/Cloaks_Icon.png
+ 751. https://bg3.wiki/w/images/4/47/Clothing_Icon.png
+ 752. https://bg3.wiki/w/images/e/e5/Boots_Icon.png
+ 753. https://bg3.wiki/w/images/f/fa/Gloves_Icon.png
+ 754. https://bg3.wiki/w/images/9/99/Helmets_Icon.png
+ 755. https://bg3.wiki/w/images/4/48/Light_Sources_Icon.png
+ 756. https://bg3.wiki/w/images/7/74/Musical_Instruments_Icon.png
+ 757. https://bg3.wiki/w/images/c/c4/Rings_Icon.png
+ 758. https://bg3.wiki/w/images/a/af/Shields_Icon.png
+ 759. https://bg3.wiki/w/images/a/a1/Weapons_Icon.png
+ 760. https://bg3.wiki/w/images/a/af/Consumables_Icon.png
+ 761. https://bg3.wiki/w/images/e/e1/Backpack_A_Unfaded.png
+ 762. https://bg3.wiki/w/images/c/ce/Fishing_Rod_Unfaded.png
+ 763. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+ 764. https://bg3.wiki/w/images/6/6b/Constitution_Small_Icon.png
+ 765. https://bg3.wiki/w/images/d/d1/Dexterity_Small_Icon.png
+ 766. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+ 767. https://bg3.wiki/w/images/4/43/Strength_Small_Icon.png
+ 768. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+ 769. https://bg3.wiki/w/images/5/57/Acrobatics_Icon.png
+ 770. https://bg3.wiki/w/images/e/e0/Animal_Handling_Icon.png
+ 771. https://bg3.wiki/w/images/a/af/Arcana_Icon.png
+ 772. https://bg3.wiki/w/images/3/30/Athletics_Icon.png
+ 773. https://bg3.wiki/w/images/1/1c/Deception_Icon.png
+ 774. https://bg3.wiki/w/images/c/c5/History_Icon.png
+ 775. https://bg3.wiki/w/images/f/f9/Insight_Icon.png
+ 776. https://bg3.wiki/w/images/e/e2/Intimidation_Icon.png
+ 777. https://bg3.wiki/w/images/5/57/Investigation_Icon.png
+ 778. https://bg3.wiki/w/images/8/8f/Medicine_Icon.png
+ 779. https://bg3.wiki/w/images/f/fe/Nature_Icon.png
+ 780. https://bg3.wiki/w/images/9/92/Perception_Icon.png
+ 781. https://bg3.wiki/w/images/f/f3/Performance_Icon.png
+ 782. https://bg3.wiki/w/images/f/f7/Persuasion_Icon.png
+ 783. https://bg3.wiki/w/images/1/1a/Religion_Icon.png
+ 784. https://bg3.wiki/w/images/4/46/Sleight_of_Hand_Icon.png
+ 785. https://bg3.wiki/w/images/b/b9/Stealth_Icon.png
+ 786. https://bg3.wiki/w/images/2/2d/Survival_Icon.png
+ 787. https://bg3.wiki/w/images/8/8c/Guidance_Condition_Icon.webp
+ 788. https://bg3.wiki/w/images/b/b6/Feat_CC_Icon.png
+ 789. https://bg3.wiki/w/images/b/bb/Illithid_Power_Icon.png
+ 790. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 791. https://bg3.wiki/w/images/4/4b/Loviatar%27s_Love_Condition_Icon.webp
+ 792. https://bg3.wiki/w/images/8/81/Prepared_Spells_Icon.webp
+ 793. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+ 794. https://bg3.wiki/w/images/4/4b/Creature_Size_Icon.png
+ 795. https://bg3.wiki/w/images/9/93/Creature_Type_Icon.png
+ 796. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 797. https://bg3.wiki/w/images/2/27/Level_up_icon.webp
+ 798. https://bg3.wiki/w/images/1/1b/SpellSubSelectIndicator.png
+ 799. https://bg3.wiki/w/images/2/2d/Proficiency_Icon.png
+ 800. https://bg3.wiki/w/images/b/bd/Bludgeoning_Resistance_Full.png
+ 801. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+ 802. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+ 803. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+ 804. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+ 805. https://bg3.wiki/w/images/4/44/Class_Fighter_Hotbar_Icon.png
+ 806. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+ 807. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+ 808. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+ 809. https://bg3.wiki/w/images/e/e1/Class_Rogue_Hotbar_Icon.png
+ 810. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+ 811. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+ 812. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+ 813. https://bg3.wiki/w/images/2/2f/Background_Acolyte_Icon.png
+ 814. https://bg3.wiki/w/images/2/29/Background_Charlatan_Icon.png
+ 815. https://bg3.wiki/w/images/6/68/Background_Criminal_Icon.png
+ 816. https://bg3.wiki/w/images/c/c2/Background_Entertainer_Icon.png
+ 817. https://bg3.wiki/w/images/e/ec/Background_Folk_Hero_Icon.png
+ 818. https://bg3.wiki/w/images/3/3d/Background_Guild_Artisan_Icon.png
+ 819. https://bg3.wiki/w/images/8/8c/Background_Haunted_One_Icon.png
+ 820. https://bg3.wiki/w/images/b/b7/Background_Noble_Icon.png
+ 821. https://bg3.wiki/w/images/b/bf/Background_Outlander_Icon.png
+ 822. https://bg3.wiki/w/images/2/2e/Background_Sage_Icon.png
+ 823. https://bg3.wiki/w/images/b/ba/Background_Soldier_Icon.png
+ 824. https://bg3.wiki/w/images/3/39/Background_Urchin_Icon.png
+ 825. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 826. https://bg3.wiki/w/images/1/1a/Race_Drow.png
+ 827. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+ 828. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+ 829. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+ 830. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+ 831. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+ 832. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+ 833. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+ 834. https://bg3.wiki/w/images/6/6c/Race_Human.png
+ 835. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+ 836. https://bg3.wiki/w/images/f/fd/Bahamut_Icon.webp
+ 837. https://bg3.wiki/w/images/b/b3/Corellon_Larethian_Icon.webp
+ 838. https://bg3.wiki/w/images/e/e2/Eilistraee_Icon.webp
+ 839. https://bg3.wiki/w/images/c/ce/Garl_Glittergold_Icon.webp
+ 840. https://bg3.wiki/w/images/c/c3/Gruumsh_Icon.webp
+ 841. https://bg3.wiki/w/images/b/b5/Helm_Icon.webp
+ 842. https://bg3.wiki/w/images/0/05/Ilmater_Icon.webp
+ 843. https://bg3.wiki/w/images/0/04/Laduguer_Icon.webp
+ 844. https://bg3.wiki/w/images/9/95/Lathander_Icon.webp
+ 845. https://bg3.wiki/w/images/0/01/Lolth_Icon.webp
+ 846. https://bg3.wiki/w/images/2/2e/Kelemvor_Icon.webp
+ 847. https://bg3.wiki/w/images/4/4b/Mielikki_Icon.webp
+ 848. https://bg3.wiki/w/images/a/ac/Moradin_Icon.webp
+ 849. https://bg3.wiki/w/images/e/ec/Mystra_Icon.webp
+ 850. https://bg3.wiki/w/images/9/9b/Oghma_Icon.webp
+ 851. https://bg3.wiki/w/images/e/e1/Sel%C3%BBne_Icon.webp
+ 852. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+ 853. https://bg3.wiki/w/images/4/4d/Talos_Icon.webp
+ 854. https://bg3.wiki/w/images/c/c0/Tempus_Icon.webp
+ 855. https://bg3.wiki/w/images/9/9a/Tiamat_Icon.webp
+ 856. https://bg3.wiki/w/images/d/df/Tyr_Icon.webp
+ 857. https://bg3.wiki/w/images/b/ba/Vlaakith_Icon.webp
+ 858. https://bg3.wiki/w/images/a/a9/Yondalla_Icon.webp
+ 859. https://bg3.wiki/

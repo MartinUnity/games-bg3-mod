@@ -34,6 +34,8 @@ GAME = os.environ.get(
 )
 EQUIP = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
                      "ScriptExtender", "Lua", "Server", "Equip.lua")
+POOLS = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
+                     "ScriptExtender", "Lua", "Server", "LootPools.lua")  # generated; Equip.lua needs LOOT_POOLS
 COMMON = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
                       "ScriptExtender", "Lua", "Server", "Common.lua")
 DB = os.path.join(REPO, "mods", "chaos-reinforcements", "Mods", "ChaosReinforcements",
@@ -433,6 +435,7 @@ def run_lua(src):
     rt.execute(real_heavy_level())
     rt.execute(real_race_donor())
     rt.execute(open(DB, encoding="utf-8").read())  # real pool entries for the obs032 regressions
+    rt.execute(open(POOLS, encoding="utf-8").read())  # generated LOOT_POOLS/LOOT_SCROLL_LEVELS (Equip.lua draw data)
     g = rt.globals()
     g["__SRC"] = src
     g["__EXPORT"] = EXPORT

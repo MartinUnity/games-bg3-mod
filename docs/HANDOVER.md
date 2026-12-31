@@ -2,6 +2,20 @@
 
 ## Open right now
 
+- **v4.9 RELEASE PREPARED (2026-12-31, branch `release/v4.9`, publish authorized by
+  owner).** Loot-band redesign D1–D5 (root cause + spec + implementation history in
+  `docs/loot-redesign.md`; owner-curated pools in `tools/db_loot.csv`) is built and
+  verified: meta.lsx Version64 bumped to 4.9.0.0 (commit `142cbf3`), both variant paks
+  built with `--audit-strict` (audits PASS), extraction/diff verification green (delta
+  vs v4.8.1 = exactly 9 intended entries per variant; `.lsf` diffs proven pure repack
+  artifacts via round-trips; strict audits 0 findings + staged treasure 0/0 on both
+  extracted trees), `install/` refreshed, both release zips assembled + verified, notes
+  in `install/README.md` + `build/v4.9-release/verification.md`. Candidates: Core
+  868,388 B SHA256 `25e9ac34…`, Extended 902,778 B SHA256 `1a529f13…`. Next: push +
+  PR + merge + tag v4.9 + GitHub release (owner say-so given), then profile install
+  needs FRESH owner approval with BG3 closed (ask which variant; previous install was
+  Extended v4.8.1). No live pass for the v4.9 loot changes yet. Phase-2 loot budget
+  (wiki-cost axis) still parked in backlog.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's

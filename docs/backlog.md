@@ -1254,6 +1254,11 @@ approximate it. Also queued:
   weapon (name-pattern role guess + ST_SimpleRangedWeapons/Martial + _1 at tier 4) —
   ✅ bow + elemental arrows CONFIRMED used in-game (owner, 2026-11-11; see playtest item);
 - chaos fodder tables: `ST_RandomPotion`, `ST_RandomConsumable`, `ST_Throwable`.
+- **loot budget per mob (owner idea 2026-12-30, parked as phase 2 of the loot-redesign)** —
+  price support items (vanilla `ValueLevel` vs our band — axis undecided, see
+  `docs/loot-redesign.md` §2 tension note) and let each mob "buy" items until its budget
+  is spent, within the bands its member-level clamp enables. Do AFTER the D1–D5 band
+  redesign ships; spec and open questions in `docs/loot-redesign.md` §5.
 - **support-slot playtest** (v3.21 shipped the slot; ⚠️ needs in-game confirmation): does NPC
   AI actually **use** the new items — scrolls (`LOOT_SCROLL_*` cast without knowing the spell?),
   special arrows (ammo consumed? bow picked up from `ST_SimpleRangedWeapons` and fired?),

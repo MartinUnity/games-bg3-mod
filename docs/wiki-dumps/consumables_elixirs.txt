@@ -1,0 +1,1689 @@
+   #[1]Edit [2]bg3.wiki (en) [3]bg3.wiki Atom feed
+
+   Ad placeholder
+
+Elixirs
+
+   From bg3.wiki
+   [4]Jump to navigation [5]Jump to search
+   [6][300px-Alchemy_Elixirs_Menu_B.png.webp] An elixir being inspected
+   from the [7]Alchemy window
+
+   Elixirs are consumable items which can be consumed as a [8]bonus action
+   to apply a variety of beneficial effects, similar to [9]potions. Unlike
+   potions, the effects of an elixir last until either taking a long rest
+   or drinking another elixir. Many elixirs can be created with
+   [10]Alchemy.
+
+   A character can only benefit from the effects of one elixir at a time:
+   in most cases, drinking an elixir immediately cancels any active
+   effects of one previously consumed.
+
+   Other activities can cause elixir benefits to end, such as praying at
+   the altar to [11]Shar  [12]Shar in the [13]Gauntlet of Shar.
+   [ ]
+
+Contents
+
+     * [14]1 How elixirs work
+     * [15]2 List of Arcane Cultivation Elixirs
+     * [16]3 List of Resistance Elixirs
+     * [17]4 List of Strength Elixirs
+     * [18]5 List of other Elixirs
+     * [19]6 List of Sanguine Elixirs
+     * [20]7 Terminology Note
+     * [21]8 Notes
+
+How elixirs work[[22]edit section | [23]visual editor]
+
+     * Elixirs can be consumed using a  [24]Bonus Action to grant an
+       effect to a single creature.
+     * Summoned creatures can also consume elixirs by drinking a potion
+       which (for example) lies on the ground.
+     * Only some elixirs can be thrown; they are specified in the tables
+       below. When thrown, the effect can be applied to multiple
+       creatures.
+     * The effect(s) of an elixir last until long rest. The only exception
+       is the  [25]Elixir of Universal Resistance, which has a duration of
+       10 turns.
+     * Only one elixir can be applied at a time. Drinking another one
+       overwrites the previous elixir, though there are some exceptions:
+          + The Arcane Acuity from  [26]Elixir of Battlemage's Power lasts
+            for 3 turns after using another elixir.
+          + The extra hit points from  [27]Elixir of Bloodlust and
+             [28]Elixir of Heroism remain after using another elixir.
+          +  [29]Potion of Animal Speaking and  [30]Potion of Mind Reading
+            act like elixirs in the sense that they last until long rest.
+            However, they do not overwrite other elixirs or potions.
+          + An  [31]Elixir of Arcane Cultivation first increases the
+            maximum number of level 1 spell slots by one, and then refills
+            one level 1 spell slot. After using another elixir, only the
+            maximum number of spell slots is returned to normal.
+            Therefore, if the drinker already had an empty level 1 spell
+            slot before using the Elixir of Arcane Cultivation, the spell
+            slot remains filled. The same is true for spell slots of
+            higher levels when using a  [32]Greater Elixir of Arcane
+            Cultivation,  [33]Superior Elixir of Arcane Cultivation, or
+             [34]Supreme Elixir of Arcane Cultivation.
+
+List of Arcane Cultivation Elixirs[[35]edit section | [36]visual editor]
+
+   CAPTION: [32px-Elixir_Icon.png.webp] List of Arcane Cultivation Elixirs
+
+   Name Ingredient Value Trade Level^[37][1] Throwable Effect
+   [38]Elixir of Arcane Cultivation  [39]Weavemoss 20 1 No Gain an
+   additional  [40]Level 1 Spell Slot
+   [41]Greater Elixir of Arcane Cultivation  [42]Laculite 30 1 No Gain an
+   additional  [43]Level 2 Spell Slot
+   [44]Superior Elixir of Arcane Cultivation  [45]Night Orchid 65 6 No
+   Gain an additional  [46]Level 3 Spell Slot
+   [47]Supreme Elixir of Arcane Cultivation  [48]Beholder Iris 160 9 No
+   Gain an additional  [49]Level 4 Spell Slot
+
+List of Resistance Elixirs[[50]edit section | [51]visual editor]
+
+   CAPTION: [32px-Elixir_Icon.png.webp] List of Resistance Elixirs
+
+   Name Ingredient Value Trade Level^[52][1] Throwable Effect
+   [53]Elixir of Acid Resistance   Not craftable 10 –^[54][2] Yes Acid
+   ⁠[55]Acid [56]Resistance
+   [57]Elixir of Cold Resistance   Not craftable 10 –^[58][2] Yes Cold
+   ⁠[59]Cold [60]Resistance
+   [61]Elixir of Fire Resistance  [62]Dragon Egg Mushroom 13 1 Yes Fire
+   ⁠[63]Fire [64]Resistance
+   [65]Elixir of Lightning Resistance  [66]Broken Machinery 20 1 Yes
+   Lightning ⁠[67]Lightning [68]Resistance
+   [69]Elixir of Necrotic Resistance  [70]Black Oleander 25 6^[71][3]
+   Yes^[72][4] Necrotic ⁠[73]Necrotic [74]Resistance
+   [75]Elixir of Poison Resistance  [76]Mud Mephit Wing 16 1 Yes Poison
+   ⁠[77]Poison [78]Resistance
+   [79]Elixir of Psychic Resistance  [80]Intellect Devourer Cerebellum 100
+   1 Yes^[81][4] Psychic ⁠[82]Psychic [83]Resistance
+   [84]Elixir of Radiant Resistance   Not craftable 10 9 Yes Radiant
+   ⁠[85]Radiant [86]Resistance
+   [87]Elixir of Universal Resistance  [88]Divine Bone Shard 200 1^[89][5]
+   No [90]Resistance to all Damage Types^[91][6]
+
+   Though the  [92]Elixir of Force Resistance and  [93]Elixir of Thunder
+   Resistance exist in the game files, they cannot be found anywhere in
+   the game.
+
+List of Strength Elixirs[[94]edit section | [95]visual editor]
+
+   CAPTION: [32px-Elixir_Icon.png.webp] List of Strength Elixirs
+
+   Name Ingredient Value Trade Level^[96][1] Throwable Effect
+   [97]Elixir of Cloud Giant Strength  [98]Cloud Giant Finger 160 9 Yes,
+   with AOE, but only 10 turns^[99][7] Increase your [100]Strength to 27
+   until Long Rest
+   [101]Elixir of Hill Giant Strength  [102]Hill Giant Finger 30 1 Yes,
+   with AOE, but only 10 turns^[103][7] Increase your [104]Strength to 21
+   until Long Rest
+
+List of other Elixirs[[105]edit section | [106]visual editor]
+
+   CAPTION: [32px-Elixir_Icon.png.webp] List of other Elixirs
+
+   Name Ingredient Value Trade Level^[107][1] Throwable Effect
+   [108]Elixir of Barkskin  [109]Wood Bark 30 1 No
+     * Increases your [110]Armour Class  [111]Armour Class to 16
+
+   [112]Elixir of Battlemage's Power  [113]Gauth Eyestalk 65 6 No
+     * Gain [114]Arcane Acuity  [115]Arcane Acuity for 3 turns.
+
+   [116]Elixir of Bloodlust  [117]Worg Fang 25 1 No
+     * Once per turn when you kill a foe, you gain 5 temporary hit points
+        5 [118]temporary hit points and an additional  [119]Action
+
+   [120]Elixir of Darkvision  [121]Crystalline Lens 25 1 No
+     * Gain the effects of [122]Darkvision  [123]Darkvision
+
+   [124]Elixir of Guileful Movement  [125]Ochre Jelly Slime 40 6 No
+     * Gain the effects of [126]Freedom of Movement  [127]Freedom of
+       Movement
+
+   [128]Elixir of Heroism  [129]Pegasus Feather 30 1 No
+     * Gain [31px-D4_Physical.png.webp] +1d4 bonus to Attack Roll
+        [130]Attack Rolls and Saving Throw  [131]Saving Throws.
+     * Gain 10 temporary hit points  10 [132]temporary hit points.
+
+   [133]Elixir of Peerless Focus  [134]Belladonna 20 1 No
+     * Gain [135]Advantage  [136]Advantage on [137]Concentration
+        [138]Concentration saves and against being [139]Charmed
+        [140]Charmed
+     * Magic can't put you to [141]Sleep  [142]Sleep
+
+   [143]Elixir of See Invisibility  [144]Nothic Eye 40 6 No
+     * Gain [145]See Invisibility  [146]See Invisibility
+
+   [147]Elixir of the Colossus  [148]Chasm Creeper 25 1 No
+     * Gain the effects of [149]Enlarged  [150]Enlarged
+
+   [151]Elixir of Viciousness  [152]Shadowroot Sac 50 6 No
+     * The number you need to roll to land a [153]Critical Hit is reduced
+       by 1
+
+   [154]Elixir of Vigilance  [155]Hook 25 1 No
+     * Gain a +5 bonus to [156]Initiative  [157]Initiative
+     * You can't be [158]Surprised  [159]Surprised
+
+   [160]Tadpole Elixir  [161]Tongue of Madness 30 –^[162][2] No
+     * Gain [163]Psionic Weakening  [164]Psionic Weakening and
+       [165]Psionic Enrichment  [166]Psionic Enrichment
+
+List of Sanguine Elixirs[[167]edit section | [168]visual editor]
+
+   These elixirs cannot be crafted and are not sold by normal merchants.
+   They can only be obtained by giving blood samples to [169]Araj Oblodra
+    [170]Araj Oblodra. Each party member and [171]hireling can only do
+   this once, so the number available is limited. These elixirs do not
+   replace regular elixirs when drunk, nor do they replace elixirs from
+   the blood of different races, meaning several of them can be used
+   simultaneously.
+
+   CAPTION: [32px-Elixir_Icon.png.webp] List of Sanguine Elixirs
+
+   Name Race Value Effect
+   [172]Elixir of Dragonborn Prowess: Acid [173]Dragonborn
+    [174]Dragonborn
+   (Black/Copper) 10
+     * Gain [175]Advantage  [176]Advantage on [177]Intimidation and
+       [178]Persuasion checks
+     * Acid ⁠[179]Acid [180]Resistance
+     * Can cast [181]Melf's Acid Arrow  [182]Melf's Acid Arrow once
+
+   [183]Elixir of Dragonborn Prowess: Fire [184]Dragonborn
+    [185]Dragonborn
+   (Brass/Gold/Red) 10
+     * Gain [186]Advantage  [187]Advantage on [188]Intimidation and
+       [189]Persuasion checks
+     * Fire ⁠[190]Fire [191]Resistance
+     * Can cast [192]Fireball  [193]Fireball once
+
+   [194]Elixir of Dragonborn Prowess: Frost [195]Dragonborn
+    [196]Dragonborn
+   (Silver/White) 10
+     * Gain [197]Advantage  [198]Advantage on [199]Intimidation and
+       [200]Persuasion checks
+     * Cold ⁠[201]Cold [202]Resistance
+     * Can cast [203]Ice Storm  [204]Ice Storm once
+
+   [205]Elixir of Dragonborn Prowess: Lightning [206]Dragonborn
+    [207]Dragonborn
+   (Blue/Bronze) 10
+     * Gain [208]Advantage  [209]Advantage on [210]Intimidation and
+       [211]Persuasion checks
+     * Lightning ⁠[212]Lightning [213]Resistance
+     * Can cast [214]Lightning Bolt  [215]Lightning Bolt once
+
+   [216]Elixir of Dragonborn Prowess: Poison [217]Dragonborn
+    [218]Dragonborn
+   (Green) 10
+     * Gain [219]Advantage  [220]Advantage on [221]Intimidation and
+       [222]Persuasion checks
+     * Poison ⁠[223]Poison [224]Resistance
+     * Can cast [225]Ray of Sickness  [226]Ray of Sickness once
+
+   [227]Elixir of Dwarven Resilience [228]Dwarf  [229]Dwarf^[230][8] 10
+     * Add your Proficiency Modifier to [231]Saving Throws until you
+       succeed on 3 of them
+
+   [232]Elixir of Elven Elegance [233]Elf  [234]Elf^[235][9] 10
+     * Gain 10m of [236]movement speed
+     * Gain [237]Darkvision  [238]Darkvision
+     * Immune to being [239]Charmed  [240]Charmed
+
+   [241]Elixir of Githyanki Providence [242]Githyanki  [243]Githyanki 10
+     * Can cast [244]Misty Step  [245]Misty Step once
+     * Can cast [246]Enhance Leap  [247]Enhance Leap once
+     * Can cast [248]Blur  [249]Blur once
+
+   [250]Elixir of Gnomish Ingenuity [251]Gnome  [252]Gnome 10
+     * Gain [253]Proficiency in Sleight of Hand [254]checks and can cast
+       [255]Knock  [256]Knock
+
+   [257]Elixir of Half-Elven Healing [258]Half-Elf  [259]Half-Elf 10
+     * Regain hit points  [260]hit points equal to your [261]Constitution
+       score.
+
+   (This is an instantaneous effect, more like a potion than an elixir.)
+   [262]Elixir of Half-Orcish Fury [263]Half-Orc  [264]Half-Orc 10
+     * The next time you are [265]Downed  [266]Downed, you instead drop to
+       1 hit point
+
+   [267]Elixir of Halfling Luck [268]Halfling  [269]Halfling 10
+     * Gain [270]Advantage on [271]Skill Checks
+
+   [272]Elixir of Human Versatility [273]Human  [274]Human 10
+     * Gain [275]Proficiency in all [276]skills
+
+   [277]Elixir of Tiefling Vice [278]Tiefling  [279]Tiefling 10
+     * Can cast [280]Thaumaturgy  [281]Thaumaturgy once
+     * Can cast [282]Hellish Rebuke  [283]Hellish Rebuke once
+     * Can cast [284]Burning Hands  [285]Burning Hands once
+     * Can cast [286]Flame Blade  [287]Flame Blade once
+
+Terminology Note[[288]edit section | [289]visual editor]
+
+   In-game, "potion" is used as a general category of liquid consumables
+   that includes the more specific categories of [290]potions,
+   [291]coatings, and elixirs, which are highlighted in tooltips. Only
+   consumables labelled as "elixirs" follow the specific rules mentioned
+   above.
+
+   In the tabletop game, "elixir" is just a word used to name particularly
+   powerful potions, and a few potions in Baldur's Gate 3 follow this
+   convention and function as regular potions. These "false elixirs" are
+   included in the [292]potions page.
+
+Notes[[293]edit section | [294]visual editor]
+
+    1. ↑ ^[295]1.0 ^[296]1.1 ^[297]1.2 ^[298]1.3 Trade level means here
+       the level requirement for buying the consumable item.
+    2. ↑ ^[299]2.0 ^[300]2.1 ^[301]2.2 This item is not sold by any
+       trader.
+    3. [302]↑ Elixir of Necrotic Resistance can be bought from [303]Vicar
+       Humbletoes  [304]Vicar Humbletoes at level 1.
+    4. ↑ ^[305]4.0 ^[306]4.1 The area of effect when throwing the Elixir
+       of Necrotic Resistance or Elixir of Psychic Resistance does not
+       highlight affected characters like it does other resistance
+       potions, but throwing still applies the elixir.
+    5. [307]↑ Potion of Universal Resistance can only be bought from
+       [308]Skittle  [309]Skittle or [310]Vicar Humbletoes  [311]Vicar
+       Humbletoes
+    6. [312]↑ Despite having "Elixir" in the name, this item behaves like
+       a regular [313]potion. Its effect lasts only 10 rounds, and does
+       not overwrite other elixirs.
+    7. ↑ ^[314]7.0 ^[315]7.1 At least as of Patch 7, the tooltip for Cloud
+       Giant (but not Hill Giant) Strength says "This elixir can be thrown
+       at at target to apply its effects."
+    8. [316]↑ Duergar also get this elixir, as they are a dwarven subrace.
+    9. [317]↑ [318]Drow also get this elixir, as they were once an elven
+       subrace. Drow are generally considered a subrace of elves, formerly
+       known as dark elves, but they have distinct cultural and societal
+       traits which set them apart from other elven subraces. In some
+       contexts (especially in this game and more recent editions of
+       Dungeons & Dragons) they are treated as a separate race due to
+       their unique characteristics and history.
+
+   Gameplay
+     * [319]v
+     * [320]t
+     * [321]e
+
+   [322]Gameplay mechanics
+   [323]Turn-based
+     * [324]Actions  [325]Actions
+     * [326]Initiative  [327]Initiative
+     * [328]Movement speed  [329]Movement speed
+     * [330]Reactions  [331]Reactions
+     * [332]Resources  [333]Resources
+
+   [334]Dice rolls
+     * [335]Abilities  [336]Abilities
+     * [337]Advantage  [338]Advantage
+     * [339]Attacks  [340]Attacks
+     * [341]Concentration  [342]Concentration
+     * [343]Damage  [344]Damage
+          + [345]Critical Hit
+          + [346]Mechanics
+     * [347]Healing  [348]Healing
+     * [349]Inspiration  [350]Inspiration
+     * [351]Saving throw  [352]Saving throw
+
+   [353]Downtime
+     * [354]Alchemy  [355]Alchemy
+     * [356]Approval  [357]Approval
+          + [358]Dialogue
+          + [359]Romance
+          + [360]Tags
+     * [361]Barter  [362]Barter
+          + [363]Traders  [364]Traders • [365]Trading and item pricing
+          + [366]Attitude  [367]Attitude
+
+   [368]Campsite
+     * [369]Camp Events  [370]Camp Events
+          + [371]Act One
+          + [372]Act Two
+          + [373]Act Three
+     * [374]Magic Mirror  [375]Magic Mirror
+     * [376]Resting  [377]Resting
+     * [378]Traveller's Chest  [379]Traveller's Chest
+     * [380]Withers' Wardrobe of Wayward Friends  [381]Withers' Wardrobe
+       of Wayward Friends
+
+   [382]Environment
+     * [383]Clouds  [384]Clouds
+     * [385]Darkvision  [386]Darkvision
+     * [387]Difficult Terrain  [388]Difficult Terrain
+     * [389]High Ground  [390]High Ground
+     * [391]Obscurity  [392]Obscurity
+     * [393]Sight  [394]Sight
+     * [395]Surfaces  [396]Surfaces
+     * [397]Traps  [398]Traps
+
+   [399]Items
+   [400]Equipment
+     * [401]Amulets  [402]Amulets
+     * [403]Armour  [404]Armour
+     * [405]Cloaks  [406]Cloaks
+     * [407]Clothing  [408]Clothing
+     * [409]Footwear  [410]Footwear
+     * [411]Handwear  [412]Handwear
+     * [413]Headwear  [414]Headwear
+     * [415]Light Sources  [416]Light Sources
+     * [417]Musical Instruments  [418]Musical Instruments
+     * [419]Rings  [420]Rings
+     * [421]Shields  [422]Shields
+     * [423]Weapons  [424]Weapons
+
+   [425]Other
+     * [426]Consumables  [427]Consumables
+          + [428]Arrows
+          + [429]Coatings
+          + [430]Dyes
+          + Elixirs
+          + [431]Grenades
+          + [432]Potions
+          + [433]Scrolls
+     * [434]Containers  [435]Containers
+     * [436]Miscellaneous  [437]Miscellaneous
+
+     * [438]v
+     * [439]t
+     * [440]e
+
+   [441]Creature statistics
+   [442]Ability scores
+     * [443]Charisma  [444]Charisma
+     * [445]Constitution  [446]Constitution
+     * [447]Dexterity  [448]Dexterity
+     * [449]Intelligence  [450]Intelligence
+     * [451]Strength  [452]Strength
+     * [453]Wisdom  [454]Wisdom
+
+   [455]Skills
+     * [456]Acrobatics  [457]Acrobatics
+     * [458]Animal Handling  [459]Animal Handling
+     * [460]Arcana  [461]Arcana
+     * [462]Athletics  [463]Athletics
+     * [464]Deception  [465]Deception
+     * [466]History  [467]History
+     * [468]Insight  [469]Insight
+     * [470]Intimidation  [471]Intimidation
+     * [472]Investigation  [473]Investigation
+     * [474]Medicine  [475]Medicine
+     * [476]Nature  [477]Nature
+     * [478]Perception  [479]Perception
+     * [480]Performance  [481]Performance
+     * [482]Persuasion  [483]Persuasion
+     * [484]Religion  [485]Religion
+     * [486]Sleight of Hand  [487]Sleight of Hand
+     * [488]Stealth  [489]Stealth
+     * [490]Survival  [491]Survival
+
+   [492]Features
+     * [493]Conditions  [494]Conditions
+     * [495]Feats  [496]Feats
+     * [497]Illithid powers  [498]Illithid powers
+     * [499]Passive features  [500]Passive features
+     * [501]Permanent bonuses  [502]Permanent bonuses
+     * [503]Spells  [504]Spells
+          + [505]List
+
+   Other
+     * [506]Armour Class  [507]Armour Class
+     * [508]Creature sizes  [509]Creature sizes
+     * [510]Creature types  [511]Creature types
+     * [512]Hit points  [513]Hit points
+     * [514]Experience  [515]Experience
+     * [516]Point Buy  [517]Point Buy
+     * [518]Proficiency  [519]Proficiency
+     * [520]Resistances  [521]Resistances
+
+     * [522]v
+     * [523]t
+     * [524]e
+
+   [525]Character creation
+   [526]Classes
+     * [527]Barbarian  [528]Barbarian
+     * [529]Bard  [530]Bard
+     * [531]Cleric  [532]Cleric
+     * [533]Druid  [534]Druid
+     * [535]Fighter  [536]Fighter
+     * [537]Monk  [538]Monk
+     * [539]Paladin  [540]Paladin
+     * [541]Ranger  [542]Ranger
+     * [543]Rogue  [544]Rogue
+     * [545]Sorcerer  [546]Sorcerer
+     * [547]Warlock  [548]Warlock
+     * [549]Wizard  [550]Wizard
+
+   [551]Backgrounds
+     * [552]Acolyte  [553]Acolyte
+     * [554]Charlatan  [555]Charlatan
+     * [556]Criminal  [557]Criminal
+     * [558]Entertainer  [559]Entertainer
+     * [560]Folk Hero  [561]Folk Hero
+     * [562]Guild Artisan  [563]Guild Artisan
+     * [564]Haunted One  [565]Haunted One
+     * [566]Noble  [567]Noble
+     * [568]Outlander  [569]Outlander
+     * [570]Sage  [571]Sage
+     * [572]Soldier  [573]Soldier
+     * [574]Urchin  [575]Urchin
+
+   [576]Races
+     * [577]Dragonborn  [578]Dragonborn
+     * [579]Drow  [580]Drow
+     * [581]Dwarf  [582]Dwarf
+     * [583]Elf  [584]Elf
+     * [585]Githyanki  [586]Githyanki
+     * [587]Gnome  [588]Gnome
+     * [589]Half-Elf  [590]Half-Elf
+     * [591]Half-Orc  [592]Half-Orc
+     * [593]Halfling  [594]Halfling
+     * [595]Human  [596]Human
+     * [597]Tiefling  [598]Tiefling
+
+   [599]Deities
+     * [600]Bahamut  [601]Bahamut
+     * [602]Corellon Larethian  [603]Corellon Larethian
+     * [604]Eilistraee  [605]Eilistraee
+     * [606]Garl Glittergold  [607]Garl Glittergold
+     * [608]Gruumsh  [609]Gruumsh
+     * [610]Helm  [611]Helm
+     * [612]Ilmater  [613]Ilmater
+     * [614]Laduguer  [615]Laduguer
+     * [616]Lathander  [617]Lathander
+     * [618]Lolth  [619]Lolth
+     * [620]Kelemvor  [621]Kelemvor
+     * [622]Mielikki  [623]Mielikki
+     * [624]Moradin  [625]Moradin
+     * [626]Mystra  [627]Mystra
+     * [628]Oghma  [629]Oghma
+     * [630]Selûne  [631]Selûne
+     * [632]Shar  [633]Shar
+     * [634]Talos  [635]Talos
+     * [636]Tempus  [637]Tempus
+     * [638]Tiamat  [639]Tiamat
+     * [640]Tyr  [641]Tyr
+     * [642]Vlaakith  [643]Vlaakith
+     * [644]Yondalla  [645]Yondalla
+
+   Spotted an issue with this page? [646]Leave a comment! Note that your
+   IP address will be publicly logged unless you [647]create an account.
+   You can also [648]edit the page to fix the issue. See [649]How to
+   Contribute to get started, and maybe [650]join our Discord so we can
+   coordinate our efforts.
+
+   Retrieved from
+   "[651]https://bg3.wiki/w/index.php?title=Elixirs&oldid=425971"
+
+   [652]Categories:
+     * [653]Consumables
+     * [654]Gameplay mechanics
+     * [655]Items
+
+Navigation menu
+
+Personal tools
+
+     * Not logged in
+     * [656]Talk
+     * [657]Contributions
+     * [658]Create account
+     * [659]Log in
+
+Namespaces
+
+     * [660]Page
+     * [661]Discussion
+
+   [ ] English
+
+Views
+
+     * [662]Read
+     * [663]Edit page
+     * [664]Visual editor
+     * [665]View history
+
+   [ ] More
+
+Search
+
+   ____________________ Search Go
+
+Navigation
+
+     * [666]Main page
+     * [667]Help index
+     * [668]Learn to edit
+     * [669]Navigation
+     * [670]Guides
+     * [671]Modding
+     * [672]Upload file
+     * [673]Discord
+     * [674]Backups
+
+Special
+
+     * [675]Recent changes
+     * [676]Newly added files
+     * [677]Special pages
+     * [678]Random page
+     * [679]Maintenance
+     * [680]Version
+
+Tools
+
+     * [681]What links here
+     * [682]Related changes
+     * [683]Special pages
+     * [684]Printable version
+     * [685]Permanent link
+     * [686]Page information
+     * [687]Cargo data
+
+Advertisement
+
+     * [688]About ads on bg3.wiki
+     * [689]Please report bad ads
+
+   Ad placeholder
+
+     * This page was last edited on 14 September 2026, at 10:47.
+     * Content is available under [690]CC BY-NC-SA 4.0 or CC BY-SA 4.0;
+       please see the linked page for details.
+
+     * [691]Privacy policy
+     * [692]About bg3.wiki
+     * [693]Copyrights
+     * [694]Mobile view
+
+     * [695]Powered by MediaWiki
+
+References
+
+   Visible links:
+   1. https://bg3.wiki/w/index.php?title=Elixirs&action=edit
+   2. https://bg3.wiki/w/rest.php/v1/search
+   3. https://bg3.wiki/w/index.php?title=Special:RecentChanges&feed=atom
+   4. https://bg3.wiki/wiki/Elixirs#mw-head
+   5. https://bg3.wiki/wiki/Elixirs#searchInput
+   6. https://bg3.wiki/wiki/File:Alchemy_Elixirs_Menu_B.png
+   7. https://bg3.wiki/wiki/Alchemy
+   8. https://bg3.wiki/wiki/Bonus_action
+   9. https://bg3.wiki/wiki/Potions
+  10. https://bg3.wiki/wiki/Alchemy
+  11. https://bg3.wiki/wiki/Shar
+  12. https://bg3.wiki/wiki/Shar
+  13. https://bg3.wiki/wiki/Gauntlet_of_Shar
+  14. https://bg3.wiki/wiki/Elixirs#How_elixirs_work
+  15. https://bg3.wiki/wiki/Elixirs#List_of_Arcane_Cultivation_Elixirs
+  16. https://bg3.wiki/wiki/Elixirs#List_of_Resistance_Elixirs
+  17. https://bg3.wiki/wiki/Elixirs#List_of_Strength_Elixirs
+  18. https://bg3.wiki/wiki/Elixirs#List_of_other_Elixirs
+  19. https://bg3.wiki/wiki/Elixirs#List_of_Sanguine_Elixirs
+  20. https://bg3.wiki/wiki/Elixirs#Terminology_Note
+  21. https://bg3.wiki/wiki/Elixirs#Notes
+  22. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=1
+  23. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=1
+  24. https://bg3.wiki/wiki/Resources#Bonus_Action
+  25. https://bg3.wiki/wiki/Elixir_of_Universal_Resistance
+  26. https://bg3.wiki/wiki/Elixir_of_Battlemage's_Power
+  27. https://bg3.wiki/wiki/Elixir_of_Bloodlust
+  28. https://bg3.wiki/wiki/Elixir_of_Heroism
+  29. https://bg3.wiki/wiki/Potion_of_Animal_Speaking
+  30. https://bg3.wiki/wiki/Potion_of_Mind_Reading
+  31. https://bg3.wiki/wiki/Elixir_of_Arcane_Cultivation
+  32. https://bg3.wiki/wiki/Greater_Elixir_of_Arcane_Cultivation
+  33. https://bg3.wiki/wiki/Superior_Elixir_of_Arcane_Cultivation
+  34. https://bg3.wiki/wiki/Supreme_Elixir_of_Arcane_Cultivation
+  35. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=2
+  36. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=2
+  37. https://bg3.wiki/wiki/Elixirs#cite_note-trade_level-1
+  38. https://bg3.wiki/wiki/Elixir_of_Arcane_Cultivation
+  39. https://bg3.wiki/wiki/Weavemoss
+  40. https://bg3.wiki/wiki/Spells#Spell_slots
+  41. https://bg3.wiki/wiki/Greater_Elixir_of_Arcane_Cultivation
+  42. https://bg3.wiki/wiki/Laculite
+  43. https://bg3.wiki/wiki/Spells#Spell_slots
+  44. https://bg3.wiki/wiki/Superior_Elixir_of_Arcane_Cultivation
+  45. https://bg3.wiki/wiki/Night_Orchid
+  46. https://bg3.wiki/wiki/Spells#Spell_slots
+  47. https://bg3.wiki/wiki/Supreme_Elixir_of_Arcane_Cultivation
+  48. https://bg3.wiki/wiki/Beholder_Iris
+  49. https://bg3.wiki/wiki/Spells#Spell_slots
+  50. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=3
+  51. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=3
+  52. https://bg3.wiki/wiki/Elixirs#cite_note-trade_level-1
+  53. https://bg3.wiki/wiki/Elixir_of_Acid_Resistance
+  54. https://bg3.wiki/wiki/Elixirs#cite_note-not_for_sale-2
+  55. https://bg3.wiki/wiki/Acid
+  56. https://bg3.wiki/wiki/Resistance
+  57. https://bg3.wiki/wiki/Elixir_of_Cold_Resistance
+  58. https://bg3.wiki/wiki/Elixirs#cite_note-not_for_sale-2
+  59. https://bg3.wiki/wiki/Cold
+  60. https://bg3.wiki/wiki/Resistance
+  61. https://bg3.wiki/wiki/Elixir_of_Fire_Resistance
+  62. https://bg3.wiki/wiki/Dragon_Egg_Mushroom
+  63. https://bg3.wiki/wiki/Fire
+  64. https://bg3.wiki/wiki/Resistance
+  65. https://bg3.wiki/wiki/Elixir_of_Lightning_Resistance
+  66. https://bg3.wiki/wiki/Broken_Machinery
+  67. https://bg3.wiki/wiki/Lightning
+  68. https://bg3.wiki/wiki/Resistance
+  69. https://bg3.wiki/wiki/Elixir_of_Necrotic_Resistance
+  70. https://bg3.wiki/wiki/Black_Oleander
+  71. https://bg3.wiki/wiki/Elixirs#cite_note-can_be_bought_earlier-3
+  72. https://bg3.wiki/wiki/Elixirs#cite_note-no_highlight-4
+  73. https://bg3.wiki/wiki/Necrotic
+  74. https://bg3.wiki/wiki/Resistance
+  75. https://bg3.wiki/wiki/Elixir_of_Poison_Resistance
+  76. https://bg3.wiki/wiki/Mud_Mephit_Wing
+  77. https://bg3.wiki/wiki/Poison
+  78. https://bg3.wiki/wiki/Resistance
+  79. https://bg3.wiki/wiki/Elixir_of_Psychic_Resistance
+  80. https://bg3.wiki/wiki/Intellect_Devourer_Cerebellum
+  81. https://bg3.wiki/wiki/Elixirs#cite_note-no_highlight-4
+  82. https://bg3.wiki/wiki/Psychic
+  83. https://bg3.wiki/wiki/Resistance
+  84. https://bg3.wiki/wiki/Elixir_of_Radiant_Resistance
+  85. https://bg3.wiki/wiki/Radiant
+  86. https://bg3.wiki/wiki/Resistance
+  87. https://bg3.wiki/wiki/Elixir_of_Universal_Resistance
+  88. https://bg3.wiki/wiki/Divine_Bone_Shard
+  89. https://bg3.wiki/wiki/Elixirs#cite_note-only_availabe-5
+  90. https://bg3.wiki/wiki/Resistance
+  91. https://bg3.wiki/wiki/Elixirs#cite_note-6
+  92. https://bg3.wiki/wiki/Elixir_of_Force_Resistance
+  93. https://bg3.wiki/wiki/Elixir_of_Thunder_Resistance
+  94. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=4
+  95. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=4
+  96. https://bg3.wiki/wiki/Elixirs#cite_note-trade_level-1
+  97. https://bg3.wiki/wiki/Elixir_of_Cloud_Giant_Strength
+  98. https://bg3.wiki/wiki/Cloud_Giant_Finger
+  99. https://bg3.wiki/wiki/Elixirs#cite_note-patch_7_throw-7
+ 100. https://bg3.wiki/wiki/Strength
+ 101. https://bg3.wiki/wiki/Elixir_of_Hill_Giant_Strength
+ 102. https://bg3.wiki/wiki/Hill_Giant_Finger
+ 103. https://bg3.wiki/wiki/Elixirs#cite_note-patch_7_throw-7
+ 104. https://bg3.wiki/wiki/Strength
+ 105. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=5
+ 106. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=5
+ 107. https://bg3.wiki/wiki/Elixirs#cite_note-trade_level-1
+ 108. https://bg3.wiki/wiki/Elixir_of_Barkskin
+ 109. https://bg3.wiki/wiki/Wood_Bark
+ 110. https://bg3.wiki/wiki/Armour_Class
+ 111. https://bg3.wiki/wiki/Armour_Class
+ 112. https://bg3.wiki/wiki/Elixir_of_Battlemage's_Power
+ 113. https://bg3.wiki/wiki/Gauth_Eyestalk
+ 114. https://bg3.wiki/wiki/Arcane_Acuity
+ 115. https://bg3.wiki/wiki/Arcane_Acuity
+ 116. https://bg3.wiki/wiki/Elixir_of_Bloodlust
+ 117. https://bg3.wiki/wiki/Worg_Fang
+ 118. https://bg3.wiki/wiki/Temporary_Hit_Points
+ 119. https://bg3.wiki/wiki/Resources#Action
+ 120. https://bg3.wiki/wiki/Elixir_of_Darkvision
+ 121. https://bg3.wiki/wiki/Crystalline_Lens
+ 122. https://bg3.wiki/wiki/Darkvision_(condition)
+ 123. https://bg3.wiki/wiki/Darkvision_(condition)
+ 124. https://bg3.wiki/wiki/Elixir_of_Guileful_Movement
+ 125. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 126. https://bg3.wiki/wiki/Freedom_of_Movement_(condition)
+ 127. https://bg3.wiki/wiki/Freedom_of_Movement_(condition)
+ 128. https://bg3.wiki/wiki/Elixir_of_Heroism
+ 129. https://bg3.wiki/wiki/Pegasus_Feather
+ 130. https://bg3.wiki/wiki/Attack_Roll
+ 131. https://bg3.wiki/wiki/Saving_Throw
+ 132. https://bg3.wiki/wiki/Temporary_Hit_Points
+ 133. https://bg3.wiki/wiki/Elixir_of_Peerless_Focus
+ 134. https://bg3.wiki/wiki/Belladonna
+ 135. https://bg3.wiki/wiki/Advantage
+ 136. https://bg3.wiki/wiki/Advantage
+ 137. https://bg3.wiki/wiki/Concentration
+ 138. https://bg3.wiki/wiki/Concentration
+ 139. https://bg3.wiki/wiki/Charmed
+ 140. https://bg3.wiki/wiki/Charmed
+ 141. https://bg3.wiki/wiki/Sleeping
+ 142. https://bg3.wiki/wiki/Sleeping
+ 143. https://bg3.wiki/wiki/Elixir_of_See_Invisibility
+ 144. https://bg3.wiki/wiki/Nothic_Eye
+ 145. https://bg3.wiki/wiki/See_Invisibility_(condition)
+ 146. https://bg3.wiki/wiki/See_Invisibility_(condition)
+ 147. https://bg3.wiki/wiki/Elixir_of_the_Colossus
+ 148. https://bg3.wiki/wiki/Chasm_Creeper
+ 149. https://bg3.wiki/wiki/Enlarged
+ 150. https://bg3.wiki/wiki/Enlarged
+ 151. https://bg3.wiki/wiki/Elixir_of_Viciousness
+ 152. https://bg3.wiki/wiki/Shadowroot_Sac
+ 153. https://bg3.wiki/wiki/Critical_Hit
+ 154. https://bg3.wiki/wiki/Elixir_of_Vigilance
+ 155. https://bg3.wiki/wiki/Hook
+ 156. https://bg3.wiki/wiki/Initiative
+ 157. https://bg3.wiki/wiki/Initiative
+ 158. https://bg3.wiki/wiki/Surprised
+ 159. https://bg3.wiki/wiki/Surprised
+ 160. https://bg3.wiki/wiki/Tadpole_Elixir
+ 161. https://bg3.wiki/wiki/Tongue_of_Madness
+ 162. https://bg3.wiki/wiki/Elixirs#cite_note-not_for_sale-2
+ 163. https://bg3.wiki/wiki/Psionic_Weakening
+ 164. https://bg3.wiki/wiki/Psionic_Weakening
+ 165. https://bg3.wiki/wiki/Psionic_Enrichment
+ 166. https://bg3.wiki/wiki/Psionic_Enrichment
+ 167. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=6
+ 168. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=6
+ 169. https://bg3.wiki/wiki/Araj_Oblodra
+ 170. https://bg3.wiki/wiki/Araj_Oblodra
+ 171. https://bg3.wiki/wiki/Hireling
+ 172. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Acid
+ 173. https://bg3.wiki/wiki/Dragonborn
+ 174. https://bg3.wiki/wiki/Dragonborn
+ 175. https://bg3.wiki/wiki/Advantage
+ 176. https://bg3.wiki/wiki/Advantage
+ 177. https://bg3.wiki/wiki/Intimidation
+ 178. https://bg3.wiki/wiki/Persuasion
+ 179. https://bg3.wiki/wiki/Acid
+ 180. https://bg3.wiki/wiki/Resistance
+ 181. https://bg3.wiki/wiki/Melf's_Acid_Arrow
+ 182. https://bg3.wiki/wiki/Melf's_Acid_Arrow
+ 183. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Fire
+ 184. https://bg3.wiki/wiki/Dragonborn
+ 185. https://bg3.wiki/wiki/Dragonborn
+ 186. https://bg3.wiki/wiki/Advantage
+ 187. https://bg3.wiki/wiki/Advantage
+ 188. https://bg3.wiki/wiki/Intimidation
+ 189. https://bg3.wiki/wiki/Persuasion
+ 190. https://bg3.wiki/wiki/Fire
+ 191. https://bg3.wiki/wiki/Resistance
+ 192. https://bg3.wiki/wiki/Fireball
+ 193. https://bg3.wiki/wiki/Fireball
+ 194. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Frost
+ 195. https://bg3.wiki/wiki/Dragonborn
+ 196. https://bg3.wiki/wiki/Dragonborn
+ 197. https://bg3.wiki/wiki/Advantage
+ 198. https://bg3.wiki/wiki/Advantage
+ 199. https://bg3.wiki/wiki/Intimidation
+ 200. https://bg3.wiki/wiki/Persuasion
+ 201. https://bg3.wiki/wiki/Cold
+ 202. https://bg3.wiki/wiki/Resistance
+ 203. https://bg3.wiki/wiki/Ice_Storm
+ 204. https://bg3.wiki/wiki/Ice_Storm
+ 205. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Lightning
+ 206. https://bg3.wiki/wiki/Dragonborn
+ 207. https://bg3.wiki/wiki/Dragonborn
+ 208. https://bg3.wiki/wiki/Advantage
+ 209. https://bg3.wiki/wiki/Advantage
+ 210. https://bg3.wiki/wiki/Intimidation
+ 211. https://bg3.wiki/wiki/Persuasion
+ 212. https://bg3.wiki/wiki/Lightning
+ 213. https://bg3.wiki/wiki/Resistance
+ 214. https://bg3.wiki/wiki/Lightning_Bolt
+ 215. https://bg3.wiki/wiki/Lightning_Bolt
+ 216. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Poison
+ 217. https://bg3.wiki/wiki/Dragonborn
+ 218. https://bg3.wiki/wiki/Dragonborn
+ 219. https://bg3.wiki/wiki/Advantage
+ 220. https://bg3.wiki/wiki/Advantage
+ 221. https://bg3.wiki/wiki/Intimidation
+ 222. https://bg3.wiki/wiki/Persuasion
+ 223. https://bg3.wiki/wiki/Poison
+ 224. https://bg3.wiki/wiki/Resistance
+ 225. https://bg3.wiki/wiki/Ray_of_Sickness
+ 226. https://bg3.wiki/wiki/Ray_of_Sickness
+ 227. https://bg3.wiki/wiki/Elixir_of_Dwarven_Resilience
+ 228. https://bg3.wiki/wiki/Dwarf
+ 229. https://bg3.wiki/wiki/Dwarf
+ 230. https://bg3.wiki/wiki/Elixirs#cite_note-8
+ 231. https://bg3.wiki/wiki/Saving_Throws
+ 232. https://bg3.wiki/wiki/Elixir_of_Elven_Elegance
+ 233. https://bg3.wiki/wiki/Elf
+ 234. https://bg3.wiki/wiki/Elf
+ 235. https://bg3.wiki/wiki/Elixirs#cite_note-9
+ 236. https://bg3.wiki/wiki/Movement_speed
+ 237. https://bg3.wiki/wiki/Darkvision_(condition)
+ 238. https://bg3.wiki/wiki/Darkvision_(condition)
+ 239. https://bg3.wiki/wiki/Charmed
+ 240. https://bg3.wiki/wiki/Charmed
+ 241. https://bg3.wiki/wiki/Elixir_of_Githyanki_Providence
+ 242. https://bg3.wiki/wiki/Githyanki
+ 243. https://bg3.wiki/wiki/Githyanki
+ 244. https://bg3.wiki/wiki/Misty_Step
+ 245. https://bg3.wiki/wiki/Misty_Step
+ 246. https://bg3.wiki/wiki/Enhance_Leap
+ 247. https://bg3.wiki/wiki/Enhance_Leap
+ 248. https://bg3.wiki/wiki/Blur
+ 249. https://bg3.wiki/wiki/Blur
+ 250. https://bg3.wiki/wiki/Elixir_of_Gnomish_Ingenuity
+ 251. https://bg3.wiki/wiki/Gnome
+ 252. https://bg3.wiki/wiki/Gnome
+ 253. https://bg3.wiki/wiki/Proficiency
+ 254. https://bg3.wiki/wiki/Ability_check
+ 255. https://bg3.wiki/wiki/Knock
+ 256. https://bg3.wiki/wiki/Knock
+ 257. https://bg3.wiki/wiki/Elixir_of_Half-Elven_Healing
+ 258. https://bg3.wiki/wiki/Half-Elf
+ 259. https://bg3.wiki/wiki/Half-Elf
+ 260. https://bg3.wiki/wiki/Hit_points
+ 261. https://bg3.wiki/wiki/Constitution
+ 262. https://bg3.wiki/wiki/Elixir_of_Half-Orcish_Fury
+ 263. https://bg3.wiki/wiki/Half-Orc
+ 264. https://bg3.wiki/wiki/Half-Orc
+ 265. https://bg3.wiki/wiki/Downed
+ 266. https://bg3.wiki/wiki/Downed
+ 267. https://bg3.wiki/wiki/Elixir_of_Halfling_Luck
+ 268. https://bg3.wiki/wiki/Halfling
+ 269. https://bg3.wiki/wiki/Halfling
+ 270. https://bg3.wiki/wiki/Advantage
+ 271. https://bg3.wiki/wiki/Skill_Checks
+ 272. https://bg3.wiki/wiki/Elixir_of_Human_Versatility
+ 273. https://bg3.wiki/wiki/Human
+ 274. https://bg3.wiki/wiki/Human
+ 275. https://bg3.wiki/wiki/Proficiency
+ 276. https://bg3.wiki/wiki/Skills
+ 277. https://bg3.wiki/wiki/Elixir_of_Tiefling_Vice
+ 278. https://bg3.wiki/wiki/Tiefling
+ 279. https://bg3.wiki/wiki/Tiefling
+ 280. https://bg3.wiki/wiki/Thaumaturgy
+ 281. https://bg3.wiki/wiki/Thaumaturgy
+ 282. https://bg3.wiki/wiki/Hellish_Rebuke
+ 283. https://bg3.wiki/wiki/Hellish_Rebuke
+ 284. https://bg3.wiki/wiki/Burning_Hands
+ 285. https://bg3.wiki/wiki/Burning_Hands
+ 286. https://bg3.wiki/wiki/Flame_Blade
+ 287. https://bg3.wiki/wiki/Flame_Blade
+ 288. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=7
+ 289. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=7
+ 290. https://bg3.wiki/wiki/Potions
+ 291. https://bg3.wiki/wiki/Coatings
+ 292. https://bg3.wiki/wiki/Potions
+ 293. https://bg3.wiki/w/index.php?title=Elixirs&action=edit&section=8
+ 294. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit&section=8
+ 295. https://bg3.wiki/wiki/Elixirs#cite_ref-trade_level_1-0
+ 296. https://bg3.wiki/wiki/Elixirs#cite_ref-trade_level_1-1
+ 297. https://bg3.wiki/wiki/Elixirs#cite_ref-trade_level_1-2
+ 298. https://bg3.wiki/wiki/Elixirs#cite_ref-trade_level_1-3
+ 299. https://bg3.wiki/wiki/Elixirs#cite_ref-not_for_sale_2-0
+ 300. https://bg3.wiki/wiki/Elixirs#cite_ref-not_for_sale_2-1
+ 301. https://bg3.wiki/wiki/Elixirs#cite_ref-not_for_sale_2-2
+ 302. https://bg3.wiki/wiki/Elixirs#cite_ref-can_be_bought_earlier_3-0
+ 303. https://bg3.wiki/wiki/Humbletoes
+ 304. https://bg3.wiki/wiki/Humbletoes
+ 305. https://bg3.wiki/wiki/Elixirs#cite_ref-no_highlight_4-0
+ 306. https://bg3.wiki/wiki/Elixirs#cite_ref-no_highlight_4-1
+ 307. https://bg3.wiki/wiki/Elixirs#cite_ref-only_availabe_5-0
+ 308. https://bg3.wiki/wiki/Skittle
+ 309. https://bg3.wiki/wiki/Skittle
+ 310. https://bg3.wiki/wiki/Humbletoes
+ 311. https://bg3.wiki/wiki/Humbletoes
+ 312. https://bg3.wiki/wiki/Elixirs#cite_ref-6
+ 313. https://bg3.wiki/wiki/Potion
+ 314. https://bg3.wiki/wiki/Elixirs#cite_ref-patch_7_throw_7-0
+ 315. https://bg3.wiki/wiki/Elixirs#cite_ref-patch_7_throw_7-1
+ 316. https://bg3.wiki/wiki/Elixirs#cite_ref-8
+ 317. https://bg3.wiki/wiki/Elixirs#cite_ref-9
+ 318. https://bg3.wiki/wiki/Drow
+ 319. https://bg3.wiki/wiki/Template:Gameplay_mechanics
+ 320. https://bg3.wiki/wiki/Template_talk:Gameplay_mechanics
+ 321. https://bg3.wiki/wiki/Special:EditPage/Template:Gameplay_mechanics
+ 322. https://bg3.wiki/wiki/Gameplay_mechanics
+ 323. https://bg3.wiki/wiki/Turn-based_mode
+ 324. https://bg3.wiki/wiki/Actions
+ 325. https://bg3.wiki/wiki/Actions
+ 326. https://bg3.wiki/wiki/Initiative
+ 327. https://bg3.wiki/wiki/Initiative
+ 328. https://bg3.wiki/wiki/Movement_speed
+ 329. https://bg3.wiki/wiki/Movement_speed
+ 330. https://bg3.wiki/wiki/Reactions
+ 331. https://bg3.wiki/wiki/Reactions
+ 332. https://bg3.wiki/wiki/Resources
+ 333. https://bg3.wiki/wiki/Resources
+ 334. https://bg3.wiki/wiki/Dice_rolls
+ 335. https://bg3.wiki/wiki/Abilities
+ 336. https://bg3.wiki/wiki/Abilities
+ 337. https://bg3.wiki/wiki/Advantage
+ 338. https://bg3.wiki/wiki/Advantage
+ 339. https://bg3.wiki/wiki/Attacks
+ 340. https://bg3.wiki/wiki/Attacks
+ 341. https://bg3.wiki/wiki/Concentration
+ 342. https://bg3.wiki/wiki/Concentration
+ 343. https://bg3.wiki/wiki/Damage
+ 344. https://bg3.wiki/wiki/Damage
+ 345. https://bg3.wiki/wiki/Critical_hit
+ 346. https://bg3.wiki/wiki/Damage_mechanics
+ 347. https://bg3.wiki/wiki/Healing
+ 348. https://bg3.wiki/wiki/Healing
+ 349. https://bg3.wiki/wiki/Inspiration
+ 350. https://bg3.wiki/wiki/Inspiration
+ 351. https://bg3.wiki/wiki/Saving_throws
+ 352. https://bg3.wiki/wiki/Saving_throws
+ 353. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 354. https://bg3.wiki/wiki/Alchemy
+ 355. https://bg3.wiki/wiki/Alchemy
+ 356. https://bg3.wiki/wiki/Approval
+ 357. https://bg3.wiki/wiki/Approval
+ 358. https://bg3.wiki/wiki/Dialogue
+ 359. https://bg3.wiki/wiki/Romance
+ 360. https://bg3.wiki/wiki/Tags
+ 361. https://bg3.wiki/wiki/Barter
+ 362. https://bg3.wiki/wiki/Barter
+ 363. https://bg3.wiki/wiki/Traders
+ 364. https://bg3.wiki/wiki/Traders
+ 365. https://bg3.wiki/wiki/Trading_and_item_pricing
+ 366. https://bg3.wiki/wiki/Attitude
+ 367. https://bg3.wiki/wiki/Attitude
+ 368. https://bg3.wiki/wiki/Campsite
+ 369. https://bg3.wiki/wiki/Camp_Events
+ 370. https://bg3.wiki/wiki/Camp_Events
+ 371. https://bg3.wiki/wiki/Act_One/Camp_Events
+ 372. https://bg3.wiki/wiki/Act_Two/Camp_Events
+ 373. https://bg3.wiki/wiki/Act_Three/Camp_Events
+ 374. https://bg3.wiki/wiki/Magic_Mirror
+ 375. https://bg3.wiki/wiki/Magic_Mirror
+ 376. https://bg3.wiki/wiki/Resting
+ 377. https://bg3.wiki/wiki/Resting
+ 378. https://bg3.wiki/wiki/Traveller's_Chest
+ 379. https://bg3.wiki/wiki/Traveller's_Chest
+ 380. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 381. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 382. https://bg3.wiki/wiki/Environment
+ 383. https://bg3.wiki/wiki/Clouds
+ 384. https://bg3.wiki/wiki/Clouds
+ 385. https://bg3.wiki/wiki/Darkvision_mechanics
+ 386. https://bg3.wiki/wiki/Darkvision_mechanics
+ 387. https://bg3.wiki/wiki/Difficult_Terrain
+ 388. https://bg3.wiki/wiki/Difficult_Terrain
+ 389. https://bg3.wiki/wiki/High_ground_rules
+ 390. https://bg3.wiki/wiki/High_ground_rules
+ 391. https://bg3.wiki/wiki/Obscurity
+ 392. https://bg3.wiki/wiki/Obscurity
+ 393. https://bg3.wiki/wiki/Sight_mechanics
+ 394. https://bg3.wiki/wiki/Sight_mechanics
+ 395. https://bg3.wiki/wiki/Surfaces
+ 396. https://bg3.wiki/wiki/Surfaces
+ 397. https://bg3.wiki/wiki/Trap
+ 398. https://bg3.wiki/wiki/Trap
+ 399. https://bg3.wiki/wiki/Items
+ 400. https://bg3.wiki/wiki/Equipment
+ 401. https://bg3.wiki/wiki/Amulets
+ 402. https://bg3.wiki/wiki/Amulets
+ 403. https://bg3.wiki/wiki/Armour
+ 404. https://bg3.wiki/wiki/Armour
+ 405. https://bg3.wiki/wiki/Cloaks
+ 406. https://bg3.wiki/wiki/Cloaks
+ 407. https://bg3.wiki/wiki/Clothing
+ 408. https://bg3.wiki/wiki/Clothing
+ 409. https://bg3.wiki/wiki/Footwear
+ 410. https://bg3.wiki/wiki/Footwear
+ 411. https://bg3.wiki/wiki/Handwear
+ 412. https://bg3.wiki/wiki/Handwear
+ 413. https://bg3.wiki/wiki/Headwear
+ 414. https://bg3.wiki/wiki/Headwear
+ 415. https://bg3.wiki/wiki/Light_Sources
+ 416. https://bg3.wiki/wiki/Light_Sources
+ 417. https://bg3.wiki/wiki/Musical_Instruments
+ 418. https://bg3.wiki/wiki/Musical_Instruments
+ 419. https://bg3.wiki/wiki/Rings
+ 420. https://bg3.wiki/wiki/Rings
+ 421. https://bg3.wiki/wiki/Shields
+ 422. https://bg3.wiki/wiki/Shields
+ 423. https://bg3.wiki/wiki/Weapons
+ 424. https://bg3.wiki/wiki/Weapons
+ 425. https://bg3.wiki/wiki/Items
+ 426. https://bg3.wiki/wiki/Consumables
+ 427. https://bg3.wiki/wiki/Consumables
+ 428. https://bg3.wiki/wiki/Arrows
+ 429. https://bg3.wiki/wiki/Coatings
+ 430. https://bg3.wiki/wiki/Dyes
+ 431. https://bg3.wiki/wiki/Grenades
+ 432. https://bg3.wiki/wiki/Potions
+ 433. https://bg3.wiki/wiki/Scrolls
+ 434. https://bg3.wiki/wiki/Containers
+ 435. https://bg3.wiki/wiki/Containers
+ 436. https://bg3.wiki/wiki/Miscellaneous
+ 437. https://bg3.wiki/wiki/Miscellaneous
+ 438. https://bg3.wiki/wiki/Template:Creature_statistics
+ 439. https://bg3.wiki/wiki/Template_talk:Creature_statistics
+ 440. https://bg3.wiki/wiki/Special:EditPage/Template:Creature_statistics
+ 441. https://bg3.wiki/wiki/Creatures
+ 442. https://bg3.wiki/wiki/Ability_scores
+ 443. https://bg3.wiki/wiki/Charisma
+ 444. https://bg3.wiki/wiki/Charisma
+ 445. https://bg3.wiki/wiki/Constitution
+ 446. https://bg3.wiki/wiki/Constitution
+ 447. https://bg3.wiki/wiki/Dexterity
+ 448. https://bg3.wiki/wiki/Dexterity
+ 449. https://bg3.wiki/wiki/Intelligence
+ 450. https://bg3.wiki/wiki/Intelligence
+ 451. https://bg3.wiki/wiki/Strength
+ 452. https://bg3.wiki/wiki/Strength
+ 453. https://bg3.wiki/wiki/Wisdom
+ 454. https://bg3.wiki/wiki/Wisdom
+ 455. https://bg3.wiki/wiki/Skills
+ 456. https://bg3.wiki/wiki/Acrobatics
+ 457. https://bg3.wiki/wiki/Acrobatics
+ 458. https://bg3.wiki/wiki/Animal_Handling
+ 459. https://bg3.wiki/wiki/Animal_Handling
+ 460. https://bg3.wiki/wiki/Arcana
+ 461. https://bg3.wiki/wiki/Arcana
+ 462. https://bg3.wiki/wiki/Athletics
+ 463. https://bg3.wiki/wiki/Athletics
+ 464. https://bg3.wiki/wiki/Deception
+ 465. https://bg3.wiki/wiki/Deception
+ 466. https://bg3.wiki/wiki/History
+ 467. https://bg3.wiki/wiki/History
+ 468. https://bg3.wiki/wiki/Insight
+ 469. https://bg3.wiki/wiki/Insight
+ 470. https://bg3.wiki/wiki/Intimidation
+ 471. https://bg3.wiki/wiki/Intimidation
+ 472. https://bg3.wiki/wiki/Investigation
+ 473. https://bg3.wiki/wiki/Investigation
+ 474. https://bg3.wiki/wiki/Medicine
+ 475. https://bg3.wiki/wiki/Medicine
+ 476. https://bg3.wiki/wiki/Nature
+ 477. https://bg3.wiki/wiki/Nature
+ 478. https://bg3.wiki/wiki/Perception
+ 479. https://bg3.wiki/wiki/Perception
+ 480. https://bg3.wiki/wiki/Performance
+ 481. https://bg3.wiki/wiki/Performance
+ 482. https://bg3.wiki/wiki/Persuasion
+ 483. https://bg3.wiki/wiki/Persuasion
+ 484. https://bg3.wiki/wiki/Religion
+ 485. https://bg3.wiki/wiki/Religion
+ 486. https://bg3.wiki/wiki/Sleight_of_Hand
+ 487. https://bg3.wiki/wiki/Sleight_of_Hand
+ 488. https://bg3.wiki/wiki/Stealth
+ 489. https://bg3.wiki/wiki/Stealth
+ 490. https://bg3.wiki/wiki/Survival
+ 491. https://bg3.wiki/wiki/Survival
+ 492. https://bg3.wiki/wiki/Features
+ 493. https://bg3.wiki/wiki/Conditions
+ 494. https://bg3.wiki/wiki/Conditions
+ 495. https://bg3.wiki/wiki/Feats
+ 496. https://bg3.wiki/wiki/Feats
+ 497. https://bg3.wiki/wiki/Illithid_powers
+ 498. https://bg3.wiki/wiki/Illithid_powers
+ 499. https://bg3.wiki/wiki/Passive_feature
+ 500. https://bg3.wiki/wiki/Passive_feature
+ 501. https://bg3.wiki/wiki/Permanent_bonuses
+ 502. https://bg3.wiki/wiki/Permanent_bonuses
+ 503. https://bg3.wiki/wiki/Spells
+ 504. https://bg3.wiki/wiki/Spells
+ 505. https://bg3.wiki/wiki/List_of_all_spells
+ 506. https://bg3.wiki/wiki/Armour_Class
+ 507. https://bg3.wiki/wiki/Armour_Class
+ 508. https://bg3.wiki/wiki/Creature_sizes
+ 509. https://bg3.wiki/wiki/Creature_sizes
+ 510. https://bg3.wiki/wiki/List_of_creature_types
+ 511. https://bg3.wiki/wiki/List_of_creature_types
+ 512. https://bg3.wiki/wiki/Hit_points
+ 513. https://bg3.wiki/wiki/Hit_points
+ 514. https://bg3.wiki/wiki/Experience
+ 515. https://bg3.wiki/wiki/Experience
+ 516. https://bg3.wiki/wiki/Point_Buy
+ 517. https://bg3.wiki/wiki/Point_Buy
+ 518. https://bg3.wiki/wiki/Proficiency
+ 519. https://bg3.wiki/wiki/Proficiency
+ 520. https://bg3.wiki/wiki/Resistances
+ 521. https://bg3.wiki/wiki/Resistances
+ 522. https://bg3.wiki/wiki/Template:Character_creation
+ 523. https://bg3.wiki/w/index.php?title=Template_talk:Character_creation&action=edit&redlink=1
+ 524. https://bg3.wiki/wiki/Special:EditPage/Template:Character_creation
+ 525. https://bg3.wiki/wiki/Character_creation
+ 526. https://bg3.wiki/wiki/Classes
+ 527. https://bg3.wiki/wiki/Barbarian
+ 528. https://bg3.wiki/wiki/Barbarian
+ 529. https://bg3.wiki/wiki/Bard
+ 530. https://bg3.wiki/wiki/Bard
+ 531. https://bg3.wiki/wiki/Cleric
+ 532. https://bg3.wiki/wiki/Cleric
+ 533. https://bg3.wiki/wiki/Druid
+ 534. https://bg3.wiki/wiki/Druid
+ 535. https://bg3.wiki/wiki/Fighter
+ 536. https://bg3.wiki/wiki/Fighter
+ 537. https://bg3.wiki/wiki/Monk
+ 538. https://bg3.wiki/wiki/Monk
+ 539. https://bg3.wiki/wiki/Paladin
+ 540. https://bg3.wiki/wiki/Paladin
+ 541. https://bg3.wiki/wiki/Ranger
+ 542. https://bg3.wiki/wiki/Ranger
+ 543. https://bg3.wiki/wiki/Rogue
+ 544. https://bg3.wiki/wiki/Rogue
+ 545. https://bg3.wiki/wiki/Sorcerer
+ 546. https://bg3.wiki/wiki/Sorcerer
+ 547. https://bg3.wiki/wiki/Warlock
+ 548. https://bg3.wiki/wiki/Warlock
+ 549. https://bg3.wiki/wiki/Wizard
+ 550. https://bg3.wiki/wiki/Wizard
+ 551. https://bg3.wiki/wiki/Backgrounds
+ 552. https://bg3.wiki/wiki/Acolyte
+ 553. https://bg3.wiki/wiki/Acolyte
+ 554. https://bg3.wiki/wiki/Charlatan
+ 555. https://bg3.wiki/wiki/Charlatan
+ 556. https://bg3.wiki/wiki/Criminal
+ 557. https://bg3.wiki/wiki/Criminal
+ 558. https://bg3.wiki/wiki/Entertainer
+ 559. https://bg3.wiki/wiki/Entertainer
+ 560. https://bg3.wiki/wiki/Folk_Hero
+ 561. https://bg3.wiki/wiki/Folk_Hero
+ 562. https://bg3.wiki/wiki/Guild_Artisan
+ 563. https://bg3.wiki/wiki/Guild_Artisan
+ 564. https://bg3.wiki/wiki/Haunted_One
+ 565. https://bg3.wiki/wiki/Haunted_One
+ 566. https://bg3.wiki/wiki/Noble
+ 567. https://bg3.wiki/wiki/Noble
+ 568. https://bg3.wiki/wiki/Outlander
+ 569. https://bg3.wiki/wiki/Outlander
+ 570. https://bg3.wiki/wiki/Sage
+ 571. https://bg3.wiki/wiki/Sage
+ 572. https://bg3.wiki/wiki/Soldier
+ 573. https://bg3.wiki/wiki/Soldier
+ 574. https://bg3.wiki/wiki/Urchin
+ 575. https://bg3.wiki/wiki/Urchin
+ 576. https://bg3.wiki/wiki/Races
+ 577. https://bg3.wiki/wiki/Dragonborn
+ 578. https://bg3.wiki/wiki/Dragonborn
+ 579. https://bg3.wiki/wiki/Drow
+ 580. https://bg3.wiki/wiki/Drow
+ 581. https://bg3.wiki/wiki/Dwarf
+ 582. https://bg3.wiki/wiki/Dwarf
+ 583. https://bg3.wiki/wiki/Elf
+ 584. https://bg3.wiki/wiki/Elf
+ 585. https://bg3.wiki/wiki/Githyanki
+ 586. https://bg3.wiki/wiki/Githyanki
+ 587. https://bg3.wiki/wiki/Gnome
+ 588. https://bg3.wiki/wiki/Gnome
+ 589. https://bg3.wiki/wiki/Half-Elf
+ 590. https://bg3.wiki/wiki/Half-Elf
+ 591. https://bg3.wiki/wiki/Half-Orc
+ 592. https://bg3.wiki/wiki/Half-Orc
+ 593. https://bg3.wiki/wiki/Halfling
+ 594. https://bg3.wiki/wiki/Halfling
+ 595. https://bg3.wiki/wiki/Human
+ 596. https://bg3.wiki/wiki/Human
+ 597. https://bg3.wiki/wiki/Tiefling
+ 598. https://bg3.wiki/wiki/Tiefling
+ 599. https://bg3.wiki/wiki/Deities
+ 600. https://bg3.wiki/wiki/Bahamut
+ 601. https://bg3.wiki/wiki/Bahamut
+ 602. https://bg3.wiki/wiki/Corellon_Larethian
+ 603. https://bg3.wiki/wiki/Corellon_Larethian
+ 604. https://bg3.wiki/wiki/Eilistraee
+ 605. https://bg3.wiki/wiki/Eilistraee
+ 606. https://bg3.wiki/wiki/Garl_Glittergold
+ 607. https://bg3.wiki/wiki/Garl_Glittergold
+ 608. https://bg3.wiki/wiki/Gruumsh
+ 609. https://bg3.wiki/wiki/Gruumsh
+ 610. https://bg3.wiki/wiki/Helm_(deity)
+ 611. https://bg3.wiki/wiki/Helm_(deity)
+ 612. https://bg3.wiki/wiki/Ilmater
+ 613. https://bg3.wiki/wiki/Ilmater
+ 614. https://bg3.wiki/wiki/Laduguer
+ 615. https://bg3.wiki/wiki/Laduguer
+ 616. https://bg3.wiki/wiki/Lathander
+ 617. https://bg3.wiki/wiki/Lathander
+ 618. https://bg3.wiki/wiki/Lolth
+ 619. https://bg3.wiki/wiki/Lolth
+ 620. https://bg3.wiki/wiki/Kelemvor
+ 621. https://bg3.wiki/wiki/Kelemvor
+ 622. https://bg3.wiki/wiki/Mielikki
+ 623. https://bg3.wiki/wiki/Mielikki
+ 624. https://bg3.wiki/wiki/Moradin
+ 625. https://bg3.wiki/wiki/Moradin
+ 626. https://bg3.wiki/wiki/Mystra
+ 627. https://bg3.wiki/wiki/Mystra
+ 628. https://bg3.wiki/wiki/Oghma
+ 629. https://bg3.wiki/wiki/Oghma
+ 630. https://bg3.wiki/wiki/Selûne
+ 631. https://bg3.wiki/wiki/Selûne
+ 632. https://bg3.wiki/wiki/Shar
+ 633. https://bg3.wiki/wiki/Shar
+ 634. https://bg3.wiki/wiki/Talos
+ 635. https://bg3.wiki/wiki/Talos
+ 636. https://bg3.wiki/wiki/Tempus
+ 637. https://bg3.wiki/wiki/Tempus
+ 638. https://bg3.wiki/wiki/Tiamat
+ 639. https://bg3.wiki/wiki/Tiamat
+ 640. https://bg3.wiki/wiki/Tyr
+ 641. https://bg3.wiki/wiki/Tyr
+ 642. https://bg3.wiki/wiki/Vlaakith
+ 643. https://bg3.wiki/wiki/Vlaakith
+ 644. https://bg3.wiki/wiki/Yondalla
+ 645. https://bg3.wiki/wiki/Yondalla
+ 646. https://bg3.wiki/wiki/Talk:Elixirs
+ 647. https://bg3.wiki/w/index.php?title=Special:CreateAccount
+ 648. https://bg3.wiki/w/index.php?title=Elixirs&action=edit
+ 649. https://bg3.wiki/wiki/Help:How_to_Contribute
+ 650. https://discord.gg/EYNTAQXaNs
+ 651. https://bg3.wiki/w/index.php?title=Elixirs&oldid=425971
+ 652. https://bg3.wiki/wiki/Special:Categories
+ 653. https://bg3.wiki/wiki/Category:Consumables
+ 654. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 655. https://bg3.wiki/wiki/Category:Items
+ 656. https://bg3.wiki/wiki/Special:MyTalk
+ 657. https://bg3.wiki/wiki/Special:MyContributions
+ 658. https://bg3.wiki/w/index.php?title=Special:CreateAccount&returnto=Elixirs
+ 659. https://bg3.wiki/w/index.php?title=Special:UserLogin&returnto=Elixirs
+ 660. https://bg3.wiki/wiki/Elixirs
+ 661. https://bg3.wiki/wiki/Talk:Elixirs
+ 662. https://bg3.wiki/wiki/Elixirs
+ 663. https://bg3.wiki/w/index.php?title=Elixirs&action=edit
+ 664. https://bg3.wiki/w/index.php?title=Elixirs&veaction=edit
+ 665. https://bg3.wiki/w/index.php?title=Elixirs&action=history
+ 666. https://bg3.wiki/
+ 667. https://bg3.wiki/wiki/Help:Index
+ 668. https://bg3.wiki/wiki/Help:Editing_manual
+ 669. https://bg3.wiki/wiki/bg3wiki:Navigation
+ 670. https://bg3.wiki/wiki/Guide:Guides
+ 671. https://bg3.wiki/wiki/Modding:Modding
+ 672. https://bg3.wiki/wiki/Special:Upload
+ 673. https://discord.gg/EYNTAQXaNs
+ 674. https://bg3.wiki/wiki/bg3wiki:Backups
+ 675. https://bg3.wiki/wiki/Special:RecentChanges
+ 676. https://bg3.wiki/wiki/Special:NewFiles
+ 677. https://bg3.wiki/wiki/Special:SpecialPages
+ 678. https://bg3.wiki/wiki/Special:Random
+ 679. https://bg3.wiki/wiki/Category:Wiki_maintenance
+ 680. https://bg3.wiki/wiki/Special:Version
+ 681. https://bg3.wiki/wiki/Special:WhatLinksHere/Elixirs
+ 682. https://bg3.wiki/wiki/Special:RecentChangesLinked/Elixirs
+ 683. https://bg3.wiki/wiki/Special:SpecialPages
+ 684. javascript:print();
+ 685. https://bg3.wiki/w/index.php?title=Elixirs&oldid=425971
+ 686. https://bg3.wiki/w/index.php?title=Elixirs&action=info
+ 687. https://bg3.wiki/w/index.php?title=Elixirs&action=pagevalues
+ 688. https://bg3.wiki/wiki/bg3wiki:Ads
+ 689. https://bg3.wiki/wiki/bg3wiki:Report_ads
+ 690. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 691. https://bg3.wiki/wiki/bg3wiki:Privacy_policy
+ 692. https://bg3.wiki/wiki/bg3wiki:About
+ 693. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 694. https://bg3.wiki/w/index.php?title=Elixirs&mobileaction=toggle_view_mobile
+ 695. https://www.mediawiki.org/
+
+   Hidden links:
+ 697. https://bg3.wiki/w/images/a/a5/Alchemy_Elixirs_Menu_B.png
+ 698. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+ 699. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 700. https://bg3.wiki/wiki/Elixir_of_Universal_Resistance
+ 701. https://bg3.wiki/w/images/b/bb/ELX_Elixir_of_Universal_Resistance_Unfaded_Icon.png
+ 702. https://bg3.wiki/wiki/Elixir_of_Battlemage%27s_Power
+ 703. https://bg3.wiki/w/images/a/aa/ELX_Elixir_of_Battlemage%27s_Power_Unfaded_Icon.png
+ 704. https://bg3.wiki/wiki/Elixir_of_Bloodlust
+ 705. https://bg3.wiki/w/images/b/bd/POT_Potion_of_Vitality_Unfaded_Icon.png
+ 706. https://bg3.wiki/wiki/Elixir_of_Heroism
+ 707. https://bg3.wiki/w/images/e/e5/ELX_Elixir_of_Heroism_Unfaded_Icon.png
+ 708. https://bg3.wiki/wiki/Potion_of_Animal_Speaking
+ 709. https://bg3.wiki/w/images/c/c9/POT_Potion_of_Animal_Speaking_Unfaded_Icon.png
+ 710. https://bg3.wiki/wiki/Potion_of_Mind_Reading
+ 711. https://bg3.wiki/w/images/8/80/POT_Potion_of_Mind_Reading_Unfaded_Icon.png
+ 712. https://bg3.wiki/wiki/Elixir_of_Arcane_Cultivation
+ 713. https://bg3.wiki/w/images/c/c8/ELX_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 714. https://bg3.wiki/wiki/Greater_Elixir_of_Arcane_Cultivation
+ 715. https://bg3.wiki/w/images/1/12/ELX_Greater_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 716. https://bg3.wiki/wiki/Superior_Elixir_of_Arcane_Cultivation
+ 717. https://bg3.wiki/w/images/c/cf/ELX_Superior_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 718. https://bg3.wiki/wiki/Supreme_Elixir_of_Arcane_Cultivation
+ 719. https://bg3.wiki/w/images/7/79/ELX_Supreme_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 720. https://bg3.wiki/w/images/6/6d/Elixir_Icon.png
+ 721. https://bg3.wiki/wiki/Elixir_of_Arcane_Cultivation
+ 722. https://bg3.wiki/w/images/c/c8/ELX_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 723. https://bg3.wiki/wiki/Weavemoss
+ 724. https://bg3.wiki/w/images/d/d5/Weavemoss_Item_Icon.png
+ 725. https://bg3.wiki/w/images/e/ef/Spell_Slot_Icon.png
+ 726. https://bg3.wiki/wiki/Greater_Elixir_of_Arcane_Cultivation
+ 727. https://bg3.wiki/w/images/1/12/ELX_Greater_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 728. https://bg3.wiki/wiki/Laculite
+ 729. https://bg3.wiki/w/images/7/72/Laculite_Item_Icon.png
+ 730. https://bg3.wiki/w/images/e/ef/Spell_Slot_Icon.png
+ 731. https://bg3.wiki/wiki/Superior_Elixir_of_Arcane_Cultivation
+ 732. https://bg3.wiki/w/images/c/cf/ELX_Superior_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 733. https://bg3.wiki/wiki/Night_Orchid
+ 734. https://bg3.wiki/w/images/0/02/Night_Orchid_Item_Icon.png
+ 735. https://bg3.wiki/w/images/e/ef/Spell_Slot_Icon.png
+ 736. https://bg3.wiki/wiki/Supreme_Elixir_of_Arcane_Cultivation
+ 737. https://bg3.wiki/w/images/7/79/ELX_Supreme_Elixir_of_Arcane_Cultivation_Unfaded_Icon.png
+ 738. https://bg3.wiki/wiki/Beholder_Iris
+ 739. https://bg3.wiki/w/images/e/e0/Beholder_Iris_Item_Icon.png
+ 740. https://bg3.wiki/w/images/e/ef/Spell_Slot_Icon.png
+ 741. https://bg3.wiki/w/images/6/6d/Elixir_Icon.png
+ 742. https://bg3.wiki/wiki/Elixir_of_Acid_Resistance
+ 743. https://bg3.wiki/w/images/8/81/ELX_Elixir_of_Acid_Resistance_Unfaded_Icon.png
+ 744. https://bg3.wiki/w/images/5/5f/Acid_Damage_Icon.png
+ 745. https://bg3.wiki/wiki/Elixir_of_Cold_Resistance
+ 746. https://bg3.wiki/w/images/0/0e/ELX_Elixir_of_Cold_Resistance_Unfaded_Icon.png
+ 747. https://bg3.wiki/w/images/0/05/Cold_Damage_Icon.png
+ 748. https://bg3.wiki/wiki/Elixir_of_Fire_Resistance
+ 749. https://bg3.wiki/w/images/2/23/ELX_Elixir_of_Fire_Resistance_Unfaded_Icon.png
+ 750. https://bg3.wiki/wiki/Dragon_Egg_Mushroom
+ 751. https://bg3.wiki/w/images/0/02/Dragon_Egg_Mushroom_Item_Icon.png
+ 752. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 753. https://bg3.wiki/wiki/Elixir_of_Lightning_Resistance
+ 754. https://bg3.wiki/w/images/3/3f/ELX_Elixir_of_Lightning_Resistance_Unfaded_Icon.png
+ 755. https://bg3.wiki/wiki/Broken_Machinery
+ 756. https://bg3.wiki/w/images/8/8a/Broken_Machinery_C_Item_Icon.png
+ 757. https://bg3.wiki/w/images/3/31/Lightning_Damage_Icon.png
+ 758. https://bg3.wiki/wiki/Elixir_of_Necrotic_Resistance
+ 759. https://bg3.wiki/w/images/8/87/ELX_Elixir_of_Necrotic_Resistance_Unfaded_Icon.png
+ 760. https://bg3.wiki/wiki/Black_Oleander
+ 761. https://bg3.wiki/w/images/8/86/Black_Oleander_Item_Icon.png
+ 762. https://bg3.wiki/w/images/3/39/Necrotic_Damage_Icon.png
+ 763. https://bg3.wiki/wiki/Elixir_of_Poison_Resistance
+ 764. https://bg3.wiki/w/images/c/cb/ELX_Elixir_of_Poison_Resistance_Unfaded_Icon.png
+ 765. https://bg3.wiki/wiki/Mud_Mephit_Wing
+ 766. https://bg3.wiki/w/images/f/f3/Mud_Mephit_Wing_Item_Icon.png
+ 767. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 768. https://bg3.wiki/wiki/Elixir_of_Psychic_Resistance
+ 769. https://bg3.wiki/w/images/0/0c/ELX_Elixir_of_Psychic_Resistance_Unfaded_Icon.png
+ 770. https://bg3.wiki/wiki/Intellect_Devourer_Cerebellum
+ 771. https://bg3.wiki/w/images/d/d4/Intellect_Devourer_Cerebellum_Item_Icon.png
+ 772. https://bg3.wiki/w/images/0/04/Psychic_Damage_Icon.png
+ 773. https://bg3.wiki/wiki/Elixir_of_Radiant_Resistance
+ 774. https://bg3.wiki/w/images/d/d7/ELX_Elixir_of_Radiant_Resistance_Unfaded_Icon.png
+ 775. https://bg3.wiki/w/images/7/78/Radiant_Damage_Icon.png
+ 776. https://bg3.wiki/wiki/Elixir_of_Universal_Resistance
+ 777. https://bg3.wiki/w/images/b/bb/ELX_Elixir_of_Universal_Resistance_Unfaded_Icon.png
+ 778. https://bg3.wiki/wiki/Divine_Bone_Shard
+ 779. https://bg3.wiki/w/images/1/13/Divine_Bone_Shard_Item_Icon.png
+ 780. https://bg3.wiki/wiki/Elixir_of_Force_Resistance
+ 781. https://bg3.wiki/w/images/3/3f/ELX_Elixir_of_Force_Resistance_Unfaded_Icon.png
+ 782. https://bg3.wiki/wiki/Elixir_of_Thunder_Resistance
+ 783. https://bg3.wiki/w/images/c/ce/ELX_Elixir_of_Thunder_Resistance_Unfaded_Icon.png
+ 784. https://bg3.wiki/w/images/6/6d/Elixir_Icon.png
+ 785. https://bg3.wiki/wiki/Elixir_of_Cloud_Giant_Strength
+ 786. https://bg3.wiki/w/images/4/40/ELX_Elixir_of_Cloud_Giant_Strength_Unfaded_Icon.png
+ 787. https://bg3.wiki/wiki/Cloud_Giant_Finger
+ 788. https://bg3.wiki/w/images/8/88/Cloud_Giant_Finger_Item_Icon.png
+ 789. https://bg3.wiki/wiki/Elixir_of_Hill_Giant_Strength
+ 790. https://bg3.wiki/w/images/7/74/ELX_Elixir_of_Hill_Giant_Strength_Unfaded_Icon.png
+ 791. https://bg3.wiki/wiki/Hill_Giant_Finger
+ 792. https://bg3.wiki/w/images/0/0f/Hill_Giant_Finger_Item_Icon.png
+ 793. https://bg3.wiki/w/images/6/6d/Elixir_Icon.png
+ 794. https://bg3.wiki/wiki/Elixir_of_Barkskin
+ 795. https://bg3.wiki/w/images/3/36/ELX_Elixir_of_Barkskin_Unfaded_Icon.png
+ 796. https://bg3.wiki/wiki/Wood_Bark
+ 797. https://bg3.wiki/w/images/4/43/Wood_Bark_Item_Icon.png
+ 798. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+ 799. https://bg3.wiki/wiki/Elixir_of_Battlemage%27s_Power
+ 800. https://bg3.wiki/w/images/a/aa/ELX_Elixir_of_Battlemage%27s_Power_Unfaded_Icon.png
+ 801. https://bg3.wiki/wiki/Gauth_Eyestalk
+ 802. https://bg3.wiki/w/images/f/f8/Gauth_Eyestalk_Item_Icon.png
+ 803. https://bg3.wiki/w/images/3/37/Arcane_Acuity_Condition_Icon.webp
+ 804. https://bg3.wiki/wiki/Elixir_of_Bloodlust
+ 805. https://bg3.wiki/w/images/b/bd/POT_Potion_of_Vitality_Unfaded_Icon.png
+ 806. https://bg3.wiki/wiki/Worg_Fang
+ 807. https://bg3.wiki/w/images/0/09/Worg_Fang_Item_Icon.png
+ 808. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 809. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 810. https://bg3.wiki/wiki/Elixir_of_Darkvision
+ 811. https://bg3.wiki/w/images/a/a4/ELX_Elixir_of_Darkvision_Unfaded_Icon.png
+ 812. https://bg3.wiki/wiki/Crystalline_Lens
+ 813. https://bg3.wiki/w/images/d/d7/Crystalline_Lens_Item_Icon.png
+ 814. https://bg3.wiki/w/images/c/cb/Darkvision_Condition_Icon.webp
+ 815. https://bg3.wiki/wiki/Elixir_of_Guileful_Movement
+ 816. https://bg3.wiki/w/images/6/66/ELX_Elixir_of_Guileful_Movement_Unfaded_Icon.png
+ 817. https://bg3.wiki/wiki/Ochre_Jelly_Slime
+ 818. https://bg3.wiki/w/images/c/c8/GRN_Flammable_Slime_Bomb_Unfaded_Icon.png
+ 819. https://bg3.wiki/w/images/2/25/Freedom_of_Movement_Condition_Icon.webp
+ 820. https://bg3.wiki/wiki/Elixir_of_Heroism
+ 821. https://bg3.wiki/w/images/e/e5/ELX_Elixir_of_Heroism_Unfaded_Icon.png
+ 822. https://bg3.wiki/wiki/Pegasus_Feather
+ 823. https://bg3.wiki/w/images/1/19/Pegasus_Feather_Item_Icon.png
+ 824. https://bg3.wiki/w/images/3/31/D4_Physical.png
+ 825. https://bg3.wiki/w/images/b/ba/Attack_Roll_Icon.png
+ 826. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 827. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 828. https://bg3.wiki/wiki/Elixir_of_Peerless_Focus
+ 829. https://bg3.wiki/w/images/f/f6/POT_Potion_Invulnerability_Unfaded_Icon.png
+ 830. https://bg3.wiki/wiki/Belladonna
+ 831. https://bg3.wiki/w/images/a/a9/Belladonna_Item_Icon.png
+ 832. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 833. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 834. https://bg3.wiki/w/images/4/47/Charmed_Condition_Icon.webp
+ 835. https://bg3.wiki/w/images/3/35/Sleeping_Condition_Icon.webp
+ 836. https://bg3.wiki/wiki/Elixir_of_See_Invisibility
+ 837. https://bg3.wiki/w/images/0/0f/ELX_Elixir_of_See_Invisibility_Unfaded_Icon.png
+ 838. https://bg3.wiki/wiki/Nothic_Eye
+ 839. https://bg3.wiki/w/images/e/e5/Nothic_Eye_Item_Icon.png
+ 840. https://bg3.wiki/w/images/3/30/See_Invisibility_Condition_Icon.webp
+ 841. https://bg3.wiki/wiki/Elixir_of_the_Colossus
+ 842. https://bg3.wiki/w/images/0/07/ELX_Elixir_of_The_Colossus_Unfaded_Icon.png
+ 843. https://bg3.wiki/wiki/Chasm_Creeper
+ 844. https://bg3.wiki/w/images/1/11/Chasm_Creeper_Item_Icon.png
+ 845. https://bg3.wiki/w/images/1/13/Enlarged_Condition_Icon.webp
+ 846. https://bg3.wiki/wiki/Elixir_of_Viciousness
+ 847. https://bg3.wiki/w/images/a/ad/ELX_Elixir_of_Viciousness_Unfaded_Icon.png
+ 848. https://bg3.wiki/wiki/Shadowroot_Sac
+ 849. https://bg3.wiki/w/images/2/25/Shadowroot_Sac_Item_Icon.png
+ 850. https://bg3.wiki/wiki/Elixir_of_Vigilance
+ 851. https://bg3.wiki/w/images/5/5f/ELX_Elixir_of_Vigilance_Unfaded_Icon.png
+ 852. https://bg3.wiki/wiki/Hook
+ 853. https://bg3.wiki/w/images/5/57/Hook_Item_Icon.png
+ 854. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+ 855. https://bg3.wiki/w/images/2/2c/Surprised_Condition_Icon.webp
+ 856. https://bg3.wiki/wiki/Tadpole_Elixir
+ 857. https://bg3.wiki/w/images/e/ec/ELX_Tadpole_Elixir_Unfaded_Icon.png
+ 858. https://bg3.wiki/wiki/Tongue_of_Madness
+ 859. https://bg3.wiki/w/images/3/35/Tongue_of_Madness_Item_Icon.png
+ 860. https://bg3.wiki/w/images/e/ec/ELX_Tadpole_Elixir_Unfaded_Icon.png
+ 861. https://bg3.wiki/w/images/e/ec/ELX_Tadpole_Elixir_Unfaded_Icon.png
+ 862. https://bg3.wiki/w/images/3/3f/Portrait_Araj_Oblodra.png
+ 863. https://bg3.wiki/w/images/6/6d/Elixir_Icon.png
+ 864. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Acid
+ 865. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 866. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 867. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 868. https://bg3.wiki/w/images/5/5f/Acid_Damage_Icon.png
+ 869. https://bg3.wiki/w/images/6/67/Melf%27s_Acid_Arrow_Icon.webp
+ 870. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Fire
+ 871. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 872. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 873. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 874. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 875. https://bg3.wiki/w/images/c/cb/Fireball_Icon.webp
+ 876. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Frost
+ 877. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 878. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 879. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 880. https://bg3.wiki/w/images/0/05/Cold_Damage_Icon.png
+ 881. https://bg3.wiki/w/images/9/9b/Ice_Storm_Icon.webp
+ 882. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Lightning
+ 883. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 884. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 885. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 886. https://bg3.wiki/w/images/3/31/Lightning_Damage_Icon.png
+ 887. https://bg3.wiki/w/images/c/cb/Lightning_Bolt_Icon.webp
+ 888. https://bg3.wiki/wiki/Elixir_of_Dragonborn_Prowess:_Poison
+ 889. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 890. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 891. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 892. https://bg3.wiki/w/images/5/55/Poison_Damage_Icon.png
+ 893. https://bg3.wiki/w/images/7/74/Ray_of_Sickness_Icon.webp
+ 894. https://bg3.wiki/wiki/Elixir_of_Dwarven_Resilience
+ 895. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 896. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+ 897. https://bg3.wiki/wiki/Elixir_of_Elven_Elegance
+ 898. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 899. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+ 900. https://bg3.wiki/w/images/c/cb/Darkvision_Condition_Icon.webp
+ 901. https://bg3.wiki/w/images/4/47/Charmed_Condition_Icon.webp
+ 902. https://bg3.wiki/wiki/Elixir_of_Githyanki_Providence
+ 903. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 904. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+ 905. https://bg3.wiki/w/images/1/1f/Misty_Step_Icon.webp
+ 906. https://bg3.wiki/w/images/4/46/Enhance_Leap_Icon.webp
+ 907. https://bg3.wiki/w/images/0/0d/Blur_Icon.webp
+ 908. https://bg3.wiki/wiki/Elixir_of_Gnomish_Ingenuity
+ 909. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 910. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+ 911. https://bg3.wiki/w/images/a/a4/Knock_Icon.webp
+ 912. https://bg3.wiki/wiki/Elixir_of_Half-Elven_Healing
+ 913. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 914. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+ 915. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 916. https://bg3.wiki/wiki/Elixir_of_Half-Orcish_Fury
+ 917. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 918. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+ 919. https://bg3.wiki/w/images/6/66/Downed_Condition_Icon.webp
+ 920. https://bg3.wiki/wiki/Elixir_of_Halfling_Luck
+ 921. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 922. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+ 923. https://bg3.wiki/wiki/Elixir_of_Human_Versatility
+ 924. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 925. https://bg3.wiki/w/images/6/6c/Race_Human.png
+ 926. https://bg3.wiki/wiki/Elixir_of_Tiefling_Vice
+ 927. https://bg3.wiki/w/images/1/16/Bottle_A_Unfaded_Icon.png
+ 928. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+ 929. https://bg3.wiki/w/images/3/3f/Thaumaturgy_Icon.webp
+ 930. https://bg3.wiki/w/images/8/82/Hellish_Rebuke_Icon.webp
+ 931. https://bg3.wiki/w/images/c/cf/Burning_Hands_Icon.webp
+ 932. https://bg3.wiki/w/images/c/c8/Flame_Blade_Icon.webp
+ 933. https://bg3.wiki/w/images/a/a1/Portrait_Humbletoes.png
+ 934. https://bg3.wiki/w/images/f/f3/Portrait_Skittle.png
+ 935. https://bg3.wiki/w/images/a/a1/Portrait_Humbletoes.png
+ 936. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 937. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+ 938. https://bg3.wiki/w/images/9/97/Movement_Speed_Icon.png
+ 939. https://bg3.wiki/w/images/c/c1/Reaction_Icon.png
+ 940. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 941. https://bg3.wiki/w/images/0/0a/Abilities_Icon.png
+ 942. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 943. https://bg3.wiki/w/images/f/fe/Attack_Save.png
+ 944. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 945. https://bg3.wiki/w/images/1/17/1d4_%2B_1d6_Poison.png
+ 946. https://bg3.wiki/w/images/a/ac/Healing_Icon.png
+ 947. https://bg3.wiki/w/images/8/85/Inspiration_Icon.png
+ 948. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 949. https://bg3.wiki/w/images/7/7c/Alchemy_Icon.png
+ 950. https://bg3.wiki/w/images/7/7e/Attitude_Yellow_Wiki_Icon.png
+ 951. https://bg3.wiki/w/images/2/26/Gold_Icon.png
+ 952. https://bg3.wiki/w/images/0/06/Trader_Map_Icon.png
+ 953. https://bg3.wiki/w/images/0/0f/Attitude_Green_UI_Icon.png
+ 954. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 955. https://bg3.wiki/w/images/e/e7/Magic_Mirror_Unfaded_Icon.png
+ 956. https://bg3.wiki/w/images/5/5b/Camp_Supplies_Icon.png
+ 957. https://bg3.wiki/w/images/c/c1/Common_Chest_A.webp
+ 958. https://bg3.wiki/w/images/0/03/Interactitem_Cupboard_Unfaded.webp
+ 959. https://bg3.wiki/w/images/d/dc/Fog_cloud_Icon.webp
+ 960. https://bg3.wiki/w/images/9/92/Darkvision_Icon.png
+ 961. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 962. https://bg3.wiki/w/images/6/68/Grenade_Icon.png
+ 963. https://bg3.wiki/w/images/b/b1/Lightly_Obscured_Condition_Icon.webp
+ 964. https://bg3.wiki/w/images/1/13/Clear_Area_Condition_Icon.webp
+ 965. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 966. https://bg3.wiki/w/images/8/86/Dungeon_Delver_Resist_Traps_Icon.webp
+ 967. https://bg3.wiki/w/images/e/e5/Amulets_Icon.png
+ 968. https://bg3.wiki/w/images/d/dd/Armour_Icon.png
+ 969. https://bg3.wiki/w/images/a/aa/Cloaks_Icon.png
+ 970. https://bg3.wiki/w/images/4/47/Clothing_Icon.png
+ 971. https://bg3.wiki/w/images/e/e5/Boots_Icon.png
+ 972. https://bg3.wiki/w/images/f/fa/Gloves_Icon.png
+ 973. https://bg3.wiki/w/images/9/99/Helmets_Icon.png
+ 974. https://bg3.wiki/w/images/4/48/Light_Sources_Icon.png
+ 975. https://bg3.wiki/w/images/7/74/Musical_Instruments_Icon.png
+ 976. https://bg3.wiki/w/images/c/c4/Rings_Icon.png
+ 977. https://bg3.wiki/w/images/a/af/Shields_Icon.png
+ 978. https://bg3.wiki/w/images/a/a1/Weapons_Icon.png
+ 979. https://bg3.wiki/w/images/a/af/Consumables_Icon.png
+ 980. https://bg3.wiki/w/images/e/e1/Backpack_A_Unfaded.png
+ 981. https://bg3.wiki/w/images/c/ce/Fishing_Rod_Unfaded.png
+ 982. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+ 983. https://bg3.wiki/w/images/6/6b/Constitution_Small_Icon.png
+ 984. https://bg3.wiki/w/images/d/d1/Dexterity_Small_Icon.png
+ 985. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+ 986. https://bg3.wiki/w/images/4/43/Strength_Small_Icon.png
+ 987. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+ 988. https://bg3.wiki/w/images/5/57/Acrobatics_Icon.png
+ 989. https://bg3.wiki/w/images/e/e0/Animal_Handling_Icon.png
+ 990. https://bg3.wiki/w/images/a/af/Arcana_Icon.png
+ 991. https://bg3.wiki/w/images/3/30/Athletics_Icon.png
+ 992. https://bg3.wiki/w/images/1/1c/Deception_Icon.png
+ 993. https://bg3.wiki/w/images/c/c5/History_Icon.png
+ 994. https://bg3.wiki/w/images/f/f9/Insight_Icon.png
+ 995. https://bg3.wiki/w/images/e/e2/Intimidation_Icon.png
+ 996. https://bg3.wiki/w/images/5/57/Investigation_Icon.png
+ 997. https://bg3.wiki/w/images/8/8f/Medicine_Icon.png
+ 998. https://bg3.wiki/w/images/f/fe/Nature_Icon.png
+ 999. https://bg3.wiki/w/images/9/92/Perception_Icon.png
+1000. https://bg3.wiki/w/images/f/f3/Performance_Icon.png
+1001. https://bg3.wiki/w/images/f/f7/Persuasion_Icon.png
+1002. https://bg3.wiki/w/images/1/1a/Religion_Icon.png
+1003. https://bg3.wiki/w/images/4/46/Sleight_of_Hand_Icon.png
+1004. https://bg3.wiki/w/images/b/b9/Stealth_Icon.png
+1005. https://bg3.wiki/w/images/2/2d/Survival_Icon.png
+1006. https://bg3.wiki/w/images/8/8c/Guidance_Condition_Icon.webp
+1007. https://bg3.wiki/w/images/b/b6/Feat_CC_Icon.png
+1008. https://bg3.wiki/w/images/b/bb/Illithid_Power_Icon.png
+1009. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+1010. https://bg3.wiki/w/images/4/4b/Loviatar%27s_Love_Condition_Icon.webp
+1011. https://bg3.wiki/w/images/8/81/Prepared_Spells_Icon.webp
+1012. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+1013. https://bg3.wiki/w/images/4/4b/Creature_Size_Icon.png
+1014. https://bg3.wiki/w/images/9/93/Creature_Type_Icon.png
+1015. https://bg3.wiki/w/images/2/25/HP_Icon.png
+1016. https://bg3.wiki/w/images/2/27/Level_up_icon.webp
+1017. https://bg3.wiki/w/images/1/1b/SpellSubSelectIndicator.png
+1018. https://bg3.wiki/w/images/2/2d/Proficiency_Icon.png
+1019. https://bg3.wiki/w/images/b/bd/Bludgeoning_Resistance_Full.png
+1020. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+1021. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+1022. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+1023. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+1024. https://bg3.wiki/w/images/4/44/Class_Fighter_Hotbar_Icon.png
+1025. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+1026. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+1027. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+1028. https://bg3.wiki/w/images/e/e1/Class_Rogue_Hotbar_Icon.png
+1029. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+1030. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+1031. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+1032. https://bg3.wiki/w/images/2/2f/Background_Acolyte_Icon.png
+1033. https://bg3.wiki/w/images/2/29/Background_Charlatan_Icon.png
+1034. https://bg3.wiki/w/images/6/68/Background_Criminal_Icon.png
+1035. https://bg3.wiki/w/images/c/c2/Background_Entertainer_Icon.png
+1036. https://bg3.wiki/w/images/e/ec/Background_Folk_Hero_Icon.png
+1037. https://bg3.wiki/w/images/3/3d/Background_Guild_Artisan_Icon.png
+1038. https://bg3.wiki/w/images/8/8c/Background_Haunted_One_Icon.png
+1039. https://bg3.wiki/w/images/b/b7/Background_Noble_Icon.png
+1040. https://bg3.wiki/w/images/b/bf/Background_Outlander_Icon.png
+1041. https://bg3.wiki/w/images/2/2e/Background_Sage_Icon.png
+1042. https://bg3.wiki/w/images/b/ba/Background_Soldier_Icon.png
+1043. https://bg3.wiki/w/images/3/39/Background_Urchin_Icon.png
+1044. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+1045. https://bg3.wiki/w/images/1/1a/Race_Drow.png
+1046. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+1047. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+1048. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+1049. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+1050. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+1051. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+1052. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+1053. https://bg3.wiki/w/images/6/6c/Race_Human.png
+1054. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+1055. https://bg3.wiki/w/images/f/fd/Bahamut_Icon.webp
+1056. https://bg3.wiki/w/images/b/b3/Corellon_Larethian_Icon.webp
+1057. https://bg3.wiki/w/images/e/e2/Eilistraee_Icon.webp
+1058. https://bg3.wiki/w/images/c/ce/Garl_Glittergold_Icon.webp
+1059. https://bg3.wiki/w/images/c/c3/Gruumsh_Icon.webp
+1060. https://bg3.wiki/w/images/b/b5/Helm_Icon.webp
+1061. https://bg3.wiki/w/images/0/05/Ilmater_Icon.webp
+1062. https://bg3.wiki/w/images/0/04/Laduguer_Icon.webp
+1063. https://bg3.wiki/w/images/9/95/Lathander_Icon.webp
+1064. https://bg3.wiki/w/images/0/01/Lolth_Icon.webp
+1065. https://bg3.wiki/w/images/2/2e/Kelemvor_Icon.webp
+1066. https://bg3.wiki/w/images/4/4b/Mielikki_Icon.webp
+1067. https://bg3.wiki/w/images/a/ac/Moradin_Icon.webp
+1068. https://bg3.wiki/w/images/e/ec/Mystra_Icon.webp
+1069. https://bg3.wiki/w/images/9/9b/Oghma_Icon.webp
+1070. https://bg3.wiki/w/images/e/e1/Sel%C3%BBne_Icon.webp
+1071. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+1072. https://bg3.wiki/w/images/4/4d/Talos_Icon.webp
+1073. https://bg3.wiki/w/images/c/c0/Tempus_Icon.webp
+1074. https://bg3.wiki/w/images/9/9a/Tiamat_Icon.webp
+1075. https://bg3.wiki/w/images/d/df/Tyr_Icon.webp
+1076. https://bg3.wiki/w/images/b/ba/Vlaakith_Icon.webp
+1077. https://bg3.wiki/w/images/a/a9/Yondalla_Icon.webp
+1078. https://bg3.wiki/

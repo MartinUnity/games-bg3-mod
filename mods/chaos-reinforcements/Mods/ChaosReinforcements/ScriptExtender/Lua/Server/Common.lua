@@ -1098,20 +1098,31 @@ function effective_cost(e)
 end
 
 -- pick one entry from an arbitrary pool ARRAY within the remaining budget
--- (effective_cost = cost x threat): 20 random picks, then the cheapest entry BY
--- EFFECTIVE COST. Shared by waves (pickFrom below) and wild groups (Wild.lua,
--- whose neutral/themed pools are filtered arrays, not type names).
+-- (effective_cost = cost x threat). D5 (owner 2026-12-31, docs/loot-redesign.md):
+-- BEST-OF-K tournament — sample K random candidates, take the most expensive that
+-- fits the remaining budget, so cheap lvl1-2 units become FILLER only when nothing
+-- pricier fits (beta report: a lvl6 fight fielded 8x lvl1 humanoids). If no sample
+-- fits, fall back to the cheapest entry that does. K is tunable below.
+local PICK_BEST_OF_K = 4
 function pickFromPool(pool, maxCost)
     if not pool or #pool == 0 then return nil end
-    for _ = 1, 20 do
+    local best = nil
+    for _ = 1, PICK_BEST_OF_K do
         local e = pool[math.random(1, #pool)]
-        if effective_cost(e) <= maxCost then return e end
+        if effective_cost(e) <= maxCost
+           and (not best or effective_cost(e) > effective_cost(best)) then
+            best = e
+        end
     end
-    local cheapest = pool[1]
+    if best then return best end
+    local cheapest = nil
     for _, e in ipairs(pool) do
-        if effective_cost(e) < effective_cost(cheapest) then cheapest = e end
+        if effective_cost(e) <= maxCost
+           and (not cheapest or effective_cost(e) < effective_cost(cheapest)) then
+            cheapest = e
+        end
     end
-    return effective_cost(cheapest) <= maxCost and cheapest or nil
+    return cheapest
 end
 
 function pickFrom(typeName, maxCost, base)

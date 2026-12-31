@@ -78,6 +78,10 @@ file before acting on any of these.
 - ⚠️ Spawn donors can carry binary `Treasures`/`TradeTreasures` nodes — mobs roll extra
   vanilla loot tables nobody wired (49 donors today; scan: `tools/scan_donor_treasures.py`,
   details: drop-chains.md §14, list: docs/donor-treasures.md).
+- ⚠️ Loot pools are CURATED DATA: `tools/db_loot.csv` (keep/band/slot columns) →
+  `tools/build_loot_pools.py` → generated `Server/LootPools.lua`. Never hand-edit pool
+  tables in Equip.lua; re-run the generator after CSV edits. Band semantics + draw rules:
+  docs/loot-redesign.md (D1-D5).
 - ⚠️ Visuals: body art BAKED into `CharacterVisualResourceID` (naked spawn = CVRID
   question, not a pack one); `VisualTemplate=""` + no own CVRID = invisible mob;
   parent/donor ids = root-template **MapKeys**. Dress layer: `tools/gen_look_templates.py`.
@@ -106,8 +110,9 @@ file before acting on any of these.
 SE Lua mod `mods/chaos-reinforcements/` (pak, SE v33): combat reinforcements + wild
 ambushes + CHAOST team composer. Version = `meta.lsx` Version64 / latest git tag;
 history `git log --grep='^v'`. Internals live in the code (`Server/{Common,Rounds,
-CreatureDB,Equip,Chaos}.lua`, loaded in that order) — full state + findings:
-**`docs/chaos-engine.md`**. Console commands: `docs/console-commands.md` (§1 table is the
+CreatureDB,TeamTemplates,LootPools,Equip,Chaos}.lua`, loaded in that order; LootPools.lua
+is GENERATED from `tools/db_loot.csv` by `tools/build_loot_pools.py`) — full state +
+findings: **`docs/chaos-engine.md`**. Console commands: `docs/console-commands.md` (§1 table is the
 authority — grep it, don't enumerate here). Open items: `docs/HANDOVER.md`.
 
 - ⚠️ Round-gated logic runs off `Rounds.lua`'s combat clock; `CombatRoundStarted`
@@ -170,6 +175,9 @@ wired — they are the project's memory.
   Treasures channel); `donor-treasures.md` — generated list of spawn donors rolling
   template treasure tables (regenerate: `tools/scan_donor_treasures.py`); `item-chains.md` —
   vendor-side (trust drop-chains §5/§6); `larian_treasuretables_description.md` — format ref.
+- `loot-redesign.md` — agreed support-slot/consumable band redesign spec (2026-12-30 beta
+  report: lvl1 mobs rolling wyvern poison); implementation pending, read before touching
+  `Equip.lua` pools.
 - `encounters.md` — every route to add mobs/encounter pressure; read before designing.
 - `spawn-chains.md` — Osiris goal channel (dormant); §1/§3 verdicts predate E8/E8b — read
   §3.1.2 first.

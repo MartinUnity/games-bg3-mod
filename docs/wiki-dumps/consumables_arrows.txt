@@ -1,0 +1,1230 @@
+   #[1]Edit [2]bg3.wiki (en) [3]bg3.wiki Atom feed
+
+   Ad placeholder
+
+Arrows
+
+   From bg3.wiki
+   [4]Jump to navigation [5]Jump to search
+   [6][Arrows_in_Inventory.png] Various Arrows in Inventory
+
+   Arrows are [7]Consumables that are fired from ranged weapons to deal
+   extra damage, create [8]Surfaces, inflict [9]Conditions or produce
+   other effects.
+
+   Arrows can be looted as well as bought from [10]vendors, but they
+   cannot be crafted.
+   [ ]
+
+Contents
+
+     * [11]1 How arrows work
+     * [12]2 Regular arrows
+     * [13]3 Special arrows
+     * [14]4 Unusable arrows
+     * [15]5 Unobtainable arrows
+     * [16]6 Gallery
+
+How arrows work[[17]edit section | [18]visual editor]
+
+   Arrows in Baldur's Gate 3 follow different rules from the 5th Edition
+   Dungeons & Dragons ruleset. Here are some key points of how arrows work
+   in BG3:
+     * While there are regular arrows in the game, they are unusable
+       [19]miscellaneous items. Every ranged [20]Weapon fires without the
+       need to have ammunition in the character's inventory. Instead, the
+       only usable arrows available in game are special [21]Consumables
+       with many different effects such as offering elemental damage or
+       creating various surfaces. The arrows used by [22]Bows and
+       Crossbows are the same.
+     * Most arrows can be also used with an [23]Extra Attack  [24]Extra
+       Attack. The exceptions are  [25]Arrow of Salving and  [26]Arrow of
+       Transposition, which spend the user's whole Action Icon.png
+       [27]action.
+     * Arrows cannot be used with off-hand ranged attacks or special
+       attacks such as [28]Horde Breaker (Ranged)  [29]Horde Breaker
+       (Ranged) or [30]Dread Ambusher (Ranged)  [31]Dread Ambusher
+       (Ranged).
+     * Damage from area of effect arrows is not applied to those near the
+       target, but the conditions are, except for the knock back from
+        [32]Arrow of Roaring Thunder. Also,  [33]Arrow of Many Targets
+       deals half-damage to (up to) three nearby secondary targets.
+     * Unlike in 5th edition, the various Arrows of Slaying in the game
+       incur no saving throws, nor do they have a damage roll. Instead the
+       Arrows of Slaying in [34]Baldur's Gate 3 double the base damage of
+       the weapon used to make the attack, making various passives which
+       increase base weapon damage, such as the [35]Sharpshooter feat or
+       items like the  [36]Flawed Helldusk Gloves, very useful in
+       increasing the raw damage output of the shooter.
+     *  [37]Arrow of Ilmater is one of the earliest and cheapest available
+       tools in the game to prevent healing.
+
+Regular arrows[[38]edit section | [39]visual editor]
+
+   Arrows that can be commonly found across Faerûn or bought from
+   [40]traders.
+
+   CAPTION: [32px-Ammunition_Icon.png.webp] List of Arrows
+
+   Name Rarity Value Trade Level^[41][1] Type Effect
+   [42]Arrow of Aberration Slaying Very rare 80 6 Damage Deals weapon
+   damage, damage is doubled against [43]Aberrations.
+   [44]Arrow of Acid Common 10 1 Damage/Utility Deals Weapon Damage + 2d4⁠
+   Acid ⁠[45]Acid[46]DRS ([47]Dexterity Save to negate).
+   Creates a permanent [48]Acid  [49]Acid surface AoE: 2 m (7 ft) Radius
+    AoE: 2 m (7 ft) Radius.
+   [50]Arrow of Arcane Interference Rare 50 6 Damage/Utility Deals weapon
+   damage. Breaks the target's [51]Concentration  [52]Concentration and
+   inflicts [53]Silenced  [54]Silenced.
+   [55]Arrow of Beast Slaying Uncommon 20 6 Damage Deals weapon damage,
+   damage is doubled against [56]Beasts.
+   [57]Arrow of Construct Slaying Uncommon 10 6 Damage Deals weapon
+   damage, damage is doubled against [58]Constructs.
+   [59]Arrow of Darkness Uncommon 20 1 Damage/Utility Deals weapon damage.
+   Aoe Icon.png Creates Area: [60]Darkness  [61]Darkness that inflicts
+   [62]Blinded  [63]Blinded in AoE: 3 m (10 ft) Radius  AoE: 3 m (10 ft)
+   Radius for 3 turns.
+   [64]Arrow of Dragon Slaying Very rare 80 6 Damage Deals weapon damage,
+   damage is doubled against [65]Dragons.
+   [66]Arrow of Elemental Slaying Uncommon 20 6 Damage Deals weapon
+   damage, damage is doubled against [67]Elementals.
+   [68]Arrow of Fiend Slaying Uncommon 20 6 Damage Deals weapon damage,
+   damage is doubled against [69]Fiends.
+   [70]Arrow of Fire Common 10 1 Damage/Utility Deals weapon damage + 2d4⁠
+   Fire ⁠[71]Fire[72]DRS ([73]Dexterity Save to negate).
+   Creates a [74]Fire  [75]Fire surface for 2 turns AoE: 2 m (7 ft) Radius
+    AoE: 2 m (7 ft) Radius.
+   [76]Arrow of Humanoid Slaying Very rare 80 6 Damage Deals weapon
+   damage, damage is doubled against [77]Humanoids.
+   [78]Arrow of Ice Common 10 1 Damage/Utility Deals weapon damage + 2d4⁠
+   Cold ⁠[79]Cold[80]DRS ([81]Dexterity Save to negate).
+   Creates an [82]Ice  [83]Ice for 2 turns AoE: 2 m (7 ft) Radius
+    AoE: 2 m (7 ft) Radius.
+   [84]Arrow of Ilmater Uncommon 20 1 Damage/Utility Deals Weapon Damage +
+   1d4⁠ Necrotic ⁠[85]Necrotic. Target cannot regain [86]Hit Points for 1
+   turn.
+   [87]Arrow of Lightning Common 10 1 Damage Deals weapon damage + 2d4⁠
+   Lightning ⁠[88]Lightning[89]DRS ([90]Dexterity Save to negate) in
+   AoE: 2 m (7 ft) Radius  AoE: 2 m (7 ft) Radius.
+   [91]Arrow of Many Targets Rare 50 6 Damage Deals weapon damage and an
+   additional half of that damage to three other targets in range.
+   [92]Arrow of Monstrosity Slaying Uncommon 20 6 Damage Deals weapon
+   damage, damage is doubled against [93]Monstrosities.
+   [94]Arrow of Roaring Thunder Uncommon 20 1 Damage/Utility Deals Weapon
+   Damage. Knocks back Range: 5 m (17 ft)  Range: 5 m (17 ft)([95]Strength
+   Save to negate) that caught in the blast AoE: 2 m (7 ft) Radius
+    AoE: 2 m (7 ft) Radius.
+   [96]Arrow of Salving Rare 50 6 Utility Cures a target of [97]Poisoned,
+   [98]Paralysed and [99]Blinded  [100]Blinded conditions.
+   [101]Arrow of Transposition Rare 50 6 Utility Teleports the shooter
+   wherever this arrow is fired.
+   [102]Arrow of Undead Slaying Uncommon 20 6 Damage Deals weapon damage,
+   damage is doubled against [103]Undead.
+   [104]Smokepowder Arrow Rare 80 9 Damage/Utility Deals 4d6⁠ Fire
+   ⁠[105]Fire + 4d6⁠ Force ⁠[106]Force and knocks back targets Range: 3 m
+   (10 ft)  Range: 3 m (10 ft) that are caught in the blast AoE: 5 m
+   (17 ft) Radius  AoE: 5 m (17 ft) Radius.
+    1. [107]↑ Trade level means here the level requirement for buying the
+       consumable item.
+
+Special arrows[[108]edit section | [109]visual editor]
+
+   Arrows that are difficult to find and extremely limited in number, not
+   intended for regular use.
+
+   CAPTION: [32px-Ammunition_Icon.png.webp] List of Arrows
+
+   Name Rarity Value Type Effect
+   [110]Arrow of Piercing Common 10 Damage Deals weapon damage + half of
+   that to creatures directly behind the target.
+   [111]Barbed Arrow Common 10 Damage Deals Weapon Damage and
+   [112]ruptures  [113]ruptures the target.
+
+Unusable arrows[[114]edit section | [115]visual editor]
+
+   Arrows that exist in the world but cannot be used in combat.
+     * [116]Arcane Harpoon Arrow
+     * [117]Arrow of Sparrow Slaying
+     * [118]Arrow
+     * [119]Ballista Arrow
+
+Unobtainable arrows[[120]edit section | [121]visual editor]
+
+   Arrows that cannot be obtained in the game, but can still be spawned
+   using 3rd party tools.
+     * [122]Arrow of Celestial Slaying
+     * [123]Arrow of Fey Slaying
+     * [124]Arrow of Giant Slaying
+     * [125]Arrow of Ooze Slaying
+     * [126]Arrow of Plant Slaying
+
+Gallery[[127]edit section | [128]visual editor]
+
+     * [129]Prop designs by Cliff Laureys
+       Prop designs by Cliff Laureys
+
+   Gameplay
+     * [130]v
+     * [131]t
+     * [132]e
+
+   [133]Gameplay mechanics
+   [134]Turn-based
+     * [135]Actions  [136]Actions
+     * [137]Initiative  [138]Initiative
+     * [139]Movement speed  [140]Movement speed
+     * [141]Reactions  [142]Reactions
+     * [143]Resources  [144]Resources
+
+   [145]Dice rolls
+     * [146]Abilities  [147]Abilities
+     * [148]Advantage  [149]Advantage
+     * [150]Attacks  [151]Attacks
+     * [152]Concentration  [153]Concentration
+     * [154]Damage  [155]Damage
+          + [156]Critical Hit
+          + [157]Mechanics
+     * [158]Healing  [159]Healing
+     * [160]Inspiration  [161]Inspiration
+     * [162]Saving throw  [163]Saving throw
+
+   [164]Downtime
+     * [165]Alchemy  [166]Alchemy
+     * [167]Approval  [168]Approval
+          + [169]Dialogue
+          + [170]Romance
+          + [171]Tags
+     * [172]Barter  [173]Barter
+          + [174]Traders  [175]Traders • [176]Trading and item pricing
+          + [177]Attitude  [178]Attitude
+
+   [179]Campsite
+     * [180]Camp Events  [181]Camp Events
+          + [182]Act One
+          + [183]Act Two
+          + [184]Act Three
+     * [185]Magic Mirror  [186]Magic Mirror
+     * [187]Resting  [188]Resting
+     * [189]Traveller's Chest  [190]Traveller's Chest
+     * [191]Withers' Wardrobe of Wayward Friends  [192]Withers' Wardrobe
+       of Wayward Friends
+
+   [193]Environment
+     * [194]Clouds  [195]Clouds
+     * [196]Darkvision  [197]Darkvision
+     * [198]Difficult Terrain  [199]Difficult Terrain
+     * [200]High Ground  [201]High Ground
+     * [202]Obscurity  [203]Obscurity
+     * [204]Sight  [205]Sight
+     * [206]Surfaces  [207]Surfaces
+     * [208]Traps  [209]Traps
+
+   [210]Items
+   [211]Equipment
+     * [212]Amulets  [213]Amulets
+     * [214]Armour  [215]Armour
+     * [216]Cloaks  [217]Cloaks
+     * [218]Clothing  [219]Clothing
+     * [220]Footwear  [221]Footwear
+     * [222]Handwear  [223]Handwear
+     * [224]Headwear  [225]Headwear
+     * [226]Light Sources  [227]Light Sources
+     * [228]Musical Instruments  [229]Musical Instruments
+     * [230]Rings  [231]Rings
+     * [232]Shields  [233]Shields
+     * [234]Weapons  [235]Weapons
+
+   [236]Other
+     * [237]Consumables  [238]Consumables
+          + Arrows
+          + [239]Coatings
+          + [240]Dyes
+          + [241]Elixirs
+          + [242]Grenades
+          + [243]Potions
+          + [244]Scrolls
+     * [245]Containers  [246]Containers
+     * [247]Miscellaneous  [248]Miscellaneous
+
+     * [249]v
+     * [250]t
+     * [251]e
+
+   [252]Creature statistics
+   [253]Ability scores
+     * [254]Charisma  [255]Charisma
+     * [256]Constitution  [257]Constitution
+     * [258]Dexterity  [259]Dexterity
+     * [260]Intelligence  [261]Intelligence
+     * [262]Strength  [263]Strength
+     * [264]Wisdom  [265]Wisdom
+
+   [266]Skills
+     * [267]Acrobatics  [268]Acrobatics
+     * [269]Animal Handling  [270]Animal Handling
+     * [271]Arcana  [272]Arcana
+     * [273]Athletics  [274]Athletics
+     * [275]Deception  [276]Deception
+     * [277]History  [278]History
+     * [279]Insight  [280]Insight
+     * [281]Intimidation  [282]Intimidation
+     * [283]Investigation  [284]Investigation
+     * [285]Medicine  [286]Medicine
+     * [287]Nature  [288]Nature
+     * [289]Perception  [290]Perception
+     * [291]Performance  [292]Performance
+     * [293]Persuasion  [294]Persuasion
+     * [295]Religion  [296]Religion
+     * [297]Sleight of Hand  [298]Sleight of Hand
+     * [299]Stealth  [300]Stealth
+     * [301]Survival  [302]Survival
+
+   [303]Features
+     * [304]Conditions  [305]Conditions
+     * [306]Feats  [307]Feats
+     * [308]Illithid powers  [309]Illithid powers
+     * [310]Passive features  [311]Passive features
+     * [312]Permanent bonuses  [313]Permanent bonuses
+     * [314]Spells  [315]Spells
+          + [316]List
+
+   Other
+     * [317]Armour Class  [318]Armour Class
+     * [319]Creature sizes  [320]Creature sizes
+     * [321]Creature types  [322]Creature types
+     * [323]Hit points  [324]Hit points
+     * [325]Experience  [326]Experience
+     * [327]Point Buy  [328]Point Buy
+     * [329]Proficiency  [330]Proficiency
+     * [331]Resistances  [332]Resistances
+
+     * [333]v
+     * [334]t
+     * [335]e
+
+   [336]Character creation
+   [337]Classes
+     * [338]Barbarian  [339]Barbarian
+     * [340]Bard  [341]Bard
+     * [342]Cleric  [343]Cleric
+     * [344]Druid  [345]Druid
+     * [346]Fighter  [347]Fighter
+     * [348]Monk  [349]Monk
+     * [350]Paladin  [351]Paladin
+     * [352]Ranger  [353]Ranger
+     * [354]Rogue  [355]Rogue
+     * [356]Sorcerer  [357]Sorcerer
+     * [358]Warlock  [359]Warlock
+     * [360]Wizard  [361]Wizard
+
+   [362]Backgrounds
+     * [363]Acolyte  [364]Acolyte
+     * [365]Charlatan  [366]Charlatan
+     * [367]Criminal  [368]Criminal
+     * [369]Entertainer  [370]Entertainer
+     * [371]Folk Hero  [372]Folk Hero
+     * [373]Guild Artisan  [374]Guild Artisan
+     * [375]Haunted One  [376]Haunted One
+     * [377]Noble  [378]Noble
+     * [379]Outlander  [380]Outlander
+     * [381]Sage  [382]Sage
+     * [383]Soldier  [384]Soldier
+     * [385]Urchin  [386]Urchin
+
+   [387]Races
+     * [388]Dragonborn  [389]Dragonborn
+     * [390]Drow  [391]Drow
+     * [392]Dwarf  [393]Dwarf
+     * [394]Elf  [395]Elf
+     * [396]Githyanki  [397]Githyanki
+     * [398]Gnome  [399]Gnome
+     * [400]Half-Elf  [401]Half-Elf
+     * [402]Half-Orc  [403]Half-Orc
+     * [404]Halfling  [405]Halfling
+     * [406]Human  [407]Human
+     * [408]Tiefling  [409]Tiefling
+
+   [410]Deities
+     * [411]Bahamut  [412]Bahamut
+     * [413]Corellon Larethian  [414]Corellon Larethian
+     * [415]Eilistraee  [416]Eilistraee
+     * [417]Garl Glittergold  [418]Garl Glittergold
+     * [419]Gruumsh  [420]Gruumsh
+     * [421]Helm  [422]Helm
+     * [423]Ilmater  [424]Ilmater
+     * [425]Laduguer  [426]Laduguer
+     * [427]Lathander  [428]Lathander
+     * [429]Lolth  [430]Lolth
+     * [431]Kelemvor  [432]Kelemvor
+     * [433]Mielikki  [434]Mielikki
+     * [435]Moradin  [436]Moradin
+     * [437]Mystra  [438]Mystra
+     * [439]Oghma  [440]Oghma
+     * [441]Selûne  [442]Selûne
+     * [443]Shar  [444]Shar
+     * [445]Talos  [446]Talos
+     * [447]Tempus  [448]Tempus
+     * [449]Tiamat  [450]Tiamat
+     * [451]Tyr  [452]Tyr
+     * [453]Vlaakith  [454]Vlaakith
+     * [455]Yondalla  [456]Yondalla
+
+   Spotted an issue with this page? [457]Leave a comment! Note that your
+   IP address will be publicly logged unless you [458]create an account.
+   You can also [459]edit the page to fix the issue. See [460]How to
+   Contribute to get started, and maybe [461]join our Discord so we can
+   coordinate our efforts.
+
+   Retrieved from
+   "[462]https://bg3.wiki/w/index.php?title=Arrows&oldid=439126"
+
+   [463]Categories:
+     * [464]Damage Rider As Source
+     * [465]Consumables
+     * [466]Gameplay mechanics
+     * [467]Items
+
+Navigation menu
+
+Personal tools
+
+     * Not logged in
+     * [468]Talk
+     * [469]Contributions
+     * [470]Create account
+     * [471]Log in
+
+Namespaces
+
+     * [472]Page
+     * [473]Discussion
+
+   [ ] English
+
+Views
+
+     * [474]Read
+     * [475]Edit page
+     * [476]Visual editor
+     * [477]View history
+
+   [ ] More
+
+Search
+
+   ____________________ Search Go
+
+Navigation
+
+     * [478]Main page
+     * [479]Help index
+     * [480]Learn to edit
+     * [481]Navigation
+     * [482]Guides
+     * [483]Modding
+     * [484]Upload file
+     * [485]Discord
+     * [486]Backups
+
+Special
+
+     * [487]Recent changes
+     * [488]Newly added files
+     * [489]Special pages
+     * [490]Random page
+     * [491]Maintenance
+     * [492]Version
+
+Tools
+
+     * [493]What links here
+     * [494]Related changes
+     * [495]Special pages
+     * [496]Printable version
+     * [497]Permanent link
+     * [498]Page information
+     * [499]Cargo data
+
+Advertisement
+
+     * [500]About ads on bg3.wiki
+     * [501]Please report bad ads
+
+   Ad placeholder
+
+     * This page was last edited on 22 October 2026, at 03:46.
+     * Content is available under [502]CC BY-NC-SA 4.0 or CC BY-SA 4.0;
+       please see the linked page for details.
+
+     * [503]Privacy policy
+     * [504]About bg3.wiki
+     * [505]Copyrights
+     * [506]Mobile view
+
+     * [507]Powered by MediaWiki
+
+References
+
+   Visible links:
+   1. https://bg3.wiki/w/index.php?title=Arrows&action=edit
+   2. https://bg3.wiki/w/rest.php/v1/search
+   3. https://bg3.wiki/w/index.php?title=Special:RecentChanges&feed=atom
+   4. https://bg3.wiki/wiki/Arrows#mw-head
+   5. https://bg3.wiki/wiki/Arrows#searchInput
+   6. https://bg3.wiki/wiki/File:Arrows_in_Inventory.png
+   7. https://bg3.wiki/wiki/Consumables
+   8. https://bg3.wiki/wiki/Surface
+   9. https://bg3.wiki/wiki/Conditions
+  10. https://bg3.wiki/wiki/Traders
+  11. https://bg3.wiki/wiki/Arrows#How_arrows_work
+  12. https://bg3.wiki/wiki/Arrows#Regular_arrows
+  13. https://bg3.wiki/wiki/Arrows#Special_arrows
+  14. https://bg3.wiki/wiki/Arrows#Unusable_arrows
+  15. https://bg3.wiki/wiki/Arrows#Unobtainable_arrows
+  16. https://bg3.wiki/wiki/Arrows#Gallery
+  17. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=1
+  18. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=1
+  19. https://bg3.wiki/wiki/Miscellaneous
+  20. https://bg3.wiki/wiki/Weapons
+  21. https://bg3.wiki/wiki/Consumables
+  22. https://bg3.wiki/wiki/Bow
+  23. https://bg3.wiki/wiki/Extra_Attack
+  24. https://bg3.wiki/wiki/Extra_Attack
+  25. https://bg3.wiki/wiki/Arrow_of_Salving
+  26. https://bg3.wiki/wiki/Arrow_of_Transposition
+  27. https://bg3.wiki/wiki/Actions
+  28. https://bg3.wiki/wiki/Horde_Breaker_(Ranged)
+  29. https://bg3.wiki/wiki/Horde_Breaker_(Ranged)
+  30. https://bg3.wiki/wiki/Dread_Ambusher_(Ranged)
+  31. https://bg3.wiki/wiki/Dread_Ambusher_(Ranged)
+  32. https://bg3.wiki/wiki/Arrow_of_Roaring_Thunder
+  33. https://bg3.wiki/wiki/Arrow_of_Many_Targets
+  34. https://bg3.wiki/wiki/Baldur's_Gate_3
+  35. https://bg3.wiki/wiki/Sharpshooter
+  36. https://bg3.wiki/wiki/Flawed_Helldusk_Gloves
+  37. https://bg3.wiki/wiki/Arrow_of_Ilmater
+  38. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=2
+  39. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=2
+  40. https://bg3.wiki/wiki/Trader
+  41. https://bg3.wiki/wiki/Arrows#cite_note-trade_level-1
+  42. https://bg3.wiki/wiki/Arrow_of_Aberration_Slaying
+  43. https://bg3.wiki/wiki/Aberration
+  44. https://bg3.wiki/wiki/Arrow_of_Acid
+  45. https://bg3.wiki/wiki/Acid
+  46. https://bg3.wiki/wiki/Damage_rider_as_source
+  47. https://bg3.wiki/wiki/Saving_Throw
+  48. https://bg3.wiki/wiki/Acid_(surface)
+  49. https://bg3.wiki/wiki/Acid_(surface)
+  50. https://bg3.wiki/wiki/Arrow_of_Arcane_Interference
+  51. https://bg3.wiki/wiki/Concentration
+  52. https://bg3.wiki/wiki/Concentration
+  53. https://bg3.wiki/wiki/Silenced
+  54. https://bg3.wiki/wiki/Silenced
+  55. https://bg3.wiki/wiki/Arrow_of_Beast_Slaying
+  56. https://bg3.wiki/wiki/Beast
+  57. https://bg3.wiki/wiki/Arrow_of_Construct_Slaying
+  58. https://bg3.wiki/wiki/Construct
+  59. https://bg3.wiki/wiki/Arrow_of_Darkness
+  60. https://bg3.wiki/wiki/Darkness_(cloud)
+  61. https://bg3.wiki/wiki/Darkness_(cloud)
+  62. https://bg3.wiki/wiki/Blinded
+  63. https://bg3.wiki/wiki/Blinded
+  64. https://bg3.wiki/wiki/Arrow_of_Dragon_Slaying
+  65. https://bg3.wiki/wiki/Dragon
+  66. https://bg3.wiki/wiki/Arrow_of_Elemental_Slaying
+  67. https://bg3.wiki/wiki/Elemental
+  68. https://bg3.wiki/wiki/Arrow_of_Fiend_Slaying
+  69. https://bg3.wiki/wiki/Fiend
+  70. https://bg3.wiki/wiki/Arrow_of_Fire
+  71. https://bg3.wiki/wiki/Fire
+  72. https://bg3.wiki/wiki/Damage_rider_as_source
+  73. https://bg3.wiki/wiki/Saving_Throw
+  74. https://bg3.wiki/wiki/Fire_(surface)
+  75. https://bg3.wiki/wiki/Fire_(surface)
+  76. https://bg3.wiki/wiki/Arrow_of_Humanoid_Slaying
+  77. https://bg3.wiki/wiki/Humanoid
+  78. https://bg3.wiki/wiki/Arrow_of_Ice
+  79. https://bg3.wiki/wiki/Cold
+  80. https://bg3.wiki/wiki/Damage_rider_as_source
+  81. https://bg3.wiki/wiki/Saving_Throw
+  82. https://bg3.wiki/wiki/Ice
+  83. https://bg3.wiki/wiki/Ice
+  84. https://bg3.wiki/wiki/Arrow_of_Ilmater
+  85. https://bg3.wiki/wiki/Necrotic
+  86. https://bg3.wiki/wiki/Hit_Points
+  87. https://bg3.wiki/wiki/Arrow_of_Lightning
+  88. https://bg3.wiki/wiki/Lightning
+  89. https://bg3.wiki/wiki/Damage_rider_as_source
+  90. https://bg3.wiki/wiki/Saving_Throw
+  91. https://bg3.wiki/wiki/Arrow_of_Many_Targets
+  92. https://bg3.wiki/wiki/Arrow_of_Monstrosity_Slaying
+  93. https://bg3.wiki/wiki/Monstrosity
+  94. https://bg3.wiki/wiki/Arrow_of_Roaring_Thunder
+  95. https://bg3.wiki/wiki/Saving_Throw
+  96. https://bg3.wiki/wiki/Arrow_of_Salving
+  97. https://bg3.wiki/wiki/Poisoned_(status_group)
+  98. https://bg3.wiki/wiki/SG_Paralyzed
+  99. https://bg3.wiki/wiki/Blinded
+ 100. https://bg3.wiki/wiki/Blinded
+ 101. https://bg3.wiki/wiki/Arrow_of_Transposition
+ 102. https://bg3.wiki/wiki/Arrow_of_Undead_Slaying
+ 103. https://bg3.wiki/wiki/Undead
+ 104. https://bg3.wiki/wiki/Smokepowder_Arrow
+ 105. https://bg3.wiki/wiki/Fire
+ 106. https://bg3.wiki/wiki/Force
+ 107. https://bg3.wiki/wiki/Arrows#cite_ref-trade_level_1-0
+ 108. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=3
+ 109. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=3
+ 110. https://bg3.wiki/wiki/Arrow_of_Piercing
+ 111. https://bg3.wiki/wiki/Barbed_Arrow
+ 112. https://bg3.wiki/wiki/Ruptured
+ 113. https://bg3.wiki/wiki/Ruptured
+ 114. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=4
+ 115. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=4
+ 116. https://bg3.wiki/wiki/Arcane_Harpoon_Arrow
+ 117. https://bg3.wiki/wiki/Arrow_of_Sparrow_Slaying
+ 118. https://bg3.wiki/wiki/Arrow
+ 119. https://bg3.wiki/wiki/Ballista_Arrow
+ 120. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=5
+ 121. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=5
+ 122. https://bg3.wiki/wiki/Arrow_of_Celestial_Slaying
+ 123. https://bg3.wiki/wiki/Arrow_of_Fey_Slaying
+ 124. https://bg3.wiki/wiki/Arrow_of_Giant_Slaying
+ 125. https://bg3.wiki/wiki/Arrow_of_Ooze_Slaying
+ 126. https://bg3.wiki/wiki/Arrow_of_Plant_Slaying
+ 127. https://bg3.wiki/w/index.php?title=Arrows&action=edit&section=6
+ 128. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit&section=6
+ 129. https://bg3.wiki/wiki/File:Cliff-laureys-larian-artblast-props-c.jpg
+ 130. https://bg3.wiki/wiki/Template:Gameplay_mechanics
+ 131. https://bg3.wiki/wiki/Template_talk:Gameplay_mechanics
+ 132. https://bg3.wiki/wiki/Special:EditPage/Template:Gameplay_mechanics
+ 133. https://bg3.wiki/wiki/Gameplay_mechanics
+ 134. https://bg3.wiki/wiki/Turn-based_mode
+ 135. https://bg3.wiki/wiki/Actions
+ 136. https://bg3.wiki/wiki/Actions
+ 137. https://bg3.wiki/wiki/Initiative
+ 138. https://bg3.wiki/wiki/Initiative
+ 139. https://bg3.wiki/wiki/Movement_speed
+ 140. https://bg3.wiki/wiki/Movement_speed
+ 141. https://bg3.wiki/wiki/Reactions
+ 142. https://bg3.wiki/wiki/Reactions
+ 143. https://bg3.wiki/wiki/Resources
+ 144. https://bg3.wiki/wiki/Resources
+ 145. https://bg3.wiki/wiki/Dice_rolls
+ 146. https://bg3.wiki/wiki/Abilities
+ 147. https://bg3.wiki/wiki/Abilities
+ 148. https://bg3.wiki/wiki/Advantage
+ 149. https://bg3.wiki/wiki/Advantage
+ 150. https://bg3.wiki/wiki/Attacks
+ 151. https://bg3.wiki/wiki/Attacks
+ 152. https://bg3.wiki/wiki/Concentration
+ 153. https://bg3.wiki/wiki/Concentration
+ 154. https://bg3.wiki/wiki/Damage
+ 155. https://bg3.wiki/wiki/Damage
+ 156. https://bg3.wiki/wiki/Critical_hit
+ 157. https://bg3.wiki/wiki/Damage_mechanics
+ 158. https://bg3.wiki/wiki/Healing
+ 159. https://bg3.wiki/wiki/Healing
+ 160. https://bg3.wiki/wiki/Inspiration
+ 161. https://bg3.wiki/wiki/Inspiration
+ 162. https://bg3.wiki/wiki/Saving_throws
+ 163. https://bg3.wiki/wiki/Saving_throws
+ 164. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 165. https://bg3.wiki/wiki/Alchemy
+ 166. https://bg3.wiki/wiki/Alchemy
+ 167. https://bg3.wiki/wiki/Approval
+ 168. https://bg3.wiki/wiki/Approval
+ 169. https://bg3.wiki/wiki/Dialogue
+ 170. https://bg3.wiki/wiki/Romance
+ 171. https://bg3.wiki/wiki/Tags
+ 172. https://bg3.wiki/wiki/Barter
+ 173. https://bg3.wiki/wiki/Barter
+ 174. https://bg3.wiki/wiki/Traders
+ 175. https://bg3.wiki/wiki/Traders
+ 176. https://bg3.wiki/wiki/Trading_and_item_pricing
+ 177. https://bg3.wiki/wiki/Attitude
+ 178. https://bg3.wiki/wiki/Attitude
+ 179. https://bg3.wiki/wiki/Campsite
+ 180. https://bg3.wiki/wiki/Camp_Events
+ 181. https://bg3.wiki/wiki/Camp_Events
+ 182. https://bg3.wiki/wiki/Act_One/Camp_Events
+ 183. https://bg3.wiki/wiki/Act_Two/Camp_Events
+ 184. https://bg3.wiki/wiki/Act_Three/Camp_Events
+ 185. https://bg3.wiki/wiki/Magic_Mirror
+ 186. https://bg3.wiki/wiki/Magic_Mirror
+ 187. https://bg3.wiki/wiki/Resting
+ 188. https://bg3.wiki/wiki/Resting
+ 189. https://bg3.wiki/wiki/Traveller's_Chest
+ 190. https://bg3.wiki/wiki/Traveller's_Chest
+ 191. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 192. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 193. https://bg3.wiki/wiki/Environment
+ 194. https://bg3.wiki/wiki/Clouds
+ 195. https://bg3.wiki/wiki/Clouds
+ 196. https://bg3.wiki/wiki/Darkvision_mechanics
+ 197. https://bg3.wiki/wiki/Darkvision_mechanics
+ 198. https://bg3.wiki/wiki/Difficult_Terrain
+ 199. https://bg3.wiki/wiki/Difficult_Terrain
+ 200. https://bg3.wiki/wiki/High_ground_rules
+ 201. https://bg3.wiki/wiki/High_ground_rules
+ 202. https://bg3.wiki/wiki/Obscurity
+ 203. https://bg3.wiki/wiki/Obscurity
+ 204. https://bg3.wiki/wiki/Sight_mechanics
+ 205. https://bg3.wiki/wiki/Sight_mechanics
+ 206. https://bg3.wiki/wiki/Surfaces
+ 207. https://bg3.wiki/wiki/Surfaces
+ 208. https://bg3.wiki/wiki/Trap
+ 209. https://bg3.wiki/wiki/Trap
+ 210. https://bg3.wiki/wiki/Items
+ 211. https://bg3.wiki/wiki/Equipment
+ 212. https://bg3.wiki/wiki/Amulets
+ 213. https://bg3.wiki/wiki/Amulets
+ 214. https://bg3.wiki/wiki/Armour
+ 215. https://bg3.wiki/wiki/Armour
+ 216. https://bg3.wiki/wiki/Cloaks
+ 217. https://bg3.wiki/wiki/Cloaks
+ 218. https://bg3.wiki/wiki/Clothing
+ 219. https://bg3.wiki/wiki/Clothing
+ 220. https://bg3.wiki/wiki/Footwear
+ 221. https://bg3.wiki/wiki/Footwear
+ 222. https://bg3.wiki/wiki/Handwear
+ 223. https://bg3.wiki/wiki/Handwear
+ 224. https://bg3.wiki/wiki/Headwear
+ 225. https://bg3.wiki/wiki/Headwear
+ 226. https://bg3.wiki/wiki/Light_Sources
+ 227. https://bg3.wiki/wiki/Light_Sources
+ 228. https://bg3.wiki/wiki/Musical_Instruments
+ 229. https://bg3.wiki/wiki/Musical_Instruments
+ 230. https://bg3.wiki/wiki/Rings
+ 231. https://bg3.wiki/wiki/Rings
+ 232. https://bg3.wiki/wiki/Shields
+ 233. https://bg3.wiki/wiki/Shields
+ 234. https://bg3.wiki/wiki/Weapons
+ 235. https://bg3.wiki/wiki/Weapons
+ 236. https://bg3.wiki/wiki/Items
+ 237. https://bg3.wiki/wiki/Consumables
+ 238. https://bg3.wiki/wiki/Consumables
+ 239. https://bg3.wiki/wiki/Coatings
+ 240. https://bg3.wiki/wiki/Dyes
+ 241. https://bg3.wiki/wiki/Elixirs
+ 242. https://bg3.wiki/wiki/Grenades
+ 243. https://bg3.wiki/wiki/Potions
+ 244. https://bg3.wiki/wiki/Scrolls
+ 245. https://bg3.wiki/wiki/Containers
+ 246. https://bg3.wiki/wiki/Containers
+ 247. https://bg3.wiki/wiki/Miscellaneous
+ 248. https://bg3.wiki/wiki/Miscellaneous
+ 249. https://bg3.wiki/wiki/Template:Creature_statistics
+ 250. https://bg3.wiki/wiki/Template_talk:Creature_statistics
+ 251. https://bg3.wiki/wiki/Special:EditPage/Template:Creature_statistics
+ 252. https://bg3.wiki/wiki/Creatures
+ 253. https://bg3.wiki/wiki/Ability_scores
+ 254. https://bg3.wiki/wiki/Charisma
+ 255. https://bg3.wiki/wiki/Charisma
+ 256. https://bg3.wiki/wiki/Constitution
+ 257. https://bg3.wiki/wiki/Constitution
+ 258. https://bg3.wiki/wiki/Dexterity
+ 259. https://bg3.wiki/wiki/Dexterity
+ 260. https://bg3.wiki/wiki/Intelligence
+ 261. https://bg3.wiki/wiki/Intelligence
+ 262. https://bg3.wiki/wiki/Strength
+ 263. https://bg3.wiki/wiki/Strength
+ 264. https://bg3.wiki/wiki/Wisdom
+ 265. https://bg3.wiki/wiki/Wisdom
+ 266. https://bg3.wiki/wiki/Skills
+ 267. https://bg3.wiki/wiki/Acrobatics
+ 268. https://bg3.wiki/wiki/Acrobatics
+ 269. https://bg3.wiki/wiki/Animal_Handling
+ 270. https://bg3.wiki/wiki/Animal_Handling
+ 271. https://bg3.wiki/wiki/Arcana
+ 272. https://bg3.wiki/wiki/Arcana
+ 273. https://bg3.wiki/wiki/Athletics
+ 274. https://bg3.wiki/wiki/Athletics
+ 275. https://bg3.wiki/wiki/Deception
+ 276. https://bg3.wiki/wiki/Deception
+ 277. https://bg3.wiki/wiki/History
+ 278. https://bg3.wiki/wiki/History
+ 279. https://bg3.wiki/wiki/Insight
+ 280. https://bg3.wiki/wiki/Insight
+ 281. https://bg3.wiki/wiki/Intimidation
+ 282. https://bg3.wiki/wiki/Intimidation
+ 283. https://bg3.wiki/wiki/Investigation
+ 284. https://bg3.wiki/wiki/Investigation
+ 285. https://bg3.wiki/wiki/Medicine
+ 286. https://bg3.wiki/wiki/Medicine
+ 287. https://bg3.wiki/wiki/Nature
+ 288. https://bg3.wiki/wiki/Nature
+ 289. https://bg3.wiki/wiki/Perception
+ 290. https://bg3.wiki/wiki/Perception
+ 291. https://bg3.wiki/wiki/Performance
+ 292. https://bg3.wiki/wiki/Performance
+ 293. https://bg3.wiki/wiki/Persuasion
+ 294. https://bg3.wiki/wiki/Persuasion
+ 295. https://bg3.wiki/wiki/Religion
+ 296. https://bg3.wiki/wiki/Religion
+ 297. https://bg3.wiki/wiki/Sleight_of_Hand
+ 298. https://bg3.wiki/wiki/Sleight_of_Hand
+ 299. https://bg3.wiki/wiki/Stealth
+ 300. https://bg3.wiki/wiki/Stealth
+ 301. https://bg3.wiki/wiki/Survival
+ 302. https://bg3.wiki/wiki/Survival
+ 303. https://bg3.wiki/wiki/Features
+ 304. https://bg3.wiki/wiki/Conditions
+ 305. https://bg3.wiki/wiki/Conditions
+ 306. https://bg3.wiki/wiki/Feats
+ 307. https://bg3.wiki/wiki/Feats
+ 308. https://bg3.wiki/wiki/Illithid_powers
+ 309. https://bg3.wiki/wiki/Illithid_powers
+ 310. https://bg3.wiki/wiki/Passive_feature
+ 311. https://bg3.wiki/wiki/Passive_feature
+ 312. https://bg3.wiki/wiki/Permanent_bonuses
+ 313. https://bg3.wiki/wiki/Permanent_bonuses
+ 314. https://bg3.wiki/wiki/Spells
+ 315. https://bg3.wiki/wiki/Spells
+ 316. https://bg3.wiki/wiki/List_of_all_spells
+ 317. https://bg3.wiki/wiki/Armour_Class
+ 318. https://bg3.wiki/wiki/Armour_Class
+ 319. https://bg3.wiki/wiki/Creature_sizes
+ 320. https://bg3.wiki/wiki/Creature_sizes
+ 321. https://bg3.wiki/wiki/List_of_creature_types
+ 322. https://bg3.wiki/wiki/List_of_creature_types
+ 323. https://bg3.wiki/wiki/Hit_points
+ 324. https://bg3.wiki/wiki/Hit_points
+ 325. https://bg3.wiki/wiki/Experience
+ 326. https://bg3.wiki/wiki/Experience
+ 327. https://bg3.wiki/wiki/Point_Buy
+ 328. https://bg3.wiki/wiki/Point_Buy
+ 329. https://bg3.wiki/wiki/Proficiency
+ 330. https://bg3.wiki/wiki/Proficiency
+ 331. https://bg3.wiki/wiki/Resistances
+ 332. https://bg3.wiki/wiki/Resistances
+ 333. https://bg3.wiki/wiki/Template:Character_creation
+ 334. https://bg3.wiki/w/index.php?title=Template_talk:Character_creation&action=edit&redlink=1
+ 335. https://bg3.wiki/wiki/Special:EditPage/Template:Character_creation
+ 336. https://bg3.wiki/wiki/Character_creation
+ 337. https://bg3.wiki/wiki/Classes
+ 338. https://bg3.wiki/wiki/Barbarian
+ 339. https://bg3.wiki/wiki/Barbarian
+ 340. https://bg3.wiki/wiki/Bard
+ 341. https://bg3.wiki/wiki/Bard
+ 342. https://bg3.wiki/wiki/Cleric
+ 343. https://bg3.wiki/wiki/Cleric
+ 344. https://bg3.wiki/wiki/Druid
+ 345. https://bg3.wiki/wiki/Druid
+ 346. https://bg3.wiki/wiki/Fighter
+ 347. https://bg3.wiki/wiki/Fighter
+ 348. https://bg3.wiki/wiki/Monk
+ 349. https://bg3.wiki/wiki/Monk
+ 350. https://bg3.wiki/wiki/Paladin
+ 351. https://bg3.wiki/wiki/Paladin
+ 352. https://bg3.wiki/wiki/Ranger
+ 353. https://bg3.wiki/wiki/Ranger
+ 354. https://bg3.wiki/wiki/Rogue
+ 355. https://bg3.wiki/wiki/Rogue
+ 356. https://bg3.wiki/wiki/Sorcerer
+ 357. https://bg3.wiki/wiki/Sorcerer
+ 358. https://bg3.wiki/wiki/Warlock
+ 359. https://bg3.wiki/wiki/Warlock
+ 360. https://bg3.wiki/wiki/Wizard
+ 361. https://bg3.wiki/wiki/Wizard
+ 362. https://bg3.wiki/wiki/Backgrounds
+ 363. https://bg3.wiki/wiki/Acolyte
+ 364. https://bg3.wiki/wiki/Acolyte
+ 365. https://bg3.wiki/wiki/Charlatan
+ 366. https://bg3.wiki/wiki/Charlatan
+ 367. https://bg3.wiki/wiki/Criminal
+ 368. https://bg3.wiki/wiki/Criminal
+ 369. https://bg3.wiki/wiki/Entertainer
+ 370. https://bg3.wiki/wiki/Entertainer
+ 371. https://bg3.wiki/wiki/Folk_Hero
+ 372. https://bg3.wiki/wiki/Folk_Hero
+ 373. https://bg3.wiki/wiki/Guild_Artisan
+ 374. https://bg3.wiki/wiki/Guild_Artisan
+ 375. https://bg3.wiki/wiki/Haunted_One
+ 376. https://bg3.wiki/wiki/Haunted_One
+ 377. https://bg3.wiki/wiki/Noble
+ 378. https://bg3.wiki/wiki/Noble
+ 379. https://bg3.wiki/wiki/Outlander
+ 380. https://bg3.wiki/wiki/Outlander
+ 381. https://bg3.wiki/wiki/Sage
+ 382. https://bg3.wiki/wiki/Sage
+ 383. https://bg3.wiki/wiki/Soldier
+ 384. https://bg3.wiki/wiki/Soldier
+ 385. https://bg3.wiki/wiki/Urchin
+ 386. https://bg3.wiki/wiki/Urchin
+ 387. https://bg3.wiki/wiki/Races
+ 388. https://bg3.wiki/wiki/Dragonborn
+ 389. https://bg3.wiki/wiki/Dragonborn
+ 390. https://bg3.wiki/wiki/Drow
+ 391. https://bg3.wiki/wiki/Drow
+ 392. https://bg3.wiki/wiki/Dwarf
+ 393. https://bg3.wiki/wiki/Dwarf
+ 394. https://bg3.wiki/wiki/Elf
+ 395. https://bg3.wiki/wiki/Elf
+ 396. https://bg3.wiki/wiki/Githyanki
+ 397. https://bg3.wiki/wiki/Githyanki
+ 398. https://bg3.wiki/wiki/Gnome
+ 399. https://bg3.wiki/wiki/Gnome
+ 400. https://bg3.wiki/wiki/Half-Elf
+ 401. https://bg3.wiki/wiki/Half-Elf
+ 402. https://bg3.wiki/wiki/Half-Orc
+ 403. https://bg3.wiki/wiki/Half-Orc
+ 404. https://bg3.wiki/wiki/Halfling
+ 405. https://bg3.wiki/wiki/Halfling
+ 406. https://bg3.wiki/wiki/Human
+ 407. https://bg3.wiki/wiki/Human
+ 408. https://bg3.wiki/wiki/Tiefling
+ 409. https://bg3.wiki/wiki/Tiefling
+ 410. https://bg3.wiki/wiki/Deities
+ 411. https://bg3.wiki/wiki/Bahamut
+ 412. https://bg3.wiki/wiki/Bahamut
+ 413. https://bg3.wiki/wiki/Corellon_Larethian
+ 414. https://bg3.wiki/wiki/Corellon_Larethian
+ 415. https://bg3.wiki/wiki/Eilistraee
+ 416. https://bg3.wiki/wiki/Eilistraee
+ 417. https://bg3.wiki/wiki/Garl_Glittergold
+ 418. https://bg3.wiki/wiki/Garl_Glittergold
+ 419. https://bg3.wiki/wiki/Gruumsh
+ 420. https://bg3.wiki/wiki/Gruumsh
+ 421. https://bg3.wiki/wiki/Helm_(deity)
+ 422. https://bg3.wiki/wiki/Helm_(deity)
+ 423. https://bg3.wiki/wiki/Ilmater
+ 424. https://bg3.wiki/wiki/Ilmater
+ 425. https://bg3.wiki/wiki/Laduguer
+ 426. https://bg3.wiki/wiki/Laduguer
+ 427. https://bg3.wiki/wiki/Lathander
+ 428. https://bg3.wiki/wiki/Lathander
+ 429. https://bg3.wiki/wiki/Lolth
+ 430. https://bg3.wiki/wiki/Lolth
+ 431. https://bg3.wiki/wiki/Kelemvor
+ 432. https://bg3.wiki/wiki/Kelemvor
+ 433. https://bg3.wiki/wiki/Mielikki
+ 434. https://bg3.wiki/wiki/Mielikki
+ 435. https://bg3.wiki/wiki/Moradin
+ 436. https://bg3.wiki/wiki/Moradin
+ 437. https://bg3.wiki/wiki/Mystra
+ 438. https://bg3.wiki/wiki/Mystra
+ 439. https://bg3.wiki/wiki/Oghma
+ 440. https://bg3.wiki/wiki/Oghma
+ 441. https://bg3.wiki/wiki/Selûne
+ 442. https://bg3.wiki/wiki/Selûne
+ 443. https://bg3.wiki/wiki/Shar
+ 444. https://bg3.wiki/wiki/Shar
+ 445. https://bg3.wiki/wiki/Talos
+ 446. https://bg3.wiki/wiki/Talos
+ 447. https://bg3.wiki/wiki/Tempus
+ 448. https://bg3.wiki/wiki/Tempus
+ 449. https://bg3.wiki/wiki/Tiamat
+ 450. https://bg3.wiki/wiki/Tiamat
+ 451. https://bg3.wiki/wiki/Tyr
+ 452. https://bg3.wiki/wiki/Tyr
+ 453. https://bg3.wiki/wiki/Vlaakith
+ 454. https://bg3.wiki/wiki/Vlaakith
+ 455. https://bg3.wiki/wiki/Yondalla
+ 456. https://bg3.wiki/wiki/Yondalla
+ 457. https://bg3.wiki/wiki/Talk:Arrows
+ 458. https://bg3.wiki/w/index.php?title=Special:CreateAccount
+ 459. https://bg3.wiki/w/index.php?title=Arrows&action=edit
+ 460. https://bg3.wiki/wiki/Help:How_to_Contribute
+ 461. https://discord.gg/EYNTAQXaNs
+ 462. https://bg3.wiki/w/index.php?title=Arrows&oldid=439126
+ 463. https://bg3.wiki/wiki/Special:Categories
+ 464. https://bg3.wiki/wiki/Category:Damage_Rider_As_Source
+ 465. https://bg3.wiki/wiki/Category:Consumables
+ 466. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 467. https://bg3.wiki/wiki/Category:Items
+ 468. https://bg3.wiki/wiki/Special:MyTalk
+ 469. https://bg3.wiki/wiki/Special:MyContributions
+ 470. https://bg3.wiki/w/index.php?title=Special:CreateAccount&returnto=Arrows
+ 471. https://bg3.wiki/w/index.php?title=Special:UserLogin&returnto=Arrows
+ 472. https://bg3.wiki/wiki/Arrows
+ 473. https://bg3.wiki/wiki/Talk:Arrows
+ 474. https://bg3.wiki/wiki/Arrows
+ 475. https://bg3.wiki/w/index.php?title=Arrows&action=edit
+ 476. https://bg3.wiki/w/index.php?title=Arrows&veaction=edit
+ 477. https://bg3.wiki/w/index.php?title=Arrows&action=history
+ 478. https://bg3.wiki/
+ 479. https://bg3.wiki/wiki/Help:Index
+ 480. https://bg3.wiki/wiki/Help:Editing_manual
+ 481. https://bg3.wiki/wiki/bg3wiki:Navigation
+ 482. https://bg3.wiki/wiki/Guide:Guides
+ 483. https://bg3.wiki/wiki/Modding:Modding
+ 484. https://bg3.wiki/wiki/Special:Upload
+ 485. https://discord.gg/EYNTAQXaNs
+ 486. https://bg3.wiki/wiki/bg3wiki:Backups
+ 487. https://bg3.wiki/wiki/Special:RecentChanges
+ 488. https://bg3.wiki/wiki/Special:NewFiles
+ 489. https://bg3.wiki/wiki/Special:SpecialPages
+ 490. https://bg3.wiki/wiki/Special:Random
+ 491. https://bg3.wiki/wiki/Category:Wiki_maintenance
+ 492. https://bg3.wiki/wiki/Special:Version
+ 493. https://bg3.wiki/wiki/Special:WhatLinksHere/Arrows
+ 494. https://bg3.wiki/wiki/Special:RecentChangesLinked/Arrows
+ 495. https://bg3.wiki/wiki/Special:SpecialPages
+ 496. javascript:print();
+ 497. https://bg3.wiki/w/index.php?title=Arrows&oldid=439126
+ 498. https://bg3.wiki/w/index.php?title=Arrows&action=info
+ 499. https://bg3.wiki/w/index.php?title=Arrows&action=pagevalues
+ 500. https://bg3.wiki/wiki/bg3wiki:Ads
+ 501. https://bg3.wiki/wiki/bg3wiki:Report_ads
+ 502. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 503. https://bg3.wiki/wiki/bg3wiki:Privacy_policy
+ 504. https://bg3.wiki/wiki/bg3wiki:About
+ 505. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 506. https://bg3.wiki/w/index.php?title=Arrows&mobileaction=toggle_view_mobile
+ 507. https://www.mediawiki.org/
+
+   Hidden links:
+ 509. https://bg3.wiki/w/images/8/8b/Arrows_in_Inventory.png
+ 510. https://bg3.wiki/w/images/5/5a/Extra_Attack_Icon.webp
+ 511. https://bg3.wiki/wiki/Arrow_of_Salving
+ 512. https://bg3.wiki/w/images/7/75/Arrow_of_Salving_Unfaded_Icon.png
+ 513. https://bg3.wiki/wiki/Arrow_of_Transposition
+ 514. https://bg3.wiki/w/images/a/a5/Arrow_of_Transposition_Unfaded_Icon.png
+ 515. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 516. https://bg3.wiki/w/images/4/48/Horde_Breaker_Ranged_Icon.webp
+ 517. https://bg3.wiki/w/images/5/50/Dread_Ambusher_Ranged_Icon.webp
+ 518. https://bg3.wiki/wiki/Arrow_of_Roaring_Thunder
+ 519. https://bg3.wiki/w/images/b/bd/Arrow_of_Roaring_Thunder_Unfaded_Icon.png
+ 520. https://bg3.wiki/wiki/Arrow_of_Many_Targets
+ 521. https://bg3.wiki/w/images/5/52/Arrow_of_Many_Targets_Unfaded_Icon.png
+ 522. https://bg3.wiki/wiki/Flawed_Helldusk_Gloves
+ 523. https://bg3.wiki/w/images/7/72/Flawed_Helldusk_Gloves_Unfaded_Icon.png
+ 524. https://bg3.wiki/wiki/Arrow_of_Ilmater
+ 525. https://bg3.wiki/w/images/2/2d/Arrow_of_Ilmater_Unfaded_Icon.png
+ 526. https://bg3.wiki/w/images/9/99/Ammunition_Icon.png
+ 527. https://bg3.wiki/wiki/Arrow_of_Aberration_Slaying
+ 528. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 529. https://bg3.wiki/wiki/Arrow_of_Acid
+ 530. https://bg3.wiki/w/images/1/12/Arrow_of_Acid_Unfaded_Icon.png
+ 531. https://bg3.wiki/w/images/5/5f/Acid_Damage_Icon.png
+ 532. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 533. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 534. https://bg3.wiki/wiki/Arrow_of_Arcane_Interference
+ 535. https://bg3.wiki/w/images/9/98/Arrow_of_Arcane_Interference_Unfaded_Icon.png
+ 536. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 537. https://bg3.wiki/w/images/b/b6/Silenced_Condition_Icon.webp
+ 538. https://bg3.wiki/wiki/Arrow_of_Beast_Slaying
+ 539. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 540. https://bg3.wiki/wiki/Arrow_of_Construct_Slaying
+ 541. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 542. https://bg3.wiki/wiki/Arrow_of_Darkness
+ 543. https://bg3.wiki/w/images/b/b5/Arrow_of_Darkness_Unfaded_Icon.png
+ 544. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 545. https://bg3.wiki/w/images/e/e9/Darkness_cloud_Icon.webp
+ 546. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 547. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 548. https://bg3.wiki/wiki/Arrow_of_Dragon_Slaying
+ 549. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 550. https://bg3.wiki/wiki/Arrow_of_Elemental_Slaying
+ 551. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 552. https://bg3.wiki/wiki/Arrow_of_Fiend_Slaying
+ 553. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 554. https://bg3.wiki/wiki/Arrow_of_Fire
+ 555. https://bg3.wiki/w/images/b/bb/Arrow_of_Fire_Unfaded_Icon.png
+ 556. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 557. https://bg3.wiki/w/images/c/cb/Fire_surface_Icon.webp
+ 558. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 559. https://bg3.wiki/wiki/Arrow_of_Humanoid_Slaying
+ 560. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 561. https://bg3.wiki/wiki/Arrow_of_Ice
+ 562. https://bg3.wiki/w/images/4/45/Arrow_of_Ice_Unfaded_Icon.png
+ 563. https://bg3.wiki/w/images/0/05/Cold_Damage_Icon.png
+ 564. https://bg3.wiki/w/images/8/89/Ice_surface_Icon.webp
+ 565. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 566. https://bg3.wiki/wiki/Arrow_of_Ilmater
+ 567. https://bg3.wiki/w/images/2/2d/Arrow_of_Ilmater_Unfaded_Icon.png
+ 568. https://bg3.wiki/w/images/3/39/Necrotic_Damage_Icon.png
+ 569. https://bg3.wiki/wiki/Arrow_of_Lightning
+ 570. https://bg3.wiki/w/images/5/54/Arrow_of_Lightning_Unfaded_Icon.png
+ 571. https://bg3.wiki/w/images/3/31/Lightning_Damage_Icon.png
+ 572. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 573. https://bg3.wiki/wiki/Arrow_of_Many_Targets
+ 574. https://bg3.wiki/w/images/5/52/Arrow_of_Many_Targets_Unfaded_Icon.png
+ 575. https://bg3.wiki/wiki/Arrow_of_Monstrosity_Slaying
+ 576. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 577. https://bg3.wiki/wiki/Arrow_of_Roaring_Thunder
+ 578. https://bg3.wiki/w/images/b/bd/Arrow_of_Roaring_Thunder_Unfaded_Icon.png
+ 579. https://bg3.wiki/w/images/0/08/Range_Icon.png
+ 580. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 581. https://bg3.wiki/wiki/Arrow_of_Salving
+ 582. https://bg3.wiki/w/images/7/75/Arrow_of_Salving_Unfaded_Icon.png
+ 583. https://bg3.wiki/w/images/7/70/Blinded_Condition_Icon.webp
+ 584. https://bg3.wiki/wiki/Arrow_of_Transposition
+ 585. https://bg3.wiki/w/images/a/a5/Arrow_of_Transposition_Unfaded_Icon.png
+ 586. https://bg3.wiki/wiki/Arrow_of_Undead_Slaying
+ 587. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 588. https://bg3.wiki/wiki/Smokepowder_Arrow
+ 589. https://bg3.wiki/w/images/7/70/Smokepowder_Arrow_Unfaded_Icon.png
+ 590. https://bg3.wiki/w/images/8/84/Fire_Damage_Icon.png
+ 591. https://bg3.wiki/w/images/d/d1/Force_Damage_Icon.png
+ 592. https://bg3.wiki/w/images/0/08/Range_Icon.png
+ 593. https://bg3.wiki/w/images/d/d0/Aoe_Icon.png
+ 594. https://bg3.wiki/w/images/9/99/Ammunition_Icon.png
+ 595. https://bg3.wiki/wiki/Arrow_of_Piercing
+ 596. https://bg3.wiki/w/images/c/cd/Arrow_of_Piercing_Unfaded_Icon.png
+ 597. https://bg3.wiki/wiki/Barbed_Arrow
+ 598. https://bg3.wiki/w/images/5/52/Arrow_of_Many_Targets_Unfaded_Icon.png
+ 599. https://bg3.wiki/w/images/2/25/Bleeding_Condition_Icon.webp
+ 600. https://bg3.wiki/wiki/Arcane_Harpoon_Arrow
+ 601. https://bg3.wiki/w/images/0/07/MISC_Arcane_Harpoon_Arrow_Unfaded_Icon.png
+ 602. https://bg3.wiki/wiki/Arrow_of_Sparrow_Slaying
+ 603. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 604. https://bg3.wiki/wiki/Arrow
+ 605. https://bg3.wiki/w/images/9/9e/MISC_Arrow_Unfaded_Icon.png
+ 606. https://bg3.wiki/wiki/Ballista_Arrow
+ 607. https://bg3.wiki/w/images/9/9e/MISC_Arrow_Unfaded_Icon.png
+ 608. https://bg3.wiki/wiki/Arrow_of_Celestial_Slaying
+ 609. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 610. https://bg3.wiki/wiki/Arrow_of_Fey_Slaying
+ 611. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 612. https://bg3.wiki/wiki/Arrow_of_Giant_Slaying
+ 613. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 614. https://bg3.wiki/wiki/Arrow_of_Ooze_Slaying
+ 615. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 616. https://bg3.wiki/wiki/Arrow_of_Plant_Slaying
+ 617. https://bg3.wiki/w/images/5/58/Arrow_of_Slaying_Unfaded_Icon.png
+ 618. https://bg3.wiki/w/images/8/8a/Cliff-laureys-larian-artblast-props-c.jpg
+ 619. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+ 620. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+ 621. https://bg3.wiki/w/images/9/97/Movement_Speed_Icon.png
+ 622. https://bg3.wiki/w/images/c/c1/Reaction_Icon.png
+ 623. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+ 624. https://bg3.wiki/w/images/0/0a/Abilities_Icon.png
+ 625. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+ 626. https://bg3.wiki/w/images/f/fe/Attack_Save.png
+ 627. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+ 628. https://bg3.wiki/w/images/1/17/1d4_%2B_1d6_Poison.png
+ 629. https://bg3.wiki/w/images/a/ac/Healing_Icon.png
+ 630. https://bg3.wiki/w/images/8/85/Inspiration_Icon.png
+ 631. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+ 632. https://bg3.wiki/w/images/7/7c/Alchemy_Icon.png
+ 633. https://bg3.wiki/w/images/7/7e/Attitude_Yellow_Wiki_Icon.png
+ 634. https://bg3.wiki/w/images/2/26/Gold_Icon.png
+ 635. https://bg3.wiki/w/images/0/06/Trader_Map_Icon.png
+ 636. https://bg3.wiki/w/images/0/0f/Attitude_Green_UI_Icon.png
+ 637. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 638. https://bg3.wiki/w/images/e/e7/Magic_Mirror_Unfaded_Icon.png
+ 639. https://bg3.wiki/w/images/5/5b/Camp_Supplies_Icon.png
+ 640. https://bg3.wiki/w/images/c/c1/Common_Chest_A.webp
+ 641. https://bg3.wiki/w/images/0/03/Interactitem_Cupboard_Unfaded.webp
+ 642. https://bg3.wiki/w/images/d/dc/Fog_cloud_Icon.webp
+ 643. https://bg3.wiki/w/images/9/92/Darkvision_Icon.png
+ 644. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+ 645. https://bg3.wiki/w/images/6/68/Grenade_Icon.png
+ 646. https://bg3.wiki/w/images/b/b1/Lightly_Obscured_Condition_Icon.webp
+ 647. https://bg3.wiki/w/images/1/13/Clear_Area_Condition_Icon.webp
+ 648. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+ 649. https://bg3.wiki/w/images/8/86/Dungeon_Delver_Resist_Traps_Icon.webp
+ 650. https://bg3.wiki/w/images/e/e5/Amulets_Icon.png
+ 651. https://bg3.wiki/w/images/d/dd/Armour_Icon.png
+ 652. https://bg3.wiki/w/images/a/aa/Cloaks_Icon.png
+ 653. https://bg3.wiki/w/images/4/47/Clothing_Icon.png
+ 654. https://bg3.wiki/w/images/e/e5/Boots_Icon.png
+ 655. https://bg3.wiki/w/images/f/fa/Gloves_Icon.png
+ 656. https://bg3.wiki/w/images/9/99/Helmets_Icon.png
+ 657. https://bg3.wiki/w/images/4/48/Light_Sources_Icon.png
+ 658. https://bg3.wiki/w/images/7/74/Musical_Instruments_Icon.png
+ 659. https://bg3.wiki/w/images/c/c4/Rings_Icon.png
+ 660. https://bg3.wiki/w/images/a/af/Shields_Icon.png
+ 661. https://bg3.wiki/w/images/a/a1/Weapons_Icon.png
+ 662. https://bg3.wiki/w/images/a/af/Consumables_Icon.png
+ 663. https://bg3.wiki/w/images/e/e1/Backpack_A_Unfaded.png
+ 664. https://bg3.wiki/w/images/c/ce/Fishing_Rod_Unfaded.png
+ 665. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+ 666. https://bg3.wiki/w/images/6/6b/Constitution_Small_Icon.png
+ 667. https://bg3.wiki/w/images/d/d1/Dexterity_Small_Icon.png
+ 668. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+ 669. https://bg3.wiki/w/images/4/43/Strength_Small_Icon.png
+ 670. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+ 671. https://bg3.wiki/w/images/5/57/Acrobatics_Icon.png
+ 672. https://bg3.wiki/w/images/e/e0/Animal_Handling_Icon.png
+ 673. https://bg3.wiki/w/images/a/af/Arcana_Icon.png
+ 674. https://bg3.wiki/w/images/3/30/Athletics_Icon.png
+ 675. https://bg3.wiki/w/images/1/1c/Deception_Icon.png
+ 676. https://bg3.wiki/w/images/c/c5/History_Icon.png
+ 677. https://bg3.wiki/w/images/f/f9/Insight_Icon.png
+ 678. https://bg3.wiki/w/images/e/e2/Intimidation_Icon.png
+ 679. https://bg3.wiki/w/images/5/57/Investigation_Icon.png
+ 680. https://bg3.wiki/w/images/8/8f/Medicine_Icon.png
+ 681. https://bg3.wiki/w/images/f/fe/Nature_Icon.png
+ 682. https://bg3.wiki/w/images/9/92/Perception_Icon.png
+ 683. https://bg3.wiki/w/images/f/f3/Performance_Icon.png
+ 684. https://bg3.wiki/w/images/f/f7/Persuasion_Icon.png
+ 685. https://bg3.wiki/w/images/1/1a/Religion_Icon.png
+ 686. https://bg3.wiki/w/images/4/46/Sleight_of_Hand_Icon.png
+ 687. https://bg3.wiki/w/images/b/b9/Stealth_Icon.png
+ 688. https://bg3.wiki/w/images/2/2d/Survival_Icon.png
+ 689. https://bg3.wiki/w/images/8/8c/Guidance_Condition_Icon.webp
+ 690. https://bg3.wiki/w/images/b/b6/Feat_CC_Icon.png
+ 691. https://bg3.wiki/w/images/b/bb/Illithid_Power_Icon.png
+ 692. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+ 693. https://bg3.wiki/w/images/4/4b/Loviatar%27s_Love_Condition_Icon.webp
+ 694. https://bg3.wiki/w/images/8/81/Prepared_Spells_Icon.webp
+ 695. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+ 696. https://bg3.wiki/w/images/4/4b/Creature_Size_Icon.png
+ 697. https://bg3.wiki/w/images/9/93/Creature_Type_Icon.png
+ 698. https://bg3.wiki/w/images/2/25/HP_Icon.png
+ 699. https://bg3.wiki/w/images/2/27/Level_up_icon.webp
+ 700. https://bg3.wiki/w/images/1/1b/SpellSubSelectIndicator.png
+ 701. https://bg3.wiki/w/images/2/2d/Proficiency_Icon.png
+ 702. https://bg3.wiki/w/images/b/bd/Bludgeoning_Resistance_Full.png
+ 703. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+ 704. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+ 705. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+ 706. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+ 707. https://bg3.wiki/w/images/4/44/Class_Fighter_Hotbar_Icon.png
+ 708. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+ 709. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+ 710. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+ 711. https://bg3.wiki/w/images/e/e1/Class_Rogue_Hotbar_Icon.png
+ 712. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+ 713. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+ 714. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+ 715. https://bg3.wiki/w/images/2/2f/Background_Acolyte_Icon.png
+ 716. https://bg3.wiki/w/images/2/29/Background_Charlatan_Icon.png
+ 717. https://bg3.wiki/w/images/6/68/Background_Criminal_Icon.png
+ 718. https://bg3.wiki/w/images/c/c2/Background_Entertainer_Icon.png
+ 719. https://bg3.wiki/w/images/e/ec/Background_Folk_Hero_Icon.png
+ 720. https://bg3.wiki/w/images/3/3d/Background_Guild_Artisan_Icon.png
+ 721. https://bg3.wiki/w/images/8/8c/Background_Haunted_One_Icon.png
+ 722. https://bg3.wiki/w/images/b/b7/Background_Noble_Icon.png
+ 723. https://bg3.wiki/w/images/b/bf/Background_Outlander_Icon.png
+ 724. https://bg3.wiki/w/images/2/2e/Background_Sage_Icon.png
+ 725. https://bg3.wiki/w/images/b/ba/Background_Soldier_Icon.png
+ 726. https://bg3.wiki/w/images/3/39/Background_Urchin_Icon.png
+ 727. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+ 728. https://bg3.wiki/w/images/1/1a/Race_Drow.png
+ 729. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+ 730. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+ 731. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+ 732. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+ 733. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+ 734. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+ 735. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+ 736. https://bg3.wiki/w/images/6/6c/Race_Human.png
+ 737. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+ 738. https://bg3.wiki/w/images/f/fd/Bahamut_Icon.webp
+ 739. https://bg3.wiki/w/images/b/b3/Corellon_Larethian_Icon.webp
+ 740. https://bg3.wiki/w/images/e/e2/Eilistraee_Icon.webp
+ 741. https://bg3.wiki/w/images/c/ce/Garl_Glittergold_Icon.webp
+ 742. https://bg3.wiki/w/images/c/c3/Gruumsh_Icon.webp
+ 743. https://bg3.wiki/w/images/b/b5/Helm_Icon.webp
+ 744. https://bg3.wiki/w/images/0/05/Ilmater_Icon.webp
+ 745. https://bg3.wiki/w/images/0/04/Laduguer_Icon.webp
+ 746. https://bg3.wiki/w/images/9/95/Lathander_Icon.webp
+ 747. https://bg3.wiki/w/images/0/01/Lolth_Icon.webp
+ 748. https://bg3.wiki/w/images/2/2e/Kelemvor_Icon.webp
+ 749. https://bg3.wiki/w/images/4/4b/Mielikki_Icon.webp
+ 750. https://bg3.wiki/w/images/a/ac/Moradin_Icon.webp
+ 751. https://bg3.wiki/w/images/e/ec/Mystra_Icon.webp
+ 752. https://bg3.wiki/w/images/9/9b/Oghma_Icon.webp
+ 753. https://bg3.wiki/w/images/e/e1/Sel%C3%BBne_Icon.webp
+ 754. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+ 755. https://bg3.wiki/w/images/4/4d/Talos_Icon.webp
+ 756. https://bg3.wiki/w/images/c/c0/Tempus_Icon.webp
+ 757. https://bg3.wiki/w/images/9/9a/Tiamat_Icon.webp
+ 758. https://bg3.wiki/w/images/d/df/Tyr_Icon.webp
+ 759. https://bg3.wiki/w/images/b/ba/Vlaakith_Icon.webp
+ 760. https://bg3.wiki/w/images/a/a9/Yondalla_Icon.webp
+ 761. https://bg3.wiki/

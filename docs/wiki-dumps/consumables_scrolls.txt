@@ -1,0 +1,2407 @@
+   #[1]Edit [2]bg3.wiki (en) [3]bg3.wiki Atom feed
+
+   Ad placeholder
+
+Scrolls
+
+   From bg3.wiki
+   [4]Jump to navigation [5]Jump to search
+   See also: [6]Scroll (disambiguation)
+           [7]Spells
+   Lists of spells by level
+     * [8]All spells
+     * [9]Cantrips
+     * [10]1st level
+     * [11]2nd level
+     * [12]3rd level
+     * [13]4th level
+     * [14]5th level
+     * [15]6th level
+
+   Lists of spells by school
+     * [16]Abjuration
+     * [17]Conjuration
+     * [18]Divination
+     * [19]Enchantment
+     * [20]Evocation
+     * [21]Illusion
+     * [22]Necromancy
+     * [23]Transmutation
+
+   Lists of spells by class
+     * [24]Bard
+     * [25]Cleric
+     * [26]Druid
+     * [27]Paladin
+     * [28]Ranger
+     * [29]Sorcerer
+     * [30]Warlock
+     * [31]Wizard
+     * [32]Arcane Trickster
+     * [33]Eldritch Knight
+
+          Other lists
+     * [34]Upcastable spells
+     * [35]Healing spells
+     * [36]NPC spells
+     * [37]Ritual spells
+     * Scrolls
+
+     * [38]v
+     * [39]t
+     * [40]e
+
+   Scrolls are magical [41]Consumables that allow characters to cast
+   [42]spells without expending [43]spell slots or having a spellcasting
+   class. Scrolls can be very useful in situations when you do not have
+   any remaining spell slots, when you need to cast a spell you do not
+   have prepared, or when you do not have the required spellcaster in the
+   party.
+   [ ]
+
+Contents
+
+     * [44]1 How scrolls work
+     * [45]2 List of scrolls
+          + [46]2.1 Utility Scrolls
+          + [47]2.2 Peculiar scrolls
+          + [48]2.3 Cantrips
+          + [49]2.4 Level 1 spells
+          + [50]2.5 Level 2 spells
+          + [51]2.6 Level 3 spells
+          + [52]2.7 Level 4 spells
+          + [53]2.8 Level 5 spells
+          + [54]2.9 Level 6 spells
+     * [55]3 Limited Scrolls
+          + [56]3.1 Sold by only one Trader
+          + [57]3.2 Limited
+          + [58]3.3 Unique
+     * [59]4 Spells without scrolls
+          + [60]4.1 Cantrips
+          + [61]4.2 Level 1
+          + [62]4.3 Level 2
+          + [63]4.4 Level 3
+          + [64]4.5 Level 4
+          + [65]4.6 Level 5
+          + [66]4.7 Level 6
+     * [67]5 Unobtainable scrolls
+     * [68]6 Legacy scrolls
+     * [69]7 Notes
+
+How scrolls work[[70]edit section | [71]visual editor]
+
+   Scrolls in Baldur's Gate 3 follow different rules from the 5th Edition
+   Dungeons & Dragons ruleset. Here are some key points of how scrolls
+   work in BG3:
+     * A character of any class can cast any [72]spell from a scroll, even
+       if they lack a spellcasting class or the spell's level is higher
+       than the character's highest-level spell slots.
+          + However, conditions that prevent spellcasting, like [73]Rage
+            and [74]Wild Shape, still apply to scrolls.
+     * The Attack Roll  [75]Attack Roll and [76]spell save DC of any spell
+       cast from a scroll always benefits from the caster's current
+       [77]Proficiency Bonus as well as their [78]Spellcasting Ability
+       Modifier, even if their class cannot normally cast spells.
+
+   CAPTION: Classes by Spellcasting Ability
+
+   [79]Intelligence  [80]Intelligence [81]Wisdom  [82]Wisdom [83]Charisma
+    [84]Charisma
+   [85]Arcane Trickster  [86]Arcane Trickster
+   [87]Eldritch Knight  [88]Eldritch Knight
+   [89]Wizard  [90]Wizard
+   [91]Cleric  [92]Cleric
+   [93]Druid  [94]Druid
+   [95]Monk  [96]Monk
+   [97]Ranger  [98]Ranger
+   [99]Barbarian  [100]Barbarian
+   [101]Bard  [102]Bard
+   [103]Paladin  [104]Paladin
+   [105]Sorcerer  [106]Sorcerer
+   [107]Warlock  [108]Warlock
+     * In case of [109]multiclassing, the scroll spellcasting ability is
+       determined by the most recently added class (the class a character
+       most recently reached level 1 in). Fighter and rogue are exceptions
+       to this rule, as these two classes do not have a spellcasting
+       ability defined, though they use Intelligence, the default ability,
+       when monoclassed. When multiclassing with these two classes, they
+       are ignored for the purpose of determining spellcasting ability.
+          + Both classes, however, gain a proper spellcasting ability
+            (still Intelligence) if the [110]Eldritch Knight or
+            [111]Arcane Trickster subclasses are taken at level 3. For
+            example:
+               o Say a character has taken 5 levels in cleric, so their
+                 spellcasting ability is Wisdom. If they multiclass and
+                 take 3 levels in warlock, then their spellcasting ability
+                 when using scrolls becomes Charisma, because warlock was
+                 added more recently.
+               o Say a character has taken 5 levels in cleric, then
+                 multiclasses and takes 1 level in rogue. In this case,
+                 the spellcasting ability of scrolls remains Wisdom,
+                 because rogue does not initially grant a spellcasting
+                 ability. If, upon reaching level 3 in rogue, the Arcane
+                 Trickster subclass is taken, then the spellcasting
+                 ability for scrolls changes to Intelligence, as Arcane
+                 Trickster grants the rogue a spellcasting ability.
+                    # Note that the most recent class is still determined
+                      by which class reached level 1 most recently. So if
+                      a level 5 cleric takes a level in rogue and then a
+                      level in sorcerer, their scroll spellcasting ability
+                      is Charisma. Even if they then take two more levels
+                      in rogue and become an Arcane Trickster, their
+                      spellcasting ability remains Charisma, since they
+                      reached level 1 in sorcerer more recently than in
+                      rogue.
+     * Spell Transcribing Icon.webp Transcribing scrolls: A wizard who
+       finds a scroll with a [112]wizard spell they do not know may
+       permanently copy (transcribe) that spell to their spellbook at a
+       cost of 50 gp  50 gp per level of the spell; this also consumes the
+       scroll. [113][300px-Transcribe_Spells_Example.webp] Wizards can
+       transcribe Scrolls, adding spells to their spellbook.
+          + Cost is reduced to 25 gp  25 gp per spell level for spells
+            belonging to the same school as the wizard's subclass (see
+            [114]wizard for subclass options). [115]Bladesingers do not
+            get any discount.
+          + In the event of a class change where a character is no longer
+            a wizard but becomes one again later, spells previously
+            learned from scrolls will still be memorised. As long as a
+            character has at least one level in wizard, they can access
+            all of their learned spells.
+          + Unlike in D&D, scrolls cannot be created.
+          + If a party member tries to transcribe a wizard spell scroll
+            whose level is too high, it says their wizard level is not
+            high enough. This is misleading, as in order to transcribe a
+            scroll, the only requirement is that the combined caster level
+            of a character's spellcasting classes is high enough to cast
+            that spell (i.e. they must have at least one spell slot of the
+            spell's level). A character only needs one level of wizard to
+            transcribe any wizard spell contained on a scroll. For
+            example, a character with wizard 1/bard 2 has 2nd-level spell
+            slots, and thus can transcribe the 2nd-level wizard spell
+            [116]Detect Thoughts  [117]Detect Thoughts (although in this
+            case they would not have been able to learn any 2nd-level
+            spells from either class when levelling up).
+               o When considering combined caster levels and transcribing
+                 scrolls, it may be helpful to bear in mind which
+                 [118]spellcasting classes are full, half, and one-third
+                 casters.
+     * Scrolls used to cast spells with different variants, such as the
+       various elements of [119]Chromatic Orb  [120]Chromatic Orb, cannot
+       be used directly out of a character's inventory and must first be
+       put on the hotbar.
+     * Scrolls will not be consumed if blocked by [121]Counterspell
+        [122]Counterspell.
+     * The level requirements for buying scrolls are as follows:
+          + Character level 1: level 1 and 2 spells (also [123]Speak with
+            Dead  [124]Speak with Dead, which is a level 3
+            spell).^[125][1]^[126][2]
+          + Character level 3: level 3 spells
+          + Character level 5: level 4 spells
+          + Character level 7: level 5 spells
+          + Character level 9: level 6 spells
+     * A [127]sorcerer may apply metamagic to scrolls, with minor
+       differences to how metamagic usually works:
+          + Scrolls of spells with sub-spells (such as [128]Chromatic Orb
+             [129]Chromatic Orb) will erroneously report their Sorcery
+            Point cost to be a multiple of the number of sub-spells. For
+            example, applying [130]Twinned Spell to a scroll of Chromatic
+            Orb will report that it requires 7 Sorcery Points instead of
+            1. Opening the sub-spell menu first before applying metamagic
+            will allow it to be used.
+          + Scrolls inside containers cannot have metamagic applied to
+            them; they must be in the main inventory of the caster.
+
+List of scrolls[[131]edit section | [132]visual editor]
+
+Utility Scrolls[[133]edit section | [134]visual editor]
+
+   The following are classified as "utility scrolls" or "rare utility
+   scrolls" by the game.
+     *  [135]Scroll of Darkvision
+     *  [136]Scroll of Detect Thoughts
+     *  [137]Scroll of Dimension Door
+     *  [138]Scroll of Feather Fall
+     *  [139]Scroll of Fly
+     *  [140]Scroll of Speak with Dead
+
+Peculiar scrolls[[141]edit section | [142]visual editor]
+
+   The following scrolls offer spells which may only be obtained by
+   scrolls on this list.
+
+     *  [143]Scroll of Artistry of War
+     *  [144]Scroll of Bestial Communion
+     *  [145]Scroll of Dethrone
+     *  [146]Scroll of Summon Quasit
+     *  [147]Scroll of True Resurrection
+     *  [148]Signed Trade Visa
+
+  Cantrips[[149]edit section | [150]visual editor]
+
+     *  [151]Scroll of Bone Chill
+     *  [152]Scroll of Fire Bolt
+     *  [153]Scroll of Ray of Frost
+     *  [154]Scroll of Shocking Grasp
+
+  Level 1 spells[[155]edit section | [156]visual editor]
+
+     *  [157]Scroll of Animal Friendship
+     *  [158]Scroll of Burning Hands
+     *  [159]Scroll of Charm Person
+     *  [160]Scroll of Chromatic Orb
+     *  [161]Scroll of Colour Spray
+     *  [162]Scroll of Disguise Self
+     *  [163]Scroll of Expeditious Retreat
+     *  [164]Scroll of False Life
+     *  [165]Scroll of Feather Fall
+     *  [166]Scroll of Fog Cloud
+     *  [167]Scroll of Goodberry
+     *  [168]Scroll of Grease
+     *  [169]Scroll of Ice Knife
+     *  [170]Scroll of Mage Armour
+     *  [171]Scroll of Magic Missile
+     *  [172]Scroll of Protection from Evil and Good
+     *  [173]Scroll of Ray of Sickness
+     *  [174]Scroll of Sleep
+     *  [175]Scroll of Summon Quasit
+     *  [176]Scroll of Tasha's Hideous Laughter
+     *  [177]Scroll of Thunderwave
+     *  [178]Scroll of Witch Bolt
+
+  Level 2 spells[[179]edit section | [180]visual editor]
+
+     *  [181]Scroll of Aid
+     *  [182]Scroll of Arcane Lock
+     *  [183]Scroll of Blindness
+     *  [184]Scroll of Blur
+     *  [185]Scroll of Cloud of Daggers
+     *  [186]Scroll of Crown of Madness
+     *  [187]Scroll of Darkness
+     *  [188]Scroll of Darkvision
+     *  [189]Scroll of Detect Thoughts
+     *  [190]Scroll of Enlarge
+     *  [191]Scroll of Flame Blade
+     *  [192]Scroll of Flaming Sphere
+     *  [193]Scroll of Gust of Wind
+     *  [194]Scroll of Hold Person
+     *  [195]Scroll of Invisibility
+     *  [196]Scroll of Knock
+     *  [197]Scroll of Magic Weapon
+     *  [198]Scroll of Melf's Acid Arrow
+     *  [199]Scroll of Mirror Image
+     *  [200]Scroll of Misty Step
+     *  [201]Scroll of Ray of Enfeeblement
+     *  [202]Scroll of Scorching Ray
+     *  [203]Scroll of See Invisibility
+     *  [204]Scroll of Shatter
+     *  [205]Scroll of Web
+
+  Level 3 spells[[206]edit section | [207]visual editor]
+
+     *  [208]Scroll of Animate Dead
+     *  [209]Scroll of Bestow Curse
+     *  [210]Scroll of Blink
+     *  [211]Scroll of Fear
+     *  [212]Scroll of Feign Death
+     *  [213]Scroll of Fireball
+     *  [214]Scroll of Fly
+     *  [215]Scroll of Gaseous Form
+     *  [216]Scroll of Glyph of Warding
+     *  [217]Scroll of Haste
+     *  [218]Scroll of Hypnotic Pattern
+     *  [219]Scroll of Lightning Bolt
+     *  [220]Scroll of Protection from Energy
+     *  [221]Scroll of Remove Curse
+     *  [222]Scroll of Revivify
+     *  [223]Scroll of Sleet Storm
+     *  [224]Scroll of Slow
+     *  [225]Scroll of Speak with Dead
+     *  [226]Scroll of Stinking Cloud
+     *  [227]Scroll of Vampiric Touch
+
+  Level 4 spells[[228]edit section | [229]visual editor]
+
+     *  [230]Scroll of Banishment
+     *  [231]Scroll of Blight
+     *  [232]Scroll of Confusion
+     *  [233]Scroll of Conjure Minor Elemental
+     *  [234]Scroll of Dimension Door
+     *  [235]Scroll of Evard's Black Tentacles
+     *  [236]Scroll of Fire Shield
+     *  [237]Scroll of Greater Invisibility
+     *  [238]Scroll of Ice Storm
+     *  [239]Scroll of Phantasmal Killer
+     *  [240]Scroll of Polymorph
+     *  [241]Scroll of Stoneskin
+     *  [242]Scroll of Wall of Fire
+
+  Level 5 spells[[243]edit section | [244]visual editor]
+
+     *  [245]Scroll of Artistry of War
+     *  [246]Scroll of Cloudkill
+     *  [247]Scroll of Cone of Cold
+     *  [248]Scroll of Conjure Elemental
+     *  [249]Scroll of Dethrone
+     *  [250]Scroll of Dominate Person
+     *  [251]Scroll of Hold Monster
+     *  [252]Scroll of Planar Binding
+     *  [253]Scroll of Seeming
+     *  [254]Scroll of Telekinesis
+     *  [255]Scroll of Wall of Stone
+
+  Level 6 spells[[256]edit section | [257]visual editor]
+
+     *  [258]Scroll of Bestial Communion
+     *  [259]Scroll of Chain Lightning
+     *  [260]Scroll of Circle of Death
+     *  [261]Scroll of Disintegrate
+     *  [262]Scroll of Eyebite
+     *  [263]Scroll of Flesh to Stone
+     *  [264]Scroll of Globe of Invulnerability
+     *  [265]Scroll of Otiluke's Freezing Sphere
+     *  [266]Scroll of Otto's Irresistible Dance
+     *  [267]Scroll of Sunbeam
+     *  [268]Scroll of Wall of Ice
+
+Limited Scrolls[[269]edit section | [270]visual editor]
+
+  Sold by only one Trader[[271]edit section | [272]visual editor]
+
+     *  [273]Scroll of Disguise Self
+     *  [274]Scroll of Knock
+
+  Limited[[275]edit section | [276]visual editor]
+
+     *  [277]Scroll of Aid
+     *  [278]Scroll of Circle of Death
+     *  [279]Scroll of Dethrone
+
+  Unique[[280]edit section | [281]visual editor]
+
+     *  [282]Scroll of Arcane Lock
+     *  [283]Scroll of Artistry of War
+     *  [284]Scroll of Bestial Communion
+     *  [285]Scroll of Flame Blade
+     *  [286]Scroll of Goodberry
+     *  [287]Scroll of Summon Quasit
+
+Spells without scrolls[[288]edit section | [289]visual editor]
+
+   See also: [290]List of Wizard spells#Wizard spells without scrolls
+
+  Cantrips[[291]edit section | [292]visual editor]
+
+     * [293]Acid Splash  [294]Acid Splash
+     * [295]Blade Ward  [296]Blade Ward
+     * [297]Booming Blade  [298]Booming Blade
+     * [299]Bursting Sinew  [300]Bursting Sinew
+     * [301]Dancing Lights  [302]Dancing Lights
+     * [303]Eldritch Blast  [304]Eldritch Blast
+     * [305]Friends  [306]Friends
+     * [307]Guidance  [308]Guidance
+     * [309]Light  [310]Light
+     * [311]Mage Hand  [312]Mage Hand
+     * [313]Minor Illusion  [314]Minor Illusion
+     * [315]Poison Spray  [316]Poison Spray
+     * [317]Produce Flame  [318]Produce Flame
+     * [319]Resistance  [320]Resistance
+     * [321]Sacred Flame  [322]Sacred Flame
+     * [323]Shillelagh  [324]Shillelagh
+     * [325]Thaumaturgy  [326]Thaumaturgy
+     * [327]Thorn Whip  [328]Thorn Whip
+     * [329]Toll the Dead  [330]Toll the Dead
+     * [331]True Strike  [332]True Strike
+     * [333]Vicious Mockery  [334]Vicious Mockery
+
+  Level 1[[335]edit section | [336]visual editor]
+
+     * [337]Armour of Agathys  [338]Armour of Agathys
+     * [339]Arms of Hadar  [340]Arms of Hadar
+     * [341]Bane  [342]Bane
+     * [343]Bless  [344]Bless
+     * [345]Command  [346]Command
+     * [347]Compelled Duel  [348]Compelled Duel
+     * [349]Create or Destroy Water  [350]Create or Destroy Water
+     * [351]Cure Wounds  [352]Cure Wounds
+     * [353]Dissonant Whispers  [354]Dissonant Whispers
+     * [355]Divine Favour  [356]Divine Favour
+     * [357]Enhance Leap  [358]Enhance Leap
+     * [359]Ensnaring Strike  [360]Ensnaring Strike
+     * [361]Entangle  [362]Entangle
+     * [363]Faerie Fire  [364]Faerie Fire
+     * [365]Find Familiar  [366]Find Familiar
+     * [367]Guiding Bolt  [368]Guiding Bolt
+     * [369]Hail of Thorns  [370]Hail of Thorns
+     * [371]Healing Word  [372]Healing Word
+     * [373]Hellish Rebuke  [374]Hellish Rebuke
+     * [375]Heroism  [376]Heroism
+     * [377]Hex  [378]Hex
+     * [379]Hunter's Mark  [380]Hunter's Mark
+     * [381]Inflict Wounds  [382]Inflict Wounds
+     * [383]Longstrider  [384]Longstrider
+     * [385]Sanctuary  [386]Sanctuary
+     * [387]Searing Smite  [388]Searing Smite
+     * [389]Shield  [390]Shield
+     * [391]Shield of Faith  [392]Shield of Faith
+     * [393]Speak with Animals  [394]Speak with Animals
+     * [395]Thunderous Smite  [396]Thunderous Smite
+     * [397]Wrathful Smite  [398]Wrathful Smite
+
+  Level 2[[399]edit section | [400]visual editor]
+
+     * [401]Barkskin  [402]Barkskin
+     * [403]Branding Smite  [404]Branding Smite
+     * [405]Calm Emotions  [406]Calm Emotions
+     * [407]Enhance Ability  [408]Enhance Ability
+     * [409]Enthrall  [410]Enthrall
+     * [411]Heat Metal  [412]Heat Metal
+     * [413]Lesser Restoration  [414]Lesser Restoration
+     * [415]Moonbeam  [416]Moonbeam
+     * [417]Pass Without Trace  [418]Pass Without Trace
+     * [419]Phantasmal Force  [420]Phantasmal Force
+     * [421]Prayer of Healing  [422]Prayer of Healing
+     * [423]Protection from Poison  [424]Protection from Poison
+     * [425]Shadow Blade  [426]Shadow Blade
+     * [427]Silence  [428]Silence
+     * [429]Spike Growth  [430]Spike Growth
+     * [431]Spiritual Weapon  [432]Spiritual Weapon
+     * [433]Warding Bond  [434]Warding Bond
+
+  Level 3[[435]edit section | [436]visual editor]
+
+     * [437]Beacon of Hope  [438]Beacon of Hope
+     * [439]Blinding Smite  [440]Blinding Smite
+     * [441]Call Lightning  [442]Call Lightning
+     * [443]Conjure Barrage  [444]Conjure Barrage
+     * [445]Counterspell  [446]Counterspell
+     * [447]Crusader's Mantle  [448]Crusader's Mantle
+     * [449]Daylight  [450]Daylight
+     * [451]Elemental Weapon  [452]Elemental Weapon
+     * [453]Hunger of Hadar  [454]Hunger of Hadar
+     * [455]Lightning Arrow  [456]Lightning Arrow
+     * [457]Mass Healing Word  [458]Mass Healing Word
+     * [459]Plant Growth  [460]Plant Growth
+     * [461]Spirit Guardians  [462]Spirit Guardians
+     * [463]Warden of Vitality  [464]Warden of Vitality
+
+  Level 4[[465]edit section | [466]visual editor]
+
+     * [467]Conjure Woodland Being  [468]Conjure Woodland Being
+     * [469]Death Ward  [470]Death Ward
+     * [471]Dominate Beast  [472]Dominate Beast
+     * [473]Freedom of Movement  [474]Freedom of Movement
+     * [475]Grasping Vine  [476]Grasping Vine
+     * [477]Guardian of Faith  [478]Guardian of Faith
+     * [479]Otiluke's Resilient Sphere  [480]Otiluke's Resilient Sphere
+
+  Level 5[[481]edit section | [482]visual editor]
+
+     * [483]Contagion  [484]Contagion
+     * [485]Dispel Evil And Good  [486]Dispel Evil And Good
+     * [487]Flame Strike  [488]Flame Strike
+     * [489]Greater Restoration  [490]Greater Restoration
+     * [491]Insect Plague  [492]Insect Plague
+     * [493]Mass Cure Wounds  [494]Mass Cure Wounds
+
+  Level 6[[495]edit section | [496]visual editor]
+
+     * [497]Arcane Gate  [498]Arcane Gate
+     * [499]Blade Barrier  [500]Blade Barrier
+     * [501]Create Undead  [502]Create Undead
+     * [503]Harm  [504]Harm
+     * [505]Heal  [506]Heal
+     * [507]Heroes' Feast  [508]Heroes' Feast
+     * [509]Planar Ally  [510]Planar Ally
+     * [511]Wall of Thorns  [512]Wall of Thorns
+     * [513]Wind Walk  [514]Wind Walk
+
+Unobtainable scrolls[[515]edit section | [516]visual editor]
+
+   Scrolls that cannot be obtained in the game, but can still be spawned
+   by using 3rd party tools.
+
+     *  [517]Scroll of Arcane Eye
+     *  [518]Scroll of Counterspell
+     *  [519]Scroll of Dispel Magic
+     *  [520]Scroll of Find Familiar
+     *  [521]Scroll of Fire Shield: Chill
+     *  [522]Scroll of Jump
+     *  [523]Scroll of Longstrider
+     *  [524]Scroll of Otiluke's Resilient Sphere
+     *  [525]Scroll of Phantasmal Force
+
+Legacy scrolls[[526]edit section | [527]visual editor]
+
+   Scrolls that cannot be obtained in the game and cannot be spawned by
+   using 3rd party tools.
+
+   Most of these scrolls existed in the Early Access version of the game.
+   In the release version of the game, most non-wizard spell scrolls were
+   removed.
+
+     *  [528]Scroll of Acid Splash
+     *  [529]Scroll of Armour of Agathys
+     *  [530]Scroll of Bane
+     *  [531]Scroll of Barkskin
+     *  [532]Scroll of Blade Ward
+     *  [533]Scroll of Bless
+     *  [534]Scroll of Cure Wounds
+     *  [535]Scroll of Guiding Bolt
+     *  [536]Scroll of Healing Word
+     *  [537]Scroll of Heat Metal
+     *  [538]Scroll of Inflict Wounds
+     *  [539]Scroll of Lesser Restoration
+     *  [540]Scroll of Moonbeam
+     *  [541]Scroll of Prayer of Healing
+     *  [542]Scroll of Protection from Poison
+     *  [543]Scroll of Resistance
+     *  [544]Scroll of Shield
+     *  [545]Scroll of Shield of Faith
+     *  [546]Scroll of Silence
+     *  [547]Scroll of Spike Growth
+
+Notes[[548]edit section | [549]visual editor]
+
+    1. [550]↑ [551]Helsik  [552]Helsik can sell some level 3 and 4 spells
+       to level 1 characters.
+    2. [553]↑ Unlike Helsik (whose scrolls can vary), level 1 characters
+       can always buy [554]Stoneskin  [555]Stoneskin, [556]Wall of Stone
+        [557]Wall of Stone, and [558]Flesh to Stone  [559]Flesh to Stone
+       from [560]Boney  [561]Boney.
+
+   Gameplay
+     * [562]v
+     * [563]t
+     * [564]e
+
+   [565]Gameplay mechanics
+   [566]Turn-based
+     * [567]Actions  [568]Actions
+     * [569]Initiative  [570]Initiative
+     * [571]Movement speed  [572]Movement speed
+     * [573]Reactions  [574]Reactions
+     * [575]Resources  [576]Resources
+
+   [577]Dice rolls
+     * [578]Abilities  [579]Abilities
+     * [580]Advantage  [581]Advantage
+     * [582]Attacks  [583]Attacks
+     * [584]Concentration  [585]Concentration
+     * [586]Damage  [587]Damage
+          + [588]Critical Hit
+          + [589]Mechanics
+     * [590]Healing  [591]Healing
+     * [592]Inspiration  [593]Inspiration
+     * [594]Saving throw  [595]Saving throw
+
+   [596]Downtime
+     * [597]Alchemy  [598]Alchemy
+     * [599]Approval  [600]Approval
+          + [601]Dialogue
+          + [602]Romance
+          + [603]Tags
+     * [604]Barter  [605]Barter
+          + [606]Traders  [607]Traders • [608]Trading and item pricing
+          + [609]Attitude  [610]Attitude
+
+   [611]Campsite
+     * [612]Camp Events  [613]Camp Events
+          + [614]Act One
+          + [615]Act Two
+          + [616]Act Three
+     * [617]Magic Mirror  [618]Magic Mirror
+     * [619]Resting  [620]Resting
+     * [621]Traveller's Chest  [622]Traveller's Chest
+     * [623]Withers' Wardrobe of Wayward Friends  [624]Withers' Wardrobe
+       of Wayward Friends
+
+   [625]Environment
+     * [626]Clouds  [627]Clouds
+     * [628]Darkvision  [629]Darkvision
+     * [630]Difficult Terrain  [631]Difficult Terrain
+     * [632]High Ground  [633]High Ground
+     * [634]Obscurity  [635]Obscurity
+     * [636]Sight  [637]Sight
+     * [638]Surfaces  [639]Surfaces
+     * [640]Traps  [641]Traps
+
+   [642]Items
+   [643]Equipment
+     * [644]Amulets  [645]Amulets
+     * [646]Armour  [647]Armour
+     * [648]Cloaks  [649]Cloaks
+     * [650]Clothing  [651]Clothing
+     * [652]Footwear  [653]Footwear
+     * [654]Handwear  [655]Handwear
+     * [656]Headwear  [657]Headwear
+     * [658]Light Sources  [659]Light Sources
+     * [660]Musical Instruments  [661]Musical Instruments
+     * [662]Rings  [663]Rings
+     * [664]Shields  [665]Shields
+     * [666]Weapons  [667]Weapons
+
+   [668]Other
+     * [669]Consumables  [670]Consumables
+          + [671]Arrows
+          + [672]Coatings
+          + [673]Dyes
+          + [674]Elixirs
+          + [675]Grenades
+          + [676]Potions
+          + Scrolls
+     * [677]Containers  [678]Containers
+     * [679]Miscellaneous  [680]Miscellaneous
+
+     * [681]v
+     * [682]t
+     * [683]e
+
+   [684]Creature statistics
+   [685]Ability scores
+     * [686]Charisma  [687]Charisma
+     * [688]Constitution  [689]Constitution
+     * [690]Dexterity  [691]Dexterity
+     * [692]Intelligence  [693]Intelligence
+     * [694]Strength  [695]Strength
+     * [696]Wisdom  [697]Wisdom
+
+   [698]Skills
+     * [699]Acrobatics  [700]Acrobatics
+     * [701]Animal Handling  [702]Animal Handling
+     * [703]Arcana  [704]Arcana
+     * [705]Athletics  [706]Athletics
+     * [707]Deception  [708]Deception
+     * [709]History  [710]History
+     * [711]Insight  [712]Insight
+     * [713]Intimidation  [714]Intimidation
+     * [715]Investigation  [716]Investigation
+     * [717]Medicine  [718]Medicine
+     * [719]Nature  [720]Nature
+     * [721]Perception  [722]Perception
+     * [723]Performance  [724]Performance
+     * [725]Persuasion  [726]Persuasion
+     * [727]Religion  [728]Religion
+     * [729]Sleight of Hand  [730]Sleight of Hand
+     * [731]Stealth  [732]Stealth
+     * [733]Survival  [734]Survival
+
+   [735]Features
+     * [736]Conditions  [737]Conditions
+     * [738]Feats  [739]Feats
+     * [740]Illithid powers  [741]Illithid powers
+     * [742]Passive features  [743]Passive features
+     * [744]Permanent bonuses  [745]Permanent bonuses
+     * [746]Spells  [747]Spells
+          + [748]List
+
+   Other
+     * [749]Armour Class  [750]Armour Class
+     * [751]Creature sizes  [752]Creature sizes
+     * [753]Creature types  [754]Creature types
+     * [755]Hit points  [756]Hit points
+     * [757]Experience  [758]Experience
+     * [759]Point Buy  [760]Point Buy
+     * [761]Proficiency  [762]Proficiency
+     * [763]Resistances  [764]Resistances
+
+     * [765]v
+     * [766]t
+     * [767]e
+
+   [768]Character creation
+   [769]Classes
+     * [770]Barbarian  [771]Barbarian
+     * [772]Bard  [773]Bard
+     * [774]Cleric  [775]Cleric
+     * [776]Druid  [777]Druid
+     * [778]Fighter  [779]Fighter
+     * [780]Monk  [781]Monk
+     * [782]Paladin  [783]Paladin
+     * [784]Ranger  [785]Ranger
+     * [786]Rogue  [787]Rogue
+     * [788]Sorcerer  [789]Sorcerer
+     * [790]Warlock  [791]Warlock
+     * [792]Wizard  [793]Wizard
+
+   [794]Backgrounds
+     * [795]Acolyte  [796]Acolyte
+     * [797]Charlatan  [798]Charlatan
+     * [799]Criminal  [800]Criminal
+     * [801]Entertainer  [802]Entertainer
+     * [803]Folk Hero  [804]Folk Hero
+     * [805]Guild Artisan  [806]Guild Artisan
+     * [807]Haunted One  [808]Haunted One
+     * [809]Noble  [810]Noble
+     * [811]Outlander  [812]Outlander
+     * [813]Sage  [814]Sage
+     * [815]Soldier  [816]Soldier
+     * [817]Urchin  [818]Urchin
+
+   [819]Races
+     * [820]Dragonborn  [821]Dragonborn
+     * [822]Drow  [823]Drow
+     * [824]Dwarf  [825]Dwarf
+     * [826]Elf  [827]Elf
+     * [828]Githyanki  [829]Githyanki
+     * [830]Gnome  [831]Gnome
+     * [832]Half-Elf  [833]Half-Elf
+     * [834]Half-Orc  [835]Half-Orc
+     * [836]Halfling  [837]Halfling
+     * [838]Human  [839]Human
+     * [840]Tiefling  [841]Tiefling
+
+   [842]Deities
+     * [843]Bahamut  [844]Bahamut
+     * [845]Corellon Larethian  [846]Corellon Larethian
+     * [847]Eilistraee  [848]Eilistraee
+     * [849]Garl Glittergold  [850]Garl Glittergold
+     * [851]Gruumsh  [852]Gruumsh
+     * [853]Helm  [854]Helm
+     * [855]Ilmater  [856]Ilmater
+     * [857]Laduguer  [858]Laduguer
+     * [859]Lathander  [860]Lathander
+     * [861]Lolth  [862]Lolth
+     * [863]Kelemvor  [864]Kelemvor
+     * [865]Mielikki  [866]Mielikki
+     * [867]Moradin  [868]Moradin
+     * [869]Mystra  [870]Mystra
+     * [871]Oghma  [872]Oghma
+     * [873]Selûne  [874]Selûne
+     * [875]Shar  [876]Shar
+     * [877]Talos  [878]Talos
+     * [879]Tempus  [880]Tempus
+     * [881]Tiamat  [882]Tiamat
+     * [883]Tyr  [884]Tyr
+     * [885]Vlaakith  [886]Vlaakith
+     * [887]Yondalla  [888]Yondalla
+
+   Spotted an issue with this page? [889]Leave a comment! Note that your
+   IP address will be publicly logged unless you [890]create an account.
+   You can also [891]edit the page to fix the issue. See [892]How to
+   Contribute to get started, and maybe [893]join our Discord so we can
+   coordinate our efforts.
+
+   Retrieved from
+   "[894]https://bg3.wiki/w/index.php?title=Scrolls&oldid=447709"
+
+   [895]Categories:
+     * [896]Consumables
+     * [897]Items
+
+Navigation menu
+
+Personal tools
+
+     * Not logged in
+     * [898]Talk
+     * [899]Contributions
+     * [900]Create account
+     * [901]Log in
+
+Namespaces
+
+     * [902]Page
+     * [903]Discussion
+
+   [ ] English
+
+Views
+
+     * [904]Read
+     * [905]Edit page
+     * [906]Visual editor
+     * [907]View history
+
+   [ ] More
+
+Search
+
+   ____________________ Search Go
+
+Navigation
+
+     * [908]Main page
+     * [909]Help index
+     * [910]Learn to edit
+     * [911]Navigation
+     * [912]Guides
+     * [913]Modding
+     * [914]Upload file
+     * [915]Discord
+     * [916]Backups
+
+Special
+
+     * [917]Recent changes
+     * [918]Newly added files
+     * [919]Special pages
+     * [920]Random page
+     * [921]Maintenance
+     * [922]Version
+
+Tools
+
+     * [923]What links here
+     * [924]Related changes
+     * [925]Special pages
+     * [926]Printable version
+     * [927]Permanent link
+     * [928]Page information
+     * [929]Cargo data
+
+Advertisement
+
+     * [930]About ads on bg3.wiki
+     * [931]Please report bad ads
+
+   Ad placeholder
+
+     * This page was last edited on 26 November 2026, at 21:12.
+     * Content is available under [932]CC BY-NC-SA 4.0 or CC BY-SA 4.0;
+       please see the linked page for details.
+
+     * [933]Privacy policy
+     * [934]About bg3.wiki
+     * [935]Copyrights
+     * [936]Mobile view
+
+     * [937]Powered by MediaWiki
+
+References
+
+   Visible links:
+   1. https://bg3.wiki/w/index.php?title=Scrolls&action=edit
+   2. https://bg3.wiki/w/rest.php/v1/search
+   3. https://bg3.wiki/w/index.php?title=Special:RecentChanges&feed=atom
+   4. https://bg3.wiki/wiki/Scrolls#mw-head
+   5. https://bg3.wiki/wiki/Scrolls#searchInput
+   6. https://bg3.wiki/wiki/Scroll_(disambiguation)
+   7. https://bg3.wiki/wiki/Spells
+   8. https://bg3.wiki/wiki/List_of_all_spells
+   9. https://bg3.wiki/wiki/List_of_cantrips
+  10. https://bg3.wiki/wiki/List_of_1st_level_spells
+  11. https://bg3.wiki/wiki/List_of_2nd_level_spells
+  12. https://bg3.wiki/wiki/List_of_3rd_level_spells
+  13. https://bg3.wiki/wiki/List_of_4th_level_spells
+  14. https://bg3.wiki/wiki/List_of_5th_level_spells
+  15. https://bg3.wiki/wiki/List_of_6th_level_spells
+  16. https://bg3.wiki/wiki/Abjuration
+  17. https://bg3.wiki/wiki/Conjuration
+  18. https://bg3.wiki/wiki/Divination
+  19. https://bg3.wiki/wiki/Enchantment_(school)
+  20. https://bg3.wiki/wiki/Evocation
+  21. https://bg3.wiki/wiki/Illusion
+  22. https://bg3.wiki/wiki/Necromancy
+  23. https://bg3.wiki/wiki/Transmutation
+  24. https://bg3.wiki/wiki/List_of_Bard_spells
+  25. https://bg3.wiki/wiki/List_of_Cleric_spells
+  26. https://bg3.wiki/wiki/List_of_Druid_spells
+  27. https://bg3.wiki/wiki/List_of_Paladin_spells
+  28. https://bg3.wiki/wiki/List_of_Ranger_spells
+  29. https://bg3.wiki/wiki/List_of_Sorcerer_spells
+  30. https://bg3.wiki/wiki/List_of_Warlock_spells
+  31. https://bg3.wiki/wiki/List_of_Wizard_spells
+  32. https://bg3.wiki/wiki/List_of_Arcane_Trickster_spells
+  33. https://bg3.wiki/wiki/List_of_Eldritch_Knight_spells
+  34. https://bg3.wiki/wiki/Upcasting
+  35. https://bg3.wiki/wiki/List_of_Healing_spells
+  36. https://bg3.wiki/wiki/List_of_NPC_spells
+  37. https://bg3.wiki/wiki/List_of_Ritual_spells
+  38. https://bg3.wiki/wiki/Template:Spells
+  39. https://bg3.wiki/wiki/Template_talk:Spells
+  40. https://bg3.wiki/wiki/Special:EditPage/Template:Spells
+  41. https://bg3.wiki/wiki/Consumables
+  42. https://bg3.wiki/wiki/Spells
+  43. https://bg3.wiki/wiki/Spells#Spell_Slots
+  44. https://bg3.wiki/wiki/Scrolls#How_scrolls_work
+  45. https://bg3.wiki/wiki/Scrolls#List_of_scrolls
+  46. https://bg3.wiki/wiki/Scrolls#Utility_Scrolls
+  47. https://bg3.wiki/wiki/Scrolls#Peculiar_scrolls
+  48. https://bg3.wiki/wiki/Scrolls#Cantrips
+  49. https://bg3.wiki/wiki/Scrolls#Level_1_spells
+  50. https://bg3.wiki/wiki/Scrolls#Level_2_spells
+  51. https://bg3.wiki/wiki/Scrolls#Level_3_spells
+  52. https://bg3.wiki/wiki/Scrolls#Level_4_spells
+  53. https://bg3.wiki/wiki/Scrolls#Level_5_spells
+  54. https://bg3.wiki/wiki/Scrolls#Level_6_spells
+  55. https://bg3.wiki/wiki/Scrolls#Limited_Scrolls
+  56. https://bg3.wiki/wiki/Scrolls#Sold_by_only_one_Trader
+  57. https://bg3.wiki/wiki/Scrolls#Limited
+  58. https://bg3.wiki/wiki/Scrolls#Unique
+  59. https://bg3.wiki/wiki/Scrolls#Spells_without_scrolls
+  60. https://bg3.wiki/wiki/Scrolls#Cantrips_2
+  61. https://bg3.wiki/wiki/Scrolls#Level_1
+  62. https://bg3.wiki/wiki/Scrolls#Level_2
+  63. https://bg3.wiki/wiki/Scrolls#Level_3
+  64. https://bg3.wiki/wiki/Scrolls#Level_4
+  65. https://bg3.wiki/wiki/Scrolls#Level_5
+  66. https://bg3.wiki/wiki/Scrolls#Level_6
+  67. https://bg3.wiki/wiki/Scrolls#Unobtainable_scrolls
+  68. https://bg3.wiki/wiki/Scrolls#Legacy_scrolls
+  69. https://bg3.wiki/wiki/Scrolls#Notes
+  70. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=1
+  71. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=1
+  72. https://bg3.wiki/wiki/Spell
+  73. https://bg3.wiki/wiki/Rage
+  74. https://bg3.wiki/wiki/Wild_Shape
+  75. https://bg3.wiki/wiki/Attack_Roll
+  76. https://bg3.wiki/wiki/Spell_save_DC
+  77. https://bg3.wiki/wiki/Proficiency_Bonus
+  78. https://bg3.wiki/wiki/Spells#Spellcasting_ability
+  79. https://bg3.wiki/wiki/Intelligence
+  80. https://bg3.wiki/wiki/Intelligence
+  81. https://bg3.wiki/wiki/Wisdom
+  82. https://bg3.wiki/wiki/Wisdom
+  83. https://bg3.wiki/wiki/Charisma
+  84. https://bg3.wiki/wiki/Charisma
+  85. https://bg3.wiki/wiki/Arcane_Trickster
+  86. https://bg3.wiki/wiki/Arcane_Trickster
+  87. https://bg3.wiki/wiki/Eldritch_Knight
+  88. https://bg3.wiki/wiki/Eldritch_Knight
+  89. https://bg3.wiki/wiki/Wizard
+  90. https://bg3.wiki/wiki/Wizard
+  91. https://bg3.wiki/wiki/Cleric
+  92. https://bg3.wiki/wiki/Cleric
+  93. https://bg3.wiki/wiki/Druid
+  94. https://bg3.wiki/wiki/Druid
+  95. https://bg3.wiki/wiki/Monk
+  96. https://bg3.wiki/wiki/Monk
+  97. https://bg3.wiki/wiki/Ranger
+  98. https://bg3.wiki/wiki/Ranger
+  99. https://bg3.wiki/wiki/Barbarian
+ 100. https://bg3.wiki/wiki/Barbarian
+ 101. https://bg3.wiki/wiki/Bard
+ 102. https://bg3.wiki/wiki/Bard
+ 103. https://bg3.wiki/wiki/Paladin
+ 104. https://bg3.wiki/wiki/Paladin
+ 105. https://bg3.wiki/wiki/Sorcerer
+ 106. https://bg3.wiki/wiki/Sorcerer
+ 107. https://bg3.wiki/wiki/Warlock
+ 108. https://bg3.wiki/wiki/Warlock
+ 109. https://bg3.wiki/wiki/Multiclassing
+ 110. https://bg3.wiki/wiki/Eldritch_Knight
+ 111. https://bg3.wiki/wiki/Arcane_Trickster
+ 112. https://bg3.wiki/wiki/List_of_Wizard_spells
+ 113. https://bg3.wiki/wiki/File:Transcribe_Spells_Example.webp
+ 114. https://bg3.wiki/wiki/Wizard#Level_2
+ 115. https://bg3.wiki/wiki/Bladesinging
+ 116. https://bg3.wiki/wiki/Detect_Thoughts
+ 117. https://bg3.wiki/wiki/Detect_Thoughts
+ 118. https://bg3.wiki/wiki/Spellcasting_classes
+ 119. https://bg3.wiki/wiki/Chromatic_Orb
+ 120. https://bg3.wiki/wiki/Chromatic_Orb
+ 121. https://bg3.wiki/wiki/Counterspell
+ 122. https://bg3.wiki/wiki/Counterspell
+ 123. https://bg3.wiki/wiki/Speak_with_Dead
+ 124. https://bg3.wiki/wiki/Speak_with_Dead
+ 125. https://bg3.wiki/wiki/Scrolls#cite_note-1
+ 126. https://bg3.wiki/wiki/Scrolls#cite_note-2
+ 127. https://bg3.wiki/wiki/Sorcerer
+ 128. https://bg3.wiki/wiki/Chromatic_Orb
+ 129. https://bg3.wiki/wiki/Chromatic_Orb
+ 130. https://bg3.wiki/wiki/Metamagic:_Twinned_Spell
+ 131. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=2
+ 132. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=2
+ 133. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=3
+ 134. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=3
+ 135. https://bg3.wiki/wiki/Scroll_of_Darkvision
+ 136. https://bg3.wiki/wiki/Scroll_of_Detect_Thoughts
+ 137. https://bg3.wiki/wiki/Scroll_of_Dimension_Door
+ 138. https://bg3.wiki/wiki/Scroll_of_Feather_Fall
+ 139. https://bg3.wiki/wiki/Scroll_of_Fly
+ 140. https://bg3.wiki/wiki/Scroll_of_Speak_with_Dead
+ 141. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=4
+ 142. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=4
+ 143. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+ 144. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+ 145. https://bg3.wiki/wiki/Scroll_of_Dethrone
+ 146. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+ 147. https://bg3.wiki/wiki/Scroll_of_True_Resurrection
+ 148. https://bg3.wiki/wiki/Signed_Trade_Visa
+ 149. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=5
+ 150. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=5
+ 151. https://bg3.wiki/wiki/Scroll_of_Bone_Chill
+ 152. https://bg3.wiki/wiki/Scroll_of_Fire_Bolt
+ 153. https://bg3.wiki/wiki/Scroll_of_Ray_of_Frost
+ 154. https://bg3.wiki/wiki/Scroll_of_Shocking_Grasp
+ 155. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=6
+ 156. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=6
+ 157. https://bg3.wiki/wiki/Scroll_of_Animal_Friendship
+ 158. https://bg3.wiki/wiki/Scroll_of_Burning_Hands
+ 159. https://bg3.wiki/wiki/Scroll_of_Charm_Person
+ 160. https://bg3.wiki/wiki/Scroll_of_Chromatic_Orb
+ 161. https://bg3.wiki/wiki/Scroll_of_Colour_Spray
+ 162. https://bg3.wiki/wiki/Scroll_of_Disguise_Self
+ 163. https://bg3.wiki/wiki/Scroll_of_Expeditious_Retreat
+ 164. https://bg3.wiki/wiki/Scroll_of_False_Life
+ 165. https://bg3.wiki/wiki/Scroll_of_Feather_Fall
+ 166. https://bg3.wiki/wiki/Scroll_of_Fog_Cloud
+ 167. https://bg3.wiki/wiki/Scroll_of_Goodberry
+ 168. https://bg3.wiki/wiki/Scroll_of_Grease
+ 169. https://bg3.wiki/wiki/Scroll_of_Ice_Knife
+ 170. https://bg3.wiki/wiki/Scroll_of_Mage_Armour
+ 171. https://bg3.wiki/wiki/Scroll_of_Magic_Missile
+ 172. https://bg3.wiki/wiki/Scroll_of_Protection_from_Evil_and_Good
+ 173. https://bg3.wiki/wiki/Scroll_of_Ray_of_Sickness
+ 174. https://bg3.wiki/wiki/Scroll_of_Sleep
+ 175. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+ 176. https://bg3.wiki/wiki/Scroll_of_Tasha's_Hideous_Laughter
+ 177. https://bg3.wiki/wiki/Scroll_of_Thunderwave
+ 178. https://bg3.wiki/wiki/Scroll_of_Witch_Bolt
+ 179. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=7
+ 180. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=7
+ 181. https://bg3.wiki/wiki/Scroll_of_Aid
+ 182. https://bg3.wiki/wiki/Scroll_of_Arcane_Lock
+ 183. https://bg3.wiki/wiki/Scroll_of_Blindness
+ 184. https://bg3.wiki/wiki/Scroll_of_Blur
+ 185. https://bg3.wiki/wiki/Scroll_of_Cloud_of_Daggers
+ 186. https://bg3.wiki/wiki/Scroll_of_Crown_of_Madness
+ 187. https://bg3.wiki/wiki/Scroll_of_Darkness
+ 188. https://bg3.wiki/wiki/Scroll_of_Darkvision
+ 189. https://bg3.wiki/wiki/Scroll_of_Detect_Thoughts
+ 190. https://bg3.wiki/wiki/Scroll_of_Enlarge
+ 191. https://bg3.wiki/wiki/Scroll_of_Flame_Blade
+ 192. https://bg3.wiki/wiki/Scroll_of_Flaming_Sphere
+ 193. https://bg3.wiki/wiki/Scroll_of_Gust_of_Wind
+ 194. https://bg3.wiki/wiki/Scroll_of_Hold_Person
+ 195. https://bg3.wiki/wiki/Scroll_of_Invisibility
+ 196. https://bg3.wiki/wiki/Scroll_of_Knock
+ 197. https://bg3.wiki/wiki/Scroll_of_Magic_Weapon
+ 198. https://bg3.wiki/wiki/Scroll_of_Melf's_Acid_Arrow
+ 199. https://bg3.wiki/wiki/Scroll_of_Mirror_Image
+ 200. https://bg3.wiki/wiki/Scroll_of_Misty_Step
+ 201. https://bg3.wiki/wiki/Scroll_of_Ray_of_Enfeeblement
+ 202. https://bg3.wiki/wiki/Scroll_of_Scorching_Ray
+ 203. https://bg3.wiki/wiki/Scroll_of_See_Invisibility
+ 204. https://bg3.wiki/wiki/Scroll_of_Shatter
+ 205. https://bg3.wiki/wiki/Scroll_of_Web
+ 206. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=8
+ 207. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=8
+ 208. https://bg3.wiki/wiki/Scroll_of_Animate_Dead
+ 209. https://bg3.wiki/wiki/Scroll_of_Bestow_Curse
+ 210. https://bg3.wiki/wiki/Scroll_of_Blink
+ 211. https://bg3.wiki/wiki/Scroll_of_Fear
+ 212. https://bg3.wiki/wiki/Scroll_of_Feign_Death
+ 213. https://bg3.wiki/wiki/Scroll_of_Fireball
+ 214. https://bg3.wiki/wiki/Scroll_of_Fly
+ 215. https://bg3.wiki/wiki/Scroll_of_Gaseous_Form
+ 216. https://bg3.wiki/wiki/Scroll_of_Glyph_of_Warding
+ 217. https://bg3.wiki/wiki/Scroll_of_Haste
+ 218. https://bg3.wiki/wiki/Scroll_of_Hypnotic_Pattern
+ 219. https://bg3.wiki/wiki/Scroll_of_Lightning_Bolt
+ 220. https://bg3.wiki/wiki/Scroll_of_Protection_from_Energy
+ 221. https://bg3.wiki/wiki/Scroll_of_Remove_Curse
+ 222. https://bg3.wiki/wiki/Scroll_of_Revivify
+ 223. https://bg3.wiki/wiki/Scroll_of_Sleet_Storm
+ 224. https://bg3.wiki/wiki/Scroll_of_Slow
+ 225. https://bg3.wiki/wiki/Scroll_of_Speak_with_Dead
+ 226. https://bg3.wiki/wiki/Scroll_of_Stinking_Cloud
+ 227. https://bg3.wiki/wiki/Scroll_of_Vampiric_Touch
+ 228. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=9
+ 229. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=9
+ 230. https://bg3.wiki/wiki/Scroll_of_Banishment
+ 231. https://bg3.wiki/wiki/Scroll_of_Blight
+ 232. https://bg3.wiki/wiki/Scroll_of_Confusion
+ 233. https://bg3.wiki/wiki/Scroll_of_Conjure_Minor_Elemental
+ 234. https://bg3.wiki/wiki/Scroll_of_Dimension_Door
+ 235. https://bg3.wiki/wiki/Scroll_of_Evard's_Black_Tentacles
+ 236. https://bg3.wiki/wiki/Scroll_of_Fire_Shield
+ 237. https://bg3.wiki/wiki/Scroll_of_Greater_Invisibility
+ 238. https://bg3.wiki/wiki/Scroll_of_Ice_Storm
+ 239. https://bg3.wiki/wiki/Scroll_of_Phantasmal_Killer
+ 240. https://bg3.wiki/wiki/Scroll_of_Polymorph
+ 241. https://bg3.wiki/wiki/Scroll_of_Stoneskin
+ 242. https://bg3.wiki/wiki/Scroll_of_Wall_of_Fire
+ 243. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=10
+ 244. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=10
+ 245. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+ 246. https://bg3.wiki/wiki/Scroll_of_Cloudkill
+ 247. https://bg3.wiki/wiki/Scroll_of_Cone_of_Cold
+ 248. https://bg3.wiki/wiki/Scroll_of_Conjure_Elemental
+ 249. https://bg3.wiki/wiki/Scroll_of_Dethrone
+ 250. https://bg3.wiki/wiki/Scroll_of_Dominate_Person
+ 251. https://bg3.wiki/wiki/Scroll_of_Hold_Monster
+ 252. https://bg3.wiki/wiki/Scroll_of_Planar_Binding
+ 253. https://bg3.wiki/wiki/Scroll_of_Seeming
+ 254. https://bg3.wiki/wiki/Scroll_of_Telekinesis
+ 255. https://bg3.wiki/wiki/Scroll_of_Wall_of_Stone
+ 256. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=11
+ 257. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=11
+ 258. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+ 259. https://bg3.wiki/wiki/Scroll_of_Chain_Lightning
+ 260. https://bg3.wiki/wiki/Scroll_of_Circle_of_Death
+ 261. https://bg3.wiki/wiki/Scroll_of_Disintegrate
+ 262. https://bg3.wiki/wiki/Scroll_of_Eyebite
+ 263. https://bg3.wiki/wiki/Scroll_of_Flesh_to_Stone
+ 264. https://bg3.wiki/wiki/Scroll_of_Globe_of_Invulnerability
+ 265. https://bg3.wiki/wiki/Scroll_of_Otiluke's_Freezing_Sphere
+ 266. https://bg3.wiki/wiki/Scroll_of_Otto's_Irresistible_Dance
+ 267. https://bg3.wiki/wiki/Scroll_of_Sunbeam
+ 268. https://bg3.wiki/wiki/Scroll_of_Wall_of_Ice
+ 269. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=12
+ 270. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=12
+ 271. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=13
+ 272. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=13
+ 273. https://bg3.wiki/wiki/Scroll_of_Disguise_Self
+ 274. https://bg3.wiki/wiki/Scroll_of_Knock
+ 275. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=14
+ 276. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=14
+ 277. https://bg3.wiki/wiki/Scroll_of_Aid
+ 278. https://bg3.wiki/wiki/Scroll_of_Circle_of_Death
+ 279. https://bg3.wiki/wiki/Scroll_of_Dethrone
+ 280. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=15
+ 281. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=15
+ 282. https://bg3.wiki/wiki/Scroll_of_Arcane_Lock
+ 283. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+ 284. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+ 285. https://bg3.wiki/wiki/Scroll_of_Flame_Blade
+ 286. https://bg3.wiki/wiki/Scroll_of_Goodberry
+ 287. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+ 288. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=16
+ 289. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=16
+ 290. https://bg3.wiki/wiki/List_of_Wizard_spells#Wizard_spells_without_scrolls
+ 291. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=17
+ 292. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=17
+ 293. https://bg3.wiki/wiki/Acid_Splash
+ 294. https://bg3.wiki/wiki/Acid_Splash
+ 295. https://bg3.wiki/wiki/Blade_Ward
+ 296. https://bg3.wiki/wiki/Blade_Ward
+ 297. https://bg3.wiki/wiki/Booming_Blade
+ 298. https://bg3.wiki/wiki/Booming_Blade
+ 299. https://bg3.wiki/wiki/Bursting_Sinew
+ 300. https://bg3.wiki/wiki/Bursting_Sinew
+ 301. https://bg3.wiki/wiki/Dancing_Lights
+ 302. https://bg3.wiki/wiki/Dancing_Lights
+ 303. https://bg3.wiki/wiki/Eldritch_Blast
+ 304. https://bg3.wiki/wiki/Eldritch_Blast
+ 305. https://bg3.wiki/wiki/Friends
+ 306. https://bg3.wiki/wiki/Friends
+ 307. https://bg3.wiki/wiki/Guidance
+ 308. https://bg3.wiki/wiki/Guidance
+ 309. https://bg3.wiki/wiki/Light
+ 310. https://bg3.wiki/wiki/Light
+ 311. https://bg3.wiki/wiki/Mage_Hand
+ 312. https://bg3.wiki/wiki/Mage_Hand
+ 313. https://bg3.wiki/wiki/Minor_Illusion
+ 314. https://bg3.wiki/wiki/Minor_Illusion
+ 315. https://bg3.wiki/wiki/Poison_Spray
+ 316. https://bg3.wiki/wiki/Poison_Spray
+ 317. https://bg3.wiki/wiki/Produce_Flame
+ 318. https://bg3.wiki/wiki/Produce_Flame
+ 319. https://bg3.wiki/wiki/Resistance_(cantrip)
+ 320. https://bg3.wiki/wiki/Resistance_(cantrip)
+ 321. https://bg3.wiki/wiki/Sacred_Flame
+ 322. https://bg3.wiki/wiki/Sacred_Flame
+ 323. https://bg3.wiki/wiki/Shillelagh
+ 324. https://bg3.wiki/wiki/Shillelagh
+ 325. https://bg3.wiki/wiki/Thaumaturgy
+ 326. https://bg3.wiki/wiki/Thaumaturgy
+ 327. https://bg3.wiki/wiki/Thorn_Whip
+ 328. https://bg3.wiki/wiki/Thorn_Whip
+ 329. https://bg3.wiki/wiki/Toll_the_Dead
+ 330. https://bg3.wiki/wiki/Toll_the_Dead
+ 331. https://bg3.wiki/wiki/True_Strike
+ 332. https://bg3.wiki/wiki/True_Strike
+ 333. https://bg3.wiki/wiki/Vicious_Mockery
+ 334. https://bg3.wiki/wiki/Vicious_Mockery
+ 335. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=18
+ 336. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=18
+ 337. https://bg3.wiki/wiki/Armour_of_Agathys
+ 338. https://bg3.wiki/wiki/Armour_of_Agathys
+ 339. https://bg3.wiki/wiki/Arms_of_Hadar
+ 340. https://bg3.wiki/wiki/Arms_of_Hadar
+ 341. https://bg3.wiki/wiki/Bane_(spell)
+ 342. https://bg3.wiki/wiki/Bane_(spell)
+ 343. https://bg3.wiki/wiki/Bless
+ 344. https://bg3.wiki/wiki/Bless
+ 345. https://bg3.wiki/wiki/Command
+ 346. https://bg3.wiki/wiki/Command
+ 347. https://bg3.wiki/wiki/Compelled_Duel
+ 348. https://bg3.wiki/wiki/Compelled_Duel
+ 349. https://bg3.wiki/wiki/Create_or_Destroy_Water
+ 350. https://bg3.wiki/wiki/Create_or_Destroy_Water
+ 351. https://bg3.wiki/wiki/Cure_Wounds
+ 352. https://bg3.wiki/wiki/Cure_Wounds
+ 353. https://bg3.wiki/wiki/Dissonant_Whispers
+ 354. https://bg3.wiki/wiki/Dissonant_Whispers
+ 355. https://bg3.wiki/wiki/Divine_Favour
+ 356. https://bg3.wiki/wiki/Divine_Favour
+ 357. https://bg3.wiki/wiki/Enhance_Leap
+ 358. https://bg3.wiki/wiki/Enhance_Leap
+ 359. https://bg3.wiki/wiki/Ensnaring_Strike
+ 360. https://bg3.wiki/wiki/Ensnaring_Strike
+ 361. https://bg3.wiki/wiki/Entangle
+ 362. https://bg3.wiki/wiki/Entangle
+ 363. https://bg3.wiki/wiki/Faerie_Fire
+ 364. https://bg3.wiki/wiki/Faerie_Fire
+ 365. https://bg3.wiki/wiki/Find_Familiar
+ 366. https://bg3.wiki/wiki/Find_Familiar
+ 367. https://bg3.wiki/wiki/Guiding_Bolt
+ 368. https://bg3.wiki/wiki/Guiding_Bolt
+ 369. https://bg3.wiki/wiki/Hail_of_Thorns
+ 370. https://bg3.wiki/wiki/Hail_of_Thorns
+ 371. https://bg3.wiki/wiki/Healing_Word
+ 372. https://bg3.wiki/wiki/Healing_Word
+ 373. https://bg3.wiki/wiki/Hellish_Rebuke
+ 374. https://bg3.wiki/wiki/Hellish_Rebuke
+ 375. https://bg3.wiki/wiki/Heroism
+ 376. https://bg3.wiki/wiki/Heroism
+ 377. https://bg3.wiki/wiki/Hex
+ 378. https://bg3.wiki/wiki/Hex
+ 379. https://bg3.wiki/wiki/Hunter's_Mark
+ 380. https://bg3.wiki/wiki/Hunter's_Mark
+ 381. https://bg3.wiki/wiki/Inflict_Wounds
+ 382. https://bg3.wiki/wiki/Inflict_Wounds
+ 383. https://bg3.wiki/wiki/Longstrider
+ 384. https://bg3.wiki/wiki/Longstrider
+ 385. https://bg3.wiki/wiki/Sanctuary
+ 386. https://bg3.wiki/wiki/Sanctuary
+ 387. https://bg3.wiki/wiki/Searing_Smite
+ 388. https://bg3.wiki/wiki/Searing_Smite
+ 389. https://bg3.wiki/wiki/Shield_(spell)
+ 390. https://bg3.wiki/wiki/Shield_(spell)
+ 391. https://bg3.wiki/wiki/Shield_of_Faith
+ 392. https://bg3.wiki/wiki/Shield_of_Faith
+ 393. https://bg3.wiki/wiki/Speak_with_Animals
+ 394. https://bg3.wiki/wiki/Speak_with_Animals
+ 395. https://bg3.wiki/wiki/Thunderous_Smite
+ 396. https://bg3.wiki/wiki/Thunderous_Smite
+ 397. https://bg3.wiki/wiki/Wrathful_Smite
+ 398. https://bg3.wiki/wiki/Wrathful_Smite
+ 399. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=19
+ 400. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=19
+ 401. https://bg3.wiki/wiki/Barkskin
+ 402. https://bg3.wiki/wiki/Barkskin
+ 403. https://bg3.wiki/wiki/Branding_Smite
+ 404. https://bg3.wiki/wiki/Branding_Smite
+ 405. https://bg3.wiki/wiki/Calm_Emotions
+ 406. https://bg3.wiki/wiki/Calm_Emotions
+ 407. https://bg3.wiki/wiki/Enhance_Ability
+ 408. https://bg3.wiki/wiki/Enhance_Ability
+ 409. https://bg3.wiki/wiki/Enthrall
+ 410. https://bg3.wiki/wiki/Enthrall
+ 411. https://bg3.wiki/wiki/Heat_Metal
+ 412. https://bg3.wiki/wiki/Heat_Metal
+ 413. https://bg3.wiki/wiki/Lesser_Restoration
+ 414. https://bg3.wiki/wiki/Lesser_Restoration
+ 415. https://bg3.wiki/wiki/Moonbeam
+ 416. https://bg3.wiki/wiki/Moonbeam
+ 417. https://bg3.wiki/wiki/Pass_Without_Trace
+ 418. https://bg3.wiki/wiki/Pass_Without_Trace
+ 419. https://bg3.wiki/wiki/Phantasmal_Force
+ 420. https://bg3.wiki/wiki/Phantasmal_Force
+ 421. https://bg3.wiki/wiki/Prayer_of_Healing
+ 422. https://bg3.wiki/wiki/Prayer_of_Healing
+ 423. https://bg3.wiki/wiki/Protection_from_Poison
+ 424. https://bg3.wiki/wiki/Protection_from_Poison
+ 425. https://bg3.wiki/wiki/Shadow_Blade
+ 426. https://bg3.wiki/wiki/Shadow_Blade
+ 427. https://bg3.wiki/wiki/Silence
+ 428. https://bg3.wiki/wiki/Silence
+ 429. https://bg3.wiki/wiki/Spike_Growth
+ 430. https://bg3.wiki/wiki/Spike_Growth
+ 431. https://bg3.wiki/wiki/Spiritual_Weapon
+ 432. https://bg3.wiki/wiki/Spiritual_Weapon
+ 433. https://bg3.wiki/wiki/Warding_Bond
+ 434. https://bg3.wiki/wiki/Warding_Bond
+ 435. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=20
+ 436. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=20
+ 437. https://bg3.wiki/wiki/Beacon_of_Hope
+ 438. https://bg3.wiki/wiki/Beacon_of_Hope
+ 439. https://bg3.wiki/wiki/Blinding_Smite
+ 440. https://bg3.wiki/wiki/Blinding_Smite
+ 441. https://bg3.wiki/wiki/Call_Lightning
+ 442. https://bg3.wiki/wiki/Call_Lightning
+ 443. https://bg3.wiki/wiki/Conjure_Barrage
+ 444. https://bg3.wiki/wiki/Conjure_Barrage
+ 445. https://bg3.wiki/wiki/Counterspell
+ 446. https://bg3.wiki/wiki/Counterspell
+ 447. https://bg3.wiki/wiki/Crusader's_Mantle
+ 448. https://bg3.wiki/wiki/Crusader's_Mantle
+ 449. https://bg3.wiki/wiki/Daylight
+ 450. https://bg3.wiki/wiki/Daylight
+ 451. https://bg3.wiki/wiki/Elemental_Weapon
+ 452. https://bg3.wiki/wiki/Elemental_Weapon
+ 453. https://bg3.wiki/wiki/Hunger_of_Hadar
+ 454. https://bg3.wiki/wiki/Hunger_of_Hadar
+ 455. https://bg3.wiki/wiki/Lightning_Arrow
+ 456. https://bg3.wiki/wiki/Lightning_Arrow
+ 457. https://bg3.wiki/wiki/Mass_Healing_Word
+ 458. https://bg3.wiki/wiki/Mass_Healing_Word
+ 459. https://bg3.wiki/wiki/Plant_Growth
+ 460. https://bg3.wiki/wiki/Plant_Growth
+ 461. https://bg3.wiki/wiki/Spirit_Guardians
+ 462. https://bg3.wiki/wiki/Spirit_Guardians
+ 463. https://bg3.wiki/wiki/Warden_of_Vitality
+ 464. https://bg3.wiki/wiki/Warden_of_Vitality
+ 465. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=21
+ 466. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=21
+ 467. https://bg3.wiki/wiki/Conjure_Woodland_Being
+ 468. https://bg3.wiki/wiki/Conjure_Woodland_Being
+ 469. https://bg3.wiki/wiki/Death_Ward
+ 470. https://bg3.wiki/wiki/Death_Ward
+ 471. https://bg3.wiki/wiki/Dominate_Beast
+ 472. https://bg3.wiki/wiki/Dominate_Beast
+ 473. https://bg3.wiki/wiki/Freedom_of_Movement
+ 474. https://bg3.wiki/wiki/Freedom_of_Movement
+ 475. https://bg3.wiki/wiki/Grasping_Vine
+ 476. https://bg3.wiki/wiki/Grasping_Vine
+ 477. https://bg3.wiki/wiki/Guardian_of_Faith
+ 478. https://bg3.wiki/wiki/Guardian_of_Faith
+ 479. https://bg3.wiki/wiki/Otiluke's_Resilient_Sphere
+ 480. https://bg3.wiki/wiki/Otiluke's_Resilient_Sphere
+ 481. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=22
+ 482. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=22
+ 483. https://bg3.wiki/wiki/Contagion
+ 484. https://bg3.wiki/wiki/Contagion
+ 485. https://bg3.wiki/wiki/Dispel_Evil_And_Good
+ 486. https://bg3.wiki/wiki/Dispel_Evil_And_Good
+ 487. https://bg3.wiki/wiki/Flame_Strike
+ 488. https://bg3.wiki/wiki/Flame_Strike
+ 489. https://bg3.wiki/wiki/Greater_Restoration
+ 490. https://bg3.wiki/wiki/Greater_Restoration
+ 491. https://bg3.wiki/wiki/Insect_Plague
+ 492. https://bg3.wiki/wiki/Insect_Plague
+ 493. https://bg3.wiki/wiki/Mass_Cure_Wounds
+ 494. https://bg3.wiki/wiki/Mass_Cure_Wounds
+ 495. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=23
+ 496. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=23
+ 497. https://bg3.wiki/wiki/Arcane_Gate
+ 498. https://bg3.wiki/wiki/Arcane_Gate
+ 499. https://bg3.wiki/wiki/Blade_Barrier
+ 500. https://bg3.wiki/wiki/Blade_Barrier
+ 501. https://bg3.wiki/wiki/Create_Undead
+ 502. https://bg3.wiki/wiki/Create_Undead
+ 503. https://bg3.wiki/wiki/Harm
+ 504. https://bg3.wiki/wiki/Harm
+ 505. https://bg3.wiki/wiki/Heal
+ 506. https://bg3.wiki/wiki/Heal
+ 507. https://bg3.wiki/wiki/Heroes'_Feast
+ 508. https://bg3.wiki/wiki/Heroes'_Feast
+ 509. https://bg3.wiki/wiki/Planar_Ally
+ 510. https://bg3.wiki/wiki/Planar_Ally
+ 511. https://bg3.wiki/wiki/Wall_of_Thorns
+ 512. https://bg3.wiki/wiki/Wall_of_Thorns
+ 513. https://bg3.wiki/wiki/Wind_Walk
+ 514. https://bg3.wiki/wiki/Wind_Walk
+ 515. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=24
+ 516. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=24
+ 517. https://bg3.wiki/wiki/Scroll_of_Arcane_Eye
+ 518. https://bg3.wiki/wiki/Scroll_of_Counterspell
+ 519. https://bg3.wiki/wiki/Scroll_of_Dispel_Magic
+ 520. https://bg3.wiki/wiki/Scroll_of_Find_Familiar
+ 521. https://bg3.wiki/wiki/Scroll_of_Fire_Shield:_Chill
+ 522. https://bg3.wiki/wiki/Scroll_of_Jump
+ 523. https://bg3.wiki/wiki/Scroll_of_Longstrider
+ 524. https://bg3.wiki/wiki/Scroll_of_Otiluke's_Resilient_Sphere
+ 525. https://bg3.wiki/wiki/Scroll_of_Phantasmal_Force
+ 526. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=25
+ 527. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=25
+ 528. https://bg3.wiki/wiki/Scroll_of_Acid_Splash
+ 529. https://bg3.wiki/wiki/Scroll_of_Armour_of_Agathys
+ 530. https://bg3.wiki/wiki/Scroll_of_Bane
+ 531. https://bg3.wiki/wiki/Scroll_of_Barkskin
+ 532. https://bg3.wiki/wiki/Scroll_of_Blade_Ward
+ 533. https://bg3.wiki/wiki/Scroll_of_Bless
+ 534. https://bg3.wiki/wiki/Scroll_of_Cure_Wounds
+ 535. https://bg3.wiki/wiki/Scroll_of_Guiding_Bolt
+ 536. https://bg3.wiki/wiki/Scroll_of_Healing_Word
+ 537. https://bg3.wiki/wiki/Scroll_of_Heat_Metal
+ 538. https://bg3.wiki/wiki/Scroll_of_Inflict_Wounds
+ 539. https://bg3.wiki/wiki/Scroll_of_Lesser_Restoration
+ 540. https://bg3.wiki/wiki/Scroll_of_Moonbeam
+ 541. https://bg3.wiki/wiki/Scroll_of_Prayer_of_Healing
+ 542. https://bg3.wiki/wiki/Scroll_of_Protection_from_Poison
+ 543. https://bg3.wiki/wiki/Scroll_of_Resistance
+ 544. https://bg3.wiki/wiki/Scroll_of_Shield
+ 545. https://bg3.wiki/wiki/Scroll_of_Shield_of_Faith
+ 546. https://bg3.wiki/wiki/Scroll_of_Silence
+ 547. https://bg3.wiki/wiki/Scroll_of_Spike_Growth
+ 548. https://bg3.wiki/w/index.php?title=Scrolls&action=edit&section=26
+ 549. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit&section=26
+ 550. https://bg3.wiki/wiki/Scrolls#cite_ref-1
+ 551. https://bg3.wiki/wiki/Helsik
+ 552. https://bg3.wiki/wiki/Helsik
+ 553. https://bg3.wiki/wiki/Scrolls#cite_ref-2
+ 554. https://bg3.wiki/wiki/Stoneskin
+ 555. https://bg3.wiki/wiki/Stoneskin
+ 556. https://bg3.wiki/wiki/Wall_of_Stone
+ 557. https://bg3.wiki/wiki/Wall_of_Stone
+ 558. https://bg3.wiki/wiki/Flesh_to_Stone
+ 559. https://bg3.wiki/wiki/Flesh_to_Stone
+ 560. https://bg3.wiki/wiki/Boney
+ 561. https://bg3.wiki/wiki/Boney
+ 562. https://bg3.wiki/wiki/Template:Gameplay_mechanics
+ 563. https://bg3.wiki/wiki/Template_talk:Gameplay_mechanics
+ 564. https://bg3.wiki/wiki/Special:EditPage/Template:Gameplay_mechanics
+ 565. https://bg3.wiki/wiki/Gameplay_mechanics
+ 566. https://bg3.wiki/wiki/Turn-based_mode
+ 567. https://bg3.wiki/wiki/Actions
+ 568. https://bg3.wiki/wiki/Actions
+ 569. https://bg3.wiki/wiki/Initiative
+ 570. https://bg3.wiki/wiki/Initiative
+ 571. https://bg3.wiki/wiki/Movement_speed
+ 572. https://bg3.wiki/wiki/Movement_speed
+ 573. https://bg3.wiki/wiki/Reactions
+ 574. https://bg3.wiki/wiki/Reactions
+ 575. https://bg3.wiki/wiki/Resources
+ 576. https://bg3.wiki/wiki/Resources
+ 577. https://bg3.wiki/wiki/Dice_rolls
+ 578. https://bg3.wiki/wiki/Abilities
+ 579. https://bg3.wiki/wiki/Abilities
+ 580. https://bg3.wiki/wiki/Advantage
+ 581. https://bg3.wiki/wiki/Advantage
+ 582. https://bg3.wiki/wiki/Attacks
+ 583. https://bg3.wiki/wiki/Attacks
+ 584. https://bg3.wiki/wiki/Concentration
+ 585. https://bg3.wiki/wiki/Concentration
+ 586. https://bg3.wiki/wiki/Damage
+ 587. https://bg3.wiki/wiki/Damage
+ 588. https://bg3.wiki/wiki/Critical_hit
+ 589. https://bg3.wiki/wiki/Damage_mechanics
+ 590. https://bg3.wiki/wiki/Healing
+ 591. https://bg3.wiki/wiki/Healing
+ 592. https://bg3.wiki/wiki/Inspiration
+ 593. https://bg3.wiki/wiki/Inspiration
+ 594. https://bg3.wiki/wiki/Saving_throws
+ 595. https://bg3.wiki/wiki/Saving_throws
+ 596. https://bg3.wiki/wiki/Category:Gameplay_mechanics
+ 597. https://bg3.wiki/wiki/Alchemy
+ 598. https://bg3.wiki/wiki/Alchemy
+ 599. https://bg3.wiki/wiki/Approval
+ 600. https://bg3.wiki/wiki/Approval
+ 601. https://bg3.wiki/wiki/Dialogue
+ 602. https://bg3.wiki/wiki/Romance
+ 603. https://bg3.wiki/wiki/Tags
+ 604. https://bg3.wiki/wiki/Barter
+ 605. https://bg3.wiki/wiki/Barter
+ 606. https://bg3.wiki/wiki/Traders
+ 607. https://bg3.wiki/wiki/Traders
+ 608. https://bg3.wiki/wiki/Trading_and_item_pricing
+ 609. https://bg3.wiki/wiki/Attitude
+ 610. https://bg3.wiki/wiki/Attitude
+ 611. https://bg3.wiki/wiki/Campsite
+ 612. https://bg3.wiki/wiki/Camp_Events
+ 613. https://bg3.wiki/wiki/Camp_Events
+ 614. https://bg3.wiki/wiki/Act_One/Camp_Events
+ 615. https://bg3.wiki/wiki/Act_Two/Camp_Events
+ 616. https://bg3.wiki/wiki/Act_Three/Camp_Events
+ 617. https://bg3.wiki/wiki/Magic_Mirror
+ 618. https://bg3.wiki/wiki/Magic_Mirror
+ 619. https://bg3.wiki/wiki/Resting
+ 620. https://bg3.wiki/wiki/Resting
+ 621. https://bg3.wiki/wiki/Traveller's_Chest
+ 622. https://bg3.wiki/wiki/Traveller's_Chest
+ 623. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 624. https://bg3.wiki/wiki/Withers'_Wardrobe_of_Wayward_Friends
+ 625. https://bg3.wiki/wiki/Environment
+ 626. https://bg3.wiki/wiki/Clouds
+ 627. https://bg3.wiki/wiki/Clouds
+ 628. https://bg3.wiki/wiki/Darkvision_mechanics
+ 629. https://bg3.wiki/wiki/Darkvision_mechanics
+ 630. https://bg3.wiki/wiki/Difficult_Terrain
+ 631. https://bg3.wiki/wiki/Difficult_Terrain
+ 632. https://bg3.wiki/wiki/High_ground_rules
+ 633. https://bg3.wiki/wiki/High_ground_rules
+ 634. https://bg3.wiki/wiki/Obscurity
+ 635. https://bg3.wiki/wiki/Obscurity
+ 636. https://bg3.wiki/wiki/Sight_mechanics
+ 637. https://bg3.wiki/wiki/Sight_mechanics
+ 638. https://bg3.wiki/wiki/Surfaces
+ 639. https://bg3.wiki/wiki/Surfaces
+ 640. https://bg3.wiki/wiki/Trap
+ 641. https://bg3.wiki/wiki/Trap
+ 642. https://bg3.wiki/wiki/Items
+ 643. https://bg3.wiki/wiki/Equipment
+ 644. https://bg3.wiki/wiki/Amulets
+ 645. https://bg3.wiki/wiki/Amulets
+ 646. https://bg3.wiki/wiki/Armour
+ 647. https://bg3.wiki/wiki/Armour
+ 648. https://bg3.wiki/wiki/Cloaks
+ 649. https://bg3.wiki/wiki/Cloaks
+ 650. https://bg3.wiki/wiki/Clothing
+ 651. https://bg3.wiki/wiki/Clothing
+ 652. https://bg3.wiki/wiki/Footwear
+ 653. https://bg3.wiki/wiki/Footwear
+ 654. https://bg3.wiki/wiki/Handwear
+ 655. https://bg3.wiki/wiki/Handwear
+ 656. https://bg3.wiki/wiki/Headwear
+ 657. https://bg3.wiki/wiki/Headwear
+ 658. https://bg3.wiki/wiki/Light_Sources
+ 659. https://bg3.wiki/wiki/Light_Sources
+ 660. https://bg3.wiki/wiki/Musical_Instruments
+ 661. https://bg3.wiki/wiki/Musical_Instruments
+ 662. https://bg3.wiki/wiki/Rings
+ 663. https://bg3.wiki/wiki/Rings
+ 664. https://bg3.wiki/wiki/Shields
+ 665. https://bg3.wiki/wiki/Shields
+ 666. https://bg3.wiki/wiki/Weapons
+ 667. https://bg3.wiki/wiki/Weapons
+ 668. https://bg3.wiki/wiki/Items
+ 669. https://bg3.wiki/wiki/Consumables
+ 670. https://bg3.wiki/wiki/Consumables
+ 671. https://bg3.wiki/wiki/Arrows
+ 672. https://bg3.wiki/wiki/Coatings
+ 673. https://bg3.wiki/wiki/Dyes
+ 674. https://bg3.wiki/wiki/Elixirs
+ 675. https://bg3.wiki/wiki/Grenades
+ 676. https://bg3.wiki/wiki/Potions
+ 677. https://bg3.wiki/wiki/Containers
+ 678. https://bg3.wiki/wiki/Containers
+ 679. https://bg3.wiki/wiki/Miscellaneous
+ 680. https://bg3.wiki/wiki/Miscellaneous
+ 681. https://bg3.wiki/wiki/Template:Creature_statistics
+ 682. https://bg3.wiki/wiki/Template_talk:Creature_statistics
+ 683. https://bg3.wiki/wiki/Special:EditPage/Template:Creature_statistics
+ 684. https://bg3.wiki/wiki/Creatures
+ 685. https://bg3.wiki/wiki/Ability_scores
+ 686. https://bg3.wiki/wiki/Charisma
+ 687. https://bg3.wiki/wiki/Charisma
+ 688. https://bg3.wiki/wiki/Constitution
+ 689. https://bg3.wiki/wiki/Constitution
+ 690. https://bg3.wiki/wiki/Dexterity
+ 691. https://bg3.wiki/wiki/Dexterity
+ 692. https://bg3.wiki/wiki/Intelligence
+ 693. https://bg3.wiki/wiki/Intelligence
+ 694. https://bg3.wiki/wiki/Strength
+ 695. https://bg3.wiki/wiki/Strength
+ 696. https://bg3.wiki/wiki/Wisdom
+ 697. https://bg3.wiki/wiki/Wisdom
+ 698. https://bg3.wiki/wiki/Skills
+ 699. https://bg3.wiki/wiki/Acrobatics
+ 700. https://bg3.wiki/wiki/Acrobatics
+ 701. https://bg3.wiki/wiki/Animal_Handling
+ 702. https://bg3.wiki/wiki/Animal_Handling
+ 703. https://bg3.wiki/wiki/Arcana
+ 704. https://bg3.wiki/wiki/Arcana
+ 705. https://bg3.wiki/wiki/Athletics
+ 706. https://bg3.wiki/wiki/Athletics
+ 707. https://bg3.wiki/wiki/Deception
+ 708. https://bg3.wiki/wiki/Deception
+ 709. https://bg3.wiki/wiki/History
+ 710. https://bg3.wiki/wiki/History
+ 711. https://bg3.wiki/wiki/Insight
+ 712. https://bg3.wiki/wiki/Insight
+ 713. https://bg3.wiki/wiki/Intimidation
+ 714. https://bg3.wiki/wiki/Intimidation
+ 715. https://bg3.wiki/wiki/Investigation
+ 716. https://bg3.wiki/wiki/Investigation
+ 717. https://bg3.wiki/wiki/Medicine
+ 718. https://bg3.wiki/wiki/Medicine
+ 719. https://bg3.wiki/wiki/Nature
+ 720. https://bg3.wiki/wiki/Nature
+ 721. https://bg3.wiki/wiki/Perception
+ 722. https://bg3.wiki/wiki/Perception
+ 723. https://bg3.wiki/wiki/Performance
+ 724. https://bg3.wiki/wiki/Performance
+ 725. https://bg3.wiki/wiki/Persuasion
+ 726. https://bg3.wiki/wiki/Persuasion
+ 727. https://bg3.wiki/wiki/Religion
+ 728. https://bg3.wiki/wiki/Religion
+ 729. https://bg3.wiki/wiki/Sleight_of_Hand
+ 730. https://bg3.wiki/wiki/Sleight_of_Hand
+ 731. https://bg3.wiki/wiki/Stealth
+ 732. https://bg3.wiki/wiki/Stealth
+ 733. https://bg3.wiki/wiki/Survival
+ 734. https://bg3.wiki/wiki/Survival
+ 735. https://bg3.wiki/wiki/Features
+ 736. https://bg3.wiki/wiki/Conditions
+ 737. https://bg3.wiki/wiki/Conditions
+ 738. https://bg3.wiki/wiki/Feats
+ 739. https://bg3.wiki/wiki/Feats
+ 740. https://bg3.wiki/wiki/Illithid_powers
+ 741. https://bg3.wiki/wiki/Illithid_powers
+ 742. https://bg3.wiki/wiki/Passive_feature
+ 743. https://bg3.wiki/wiki/Passive_feature
+ 744. https://bg3.wiki/wiki/Permanent_bonuses
+ 745. https://bg3.wiki/wiki/Permanent_bonuses
+ 746. https://bg3.wiki/wiki/Spells
+ 747. https://bg3.wiki/wiki/Spells
+ 748. https://bg3.wiki/wiki/List_of_all_spells
+ 749. https://bg3.wiki/wiki/Armour_Class
+ 750. https://bg3.wiki/wiki/Armour_Class
+ 751. https://bg3.wiki/wiki/Creature_sizes
+ 752. https://bg3.wiki/wiki/Creature_sizes
+ 753. https://bg3.wiki/wiki/List_of_creature_types
+ 754. https://bg3.wiki/wiki/List_of_creature_types
+ 755. https://bg3.wiki/wiki/Hit_points
+ 756. https://bg3.wiki/wiki/Hit_points
+ 757. https://bg3.wiki/wiki/Experience
+ 758. https://bg3.wiki/wiki/Experience
+ 759. https://bg3.wiki/wiki/Point_Buy
+ 760. https://bg3.wiki/wiki/Point_Buy
+ 761. https://bg3.wiki/wiki/Proficiency
+ 762. https://bg3.wiki/wiki/Proficiency
+ 763. https://bg3.wiki/wiki/Resistances
+ 764. https://bg3.wiki/wiki/Resistances
+ 765. https://bg3.wiki/wiki/Template:Character_creation
+ 766. https://bg3.wiki/w/index.php?title=Template_talk:Character_creation&action=edit&redlink=1
+ 767. https://bg3.wiki/wiki/Special:EditPage/Template:Character_creation
+ 768. https://bg3.wiki/wiki/Character_creation
+ 769. https://bg3.wiki/wiki/Classes
+ 770. https://bg3.wiki/wiki/Barbarian
+ 771. https://bg3.wiki/wiki/Barbarian
+ 772. https://bg3.wiki/wiki/Bard
+ 773. https://bg3.wiki/wiki/Bard
+ 774. https://bg3.wiki/wiki/Cleric
+ 775. https://bg3.wiki/wiki/Cleric
+ 776. https://bg3.wiki/wiki/Druid
+ 777. https://bg3.wiki/wiki/Druid
+ 778. https://bg3.wiki/wiki/Fighter
+ 779. https://bg3.wiki/wiki/Fighter
+ 780. https://bg3.wiki/wiki/Monk
+ 781. https://bg3.wiki/wiki/Monk
+ 782. https://bg3.wiki/wiki/Paladin
+ 783. https://bg3.wiki/wiki/Paladin
+ 784. https://bg3.wiki/wiki/Ranger
+ 785. https://bg3.wiki/wiki/Ranger
+ 786. https://bg3.wiki/wiki/Rogue
+ 787. https://bg3.wiki/wiki/Rogue
+ 788. https://bg3.wiki/wiki/Sorcerer
+ 789. https://bg3.wiki/wiki/Sorcerer
+ 790. https://bg3.wiki/wiki/Warlock
+ 791. https://bg3.wiki/wiki/Warlock
+ 792. https://bg3.wiki/wiki/Wizard
+ 793. https://bg3.wiki/wiki/Wizard
+ 794. https://bg3.wiki/wiki/Backgrounds
+ 795. https://bg3.wiki/wiki/Acolyte
+ 796. https://bg3.wiki/wiki/Acolyte
+ 797. https://bg3.wiki/wiki/Charlatan
+ 798. https://bg3.wiki/wiki/Charlatan
+ 799. https://bg3.wiki/wiki/Criminal
+ 800. https://bg3.wiki/wiki/Criminal
+ 801. https://bg3.wiki/wiki/Entertainer
+ 802. https://bg3.wiki/wiki/Entertainer
+ 803. https://bg3.wiki/wiki/Folk_Hero
+ 804. https://bg3.wiki/wiki/Folk_Hero
+ 805. https://bg3.wiki/wiki/Guild_Artisan
+ 806. https://bg3.wiki/wiki/Guild_Artisan
+ 807. https://bg3.wiki/wiki/Haunted_One
+ 808. https://bg3.wiki/wiki/Haunted_One
+ 809. https://bg3.wiki/wiki/Noble
+ 810. https://bg3.wiki/wiki/Noble
+ 811. https://bg3.wiki/wiki/Outlander
+ 812. https://bg3.wiki/wiki/Outlander
+ 813. https://bg3.wiki/wiki/Sage
+ 814. https://bg3.wiki/wiki/Sage
+ 815. https://bg3.wiki/wiki/Soldier
+ 816. https://bg3.wiki/wiki/Soldier
+ 817. https://bg3.wiki/wiki/Urchin
+ 818. https://bg3.wiki/wiki/Urchin
+ 819. https://bg3.wiki/wiki/Races
+ 820. https://bg3.wiki/wiki/Dragonborn
+ 821. https://bg3.wiki/wiki/Dragonborn
+ 822. https://bg3.wiki/wiki/Drow
+ 823. https://bg3.wiki/wiki/Drow
+ 824. https://bg3.wiki/wiki/Dwarf
+ 825. https://bg3.wiki/wiki/Dwarf
+ 826. https://bg3.wiki/wiki/Elf
+ 827. https://bg3.wiki/wiki/Elf
+ 828. https://bg3.wiki/wiki/Githyanki
+ 829. https://bg3.wiki/wiki/Githyanki
+ 830. https://bg3.wiki/wiki/Gnome
+ 831. https://bg3.wiki/wiki/Gnome
+ 832. https://bg3.wiki/wiki/Half-Elf
+ 833. https://bg3.wiki/wiki/Half-Elf
+ 834. https://bg3.wiki/wiki/Half-Orc
+ 835. https://bg3.wiki/wiki/Half-Orc
+ 836. https://bg3.wiki/wiki/Halfling
+ 837. https://bg3.wiki/wiki/Halfling
+ 838. https://bg3.wiki/wiki/Human
+ 839. https://bg3.wiki/wiki/Human
+ 840. https://bg3.wiki/wiki/Tiefling
+ 841. https://bg3.wiki/wiki/Tiefling
+ 842. https://bg3.wiki/wiki/Deities
+ 843. https://bg3.wiki/wiki/Bahamut
+ 844. https://bg3.wiki/wiki/Bahamut
+ 845. https://bg3.wiki/wiki/Corellon_Larethian
+ 846. https://bg3.wiki/wiki/Corellon_Larethian
+ 847. https://bg3.wiki/wiki/Eilistraee
+ 848. https://bg3.wiki/wiki/Eilistraee
+ 849. https://bg3.wiki/wiki/Garl_Glittergold
+ 850. https://bg3.wiki/wiki/Garl_Glittergold
+ 851. https://bg3.wiki/wiki/Gruumsh
+ 852. https://bg3.wiki/wiki/Gruumsh
+ 853. https://bg3.wiki/wiki/Helm_(deity)
+ 854. https://bg3.wiki/wiki/Helm_(deity)
+ 855. https://bg3.wiki/wiki/Ilmater
+ 856. https://bg3.wiki/wiki/Ilmater
+ 857. https://bg3.wiki/wiki/Laduguer
+ 858. https://bg3.wiki/wiki/Laduguer
+ 859. https://bg3.wiki/wiki/Lathander
+ 860. https://bg3.wiki/wiki/Lathander
+ 861. https://bg3.wiki/wiki/Lolth
+ 862. https://bg3.wiki/wiki/Lolth
+ 863. https://bg3.wiki/wiki/Kelemvor
+ 864. https://bg3.wiki/wiki/Kelemvor
+ 865. https://bg3.wiki/wiki/Mielikki
+ 866. https://bg3.wiki/wiki/Mielikki
+ 867. https://bg3.wiki/wiki/Moradin
+ 868. https://bg3.wiki/wiki/Moradin
+ 869. https://bg3.wiki/wiki/Mystra
+ 870. https://bg3.wiki/wiki/Mystra
+ 871. https://bg3.wiki/wiki/Oghma
+ 872. https://bg3.wiki/wiki/Oghma
+ 873. https://bg3.wiki/wiki/Selûne
+ 874. https://bg3.wiki/wiki/Selûne
+ 875. https://bg3.wiki/wiki/Shar
+ 876. https://bg3.wiki/wiki/Shar
+ 877. https://bg3.wiki/wiki/Talos
+ 878. https://bg3.wiki/wiki/Talos
+ 879. https://bg3.wiki/wiki/Tempus
+ 880. https://bg3.wiki/wiki/Tempus
+ 881. https://bg3.wiki/wiki/Tiamat
+ 882. https://bg3.wiki/wiki/Tiamat
+ 883. https://bg3.wiki/wiki/Tyr
+ 884. https://bg3.wiki/wiki/Tyr
+ 885. https://bg3.wiki/wiki/Vlaakith
+ 886. https://bg3.wiki/wiki/Vlaakith
+ 887. https://bg3.wiki/wiki/Yondalla
+ 888. https://bg3.wiki/wiki/Yondalla
+ 889. https://bg3.wiki/wiki/Talk:Scrolls
+ 890. https://bg3.wiki/w/index.php?title=Special:CreateAccount
+ 891. https://bg3.wiki/w/index.php?title=Scrolls&action=edit
+ 892. https://bg3.wiki/wiki/Help:How_to_Contribute
+ 893. https://discord.gg/EYNTAQXaNs
+ 894. https://bg3.wiki/w/index.php?title=Scrolls&oldid=447709
+ 895. https://bg3.wiki/wiki/Special:Categories
+ 896. https://bg3.wiki/wiki/Category:Consumables
+ 897. https://bg3.wiki/wiki/Category:Items
+ 898. https://bg3.wiki/wiki/Special:MyTalk
+ 899. https://bg3.wiki/wiki/Special:MyContributions
+ 900. https://bg3.wiki/w/index.php?title=Special:CreateAccount&returnto=Scrolls
+ 901. https://bg3.wiki/w/index.php?title=Special:UserLogin&returnto=Scrolls
+ 902. https://bg3.wiki/wiki/Scrolls
+ 903. https://bg3.wiki/wiki/Talk:Scrolls
+ 904. https://bg3.wiki/wiki/Scrolls
+ 905. https://bg3.wiki/w/index.php?title=Scrolls&action=edit
+ 906. https://bg3.wiki/w/index.php?title=Scrolls&veaction=edit
+ 907. https://bg3.wiki/w/index.php?title=Scrolls&action=history
+ 908. https://bg3.wiki/
+ 909. https://bg3.wiki/wiki/Help:Index
+ 910. https://bg3.wiki/wiki/Help:Editing_manual
+ 911. https://bg3.wiki/wiki/bg3wiki:Navigation
+ 912. https://bg3.wiki/wiki/Guide:Guides
+ 913. https://bg3.wiki/wiki/Modding:Modding
+ 914. https://bg3.wiki/wiki/Special:Upload
+ 915. https://discord.gg/EYNTAQXaNs
+ 916. https://bg3.wiki/wiki/bg3wiki:Backups
+ 917. https://bg3.wiki/wiki/Special:RecentChanges
+ 918. https://bg3.wiki/wiki/Special:NewFiles
+ 919. https://bg3.wiki/wiki/Special:SpecialPages
+ 920. https://bg3.wiki/wiki/Special:Random
+ 921. https://bg3.wiki/wiki/Category:Wiki_maintenance
+ 922. https://bg3.wiki/wiki/Special:Version
+ 923. https://bg3.wiki/wiki/Special:WhatLinksHere/Scrolls
+ 924. https://bg3.wiki/wiki/Special:RecentChangesLinked/Scrolls
+ 925. https://bg3.wiki/wiki/Special:SpecialPages
+ 926. javascript:print();
+ 927. https://bg3.wiki/w/index.php?title=Scrolls&oldid=447709
+ 928. https://bg3.wiki/w/index.php?title=Scrolls&action=info
+ 929. https://bg3.wiki/w/index.php?title=Scrolls&action=pagevalues
+ 930. https://bg3.wiki/wiki/bg3wiki:Ads
+ 931. https://bg3.wiki/wiki/bg3wiki:Report_ads
+ 932. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 933. https://bg3.wiki/wiki/bg3wiki:Privacy_policy
+ 934. https://bg3.wiki/wiki/bg3wiki:About
+ 935. https://bg3.wiki/wiki/bg3wiki:Copyrights
+ 936. https://bg3.wiki/w/index.php?title=Scrolls&mobileaction=toggle_view_mobile
+ 937. https://www.mediawiki.org/
+
+   Hidden links:
+ 939. https://bg3.wiki/wiki/File:Scroll.png
+ 940. https://bg3.wiki/w/images/8/8d/Scroll.png
+ 941. https://bg3.wiki/w/images/b/ba/Attack_Roll_Icon.png
+ 942. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+ 943. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+ 944. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+ 945. https://bg3.wiki/w/images/1/12/Class_Rogue_Arcane_Trickster_Hotbar_Icon.png
+ 946. https://bg3.wiki/w/images/7/7e/Class_Fighter_Eldritch_Knight_Hotbar_Icon.png
+ 947. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+ 948. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+ 949. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+ 950. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+ 951. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+ 952. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+ 953. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+ 954. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+ 955. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+ 956. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+ 957. https://bg3.wiki/w/images/7/77/Spell_Transcribing_Icon.webp
+ 958. https://bg3.wiki/w/images/f/f5/Gold_Pile_Single_Item_Image.png
+ 959. https://bg3.wiki/w/images/3/34/Transcribe_Spells_Example.webp
+ 960. https://bg3.wiki/w/images/f/f5/Gold_Pile_Single_Item_Image.png
+ 961. https://bg3.wiki/w/images/b/b6/Detect_Thoughts_Icon.webp
+ 962. https://bg3.wiki/w/images/8/8e/Chromatic_Orb_Icon.webp
+ 963. https://bg3.wiki/w/images/5/50/Counterspell_Icon.webp
+ 964. https://bg3.wiki/w/images/8/8c/Speak_with_Dead_Icon.webp
+ 965. https://bg3.wiki/w/images/8/8e/Chromatic_Orb_Icon.webp
+ 966. https://bg3.wiki/wiki/Scroll_of_Darkvision
+ 967. https://bg3.wiki/w/images/8/8b/Scroll_of_Darkvision_Unfaded_Icon.png
+ 968. https://bg3.wiki/wiki/Scroll_of_Detect_Thoughts
+ 969. https://bg3.wiki/w/images/5/50/Scroll_of_Detect_Thoughts_Unfaded_Icon.png
+ 970. https://bg3.wiki/wiki/Scroll_of_Dimension_Door
+ 971. https://bg3.wiki/w/images/3/30/Scroll_of_Dimension_Door_Unfaded_Icon.png
+ 972. https://bg3.wiki/wiki/Scroll_of_Feather_Fall
+ 973. https://bg3.wiki/w/images/9/98/Scroll_of_Feather_Fall_Unfaded_Icon.png
+ 974. https://bg3.wiki/wiki/Scroll_of_Fly
+ 975. https://bg3.wiki/w/images/1/1c/Scroll_of_Fly_Unfaded_Icon.png
+ 976. https://bg3.wiki/wiki/Scroll_of_Speak_with_Dead
+ 977. https://bg3.wiki/w/images/a/aa/Scroll_of_Speak_With_Dead_Unfaded_Icon.png
+ 978. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+ 979. https://bg3.wiki/w/images/5/52/Scroll_of_Artistry_of_War_Unfaded_Icon.png
+ 980. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+ 981. https://bg3.wiki/w/images/9/99/Scroll_of_Bestial_Communion_Unfaded_Icon.png
+ 982. https://bg3.wiki/wiki/Scroll_of_Dethrone
+ 983. https://bg3.wiki/w/images/d/d9/Scroll_of_Dethrone_Unfaded_Icon.png
+ 984. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+ 985. https://bg3.wiki/w/images/9/95/Scroll_of_Summon_Quasit_Unfaded_Icon.png
+ 986. https://bg3.wiki/wiki/Scroll_of_True_Resurrection
+ 987. https://bg3.wiki/w/images/6/62/Scroll_of_Revivify_Unfaded_Icon.png
+ 988. https://bg3.wiki/wiki/Signed_Trade_Visa
+ 989. https://bg3.wiki/w/images/0/0b/BOOK_SignedTradeVisa_Unfaded_Icon.png
+ 990. https://bg3.wiki/wiki/Scroll_of_Bone_Chill
+ 991. https://bg3.wiki/w/images/b/b2/Scroll_of_Chill_Touch_Unfaded_Icon.png
+ 992. https://bg3.wiki/wiki/Scroll_of_Fire_Bolt
+ 993. https://bg3.wiki/w/images/9/99/Scroll_of_Firebolt_Unfaded_Icon.png
+ 994. https://bg3.wiki/wiki/Scroll_of_Ray_of_Frost
+ 995. https://bg3.wiki/w/images/5/5a/Scroll_of_Ray_of_Frost_Unfaded_Icon.png
+ 996. https://bg3.wiki/wiki/Scroll_of_Shocking_Grasp
+ 997. https://bg3.wiki/w/images/9/95/Scroll_of_Shocking_Grasp_Unfaded_Icon.png
+ 998. https://bg3.wiki/wiki/Scroll_of_Animal_Friendship
+ 999. https://bg3.wiki/w/images/a/a2/Scroll_of_Animal_Friendship_Unfaded_Icon.png
+1000. https://bg3.wiki/wiki/Scroll_of_Burning_Hands
+1001. https://bg3.wiki/w/images/c/ce/Scroll_of_Burning_Hands_Unfaded_Icon.png
+1002. https://bg3.wiki/wiki/Scroll_of_Charm_Person
+1003. https://bg3.wiki/w/images/e/eb/Scroll_of_Charm_Person_Unfaded_Icon.png
+1004. https://bg3.wiki/wiki/Scroll_of_Chromatic_Orb
+1005. https://bg3.wiki/w/images/a/ab/Scroll_of_Chromatic_Orb_Unfaded_Icon.png
+1006. https://bg3.wiki/wiki/Scroll_of_Colour_Spray
+1007. https://bg3.wiki/w/images/d/d8/Scroll_of_Colour_Spray_Unfaded_Icon.png
+1008. https://bg3.wiki/wiki/Scroll_of_Disguise_Self
+1009. https://bg3.wiki/w/images/e/e1/Scroll_of_Disguise_Self_Unfaded_Icon.png
+1010. https://bg3.wiki/wiki/Scroll_of_Expeditious_Retreat
+1011. https://bg3.wiki/w/images/5/5a/Scroll_of_Expeditious_Retreat_Unfaded_Icon.png
+1012. https://bg3.wiki/wiki/Scroll_of_False_Life
+1013. https://bg3.wiki/w/images/8/8e/Scroll_of_False_Life_Unfaded_Icon.png
+1014. https://bg3.wiki/wiki/Scroll_of_Feather_Fall
+1015. https://bg3.wiki/w/images/9/98/Scroll_of_Feather_Fall_Unfaded_Icon.png
+1016. https://bg3.wiki/wiki/Scroll_of_Fog_Cloud
+1017. https://bg3.wiki/w/images/5/55/Scroll_of_Fog_Cloud_Unfaded_Icon.png
+1018. https://bg3.wiki/wiki/Scroll_of_Goodberry
+1019. https://bg3.wiki/w/images/c/c1/Scroll_of_Goodberry_Unfaded_Icon.png
+1020. https://bg3.wiki/wiki/Scroll_of_Grease
+1021. https://bg3.wiki/w/images/f/f1/Scroll_of_Grease_Unfaded_Icon.png
+1022. https://bg3.wiki/wiki/Scroll_of_Ice_Knife
+1023. https://bg3.wiki/w/images/a/a2/Scroll_of_Ice_Knife_Unfaded_Icon.png
+1024. https://bg3.wiki/wiki/Scroll_of_Mage_Armour
+1025. https://bg3.wiki/w/images/c/c9/Scroll_of_Mage_Armour_Unfaded_Icon.png
+1026. https://bg3.wiki/wiki/Scroll_of_Magic_Missile
+1027. https://bg3.wiki/w/images/e/e9/Scroll_of_Magic_Missile_Unfaded_Icon.png
+1028. https://bg3.wiki/wiki/Scroll_of_Protection_from_Evil_and_Good
+1029. https://bg3.wiki/w/images/b/b9/Scroll_of_Protection_from_Evil_and_Good_Unfaded_Icon.png
+1030. https://bg3.wiki/wiki/Scroll_of_Ray_of_Sickness
+1031. https://bg3.wiki/w/images/9/93/Scroll_of_Ray_of_Sickness_Unfaded_Icon.png
+1032. https://bg3.wiki/wiki/Scroll_of_Sleep
+1033. https://bg3.wiki/w/images/2/28/Scroll_of_Sleep_Unfaded_Icon.png
+1034. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+1035. https://bg3.wiki/w/images/9/95/Scroll_of_Summon_Quasit_Unfaded_Icon.png
+1036. https://bg3.wiki/wiki/Scroll_of_Tasha%27s_Hideous_Laughter
+1037. https://bg3.wiki/w/images/7/75/Scroll_of_Tasha%27s_Hideous_Laughter_Unfaded_Icon.png
+1038. https://bg3.wiki/wiki/Scroll_of_Thunderwave
+1039. https://bg3.wiki/w/images/c/c8/Scroll_of_Thunderwave_Unfaded_Icon.png
+1040. https://bg3.wiki/wiki/Scroll_of_Witch_Bolt
+1041. https://bg3.wiki/w/images/7/76/Scroll_of_Witch_Bolt_Unfaded_Icon.png
+1042. https://bg3.wiki/wiki/Scroll_of_Aid
+1043. https://bg3.wiki/w/images/9/90/Scroll_of_Aid_Unfaded_Icon.png
+1044. https://bg3.wiki/wiki/Scroll_of_Arcane_Lock
+1045. https://bg3.wiki/w/images/d/df/Scroll_of_Arcane_Lock_Unfaded_Icon.png
+1046. https://bg3.wiki/wiki/Scroll_of_Blindness
+1047. https://bg3.wiki/w/images/4/49/Scroll_of_Blindness_Unfaded_Icon.png
+1048. https://bg3.wiki/wiki/Scroll_of_Blur
+1049. https://bg3.wiki/w/images/4/4e/Scroll_of_Blur_Unfaded_Icon.png
+1050. https://bg3.wiki/wiki/Scroll_of_Cloud_of_Daggers
+1051. https://bg3.wiki/w/images/1/1b/Scroll_of_Cloud_of_Daggers_Unfaded_Icon.png
+1052. https://bg3.wiki/wiki/Scroll_of_Crown_of_Madness
+1053. https://bg3.wiki/w/images/6/69/Scroll_of_Crown_of_Madness_Unfaded_Icon.png
+1054. https://bg3.wiki/wiki/Scroll_of_Darkness
+1055. https://bg3.wiki/w/images/5/56/Scroll_of_Darkness_Unfaded_Icon.png
+1056. https://bg3.wiki/wiki/Scroll_of_Darkvision
+1057. https://bg3.wiki/w/images/8/8b/Scroll_of_Darkvision_Unfaded_Icon.png
+1058. https://bg3.wiki/wiki/Scroll_of_Detect_Thoughts
+1059. https://bg3.wiki/w/images/5/50/Scroll_of_Detect_Thoughts_Unfaded_Icon.png
+1060. https://bg3.wiki/wiki/Scroll_of_Enlarge
+1061. https://bg3.wiki/w/images/6/60/Scroll_of_Enlarge_Unfaded_Icon.png
+1062. https://bg3.wiki/wiki/Scroll_of_Flame_Blade
+1063. https://bg3.wiki/w/images/5/52/Scroll_of_Flame_Blade_Unfaded_Icon.png
+1064. https://bg3.wiki/wiki/Scroll_of_Flaming_Sphere
+1065. https://bg3.wiki/w/images/2/2b/Scroll_of_Flaming_Sphere_Unfaded_Icon.png
+1066. https://bg3.wiki/wiki/Scroll_of_Gust_of_Wind
+1067. https://bg3.wiki/w/images/c/c1/Scroll_of_Gust_of_Wind_Unfaded_Icon.png
+1068. https://bg3.wiki/wiki/Scroll_of_Hold_Person
+1069. https://bg3.wiki/w/images/3/32/Scroll_of_Hold_Person_Unfaded_Icon.png
+1070. https://bg3.wiki/wiki/Scroll_of_Invisibility
+1071. https://bg3.wiki/w/images/0/05/Scroll_of_Invisibility_Unfaded_Icon.png
+1072. https://bg3.wiki/wiki/Scroll_of_Knock
+1073. https://bg3.wiki/w/images/1/1a/Scroll_of_Knock_Unfaded_Icon.png
+1074. https://bg3.wiki/wiki/Scroll_of_Magic_Weapon
+1075. https://bg3.wiki/w/images/2/2d/Scroll_of_Magic_Weapon_Unfaded_Icon.png
+1076. https://bg3.wiki/wiki/Scroll_of_Melf%27s_Acid_Arrow
+1077. https://bg3.wiki/w/images/1/1d/Scroll_of_Melf%27s_Acid_Arrow_Unfaded_Icon.png
+1078. https://bg3.wiki/wiki/Scroll_of_Mirror_Image
+1079. https://bg3.wiki/w/images/a/a0/Scroll_of_Mirror_Image_Unfaded_Icon.png
+1080. https://bg3.wiki/wiki/Scroll_of_Misty_Step
+1081. https://bg3.wiki/w/images/7/7b/Scroll_of_Misty_Step_Unfaded_Icon.png
+1082. https://bg3.wiki/wiki/Scroll_of_Ray_of_Enfeeblement
+1083. https://bg3.wiki/w/images/e/e6/Scroll_of_Ray_of_Enfeeblement_Unfaded_Icon.png
+1084. https://bg3.wiki/wiki/Scroll_of_Scorching_Ray
+1085. https://bg3.wiki/w/images/1/14/Scroll_of_Scorching_Ray_Unfaded_Icon.png
+1086. https://bg3.wiki/wiki/Scroll_of_See_Invisibility
+1087. https://bg3.wiki/w/images/2/2d/Scroll_of_See_Invisibility_Unfaded_Icon.png
+1088. https://bg3.wiki/wiki/Scroll_of_Shatter
+1089. https://bg3.wiki/w/images/3/33/Scroll_of_Shatter_Unfaded_Icon.png
+1090. https://bg3.wiki/wiki/Scroll_of_Web
+1091. https://bg3.wiki/w/images/9/9e/Scroll_of_Web_Unfaded_Icon.png
+1092. https://bg3.wiki/wiki/Scroll_of_Animate_Dead
+1093. https://bg3.wiki/w/images/e/e9/Scroll_of_Animate_Dead_Unfaded_Icon.png
+1094. https://bg3.wiki/wiki/Scroll_of_Bestow_Curse
+1095. https://bg3.wiki/w/images/1/16/Scroll_of_Bestow_Curse_Unfaded_Icon.png
+1096. https://bg3.wiki/wiki/Scroll_of_Blink
+1097. https://bg3.wiki/w/images/f/f7/Scroll_of_Blink_Unfaded_Icon.png
+1098. https://bg3.wiki/wiki/Scroll_of_Fear
+1099. https://bg3.wiki/w/images/c/c7/Scroll_of_Fear_Unfaded_Icon.png
+1100. https://bg3.wiki/wiki/Scroll_of_Feign_Death
+1101. https://bg3.wiki/w/images/5/55/Scroll_of_Feign_Death_Unfaded_Icon.png
+1102. https://bg3.wiki/wiki/Scroll_of_Fireball
+1103. https://bg3.wiki/w/images/5/59/Scroll_of_Fireball_Unfaded_Icon.png
+1104. https://bg3.wiki/wiki/Scroll_of_Fly
+1105. https://bg3.wiki/w/images/1/1c/Scroll_of_Fly_Unfaded_Icon.png
+1106. https://bg3.wiki/wiki/Scroll_of_Gaseous_Form
+1107. https://bg3.wiki/w/images/6/6f/Scroll_of_Gaseous_Form_Unfaded_Icon.png
+1108. https://bg3.wiki/wiki/Scroll_of_Glyph_of_Warding
+1109. https://bg3.wiki/w/images/8/82/Scroll_of_Glyph_of_Warding_Unfaded_Icon.png
+1110. https://bg3.wiki/wiki/Scroll_of_Haste
+1111. https://bg3.wiki/w/images/a/ad/Scroll_of_Haste_Unfaded_Icon.png
+1112. https://bg3.wiki/wiki/Scroll_of_Hypnotic_Pattern
+1113. https://bg3.wiki/w/images/a/ad/Scroll_of_Hypnotic_Pattern_Unfaded_Icon.png
+1114. https://bg3.wiki/wiki/Scroll_of_Lightning_Bolt
+1115. https://bg3.wiki/w/images/e/ee/Scroll_of_Lightning_Bolt_Unfaded_Icon.png
+1116. https://bg3.wiki/wiki/Scroll_of_Protection_from_Energy
+1117. https://bg3.wiki/w/images/4/49/Scroll_of_Protection_from_Energy_Unfaded_Icon.png
+1118. https://bg3.wiki/wiki/Scroll_of_Remove_Curse
+1119. https://bg3.wiki/w/images/5/5a/Scroll_of_Remove_Curse_Unfaded_Icon.png
+1120. https://bg3.wiki/wiki/Scroll_of_Revivify
+1121. https://bg3.wiki/w/images/6/62/Scroll_of_Revivify_Unfaded_Icon.png
+1122. https://bg3.wiki/wiki/Scroll_of_Sleet_Storm
+1123. https://bg3.wiki/w/images/a/a7/Scroll_of_Sleet_Storm_Unfaded_Icon.png
+1124. https://bg3.wiki/wiki/Scroll_of_Slow
+1125. https://bg3.wiki/w/images/1/11/Scroll_of_Slow_Unfaded_Icon.png
+1126. https://bg3.wiki/wiki/Scroll_of_Speak_with_Dead
+1127. https://bg3.wiki/w/images/a/aa/Scroll_of_Speak_With_Dead_Unfaded_Icon.png
+1128. https://bg3.wiki/wiki/Scroll_of_Stinking_Cloud
+1129. https://bg3.wiki/w/images/4/4f/Scroll_of_Stinking_Cloud_Unfaded_Icon.png
+1130. https://bg3.wiki/wiki/Scroll_of_Vampiric_Touch
+1131. https://bg3.wiki/w/images/d/dc/Scroll_of_Vampiric_Touch_Unfaded_Icon.png
+1132. https://bg3.wiki/wiki/Scroll_of_Banishment
+1133. https://bg3.wiki/w/images/5/5f/Scroll_of_Banishment_Unfaded_Icon.png
+1134. https://bg3.wiki/wiki/Scroll_of_Blight
+1135. https://bg3.wiki/w/images/1/16/Scroll_of_Blight_Unfaded_Icon.png
+1136. https://bg3.wiki/wiki/Scroll_of_Confusion
+1137. https://bg3.wiki/w/images/d/d8/Scroll_of_Confusion_Unfaded_Icon.png
+1138. https://bg3.wiki/wiki/Scroll_of_Conjure_Minor_Elemental
+1139. https://bg3.wiki/w/images/d/d4/Scroll_of_Conjure_Minor_Elemental_Unfaded_Icon.png
+1140. https://bg3.wiki/wiki/Scroll_of_Dimension_Door
+1141. https://bg3.wiki/w/images/3/30/Scroll_of_Dimension_Door_Unfaded_Icon.png
+1142. https://bg3.wiki/wiki/Scroll_of_Evard%27s_Black_Tentacles
+1143. https://bg3.wiki/w/images/0/04/Scroll_of_Evard%27s_Black_Tentacles_Unfaded_Icon.png
+1144. https://bg3.wiki/wiki/Scroll_of_Fire_Shield
+1145. https://bg3.wiki/w/images/4/42/Scroll_of_Fire_Shield_Unfaded_Icon.png
+1146. https://bg3.wiki/wiki/Scroll_of_Greater_Invisibility
+1147. https://bg3.wiki/w/images/4/4e/Scroll_of_Greater_Invisibility_Unfaded_Icon.png
+1148. https://bg3.wiki/wiki/Scroll_of_Ice_Storm
+1149. https://bg3.wiki/w/images/6/6b/Scroll_of_Ice_Storm_Unfaded_Icon.png
+1150. https://bg3.wiki/wiki/Scroll_of_Phantasmal_Killer
+1151. https://bg3.wiki/w/images/b/bf/Scroll_of_Phantasmal_Killer_Unfaded_Icon.png
+1152. https://bg3.wiki/wiki/Scroll_of_Polymorph
+1153. https://bg3.wiki/w/images/4/4f/Scroll_of_Polymorph_Unfaded_Icon.png
+1154. https://bg3.wiki/wiki/Scroll_of_Stoneskin
+1155. https://bg3.wiki/w/images/7/70/Scroll_of_Stoneskin_Unfaded_Icon.png
+1156. https://bg3.wiki/wiki/Scroll_of_Wall_of_Fire
+1157. https://bg3.wiki/w/images/c/c0/Scroll_of_Wall_of_Fire_Unfaded_Icon.png
+1158. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+1159. https://bg3.wiki/w/images/5/52/Scroll_of_Artistry_of_War_Unfaded_Icon.png
+1160. https://bg3.wiki/wiki/Scroll_of_Cloudkill
+1161. https://bg3.wiki/w/images/0/09/Scroll_of_Cloudkill_Unfaded_Icon.png
+1162. https://bg3.wiki/wiki/Scroll_of_Cone_of_Cold
+1163. https://bg3.wiki/w/images/c/c5/Scroll_of_Cone_of_Cold_Unfaded_Icon.png
+1164. https://bg3.wiki/wiki/Scroll_of_Conjure_Elemental
+1165. https://bg3.wiki/w/images/e/e6/Scroll_of_Conjure_Elemental_Unfaded_Icon.png
+1166. https://bg3.wiki/wiki/Scroll_of_Dethrone
+1167. https://bg3.wiki/w/images/d/d9/Scroll_of_Dethrone_Unfaded_Icon.png
+1168. https://bg3.wiki/wiki/Scroll_of_Dominate_Person
+1169. https://bg3.wiki/w/images/f/fb/Scroll_of_Dominate_Person_Unfaded_Icon.png
+1170. https://bg3.wiki/wiki/Scroll_of_Hold_Monster
+1171. https://bg3.wiki/w/images/a/ad/Scroll_of_Hold_Monster_Unfaded_Icon.png
+1172. https://bg3.wiki/wiki/Scroll_of_Planar_Binding
+1173. https://bg3.wiki/w/images/a/ae/Scroll_of_Planar_Binding_Unfaded_Icon.png
+1174. https://bg3.wiki/wiki/Scroll_of_Seeming
+1175. https://bg3.wiki/w/images/1/17/Scroll_of_Seeming_Unfaded_Icon.png
+1176. https://bg3.wiki/wiki/Scroll_of_Telekinesis
+1177. https://bg3.wiki/w/images/0/09/Scroll_of_Telekinesis_Unfaded_Icon.png
+1178. https://bg3.wiki/wiki/Scroll_of_Wall_of_Stone
+1179. https://bg3.wiki/w/images/4/42/Scroll_of_Wall_of_Stone_Unfaded_Icon.png
+1180. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+1181. https://bg3.wiki/w/images/9/99/Scroll_of_Bestial_Communion_Unfaded_Icon.png
+1182. https://bg3.wiki/wiki/Scroll_of_Chain_Lightning
+1183. https://bg3.wiki/w/images/0/04/Scroll_of_Chain_Lightning_Unfaded_Icon.png
+1184. https://bg3.wiki/wiki/Scroll_of_Circle_of_Death
+1185. https://bg3.wiki/w/images/f/f5/Scroll_of_Circle_of_Death_Unfaded_Icon.png
+1186. https://bg3.wiki/wiki/Scroll_of_Disintegrate
+1187. https://bg3.wiki/w/images/3/39/Scroll_of_Disintegrate_Unfaded_Icon.png
+1188. https://bg3.wiki/wiki/Scroll_of_Eyebite
+1189. https://bg3.wiki/w/images/b/be/Scroll_of_Eyebite_Unfaded_Icon.png
+1190. https://bg3.wiki/wiki/Scroll_of_Flesh_to_Stone
+1191. https://bg3.wiki/w/images/1/18/Scroll_of_Flesh_to_Stone_Unfaded_Icon.png
+1192. https://bg3.wiki/wiki/Scroll_of_Globe_of_Invulnerability
+1193. https://bg3.wiki/w/images/0/0d/Scroll_of_Globe_of_Invulnerability_Unfaded_Icon.png
+1194. https://bg3.wiki/wiki/Scroll_of_Otiluke%27s_Freezing_Sphere
+1195. https://bg3.wiki/w/images/4/43/Scroll_of_Otiluke%27s_Freezing_Sphere_Unfaded_Icon.png
+1196. https://bg3.wiki/wiki/Scroll_of_Otto%27s_Irresistible_Dance
+1197. https://bg3.wiki/w/images/8/8d/Scroll_of_Otto%27s_Irresistible_Dance_Unfaded_Icon.png
+1198. https://bg3.wiki/wiki/Scroll_of_Sunbeam
+1199. https://bg3.wiki/w/images/3/31/Scroll_of_Sunbeam_Unfaded_Icon.png
+1200. https://bg3.wiki/wiki/Scroll_of_Wall_of_Ice
+1201. https://bg3.wiki/w/images/1/16/Scroll_of_Wall_of_Ice_Unfaded_Icon.png
+1202. https://bg3.wiki/wiki/Scroll_of_Disguise_Self
+1203. https://bg3.wiki/w/images/e/e1/Scroll_of_Disguise_Self_Unfaded_Icon.png
+1204. https://bg3.wiki/wiki/Scroll_of_Knock
+1205. https://bg3.wiki/w/images/1/1a/Scroll_of_Knock_Unfaded_Icon.png
+1206. https://bg3.wiki/wiki/Scroll_of_Aid
+1207. https://bg3.wiki/w/images/9/90/Scroll_of_Aid_Unfaded_Icon.png
+1208. https://bg3.wiki/wiki/Scroll_of_Circle_of_Death
+1209. https://bg3.wiki/w/images/f/f5/Scroll_of_Circle_of_Death_Unfaded_Icon.png
+1210. https://bg3.wiki/wiki/Scroll_of_Dethrone
+1211. https://bg3.wiki/w/images/d/d9/Scroll_of_Dethrone_Unfaded_Icon.png
+1212. https://bg3.wiki/wiki/Scroll_of_Arcane_Lock
+1213. https://bg3.wiki/w/images/d/df/Scroll_of_Arcane_Lock_Unfaded_Icon.png
+1214. https://bg3.wiki/wiki/Scroll_of_Artistry_of_War
+1215. https://bg3.wiki/w/images/5/52/Scroll_of_Artistry_of_War_Unfaded_Icon.png
+1216. https://bg3.wiki/wiki/Scroll_of_Bestial_Communion
+1217. https://bg3.wiki/w/images/9/99/Scroll_of_Bestial_Communion_Unfaded_Icon.png
+1218. https://bg3.wiki/wiki/Scroll_of_Flame_Blade
+1219. https://bg3.wiki/w/images/5/52/Scroll_of_Flame_Blade_Unfaded_Icon.png
+1220. https://bg3.wiki/wiki/Scroll_of_Goodberry
+1221. https://bg3.wiki/w/images/c/c1/Scroll_of_Goodberry_Unfaded_Icon.png
+1222. https://bg3.wiki/wiki/Scroll_of_Summon_Quasit
+1223. https://bg3.wiki/w/images/9/95/Scroll_of_Summon_Quasit_Unfaded_Icon.png
+1224. https://bg3.wiki/w/images/9/99/Acid_Splash_Icon.webp
+1225. https://bg3.wiki/w/images/0/04/Blade_Ward_Icon.webp
+1226. https://bg3.wiki/w/images/f/fd/Booming_Blade_Icon.webp
+1227. https://bg3.wiki/w/images/0/0f/Bursting_Sinew_Icon.webp
+1228. https://bg3.wiki/w/images/b/ba/Dancing_Lights_Icon.webp
+1229. https://bg3.wiki/w/images/d/db/Eldritch_Blast_Icon.webp
+1230. https://bg3.wiki/w/images/7/75/Friends_Icon.webp
+1231. https://bg3.wiki/w/images/7/7f/Guidance_Icon.webp
+1232. https://bg3.wiki/w/images/5/5c/Light_Icon.webp
+1233. https://bg3.wiki/w/images/f/f9/Mage_Hand_Icon.webp
+1234. https://bg3.wiki/w/images/9/9d/Minor_Illusion_Icon.webp
+1235. https://bg3.wiki/w/images/1/1d/Poison_Spray_Icon.webp
+1236. https://bg3.wiki/w/images/e/ec/Produce_Flame_Icon.webp
+1237. https://bg3.wiki/w/images/7/7b/Resistance_cantrip_Icon.webp
+1238. https://bg3.wiki/w/images/1/16/Sacred_Flame_Icon.webp
+1239. https://bg3.wiki/w/images/6/68/Shillelagh_Icon.webp
+1240. https://bg3.wiki/w/images/3/3f/Thaumaturgy_Icon.webp
+1241. https://bg3.wiki/w/images/e/e8/Thorn_Whip_Icon.webp
+1242. https://bg3.wiki/w/images/c/c0/Toll_the_Dead_Icon.webp
+1243. https://bg3.wiki/w/images/4/47/True_Strike_Icon.webp
+1244. https://bg3.wiki/w/images/6/66/Vicious_Mockery_Icon.webp
+1245. https://bg3.wiki/w/images/7/77/Armour_of_Agathys_Icon.webp
+1246. https://bg3.wiki/w/images/3/3e/Arms_of_Hadar_Icon.webp
+1247. https://bg3.wiki/w/images/1/19/Bane_spell_Icon.webp
+1248. https://bg3.wiki/w/images/c/c4/Bless_Icon.webp
+1249. https://bg3.wiki/w/images/7/7f/Command_Halt_Icon.webp
+1250. https://bg3.wiki/w/images/7/73/Compelled_Duel_Icon.webp
+1251. https://bg3.wiki/w/images/d/d1/Create_Water_Icon.webp
+1252. https://bg3.wiki/w/images/4/40/Cure_Wounds_Icon.webp
+1253. https://bg3.wiki/w/images/4/40/Dissonant_Whispers_Icon.webp
+1254. https://bg3.wiki/w/images/4/44/Divine_Favour_Icon.webp
+1255. https://bg3.wiki/w/images/4/46/Enhance_Leap_Icon.webp
+1256. https://bg3.wiki/w/images/6/60/Ensnaring_Strike_Ranged_Icon.webp
+1257. https://bg3.wiki/w/images/d/d9/Entangle_Icon.webp
+1258. https://bg3.wiki/w/images/a/a1/Faerie_Fire_Icon.webp
+1259. https://bg3.wiki/w/images/8/8b/Find_Familiar_Cat_Icon.webp
+1260. https://bg3.wiki/w/images/2/2c/Guiding_Bolt_Icon.webp
+1261. https://bg3.wiki/w/images/6/63/Hail_of_Thorns_Icon.webp
+1262. https://bg3.wiki/w/images/e/ef/Healing_Word_Icon.webp
+1263. https://bg3.wiki/w/images/8/82/Hellish_Rebuke_Icon.webp
+1264. https://bg3.wiki/w/images/1/19/Heroism_Icon.webp
+1265. https://bg3.wiki/w/images/9/9f/Hex_Icon.webp
+1266. https://bg3.wiki/w/images/f/f6/Hunter%27s_Mark_Icon.webp
+1267. https://bg3.wiki/w/images/3/3d/Inflict_Wounds_Icon.webp
+1268. https://bg3.wiki/w/images/3/35/Longstrider_Icon.webp
+1269. https://bg3.wiki/w/images/c/c1/Sanctuary_Icon.webp
+1270. https://bg3.wiki/w/images/5/50/Searing_Smite_Icon.webp
+1271. https://bg3.wiki/w/images/c/cf/Shield_spell_Icon.webp
+1272. https://bg3.wiki/w/images/8/83/Shield_of_Faith_Icon.webp
+1273. https://bg3.wiki/w/images/2/24/Speak_with_Animals_Icon.webp
+1274. https://bg3.wiki/w/images/d/dd/Thunderous_Smite_Icon.webp
+1275. https://bg3.wiki/w/images/7/79/Wrathful_Smite_Icon.webp
+1276. https://bg3.wiki/w/images/8/8b/Barkskin_Icon.webp
+1277. https://bg3.wiki/w/images/5/5e/Branding_Smite_Melee_Icon.webp
+1278. https://bg3.wiki/w/images/d/d9/Calm_Emotions_Icon.webp
+1279. https://bg3.wiki/w/images/6/65/Enhance_Ability_Icon.webp
+1280. https://bg3.wiki/w/images/9/90/Enthrall_Icon.webp
+1281. https://bg3.wiki/w/images/a/a3/Heat_Metal_Icon.webp
+1282. https://bg3.wiki/w/images/e/e4/Lesser_Restoration_Icon.webp
+1283. https://bg3.wiki/w/images/8/8b/Moonbeam_Icon.webp
+1284. https://bg3.wiki/w/images/2/2b/Pass_Without_Trace_Icon.webp
+1285. https://bg3.wiki/w/images/a/ac/Phantasmal_Force_Icon.webp
+1286. https://bg3.wiki/w/images/e/e0/Prayer_of_Healing_Icon.webp
+1287. https://bg3.wiki/w/images/3/3b/Protection_from_Poison_Icon.webp
+1288. https://bg3.wiki/w/images/6/6e/Shadow_Blade_Icon.webp
+1289. https://bg3.wiki/w/images/7/78/Silence_Icon.webp
+1290. https://bg3.wiki/w/images/d/d4/Spike_Growth_Icon.webp
+1291. https://bg3.wiki/w/images/7/73/Spiritual_Weapon_Halberd_Icon.webp
+1292. https://bg3.wiki/w/images/e/ea/Warding_Bond_Icon.webp
+1293. https://bg3.wiki/w/images/5/5d/Beacon_of_Hope_Icon.webp
+1294. https://bg3.wiki/w/images/5/5e/Blinding_Smite_Icon.webp
+1295. https://bg3.wiki/w/images/9/99/Call_Lightning_Icon.webp
+1296. https://bg3.wiki/w/images/d/df/Conjure_Barrage_Icon.webp
+1297. https://bg3.wiki/w/images/5/50/Counterspell_Icon.webp
+1298. https://bg3.wiki/w/images/4/4d/Crusader%27s_Mantle_Icon.webp
+1299. https://bg3.wiki/w/images/6/6e/Daylight_Icon.webp
+1300. https://bg3.wiki/w/images/0/06/Elemental_Weapon_Icon.webp
+1301. https://bg3.wiki/w/images/4/44/Hunger_of_Hadar_Icon.webp
+1302. https://bg3.wiki/w/images/e/e3/Lightning_Arrow_Icon.webp
+1303. https://bg3.wiki/w/images/f/f8/Mass_Healing_Word_Icon.webp
+1304. https://bg3.wiki/w/images/a/ad/Plant_Growth_Icon.webp
+1305. https://bg3.wiki/w/images/d/d6/Spirit_Guardians_Icon.webp
+1306. https://bg3.wiki/w/images/0/0b/Warden_of_Vitality_Icon.webp
+1307. https://bg3.wiki/w/images/8/8a/Conjure_Woodland_Being_Icon.webp
+1308. https://bg3.wiki/w/images/8/84/Death_Ward_Icon.webp
+1309. https://bg3.wiki/w/images/8/83/Dominate_Beast_Icon.webp
+1310. https://bg3.wiki/w/images/f/f0/Freedom_of_Movement_Icon.webp
+1311. https://bg3.wiki/w/images/8/8b/Grasping_Vine_Icon.webp
+1312. https://bg3.wiki/w/images/7/7d/Guardian_of_Faith_Icon.webp
+1313. https://bg3.wiki/w/images/8/82/Otiluke%27s_Resilient_Sphere_Icon.webp
+1314. https://bg3.wiki/w/images/6/60/Contagion_Filth_Fever_Icon.webp
+1315. https://bg3.wiki/w/images/a/a5/Dispel_Evil_And_Good_Icon.webp
+1316. https://bg3.wiki/w/images/b/b8/Flame_Strike_Icon.webp
+1317. https://bg3.wiki/w/images/e/ee/Greater_Restoration_Icon.webp
+1318. https://bg3.wiki/w/images/a/a2/Insect_Plague_Icon.webp
+1319. https://bg3.wiki/w/images/3/32/Mass_Cure_Wounds_Icon.webp
+1320. https://bg3.wiki/w/images/6/6e/Arcane_Gate_Icon.webp
+1321. https://bg3.wiki/w/images/b/bb/Blade_Barrier_Icon.webp
+1322. https://bg3.wiki/w/images/d/da/Create_Undead_Icon.webp
+1323. https://bg3.wiki/w/images/0/09/Harm_Icon.webp
+1324. https://bg3.wiki/w/images/d/d3/Heal_Icon.webp
+1325. https://bg3.wiki/w/images/a/a0/Heroes%27_Feast_Icon.webp
+1326. https://bg3.wiki/w/images/f/f3/Planar_Ally_Icon.webp
+1327. https://bg3.wiki/w/images/6/6e/Wall_of_Thorns_Icon.webp
+1328. https://bg3.wiki/w/images/0/06/Wind_Walk_Icon.webp
+1329. https://bg3.wiki/wiki/Scroll_of_Arcane_Eye
+1330. https://bg3.wiki/w/images/d/dc/Scroll_of_Arcane_Eye_Unfaded_Icon.png
+1331. https://bg3.wiki/wiki/Scroll_of_Counterspell
+1332. https://bg3.wiki/w/images/7/7c/Scroll_of_Counterspell_Unfaded_Icon.png
+1333. https://bg3.wiki/wiki/Scroll_of_Dispel_Magic
+1334. https://bg3.wiki/w/images/7/71/Book_Parchment_B_Item_Icon.png
+1335. https://bg3.wiki/wiki/Scroll_of_Find_Familiar
+1336. https://bg3.wiki/w/images/9/95/Scroll_of_Find_Familiar_Unfaded_Icon.png
+1337. https://bg3.wiki/wiki/Scroll_of_Fire_Shield:_Chill
+1338. https://bg3.wiki/w/images/8/87/Scroll_of_Fire_Shield_Chill_Unfaded_Icon.png
+1339. https://bg3.wiki/wiki/Scroll_of_Jump
+1340. https://bg3.wiki/w/images/f/f3/Scroll_of_Jump_Unfaded_Icon.png
+1341. https://bg3.wiki/wiki/Scroll_of_Longstrider
+1342. https://bg3.wiki/w/images/e/e4/Scroll_of_Longstrider_Unfaded_Icon.png
+1343. https://bg3.wiki/wiki/Scroll_of_Otiluke%27s_Resilient_Sphere
+1344. https://bg3.wiki/w/images/b/bd/Scroll_of_Otiluke%27s_Resilient_Sphere_Unfaded_Icon.png
+1345. https://bg3.wiki/wiki/Scroll_of_Phantasmal_Force
+1346. https://bg3.wiki/w/images/7/72/Scroll_of_Phantasmal_Force_Unfaded_Icon.png
+1347. https://bg3.wiki/wiki/Scroll_of_Acid_Splash
+1348. https://bg3.wiki/w/images/7/71/Book_Parchment_B_Item_Icon.png
+1349. https://bg3.wiki/wiki/Scroll_of_Armour_of_Agathys
+1350. https://bg3.wiki/w/images/2/27/Scroll_of_Armour_of_Agathys_Unfaded_Icon.png
+1351. https://bg3.wiki/wiki/Scroll_of_Bane
+1352. https://bg3.wiki/w/images/6/66/Scroll_of_Bane_Unfaded_Icon.png
+1353. https://bg3.wiki/wiki/Scroll_of_Barkskin
+1354. https://bg3.wiki/w/images/3/3d/Scroll_of_Barkskin_Unfaded_Icon.png
+1355. https://bg3.wiki/wiki/Scroll_of_Blade_Ward
+1356. https://bg3.wiki/w/images/8/8d/Scroll.png
+1357. https://bg3.wiki/wiki/Scroll_of_Bless
+1358. https://bg3.wiki/w/images/f/fb/Scroll_of_Bless_Unfaded_Icon.png
+1359. https://bg3.wiki/wiki/Scroll_of_Cure_Wounds
+1360. https://bg3.wiki/w/images/f/f7/Scroll_of_Cure_Wounds_Unfaded_Icon.png
+1361. https://bg3.wiki/wiki/Scroll_of_Guiding_Bolt
+1362. https://bg3.wiki/w/images/4/43/Scroll_of_Guiding_Bolt_Unfaded_Icon.png
+1363. https://bg3.wiki/wiki/Scroll_of_Healing_Word
+1364. https://bg3.wiki/w/images/3/38/Scroll_of_Healing_Word_Unfaded_Icon.png
+1365. https://bg3.wiki/wiki/Scroll_of_Heat_Metal
+1366. https://bg3.wiki/w/images/b/bc/Scroll_of_Heat_Metal_Unfaded_Icon.png
+1367. https://bg3.wiki/wiki/Scroll_of_Inflict_Wounds
+1368. https://bg3.wiki/w/images/2/2b/Scroll_of_Inflict_Wounds_Unfaded_Icon.png
+1369. https://bg3.wiki/wiki/Scroll_of_Lesser_Restoration
+1370. https://bg3.wiki/w/images/e/e7/Scroll_of_Lesser_Restoration_Unfaded_Icon.png
+1371. https://bg3.wiki/wiki/Scroll_of_Moonbeam
+1372. https://bg3.wiki/w/images/9/98/Scroll_of_Moonbeam_Unfaded_Icon.png
+1373. https://bg3.wiki/wiki/Scroll_of_Prayer_of_Healing
+1374. https://bg3.wiki/w/images/d/db/Scroll_of_Prayer_of_Healing_Unfaded_Icon.png
+1375. https://bg3.wiki/wiki/Scroll_of_Protection_from_Poison
+1376. https://bg3.wiki/w/images/f/f1/Scroll_of_Protection_from_Poison_Unfaded_Icon.png
+1377. https://bg3.wiki/wiki/Scroll_of_Resistance
+1378. https://bg3.wiki/w/images/f/fc/Scroll_of_Resistance_Unfaded_Icon.png
+1379. https://bg3.wiki/wiki/Scroll_of_Shield
+1380. https://bg3.wiki/w/images/7/71/Book_Parchment_B_Item_Icon.png
+1381. https://bg3.wiki/wiki/Scroll_of_Shield_of_Faith
+1382. https://bg3.wiki/w/images/f/f1/Scroll_of_Shield_of_Faith_Unfaded_Icon.png
+1383. https://bg3.wiki/wiki/Scroll_of_Silence
+1384. https://bg3.wiki/w/images/7/7e/Scroll_of_Silence_Unfaded_Icon.png
+1385. https://bg3.wiki/wiki/Scroll_of_Spike_Growth
+1386. https://bg3.wiki/w/images/0/07/Scroll_of_Spike_Growth_Unfaded_Icon.png
+1387. https://bg3.wiki/w/images/8/8a/Portrait_Helsik.png
+1388. https://bg3.wiki/w/images/c/c3/Stoneskin_Icon.webp
+1389. https://bg3.wiki/w/images/e/e2/Wall_of_Stone_Icon.webp
+1390. https://bg3.wiki/w/images/7/72/Flesh_to_Stone_Icon.webp
+1391. https://bg3.wiki/w/images/8/8d/Portrait_Boney.png
+1392. https://bg3.wiki/w/images/f/f2/Action_Icon.png
+1393. https://bg3.wiki/w/images/7/7b/Initiative_Icon.png
+1394. https://bg3.wiki/w/images/9/97/Movement_Speed_Icon.png
+1395. https://bg3.wiki/w/images/c/c1/Reaction_Icon.png
+1396. https://bg3.wiki/w/images/c/c9/Bonus_Action_Icon.png
+1397. https://bg3.wiki/w/images/0/0a/Abilities_Icon.png
+1398. https://bg3.wiki/w/images/f/fc/Advantage_Icon.png
+1399. https://bg3.wiki/w/images/f/fe/Attack_Save.png
+1400. https://bg3.wiki/w/images/8/83/Concentration_Icon.png
+1401. https://bg3.wiki/w/images/1/17/1d4_%2B_1d6_Poison.png
+1402. https://bg3.wiki/w/images/a/ac/Healing_Icon.png
+1403. https://bg3.wiki/w/images/8/85/Inspiration_Icon.png
+1404. https://bg3.wiki/w/images/e/e7/Saving_Throw_Icon.png
+1405. https://bg3.wiki/w/images/7/7c/Alchemy_Icon.png
+1406. https://bg3.wiki/w/images/7/7e/Attitude_Yellow_Wiki_Icon.png
+1407. https://bg3.wiki/w/images/2/26/Gold_Icon.png
+1408. https://bg3.wiki/w/images/0/06/Trader_Map_Icon.png
+1409. https://bg3.wiki/w/images/0/0f/Attitude_Green_UI_Icon.png
+1410. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+1411. https://bg3.wiki/w/images/e/e7/Magic_Mirror_Unfaded_Icon.png
+1412. https://bg3.wiki/w/images/5/5b/Camp_Supplies_Icon.png
+1413. https://bg3.wiki/w/images/c/c1/Common_Chest_A.webp
+1414. https://bg3.wiki/w/images/0/03/Interactitem_Cupboard_Unfaded.webp
+1415. https://bg3.wiki/w/images/d/dc/Fog_cloud_Icon.webp
+1416. https://bg3.wiki/w/images/9/92/Darkvision_Icon.png
+1417. https://bg3.wiki/w/images/e/e3/Difficult_Terrain_Condition_Icon.webp
+1418. https://bg3.wiki/w/images/6/68/Grenade_Icon.png
+1419. https://bg3.wiki/w/images/b/b1/Lightly_Obscured_Condition_Icon.webp
+1420. https://bg3.wiki/w/images/1/13/Clear_Area_Condition_Icon.webp
+1421. https://bg3.wiki/w/images/3/3c/Acid_surface_Icon.webp
+1422. https://bg3.wiki/w/images/8/86/Dungeon_Delver_Resist_Traps_Icon.webp
+1423. https://bg3.wiki/w/images/e/e5/Amulets_Icon.png
+1424. https://bg3.wiki/w/images/d/dd/Armour_Icon.png
+1425. https://bg3.wiki/w/images/a/aa/Cloaks_Icon.png
+1426. https://bg3.wiki/w/images/4/47/Clothing_Icon.png
+1427. https://bg3.wiki/w/images/e/e5/Boots_Icon.png
+1428. https://bg3.wiki/w/images/f/fa/Gloves_Icon.png
+1429. https://bg3.wiki/w/images/9/99/Helmets_Icon.png
+1430. https://bg3.wiki/w/images/4/48/Light_Sources_Icon.png
+1431. https://bg3.wiki/w/images/7/74/Musical_Instruments_Icon.png
+1432. https://bg3.wiki/w/images/c/c4/Rings_Icon.png
+1433. https://bg3.wiki/w/images/a/af/Shields_Icon.png
+1434. https://bg3.wiki/w/images/a/a1/Weapons_Icon.png
+1435. https://bg3.wiki/w/images/a/af/Consumables_Icon.png
+1436. https://bg3.wiki/w/images/e/e1/Backpack_A_Unfaded.png
+1437. https://bg3.wiki/w/images/c/ce/Fishing_Rod_Unfaded.png
+1438. https://bg3.wiki/w/images/8/8f/Charisma_Small_Icon.png
+1439. https://bg3.wiki/w/images/6/6b/Constitution_Small_Icon.png
+1440. https://bg3.wiki/w/images/d/d1/Dexterity_Small_Icon.png
+1441. https://bg3.wiki/w/images/7/7d/Intelligence_Small_Icon.png
+1442. https://bg3.wiki/w/images/4/43/Strength_Small_Icon.png
+1443. https://bg3.wiki/w/images/b/b7/Wisdom_Small_Icon.png
+1444. https://bg3.wiki/w/images/5/57/Acrobatics_Icon.png
+1445. https://bg3.wiki/w/images/e/e0/Animal_Handling_Icon.png
+1446. https://bg3.wiki/w/images/a/af/Arcana_Icon.png
+1447. https://bg3.wiki/w/images/3/30/Athletics_Icon.png
+1448. https://bg3.wiki/w/images/1/1c/Deception_Icon.png
+1449. https://bg3.wiki/w/images/c/c5/History_Icon.png
+1450. https://bg3.wiki/w/images/f/f9/Insight_Icon.png
+1451. https://bg3.wiki/w/images/e/e2/Intimidation_Icon.png
+1452. https://bg3.wiki/w/images/5/57/Investigation_Icon.png
+1453. https://bg3.wiki/w/images/8/8f/Medicine_Icon.png
+1454. https://bg3.wiki/w/images/f/fe/Nature_Icon.png
+1455. https://bg3.wiki/w/images/9/92/Perception_Icon.png
+1456. https://bg3.wiki/w/images/f/f3/Performance_Icon.png
+1457. https://bg3.wiki/w/images/f/f7/Persuasion_Icon.png
+1458. https://bg3.wiki/w/images/1/1a/Religion_Icon.png
+1459. https://bg3.wiki/w/images/4/46/Sleight_of_Hand_Icon.png
+1460. https://bg3.wiki/w/images/b/b9/Stealth_Icon.png
+1461. https://bg3.wiki/w/images/2/2d/Survival_Icon.png
+1462. https://bg3.wiki/w/images/8/8c/Guidance_Condition_Icon.webp
+1463. https://bg3.wiki/w/images/b/b6/Feat_CC_Icon.png
+1464. https://bg3.wiki/w/images/b/bb/Illithid_Power_Icon.png
+1465. https://bg3.wiki/w/images/a/a9/Generic_Feature_Icon.webp
+1466. https://bg3.wiki/w/images/4/4b/Loviatar%27s_Love_Condition_Icon.webp
+1467. https://bg3.wiki/w/images/8/81/Prepared_Spells_Icon.webp
+1468. https://bg3.wiki/w/images/a/ae/Armour_Class_Icon.png
+1469. https://bg3.wiki/w/images/4/4b/Creature_Size_Icon.png
+1470. https://bg3.wiki/w/images/9/93/Creature_Type_Icon.png
+1471. https://bg3.wiki/w/images/2/25/HP_Icon.png
+1472. https://bg3.wiki/w/images/2/27/Level_up_icon.webp
+1473. https://bg3.wiki/w/images/1/1b/SpellSubSelectIndicator.png
+1474. https://bg3.wiki/w/images/2/2d/Proficiency_Icon.png
+1475. https://bg3.wiki/w/images/b/bd/Bludgeoning_Resistance_Full.png
+1476. https://bg3.wiki/w/images/8/8b/Barbarian_Icon_Small.webp
+1477. https://bg3.wiki/w/images/c/c3/Class_Bard_Hotbar_Icon.png
+1478. https://bg3.wiki/w/images/6/64/Class_Cleric_Hotbar_Icon.png
+1479. https://bg3.wiki/w/images/a/ad/Class_Druid_Hotbar_Icon.png
+1480. https://bg3.wiki/w/images/4/44/Class_Fighter_Hotbar_Icon.png
+1481. https://bg3.wiki/w/images/3/36/Monk_Icon_Small.webp
+1482. https://bg3.wiki/w/images/2/2e/Class_Paladin_Hotbar_Icon.png
+1483. https://bg3.wiki/w/images/9/91/Class_Ranger_Hotbar_Icon.png
+1484. https://bg3.wiki/w/images/e/e1/Class_Rogue_Hotbar_Icon.png
+1485. https://bg3.wiki/w/images/0/0e/Class_Sorcerer_Hotbar_Icon.png
+1486. https://bg3.wiki/w/images/0/09/Class_Warlock_Hotbar_Icon.png
+1487. https://bg3.wiki/w/images/2/23/Class_Wizard_Hotbar_Icon.png
+1488. https://bg3.wiki/w/images/2/2f/Background_Acolyte_Icon.png
+1489. https://bg3.wiki/w/images/2/29/Background_Charlatan_Icon.png
+1490. https://bg3.wiki/w/images/6/68/Background_Criminal_Icon.png
+1491. https://bg3.wiki/w/images/c/c2/Background_Entertainer_Icon.png
+1492. https://bg3.wiki/w/images/e/ec/Background_Folk_Hero_Icon.png
+1493. https://bg3.wiki/w/images/3/3d/Background_Guild_Artisan_Icon.png
+1494. https://bg3.wiki/w/images/8/8c/Background_Haunted_One_Icon.png
+1495. https://bg3.wiki/w/images/b/b7/Background_Noble_Icon.png
+1496. https://bg3.wiki/w/images/b/bf/Background_Outlander_Icon.png
+1497. https://bg3.wiki/w/images/2/2e/Background_Sage_Icon.png
+1498. https://bg3.wiki/w/images/b/ba/Background_Soldier_Icon.png
+1499. https://bg3.wiki/w/images/3/39/Background_Urchin_Icon.png
+1500. https://bg3.wiki/w/images/a/a6/Race_Dragonborn.png
+1501. https://bg3.wiki/w/images/1/1a/Race_Drow.png
+1502. https://bg3.wiki/w/images/d/d3/Race_Dwarf.png
+1503. https://bg3.wiki/w/images/e/ec/Race_Elf.png
+1504. https://bg3.wiki/w/images/a/af/Race_Githyanki.png
+1505. https://bg3.wiki/w/images/c/cd/Race_Gnome.png
+1506. https://bg3.wiki/w/images/d/dd/Race_Half-Elf.png
+1507. https://bg3.wiki/w/images/a/ad/Race_Half-Orc.png
+1508. https://bg3.wiki/w/images/3/35/Race_Halfling.png
+1509. https://bg3.wiki/w/images/6/6c/Race_Human.png
+1510. https://bg3.wiki/w/images/6/66/Race_Tiefling.png
+1511. https://bg3.wiki/w/images/f/fd/Bahamut_Icon.webp
+1512. https://bg3.wiki/w/images/b/b3/Corellon_Larethian_Icon.webp
+1513. https://bg3.wiki/w/images/e/e2/Eilistraee_Icon.webp
+1514. https://bg3.wiki/w/images/c/ce/Garl_Glittergold_Icon.webp
+1515. https://bg3.wiki/w/images/c/c3/Gruumsh_Icon.webp
+1516. https://bg3.wiki/w/images/b/b5/Helm_Icon.webp
+1517. https://bg3.wiki/w/images/0/05/Ilmater_Icon.webp
+1518. https://bg3.wiki/w/images/0/04/Laduguer_Icon.webp
+1519. https://bg3.wiki/w/images/9/95/Lathander_Icon.webp
+1520. https://bg3.wiki/w/images/0/01/Lolth_Icon.webp
+1521. https://bg3.wiki/w/images/2/2e/Kelemvor_Icon.webp
+1522. https://bg3.wiki/w/images/4/4b/Mielikki_Icon.webp
+1523. https://bg3.wiki/w/images/a/ac/Moradin_Icon.webp
+1524. https://bg3.wiki/w/images/e/ec/Mystra_Icon.webp
+1525. https://bg3.wiki/w/images/9/9b/Oghma_Icon.webp
+1526. https://bg3.wiki/w/images/e/e1/Sel%C3%BBne_Icon.webp
+1527. https://bg3.wiki/w/images/6/69/Shar_Icon.webp
+1528. https://bg3.wiki/w/images/4/4d/Talos_Icon.webp
+1529. https://bg3.wiki/w/images/c/c0/Tempus_Icon.webp
+1530. https://bg3.wiki/w/images/9/9a/Tiamat_Icon.webp
+1531. https://bg3.wiki/w/images/d/df/Tyr_Icon.webp
+1532. https://bg3.wiki/w/images/b/ba/Vlaakith_Icon.webp
+1533. https://bg3.wiki/w/images/a/a9/Yondalla_Icon.webp
+1534. https://bg3.wiki/
