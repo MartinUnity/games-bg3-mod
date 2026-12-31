@@ -1903,3 +1903,38 @@ Consequences:
   released `install/` v4.8.1 Extended pak has 82 tables = the manifest's extended
   rows, Eagle/Gnoll absent. Stale build paks caused a false "our pak injects rings
   into Monster_Eagle/Gnoll" alarm.
+
+## 20. OBS042 scale probe — runtime scaling levers on monsters, live-confirmed (2026-12-31, feat-scale-probe)
+
+Probe: `!chaos_scaleprobe` (Server/ScaleProbe.lua + temporary CHAOS_PROBE_* statuses in
+CHAOS_Boosts.txt), one neutral untagged `_Temporary` BOAR_A at the host; readbacks via
+Osi.GetAbility / GetMaxHitpoints / HasPassive. Log: docs/disposable-text/042-*.log;
+screenshots: docs/disposable-text/screenshots/042-1/.
+
+- **Ability(Stat,N) status boosts move LIVE monster ability scores** (Boar Str 13→17 with
+  Ability(Strength,4)) and **same-stat boosts from different statuses stack additively**
+  (17→19 with STR4+STR2). → stat-scaling ladders can compose (e.g. binary
+  +1/+2/+4/+8/+16 per stat) instead of one status per amount.
+- **Monster attack rolls = d20 + Proficiency + ability modifier** (combat-log
+  decomposition: "18 (1d20) + 2 (Proficiency) + 4 (Strength Modifier) = 24" vs AC 16;
+  damage 1d6+4 at Str 19, tooltip 5~10). Pool monsters carry **+2 Proficiency** — the
+  earlier "+1 to hit from 13 Str" math missed it.
+- **Ability(Constitution,N) does NOT move baked monster max HP** (Con 12→16, HP 11/11
+  unchanged) — Con saves only. Monster HP lever = IncreaseMaxHP (or a per-instance
+  Vitality write, still unproven).
+- **IncreaseMaxHP(%)+IncreaseMaxHP(ndm) works on monsters** (11→39 HP with 50%+2d20);
+  **IncreaseMaxHP(Owner.Level) works but Owner.Level = the MOB's level** (pool mobs = 1 →
+  +1 HP only) — mob-level-keyed, useless for host-keyed scaling.
+- **Osi.AddPassive(guid,"ExtraAttack") works on spawned monsters** — HasPassive 0→1,
+  shows in Notable Features, and the mob actually **attacks twice per round**. No new
+  root template needed for runtime passive grants. **Osi.RemovePassive exists**
+  (userdata; untested).
+- Status-Boost **UnlockPassive(ExtraAttack) applied cleanly but INCONCLUSIVE** (readback
+  confounded: passive already granted via AddPassive earlier in the same session) —
+  re-test on a fresh mob. Open: AddPassive/status persistence across save/reload.
+- **Ext.Stats.Get works on live character stat entries (server VM)**: entry.Vitality
+  readable (Boar = 11); level-scaled Get(stat,5) returns the same (boar block doesn't
+  level-scale). Per-instance Vitality write still unknown (entity component scan failed
+  silently — probe pcall swallowed the error; logging gap to fix).
+- Probe hygiene gaps found: vit component scan logs nothing on failure; eastatus must run
+  on a fresh mob; always run cleanup (probe boar left alive in the save).
