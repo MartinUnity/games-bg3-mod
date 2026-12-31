@@ -131,3 +131,48 @@ data "StatusType" "BOOST"
 using "CHAOS_SPEAK_TEMPLATE"
 // "Next time, I bring friends!"
 data "DisplayName" "h758c879ag6983g516fg967bg6b18b8fd1b41;1"
+
+// ==================================== OBS042 SCALE PROBE (temporary) ===============
+// Probe-only statuses for the non-humanoid scaling design (owner-approved probe-first,
+// 2026-12-31). NOT production: removed once the OBS042 observations are recorded and
+// promoted to docs/GOTCHAS.md. Pattern copied from CHAOS_STAT_x / CHAOS_HONOUR_BOOST
+// (proven in-game on this SE build). Applied only via !chaos_scaleprobe (ScaleProbe.lua).
+new entry "CHAOS_PROBE_STR4"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_PROBE_STR4"
+data "StatusType" "BOOST"
+data "Boosts" "Ability(Strength,4)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+new entry "CHAOS_PROBE_STR2"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_PROBE_STR2"
+data "StatusType" "BOOST"
+data "Boosts" "Ability(Strength,2)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+new entry "CHAOS_PROBE_CON4"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_PROBE_CON4"
+data "StatusType" "BOOST"
+data "Boosts" "Ability(Constitution,4)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+new entry "CHAOS_PROBE_HP"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_PROBE_HP"
+data "StatusType" "BOOST"
+data "Boosts" "IncreaseMaxHP(50%);IncreaseMaxHP(2d20)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"
+
+new entry "CHAOS_PROBE_OWNERLVL"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_PROBE_OWNERLVL"
+data "StatusType" "BOOST"
+data "Boosts" "IncreaseMaxHP(Owner.Level)"
+data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog;DisablePortraitIndicator"

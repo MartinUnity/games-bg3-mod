@@ -2,6 +2,17 @@
 
 ## Open right now
 
+- **OBS042 scale probe PREPARED, NOT installed (2026-12-31, branch `feat-scale-probe`).**
+  Beta feedback: non-humanoids (beasts etc.) spawn at native stats and become irrelevant as
+  the party levels (tester ~lvl 9 in Act 1; XP from our spawns intended). Owner direction:
+  **universal stat-anchored scaling for ALL non-humanoids** (real `Ability()` boosts,
+  60/30/10 primary/secondary/tertiary, points = clamp(host−2, 0, 20), HP via IncreaseMaxHP
+  bands or a Vitality lever, pure scaling — no band-gating), **probe-first**. Probe =
+  `!chaos_scaleprobe` (Server/ScaleProbe.lua + CHAOS_PROBE_* statuses in CHAOS_Boosts.txt +
+  BootstrapServer require + console-commands §3.22 runbook). **Next: owner install approval
+  with BG3 closed → run the probe → send back log lines + combat-log attack roll + difficulty.**
+  Findings → docs/GOTCHAS.md, then the scaling design is finalized. Owner's uncommitted
+  `curation/pool-evidence.csv` edits are deliberately NOT part of this branch's commits.
 - **INSTALL-12 DONE — RELEASED v4.9 Extended pak INSTALLED (2026-12-31, owner-approved,
   BG3 confirmed closed).** Backup of the v4.8.1 pak (SHA256 `4d32f6c3…` = old release
   hash) + modsettings.lsx in `build/v4.9-install/pre-install/`; installed the RELEASED
