@@ -2,6 +2,20 @@
 
 ## Open right now
 
+- **v5.0 release candidate CUT, publish authorized (2026-12-31, branch `release/v5.0`).**
+  Cut from `feat-scale-probe` tip; accumulates the OBS042 arc + blocklist marks
+  (ravens + phase spider spawn out of the DB, regen diff exactly 3 entries) +
+  probe gate (`PROBES_ENABLED` code-only global, shipped **false** in released
+  bytes) + Version64 5.0.0.0 (`180143985094819840`, UCL dep untouched). Candidates:
+  Core 878,143 B `3d1c2686…`, Extended 912,659 B `6b1cd461…`; zips Core 621,989 B
+  `c26dfd7f…`, Extended 649,765 B `fd095a00…` (both hash-verified). Full evidence:
+  `build/v5.0-release/verification.md`; gates all green (33 sims + lint, 168 pytest,
+  strict audits 0 findings both paks, delta vs v4.9 exactly 17 intended entries per
+  variant, .lsf round-trip proof). **Honest caveat: integrated engine has NO live
+  pass yet** (levers probe-verified only) — stated in the release notes. Publish
+  per release-cycle §8 authorized (push + PR + merge + tag + GitHub release, both
+  zips); owner installs the released Extended zip himself. Post-release: HANDOVER
+  completion commit direct on main with PR/sha/tag/URL.
 - **OBS042 scale probe INSTALLED (2026-12-31, owner-approved, BG3 closed per owner; branch `feat-scale-probe`, commits `42d2263`+`d522356`).** Profile `Mods/ChaosReinforcements-Extended.pak` = probe bytes 908,181 B SHA256 `ce2b9320…` (cmp byte-identical to `build/obs042-scale-probe/extended/`); v4.9 backup 902,778 B `1a529f13…` + modsettings.lsx in `build/obs042-scale-probe/pre-install/`; modsettings.lsx NOT edited; record: `build/obs042-scale-probe/install-verification.md`.
   Beta feedback: non-humanoids (beasts etc.) spawn at native stats and become irrelevant as
   the party levels (tester ~lvl 9 in Act 1; XP from our spawns intended). Owner direction:
