@@ -153,13 +153,40 @@ the budget is spent, within the bands its clamp enables. Bigger change; do after
   in anchored tables, plus genuine not-in-stats items (Arcane Harpoon Arrow,
   Ballista Arrow, Suspicious Poison, Signed Trade Visa).
 
-## 7. Implementation + verification plan (when approved)
+## 7. Implementation — DONE 2026-12-31 (branch `docs-loot-redesign`, not yet released)
 
-- Extend the `tools/sim_support_arrows.py` pattern (loads real `Equip.lua` via lupa):
-  clamp tests (lvl1 member in a tier-3 group never draws band-2/3 items; mlvl 9+ can),
-  cumulative tests (band-3 draw can yield band-1 items; uniform-over-union distribution),
-  caster 0–1 scroll count, lightning absent below its band.
-- Gates: `tools/lint_lua.py`, `python3 -m pytest tools/ -q`, sims need the lupa venv
-  (`/tmp/opencode/luachk`, ephemeral — recreate per AGENTS.md).
-- Docs on completion: drop-chains.md (treasure calculation section), GOTCHAS if new engine
-  findings, HANDOVER state-of-play, CHANGELOG via commit message per repo convention.
+- **`tools/build_loot_pools.py`** → generated **`Server/LootPools.lua`** (`LOOT_POOLS`
+  support.caster/ranged/melee × bands 1-3 + consumables × bands 1-3, plus
+  `LOOT_SCROLL_LEVELS`). Pool[k] = kept items whose band tag list contains k; blank-slot
+  rows default by category with a build warning (3 rows: Grease Bottle, Cone of Cold,
+  Conjure Elemental); scroll levels = spell_registry.py first, wiki section fallback
+  (41/41 resolved, 0 mismatches). Tests: `tools/test_build_loot_pools.py` (5 tests).
+- **Equip.lua**: old hand-maintained `SUPPORT_POOLS` / `POTION_POOLS` / `POTION_BANDS` /
+  `SCROLL_SPELL_LEVEL` / `POTION_SPEED` deleted; `memberBand()` (mlvl 1-3→1, 4-8→2, 9+→3),
+  `drawUnion()` (deduped uniform union) added; `supportSlot` rewritten — ceiling =
+  min(group band, memberBand, caster scrollBand), D3 casters single chance roll at the
+  tier probability (30/60/80/100), D1 deduped-union draw, v3.48/v3.109 arrow rulings
+  preserved (both spiky arrows are band 3 now → the one-per-mob guard is load-bearing),
+  scroll cap fail-closed on missing level. Potion extra roll = `drawUnion(consumables,
+  memberBand)`; count logic untouched. BootstrapServer requires LootPools.lua before
+  Equip.lua.
+- **Common.lua D5**: `pickFromPool` is now a best-of-K tournament (`PICK_BEST_OF_K = 4`,
+  tunable): most expensive of K random fitting samples; cheapest-fitting fallback.
+- **Semantics note (owner-confirmed "uniform over union")**: the union is DEDUPED — each
+  distinct item is equally likely, so only an item's MINIMUM band tag affects availability
+  (upper tags like "1;2;3" vs "1" are inert). If multi-tags should act as weights
+  instead, switch the draw to multiset concat.
+- **Curation consequences now live**: Chromatic Orb scroll switched to template GUID
+  `d338fcb9…` (owner keep=yes on the wiki row; old pool GUID `c6aef37e…` keep=no);
+  Chain Lightning / Disintegrate / Sunbeam retired (keep=no) — highest curated scroll is
+  spell level 5; healing potions are IN the consumables pools (bands 1/2/3/3) on top of
+  the code baseline, so mobs can roll a second heal; Potion of Speed moved to bands 2;3.
+- **Gates**: `tools/sim_loot_bands.py` (50k checks: clamp, union both directions,
+  deduped-uniformity ratio, D3, cast-cap fail-closed incl. synthetic injection, arrow
+  rulings, consumables both directions), `tools/sim_scroll_levels.py` rewritten to the
+  generated data (18k checks + python registry cross-check), `sim_pack_pick.py` patched
+  to load LootPools.lua, `sim_support_arrows.py` RETIRED (superseded by sim_loot_bands).
+  `lint_lua.py` 26 files 0 errors; `pytest tools/` 147 passed / 1 skipped / 26 subtests.
+- **Not done**: no pak build / install / release (owner-gated); phase-2 loot budget
+  (price axis agreed: wiki_value gold, `overriden_valuelevel` override column empty —
+  fallback for rows without a wiki value still open).

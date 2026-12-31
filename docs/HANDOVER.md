@@ -25,6 +25,20 @@
   pools; Scroll of Chromatic Orb in our pools but not on the wiki list). Next: owner
   curation pass on `tools/db_loot.csv`, then implement D1–D5 + sim tests per
   loot-redesign §7. Phase-2 loot-budget idea parked in backlog.
+- **D1–D5 IMPLEMENTED (2026-12-31, branch `docs-loot-redesign`, NOT built/installed/
+  released).** Owner curated all 308 rows of `tools/db_loot.csv` (77 keep=yes; multi-band
+  tags; healing potions now IN the pools; Chromatic Orb switched to template GUID
+  d338fcb9…; Chain Lightning/Disintegrate/Sunbeam/old-Chromatic-Orb keep=no). Confirmed
+  semantics: deduped uniform union draw (only an item's MIN band tag affects availability)
+  + potion count unchanged. Built `tools/build_loot_pools.py` → generated
+  `Server/LootPools.lua`; rewrote Equip.lua supportSlot/potion draws (memberBand clamp,
+  drawUnion, caster 0-1 scrolls, fail-closed cast cap on generated LOOT_SCROLL_LEVELS);
+  Common.lua pickFromPool is now best-of-K (K=4, tunable) so lvl1-2 mobs are filler only.
+  Gates green: sim_loot_bands.py (50k checks), sim_scroll_levels.py rewritten (18k +
+  registry cross-check), sim_pack_pick patched, sim_support_arrows retired as superseded,
+  lint_lua 0 errors, pytest 147 passed. Next: owner review of the deduped-union consequence
+  (upper band tags are inert) + K=4 tunable, then pak build/install/release per
+  release-cycle when he says so.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's

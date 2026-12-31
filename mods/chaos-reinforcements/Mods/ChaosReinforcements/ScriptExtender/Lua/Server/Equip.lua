@@ -12,12 +12,13 @@
 --     boss slot +2; combat reinforcements keep the legacy self-roll (groupTier = nil)
 --   - consumables: healing potion is BASELINE (guaranteed from level 3 up, all tiers) so
 --     even dps can bail out a teammate with a throw; one extra roll per member from the
---     member-level-band pool (owner spec: low=1-3, mid=4-8, top=9-12) - poisons are the
---     lowest extras, speed the highest (top pool crown jewel, never mid/low)
---   - support slot (class-appropriate, owner spec 2026-11-01): caster = 0-X scrolls,
---     ranged = bow + 0-X special arrow stacks, melee = 0-X strong poisons/grenades;
---     pool band (low/mid/top) follows encounter rank (group tier), count rides the
---     equip tier - ⚠️ NPC scroll/arrow AI use needs in-game confirmation (logged)
+--     CURATED consumables pools (tools/db_loot.csv -> LootPools.lua), cumulative uniform
+--     over the union of pools 1..memberBand (D1/D2, owner 2026-12-31) - healing potions
+--     are curated into the pools too, so the extra roll can stack a second heal
+--   - support slot (class-appropriate): caster = 0-1 scrolls (D3), ranged = bow + 0-X
+--     special arrow stacks, melee = 0-X poisons/grenades; pool contents curated, draw
+--     ceiling = min(group-tier band, member band) (D2), draw cumulative uniform (D1);
+--     count rides the equip tier - ⚠️ NPC scroll/arrow AI use needs in-game confirmation (logged)
 --   - role parity (v3.28, owner: reinforcements must LOOK class-appropriate): role =
 --     team slot, or template-name guess for pool mobs (Ranger/Hunter... -> ranged;
 --     Caster/Cleric/Wizard/Necro... -> caster). Casters get a QUARTERSTAFF (+scrolls),
@@ -544,40 +545,27 @@ local POTION_HEAL = {
     "CONS_Potion_Healing_A_Superior_df4f3495-abaf-4732-b82f-55bcccd561db",
     "CONS_Potion_Healing_A_Supreme_7d78f227-e8d4-486d-8121-25cf0bee751d",
 }
-local POTION_SPEED = "CONS_Potion_Speed_ad9f3f24-d755-48b6-aa7b-c34da068209f"
 
--- "extra" consumable ladder (owner spec 2026-11-01): pool gated by the MEMBER's level
--- band - low = lvl 1-3, mid = 4-8, top = 9-12 - most members sit in mid. Poisons are
--- the lowest extras (applied with the free "use" action; NPC AI handles it), speed is
--- the crown jewel and lives ONLY in the top pool. DONOTUSE variants excluded; ids from
--- the live root-template dump (profile Script Extender/Chaos_root_templates.txt).
--- entries: { template, weight }
-local POTION_POOLS = {
-    low = {   -- lvl 1-3
-        { "CONS_Poison_Basic_28645376-e6e8-436a-8e9a-c62877fae07d", 45 },
-        { "CONS_Potion_Antitoxin_f0c7d8bb-85e9-4937-96bb-49ba69d28631", 15 },
-        { "CONS_Potion_Fire_Resistance_2608c096-a0f5-4172-ad04-c1b170e10d95", 12 },
-        { "CONS_Potion_Lightning_Resistance_05257244-ab59-4eab-9745-d1fea7b8cd10", 12 },
-        { "CONS_Poison_Crawler_Mucus_5865caed-4a5d-45b7-b365-1113334a8e7b", 16 },
-    },
-    mid = {   -- lvl 4-8
-        { "CONS_Potion_Heroism_A_bb27cc17-5af9-4d53-818b-3e620f3f59f2", 30 },
-        { "CONS_Potion_Poison_Resistance_ae28b14c-0881-45fe-8237-9fcb1c951d3d", 15 },
-        { "CONS_Potion_Psychic_Resistance_164ac6f3-8f93-4d74-9f72-e7c49723dedb", 15 },
-        { "CONS_Potion_Necrotic_Resistance_f3c0aefb-a399-42c6-8d85-7fdceb6d18f5", 15 },
-        { "CONS_Poison_Drow_f528a334-bdb3-4cf1-b74c-0e08942daeb1", 15 },
-        { "CONS_Poison_Malice_d990fefe-e0f3-46ba-915e-35aebc6c6599", 10 },
-    },
-    top = {   -- lvl 9-12 - speed last: highest tier, weight = crown-jewel share
-        { "CONS_Potion_Heroism_A_bb27cc17-5af9-4d53-818b-3e620f3f59f2", 20 },
-        { "CONS_Potion_Hill_Giant_Strength_c69fb092-2f4f-4688-82b6-7d92405626b1", 20 },
-        { "CONS_Potion_Invisible_A_809d5026-4896-4b3a-986e-95da58da77e2", 18 },
-        { "CONS_Poison_Wyvern_eca393b0-3f8e-4862-814b-9e236a0d4129", 15 },
-        { "CONS_Poison_Purple_Worm_56e531e9-78e4-430b-bc98-611c1b1ccd08", 12 },
-        { POTION_SPEED, 15 },
-    },
-}
-local POTION_BANDS = { { 3, "low" }, { 8, "mid" }, { 99, "top" } }
+-- Loot pools are CURATED DATA, not code: tools/db_loot.csv (owner curation) ->
+-- tools/build_loot_pools.py -> Server/LootPools.lua (LOOT_POOLS / LOOT_SCROLL_LEVELS,
+-- loaded by BootstrapServer before this file). Band pools below only map a member
+-- level to its band ceiling; the pool contents live in the generated file.
+-- D1/D2 (owner 2026-12-31, docs/loot-redesign.md): draws are CUMULATIVE and UNIFORM
+-- over the union of pools 1..ceiling; ceiling = min(group-tier band, member band).
+local MEMBER_BANDS = { { 3, 1 }, { 8, 2 }, { 99, 3 } }   -- mlvl -> band (low 1-3 / mid 4-8 / top 9+)
+
+local function memberBand(mlvl)
+    for _, b in ipairs(MEMBER_BANDS) do
+        if (mlvl or 1) <= b[1] then return b[2] end
+    end
+    return 3
+end
+
+-- "extra" consumable roll: ONE chance-gated draw per member (count logic unchanged,
+-- owner 2026-12-31: "keep count, cumulative pool") from the curated consumables
+-- pools — see drawUnion below. Healing potions are ALSO curated into the pools
+-- (tools/db_loot.csv bands 1/2/3/3), so the extra roll can stack a second heal on
+-- top of the baseline below.
 
 local pending = {}   -- guid of freshly spawned humanoid -> true (auto-equip guard)
 
@@ -611,22 +599,18 @@ local function healPotionFor(base)
     return POTION_HEAL[1]
 end
 
-local function potionPoolFor(lvl)
-    for _, b in ipairs(POTION_BANDS) do
-        if lvl <= b[1] then return POTION_POOLS[b[2]] end
+-- D1 cumulative uniform draw: pick uniformly from the DISTINCT items in the union
+-- of pools 1..ceiling (each item equally likely regardless of how many of its band
+-- tags are <= ceiling — owner-confirmed "uniform over union", 2026-12-31).
+local function drawUnion(pools, ceiling)
+    local seen, union = {}, {}
+    for b = 1, math.max(1, math.min(ceiling or 1, 3)) do
+        for _, t in ipairs(pools[b] or {}) do
+            if not seen[t] then seen[t] = true; union[#union + 1] = t end
+        end
     end
-    return POTION_POOLS.top
-end
-
-local function rollPotion(pool)
-    local total = 0
-    for _, e in ipairs(pool) do total = total + e[2] end
-    local r = rand(1, total)
-    for _, e in ipairs(pool) do
-        r = r - e[2]
-        if r <= 0 then return e[1] end
-    end
-    return pool[1][1]
+    if #union == 0 then return nil end
+    return union[rand(1, #union)]
 end
 
 -- equipment tier baseline: WILD groups pass their group tier (owner: gear richness
@@ -645,93 +629,30 @@ local function tierBaseline(groupTier, isBoss)
     return math.min(t, 4)
 end
 
--- class-appropriate "support" slot (owner spec 2026-11-01): casters get 0-X spell
--- scrolls, ranged get 0-X special arrows (BG3 ammo is shared arrows/bolts) + a bow so
--- the arrows are usable, melee gets stronger poisons + alchemist grenades. POOL BAND
--- (low/mid/top) follows the encounter rank (group tier, equip tier 3+ pushes up one);
--- COUNT is 0-X binomial on the equip tier (X = groupTier + equip bonuses, cap 4).
+-- class-appropriate "support" slot: casters get 0-1 spell scrolls (D3, owner
+-- 2026-12-31), ranged get 0-X special arrows (BG3 ammo is shared arrows/bolts) + a
+-- bow so the arrows are usable, melee gets poisons + alchemist grenades. POOL
+-- CONTENTS are curated (tools/db_loot.csv -> LootPools.lua); the draw CEILING is
+-- min(group-tier band, member-level band) (D2) and the draw itself is cumulative
+-- uniform over the union of pools 1..ceiling (D1). COUNT rides the equip tier
+-- (0-X binomial, X = groupTier + equip bonuses, cap 4; casters: single chance roll).
 -- ⚠️ playtest: scrolls may need the spell known by the caster kit, and NPC AI may
 -- ignore arrows/scrolls - the log lines mark who got what for that follow-up.
--- ids = Name_<guid> from the live root-template dump.
 -- v3.48: Smokepowder arrows are the one arrow with a LEVEL GATE (see supportSlot).
 -- v3.109 (owner ruling 2026-12-18): SPIKY arrows (Smokepowder + Detonation) are qty 1 and
 -- at most ONE spiky pick per mob - never both, never a 3-5 stack; extra spiky rolls reroll
--- to a plain arrow of the same pool. Detonation has no level gate today (flagged; its
--- band-3 pool is already top-tier only). The two live in different band pools, so they
--- cannot co-occur on one mob today - the guard makes that structural.
+-- to a plain arrow of the same pool. Both spiky arrows are curated band 3 now, so they
+-- CAN co-occur in the cumulative union draw — the one-per-mob guard is load-bearing.
 local SMOKEPOWDER = "ARR_Arrow_Of_Smokepowder_0788a2bb-c732-4ebb-abf9-2ef150f509be"
 local SMOKEPOWDER_MIN_MLVL = 11
 local DETONATION = "ARR_Arrow_Of_Detonation_a0985797-4ec7-475c-8e11-0361e387f39a"
 local SPIKY_ARROWS = { [SMOKEPOWDER] = true, [DETONATION] = true }
-local SUPPORT_POOLS = {
-    caster = {
-        { "LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e",
-          "LOOT_SCROLL_BurningHands_bc00df72-3c98-4bf2-9650-28e08f79b57c",
-          "LOOT_SCROLL_ChromaticOrb_c6aef37e-bc4d-46e7-a963-15b4cd8163bd",
-          "LOOT_SCROLL_WitchBolt_e69f52a4-3d86-4f08-a9b4-c70ba4cc3070",
-          "LOOT_SCROLL_Thunderwave_94caa680-50b8-46b1-b775-19150d783b2f" },
-        -- v3.48.5 (obs #005): band 2 = mid (party lvl 4-8) holds only lvl<=2 scrolls;
-        -- Fireball/ChainLightning (lvl 3, 8d6/10d8) and Confusion (lvl 4) moved to the
-        -- top band - a lvl-4 reinforcement lobbing Fireball is the same TPK curve as
-        -- the smokepowder arrows in obs #001
-        { "LOOT_SCROLL_Web_2eedb4ac-47fa-4039-9684-8b4bb0923a26",
-          "LOOT_SCROLL_Shatter_2ad118cb-b11f-45ca-a206-7575bbbaccc6" },
-        { "LOOT_SCROLL_Fireball_79d2bb95-53fc-4e41-a004-5e1b83db8de7",
-          "LOOT_SCROLL_ChainLightning_13105f7d-55fa-4292-abfe-b9d80054b48e",
-          "LOOT_SCROLL_Confusion_7634cc33-d16b-4640-ba7c-8c6a26653591",
-          "LOOT_SCROLL_Sunbeam_049d70c4-7ea3-4b6c-af6f-44dab7813a89",
-          "LOOT_SCROLL_WallOfFire_0f3c7369-d0bd-4b97-960d-1407f4c8eebf",
-          "LOOT_SCROLL_Cloudkill_0e793d2d-1cd7-4b90-a71b-821423e50969",
-          "LOOT_SCROLL_Disintegrate_3f737706-57ca-45e6-b0d1-45238da76329",
-          "LOOT_SCROLL_Fly_1df15994-c860-4930-beed-3135b74025fa" },
-    },
-    ranged = {
-        { "ARR_Arrow_Of_Fire_9a142fae-bcea-4e88-a407-16d3b27468b9",
-          "ARR_Arrow_Of_Ice_2e297d80-823b-4200-926e-6ca23f488090",
-          "ARR_Arrow_Of_Lightning_1b0f095b-cb22-4bf9-aecf-4e5a26504ec8",
-          "ARR_Arrow_Of_Acid_0bfb72d2-0e8e-4d16-aeae-3159b0d4b195" },
-        { "ARR_Arrow_Of_Ricochet_b11b3f7f-d8ec-41db-93b9-24474aea31e3",
-          "ARR_Arrow_Of_Piercing_eee2f284-1a42-462a-8b38-50bd2e3885c5",
-          "ARR_Arrow_Of_Smokepowder_0788a2bb-c732-4ebb-abf9-2ef150f509be",
-          "ARR_Arrow_Of_Fire_9a142fae-bcea-4e88-a407-16d3b27468b9" },
-        { "ARR_Arrow_Of_Detonation_a0985797-4ec7-475c-8e11-0361e387f39a",
-          "ARR_Arrow_Of_Lightning_1b0f095b-cb22-4bf9-aecf-4e5a26504ec8",
-          "ARR_Arrow_Of_Ice_2e297d80-823b-4200-926e-6ca23f488090" },
-    },
-    melee = {
-        { "CONS_Poison_Serpent_Venom_b0385b93-f525-4740-8126-471a76fa31a2",
-          "ALCH_Solution_Grenade_Light_c3236e6e-21e4-4e39-a5b4-fda105d8ce3f" },
-        { "CONS_Poison_Drow_f528a334-bdb3-4cf1-b74c-0e08942daeb1",
-          "CONS_Poison_Malice_d990fefe-e0f3-46ba-915e-35aebc6c6599",
-          "ALCH_Solution_Grenade_Web_a4d98266-948b-4467-96cd-6a316f37ceda",
-          "ALCH_Solution_Grenade_SporesConfusion_cbc47f2b-b88a-4bd8-99cd-aacc2dc2ea44" },
-        { "CONS_Poison_Wyvern_eca393b0-3f8e-4862-814b-9e236a0d4129",
-          "CONS_Poison_Purple_Worm_56e531e9-78e4-430b-bc98-611c1b1ccd08",
-          "ALCH_Solution_Grenade_SporesToxic_9320005f-18c6-4c2b-be7f-e168d3b15573" },
-    },
-}
-
--- owner ruling 2026-12-30 (beta report: a lvl-5 fight dropped a lvl-6 Sunbeam
--- scroll): BG3 spell level per scroll, cross-checked against tools/spell_registry.py
--- (vanilla pak census) and docs/wiki-dumps (bg3.wiki). BG3 deviates from 5e -
--- Fly is lvl 3 here, not 5.
-local SCROLL_SPELL_LEVEL = {
-    ["LOOT_SCROLL_MagicMissile_945cd4f0-991b-4663-b72e-790d49fee27e"] = 1,
-    ["LOOT_SCROLL_BurningHands_bc00df72-3c98-4bf2-9650-28e08f79b57c"] = 1,
-    ["LOOT_SCROLL_ChromaticOrb_c6aef37e-bc4d-46e7-a963-15b4cd8163bd"] = 1,
-    ["LOOT_SCROLL_WitchBolt_e69f52a4-3d86-4f08-a9b4-c70ba4cc3070"] = 1,
-    ["LOOT_SCROLL_Thunderwave_94caa680-50b8-46b1-b775-19150d783b2f"] = 1,
-    ["LOOT_SCROLL_Web_2eedb4ac-47fa-4039-9684-8b4bb0923a26"] = 2,
-    ["LOOT_SCROLL_Shatter_2ad118cb-b11f-45ca-a206-7575bbbaccc6"] = 2,
-    ["LOOT_SCROLL_Fireball_79d2bb95-53fc-4e41-a004-5e1b83db8de7"] = 3,
-    ["LOOT_SCROLL_Fly_1df15994-c860-4930-beed-3135b74025fa"] = 3,
-    ["LOOT_SCROLL_Confusion_7634cc33-d16b-4640-ba7c-8c6a26653591"] = 4,
-    ["LOOT_SCROLL_WallOfFire_0f3c7369-d0bd-4b97-960d-1407f4c8eebf"] = 4,
-    ["LOOT_SCROLL_Cloudkill_0e793d2d-1cd7-4b90-a71b-821423e50969"] = 5,
-    ["LOOT_SCROLL_ChainLightning_13105f7d-55fa-4292-abfe-b9d80054b48e"] = 6,
-    ["LOOT_SCROLL_Sunbeam_049d70c4-7ea3-4b6c-af6f-44dab7813a89"] = 6,
-    ["LOOT_SCROLL_Disintegrate_3f737706-57ca-45e6-b0d1-45238da76329"] = 6,
-}
+-- Pool contents are CURATED DATA, not code: tools/db_loot.csv (owner curation) ->
+-- tools/build_loot_pools.py -> Server/LootPools.lua (LOOT_POOLS / LOOT_SCROLL_LEVELS,
+-- required by BootstrapServer before this file). The hand-maintained SUPPORT_POOLS
+-- and SCROLL_SPELL_LEVEL tables that lived here are generated now. Scroll spell
+-- levels: tools/spell_registry.py (pak-verified) first, wiki section level as
+-- fallback; disagreements are build-time warnings (registry wins).
 
 -- holder's max spell-slot level = ROUNDUP(mlvl/2), cap 6 (owner rule 2026-12-30:
 -- lvl2 spells from char lvl 3, lvl3 from 5, lvl4 from 7, lvl5 from 9, lvl6 from 11).
@@ -759,25 +680,40 @@ end
 
 local function supportSlot(entry, groupTier, tier, mlvl)
     local gt = groupTier or 1
+    -- Group-tier band (encounter rank; equip tier 3+ pushes up one), then the D2
+    -- member-level clamp (owner 2026-12-31, docs/loot-redesign.md): the draw ceiling
+    -- is min(group band, member band) — a lvl1 member in a warband draws from band 1
+    -- only. Casters additionally keep the holder spell-slot clamp (2026-12-30 ruling).
     local band = gt + (tier >= 3 and 1 or 0)
     band = math.max(1, math.min(band, 3))
     local role = supportRoleFor(entry)
-    -- owner ruling 2026-12-30 (beta report: a lvl-5 fight dropped a lvl-6 Sunbeam
-    -- scroll): a caster's scrolls are capped by the HOLDER's max spell-slot level
-    -- (maxScrollSpellLevel). The band clamp keeps low-mlvl casters in high-tier
-    -- groups equipped from a lower pool instead of getting nothing; the pick filter
-    -- below enforces the cap inside band 3, which mixes spell levels 3-6.
+    band = math.min(band, memberBand(mlvl))
     if role == "caster" then
         band = math.min(band, scrollBandForLevel(mlvl))
     end
     local cap = math.min(gt + (tier >= 3 and 1 or 0) + (tier == 4 and 1 or 0), 4)
     local p = (tier == 1 and 30) or (tier == 2 and 60) or (tier == 3 and 80) or 100
+    -- D3 (owner 2026-12-31): casters get 0-1 scrolls — ONE chance roll at the tier
+    -- probability instead of the binomial count. Melee/ranged keep the 0-X binomial.
     local n = 0
-    for _ = 1, cap do
-        if rand(1, 100) <= p then n = n + 1 end
+    if role == "caster" then
+        if rand(1, 100) <= p then n = 1 end
+    else
+        for _ = 1, cap do
+            if rand(1, 100) <= p then n = n + 1 end
+        end
     end
     if n == 0 then return role, band, nil end
-    local pool = SUPPORT_POOLS[role][band]
+    -- D1: cumulative uniform draw over the DISTINCT items in the union of pools
+    -- 1..band (drawUnion dedupes; each item equally likely).
+    local pool = {}
+    local seen = {}
+    for b = 1, band do
+        for _, t in ipairs(LOOT_POOLS.support[role][b] or {}) do
+            if not seen[t] then seen[t] = true; pool[#pool + 1] = t end
+        end
+    end
+    if #pool == 0 then return role, band, nil end
     local picked = {}
     local spikyPicked = false
     for _ = 1, n do
@@ -796,6 +732,8 @@ local function supportSlot(entry, groupTier, tier, mlvl)
             if spikyPicked then
                 -- v3.109 owner ruling (2026-12-18): one spiky arrow per mob at most -
                 -- a lvl-11 hunter rolled a 5-arrow Smokepowder stack and fired 2/round.
+                -- NOTE: both spiky arrows are curated band 3 now, so they CAN co-occur
+                -- in the union draw — this guard is load-bearing, not just structural.
                 local alt = {}
                 for _, cand in ipairs(pool) do
                     if not SPIKY_ARROWS[cand] then alt[#alt + 1] = cand end
@@ -805,16 +743,19 @@ local function supportSlot(entry, groupTier, tier, mlvl)
                 spikyPicked = true
             end
         end
-        if role == "caster" and (SCROLL_SPELL_LEVEL[t] or 1) > maxScrollSpellLevel(mlvl) then
-            -- over the holder's slot level: reroll within the pool, fail closed
-            -- (skip the pick) rather than grant a scroll the holder could never cast
-            local alt = {}
-            for _, cand in ipairs(pool) do
-                if (SCROLL_SPELL_LEVEL[cand] or 1) <= maxScrollSpellLevel(mlvl) then
-                    alt[#alt + 1] = cand
+        if role == "caster" then
+            -- Holder cast-cap (2026-12-30 ruling), levels from generated
+            -- LOOT_SCROLL_LEVELS. Fail closed: a scroll with no level entry is
+            -- treated as over-cap (skip the pick) rather than grant an uncastable scroll.
+            local lvl = LOOT_SCROLL_LEVELS[t]
+            if not lvl or lvl > maxScrollSpellLevel(mlvl) then
+                local alt = {}
+                for _, cand in ipairs(pool) do
+                    local cl = LOOT_SCROLL_LEVELS[cand]
+                    if cl and cl <= maxScrollSpellLevel(mlvl) then alt[#alt + 1] = cand end
                 end
+                if #alt > 0 then t = alt[rand(1, #alt)] else t = nil end
             end
-            if #alt > 0 then t = alt[rand(1, #alt)] else t = nil end
         end
         if t then
             local qty = 1
@@ -1143,8 +1084,11 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     -- consumables: healing potion is the BASELINE from lvl 3 up, one per member at
     -- every group tier (owner: even dps can bail a teammate out with a throw);
     -- below lvl 3 the old rare-roll odds stay (10%/25%, tier 3+ = grown playtest odds).
-    -- Then ONE "extra" roll from the member's band pool (poisons low, speed top);
-    -- equip tier 4 doubles the healing and guarantees the extra.
+    -- Then ONE "extra" roll (count unchanged, owner 2026-12-31) from the CURATED
+    -- consumables pools, cumulative uniform over the union of pools 1..memberBand
+    -- (D1) — healing potions are curated into the pools too, so this can stack a
+    -- second heal on top of the baseline. Equip tier 4 doubles the healing and
+    -- guarantees the extra.
     local potions = {}
     local heal = healPotionFor(math.max(base, mlvl))
     if mlvl >= 3 then
@@ -1152,11 +1096,15 @@ function EquipMob(created, base, entry, groupTier, isBoss, isLeader)
     elseif tier >= 3 or rand(1, 100) <= (tier == 2 and 25 or 10) then
         potions[#potions + 1] = heal
     end
+    local function extraRoll()
+        local t = drawUnion(LOOT_POOLS.consumables, memberBand(mlvl))
+        if t then potions[#potions + 1] = t end
+    end
     if tier == 4 then
         potions[#potions + 1] = heal
-        potions[#potions + 1] = rollPotion(potionPoolFor(mlvl))
+        extraRoll()
     elseif rand(1, 100) <= (tier == 3 and 50 or (tier == 2 and 25 or 10)) then
-        potions[#potions + 1] = rollPotion(potionPoolFor(mlvl))
+        extraRoll()
     end
     for _, p in ipairs(potions) do
         pcall(Osi.TemplateAddTo, p, created, 1, 0)

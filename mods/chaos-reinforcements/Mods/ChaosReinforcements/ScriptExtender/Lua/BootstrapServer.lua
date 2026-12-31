@@ -65,6 +65,7 @@ Ext.Require("Server/Common.lua")
 Ext.Require("Server/Rounds.lua")
 Ext.Require("Server/CreatureDB.lua")
 Ext.Require("Server/TeamTemplates.lua")
+Ext.Require("Server/LootPools.lua")   -- generated loot pools (tools/build_loot_pools.py <- tools/db_loot.csv); must load before Equip.lua
 Ext.Require("Server/LookTemplates.lua")   -- obs #011 dress-test templates (CHAOS_LOOK), no engine role
 Ext.Require("Server/Equip.lua")
 Ext.Require("Server/Flavor.lua")
