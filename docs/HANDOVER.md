@@ -2,6 +2,16 @@
 
 ## Open right now
 
+- **INSTALL-12 DONE — RELEASED v4.9 Extended pak INSTALLED (2026-12-31, owner-approved,
+  BG3 confirmed closed).** Backup of the v4.8.1 pak (SHA256 `4d32f6c3…` = old release
+  hash) + modsettings.lsx in `build/v4.9-install/pre-install/`; installed the RELEASED
+  bytes from `build/v4.9-release/` (not a rebuild): profile `Mods/ChaosReinforcements-Extended.pak`
+  now 902,778 B SHA256 `1a529f13…`, cmp byte-identical to the released candidate and to
+  the pak inside the published GitHub zip. No Core pak present (one variant at a time
+  holds); modsettings.lsx not edited. Record: `build/v4.9-install/verification.md`.
+  Next load picks up v4.9 — beta re-test per the release notes (member-clamp violations,
+  potion spam, nemesis Off, location gate, HP calibration); copy the session
+  `ChaosReinforcements.log` to `docs/disposable-text/` after play.
 - **v4.9 RELEASE PUBLISHED (2026-12-31, owner-authorized full publish).** PR #79
   (release/v4.9 → main) merged as `b1c341b`; annotated tag `v4.9` on the merge
   commit, pushed; GitHub release
