@@ -501,12 +501,15 @@ end
 
 -- ===================== probe gate (owner 2026-12-31) =====================
 -- Single CODE-ONLY switch for all probe console commands (!chaos_scaleprobe,
--- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2).
+-- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2,
+-- !chaos_xpprobe).
 -- NOT console-/in-game-overridable by design: flip this one line and repack.
 -- Working branches keep it true; the released pak ships with false (flipped in
 -- the release-prep commit) so official bytes carry no live probe surface.
 -- v5.0 release: false. For probe sessions flip this one line to true and repack.
-PROBES_ENABLED = false
+-- feat-xp-probe (2026-12-31): TRUE for the XP-reward probe session (!chaos_xpprobe,
+-- P1-P3); release prep MUST flip back to false before any released pak.
+PROBES_ENABLED = true
 function probesEnabled() return PROBES_ENABLED end
 
 -- ===================== OBS042 non-humanoid level scaling (2026-12-31) =============

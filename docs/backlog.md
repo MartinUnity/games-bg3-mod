@@ -1550,7 +1550,7 @@ need owner references / in-game verdicts before tuning:
 - **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
   "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
 
-## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — feasibility RESEARED, mechanism in GOTCHAS §23
+## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — PROBE BUILD PACKED, awaiting owner in-game run (P1-P3); mechanism in GOTCHAS §23
 - Wanted: in-game 3-position knob (100% / 25% / 0%) scaling kill XP of the mobs WE
   spawn, mirroring the `Shout_CHAOS_TuneNemesis` pattern (shout + UnlockSpell in
   CHAOS_CONFIG_MENU + Tune.lua dispatch + persisted position — append-only index,
@@ -1565,13 +1565,11 @@ need owner references / in-game verdicts before tuning:
 - ⚠️ Scope decision needed (owner): CHAOST_-class only (nemesis + humanoid team
   fights — clean, exact) vs ALL our spawns (wild ambushes/reinforcements use
   vanilla shared stats — needs the clawback probe route instead).
-- Probes to run in-game before building (owner packs a probe build):
-  P1 runtime `XPReward` swap on one CHAOST_ entry changes kill XP (read-back +
-  kill test, watch `entity.Experience` per GOTCHAS §8);
-  P2 custom ExperienceRewards node merges from our mod pak (kill test with the
-  custom GUID);
-  P3 what a victim above L5 pays under Miniboss (columns stop at L5) — decides
-  whether high-rung fights currently pay anything and what the ¼ copy must mirror;
+- **2026-12-31 UPDATE: probe build implemented + packed on branch `feat-xp-probe`
+  (HANDOVER top entry has the runbook + candidate hash).** `!chaos_xpprobe`
+  (Server/XPProbe.lua, sim_xpprobe.py 40/40) runs P1-P3 hands-free: spawns a
+  neutral CHAOST_fighter_brute_L<rung>, swaps its stats entry's XPReward
+  (read-back logged), auto-kills, polls party TotalExperience deltas, restores.
   P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
   `entity.Experience` field writability for a post-kill clawback on tagged spawns
   (we already tag all spawns + run IsDead polls).

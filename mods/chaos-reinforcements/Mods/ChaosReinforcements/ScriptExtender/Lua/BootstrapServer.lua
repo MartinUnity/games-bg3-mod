@@ -81,6 +81,7 @@ Ext.Require("Server/IdentityLog.lua")   -- read-only GUID registry dump (!chaos_
 Ext.Require("Server/TagProbe.lua")   -- OBS034 MUTATING single-target tag set/clear diagnostic
 Ext.Require("Server/TagProbe2.lua")   -- OBS035 MUTATING discriminating probe: controls + arity + known-tag write
 Ext.Require("Server/ScaleProbe.lua")   -- OBS042 scale-design probe (!chaos_scaleprobe; CHAOS_PROBE_* statuses in CHAOS_Boosts.txt)
+Ext.Require("Server/XPProbe.lua")   -- 2026-12-31 XP-reward tier probe (!chaos_xpprobe; GOTCHAS §23, P1-P3)
 for _, note in ipairs(notes) do log(note) end
 -- Ext.Print is nil on the SERVER runtime (this version) -> it threw "attempt to call
 -- a nil value (field 'Print')" every load. Use log() (Common.lua is already required).

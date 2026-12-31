@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+	<version major="4" minor="0" revision="9" build="307" />
+	<region id="ExperienceRewards">
+		<node id="root">
+			<children>
+				<!-- XP-reward probe node (2026-12-31, feat-xp-probe, P2 of the XP-tier
+				     feasibility plan — docs/GOTCHAS.md §23 / docs/backlog.md).
+				     Distinctive non-vanilla column values (7/13/21/34/55) so a kill
+				     measurement is unmistakable in the log. Same shape as vanilla
+				     Miniboss: Level1-5 only, LevelSource=1, RewardType=0 (kill reward).
+				     Inert unless a stats entry's XPReward points at this UUID
+				     (!chaos_xpprobe run custom). Region merges additively across paks
+				     (vanilla proof: Shared.pak + Gustav.pak carry disjoint nodes). -->
+				<node id="ExperienceReward">
+					<attribute id="Level1" type="uint32" value="7" />
+					<attribute id="Level2" type="uint32" value="13" />
+					<attribute id="Level3" type="uint32" value="21" />
+					<attribute id="Level4" type="uint32" value="34" />
+					<attribute id="Level5" type="uint32" value="55" />
+					<attribute id="LevelSource" type="uint8" value="1" />
+					<attribute id="Name" type="FixedString" value="CHAOS_XP_PROBE" />
+					<attribute id="RewardType" type="uint8" value="0" />
+					<attribute id="UUID" type="guid" value="563ec299-8489-4373-bc00-a055975c6bc8" />
+				</node>
+			</children>
+		</node>
+	</region>
+</save>
