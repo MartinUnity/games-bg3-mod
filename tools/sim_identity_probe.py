@@ -25,6 +25,7 @@ COMMON = os.path.join(LUA_ROOT, "Server", "Common.lua")
 
 PRELUDE = r"""
 rec = { files = {}, logs = {}, calls = {}, commands = {} }
+function probesEnabled() return true end   -- OBS042 probe gate: harness runs with probes enabled
 SIM = {}
 ModuleUUID = "d5afd252-101b-449b-ae74-c792a73d64ff"
 -- Mirrors Server/Common.lua, which BootstrapServer loads first: the minted ownership tag

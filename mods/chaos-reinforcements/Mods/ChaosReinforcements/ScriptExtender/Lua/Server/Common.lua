@@ -499,6 +499,15 @@ function mobIsHumanoid(guid, hint)
     return mobHumanoidState(guid, hint) == "humanoid"
 end
 
+-- ===================== probe gate (owner 2026-12-31) =====================
+-- Single CODE-ONLY switch for all probe console commands (!chaos_scaleprobe,
+-- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2).
+-- NOT console-/in-game-overridable by design: flip this one line and repack.
+-- Working branches keep it true; the released pak ships with false (flipped in
+-- the release-prep commit) so official bytes carry no live probe surface.
+PROBES_ENABLED = true
+function probesEnabled() return PROBES_ENABLED end
+
 -- ===================== OBS042 non-humanoid level scaling (2026-12-31) =============
 -- Owner direction: universal stat-anchored scaling for ALL non-humanoids (humanoids
 -- already scale via CHAOST teams). Levers live-confirmed by the OBS042 probe

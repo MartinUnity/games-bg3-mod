@@ -23,6 +23,13 @@ the approved build/install noted in their entries.
 
 ## 1. At a glance
 
+> **Probe gate (OBS042, owner 2026-12-31):** `!chaos_despawnprobe`, `!chaos_identityprobe`,
+> `!chaos_tagprobe`, `!chaos_tagprobe2` and `!chaos_scaleprobe` are gated by the
+> code-only global `PROBES_ENABLED` in `Server/Common.lua` — flip that one line and
+> repack to enable/disable all of them; NOT console- or in-game-overridable by design.
+> Working branches keep it `true`; released paks ship with `false`. Read-only
+> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`) are NOT gated.
+
 | Command | What it does | Skips which gates? |
 |---|---|---|
 | `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |

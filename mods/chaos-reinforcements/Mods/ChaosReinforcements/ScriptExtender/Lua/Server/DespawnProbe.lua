@@ -92,6 +92,7 @@ function DespawnProbeRun(mode)
 end
 
 Ext.RegisterConsoleCommand("chaos_despawnprobe", function (_, mode)
+    if not probesEnabled() then log("chaos_despawnprobe: probes disabled (PROBES_ENABLED in Common.lua)") return end
     local ok, err = pcall(DespawnProbeRun, mode)
     if not ok then log("despawnprobe threw:", err) end
 end)

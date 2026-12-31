@@ -114,6 +114,7 @@ local function applyAndRead(sub, statusName)
 end
 
 Ext.RegisterConsoleCommand("chaos_scaleprobe", function (_, arg)
+    if not probesEnabled() then log("chaos_scaleprobe: probes disabled (PROBES_ENABLED in Common.lua)") return end
     local sub = tostring(arg or ""):lower()
     if sub == "" or sub == "help" then
         log("scaleprobe: subcommands: spawn | read | str | stack | con | hp | ownerlvl | ea | eastatus | hostile | vit | cleanup")
