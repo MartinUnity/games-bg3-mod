@@ -2,45 +2,20 @@
 
 ## Open right now
 
-- **BETA REPORT ROOT-CAUSED + LOOT BAND REDESIGN SPEC AGREED (2026-12-30, branch
-  `docs-loot-redesign`, NO code changed yet).** Tester (host lvl6) looted 14x wyvern poison
-  + 12x lightning arrows off a humanoid group (1x lvl8, 1x lvl4, 8x lvl1). Root cause:
-  `supportSlot`'s pool band follows GROUP TIER, not member level — at host lvl6 the
-  equip-tier floor (base>=6 → tier>=3) pushes every wild tier-2/3 member to band 3
-  (melee = wyvern pool, ranged = lightning pool); sim of the real `Equip.lua` proves
-  mlvl 1 and mlvl 8 get identical distributions. Donor channel ruled out (wyvern in 5
-  vanilla tables, none wired to donors; lightning in NO vanilla table). Owner agreed spec
-  in **`docs/loot-redesign.md`**: D1 cumulative bands uniform-over-union, D2 member-level
-  clamp kept (ceiling = min(group band, member band)), D3 casters 0–1 scrolls, D4 pool
-  curation (basic poison → band 1, serpent+drow → band 2, malice up, lightning band 3
-  only), D5 `pickFromPool` best-of-K so lvl1 mobs become filler only. Engine `ValueLevel`
-  data (local in `bg3-vanilla-data`) confirms the curation calls (serpent VL4, malice VL7
-  Rare); lightning is VL2 but owner ruled it band 3 on dangerousness. **Update 2026-12-31:
-  wiki dumps arrived; `tools/gen_loot_curation_csv.py` built → `tools/db_loot.csv`
-  curation sheet (308 rows, 270 joined, 4 curation columns keep/band/overriden_valuelevel/
-  slot pre-filled with current placement; regeneration preserves owner edits). Owner
-  curates malice/crawler/all rows in the sheet; D1 cumulative extended to POTION_POOLS.
-  Findings in loot-redesign §4 (Simple Toxin = distinct grenade-form item; wiki confirms
-  toxins throwable as grenades; Wyvern Toxin listed "Unobtainable" on wiki yet in our
-  pools; Scroll of Chromatic Orb in our pools but not on the wiki list). Next: owner
-  curation pass on `tools/db_loot.csv`, then implement D1–D5 + sim tests per
-  loot-redesign §7. Phase-2 loot-budget idea parked in backlog.
-- **D1–D5 IMPLEMENTED (2026-12-31, branch `docs-loot-redesign`, NOT built/installed/
-  released).** Owner curated all 308 rows of `tools/db_loot.csv` (77 keep=yes; multi-band
-  tags; healing potions now IN the pools; Chromatic Orb switched to template GUID
-  d338fcb9…; Chain Lightning/Disintegrate/Sunbeam/old-Chromatic-Orb keep=no). Confirmed
-  semantics: deduped uniform union draw (only an item's MIN band tag affects availability)
-  + potion count unchanged. Built `tools/build_loot_pools.py` → generated
-  `Server/LootPools.lua`; rewrote Equip.lua supportSlot/potion draws (memberBand clamp,
-  drawUnion, caster 0-1 scrolls, fail-closed cast cap on generated LOOT_SCROLL_LEVELS);
-  Common.lua pickFromPool is now best-of-K (K=4, tunable) so lvl1-2 mobs are filler only.
-  Gates green: sim_loot_bands.py (50k checks), sim_scroll_levels.py rewritten (18k +
-  registry cross-check), sim_pack_pick patched, sim_support_arrows retired as superseded,
-  lint_lua 0 errors, pytest 147 passed. Owner reviewed + confirmed 2026-12-31: deduped-union
-  semantics (upper band tags inert) and the tunables (PICK_BEST_OF_K=4, caster scroll chance
-  = tier probability) are agreed as-is. Next: pak build/install/playtest/release per
-  release-cycle when he says so (version bump + both variants); phase-2 loot budget
-  (wiki-cost axis) parked in backlog.
+- **v4.9 RELEASE PREPARED (2026-12-31, branch `release/v4.9`, publish authorized by
+  owner).** Loot-band redesign D1–D5 (root cause + spec + implementation history in
+  `docs/loot-redesign.md`; owner-curated pools in `tools/db_loot.csv`) is built and
+  verified: meta.lsx Version64 bumped to 4.9.0.0 (commit `142cbf3`), both variant paks
+  built with `--audit-strict` (audits PASS), extraction/diff verification green (delta
+  vs v4.8.1 = exactly 9 intended entries per variant; `.lsf` diffs proven pure repack
+  artifacts via round-trips; strict audits 0 findings + staged treasure 0/0 on both
+  extracted trees), `install/` refreshed, both release zips assembled + verified, notes
+  in `install/README.md` + `build/v4.9-release/verification.md`. Candidates: Core
+  868,388 B SHA256 `25e9ac34…`, Extended 902,778 B SHA256 `1a529f13…`. Next: push +
+  PR + merge + tag v4.9 + GitHub release (owner say-so given), then profile install
+  needs FRESH owner approval with BG3 closed (ask which variant; previous install was
+  Extended v4.8.1). No live pass for the v4.9 loot changes yet. Phase-2 loot budget
+  (wiki-cost axis) still parked in backlog.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's
