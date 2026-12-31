@@ -1550,7 +1550,7 @@ need owner references / in-game verdicts before tuning:
 - **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
   "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
 
-## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — FEASIBILITY PROVEN (obs044 rounds 1+2, all probes pass); FEATURE BUILD pending owner design decisions (see HANDOVER top entry); mechanism in GOTCHAS §23 + obs044 addenda
+## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — FEATURE BUILT 2026-01-01, all gates green, AWAITING pack + install approval + in-game verification (HANDOVER top entry); owner decisions locked: FULL coverage + floor rounding; mechanism in GOTCHAS §23 + obs044 addenda; history below
 - Wanted: in-game 3-position knob (100% / 25% / 0%) scaling kill XP of the mobs WE
   spawn, mirroring the `Shout_CHAOS_TuneNemesis` pattern (shout + UnlockSpell in
   CHAOS_CONFIG_MENU + Tune.lua dispatch + persisted position — append-only index,

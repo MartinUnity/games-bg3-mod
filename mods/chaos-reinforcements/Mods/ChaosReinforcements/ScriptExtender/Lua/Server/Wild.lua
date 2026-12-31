@@ -415,7 +415,14 @@ end
 -- playtests can confirm the mob actually left the host's feet.
 local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader)
     local ok, created = pcall(function ()
-        local mob = Osi.CreateAtObject(entry.id, host, 1, 0, "", 1)
+        -- XP tier (obs044): XPSpawnWrapped opens the tier's XPReward swap window around
+        -- the spawn (Server/XPTier.lua); absent in sim harnesses -> the plain call.
+        local mob
+        if type(XPSpawnWrapped) == "function" then
+            mob = XPSpawnWrapped(entry, host)
+        else
+            mob = Osi.CreateAtObject(entry.id, host, 1, 0, "", 1)
+        end
         if not mob or mob == "" then
             log("wild: CreateAtObject failed for", entry.id)
             return nil

@@ -2324,6 +2324,12 @@ function RunLoadWork(origin)
     pcall(SweepHumanoidHpGuards, "load")  -- v4.4 obs 027-10: migrate restored humanoids
     pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
     pcall(ReportProbeSpawns)
+    if type(XPApplyChaosEntries) == "function" then
+        -- obs044 XP tier: re-apply the CHAOST session swap at the persisted tier
+        -- (stats reload from the paks on every load; Tune.lua's restore() has already
+        -- run at SessionLoaded, before this +5s/+3s timer fires)
+        pcall(XPApplyChaosEntries, "load")
+    end
 end
 
 local okSub, errSub = pcall(function ()

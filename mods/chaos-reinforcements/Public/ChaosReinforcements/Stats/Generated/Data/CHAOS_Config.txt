@@ -36,5 +36,7 @@ data "Icon" "PassiveFeature_Generic_Info"
 // v4.8.1 (owner 2026-12-30): the five wave knob shouts were removed from the panel (clutter);
 // their UnlockSpell lines go with them. The knobs stay console-driven (!chaos_tune). The
 // panel keeps the nemesis tier + revert tuning shouts.
-data "Boosts" "UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce);UnlockSpell(Shout_CHAOS_TuneNemesis);UnlockSpell(Shout_CHAOS_TuneReset);UnlockSpell(Shout_CHAOS_DespawnAll);"
+// XP tier (owner 2026-01-01, obs044): Shout_CHAOS_TuneXP joins the panel - Full /
+// Quarter / None kill-XP control for the engine's spawns (Server/XPTier.lua).
+data "Boosts" "UnlockSpell(Shout_CHAOS_Wilds);UnlockSpell(Shout_CHAOS_Reinforce);UnlockSpell(Shout_CHAOS_TuneNemesis);UnlockSpell(Shout_CHAOS_TuneReset);UnlockSpell(Shout_CHAOS_DespawnAll);UnlockSpell(Shout_CHAOS_TuneXP);"
 data "StatusPropertyFlags" "DisableOverhead;DisableCombatlog"

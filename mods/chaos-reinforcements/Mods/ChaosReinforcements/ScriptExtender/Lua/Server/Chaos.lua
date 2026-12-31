@@ -177,7 +177,14 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
         -- (the pre-2026-11-01 belief that args 3/4 were offsets), so every reinforcement
         -- spawn got _Temporary = 1..3 and PlaySpawn = 1..3 instead of flags. Now matches
         -- the wild engine: temporary actor, no play-spawn animation.
-        local created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
+        -- XP tier (obs044): XPSpawnWrapped opens the tier's XPReward swap window around
+        -- the spawn (Server/XPTier.lua); absent in sim harnesses -> the plain call.
+        local created
+        if type(XPSpawnWrapped) == "function" then
+            created = XPSpawnWrapped(entry, anchor)
+        else
+            created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
+        end
         if created and created ~= "" then
             -- NO Osi.SetLevel here (game hard-crash 2026-11-01: SetLevel faulted inside
             -- bg3se OsirisWrappers::CallWrapper -> bg3.exe; pcall cannot survive engine

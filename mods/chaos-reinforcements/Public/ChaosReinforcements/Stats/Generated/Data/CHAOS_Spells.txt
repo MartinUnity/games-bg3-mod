@@ -53,6 +53,28 @@ data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
 data "CinematicArenaFlags" "Ignore"
 data "Sheathing" "DontChange"
 
+// XP tier (owner 2026-01-01, obs044; beta-tester request): cast = one step Full ->
+// Quarter -> None, wraps back to Full. Scales the KILL XP of the mobs the engine
+// spawns (Server/XPTier.lua swaps the victim stats' XPReward GUID around spawns;
+// mechanism proven in-game obs044 rounds 1-3, docs/GOTCHAS.md §23). Full = 100%
+// (default, current behavior), Quarter = 25% floor-rounded, None = 0% (battles +
+// loot only, for purists). Read via Tune.lua TuneXPTier(); tier changes re-apply
+// through XPOnTierChanged. Quest/exploration XP and vanilla campaign mobs are
+// never affected; mobs already alive keep the rate they spawned with.
+new entry "Shout_CHAOS_TuneXP"
+type "SpellData"
+data "SpellType" "Shout"
+data "AIFlags" "CanNotUse"
+data "TargetConditions" "Self()"
+data "Icon" "PassiveFeature_BlessingsOfKnowledge"
+data "DisplayName" "hd208fa0fg698fg4e58gb6a2g32f272cd5f72;1"
+data "Description" "ha1b40b3dg51cbg4c87g9befg6d58e66b5e7c;1"
+data "Cooldown" "OncePerTurn"
+data "VerbalIntent" "Utility"
+data "SpellFlags" "ImmediateCast;Stealth;Invisible;NoCameraMove"
+data "CinematicArenaFlags" "Ignore"
+data "Sheathing" "DontChange"
+
 new entry "Shout_CHAOS_TuneReset"
 type "SpellData"
 data "SpellType" "Shout"

@@ -26,6 +26,13 @@
 -- !chaos_tune_next); only the CastedSpell dispatch lost those five spells. The panel
 -- keeps Shout_CHAOS_TuneNemesis + Shout_CHAOS_TuneReset.
 --
+-- XP tier (owner 2026-01-01, beta-tester request, obs044): the "xp" knob below -
+-- Shout_CHAOS_TuneXP cycles Full / Quarter / None - scales the KILL XP of the mobs
+-- the engine spawns. Like the nemesis tier it is NOT a diffProfile() factor: the
+-- semantics live in Server/XPTier.lua (XPReward GUID swaps), read via TuneXPTier().
+-- Tier changes re-apply the swaps through the guarded XPOnTierChanged() hooks in
+-- stepKnob / resetTune / the !chaos_tune console below.
+--
 -- Why this is cheap to build: EVERY wave decision re-reads diffProfile() at roll
 -- time - Chaos.lua/Wild.lua never cache it - so wrapping that ONE function changes the
 -- whole engine mid-fight, next roll onward. No stats repack, no restart.
@@ -71,6 +78,17 @@ TUNE_KNOBS = {
         label = "nemesis tier", spell = "Shout_CHAOS_TuneNemesis",
         values = { -2, 0, 2, 0 }, defaultValue = 0,   -- idx 4 = Off (value unused)
         labels = { "Easy", "Normal", "Hard", "Off" },
+    },
+    -- XP tier (owner 2026-01-01, obs044; beta-tester request): kill XP of the mobs
+    -- the engine spawns - Full (100%, default) / Quarter (25%, floor) / None (0%).
+    -- POSITION INDICES ARE PERSISTED (xp=<idx>) - append-only, never reorder.
+    -- The values column is a display anchor only (defaultIndex matches defaultValue
+    -- against it); the actual semantics live in Server/XPTier.lua (tier GUID swaps),
+    -- read via TuneXPTier() - not merged into diffProfile() like the wave knobs.
+    xp = {
+        label = "xp tier", spell = "Shout_CHAOS_TuneXP",
+        values = { 1, 0.25, 0 }, defaultValue = 1,   -- idx 1 = Full = current behavior
+        labels = { "Full", "Quarter", "None" },
     },
 }
 TUNE_RESET_SPELL = "Shout_CHAOS_TuneReset"
@@ -144,7 +162,7 @@ end
 function tuneSummaryLine(tier)
     tier = tier or difficultyTier()
     local parts = {}
-    for _, knob in ipairs({ "chance", "round", "ladder", "odds", "size", "nemesis" }) do
+    for _, knob in ipairs({ "chance", "round", "ladder", "odds", "size", "nemesis", "xp" }) do
         local mark = (TUNE[tier] and TUNE[tier][knob]) and "*" or ""
         parts[#parts + 1] = TUNE_KNOBS[knob].label .. " " .. mark .. valueText(tier, knob)
     end
@@ -198,6 +216,12 @@ end
 -- 4 = Off (v4.8.1 - the team is fully inert, see Nemesis.lua nemTierOff).
 function TuneNemesisTier()
     return chosenIndex(difficultyTier(), "nemesis")
+end
+
+-- XPTier.lua reads the XP tier at spawn/apply time (guarded there for sim
+-- harnesses that do not load Tune.lua): 1 = Full (default), 2 = Quarter, 3 = None.
+function TuneXPTier()
+    return chosenIndex(difficultyTier(), "xp")
 end
 
 -- v4.8.1 (owner 2026-12-30): the Nemesis Tier shout's NAME carries the current setting
@@ -301,6 +325,9 @@ local function stepKnob(knob, caster)
     Announce("Chaos " .. spec.label .. ": " .. valueText(tier, knob)
         .. (tuned and " [tuned]" or " [default]") .. " - " .. tuneSummaryLine(tier))
     if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
+    if knob == "xp" and type(XPOnTierChanged) == "function" then
+        pcall(XPOnTierChanged, "step")   -- re-apply the XP swaps at the new tier (XPTier.lua)
+    end
 end
 
 local function resetTune(caster)
@@ -315,6 +342,9 @@ local function resetTune(caster)
     log("tune: reverted to", tier, "defaults", caster and ("(cast by " .. tostring(caster) .. ")") or "")
     Announce("Chaos: tuning reverted to " .. tier .. " defaults - " .. tuneSummaryLine(tier))
     pushNemesisTitle()   -- v4.8.1: the reset moves the nemesis tier too
+    if type(XPOnTierChanged) == "function" then
+        pcall(XPOnTierChanged, "reset")   -- the reset moves the xp tier back to Full too
+    end
 end
 
 -- spell -> knob dispatch (v4.8.1: only knobs that still HAVE a panel shout - the wave
@@ -353,7 +383,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     local tier = difficultyTier()
     if not knob then
         log("tune (" .. tier .. "):", tuneSummaryLine(tier))
-        log("usage: !chaos_tune <chance|round|ladder|odds|size|nemesis> [index] " ..
+        log("usage: !chaos_tune <chance|round|ladder|odds|size|nemesis|xp> [index] " ..
             "(no index = one step up, wraps) | !chaos_tune reset")
         for k, spec in pairs(TUNE_KNOBS) do
             log("  ", k, "= " .. spec.label .. ":",
@@ -364,7 +394,7 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     end
     if knob == "reset" then resetTune(nil) return end
     if not TUNE_KNOBS[knob] then
-        log("tune: unknown knob", knob, "- try chance|round|ladder|odds|size|nemesis|reset")
+        log("tune: unknown knob", knob, "- try chance|round|ladder|odds|size|nemesis|xp|reset")
         return
     end
     if value == nil then
@@ -387,10 +417,13 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     markChanged(tier)
     log("tune:", knob, "set to index", idx, "=", valueText(tier, knob))
     if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
+    if knob == "xp" and type(XPOnTierChanged) == "function" then
+        pcall(XPOnTierChanged, "console")   -- re-apply the XP swaps at the new tier
+    end
 end)
 Ext.RegisterConsoleCommand("chaos_tune_next", function (cmd, knob)
     if not TUNE_KNOBS[knob] then
-        log("usage: !chaos_tune_next chance|round|ladder|odds|size|nemesis")
+        log("usage: !chaos_tune_next chance|round|ladder|odds|size|nemesis|xp")
         return
     end
     stepKnob(knob, nil)

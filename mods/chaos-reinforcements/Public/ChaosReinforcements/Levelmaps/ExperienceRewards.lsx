@@ -23,6 +23,30 @@
 					<attribute id="RewardType" type="uint8" value="0" />
 					<attribute id="UUID" type="guid" value="563ec299-8489-4373-bc00-a055975c6bc8" />
 				</node>
+				<!-- XP-tier feature node (2026-01-01, feat-xp-probe): the 25% tier.
+				     floor(1/4 x SharedDev extended Miniboss L1-12
+				     20/40/50/100/150/230/280/350/500/640/800/1000) — owner decision
+				     2026-01-01: floor (never pays above 25%). Same shape as Miniboss:
+				     LevelSource=1, RewardType=0 (kill reward), L1-12 columns.
+				     Referenced by Server/XPTier.lua at the Quarter tier. -->
+				<node id="ExperienceReward">
+					<attribute id="Level1" type="uint32" value="5" />
+					<attribute id="Level10" type="uint32" value="160" />
+					<attribute id="Level11" type="uint32" value="200" />
+					<attribute id="Level12" type="uint32" value="250" />
+					<attribute id="Level2" type="uint32" value="10" />
+					<attribute id="Level3" type="uint32" value="12" />
+					<attribute id="Level4" type="uint32" value="25" />
+					<attribute id="Level5" type="uint32" value="37" />
+					<attribute id="Level6" type="uint32" value="57" />
+					<attribute id="Level7" type="uint32" value="70" />
+					<attribute id="Level8" type="uint32" value="87" />
+					<attribute id="Level9" type="uint32" value="125" />
+					<attribute id="LevelSource" type="uint8" value="1" />
+					<attribute id="Name" type="FixedString" value="CHAOS_XP_QUARTER" />
+					<attribute id="RewardType" type="uint8" value="0" />
+					<attribute id="UUID" type="guid" value="7a45e11f-7a43-4d45-bdfc-d2c0529916a3" />
+				</node>
 			</children>
 		</node>
 	</region>

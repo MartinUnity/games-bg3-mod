@@ -2047,3 +2047,19 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   stayed valid only because every mob had snapshotted first). Pattern:
   Nemesis.lua fleePoll's generation counter; sim regression test in
   tools/sim_xpprobe.py (validated against unfixed code).
+- ⚠️ obs044 round 3 (log 044-3-limit-xp-options.log): the stats snapshot is
+  ASYNC — restoring the entry IMMEDIATELY after CreateAtObject returns makes
+  the mob pay its ORIGINAL rate (van zero fast / van custom fast both paid the
+  Pack L1 baseline +3 instead of +0/+7). Swap windows therefore need a short
+  DELAYED restore (feature default 2000 ms, XPTier.lua XP_WINDOW_MS; ~1 s
+  actor settle time per obs#018). Overlapping windows on the same entry need
+  a refcount (capture the original only on the first open; restore when the
+  last close lands) or a later window captures the tier GUID as its
+  'original' and leaves the entry swapped forever. XPTier.lua's close timers
+  carry NO generation guard on purpose: the refcount + a window-table
+  identity check (a stale timer no-ops when its table is no longer the live
+  window) is the correctness mechanism — a gen guard would strand counts and
+  leave an entry swapped forever; force-close on LevelGameplayStarted + tier
+  change clears the table so stranded timers become no-ops. Sim:
+  tools/sim_xptier.py (stale-timer identity, refcount overlap, throw/arm-
+  failure no-strand).

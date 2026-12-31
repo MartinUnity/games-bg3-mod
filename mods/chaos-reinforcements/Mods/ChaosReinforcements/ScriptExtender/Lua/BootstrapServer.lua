@@ -71,6 +71,7 @@ Ext.Require("Server/Equip.lua")
 Ext.Require("Server/Flavor.lua")
 Ext.Require("Server/Toggle.lua")
 Ext.Require("Server/Tune.lua")     -- wraps diffProfile(): live number tuning, must load before the engines
+Ext.Require("Server/XPTier.lua")   -- obs044: XP-tier knob (kill-XP scaling of our spawns); reads TuneXPTier(), hooks the spawn sites via XPSpawnWrapped
 Ext.Require("Server/Chaos.lua")
 Ext.Require("Server/Wild.lua")
 Ext.Require("Server/Nemesis.lua")   -- recurring named rival party (roster + forced spawn)
