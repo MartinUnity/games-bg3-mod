@@ -36,9 +36,11 @@
   Common.lua pickFromPool is now best-of-K (K=4, tunable) so lvl1-2 mobs are filler only.
   Gates green: sim_loot_bands.py (50k checks), sim_scroll_levels.py rewritten (18k +
   registry cross-check), sim_pack_pick patched, sim_support_arrows retired as superseded,
-  lint_lua 0 errors, pytest 147 passed. Next: owner review of the deduped-union consequence
-  (upper band tags are inert) + K=4 tunable, then pak build/install/release per
-  release-cycle when he says so.
+  lint_lua 0 errors, pytest 147 passed. Owner reviewed + confirmed 2026-12-31: deduped-union
+  semantics (upper band tags inert) and the tunables (PICK_BEST_OF_K=4, caster scroll chance
+  = tier probability) are agreed as-is. Next: pak build/install/playtest/release per
+  release-cycle when he says so (version bump + both variants); phase-2 loot budget
+  (wiki-cost axis) parked in backlog.
 - **BETA-TESTER REPORT INVESTIGATED — "Sussur Tree Bark" looted off our mobs: NOT
   reproducible from vanilla + our pak (2026-12-30, branch `docs-donor-treasures`).**
   The item is `QUEST_FOR_SussurBark` (display name verified via the game's
