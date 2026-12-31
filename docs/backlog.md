@@ -1483,7 +1483,7 @@ need owner references / in-game verdicts before tuning:
   spawning inside geometry (the half-in/half-out split came from per-member
   `AppearAtPosition` fallback solves, which center-only gating cannot fully catch).
 
-## OBS042 scaling follow-ups (parked 2026-12-31, feat-scale-probe)
+## OBS042 scaling follow-ups (parked 2026-12-31, feat-scale-probe; owner reviews done same day)
 
 - **Round-2 mini-probe** (needs rebuild+reinstall): fresh-mob `eastatus` (status-Boost
   UnlockPassive — first run was confounded by a prior AddPassive in the same session);
@@ -1492,21 +1492,23 @@ need owner references / in-game verdicts before tuning:
   component scan with error logging (first run failed silently — pcall swallowed it);
   per-instance Vitality write feasibility (owner's HP-lever idea; Ext.Stats.Get reads
   entry.Vitality fine but a per-mob write is unknown).
-- **CSV scale_prio column**: plumbing (csv_to_threat.py -> tools/db_scale_prio.txt ->
-  build_creature_db.py sp/ss/st emission) in progress; the column header still needs
-  adding to curation/pool-evidence.csv (owner's file, uncommitted edits present) plus
-  owner values for exception mobs.
+- **CSV scale_prio column — plumbing DONE 2026-12-31** (commit 442fa52); header added
+  to curation/pool-evidence.csv in the working tree (uncommitted, alongside the
+  owner's blocklist marks — owner commits both together). Owner playtest plan: stick
+  to auto-derive defaults up to ~lvl 8-10, take notes, then curate exceptions here.
+  Remaining: owner values for exception mobs.
 - **Budget coupling precision**: spent accumulators coupled (Chaos.lua pack loop,
   Wild.lua pool mode) but pick-fitting (pickFromPool maxCost) stays uncoupled ->
   bounded overshoot of at most one mob per wave; mixed-type wild pools (neutral/themed)
   couple by dominant etype. Review after first playtest.
-- **Knob review**: HP band 40+ (CHAOS_SCALE_HP_6) and cost x3.0 were added beyond the
-  accepted 25+ top band so scaling does not flatline before the lvl-50 cap — owner
-  confirm or revert. EA floor host 5 grants ExtraAttack to ALL non-humanoids (doubles
-  their attack output) — the most sensitive knob; GATES bans native ea below host 5.
-- **obs037 broken logfile link**: the obs042 capture was saved under obs037's logfile
-  name (037-minted-...-tag-rid.log); the original install-4 log may have been
-  overwritten (disposable-text is gitignored, no build/ copy) — owner decision:
-  repoint obs037's logfile: line at a surviving 037-* file or mark it lost.
+- **Knob review — RESOLVED 2026-12-31**: owner approved the HP band 40+ (HP_6, cost
+  x3.0) addition; EA groundrules implemented per owner ruling — casters (non-str/dex
+  primary) never get EA, physical attackers roll 50% at host 5 +10%/level, guaranteed
+  from host 10 (knobs SCALE_EA_CHANCE_BASE/STEP; sim checks the curve).
+- **obs037 broken logfile link — RESOLVED 2026-12-31 (owner ruling: consider it
+  lost, historical only).** The obs042 capture had been saved under obs037's
+  logfile name; the original install-4 log is unrecoverable (disposable-text is
+  gitignored, no build/ copy). observations_playing.md #037 now carries a LOST
+  note instead of the broken logfile: line; link-log.py --check is clean.
 - **Probe hygiene**: ScaleProbe.lua vit scan swallows errors (silent pcall); always run
   !chaos_scaleprobe cleanup (probe boar left alive in the save).

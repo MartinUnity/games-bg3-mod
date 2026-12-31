@@ -52,6 +52,21 @@ def main():
     check(points_max is not None and 0 < points_max <= 31, f"SCALE_POINTS_MAX sane ({points_max})")
     check(ea_min is not None and ea_min >= 5,
           f"SCALE_EA_MIN_HOST >= 5, aligned with the GATES native-ea ban ({ea_min})")
+
+    def fconst(name):
+        m = re.search(rf"^{name}\s*=\s*([\d.]+)", lua, re.M)
+        return float(m.group(1)) if m else None
+
+    ea_base = fconst("SCALE_EA_CHANCE_BASE")
+    ea_step = fconst("SCALE_EA_CHANCE_STEP")
+    check(ea_base is not None and 0 < ea_base <= 1,
+          f"SCALE_EA_CHANCE_BASE in (0,1] ({ea_base})")
+    check(ea_step is not None and ea_step > 0, f"SCALE_EA_CHANCE_STEP > 0 ({ea_step})")
+    if None not in (ea_base, ea_step, ea_min):
+        check(ea_base + ea_step * (10 - ea_min) >= 1.0,
+              f"EA chance guaranteed by host 10 (reaches {ea_base + ea_step * (10 - ea_min):.2f})")
+    check('p == "str" or p == "dex"' in lua,
+          "EA caster exclusion (str/dex primary only) present in applyLevelScale")
     check(len(weights) == 3 and abs(sum(weights) - 1.0) < 1e-9,
           f"SCALE_PRIO_W sums to 1.0 ({weights})")
 
@@ -114,7 +129,7 @@ def main():
         order = sorted(off, key=lambda k: -off[k])
         return order[0], "con", order[1]
 
-    print("\nhost | pts | costX | playerHP(d8) | " +
+    print("\nhost | pts | costX | EA% | playerHP(d8) | " +
           " | ".join(f"{n}:HP / atk+" for n, *_ in ARCH))
     for host in (1, 3, 5, 9, 12, 15, 20, 25, 30, 40, 50):
         pts = max(0, min(points_max, host - 2))
@@ -134,7 +149,10 @@ def main():
             band = band_for(host, hp_rows)
             ehp = hp_expect(entries[band], hp) if band else hp
             cells.append(f"{name}:{ehp:.0f} / +{atk}")
-        print(f"{host:4} | {pts:3} | {cost:5} | {php:12} | " + " | ".join(cells))
+        ea_ch = 0.0
+        if None not in (ea_base, ea_step, ea_min) and host >= ea_min:
+            ea_ch = min(1.0, ea_base + ea_step * (host - ea_min))
+        print(f"{host:4} | {pts:3} | {cost:5} | {ea_ch*100:3.0f}% | {php:12} | " + " | ".join(cells))
 
     print("\n" + ("ALL CHECKS PASS" if not failures else f"{len(failures)} FAILURES"))
     return 1 if failures else 0

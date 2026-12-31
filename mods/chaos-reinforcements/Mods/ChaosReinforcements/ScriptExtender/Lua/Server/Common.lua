@@ -512,6 +512,9 @@ end
 SCALE_POINTS_MAX = 20          -- stat points cap; points = clamp(host-2, 0, MAX)
 SCALE_EA_MIN_HOST = 5          -- ExtraAttack grant floor (SENSITIVE knob: native ea is
                                -- banned below host 5 by GATES ("TPK fuel") - keep aligned)
+SCALE_EA_CHANCE_BASE = 0.5     -- owner groundrule 2026-12-31: per-mob EA roll chance at
+SCALE_EA_CHANCE_STEP = 0.1     -- the floor host (50% at lvl5), +10% per level above it,
+                               -- guaranteed from host 10+. Casters never get EA (below).
 SCALE_HP_BANDS = {             -- descending host floors -> generated status (host 1-4: none)
   { 40, "CHAOS_SCALE_HP_6" },   -- host 40+ (level cap is 50; added beyond the accepted
   { 25, "CHAOS_SCALE_HP_5" },   -- 25+ top band so scaling does not flatline - owner review)
@@ -604,14 +607,24 @@ function applyLevelScale(guid, entry, base, hint)
   local ea = "no"
   if entry.ea then
     ea = "native"
-  elseif base >= SCALE_EA_MIN_HOST then
+  elseif base >= SCALE_EA_MIN_HOST and (p == "str" or p == "dex") then
+    -- owner groundrule 2026-12-31: casters (wis/cha/int primary) NEVER get EA;
+    -- physical attackers roll a per-mob chance rising with host level.
     local okHas, has = pcall(Osi.HasPassive, guid, "ExtraAttack")
     if okHas and (has == 1 or has == true) then
       ea = "present"
     else
-      local okEA = pcall(Osi.AddPassive, guid, "ExtraAttack")
-      ea = okEA and "granted" or "failed"
+      local chance = math.min(1, SCALE_EA_CHANCE_BASE
+                              + SCALE_EA_CHANCE_STEP * (base - SCALE_EA_MIN_HOST))
+      if math.random() < chance then
+        local okEA = pcall(Osi.AddPassive, guid, "ExtraAttack")
+        ea = okEA and "granted" or "failed"
+      else
+        ea = "rolled-no"
+      end
     end
+  elseif base >= SCALE_EA_MIN_HOST then
+    ea = "caster-skip"
   end
   log("scale: host", base, "pts", points, "->",
       (#applied > 0) and table.concat(applied, ",") or "none",
