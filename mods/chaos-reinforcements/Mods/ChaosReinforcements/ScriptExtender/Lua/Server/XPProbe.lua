@@ -1,58 +1,68 @@
 -- XP-REWARD PROBE (2026-12-31, owner-approved probe-first for the beta tester's
--- XP-tier request; feasibility research: docs/GOTCHAS.md §23, plan + runbook:
--- docs/backlog.md "XP tier knob" entry).
+-- XP-tier request; feasibility research: docs/GOTCHAS.md §23 + obs044 addendum,
+-- plan + runbook: docs/backlog.md "XP tier knob" entry, obs 044 in
+-- docs/disposable-text/observations_playing.md).
 --
 -- Question: can we scale the kill XP OUR spawns grant, via the victim's
 -- Character-stat `XPReward` Guid -> region `ExperienceRewards`
 -- (Public/<Module>/Levelmaps/ExperienceRewards.lsx, flat per-level columns)?
--- All 178 CHAOST_* stats point at vanilla "Miniboss" (206b753f-...: L1-5 =
--- 20/40/50/100/150; obs #018 measured +20 XP per L1 kill = Miniboss Level1).
+--
+-- ROUND 1 RESULTS (obs044, log 044-limit-xp-options.log) — mechanism CONFIRMED:
+--   kill XP = ExperienceRewards[GUID][victim level]; L1 victim paid +20
+--   (Miniboss Level1), L6 victim paid +230 (SharedDev extended Miniboss
+--   Level6=230 — the EFFECTIVE table has L1-12 columns). Award = full amount
+--   to EACH party member. BUT post-spawn entry swaps did NOT change the award
+--   (read-backs proved Zero/custom GUIDs landed; kills paid Miniboss rates) =>
+--   the reward is SNAPSHOTTED AT SPAWN (entity stats copied at creation).
+--
+-- ROUND 2 (this build): swap BEFORE CreateAtObject.
+--   `run <reward> [rung] pre`  — pre-spawn swap on the deterministic CHAOST
+--                                  entry CHAOST_fighter_brute_L<rung>, then
+--                                  spawn, verify via GetStatString, kill,
+--                                  measure, restore. Decisive P1b/P2 retest.
+--   `run <reward> [rung] post` — round-1 behavior (swap after spawn), kept for
+--                                  A/B comparison. DEFAULT when mode omitted.
+--   `van <reward>`             — pre-spawn swap on the VANILLA Boar entry
+--                                  (Pack GUID) around a BOAR_A spawn:
+--                                  full-coverage route test (swap -> spawn ->
+--                                  restore window on shared vanilla entries).
 --
 -- Server-VM console command: !chaos_xpprobe <sub> (registered here, like
 -- !chaos_scaleprobe). Gated by the code-only PROBES_ENABLED global in
 -- Common.lua (OFF in released paks; this branch ships it ON for the probe
 -- session - release prep MUST flip it back).
--- Memory-only: no registry writes, no mod variables, no save impact. The probe
--- mob is a NEUTRAL (SetCanFight 0), untagged, unregistered _Temporary CHAOST
--- team template at the host (same primitive class as the fleetest /
--- scaleprobe controls); vanilla actors are never touched.
+-- Memory-only: no registry writes, no mod variables, no save impact. Probe mobs
+-- are NEUTRAL (SetCanFight 0), untagged, unregistered _Temporary spawns at the
+-- host (fleetest/scaleprobe primitive class); vanilla actors are never touched
+-- except the ~seconds-long entry swap window itself.
 --
--- ⚠️ The swap writes the stats entry GLOBALLY for the ~10 s run window: any
--- other living mob sharing that stats entry pays the probe rate too. Run OUT
--- OF COMBAT with no active spawned teams. The original Guid is always
--- restored at the end of the run (read-back logged); a watchdog force-clears
--- a stuck run (level transition kills timers) and attempts the restore.
+-- ⚠️ The swap writes the stats entry GLOBALLY for the run window: any other
+-- living mob sharing that entry pays the probe rate too, and (pre mode) any
+-- same-type spawn inside the window snapshots the probe rate. Run OUT OF
+-- COMBAT with no active spawned teams. The original Guid is always restored
+-- (read-back logged); a 30 s watchdog force-clears a stuck run (level change
+-- kills timers) and attempts the restore.
 --
 -- Subcommands:
---   status               read-only: host level, party XP fields, reference
---                        entry XPReward, busy/probes state
---   run <reward> [rung]  A/B kill measurement (rung integer 1..12, default 1):
---                        reward = miniboss | zero | boss | combatant | custom
---                        Spawns CHAOST_fighter_brute_L<rung> at the host, reads
---                        its stats entry via Osi.GetStatString, swaps that
---                        entry's XPReward to the reward Guid (Ext.Stats write +
---                        Sync + read-back logged), 1-HP setup, hands-free
---                        auto-kill, polls every DB_Players member's
---                        entity.Experience.TotalExperience at kill+0.5s/+2s/+5s,
---                        then RESTORES the original Guid and deletes the corpse.
---                        Every step is logged.
---   help                 subcommand list
+--   status                        read-only: host level, party XP fields,
+--                                 reference entry XPReward, busy/probes state
+--   run <reward> [rung] [pre|post] A/B kill measurement (rung integer 1..12,
+--                                 default 1; mode default post):
+--                                 reward = miniboss | zero | boss | combatant | custom
+--   van <reward>                  vanilla-template measurement (BOAR_A, stats
+--                                 entry "Boar", pre-spawn swap)
+--   help                          subcommand list
 --
--- Probe mapping (P1-P3 of the plan):
---   P1 runtime swap works:  run zero 1  -> expect +0 XP
---                           (control: run miniboss 1 -> expect +20 at host L1)
---   P2 mod-pak node merges: run custom 1 -> expect +7 XP (CHAOS_XP_PROBE node
---                           shipped in this pak's Levelmaps/ExperienceRewards.lsx)
---   P3 victim level > 5?:   run miniboss 6 / 8 / 12 vs rung 1 at the SAME host
---                           level (Miniboss columns stop at L5: +0 = absent
---                           columns pay nothing, +150 = clamp to L5, anything
---                           else = other semantics; host level is logged per run)
+-- Every run: spawns a neutral probe mob at the host, 1-HP setup, hands-free
+-- auto-kill, polls every DB_Players member's entity.Experience.TotalExperience
+-- at kill+0.5s/+2s/+5s, then RESTORES the original Guid and deletes the corpse.
+-- All steps logged.
 --
 -- Read/write patterns lifted from proven code: fleetest spawn/1-HP/auto-kill
--- (Nemesis.lua), entity.Experience fields (GOTCHAS §8, obs #018-2),
--- factGuids DB_Players (Common.lua), GetStatString/GetLevel (ScaleProbe
--- proven-query list), Ext.Stats Get/write/Sync (SE vendor doc "Stats").
--- Never == nil an SE object: type()/truthiness only (GOTCHAS landmine).
+-- (Nemesis.lua), entity.Experience fields (GOTCHAS §8, obs #018-2), factGuids
+-- DB_Players (Common.lua), GetStatString/GetLevel (ScaleProbe proven-query
+-- list), Ext.Stats Get/write/Sync (SE vendor doc "Stats"). Never == nil an SE
+-- object: type()/truthiness only (GOTCHAS landmine).
 
 local XP_REWARD_GUIDS = {
     miniboss  = "206b753f-bc3b-46af-98b9-0c711d98c678",   -- vanilla Miniboss (our CHAOST default)
@@ -62,6 +72,9 @@ local XP_REWARD_GUIDS = {
     custom    = "563ec299-8489-4373-bc00-a055975c6bc8",   -- CHAOS_XP_PROBE node shipped in this pak
 }
 local XP_PROBE_BUILD = "fighter_brute"
+local XP_VAN_TEMPLATE = "BOAR_A_b9186958-8507-4076-ade5-0a3b43763997"  -- ScaleProbe's boar
+local XP_VAN_STAT = "Boar"                                             -- BOAR_A's Stats attribute (vanilla Shared.lsx)
+local XP_VAN_ORIGINAL = "c1d87aaa-7548-44da-b9dd-d17b027a3885"         -- Pack = Boar entry's vanilla XPReward
 local XP_SETTLE_MS = 1000                    -- fresh actors read HP=-1 until settled (obs #018)
 local XP_KILL_MS = 1500                      -- auto-kill delay after the settle/swap step
 local XP_POLL_MS = { 500, 2000, 5000 }       -- XP read-backs relative to the kill
@@ -166,7 +179,29 @@ local function xpSwap(statName, targetGuid)
     return okW, original, readback
 end
 
--- restore helper shared by the normal end-of-run path and the watchdog
+-- swap + capture the pending restore. fallbackGuid = known original when the
+-- read is unreadable (CHAOST_ entries all ship Miniboss; Boar ships Pack).
+local function xpArmSwap(statName, targetGuid, fallbackGuid)
+    local okW, orig = xpSwap(statName, targetGuid)
+    if okW then
+        local original = orig or fallbackGuid
+        if original then
+            xpPending = { stat = statName, guid = original }
+            if not orig then
+                log("xpprobe: original unreadable - restore uses the known fallback", original)
+            end
+        else
+            log("xpprobe: WARNING original unreadable and no fallback - no safe restore;",
+                "check !chaos_xpprobe status and fix manually")
+        end
+    else
+        log("xpprobe: swap failed - kill still measures the UNSWAPPED rate")
+    end
+    return okW
+end
+
+-- restore helper shared by the normal end-of-run path, spawn-failure path and
+-- the watchdog
 local function xpRestore(tag)
     if xpPending then
         local okW = xpSwap(xpPending.stat, xpPending.guid)
@@ -178,43 +213,49 @@ local function xpRestore(tag)
     end
 end
 
-function XPProbeRun(rewardName, rungArg)
-    local target = XP_REWARD_GUIDS[rewardName]
-    if not target then
-        log("xpprobe: unknown reward '", xpSafe(rewardName),
-            "' - try: miniboss zero boss combatant custom")
-        return
+-- shared measurement tail: 1-HP setup -> auto-kill -> XP polls -> restore ->
+-- corpse cleanup. label = free-text run identifier for the COMPLETE line.
+local function xpMeasureTail(host, mob, before, label)
+    local hp, hpSrc = xpReadHp(mob)
+    if hp and hp > 1 then
+        pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
+        log("xpprobe: damaged to 1 HP (", hp, "->1 via", hpSrc or "?", ")")
+    else
+        log("xpprobe: HP not ready (", xpSafe(hp), ") - auto-kill uses 999999")
     end
-    local rung = tonumber(rungArg) or 1
-    if rung < 1 or rung > 12 or rung ~= math.floor(rung) then
-        log("xpprobe: rung must be an integer 1..12, got", xpSafe(rungArg))
-        return
-    end
-    if xpBusy then
-        log("xpprobe: BUSY - a run is already in flight; wait for RUN COMPLETE")
-        return
-    end
-    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
-    if not host or host == "" then log("xpprobe: no host character") return end
-    local okP, px, py, pz = pcall(Osi.GetPosition, host)
-    if not okP or type(px) ~= "number" then log("xpprobe: host position unreadable") return end
-    local list = CHAOS_TEAMS and CHAOS_TEAMS[XP_PROBE_BUILD]
-        and CHAOS_TEAMS[XP_PROBE_BUILD][rung]
-    if not list or #list == 0 then
-        log("xpprobe: no", XP_PROBE_BUILD, "template at rung", rung)
-        return
-    end
-    local templateId = list[1]
-    local okL, hlvl = pcall(Osi.GetLevel, host)
-    xpBusy = true
-    log("xpprobe: RUN reward=", rewardName, "rung=", rung,
-        "hostLevel=", (okL and xpSafe(hlvl) or "?"), "template=", templateId)
-    log("xpprobe: WARNING stats entry swapped GLOBALLY for ~10 s - out of combat, no active teams")
+    pcall(Ext.Timer.WaitForRealtime, XP_KILL_MS, function ()
+        pcall(Osi.ApplyDamage, mob, 999999, "Bludgeoning", host)
+        log("xpprobe: auto-kill sent (999999 bludgeoning)")
+        for _, ms in ipairs(XP_POLL_MS) do
+            local delay = ms   -- per-iteration capture for the closure
+            pcall(Ext.Timer.WaitForRealtime, delay, function ()
+                local okD, dead = pcall(Osi.IsDead, mob)
+                log("xpprobe: @kill+", delay, "ms IsDead=",
+                    (okD and xpSafe(dead) or "threw"),
+                    "| XP delta:", xpDelta(before, xpSnap()))
+            end)
+        end
+        pcall(Ext.Timer.WaitForRealtime, XP_RESTORE_MS, function ()
+            xpRestore("end-of-run")
+            local okX, xerr = pcall(Osi.RequestDeleteTemporary, mob)
+            log("xpprobe: corpse cleanup ok=", xpSafe(okX),
+                (not okX and xerr) and xpSafe(xerr) or "")
+            xpBusy = false
+            log("xpprobe: RUN COMPLETE -", label, "- read the XP delta lines above")
+        end)
+    end)
+end
+
+-- spawn + verify + measure. mode "pre": caller already swapped statNamePre
+-- before CreateAtObject (round-2 decisive path); mode "post": swap after spawn
+-- using the GetStatString read (round-1 behavior, A/B control).
+local function xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode, label)
     local before = xpSnap()
     log("xpprobe: party XP before:", xpDump(before))
     local okC, mob = pcall(Osi.CreateAtObject, templateId, host, 1, 0, "", 1)
     if not okC or not mob or mob == "" then
         log("xpprobe: CreateAtObject FAILED -", xpSafe(mob))
+        if mode == "pre" then xpRestore("spawn-failed") end
         xpBusy = false
         return
     end
@@ -234,57 +275,83 @@ function XPProbeRun(rewardName, rungArg)
         local okML, mlvl = pcall(Osi.GetLevel, mob)
         log("xpprobe: mob", xpSafe(mob), "| stats entry:", statName or "UNREADABLE",
             "| mob level:", (okML and xpSafe(mlvl) or "?"))
-        if statName then
-            local okW, orig = xpSwap(statName, target)
-            if okW then
-                if orig then
-                    xpPending = { stat = statName, guid = orig }
-                elseif statName:find("^CHAOST_") then
-                    -- original unreadable but the write landed: every CHAOST_*
-                    -- entry ships pointing at Miniboss (verified 2026-12-31),
-                    -- so that is the safe restore fallback
-                    xpPending = { stat = statName, guid = XP_REWARD_GUIDS.miniboss }
-                    log("xpprobe: original unreadable - restore falls back to Miniboss (CHAOST_ default)")
-                else
-                    log("xpprobe: WARNING original unreadable on a non-CHAOST_ entry -",
-                        "no safe restore; check !chaos_xpprobe status and fix manually")
-                end
+        if mode == "pre" then
+            if statName and statNamePre and statName ~= statNamePre then
+                log("xpprobe: WARNING pre-swapped entry", statNamePre,
+                    "but the mob reports", statName, "- award may not follow the swap")
             else
-                log("xpprobe: swap failed - kill still measures the UNSWAPPED rate")
+                log("xpprobe: pre-swap verified - mob stats entry matches the swapped entry")
             end
+        elseif statName then
+            xpArmSwap(statName, target, nil)
         else
             log("xpprobe: no stats name - kill measures the UNSWAPPED rate")
         end
-        local hp, hpSrc = xpReadHp(mob)
-        if hp and hp > 1 then
-            pcall(Osi.ApplyDamage, mob, hp - 1, "Bludgeoning", host)
-            log("xpprobe: damaged to 1 HP (", hp, "->1 via", hpSrc or "?", ")")
-        else
-            log("xpprobe: HP not ready (", xpSafe(hp), ") - auto-kill uses 999999")
-        end
-        pcall(Ext.Timer.WaitForRealtime, XP_KILL_MS, function ()
-            pcall(Osi.ApplyDamage, mob, 999999, "Bludgeoning", host)
-            log("xpprobe: auto-kill sent (999999 bludgeoning)")
-            for _, ms in ipairs(XP_POLL_MS) do
-                local delay = ms   -- per-iteration capture for the closure
-                pcall(Ext.Timer.WaitForRealtime, delay, function ()
-                    local okD, dead = pcall(Osi.IsDead, mob)
-                    log("xpprobe: @kill+", delay, "ms IsDead=",
-                        (okD and xpSafe(dead) or "threw"),
-                        "| XP delta:", xpDelta(before, xpSnap()))
-                end)
-            end
-            pcall(Ext.Timer.WaitForRealtime, XP_RESTORE_MS, function ()
-                xpRestore("end-of-run")
-                local okX, xerr = pcall(Osi.RequestDeleteTemporary, mob)
-                log("xpprobe: corpse cleanup ok=", xpSafe(okX),
-                    (not okX and xerr) and xpSafe(xerr) or "")
-                xpBusy = false
-                log("xpprobe: RUN COMPLETE -", rewardName, "rung", rung,
-                    "- read the XP delta lines above")
-            end)
-        end)
+        xpMeasureTail(host, mob, before, label)
     end)
+end
+
+-- shared run validation; returns host, px, py, pz or nil (already logged)
+local function xpRunPreamble(rewardName, rungLabel)
+    local target = XP_REWARD_GUIDS[rewardName]
+    if not target then
+        log("xpprobe: unknown reward '", xpSafe(rewardName),
+            "' - try: miniboss zero boss combatant custom")
+        return nil
+    end
+    if xpBusy then
+        log("xpprobe: BUSY - a run is already in flight; wait for RUN COMPLETE")
+        return nil
+    end
+    local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
+    if not host or host == "" then log("xpprobe: no host character") return nil end
+    local okP, px, py, pz = pcall(Osi.GetPosition, host)
+    if not okP or type(px) ~= "number" then log("xpprobe: host position unreadable") return nil end
+    local okL, hlvl = pcall(Osi.GetLevel, host)
+    xpBusy = true
+    log("xpprobe: RUN", rungLabel, "reward=", rewardName,
+        "hostLevel=", (okL and xpSafe(hlvl) or "?"))
+    log("xpprobe: WARNING stats entry swapped GLOBALLY for the run window - out of combat, no active teams")
+    return target, host, px, py, pz
+end
+
+function XPProbeRun(rewardName, rungArg, mode)
+    local rung = tonumber(rungArg) or 1
+    if rung < 1 or rung > 12 or rung ~= math.floor(rung) then
+        log("xpprobe: rung must be an integer 1..12, got", xpSafe(rungArg))
+        return
+    end
+    mode = (mode == "pre") and "pre" or "post"
+    local target, host, px, py, pz = xpRunPreamble(rewardName,
+        "run " .. xpSafe(mode) .. " rung=" .. rung)
+    if not target then return end
+    local list = CHAOS_TEAMS and CHAOS_TEAMS[XP_PROBE_BUILD]
+        and CHAOS_TEAMS[XP_PROBE_BUILD][rung]
+    if not list or #list == 0 then
+        log("xpprobe: no", XP_PROBE_BUILD, "template at rung", rung)
+        xpBusy = false
+        return
+    end
+    local templateId = list[1]
+    -- deterministic stats entry name: the generator guarantees template
+    -- CHAOST_<build>_L<rung>_<race>_<sex> carries Stats CHAOST_<build>_L<rung>
+    local statNamePre = "CHAOST_" .. XP_PROBE_BUILD .. "_L" .. rung
+    log("xpprobe: template=", templateId, "| pre-swap entry=", statNamePre)
+    if mode == "pre" then
+        xpArmSwap(statNamePre, target, XP_REWARD_GUIDS.miniboss)
+    end
+    xpSpawnAndMeasure(host, px, py, pz, templateId, statNamePre, target, mode,
+        "run " .. rewardName .. " rung " .. rung .. " " .. mode)
+end
+
+function XPProbeVan(rewardName)
+    local target, host, px, py, pz = xpRunPreamble(rewardName, "van (BOAR_A)")
+    if not target then return end
+    log("xpprobe: template=", XP_VAN_TEMPLATE, "| pre-swap entry=", XP_VAN_STAT,
+        "(vanilla original = Pack", XP_VAN_ORIGINAL .. ")")
+    xpArmSwap(XP_VAN_STAT, target, XP_VAN_ORIGINAL)
+    xpSpawnAndMeasure(host, px, py, pz, XP_VAN_TEMPLATE, XP_VAN_STAT, target, "pre",
+        "van " .. rewardName)
 end
 
 function XPProbeStatus()
@@ -305,19 +372,22 @@ function XPProbeStatus()
     end
 end
 
-Ext.RegisterConsoleCommand("chaos_xpprobe", function (_, sub, a2, a3)
+Ext.RegisterConsoleCommand("chaos_xpprobe", function (_, sub, a2, a3, a4)
     if not probesEnabled() then
         log("chaos_xpprobe: probes disabled (PROBES_ENABLED in Common.lua)")
         return
     end
     sub = (type(sub) == "string" and sub ~= "") and sub or "help"
     if sub == "run" then
-        XPProbeRun(a2, a3)
+        XPProbeRun(a2, a3, a4)
+    elseif sub == "van" then
+        XPProbeVan(a2)
     elseif sub == "status" then
         XPProbeStatus()
     else
-        log("xpprobe: usage - !chaos_xpprobe status | run <miniboss|zero|boss|combatant|custom> [rung 1..12]")
-        log("xpprobe: P1 run zero 1 (expect +0) vs control run miniboss 1 (expect +20);",
-            "P2 run custom 1 (expect +7); P3 run miniboss 6/8/12 vs rung 1 at the same host level")
+        log("xpprobe: usage - !chaos_xpprobe status | run <reward> [rung 1..12] [pre|post] | van <reward>")
+        log("xpprobe: rewards: miniboss zero boss combatant custom | pre = swap BEFORE spawn (decisive); post = round-1 behavior")
+        log("xpprobe: round 2: run zero 1 pre (expect +0) vs run miniboss 1 pre (+20); run custom 1 pre (+7);")
+        log("xpprobe: van zero (boar +0 vs Pack baseline) / van custom (+7 at L1) - full-coverage route test")
     end
 end)

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Offline check of the XP-reward probe (Server/XPProbe.lua, feat-xp-probe).
 
+Round 1 (obs044) proved post-spawn swaps do NOT change kill XP (spawn-time
+snapshot); round 2 adds the pre-spawn swap mode and the vanilla-template mode.
 Drives the REAL XPProbe.lua (loaded after the real Common.lua for log()/
 factGuids/probesEnabled and the real TeamTemplates.lua for CHAOS_TEAMS)
-against stubbed Osi/Ext and asserts the run sequence:
+against stubbed Osi/Ext and asserts the run sequences:
   gate OFF -> refusal log, no spawn; bad reward/rung -> refusal, no spawn;
-  run zero 1 -> CreateAtObject(CHAOST_fighter_brute_L1_...) -> settle timer ->
-    GetStatString -> Ext.Stats.Get + XPReward write (zero guid) + Sync +
-    read-back -> 1-HP ApplyDamage -> auto-kill ApplyDamage(999999) ->
-    XP polls log the simulated +20 grant delta -> RESTORE (miniboss guid
-    read-back) -> RequestDeleteTemporary -> RUN COMPLETE; busy guard refuses
-  a second in-flight run; watchdog no-ops after a completed run.
+  run zero 1 (post) -> CreateAtObject -> settle -> GetStatString -> swap ->
+    1-HP -> auto-kill -> XP polls -> RESTORE -> cleanup;
+  run zero 1 pre -> swap Sync BEFORE CreateAtObject -> verify -> kill -> restore;
+  van zero -> Boar entry swapped before a BOAR_A spawn -> restore to Pack;
+  busy guard refuses a second in-flight run; watchdog no-ops after completion.
 Also cross-checks the custom reward Guid in XPProbe.lua against the shipped
 Public/ChaosReinforcements/Levelmaps/ExperienceRewards.lsx node UUID, and
 parse-checks BootstrapServer.lua (the require list that loads the probe).
@@ -143,6 +144,7 @@ Osi.DB_Players = { Get = function () return { "player-guid" } end }
 
 MINIBOSS = "206b753f-bc3b-46af-98b9-0c711d98c678"
 ZERO = "40806669-8c6b-4068-8bc4-07e4981bb020"
+PACK = "c1d87aaa-7548-44da-b9dd-d17b027a3885"
 
 function simResetStats()
     SIM.stats = {
@@ -152,6 +154,10 @@ function simResetStats()
         },
         ["CHAOST_fighter_brute_L6"] = {
             XPReward = MINIBOSS,
+            Sync = function (self) record("Stats.Sync", self.XPReward) end,
+        },
+        ["Boar"] = {
+            XPReward = PACK,
             Sync = function (self) record("Stats.Sync", self.XPReward) end,
         },
     }
@@ -360,6 +366,46 @@ def main():
     check("status: host level + party XP + reference entry logged",
           "hostLevel=" in log and "party XP:" in log and "reference entry" in log,
           log[-200:])
+
+    # ---- pre mode: swap BEFORE spawn (round-2 decisive path) -------------------
+    gg.simResetWorld()
+    gg.simResetCalls()
+    lua("XPProbeRun('zero', '1', 'pre')")
+    calls = gg.simCalls()
+    sync_idx = calls.find("Stats.Sync(40806669-8c6b-4068-8bc4-07e4981bb020)")
+    spawn_idx = calls.find("CreateAtObject(")
+    check("pre: swap Sync lands BEFORE CreateAtObject",
+          0 <= sync_idx < spawn_idx, calls[:220])
+    check("pre: deterministic entry name swapped (CHAOST_fighter_brute_L1)",
+          "Stats.Get(CHAOST_fighter_brute_L1)" in calls)
+    fire_all_timers()
+    log = gg.simLog()
+    check("pre: pre-swap verified log line", "pre-swap verified" in log, log[-300:])
+    check("pre: kill still measured the simulated +20 grant",
+          "player-guid:0->20(+20)" in log)
+    check("pre: entry restored to Miniboss after the run",
+          lua("SIM.stats['CHAOST_fighter_brute_L1'].XPReward") == "206b753f-bc3b-46af-98b9-0c711d98c678")
+    check("pre: RUN COMPLETE logged", "RUN COMPLETE" in log)
+
+    # ---- van mode: vanilla Boar entry pre-swap (full-coverage route) -----------
+    gg.simResetWorld()
+    gg.simResetCalls()
+    gg.SIM.statName = "Boar"   # GetStatString stub: the boar reports its vanilla entry
+    lua("XPProbeVan('zero')")
+    calls = gg.simCalls()
+    check("van: CreateAtObject with the BOAR_A template",
+          "CreateAtObject(BOAR_A_b9186958-8507-4076-ade5-0a3b43763997" in calls,
+          calls[:180])
+    check("van: Boar entry swapped BEFORE spawn",
+          0 <= calls.find("Stats.Sync(40806669-8c6b-4068-8bc4-07e4981bb020)")
+          < calls.find("CreateAtObject("), calls[:220])
+    fire_all_timers()
+    log = gg.simLog()
+    check("van: Boar entry restored to Pack after the run",
+          lua("SIM.stats['Boar'].XPReward") == "c1d87aaa-7548-44da-b9dd-d17b027a3885")
+    check("van: RUN COMPLETE logged", "RUN COMPLETE" in log)
+    check("van: pre-swap verified against GetStatString",
+          "pre-swap verified" in log or "WARNING pre-swapped" in log)
 
     # ---- summary -----------------------------------------------------------------
     failed = [r for r in results if not r[1]]

@@ -1550,7 +1550,7 @@ need owner references / in-game verdicts before tuning:
 - **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
   "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
 
-## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — PROBE BUILD PACKED, awaiting owner in-game run (P1-P3); mechanism in GOTCHAS §23
+## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — ROUND 1 RAN (obs044): mechanism CONFIRMED, post-spawn swaps ineffective; ROUND-2 candidate packed, awaiting install; mechanism in GOTCHAS §23 + obs044 addendum
 - Wanted: in-game 3-position knob (100% / 25% / 0%) scaling kill XP of the mobs WE
   spawn, mirroring the `Shout_CHAOS_TuneNemesis` pattern (shout + UnlockSpell in
   CHAOS_CONFIG_MENU + Tune.lua dispatch + persisted position — append-only index,
@@ -1565,11 +1565,15 @@ need owner references / in-game verdicts before tuning:
 - ⚠️ Scope decision needed (owner): CHAOST_-class only (nemesis + humanoid team
   fights — clean, exact) vs ALL our spawns (wild ambushes/reinforcements use
   vanilla shared stats — needs the clawback probe route instead).
-- **2026-12-31 UPDATE: probe build implemented + packed on branch `feat-xp-probe`
-  (HANDOVER top entry has the runbook + candidate hash).** `!chaos_xpprobe`
-  (Server/XPProbe.lua, sim_xpprobe.py 40/40) runs P1-P3 hands-free: spawns a
-  neutral CHAOST_fighter_brute_L<rung>, swaps its stats entry's XPReward
-  (read-back logged), auto-kills, polls party TotalExperience deltas, restores.
+- **2026-12-31 UPDATE: round 1 RAN (obs044).** Mechanism CONFIRMED in-game:
+  kill XP = ExperienceRewards[GUID][victim level] (L1=+20 Miniboss L1, L6=+230
+  SharedDev extended Miniboss L6 — effective table has L1-12 columns); award =
+  full amount per party member. Post-spawn swaps DO NOT change awards (spawn-time
+  snapshot) — round 2 (`run ... pre`, `van <reward>`) tests pre-spawn swaps and
+  the vanilla-entry swap-spawn-restore window (full-coverage route). Design
+  consequence: 25% node must mirror the L1-12 column shape; tier knob swaps on
+  change + load, affecting future spawns only. HANDOVER top entry has the
+  round-2 runbook + candidate hash (`020f128e…`).
   P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
   `entity.Experience` field writability for a post-kill clawback on tagged spawns
   (we already tag all spawns + run IsDead polls).

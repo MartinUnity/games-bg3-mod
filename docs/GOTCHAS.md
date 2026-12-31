@@ -2010,3 +2010,25 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   Full-coverage alternatives need probes: post-kill clawback via negative
   `Osi.AddExplorationExperience` or `entity.Experience` writes (readable per §8,
   writability unproven), or per-spawn stats reassignment.
+
+### obs044 addendum (2026-12-31, probe round 1 — log docs/disposable-text/044-limit-xp-options.log)
+- ⚠️ MECHANISM CONFIRMED IN-GAME: kill XP = `ExperienceRewards[XPReward GUID][victim
+  level]`. L1 victim paid +20 (= Miniboss Level1), L6 victim paid +230 (= SharedDev
+  extended Miniboss **Level6=230**; Shared's own Miniboss stops at L5=150). Two exact
+  column matches. The award is the FULL amount to EACH party member (6 members each
+  +20 — not split).
+- ⚠️ The EFFECTIVE ExperienceRewards table in this install has **L1-12 columns**
+  (SharedDev's extended version: Miniboss 20/40/50/100/150/230/280/350/500/640/800/
+  1000). No SharedDev module in modsettings.lsx — the engine appears to merge
+  Levelmaps regions across loaded pak contents (Shared.pak carries both
+  Public/Shared/ and Public/SharedDev/ Levelmaps). Exact loading rule unpinned;
+  design consequence: any custom reward node must mirror the L1-12 column shape.
+- ⚠️ POST-SPAWN stats-entry `XPReward` swaps do NOT change kill XP: read-backs
+  proved Zero/custom GUIDs landed on the entry, yet kills paid Miniboss rates.
+  The reward is **snapshotted at spawn** (entity stats copied per-entity at
+  creation — consistent with CreatureDB's "NATIVE stat blocks" note). Any tier
+  knob must swap BEFORE `CreateAtObject`; mobs already alive keep their
+  spawn-time rate.
+- Quirk: `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
+  every obs044 read (27214->27504, both fields) — do not treat cur/next as
+  progress/requirement without care (nemesis XP pacing reads cur/next).
