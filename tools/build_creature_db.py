@@ -14,6 +14,12 @@ Sources (all local, offline):
 Filters: only Type=="character", resolvable type, non-story/novelty names (S_*, bosses, named
 NPCs, summons, wildshapes, civilians, hallucinations...).
 
+Owner override tables (all optional, all fail-open): tools/db_threat.txt (threat multiplier),
+tools/db_hosts.txt (min_host first-host overrides), tools/db_scale_prio.txt (stat-scaling
+priority: '<TemplateName> str>con>dex' -> sp/ss/st fields, primary>secondary>tertiary stat for
+level-scaling point distribution; emitted from curation/pool-evidence.csv `scale_prio` by
+tools/csv_to_threat.py --write). Absent files / rows = current native behavior, byte-identical.
+
 Output: mods/chaos-reinforcements/Mods/ChaosReinforcements/ScriptExtender/Lua/Server/CreatureDB.lua
 Usage:  python3 tools/build_creature_db.py
 """
@@ -193,6 +199,54 @@ def unmatched_hosts(hosts, names):
     """Host rows matching no DB creature (typo / filtered / blocklisted) - NO effect."""
     known = {n.lower() for n in names}
     return sorted(n for n in hosts if n not in known)
+
+
+# hand-maintained owner stat-scaling priority overrides (tools/db_scale_prio.txt):
+# '<TemplateName> <prio>' per line, # comments, same last-space name parsing as
+# db_hosts.txt. P1 #3 curation: 'prio' = 2 or 3 ability tokens (str dex con int
+# wis cha) separated by '>', meaning primary>secondary>tertiary stat for
+# level-scaling point distribution. Emitted as sp/ss/st fields on the matched
+# entries (sp = primary, ss = secondary, st = tertiary; 2-token rows emit
+# sp+ss only). Missing file / rows = auto-derive (no fields).
+SCALE_PRIO_FILE = pathlib.Path(__file__).parent / "db_scale_prio.txt"
+SCALE_TOKENS = {"str", "dex", "con", "int", "wis", "cha"}
+
+
+def load_scale_prio():
+    """name.lower() -> tuple of 2..3 valid tokens. Missing file / malformed
+    lines fail open (warn + skip)."""
+    if not SCALE_PRIO_FILE.exists():
+        return {}
+    out = {}
+    for lineno, raw_line in enumerate(SCALE_PRIO_FILE.read_text().splitlines(), 1):
+        if not raw_line.strip() or raw_line.strip().startswith("#"):
+            continue
+        parsed = _parse_name_value(raw_line.rstrip(), "db_scale_prio.txt", lineno, "scale_prio")
+        if not parsed:
+            continue
+        name, raw = parsed
+        tokens = tuple(t.strip().lower() for t in raw.split(">"))
+        if len(tokens) not in (2, 3) or any(t not in SCALE_TOKENS for t in tokens):
+            print(f"db_scale_prio.txt:{lineno}: bad scale_prio {raw!r} - skipped")
+            continue
+        out[name.lower()] = tokens
+    return out
+
+
+def scale_prio_extra(name, scale_prio):
+    """CreatureDB.lua field fragment ('' = auto-derive, no override).
+    Positional: token 1 -> sp, token 2 -> ss, token 3 -> st."""
+    tokens = scale_prio.get(name.lower())
+    if not tokens:
+        return ""
+    return "".join(f', {slot} = "{tok}"'
+                   for slot, tok in zip(("sp", "ss", "st"), tokens))
+
+
+def unmatched_scale_prio(scale_prio, names):
+    """Scale-prio rows matching no DB creature (typo / filtered / blocklisted) - NO effect."""
+    known = {n.lower() for n in names}
+    return sorted(n for n in scale_prio if n not in known)
 
 
 # Layer priority for stats merging (owner-approved 2026-12-28, regen review;
@@ -470,6 +524,9 @@ def main():
     hosts = load_hosts()
     if hosts:
         print(f"owner first-host overrides: {len(hosts)} entries")
+    scale_prio = load_scale_prio()
+    if scale_prio:
+        print(f"owner scale-priority overrides: {len(scale_prio)} entries")
     print(f"stats entries: {len(stats)}; root templates (character): {len(templates)}; dump keys: {len(dump_keys)}")
 
     rows = {}
@@ -537,6 +594,10 @@ def main():
     if unmatched_h:
         print(f"WARNING: {len(unmatched_h)} db_hosts.txt entries match no DB creature "
               f"(typo, filtered or blocklisted) - they have NO effect: {', '.join(unmatched_h)}")
+    unmatched_p = unmatched_scale_prio(scale_prio, rows)
+    if unmatched_p:
+        print(f"WARNING: {len(unmatched_p)} db_scale_prio.txt entries match no DB creature "
+              f"(typo, filtered or blocklisted) - they have NO effect: {', '.join(unmatched_p)}")
     bytype = {}
     for name, (guid, t, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv) in rows.items():
         bytype.setdefault(t, []).append((name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv))
@@ -595,6 +656,7 @@ def main():
                 extra += f', prof = "{prof}"'
             extra += threat_extra(name, threat)
             extra += host_extra(name, hosts)
+            extra += scale_prio_extra(name, scale_prio)
             if pv:
                 esc = pv.replace("\\", "\\\\").replace('"', '\\"')
                 extra += f', passives = "{esc}"'
