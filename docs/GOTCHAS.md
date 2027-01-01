@@ -2085,6 +2085,11 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   result, not spawn-point proof: wild's `findGroupSpot` checks walkability/reachability, not the
   candidate point's crime region, and the log cannot distinguish spawn-inside from
   spawn-outside-then-entry. The reported inn NPC kill remains a separate placement follow-up.
+- Goblin-camp owner-reported evidence (2027-01-01; chat snippet, original log not preserved):
+  `WLD_Main_A_GOB` blocked wild/nemesis throughout the camp, including after neutral mobs were
+  killed; `wild: crime-region -> (nil)` at +00:08:43 outside opened spawning. The `already
+  active` nemesis lines are a separate gate. This is scoped trigger-region evidence, not proof
+  of faction standing or spawn-point safety.
 - Live evidence still needed: enemy-anchor reads during a real reinforcement fight, a copied
   controlled-boundary log, and whether a hub's coarse region hides a sub-area exception. Neutral
   `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the faction-standing comparison, not
