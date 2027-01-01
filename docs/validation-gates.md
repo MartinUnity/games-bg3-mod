@@ -46,11 +46,16 @@ list: docs/release-cycle.md section 2.
   `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file),
   `tools/sim_gear_command.py` (read-only `!chaos_gear` slot/template witness + read-API-only gate;
   optional pre-fix Equip.lua path as first arg),
-  `tools/sim_reach_gate.py` (v3.113 wild-spawn reachability gate: accept/reject/fail-open +
-  pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg),
-  `tools/sim_crime_gate.py` (real Common/Chaos crime-region host/anchor/force-route regression,
-  28 checks; includes pre-fix discrimination), `tools/sim_crime_point_probe.py` (read-only
-  live-trigger/point witness: 28 checks, including callable Osi proxies and pre-fix discrimination), and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
+  `tools/sim_reach_gate.py` (wild reachability + crime-aware spot/exact validation: 27 checks;
+  accepts an optional pre-fix Wild.lua path as 2nd arg), `tools/sim_crime_area_gate.py` (live
+  #053 box/polygon/rotated-box fixtures, capsule overlap, fail-closed geometry, and bounded
+  final-position watcher: 56 checks), `tools/sim_crime_gate.py` (real Common/Chaos
+  host/anchor/geometry/force-route/fresh-actor regression: 37 checks),
+  `tools/sim_crime_point_probe.py` (read-only live-trigger/point witness: 28 checks, including
+  callable Osi proxies and pre-fix discrimination), `tools/sim_wild_monitor.py` (monitor +
+  real wild member crime/final-placement paths: 79 checks), `tools/sim_wild_budget.py`
+  (composition + last-member rejection/empty-ledger persistence: 28 checks), and
+  `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
 - Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`

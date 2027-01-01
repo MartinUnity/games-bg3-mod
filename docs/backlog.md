@@ -206,6 +206,11 @@ when they graduate. Date each entry; delete when done or rejected.
   one shared pipeline — `Common.lua ChaosLocationGate` (^WLD_ allowlist, live region +
   crime-region safe havens, level-name safe patterns, tutorial) now gates BOTH nemesis
   channels, and nemesis is enabled on dev + extended (core stays out) for beta feedback.
+  **2027-01-01 candidate update (not closed):** live #053 TriggerArea geometry now feeds a
+  conservative candidate-position gate plus bounded final-position verification for wild,
+  nemesis, and reinforcements. Independent review prompted stable-read and corpse/registry
+  cleanup hardening; all 39 sim harnesses + lint pass. NO gameplay pak is built/installed and
+  no live final-position pass has run. See newest `docs/HANDOVER.md` + `docs/GOTCHAS.md` §24.
   **Still open:** the finer investigation — location/safe-zone detection beyond the
   pattern lists (level templates, area tags, Osiris DBs), more safe havens as discovery
   logs map them (add to the Common.lua pattern lists), and whether core should ever get

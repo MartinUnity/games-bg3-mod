@@ -49,12 +49,28 @@ CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist
   **2026-12-30 enabled on dev + extended, core stays out**, behind the shared location
   gate below. All nemesis content (Lua, CHAOST templates) ships in every variant — only
   this Lua check gated it.
-- **Location gate**: wild + automatic nemesis pass `ChaosLocationGate(..., { anyCrime = true })`;
-  the TEMP discovery allowlist is `^WLD_` + `^SCL_` (revert before release), and any confirmed
-  non-empty host crime region blocks. Automatic reinforcement waves additionally use
-  `ChaosCrimeRegionGate` on the host + every enemy anchor. Nil/empty/unconfirmed reads fail open;
-  existing region/camp/level gates remain. This is not proof of spawn-point safety or faction
-  standing. Explicit console force routes bypass the new crime gate. See `GOTCHAS.md` §24.
+- **Location + candidate-position gates**: wild + automatic nemesis pass
+  `ChaosLocationGate(..., { anyCrime = true })`; the TEMP discovery allowlist is `^WLD_` + `^SCL_`
+  (revert before release), and any confirmed non-empty host crime region blocks. Automatic
+  reinforcement waves use `ChaosCrimeRegionGate` on the host + every enemy anchor. The legacy
+  character read still treats nil/empty/boolean/thrown values as unconfirmed rather than inventing
+  a crime string, but missing shared helpers now fail closed on automatic paths.
+- **Spawn-point geometry**: `Common.lua ChaosCrimeSpawnGate` independently checks live
+  `ServerCrimeRegionTrigger`/`TriggerArea` geometry with a conservative 1 m-radius, 3 m-upward
+  capsule (box/polygon/sphere/AABB), validating reconstructed bounds against engine
+  `field_40`/`field_4C` within 0.1. Missing/malformed/uncertain geometry fails closed; a confirmed
+  hit beats an earlier unreadable trigger. Wild spot selection, nemesis centres/members, and
+  reinforcement host/anchors all opt in. This is a crime-trigger safety signal, not proof of
+  faction standing or a universal safe-haven classification.
+- **Final placement**: requested positions are checked before creation, then
+  `ChaosCrimePlacementWatch` performs bounded repeated final-position reads (wild/nemesis stable
+  near-target reads; reinforcement repeated readable reads because combatants move). Movement or
+  an incomplete settle window alone never deletes: the last readable position is geometry-gated
+  and the uncertainty is logged; unreadable positions/geometry still fail closed. Rejection
+  cleanup distinguishes deleted/corpse/unknown, preserves corpses, and keeps uncertain cleanup
+  registered. Explicit console force routes bypass the automatic candidate/final gates but keep
+  diagnostic-only placement reads where they existed. Current offline gates and remaining live
+  risks: `GOTCHAS.md` §24 and the newest `HANDOVER.md` entry.
 - **Tiers** (owner 2026-12-30; v4.8.1 adds Off): in-game knob `Chaos Tune: Nemesis Tier`
   (panel shout or `!chaos_tune nemesis`) — Easy / **Normal (default = the playtested sweet
   spot)** / Hard / **Off**. The shout's name shows the current setting (runtime loca
