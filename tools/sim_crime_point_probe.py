@@ -7,10 +7,11 @@ before any gameplay gate uses it:
   Ext.Entity.GetAllEntitiesWithComponent("ServerCrimeRegionTrigger")
   Ext.Entity.HandleToUuid(handle) / handle.Uuid.EntityUuid fallback
   handle.ServerCrimeRegionTrigger.Region (including an EMPTY region)
-  Osi.PositionIsInTrigger(x, y, z, triggerGuid)
+  Osi.PositionIsInTrigger(x, y, z, triggerGuid), including a callable non-function proxy
 
-The command under test is read-only. Scenarios cover host/point reads, empty regions,
-GUID fallback, skipped handles, enumeration/point errors, and malformed answers.
+The command under test is read-only. Scenarios cover host/point reads, negative/comma
+coordinates, callable proxies, empty regions, GUID fallback, skipped handles,
+enumeration/point errors, malformed answers, and unconfirmed empty trigger lists.
 
 Usage: /tmp/opencode/luachk/bin/python tools/sim_crime_point_probe.py
 """
@@ -27,6 +28,7 @@ DEFAULT_TARGET = ("mods/chaos-reinforcements/Mods/ChaosReinforcements/"
                   "ScriptExtender/Lua/Server/Wild.lua")
 
 results = []
+target_path = DEFAULT_TARGET
 
 
 def check(name, cond, detail=""):
@@ -39,7 +41,7 @@ def load_module(path=DEFAULT_TARGET):
     src = open(path, encoding="utf-8").read()
     LUA.execute(wm.PRELUDE)
     LUA.execute(r"""
-        function setupCrimeProbe(crime, enumError)
+        function setupCrimeProbe(crime, enumError, callableProxy)
             world.host = "player-1"
             world.playerPos = { x = 10, y = 11, z = 20 }
             world.crime = crime
@@ -59,7 +61,7 @@ def load_module(path=DEFAULT_TARGET):
                 return handle.id
             end
             Osi.CharacterGetCrimeRegion = function (guid) return world.crime end
-            Osi.PositionIsInTrigger = function (x, y, z, id)
+            local function pointImpl(x, y, z, id)
                 world.pointCalls = world.pointCalls + 1
                 world.lastX, world.lastY, world.lastZ, world.lastId = x, y, z, id
                 for _, d in ipairs(world.defs) do
@@ -74,6 +76,14 @@ def load_module(path=DEFAULT_TARGET):
                     end
                 end
                 return 0
+            end
+            if callableProxy then
+                -- SE can expose an Osiris symbol as a callable non-function value.
+                Osi.PositionIsInTrigger = setmetatable({}, {
+                    __call = function (_, x, y, z, id) return pointImpl(x, y, z, id) end,
+                })
+            else
+                Osi.PositionIsInTrigger = pointImpl
             end
         end
         function addCrimeTrigger(id, region, inside, opts)
@@ -123,13 +133,14 @@ def add_trigger(id, region, inside, **opts):
     g().addCrimeTrigger(id, region, inside, LUA.table_from(opts))
 
 
-def setup(crime=None, enum_error=False):
-    load_module()
-    g().setupCrimeProbe(crime, enum_error)
+def setup(crime=None, enum_error=False, callable_proxy=False):
+    load_module(target_path)
+    g().setupCrimeProbe(crime, enum_error, callable_proxy)
 
 
 def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TARGET
+    global target_path
+    target_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TARGET
 
     print("== host inside one crime trigger ==")
     setup("WLD_Main_A_GOB")
@@ -174,6 +185,25 @@ def main():
           LUA.eval("world.lastY") == 11 and LUA.eval("world.lastZ") == 427)
     check("explicit point can hit while host is elsewhere", "INSIDE gob-id" in text, text)
 
+    print("\n== console string/comma coordinates and callable Osi proxy ==")
+    setup(None)
+    add_trigger("gob-id", "GOB", True)
+    command("-74, 11, 427")
+    text = joined_logs()
+    check("comma-form point is parsed", "crimeprobe: point pos=(-74.0, 11.0, 427.0)" in text,
+          text)
+    check("comma-form point reaches Osiris", LUA.eval("world.lastX") == -74 and
+          LUA.eval("world.lastZ") == 427 and "INSIDE gob-id" in text, text)
+
+    setup(None, callable_proxy=True)
+    add_trigger("gob-id", "GOB", True)
+    command()
+    text = joined_logs()
+    check("callable non-function Osi symbol is invoked", "hits=1 errors=0" in text and
+          "INSIDE gob-id" in text, text)
+    check("callable proxy received the host point", LUA.eval("world.pointCalls") == 1 and
+          LUA.eval("world.lastX") == 10 and LUA.eval("world.lastZ") == 20, text)
+
     print("\n== enumeration failure is explicit and makes no point calls ==")
     setup("", True)
     command()
@@ -201,6 +231,20 @@ def main():
     check("two bad reads are counted", "hits=0 errors=2" in text, text)
     check("no false outside claim", "NO CONFIRMED HIT - point reads unconfirmed" in text and
           "OUTSIDE all crime triggers" not in text, text)
+
+    print("\n== total call failure and empty trigger list are unconfirmed ==")
+    setup("")
+    add_trigger("bad-point", "GOB", True, pointError=True)
+    command()
+    text = joined_logs()
+    check("actual Osiris call error is retained", "PositionIsInTrigger call failed" in text and
+          "point fault" in text, text)
+    check("total failure never claims outside", "OUTSIDE all crime triggers" not in text, text)
+
+    setup("")
+    command()
+    check("empty trigger list is not proof of safety",
+          "no crime triggers enumerated" in joined_logs(), joined_logs())
 
     print("\n== partial coordinates are refused ==")
     setup("")

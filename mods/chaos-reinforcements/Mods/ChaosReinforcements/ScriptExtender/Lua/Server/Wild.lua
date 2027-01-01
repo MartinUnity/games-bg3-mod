@@ -301,19 +301,35 @@ local function crimeTriggerList()
 end
 
 -- Returns hits, errors. A hit is numeric 1 or boolean true; 0/false is outside.
--- Throws and malformed answers are errors, never proof that the point is safe.
+-- Throws and malformed answers are errors, never proof that the point is safe. Do not
+-- type-check Osi symbols: SE resolves them through a callable proxy, and a non-function
+-- Lua type does NOT mean the Osiris function is absent. Call through a closure so both
+-- ordinary functions and callable proxies are exercised, and retain the real error.
 local function crimePointHits(x, y, z, triggers)
-    if type(Osi.PositionIsInTrigger) ~= "function" then
-        return nil, "PositionIsInTrigger unavailable"
-    end
-    local hits, errors = {}, 0
+    if #triggers == 0 then return nil, "no crime triggers enumerated" end
+    local hits, errors, answered = {}, 0, 0
+    local firstError
     for _, trigger in ipairs(triggers) do
-        local ok, inside = pcall(Osi.PositionIsInTrigger, x, y, z, trigger.id)
-        if ok and (inside == 1 or inside == true) then
-            hits[#hits + 1] = trigger
-        elseif not ok or (inside ~= 0 and inside ~= false and inside ~= 1 and inside ~= true) then
+        local ok, inside = pcall(function ()
+            return Osi.PositionIsInTrigger(x, y, z, trigger.id)
+        end)
+        if ok then
+            if inside == 1 or inside == true then
+                answered = answered + 1
+                hits[#hits + 1] = trigger
+            elseif inside == 0 or inside == false then
+                answered = answered + 1
+            else
+                errors = errors + 1
+                firstError = firstError or ("malformed answer: " .. tostring(inside))
+            end
+        else
             errors = errors + 1
+            firstError = firstError or tostring(inside)
         end
+    end
+    if answered == 0 then
+        return nil, "PositionIsInTrigger call failed: " .. tostring(firstError or "no valid answer")
     end
     return hits, errors
 end
@@ -1482,18 +1498,41 @@ end)
 -- `!chaos_crimeprobe x y z` checks one exact point instead. The output compares the
 -- character-scoped crime read with live trigger geometry so the API can be validated
 -- before any candidate-point gate relies on it. Nothing is spawned, deleted or written.
-Ext.RegisterConsoleCommand("chaos_crimeprobe", function (_, x, y, z)
-    local explicit = tonumber(x) ~= nil and tonumber(y) ~= nil and tonumber(z) ~= nil
-    if x ~= nil and not explicit then
+-- Console arguments are strings; accept negative values and a quoted/comma-separated
+-- coordinate form as well as the ordinary three-argument form.
+local function crimeProbeCoordinates(...)
+    local raw = { ... }
+    if raw[1] == "chaos_crimeprobe" then table.remove(raw, 1) end
+    local tokens = {}
+    for _, value in ipairs(raw) do
+        if value ~= nil then
+            for token in tostring(value):gmatch("[^,%s]+") do
+                tokens[#tokens + 1] = token
+            end
+        end
+    end
+    if #tokens == 0 then return nil end
+    if #tokens ~= 3 then return nil, nil, nil, "usage" end
+    local coords = {}
+    for i = 1, 3 do
+        coords[i] = tonumber(tokens[i])
+        if coords[i] == nil then return nil, nil, nil, "usage" end
+    end
+    return coords[1], coords[2], coords[3]
+end
+
+Ext.RegisterConsoleCommand("chaos_crimeprobe", function (...)
+    local px, py, pz, coordError = crimeProbeCoordinates(...)
+    if coordError then
         log("crimeprobe: usage - !chaos_crimeprobe [x y z]")
         return
     end
+    local explicit = px ~= nil
     local okH, host = pcall(Osi.GetHostCharacter)
     if not okH or not host or host == "" then
         log("crimeprobe: no host character")
         return
     end
-    local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
     if not explicit then
         local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
         if not okP or type(hx) ~= "number" or type(hy) ~= "number" or type(hz) ~= "number" then

@@ -2114,6 +2114,14 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   read-only `!chaos_crimeprobe` dev pak is installed; live inside/outside agreement and the
   two logged unsafe centres must be checked before candidate-point validation is enabled.
   Offline polygon check: both log-049 centres are inside `S_GOB_CrimeRegion_Festivities`.
+- Obs #050 correction: the live line `PositionIsInTrigger unavailable` was printed by the
+  probe's own `type(Osi.PositionIsInTrigger) ~= "function"` guard before any Osiris call;
+  it does **not** prove the installed SE build lacks the function. SE can resolve an Osiris
+  symbol through a callable non-function proxy, so invoke it inside a `pcall` closure and
+  retain the real error. The revised read-only probe also accepts negative/comma coordinate
+  forms and treats an empty trigger list or total call failure as unconfirmed, never outside.
+  Focused lupa regression: 28/28; pre-fix source fails the new discrimination cases. Live
+  inside/outside agreement is still pending; no candidate-point gate is enabled.
 
 ## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
 
