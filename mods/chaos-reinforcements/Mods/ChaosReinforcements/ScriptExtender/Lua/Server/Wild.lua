@@ -289,7 +289,7 @@ local function crimeTriggerList()
             end)
             if not okC then return nil, "crime component unreadable" end
             if type(region) ~= "string" then region = "" end
-            return { id = id, region = region }
+            return { id = id, region = region, handle = handle }
         end)
         if okOne and type(entry) == "table" then
             out[#out + 1] = entry
@@ -1521,6 +1521,20 @@ local function crimeProbeCoordinates(...)
     return coords[1], coords[2], coords[3]
 end
 
+-- Read-only TriggerArea witness for the next candidate-safety design. The component
+-- contains the engine's physics shape and bounds; dump it rather than guessing its
+-- Lua representation. All access is guarded: an absent component or a serialization
+-- failure is evidence about the probe, not a reason to change spawning or throw.
+local function crimeAreaDump(handle)
+    local okArea, area = pcall(function () return handle.TriggerArea end)
+    if not okArea then return "TriggerArea read failed: " .. tostring(area) end
+    if area == nil then return "TriggerArea absent" end
+    local okDump, dump = pcall(function () return Ext.DumpExport(area) end)
+    if not okDump then return "TriggerArea dump failed: " .. tostring(dump) end
+    if type(dump) ~= "string" then return "TriggerArea dump returned " .. type(dump) end
+    return dump
+end
+
 Ext.RegisterConsoleCommand("chaos_crimeprobe", function (...)
     local px, py, pz, coordError = crimeProbeCoordinates(...)
     if coordError then
@@ -1561,6 +1575,7 @@ Ext.RegisterConsoleCommand("chaos_crimeprobe", function (...)
         if i <= 12 then
             log("crimeprobe: trigger", trigger.id, "region=",
                 trigger.region ~= "" and trigger.region or "<empty>")
+            log("crimeprobe: area", trigger.id, crimeAreaDump(trigger.handle))
         end
     end
     if #triggers > 12 then log("crimeprobe: trigger list truncated after 12") end

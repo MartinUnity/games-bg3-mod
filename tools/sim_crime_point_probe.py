@@ -51,6 +51,11 @@ def load_module(path=DEFAULT_TARGET):
             world.pointCalls = 0
             world.componentName = ""
             world.lastX, world.lastY, world.lastZ, world.lastId = nil, nil, nil, nil
+            world.dumped = nil
+            Ext.DumpExport = function (value)
+                world.dumped = value
+                return "AREA_DUMP:" .. tostring(value.marker or "unknown")
+            end
             Ext.Entity.GetAllEntitiesWithComponent = function (name)
                 world.componentName = name
                 if world.enumError then error("enumeration fault") end
@@ -98,6 +103,14 @@ def load_module(path=DEFAULT_TARGET):
             if opts.guidError and opts.fallback then defId = opts.fallback end
             if opts.unresolved then
                 handle = { ServerCrimeRegionTrigger = { Region = region } }
+            end
+            if opts.area then
+                handle.TriggerArea = { marker = opts.area }
+            end
+            if opts.areaError then
+                handle.TriggerArea = setmetatable({}, {
+                    __index = function () error("area fault") end,
+                })
             end
             world.handles[#world.handles + 1] = handle
             world.defs[#world.defs + 1] = {
@@ -245,6 +258,28 @@ def main():
     command()
     check("empty trigger list is not proof of safety",
           "no crime triggers enumerated" in joined_logs(), joined_logs())
+
+    print("\n== read-only TriggerArea geometry dump ==")
+    setup("")
+    add_trigger("area-id", "GOB", True, area="box")
+    command()
+    text = joined_logs()
+    check("live area component is dumped", "crimeprobe: area area-id AREA_DUMP:box" in text, text)
+    check("area dump does not mutate spawning", len(g().world.deleted) == 0 and
+          len(g().world.aggro) == 0)
+
+    setup("")
+    add_trigger("plain-id", "GOB", False)
+    command()
+    check("missing area component is explicit", "crimeprobe: area plain-id TriggerArea absent" in
+          joined_logs(), joined_logs())
+
+    setup("")
+    add_trigger("area-id", "GOB", True, areaError=True)
+    command()
+    text = joined_logs()
+    check("area dump failure is contained", "TriggerArea dump failed:" in text and
+          "area fault" in text and "hits=1 errors=0" in text, text)
 
     print("\n== partial coordinates are refused ==")
     setup("")
