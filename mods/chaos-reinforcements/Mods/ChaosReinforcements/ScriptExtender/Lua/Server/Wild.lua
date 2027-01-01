@@ -255,6 +255,69 @@ local function hostRegionSafe(host)
     return ChaosRegionSafe and ChaosRegionSafe(host) or nil
 end
 
+-- Read-only crime-trigger witness (obs #049). CharacterGetCrimeRegion only answers for
+-- a character; candidate spawn points need the trigger geometry instead. BG3SE exposes
+-- the live ServerCrimeRegionTrigger components, and Osiris PositionIsInTrigger tests an
+-- exact point against one trigger GUID. Keep all entity access inside pcall: a missing
+-- component or a dead handle must be reported, never mistaken for an outside point.
+local function crimeTriggerList()
+    if type(Ext.Entity) == "nil"
+       or type(Ext.Entity.GetAllEntitiesWithComponent) ~= "function"
+       or type(Ext.Entity.HandleToUuid) ~= "function" then
+        return nil, "entity enumeration API unavailable", 0
+    end
+    local ok, handles = pcall(Ext.Entity.GetAllEntitiesWithComponent,
+                              "ServerCrimeRegionTrigger")
+    if not ok or type(handles) ~= "table" then
+        return nil, "GetAllEntitiesWithComponent: " .. tostring(handles), 0
+    end
+    local out, skipped = {}, 0
+    for _, handle in ipairs(handles) do
+        local okOne, entry = pcall(function ()
+            local okU, id = pcall(function () return Ext.Entity.HandleToUuid(handle) end)
+            if (not okU or type(id) ~= "string" or id == "") then
+                local okFallback, fallback = pcall(function ()
+                    return handle.Uuid.EntityUuid
+                end)
+                if okFallback and type(fallback) == "string" and fallback ~= "" then
+                    id = fallback
+                end
+            end
+            if type(id) ~= "string" or id == "" then return nil, "no trigger GUID" end
+            local okC, region = pcall(function ()
+                return handle.ServerCrimeRegionTrigger.Region
+            end)
+            if not okC then return nil, "crime component unreadable" end
+            if type(region) ~= "string" then region = "" end
+            return { id = id, region = region }
+        end)
+        if okOne and type(entry) == "table" then
+            out[#out + 1] = entry
+        else
+            skipped = skipped + 1
+        end
+    end
+    return out, nil, skipped
+end
+
+-- Returns hits, errors. A hit is numeric 1 or boolean true; 0/false is outside.
+-- Throws and malformed answers are errors, never proof that the point is safe.
+local function crimePointHits(x, y, z, triggers)
+    if type(Osi.PositionIsInTrigger) ~= "function" then
+        return nil, "PositionIsInTrigger unavailable"
+    end
+    local hits, errors = {}, 0
+    for _, trigger in ipairs(triggers) do
+        local ok, inside = pcall(Osi.PositionIsInTrigger, x, y, z, trigger.id)
+        if ok and (inside == 1 or inside == true) then
+            hits[#hits + 1] = trigger
+        elseif not ok or (inside ~= 0 and inside ~= false and inside ~= 1 and inside ~= true) then
+            errors = errors + 1
+        end
+    end
+    return hits, errors
+end
+
 local function rand(lo, hi) return math.random(lo, hi) end
 
 -- region theme for the current level (nil = default mix)
@@ -1413,6 +1476,66 @@ Ext.RegisterConsoleCommand("chaos_camp", function ()
         return
     end
     for _, entry in ipairs(campEventLog) do log("camp: trail", entry) end
+end)
+
+-- Read-only obs #049 crime-point witness. No argument checks the host position;
+-- `!chaos_crimeprobe x y z` checks one exact point instead. The output compares the
+-- character-scoped crime read with live trigger geometry so the API can be validated
+-- before any candidate-point gate relies on it. Nothing is spawned, deleted or written.
+Ext.RegisterConsoleCommand("chaos_crimeprobe", function (_, x, y, z)
+    local explicit = tonumber(x) ~= nil and tonumber(y) ~= nil and tonumber(z) ~= nil
+    if x ~= nil and not explicit then
+        log("crimeprobe: usage - !chaos_crimeprobe [x y z]")
+        return
+    end
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH or not host or host == "" then
+        log("crimeprobe: no host character")
+        return
+    end
+    local px, py, pz = tonumber(x), tonumber(y), tonumber(z)
+    if not explicit then
+        local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
+        if not okP or type(hx) ~= "number" or type(hy) ~= "number" or type(hz) ~= "number" then
+            log("crimeprobe: host position unreadable")
+            return
+        end
+        px, py, pz = hx, hy, hz
+    end
+    local okC, hostCrime = pcall(Osi.CharacterGetCrimeRegion, host)
+    if not okC or type(hostCrime) ~= "string" then hostCrime = "" end
+    local triggers, err, skipped = crimeTriggerList()
+    if not triggers then
+        log("crimeprobe: trigger enumeration unavailable -", err)
+        return
+    end
+    local hits, pointErrors = crimePointHits(px, py, pz, triggers)
+    if not hits then
+        log("crimeprobe: point test unavailable -", pointErrors)
+        return
+    end
+    log(string.format(
+        "crimeprobe: %s pos=(%.1f, %.1f, %.1f) hostCrime=%s triggers=%d skipped=%d hits=%d errors=%d",
+        explicit and "point" or "host", px, py, pz,
+        hostCrime ~= "" and hostCrime or "(nil)", #triggers, skipped, #hits, pointErrors))
+    for i, trigger in ipairs(triggers) do
+        if i <= 12 then
+            log("crimeprobe: trigger", trigger.id, "region=",
+                trigger.region ~= "" and trigger.region or "<empty>")
+        end
+    end
+    if #triggers > 12 then log("crimeprobe: trigger list truncated after 12") end
+    for _, trigger in ipairs(hits) do
+        log("crimeprobe: INSIDE", trigger.id, "region=",
+            trigger.region ~= "" and trigger.region or "<empty>")
+    end
+    if #hits == 0 then
+        if pointErrors == 0 then
+            log("crimeprobe: OUTSIDE all crime triggers")
+        else
+            log("crimeprobe: NO CONFIRMED HIT - point reads unconfirmed")
+        end
+    end
 end)
 
 -- v3.105 the convenience readout the owner asked for: "how many are up, and where?" One line

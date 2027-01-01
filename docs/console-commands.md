@@ -28,13 +28,14 @@ the approved build/install noted in their entries.
 > code-only global `PROBES_ENABLED` in `Server/Common.lua` — flip that one line and
 > repack to enable/disable all of them; NOT console- or in-game-overridable by design.
 > Working branches keep it `true`; released paks ship with `false`. Read-only
-> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`, `!chaos_camp`) are NOT gated.
+> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`, `!chaos_camp`, `!chaos_crimeprobe`) are NOT gated.
 
 | Command | What it does | Skips which gates? |
 |---|---|---|
 | `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
 | `!chaos_camp` | Read-only camp/load witness: persisted `WildAtCamp`, normalized host key/latch, quiet window, and bounded session event trail (§3.2a) | nothing, read-only |
+| `!chaos_crimeprobe [x y z]` | Read-only crime-trigger witness: enumerates live `ServerCrimeRegionTrigger` entities, resolves trigger GUIDs, and tests the host or an exact point with `PositionIsInTrigger` (§3.2b) | nothing, read-only |
 | `!chaos_up` | How many wild packs are up right now (0-3) — one line each: alive/total, type, faction, map coords, distance from the host, which clock ends it (v3.105) (§3.16) | nothing, read-only |
 | `!chaos_diff [tier]` | Probe the game difficulty and print the **raw evidence** behind the tier + the live ladder; `honour\|tactician\|baseline` forces a tier (memory-only), `auto` clears it (§3.15) | nothing, read-only unless forced |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
@@ -156,6 +157,29 @@ camp: trail 10000|Restore+0|timer|saved=true|host=4cae379d-…|hostKey=4cae379d-
   If `saved=false` but `hostLatched=true`, the in-memory event latch is still active;
   the normal host `FromCamp` or a later level reset clears it. Do not use this probe
   as a manual reset command.
+
+### 3.2b `!chaos_crimeprobe [x y z]` — read-only crime-point witness (obs #049)
+
+With no arguments, tests the host position. With three numeric arguments, tests that exact
+`x y z` point instead (useful for a logged candidate centre). It is a read-only API
+witness, not a spawn gate:
+
+```
+crimeprobe: host pos=(10.0, 11.0, 20.0) hostCrime=WLD_Main_A_GOB triggers=3 skipped=0 hits=1 errors=0
+crimeprobe: trigger 1a01368e-… region= GOB
+crimeprobe: INSIDE 1a01368e-… region= GOB
+```
+
+- `triggers` is the live `ServerCrimeRegionTrigger` entity count; `skipped` counts handles
+  whose GUID/component could not be resolved. Empty `Region` values are retained and shown
+  as `<empty>` — they still matter because the engine can name those regions by trigger.
+- `hits` counts `PositionIsInTrigger` answers of numeric `1` or boolean `true`; `errors`
+  counts thrown or malformed answers. `OUTSIDE all crime triggers` is printed only when
+  there are no hits **and** no errors. Otherwise an unconfirmed read is explicitly labelled.
+- The host's `CharacterGetCrimeRegion` value is printed alongside the point result. Inside
+  a crime trigger, the trigger hit and host crime read should agree; outside, both should be
+  empty/nil. This is the live acceptance test for using the same trigger list at candidate
+  spawn points. No spawn, delete, ModVar, or gate change is performed.
 
 ### 3.3 `!chaos_wolf`
 Spawns `Wolf_41da0eff-…` at the host. Proves the create→faction→position primitive chain
