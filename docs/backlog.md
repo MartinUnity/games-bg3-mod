@@ -1577,3 +1577,7 @@ need owner references / in-game verdicts before tuning:
   P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
   `entity.Experience` field writability for a post-kill clawback on tagged spawns
   (we already tag all spawns + run IsDead polls).
+
+## 2027-01-01 — Act 2 (SCL_Main_A) spawned mobs carry the Shadow Curse condition (obs 047 live find, dev pak feat-scl-discovery-gate)
+
+Owner live observation (2027-01-01, discovery walk): every mob spawned in Act 2 / Shadow-Cursed Lands comes with the **Shadow Curse** condition — 16d4 necrotic damage every few seconds, instant heal afterwards while not in combat = never-ending damage+heal chain; if engaged they auto-die after 2-4 rounds of kiting from the DoT. Mobs examined DEAD did NOT carry it. Owner call: unset the condition on spawn for this act (design TBD — spawn-time strip vs aura source); **POSTPONED by owner until location testing is done**. Related uninvestigated note from the same session: group aggro "fizzled" with EnterCombatFailed (obs 047).
