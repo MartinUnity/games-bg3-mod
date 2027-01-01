@@ -158,7 +158,7 @@ camp: trail 10000|Restore+0|timer|saved=true|host=4cae379d-…|hostKey=4cae379d-
   the normal host `FromCamp` or a later level reset clears it. Do not use this probe
   as a manual reset command.
 
-### 3.2b `!chaos_crimeprobe [x y z]` — read-only crime-point witness (obs #049)
+### 3.2b `!chaos_crimeprobe [x y z]` — read-only crime-point witness (obs #049/#052)
 
 With no arguments, tests the host position. With three numeric arguments, tests that exact
 `x y z` point instead (useful for a logged candidate centre). Console string arguments,
@@ -180,10 +180,12 @@ crimeprobe: INSIDE 1a01368e-… region= GOB
   availability test. `OUTSIDE all crime triggers` is printed only when there are triggers,
   no hits **and** no errors. Otherwise an unconfirmed read is explicitly labelled, including
   an empty trigger list or a total call failure (with the real error where available).
-- The host's `CharacterGetCrimeRegion` value is printed alongside the point result. Inside
-  a crime trigger, the trigger hit and host crime read should agree; outside, both should be
-  empty/nil. This is the live acceptance test for using the same trigger list at candidate
-  spawn points. No spawn, delete, ModVar, or gate change is performed.
+- The host's `CharacterGetCrimeRegion` value is printed alongside the point result. At
+  vertical trigger boundaries they can disagree: obs #052 found low-Y exact points with zero
+  hits while the host still reported `WLD_Main_A_GOB`; the same X/Z at checkpoint height hit.
+  This is consistent with character capsule/tolerance, but the mechanism is unproven. Do not
+  treat zero hits at a ground-level candidate as proof of safety or require host/point
+  agreement as an acceptance test. No spawn, delete, ModVar, or gate change is performed.
 
 ### 3.3 `!chaos_wolf`
 Spawns `Wolf_41da0eff-…` at the host. Proves the create→faction→position primitive chain
