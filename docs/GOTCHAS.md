@@ -2078,8 +2078,15 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   routes intentionally bypass only this new crime gate. Existing level, region, safe-pattern,
   and camp gates still apply. This is deliberately not a claim that all spawn points are safe,
   nor that crime presence proves friendly/neutral/hostile faction standing.
-- Live evidence still needed: enemy-anchor reads during a real fight, nil/read-failure behavior,
-  and whether a hub's coarse region (Last Light Inn and Haven both read `SCL_Main_A_HAV`) hides
-  a sub-area exception. Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the
-  faction-standing comparison, not a reason to hard-code either as universally safe/hostile.
-  Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination observed).
+- Live host-gate evidence (2027-01-01): Last Light Inn/Haven read `SCL_Main_A_HAV`; wild and
+  nemesis both block there. At the toast boundary the host read can become nil (`wild:
+  crime-region -> (nil)` at +00:09:41), opening the gate; automatic wild groups 1/2 spawned at
+  +00:10:41/+00:12:41, and the host read returned to HAV by +00:13:41. This is a host/trigger
+  result, not spawn-point proof: wild's `findGroupSpot` checks walkability/reachability, not the
+  candidate point's crime region, and the log cannot distinguish spawn-inside from
+  spawn-outside-then-entry. The reported inn NPC kill remains a separate placement follow-up.
+- Live evidence still needed: enemy-anchor reads during a real reinforcement fight, a copied
+  controlled-boundary log, and whether a hub's coarse region hides a sub-area exception. Neutral
+  `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the faction-standing comparison, not
+  a reason to hard-code either as universally safe/hostile. Regression coverage:
+  `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination observed).
