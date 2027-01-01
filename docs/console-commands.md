@@ -28,12 +28,13 @@ the approved build/install noted in their entries.
 > code-only global `PROBES_ENABLED` in `Server/Common.lua` — flip that one line and
 > repack to enable/disable all of them; NOT console- or in-game-overridable by design.
 > Working branches keep it `true`; released paks ship with `false`. Read-only
-> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`) are NOT gated.
+> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`, `!chaos_camp`) are NOT gated.
 
 | Command | What it does | Skips which gates? |
 |---|---|---|
 | `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
+| `!chaos_camp` | Read-only camp/load witness: persisted `WildAtCamp`, normalized host key/latch, quiet window, and bounded session event trail (§3.2a) | nothing, read-only |
 | `!chaos_up` | How many wild packs are up right now (0-3) — one line each: alive/total, type, faction, map coords, distance from the host, which clock ends it (v3.105) (§3.16) | nothing, read-only |
 | `!chaos_diff [tier]` | Probe the game difficulty and print the **raw evidence** behind the tier + the live ladder; `honour\|tactician\|baseline` forces a tier (memory-only), `auto` clears it (§3.15) | nothing, read-only unless forced |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
@@ -103,7 +104,7 @@ and a line from the round clock; v3.103 adds the probe-evidence line):
 status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave draw 0-30% per fight chaosType 30% | arrival round 2 | ladder anchor 8 (party-4, floor 3) tier1 windows 8/30/50% tier2+ 25/50% each roll capped 75% ladder waves 3 size cap 60% | toggles: wilds ON reinforce ON
 difficulty probe: honour - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE active on mob …
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
-wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
+wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | camp saved false host-latch false | gate clear
 ```
 - `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
   knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
@@ -129,6 +130,32 @@ wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | c
 - `misses N (next lo-hi%)` = the wild heartbeat stack; `heartbeat` = current roll interval;
   `tiers a/b` = the wild tier roll thresholds (roll <= a → tier 1, <= b → tier 2, else 3)
 - `force …` = active `!chaos_force` overrides; `gate` = why the last heartbeat was blocked
+- `camp saved … host-latch …` = the persisted `WildAtCamp` value and whether the
+  normalized host key is currently latched. Use `!chaos_camp` (§3.2a) for the host key,
+  quiet-window timer, and the session's camp/load event trail.
+
+### 3.2a `!chaos_camp` — read-only camp/load witness (obs #048)
+
+Prints the current snapshot and up to 32 session-local trail entries:
+
+```
+camp: saved=true host=4cae379d-… hostKey=4cae379d-… hostLatched=true campers=1 quiet=30s sinceLoad=284s
+camp: trail 10000|SessionLoaded|10000|saved=true|host=-|hostKey=-|campers=-
+camp: trail 10000|Restore+0|timer|saved=true|host=4cae379d-…|hostKey=4cae379d-…|campers=4cae379d-…
+```
+
+- `saved` is the persisted `WildAtCamp` ModVar at read time; it is **not** proof that
+  the host is physically at camp. `hostLatched` is the normalized host-key match used
+  by `hostAtCamp()`; `quiet` is the remaining camp-event flap window and `sinceLoad`
+  is the time since `SessionLoaded`.
+- The trail records `SessionLoaded`, `LevelLoaded` (including whether the flap
+  protected the latch), every `ToCamp`/`FromCamp`, and each `Restore+<delay>` timer.
+  It is bounded and memory-only: no new save data, no latch changes, no gate changes.
+- If a load reports `saved=true` but `hostLatched=false`, inspect the trail for a
+  missing host, a level reset outside the flap, or a restore timer that has not run.
+  If `saved=false` but `hostLatched=true`, the in-memory event latch is still active;
+  the normal host `FromCamp` or a later level reset clears it. Do not use this probe
+  as a manual reset command.
 
 ### 3.3 `!chaos_wolf`
 Spawns `Wolf_41da0eff-…` at the host. Proves the create→faction→position primitive chain

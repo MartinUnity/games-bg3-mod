@@ -202,6 +202,46 @@ local function hostAtCamp()
     return host ~= nil and host ~= "" and campers[charKey(host)] == true
 end
 
+-- Read-only camp/load diagnostic (obs #048). The event trail is deliberately
+-- in-memory only: it answers "what did this session see?" without adding another
+-- savegame-persistent value or changing any camp gate. Keep the tail bounded;
+-- camp wake/sleep can emit a pair for every party member and pet.
+local CAMP_EVENT_LOG_MAX = 32
+local campEventLog = {}
+local function campEvent(kind, who)
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH then host = nil end
+    local hostText = host and host ~= "" and tostring(host) or "-"
+    local keys = {}
+    for k in pairs(campers) do keys[#keys + 1] = k end
+    table.sort(keys)
+    campEventLog[#campEventLog + 1] = table.concat({
+        tostring(MonotonicMs()), tostring(kind), tostring(who or "-"),
+        "saved=" .. tostring(atCampVar()),
+        "host=" .. hostText,
+        "hostKey=" .. tostring(host and host ~= "" and charKey(host) or "-"),
+        "campers=" .. (#keys > 0 and table.concat(keys, ",") or "-"),
+    }, "|")
+    if #campEventLog > CAMP_EVENT_LOG_MAX then table.remove(campEventLog, 1) end
+end
+local function campSnapshot()
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH then host = nil end
+    local hostText = host and host ~= "" and tostring(host) or "-"
+    local key = host and host ~= "" and charKey(host) or ""
+    local n = 0
+    for _ in pairs(campers) do n = n + 1 end
+    return {
+        saved = atCampVar(),
+        host = hostText,
+        hostKey = key ~= "" and key or "-",
+        hostLatched = key ~= "" and campers[key] == true or false,
+        campers = n,
+        quietMs = math.max(0, campFlapUntil - MonotonicMs()),
+        sinceLoadMs = sessionLoadedMs > 0 and MonotonicMs() - sessionLoadedMs or -1,
+    }
+end
+
 -- State-based safe-area/camp probe (v3.48, obs #002: "warbands still spawn in camp").
 -- The camp screen is NOT a level (no LevelLoaded fires), so the event latch + 30s flap
 -- window is the only camp signal so far - and it reopens whenever the party idles at
@@ -1216,8 +1256,8 @@ end
 -- one-line wild-pipeline snapshot for the !chaos_status console command (Chaos.lua):
 -- gate verdict without waiting for the next heartbeat, backoff/campers live values.
 WILD_STATUS = function ()
-    local n = 0
-    for _ in pairs(campers) do n = n + 1 end
+    local camp = campSnapshot()
+    local n = camp.campers
     local P = diffProfile()
     local lo = math.min(100, P.wild + wildMisses * P.wildStackMin)
     local hi = math.min(100, P.wild + wildMisses * P.wildStackMax)
@@ -1228,7 +1268,7 @@ WILD_STATUS = function ()
     local quiet = MonotonicMs() < campFlapUntil
         and ("camp-quiet " .. math.ceil((campFlapUntil - MonotonicMs()) / 1000) .. "s") or "-"
     return string.format(
-        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | gate %s",
+        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | camp saved %s host-latch %s | gate %s",
         P.label, currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
         lastRegion ~= "" and lastRegion or "-",
         lastCrimeRegion ~= "" and lastCrimeRegion or "-",
@@ -1237,6 +1277,7 @@ WILD_STATUS = function ()
             or "pending") or "-",
         wildMisses, lo, hi, math.floor(wildHeartbeatMs() / 1000), P.tier1, P.tier2,
         #f > 0 and table.concat(f, ",") or "-",
+        tostring(camp.saved), tostring(camp.hostLatched),
         idleReason ~= "" and ("blocked: " .. idleReason) or "clear")
 end
 
@@ -1248,7 +1289,10 @@ pcall(function ()
         -- fast-travel can swap levels without TeleportedFromCamp; BUT a LevelLoaded
         -- that fires DURING camp-event flapping (load-into-camp save, re-enter camp)
         -- must not wipe a fresh latch - v3.48 obs #002 ("second camp entry resets it")
-        if MonotonicMs() >= campFlapUntil then campers = {} end
+        local campNow = MonotonicMs()
+        local campFlap = campNow < campFlapUntil
+        if campNow >= campFlapUntil then campers = {} end
+        campEvent("LevelLoaded", tostring(level) .. " flap=" .. tostring(campFlap))
         -- explicit gate verdict on EVERY level entry (owner 2026-11-02): definite
         -- proof the safe/theme patterns matched - a silently-missed pattern (like the
         -- old GOB_/UND_ that never matched any real level) shows up here immediately.
@@ -1291,6 +1335,7 @@ pcall(function ()
         campers[charKey(char)] = true
         campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
         setAtCampVar(true)   -- v3.48.2: persist so a save made at camp restores camped
+        campEvent("ToCamp", char)
         log("wild: at CAMP (", tostring(char) .. ") - spawns + aggro paused")
     end)
     Ext.Osiris.RegisterListener("TeleportedFromCamp", 1, "after", function (char)
@@ -1305,10 +1350,12 @@ pcall(function ()
             log("wild: host LEFT CAMP - quiet ~", WILD_CAMP_QUIET_MS / 1000 ..
                 "s (wake/transition grace)")
         end
+        campEvent("FromCamp", char)
         if next(campers) == nil then log("wild: camp done - world active again") end
     end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         sessionLoadedMs = MonotonicMs()
+        campEvent("SessionLoaded", tostring(sessionLoadedMs))
         -- v3.48.2: a save made AT CAMP loads without any camp events - restore the
         -- latch from the persisted modvar. The flap window also protects the latch
         -- from the LevelLoaded reset that follows SessionLoaded.
@@ -1326,6 +1373,7 @@ pcall(function ()
                                 delay / 1000 .. "s) - spawns + aggro paused")
                         end
                     end
+                    campEvent("Restore+" .. delay, "timer")
                 end)
             end
         end
@@ -1351,6 +1399,22 @@ end)
 --                                  Humanoid/Undead/Fiend; overrides region theme,
 --                                  forces evil packs -> Humanoid = TEAM-mode squads)
 --   !chaos_force tier 2         -> force the squad tier (1/2/3)
+-- Read-only obs #048 camp/load witness. The trail is session-local and bounded;
+-- this command never writes the ModVar or changes the camp latch.
+Ext.RegisterConsoleCommand("chaos_camp", function ()
+    local s = campSnapshot()
+    log(string.format(
+        "camp: saved=%s host=%s hostKey=%s hostLatched=%s campers=%d quiet=%ds sinceLoad=%ds",
+        tostring(s.saved), tostring(s.host), tostring(s.hostKey), tostring(s.hostLatched),
+        s.campers, math.floor(s.quietMs / 1000),
+        s.sinceLoadMs >= 0 and math.floor(s.sinceLoadMs / 1000) or -1))
+    if #campEventLog == 0 then
+        log("camp: event trail empty (no camp/load events this session)")
+        return
+    end
+    for _, entry in ipairs(campEventLog) do log("camp: trail", entry) end
+end)
+
 -- v3.105 the convenience readout the owner asked for: "how many are up, and where?" One line
 -- per tracked pack (alive/total, type, faction, map coords, distance from the host, which
 -- clock will end it). The same total sits in `!chaos_status` as `groups N/3`.

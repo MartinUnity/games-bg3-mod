@@ -2106,3 +2106,23 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   remain the faction-standing comparison, not a reason to hard-code either as universally
   safe/hostile. Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination
   observed).
+
+## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
+
+- Preserved live log `docs/disposable-text/048-load-leaves-wild-spawns-camped-until-camp-exit.log`
+  shows the persisted-restore branch really ran: `restored AT CAMP from save (modvar WildAtCamp,
+  +10.0s)` at +00:00:23, followed by `host CAMPED (TeleportedToCamp latched)` at +00:04:44.
+  Real `TeleportedToCamp` events arrived at +00:04:54 and the host `FromCamp`/`camp done` at
+  +00:04:59; the later crime-region block at +00:06:14 is a separate gate. This proves the
+  restore path and event ordering, **not** why the save carried `WildAtCamp=true` in the first
+  place. Do not claim that camp+exit is a general fix without another captured load.
+- Code-level distinction for the next probe: `LevelLoaded` outside the flap clears the in-memory
+  `campers` table but deliberately leaves the persisted ModVar untouched; a matching host
+  `TeleportedFromCamp` clears both. Thus `saved=true` with `hostLatched=false` is a meaningful
+  diagnostic state, not something to "repair" by changing camp behavior blindly.
+- Added read-only `!chaos_camp` (and `camp saved … host-latch …` in `!chaos_status`): it reports
+  the normalized host/key/latch, quiet window, time since load, and a bounded 32-entry trail of
+  SessionLoaded/LevelLoaded/camp/restore-timer events. The trail is memory-only and the command
+  writes no ModVar or camp state. `tools/sim_camp_probe.py` covers restore success/failure,
+  GUID normalization, flap protection, host-leave clearing, false-flag load, read-only output,
+  and trail bounding (31/31); existing wild-monitor coverage remains 74/74.
