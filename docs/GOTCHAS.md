@@ -2063,3 +2063,23 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   change clears the table so stranded timers become no-ops. Sim:
   tools/sim_xptier.py (stale-timer identity, refcount overlap, throw/arm-
   failure no-strand).
+
+## 24. Crime-region reads are a trigger signal, not faction or spawn-point proof (2027-01-01, feat-scl-discovery-gate)
+
+- `Osi.CharacterGetCrimeRegion(guid)` has been observed returning a non-empty region string
+  inside a trigger and **nil outside any crime-region trigger** (the colony-edge observation in
+  the Underdark section above); empty reads also occur. The new gate treats only a non-empty
+  string as confirmed crime. Nil, empty, boolean, or thrown wrapper reads are unconfirmed and
+  fail open rather than inventing a block; use `pcall` plus `type(value) == "string"` because
+  Osiris wrapper multi-returns can otherwise leak `true` into a string read.
+- Current automatic policy: wild + nemesis use `ChaosLocationGate(..., { anyCrime = true })`
+  for the host; reinforcement waves use `ChaosCrimeRegionGate(host, anchors)` and check every
+  discovered enemy anchor, with the host as the empty-discovery fallback. Explicit console force
+  routes intentionally bypass only this new crime gate. Existing level, region, safe-pattern,
+  and camp gates still apply. This is deliberately not a claim that all spawn points are safe,
+  nor that crime presence proves friendly/neutral/hostile faction standing.
+- Live evidence still needed: enemy-anchor reads during a real fight, nil/read-failure behavior,
+  and whether a hub's coarse region (Last Light Inn and Haven both read `SCL_Main_A_HAV`) hides
+  a sub-area exception. Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the
+  faction-standing comparison, not a reason to hard-code either as universally safe/hostile.
+  Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination observed).

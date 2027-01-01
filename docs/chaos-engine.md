@@ -49,10 +49,12 @@ CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist
   **2026-12-30 enabled on dev + extended, core stays out**, behind the shared location
   gate below. All nemesis content (Lua, CHAOST templates) ships in every variant — only
   this Lua check gated it.
-- **Location gate**: both channels pass `Common.lua ChaosLocationGate` — the wild rules
-  (^WLD_ allowlist, live region + crime-region safe havens, level-name safe patterns,
-  tutorial) as ONE shared pipeline with the wild groups. P1 stopgap; extend the Common.lua
-  pattern lists as discovery logs map new havens. Console force routes bypass it.
+- **Location gate**: wild + automatic nemesis pass `ChaosLocationGate(..., { anyCrime = true })`;
+  the TEMP discovery allowlist is `^WLD_` + `^SCL_` (revert before release), and any confirmed
+  non-empty host crime region blocks. Automatic reinforcement waves additionally use
+  `ChaosCrimeRegionGate` on the host + every enemy anchor. Nil/empty/unconfirmed reads fail open;
+  existing region/camp/level gates remain. This is not proof of spawn-point safety or faction
+  standing. Explicit console force routes bypass the new crime gate. See `GOTCHAS.md` §24.
 - **Tiers** (owner 2026-12-30; v4.8.1 adds Off): in-game knob `Chaos Tune: Nemesis Tier`
   (panel shout or `!chaos_tune nemesis`) — Easy / **Normal (default = the playtested sweet
   spot)** / Hard / **Off**. The shout's name shows the current setting (runtime loca

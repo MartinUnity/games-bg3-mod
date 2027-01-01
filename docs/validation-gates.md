@@ -47,8 +47,9 @@ list: docs/release-cycle.md section 2.
   `tools/sim_gear_command.py` (read-only `!chaos_gear` slot/template witness + read-API-only gate;
   optional pre-fix Equip.lua path as first arg),
   `tools/sim_reach_gate.py` (v3.113 wild-spawn reachability gate: accept/reject/fail-open +
-  pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg)
-  and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
+  pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg),
+  `tools/sim_crime_gate.py` (real Common/Chaos crime-region host/anchor/force-route regression,
+  28 checks; includes pre-fix discrimination), and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
 - Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`
