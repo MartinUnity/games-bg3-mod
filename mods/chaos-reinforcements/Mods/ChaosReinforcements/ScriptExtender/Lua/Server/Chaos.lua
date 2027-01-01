@@ -364,7 +364,9 @@ local function waveBudget(base, combatId, P)
     return budget, party, total
 end
 
--- main wave spawn. opts: { kind = "wave" }
+-- main wave spawn. opts: { kind = "wave", force = true? }
+-- force is only for the explicit console test route; automatic waves always pass
+-- through the crime-region gate below.
 local function reinforce(host, enemies, combatId, depth, opts)
     depth = depth or 0
     opts = opts or {}
@@ -385,14 +387,24 @@ local function reinforce(host, enemies, combatId, depth, opts)
             return 0
         end
     end
-    local okL, hostLevel = pcall(Osi.GetLevel, host)
-    local base = (okL and tonumber(hostLevel)) or 3
-    local budget, party, partyTotal = waveBudget(base, combatId, P)
-    -- anchor at the fight's own enemies when we know them ("reinforcements arrive near their
-    -- allies"); the host is only a fallback for fights we could not classify
+    -- Anchor at the fight's own enemies when we know them ("reinforcements arrive near their
+    -- allies"); the host is only a fallback for fights we could not classify. Check every
+    -- possible anchor before the random pick, so one safe-looking anchor cannot hide another
+    -- crime-region anchor. Console force routes deliberately skip this new safety gate.
     local anchors = {}
     for _, e in ipairs(enemies) do anchors[#anchors + 1] = e.guid end
     if #anchors == 0 then anchors = { host } end
+    if not opts.force and ChaosCrimeRegionGate then
+        local okCrime, crimeReason = ChaosCrimeRegionGate(host, anchors)
+        if not okCrime then
+            log("wave: crime-region gate -", crimeReason)
+            return 0
+        end
+    end
+
+    local okL, hostLevel = pcall(Osi.GetLevel, host)
+    local base = (okL and tonumber(hostLevel)) or 3
+    local budget, party, partyTotal = waveBudget(base, combatId, P)
 
     local etype = dominantType(enemies)
     -- no heavy types (dragons, giants...) below HEAVY_LEVEL even if the encounter is one
@@ -584,7 +596,7 @@ local function deliverWave(combatId, opts)
         local players = factGuids("DB_Players", 1)
         local enemies = discover(combatId, players)
         log("party:", #players, "enemies:", #enemies)
-        reinforce(host, enemies, combatId, 0, { kind = kind })
+        reinforce(host, enemies, combatId, 0, { kind = kind, force = opts.force })
     end)
 end
 
@@ -737,7 +749,7 @@ end)
 Ext.RegisterConsoleCommand("chaos", function ()
     -- force a wave into the current fight NOW (skips the per-round roll)
     log("chaos: forced wave (per-round roll skipped)")
-    deliverWave(nil, { kind = "wave" })
+    deliverWave(nil, { kind = "wave", force = true })
 end)
 Ext.RegisterConsoleCommand("chaos_status", function ()
     local n = 0

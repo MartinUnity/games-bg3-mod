@@ -948,7 +948,7 @@ local function heartbeat()
     -- LevelLoaded fires; transitions are logged so the exact strings land in the log).
     local locOk, locReason, region, crime = true, "", "", ""
     if ChaosLocationGate then
-        locOk, locReason, region, crime = ChaosLocationGate(host, currentLevel)
+        locOk, locReason, region, crime = ChaosLocationGate(host, currentLevel, { anyCrime = true })
     end
     if region ~= lastRegion then
         log("wild: region ->", region ~= "" and region or "(nil)")

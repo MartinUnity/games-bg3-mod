@@ -402,10 +402,42 @@ function ChaosRegionSafe(host)
     return nil
 end
 
+-- Crime-region-only gate for reinforcement anchors. Unlike ChaosLocationGate this
+-- deliberately does NOT impose the level allowlist or the old safe-pattern lists:
+-- reinforcement waves need a host + enemy-anchor check, not a wilderness-only gate.
+-- A non-empty string is a confirmed crime region. Nil, empty, boolean, or thrown
+-- reads are unconfirmed (nil is also the documented outside-trigger answer), so they
+-- do not invent a block; the existing region/camp gates still apply. This is a
+-- host/anchor signal, not a radius or arbitrary-spawn-point safety proof.
+function ChaosCrimeRegionGate(host, anchors)
+    if not host or host == "" then return false, "no host character" end
+    local function crimeFor(guid)
+        if not guid or guid == "" then return nil end
+        local ok, crime = pcall(Osi.CharacterGetCrimeRegion, guid)
+        if ok and type(crime) == "string" and crime ~= "" then return crime end
+        return nil
+    end
+    local hostCrime = crimeFor(host)
+    if hostCrime then return false, "host crime region " .. hostCrime end
+    for _, anchor in ipairs(anchors or {}) do
+        if anchor and anchor ~= "" and anchor ~= host then
+            local crime = crimeFor(anchor)
+            if crime then
+                return false, "spawn anchor " .. tostring(anchor)
+                    .. " crime region " .. crime
+            end
+        end
+    end
+    return true, ""
+end
+
 -- Full location gate for one spawn decision. Returns allowed, reason, region, crime -
 -- region/crime are the live reads so callers keep their transition/discovery logging.
 -- Order: level allowlist -> live region -> crime region -> level-name safe -> tutorial.
-function ChaosLocationGate(host, levelName)
+-- opts.anyCrime = true is the automatic wild/nemesis policy: ANY confirmed host crime
+-- region refuses, not just the old safe-pattern subset. The default two-argument form
+-- retains the legacy pattern behavior for existing callers and tests.
+function ChaosLocationGate(host, levelName, opts)
     levelName = tostring(levelName or "")
     local allowed = false
     for _, p in ipairs(CHAOS_LEVEL_PATTERNS) do
@@ -425,6 +457,9 @@ function ChaosLocationGate(host, levelName)
     end
     for _, p in ipairs(CHAOS_SAFE_CRIME_PATTERNS) do
         if crime:find(p) then return false, "safe haven (crime region " .. crime .. ")", region, crime end
+    end
+    if opts and opts.anyCrime and crime ~= "" then
+        return false, "crime region " .. crime, region, crime
     end
     for _, p in ipairs(CHAOS_SAFE_PATTERNS) do
         if levelName:find(p) then return false, "safe haven (level " .. levelName .. ")", region, crime end

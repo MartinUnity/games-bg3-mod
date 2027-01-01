@@ -1250,7 +1250,7 @@ local function nemTriggerGate(channel)
         return false
     end
     if ChaosLocationGate then   -- shared wild-rules pipeline (Common.lua); P1 stopgap
-        local okLoc, locReason = ChaosLocationGate(host, currentLevel)
+        local okLoc, locReason = ChaosLocationGate(host, currentLevel, { anyCrime = true })
         if not okLoc then
             log("nemesis:", channel, "gate: location -", locReason)
             return false
