@@ -123,6 +123,7 @@ world = {
     host = "player-1",
     playerPos = { x = 0, y = 0, z = 0 },
     deleted = {},
+    created = {},
     aggro = {},
     entities = {},   -- guid -> true (actor restore: does the entity exist?)
 }
@@ -150,6 +151,17 @@ Osi.RequestDeleteTemporary = function (guid) world.deleted[#world.deleted + 1] =
 Osi.GetHostCharacter = function () return world.host end
 Osi.SetFaction = function () end
 Osi.SetHostileAndEnterCombat = function (_, _, guid) world.aggro[#world.aggro + 1] = guid end
+Osi.GetLevel = function () return 1 end
+Osi.CreateAtObject = function (tpl, anchor)
+    local guid = "mob-" .. tostring(#world.created + 1)
+    world.created[#world.created + 1] = { guid = guid, tpl = tpl, anchor = anchor }
+    world.pos[guid] = { x = 0, y = 0, z = 0 }
+    return guid
+end
+Osi.AppearAtPosition = function (guid, x, y, z)
+    world.pos[guid] = { x = x, y = y, z = z }
+    return true
+end
 
 log = function (...)
     local parts = {}
@@ -162,6 +174,62 @@ factGuids = function () local t = {}; for i, g in ipairs(world.players) do t[i] 
 MonotonicMs = function () return world.now end
 EVIL = "Evil NPC_test"
 HERO = "Hero"
+
+-- Crime-gate boundaries for the real spawnWildMob path. The default allow keeps
+-- all pre-existing monitor/reachability scenarios unchanged; focused scenarios
+-- flip these switches and inspect the actual timer/cleanup behavior.
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, true
+CRIME_CHECKS, PLACEMENT_CHECKS, FORGOTTEN, REJECTED = {}, {}, {}, {}
+function ChaosCrimeSpawnAllowed(x, y, z, opts)
+    CRIME_CHECKS[#CRIME_CHECKS + 1] = { x, y, z }
+    if opts and opts.force then return true, "forced route" end
+    if CRIME_ALLOW == "throw" then error("crime geometry fault") end
+    if CRIME_ALLOW then return true, "" end
+    return false, "test crime region"
+end
+function ChaosCrimePlacementCheck(guid, opts)
+    PLACEMENT_CHECKS[#PLACEMENT_CHECKS + 1] = guid
+    if opts and opts.force then return true, "forced route", "forced" end
+    if CRIME_PLACEMENT_ALLOW == "throw" then error("placement geometry fault") end
+    if CRIME_PLACEMENT_ALLOW then return true, "", "allowed" end
+    Osi.RequestDeleteTemporary(guid)
+    ForgetSpawned(guid)
+    return false, "test placement crime region", "deleted"
+end
+function ForgetSpawned(guid) FORGOTTEN[#FORGOTTEN + 1] = guid end
+-- Standalone Wild.lua does not load Common.lua. Model the watcher boundary with
+-- one queued callback; the real retry/stability watcher is tested in
+-- tools/sim_crime_area_gate.py.
+function ChaosCrimePlacementWatch(guid, opts)
+    opts = opts or {}
+    if opts.force then return true, "forced route", "forced" end
+    local ms = opts.ladder and opts.ladder[1] or 5000
+    rec.timers[#rec.timers + 1] = { ms = ms, fn = function ()
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and (dead == 1 or dead == true) then
+            ForgetSpawned(guid)
+            if opts.onDead then opts.onDead(guid) end
+            return
+        end
+        local ok, reason, cleanup = ChaosCrimePlacementCheck(guid, opts)
+        if not ok then
+            if opts.onReject then opts.onReject(guid, reason, cleanup) end
+        elseif opts.onAllowed then
+            local x, y, z = Osi.GetPosition(guid)
+            opts.onAllowed(guid, x, y, z)
+        end
+    end }
+    return true, "pending"
+end
+function recordCrimeReject(guid) REJECTED[#REJECTED + 1] = guid end
+function markSpawned() end
+function tagAsOurs() end
+function applyHonourBoost() end
+function applyHumanoidHpGuard() end
+function applyLevelScale() end
+function EquipMob() end
+function FlavorNameFix() end
+function ScheduleOverlevelDelete() end
 """
 
 INSTRUMENT = [
@@ -174,6 +242,8 @@ INSTRUMENT = [
     ("local pendingEngage = nil", "pendingEngage = nil"),
     ("local function monitor()", "function monitor()"),
     ("local function checkLeakPersist(origin)", "function checkLeakPersist(origin)"),
+    ("local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)",
+     "function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)"),
 ]
 
 CLEAR = LUA.eval("function (t) for k in pairs(t) do t[k] = nil end end")
@@ -224,6 +294,10 @@ def vals(t):
 def load_module(path):
     src = open(path, encoding="utf-8").read()
     for old, new in INSTRUMENT:
+        if old not in src and old.startswith("local function spawnWildMob"):
+            # Optional pre-crime fixtures do not have the new callback signature;
+            # they remain loadable for the existing monitor mutation proof.
+            continue
         assert old in src, "instrumentation anchor missing: " + old
         src = src.replace(old, new, 1)
     LUA.execute(PRELUDE)
@@ -237,10 +311,14 @@ def reset_world():
     CLEAR(g.ledgers)
     CLEAR(g.gearReaped)
     CLEAR(g.announced)
-    for name in ("pos", "dead", "combat", "deleted", "aggro", "destroyed", "owner", "entities"):
+    for name in ("pos", "dead", "combat", "deleted", "created", "aggro", "destroyed", "owner", "entities"):
         CLEAR(g.world[name])
     CLEAR(g.rec.logs)
     CLEAR(g.rec.timers)
+    for name in ("CRIME_CHECKS", "PLACEMENT_CHECKS", "FORGOTTEN", "REJECTED"):
+        CLEAR(g[name])
+    g.CRIME_ALLOW = True
+    g.CRIME_PLACEMENT_ALLOW = True
     g.groups = None
     g.pendingEngage = None
     g.backoffMs = 0
@@ -468,6 +546,7 @@ def main():
           any("level entry" in l for l in logs()), logs())
 
     group_ledger_tests()
+    crime_spawn_tests()
 
     print("\n== summary ==")
     failed = [r for r in results if not r[1]]
@@ -626,6 +705,70 @@ def group_ledger_tests():
     g.ledgers["ChaosGroups"] = "2|0|1|0,0,0|m1"
     call_monitor()
     check("wiped group removed from the ledger", ledger_lines() == [], ledger_lines())
+
+
+def crime_spawn_tests():
+    """Exercise the real Wild.lua member spawn gate and delayed final check."""
+    print("\n== 15. crime-aware wild member spawning ==")
+    g = LUA.globals()
+
+    def call_spawn(force=False):
+        entry = lua_obj(id="TestMob", hp=10, fixedLevel=True, lvl=1)
+        return g.spawnWildMob(entry, "player-1", 10, 0, 10, 5, False, None,
+                              1, False, False, force, g.recordCrimeReject)
+
+    def fire_last_timer():
+        timers = vals(g.rec.timers)
+        if not timers:
+            return "no timer"
+        try:
+            timers[-1]["fn"]()
+            return "ok"
+        except Exception as exc:
+            return str(exc)
+
+    reset_world()
+    g.CRIME_ALLOW = False
+    result = call_spawn()
+    check("automatic wild member refuses a confirmed crime target",
+          result is None and len(g.world.created) == 0,
+          f"result={result}, created={len(g.world.created)}")
+
+    reset_world()
+    g.CRIME_ALLOW = False
+    g.CRIME_PLACEMENT_ALLOW = False
+    result = call_spawn(force=True)
+    check("forced wild member retains the explicit crime bypass",
+          result == "mob-1" and len(g.world.created) == 1,
+          f"result={result}, created={len(g.world.created)}")
+    timer = fire_last_timer()
+    check("forced wild member does not run automatic final rejection",
+          timer == "ok" and len(g.PLACEMENT_CHECKS) == 0
+          and len(g.world.deleted) == 0,
+          f"timer={timer}, checks={len(g.PLACEMENT_CHECKS)}, "
+          f"deleted={len(g.world.deleted)}")
+
+    reset_world()
+    result = call_spawn()
+    timer = fire_last_timer()
+    check("safe wild member passes requested and final position checks",
+          result == "mob-1" and timer == "ok"
+          and len(g.PLACEMENT_CHECKS) == 1 and len(g.world.deleted) == 0
+          and len(g.REJECTED) == 0,
+          f"result={result}, timer={timer}, checks={len(g.PLACEMENT_CHECKS)}, "
+          f"deleted={len(g.world.deleted)}")
+
+    reset_world()
+    g.CRIME_PLACEMENT_ALLOW = False
+    result = call_spawn()
+    timer = fire_last_timer()
+    check("unsafe final wild position deletes and forgets the temporary member",
+          result == "mob-1" and timer == "ok"
+          and len(g.PLACEMENT_CHECKS) == 1 and len(g.world.deleted) == 1
+          and len(g.FORGOTTEN) == 1 and len(g.REJECTED) == 1,
+          f"result={result}, timer={timer}, checks={len(g.PLACEMENT_CHECKS)}, "
+          f"deleted={len(g.world.deleted)}, forgot={len(g.FORGOTTEN)}, "
+          f"rejected={len(g.REJECTED)}")
 
 
 if __name__ == "__main__":

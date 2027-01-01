@@ -50,8 +50,8 @@ WILD_SPOT_TRIES = 6                     # Wild.lua:106
 
 INSTRUMENT = [
     ("local groups = {}", "groups = {}"),
-    ("local function findGroupSpot(px, py, pz, host)",
-     "function findGroupSpot(px, py, pz, host)"),
+    ("local function findGroupSpot(px, py, pz, host, opts)",
+     "function findGroupSpot(px, py, pz, host, opts)"),
 ]
 
 results = []
@@ -66,6 +66,13 @@ def check(name, cond, detail=""):
 def load_module(path):
     src = open(path, encoding="utf-8").read()
     for old, new in INSTRUMENT:
+        if old not in src and old.startswith("local function findGroupSpot"):
+            # Pre-gate source used the four-argument signature; keep the optional
+            # pre-fix discrimination mode usable after the opts parameter was added.
+            legacy = "local function findGroupSpot(px, py, pz, host)"
+            if legacy in src:
+                src = src.replace(legacy, "function findGroupSpot(px, py, pz, host)", 1)
+                continue
         assert old in src, "instrumentation anchor missing: " + old
         src = src.replace(old, new, 1)
     LUA.execute(wm.PRELUDE)
@@ -109,20 +116,33 @@ def mock_world(mode, goal=True):
             "nagrid": "return nil"}[mode]))
 
 
-def call_find_spot():
+def call_find_spot(crime=False, force=False):
     """Returns the Lua return values of findGroupSpot(0,0,0,'player-1') as a tuple,
-    or None when it returns nil."""
+    or None when it returns nil. Optional opts exercise the crime-aware caller."""
     g = LUA.globals()
     try:
-        res = g.findGroupSpot(0, 0, 0, "player-1")
+        if crime or force:
+            opts = NEW()
+            opts["crime"] = crime
+            opts["force"] = force
+            opts["label"] = "reach-test"
+            res = g.findGroupSpot(0, 0, 0, "player-1", opts)
+        else:
+            res = g.findGroupSpot(0, 0, 0, "player-1")
     except Exception as e:                      # report, don't crash the harness
         return ("THREW", str(e))
     return res
 
 
-def call_validate_spot():
+def call_validate_spot(crime=False, force=False):
     """Validate the fixed point (10, 0, 10), returning Lua's values or None."""
     try:
+        if crime or force:
+            opts = NEW()
+            opts["crime"] = crime
+            opts["force"] = force
+            opts["label"] = "reach-test"
+            return LUA.globals().WildValidateSpot(10, 0, 10, "player-1", opts)
         return LUA.globals().WildValidateSpot(10, 0, 10, "player-1")
     except Exception as e:
         return ("THREW", str(e))
@@ -217,8 +237,34 @@ def main():
     check("path API trouble fails open", isinstance(res, tuple) and len(res) == 3, res)
     check("exact validator emits fail-open warning", count_logs("gate inactive") == 1, logs())
 
+    print("\n== 7. crime-aware spot selection and exact validation ==")
+    load_module(target)
+    mock_world("ok", goal=True)
+    LUA.globals().CRIME_ALLOW = False
+    res = call_find_spot(crime=True)
+    check("crime-aware group spot refuses every confirmed unsafe candidate",
+          res is None and count_logs("spot rejected - crime geometry") == WILD_SPOT_TRIES,
+          f"result={res}, rejections={count_logs('spot rejected - crime geometry')}")
+    res = call_find_spot(crime=True, force=True)
+    check("forced group spot retains the explicit crime bypass",
+          isinstance(res, tuple) and len(res) == 4, res)
+    res = call_validate_spot(crime=True)
+    check("crime-aware exact validator refuses a confirmed unsafe point",
+          res is None, res)
+    res = call_validate_spot(crime=True, force=True)
+    check("forced exact validator retains the explicit crime bypass",
+          isinstance(res, tuple) and len(res) == 3, res)
+
+    load_module(target)
+    mock_world("ok", goal=True)
+    LUA.globals().ChaosCrimeSpawnAllowed = None
+    res = call_find_spot(crime=True)
+    check("missing crime helper fails closed for automatic spot selection",
+          res is None and count_logs("crime geometry gate unavailable") == WILD_SPOT_TRIES,
+          f"result={res}, logs={count_logs('crime geometry gate unavailable')}")
+
     if prefix:
-        print("\n== 7. pre-fix discrimination: pre-gate Wild.lua ignores reachability ==")
+        print("\n== 8. pre-fix discrimination: pre-gate Wild.lua ignores reachability ==")
         load_module(prefix)
         mock_world("ok", goal=False)
         res = call_find_spot()

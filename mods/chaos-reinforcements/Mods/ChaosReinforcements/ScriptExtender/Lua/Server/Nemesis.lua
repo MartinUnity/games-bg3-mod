@@ -334,6 +334,7 @@ end
 
 local currentLevel = ""   -- v3.76 tutorial gate pattern (LevelLoaded, as in Chaos.lua)
 local NEM_ACTIVE = {}     -- guid -> name, spawns of this session (status readout)
+local nemAmbush = nil     -- forward declaration for delayed placement rejection
 
 local function tutorialBlocked()
     if currentLevel:find("^TUT_") then
@@ -592,20 +593,49 @@ local FLEE_DIST
 local nemPartySince = 0
 
 -- AppearAtPosition is asynchronous and GetPosition can briefly read the old
--- create spot. Keep a separate verification witness; the pre-spawn validation
--- above is the guard, this read is to catch an engine fallback in the live log.
-local function nemVerifyPlacement(mob, name, x, y, z)
-    pcall(Ext.Timer.WaitForRealtime, 2000, function ()
-        local okD, dead = pcall(Osi.IsDead, mob)
-        if okD and (dead == 1 or dead == true) then return end
-        local okP, mx, my, mz = pcall(Osi.GetPosition, mob)
-        if okP and type(mx) == "number" and type(my) == "number" and type(mz) == "number" then
-            local drift = math.sqrt((mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2)
-            log("nemesis: placement check", name, mob,
-                "drift", string.format("%.1f", drift),
-                drift > 25 and "WARNING" or "ok")
+-- create spot. Keep a bounded verification witness; the pre-spawn validation
+-- above is the guard, and the watcher catches an engine fallback only after
+-- repeated stable reads near the requested member position.
+local function nemVerifyPlacement(mob, name, x, y, z, force, onCrimeReject)
+    local function logPlacement(guid, mx, my, mz, settlementUnconfirmed)
+        if settlementUnconfirmed then
+            log("nemesis: placement settlement unconfirmed; geometry allowed last readable position", guid)
         end
-    end)
+        local drift = math.sqrt((mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2)
+        log("nemesis: placement check", name, guid,
+            "drift", string.format("%.1f", drift),
+            drift > 25 and "WARNING" or "ok")
+    end
+    if not force then
+        ChaosCrimePlacementWatch(mob, {
+            ladder = { 3000, 1000, 1000, 1000 },
+            realtime = true,
+            target = { x = x, y = y, z = z },
+            targetSlack = 25,
+            requireStable = true,
+            onReject = function (guid, reason, cleanup)
+                log("nemesis: final crime placement rejected", name, guid, reason, cleanup)
+                if cleanup ~= "unknown" and onCrimeReject then
+                    pcall(onCrimeReject, guid)
+                else
+                    log("nemesis: rejected member left tracked for ordinary cleanup", guid)
+                end
+            end,
+            onAllowed = function (guid, mx, my, mz, settlementUnconfirmed)
+                logPlacement(guid, mx, my, mz, settlementUnconfirmed)
+            end,
+        })
+    else
+        -- Explicit force keeps its old diagnostic read, without automatic rejection.
+        pcall(Ext.Timer.WaitForRealtime, 2000, function ()
+            local okD, dead = pcall(Osi.IsDead, mob)
+            if okD and (dead == 1 or dead == true) then return end
+            local okP, mx, my, mz = pcall(Osi.GetPosition, mob)
+            if okP and type(mx) == "number" and type(my) == "number" and type(mz) == "number" then
+                logPlacement(mob, mx, my, mz)
+            end
+        end)
+    end
 end
 
 -- spawn `count` nemesis members (default: rolled from the owner size table for the
@@ -631,6 +661,10 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
     end
     if not host or host == "" then
         log("nemesis: no host - spawn skipped")
+        return {}
+    end
+    if not force and type(ChaosCrimePlacementWatch) ~= "function" then
+        log("nemesis: spawn refused - final placement watch unavailable")
         return {}
     end
     if count == nil then
@@ -669,7 +703,34 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
             end
         end
     end
+    -- The centre itself is also a spawn location (crash parties use the host centre).
+    -- Automatic channels refuse an unreadable or confirmed crime-region centre; forced
+    -- console routes keep their established bypass.
+    if not force then
+        local centreOk, centreReason = false, "crime geometry gate unavailable"
+        if type(ChaosCrimeSpawnAllowed) == "function" then
+            centreOk, centreReason = ChaosCrimeSpawnAllowed(px, py, pz)
+        end
+        if not centreOk then
+            log("nemesis: spawn centre rejected - crime geometry:", centreReason)
+            return {}
+        end
+    end
     local spawned = {}
+    local function rejectPlacedMember(mob)
+        NEM_ACTIVE[mob] = nil
+        for i = #spawned, 1, -1 do
+            if spawned[i] == mob then table.remove(spawned, i) end
+        end
+        if nemAmbush then
+            for i = #nemAmbush.members, 1, -1 do
+                if nemAmbush.members[i] == mob then table.remove(nemAmbush.members, i) end
+            end
+            if #nemAmbush.members == 0 then nemAmbush = nil end
+        end
+        if next(NEM_ACTIVE) == nil then nemPartySince = 0 end
+        log("nemesis: member removed after crime placement rejection:", mob)
+    end
     for i = 1, math.min(count, #roster) do
         local m = roster[i]
         local entry = entryForMember(m, base)
@@ -698,8 +759,18 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                     log("nemesis: member jitter rejected - using centre", m.name)
                 end
             end
+            local crimeOk, crimeReason = true, ""
+            if not force then
+                if type(ChaosCrimeSpawnAllowed) == "function" then
+                    crimeOk, crimeReason = ChaosCrimeSpawnAllowed(ax, ay, az)
+                else
+                    crimeOk, crimeReason = false, "crime geometry gate unavailable"
+                end
+            end
             if not ax then
                 log("nemesis: no valid position for", m.name, "- member skipped")
+            elseif not crimeOk then
+                log("nemesis: member rejected - crime geometry:", m.name, crimeReason)
             else
                 local okC, mob = pcall(Osi.CreateAtObject, entry.id, host, 1, 0, "", 1)
                 if not okC or not mob or mob == "" then
@@ -749,7 +820,7 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                         spawned[#spawned + 1] = mob
                         log("nemesis: spawned", i .. "/" .. count, m.name, "(", m.build, " ",
                             m.race, "_", m.gender, ") ->", entry.id, "@", mob)
-                        nemVerifyPlacement(mob, m.name, ax, ay, az)
+                        nemVerifyPlacement(mob, m.name, ax, ay, az, force, rejectPlacedMember)
                     end
                 end
             end
@@ -1120,7 +1191,7 @@ local NEM_PARTY_TTL_MS = 20 * 60 * 1000
 
 local NEM_TRIG = { level = 0, budget = 0, spent = 0,
                    ambushUsed = false, crashUsed = false }
-local nemAmbush = nil          -- { members, cx, cy, cz, forced, revealed, inDetect } awaiting aggro
+nemAmbush = nil                -- { members, cx, cy, cz, forced, revealed, inDetect } awaiting aggro
 local nemDetectPolling, nemDetectGen = false, 0   -- 1 s detect-poll chain (generation-guarded)
 local nemCampQuietUntil = 0
 local nemSessionMs = 0
@@ -1249,12 +1320,16 @@ local function nemTriggerGate(channel)
         log("nemesis:", channel, "gate: ambush channel disabled on tier", spec.name)
         return false
     end
-    if ChaosLocationGate then   -- shared wild-rules pipeline (Common.lua); P1 stopgap
-        local okLoc, locReason = ChaosLocationGate(host, currentLevel, { anyCrime = true })
-        if not okLoc then
-            log("nemesis:", channel, "gate: location -", locReason)
-            return false
-        end
+    -- Shared wild-rules pipeline (Common.lua); P1 stopgap. Missing helper is a
+    -- fail-closed automatic gate, not permission to skip location safety.
+    if type(ChaosLocationGate) ~= "function" then
+        log("nemesis:", channel, "gate: location helper unavailable")
+        return false
+    end
+    local okLoc, locReason = ChaosLocationGate(host, currentLevel, { anyCrime = true })
+    if not okLoc then
+        log("nemesis:", channel, "gate: location -", locReason)
+        return false
     end
     if next(NEM_ACTIVE) ~= nil then
         log("nemesis:", channel, "gate: a nemesis party is already active")
@@ -1426,7 +1501,8 @@ local function nemAmbushSpawnAt(host, forced)
     if type(WildFindSpot) == "function" then
         local vx, vy, vz = WildFindSpot(px, py, pz, host,
                                         NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M,
-                                        NEM_AMBUSH_SPOT_TRIES)
+                                        NEM_AMBUSH_SPOT_TRIES,
+                                        { crime = true, force = forced, label = "nemesis" })
         if vx then
             cx, cy, cz = vx, vy, vz
         elseif forced then

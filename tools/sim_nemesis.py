@@ -99,6 +99,7 @@ Ext = {
 function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
 
 SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+DELETED, FORGOTTEN, PLACEMENT_CHECKS = {}, {}, {}
 CALLS = {}          -- generic Osi call recorder for the fleetest chain
 HP_VALUE = 22       -- stubbed live HP returned by Osi.GetHitPoints
 local function rec(name, ...)
@@ -125,6 +126,10 @@ Osi = {
     CreateAtObject = function (tpl, anchor)
         SPAWNED[#SPAWNED + 1] = tpl
         return "mob-" .. #SPAWNED
+    end,
+    RequestDeleteTemporary = function (guid)
+        DELETED[#DELETED + 1] = guid
+        return true
     end,
     AppearAtPosition = function (...) return rec("AppearAtPosition", ...) end,
     IsDead = function (guid)
@@ -192,6 +197,62 @@ WildValidateSpot = function (x, y, z, host)
     if VALIDATE_MODE == "reject-1000" and x == 1000 then return nil end
     if VALIDATE_MODE == "reject-all" then return nil end
     return x, y, z
+end
+
+-- The standalone harness normally exercises Nemesis.lua without Common.lua.
+-- Keep the shared location layer explicitly allow-by-default; crime-specific
+-- scenarios below replace the candidate helpers with their own controls.
+function ChaosLocationGate(host, level, opts) return true, "", "", "" end
+
+-- Common.lua's candidate-crime helpers are stubbed in this standalone Nemesis
+-- harness. The default is a confirmed-safe geometry read; individual regression
+-- scenarios can set CRIME_ALLOW/CRIME_PLACEMENT_ALLOW to false or "throw" to
+-- exercise the real call sites' fail-closed and forced-route branches.
+CRIME_ALLOW = true
+CRIME_PLACEMENT_ALLOW = true
+function ChaosCrimeSpawnAllowed(x, y, z, opts)
+    if opts and opts.force then return true, "forced route" end
+    if CRIME_ALLOW == "throw" then error("crime geometry fault") end
+    if CRIME_ALLOW then return true, "" end
+    return false, "test crime region"
+end
+function ChaosCrimePlacementCheck(guid, opts)
+    PLACEMENT_CHECKS[#PLACEMENT_CHECKS + 1] = guid
+    if opts and opts.force then return true, "forced route", "forced" end
+    if CRIME_PLACEMENT_ALLOW == "throw" then error("placement geometry fault") end
+    if CRIME_PLACEMENT_ALLOW then return true, "", "allowed" end
+    -- Mirror Common.lua's real rejection side effects so the call-site test can
+    -- verify both cleanup and registry removal, not just a returned false.
+    Osi.RequestDeleteTemporary(guid)
+    ForgetSpawned(guid)
+    return false, "test placement crime region", "deleted"
+end
+function ForgetSpawned(guid)
+    FORGOTTEN[#FORGOTTEN + 1] = guid
+end
+-- Standalone Nemesis.lua does not load Common.lua. Model the watcher boundary
+-- with one queued callback here; tools/sim_crime_area_gate.py exercises the real
+-- bounded retry/stability implementation separately.
+function ChaosCrimePlacementWatch(guid, opts)
+    opts = opts or {}
+    if opts.force then return true, "forced route", "forced" end
+    local ms = opts.ladder and opts.ladder[1] or 2000
+    TIMER_Q[#TIMER_Q + 1] = { ms = ms, fn = function ()
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and (dead == 1 or dead == true) then
+            ForgetSpawned(guid)
+            if opts.onDead then opts.onDead(guid) end
+            return
+        end
+        local ok, reason, cleanup = ChaosCrimePlacementCheck(guid, opts)
+        if not ok then
+            if opts.onReject then opts.onReject(guid, reason, cleanup) end
+        elseif opts.onAllowed then
+            local x, y, z = Osi.GetPosition(guid)
+            opts.onAllowed(guid, x, y, z)
+        end
+    end }
+    return true, "pending"
 end
 
 LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
@@ -313,6 +374,7 @@ math.randomseed(20261218)
 local function resetGlobals()
     LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
     SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+    DELETED, FORGOTTEN, PLACEMENT_CHECKS = {}, {}, {}
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
     DEAD_GUIDS = {}
@@ -320,6 +382,7 @@ local function resetGlobals()
     COMBAT_DB_ROWS, COMBAT_DB_CALLS = {}, 0
     WILD_SPOT_MODE = "ok"
     VALIDATE_MODE, VALIDATE_CALLS = "ok", 0
+    CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, true
     PLAYERS, NAME_COUNTER = {}, 0
     XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
     IN_COMBAT, LEVEL_NOW = false, 5
@@ -544,6 +607,16 @@ local function fireTimers(cap)
         t.fn()
     end
     return n
+end
+local function fireTimerMs(ms)
+    for i, t in ipairs(TIMER_Q) do
+        if t.ms == ms then
+            table.remove(TIMER_Q, i)
+            t.fn()
+            return true
+        end
+    end
+    return false
 end
 mod = fresh()
 check("load-time Died listener registered", LISTENERS.Died ~= nil)
@@ -1604,6 +1677,56 @@ check("same-level re-enable restores the ledger budget",
       tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget)
       .. " vs " .. tostring(b7))
 TuneNemesisTier = nil
+
+-- 49. crime geometry is enforced at the real nemesis spawn call site. Automatic
+-- spawns refuse a confirmed unsafe centre; the explicit console route retains its
+-- bypass, including the delayed final-position check.
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = false, false
+local crimeBlocked = mod.spawnParty("host-guid", 5, 1, false)
+check("nemesis automatic spawn refuses confirmed crime geometry",
+      #crimeBlocked == 0 and #SPAWNED == 0,
+      tostring(#crimeBlocked) .. "/" .. tostring(#SPAWNED))
+
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = false, false
+local crimeForced = mod.spawnParty("host-guid", 5, 1, true)
+check("nemesis forced spawn retains the explicit geometry bypass",
+      #crimeForced == 1 and #SPAWNED == 1 and #DELETED == 0,
+      tostring(#crimeForced) .. "/" .. tostring(#SPAWNED) .. "/" .. tostring(#DELETED))
+check("nemesis forced spawn schedules no automatic placement rejection",
+      fireTimerMs(2000) and #PLACEMENT_CHECKS == 0 and #DELETED == 0,
+      tostring(#PLACEMENT_CHECKS) .. "/" .. tostring(#DELETED))
+
+-- The delayed callback must clean up both the temporary actor and every nemesis
+-- registry/group reference when the final position is confirmed unsafe.
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, false
+local crimePlaced = mod.spawnParty("host-guid", 5, 1, false)
+check("nemesis automatic spawn reaches final placement verification",
+      #crimePlaced == 1 and mod._nemActive() == 1,
+      tostring(#crimePlaced) .. "/" .. tostring(mod._nemActive()))
+-- Attach the returned member table to a waiting ambush as the real ambush channel
+-- does; rejection must clear both references without deleting the roster identity.
+mod._setNemesisState({ ["mob-1"] = "TestName" },
+    { members = crimePlaced, cx = HOST_X, cy = HOST_Y, cz = HOST_Z,
+      forced = false, revealed = false, inDetect = false }, {})
+check("nemesis final crime rejection fires the delayed witness",
+      fireTimerMs(3000) and #PLACEMENT_CHECKS == 1,
+      tostring(#PLACEMENT_CHECKS))
+check("nemesis final crime rejection deletes and forgets the temporary actor",
+      #DELETED == 1 and #FORGOTTEN == 1 and DELETED[1] == "mob-1"
+      and FORGOTTEN[1] == "mob-1",
+      tostring(#DELETED) .. "/" .. tostring(#FORGOTTEN))
+check("nemesis final crime rejection removes active and returned-member state",
+      mod._nemActive() == 0 and #crimePlaced == 0,
+      tostring(mod._nemActive()) .. "/" .. tostring(#crimePlaced))
+check("nemesis final crime rejection clears waiting ambush state",
+      mod._nemAmbush() == nil and mod._getRoster() ~= nil,
+      tostring(mod._nemAmbush()))
 """
 
 

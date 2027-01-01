@@ -169,8 +169,34 @@ local function canEquip(entry)
     return entry ~= nil and entry.prof ~= nil and entry.prof ~= ""
 end
 
+-- Read one actor's position and apply the candidate crime gate. Automatic callers
+-- fail closed on an unreadable position or missing geometry helper; explicit force
+-- routes retain their established bypass.
+local function creaturePositionCrimeAllowed(guid, force, label)
+    if force then return true, "" end
+    if type(ChaosCrimeSpawnAllowed) ~= "function" then
+        return false, (label or "actor") .. ": crime geometry gate unavailable"
+    end
+    local ok, x, y, z = pcall(Osi.GetPosition, guid)
+    if not ok or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
+        return false, (label or "actor") .. ": position unreadable"
+    end
+    local allowed, reason = ChaosCrimeSpawnAllowed(x, y, z)
+    if not allowed then return false, (label or "actor") .. ": " .. tostring(reason) end
+    return true, ""
+end
+
 -- spawn ----------------------------------------------------------------------
-local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
+local function spawnCreature(anchor, entry, targetLevel, doEquip, base, force)
+    local anchorOk, anchorReason = creaturePositionCrimeAllowed(anchor, force, "anchor")
+    if not anchorOk then
+        log("spawn crime gate -", anchorReason)
+        return nil
+    end
+    if not force and type(ChaosCrimePlacementWatch) ~= "function" then
+        log("spawn crime gate - final placement watch unavailable")
+        return nil
+    end
     local ok, created = pcall(function ()
         -- v3.49 arg FIX: CreateAtObject is (TemplateId, Anchor, Temporary, PlaySpawn,
         -- SpawnFinishEvent, MatchOrientation) - this call used to pass rand(1,3) dx/dy
@@ -186,6 +212,11 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
             created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
         end
         if created and created ~= "" then
+            -- The requested anchor was checked before creation. Do not read the fresh
+            -- actor's position synchronously here: CreateAtObject can temporarily
+            -- return nil while the engine is still constructing it, and treating that
+            -- as unsafe would delete a healthy spawn. The delayed check below is the
+            -- final witness for AppearAtPosition/engine correction.
             -- NO Osi.SetLevel here (game hard-crash 2026-11-01: SetLevel faulted inside
             -- bg3se OsirisWrappers::CallWrapper -> bg3.exe; pcall cannot survive engine
             -- crashes - and v3.3 proved SetLevel only sets the level NUMBER, it never
@@ -227,6 +258,19 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base)
             applyHumanoidHpGuard(created, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)
           applyLevelScale(created, entry, base, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)   -- OBS042 non-humanoid scaling
             if doEquip then EquipMob(created, base or 1, entry) end
+            if not force then
+                -- CreateAtObject placement can settle asynchronously. Use bounded
+                -- repeated reads rather than judging a fresh actor from one early
+                -- (possibly host-adjacent or nil) position. Combatants may move, so
+                -- this path requires readable reads, not identical coordinates.
+                ChaosCrimePlacementWatch(created, {
+                    ladder = { 3000, 1000, 1000, 1000 },
+                    minReads = 2,
+                    onReject = function (guid, reason, cleanup)
+                        log("spawn: crime placement rejected", entry.id, guid, reason, cleanup)
+                    end,
+                })
+            end
             return created
         else
             log("spawn FAILED", entry.id)
@@ -394,10 +438,31 @@ local function reinforce(host, enemies, combatId, depth, opts)
     local anchors = {}
     for _, e in ipairs(enemies) do anchors[#anchors + 1] = e.guid end
     if #anchors == 0 then anchors = { host } end
-    if not opts.force and ChaosCrimeRegionGate then
+    if not opts.force then
+        if type(ChaosCrimeRegionGate) ~= "function" then
+            log("wave: crime-region gate unavailable")
+            return 0
+        end
         local okCrime, crimeReason = ChaosCrimeRegionGate(host, anchors)
         if not okCrime then
             log("wave: crime-region gate -", crimeReason)
+            return 0
+        end
+    end
+    if not opts.force then
+        -- The old character-scoped read is not enough: an enemy anchor can be inside
+        -- a crime trigger while the host is outside. Check every possible anchor's
+        -- actual position before any random pick or spawn.
+        local posOk, posReason = creaturePositionCrimeAllowed(host, false, "host")
+        if posOk then
+            for i, anchor in ipairs(anchors) do
+                posOk, posReason = creaturePositionCrimeAllowed(anchor, false,
+                    "anchor " .. tostring(i))
+                if not posOk then break end
+            end
+        end
+        if not posOk then
+            log("wave: crime geometry gate -", posReason)
             return 0
         end
     end
@@ -466,7 +531,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                 log("team: no CHAOST template for", role, "- pool fallback")
             end
             local created = entry and spawnCreature(anchors[rand(1, #anchors)], entry,
-                                                    teamLevel, true, base)
+                                                    teamLevel, true, base, opts.force)
             if entry and not created then
                 log("team: slot", role, "spawn failed - pool retry")
                 entry = nil
@@ -477,7 +542,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                     pool = poolForRace(pool, teamRaceKey) or pool   -- keep the squad coherent
                     local e = pool[rand(1, #pool)]
                     if e then
-                        created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
+                        created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base, opts.force)
                         if created then spent = spent + effective_cost(e) end
                     end
                 end
@@ -495,7 +560,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
             log("pack: nothing fits budget", budget - spent, "at level", base)
             break
         end
-        local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base)
+        local created = spawnCreature(anchors[rand(1, #anchors)], e, targetLevel, canEquip(e), base, opts.force)
         if created then
             spawned, spent = spawned + 1, spent + effective_cost(e) * scaleCostFactor(base, etype)   -- OBS042: scaled mobs cost more per band
         else
@@ -544,7 +609,7 @@ local function reinforce(host, enemies, combatId, depth, opts)
                                               or ("type " .. ltype),
                     "(pack", etype .. ")", leader.id,
                     "hp", leader.hp or "baked", "lvl", lvl, "(outside budget)")
-                local created = spawnCreature(anchors[rand(1, #anchors)], leader, lvl, teamLeader or canEquip(leader), base)
+                local created = spawnCreature(anchors[rand(1, #anchors)], leader, lvl, teamLeader or canEquip(leader), base, opts.force)
                 if created then
                     spawned = spawned + 1
                     -- v3.83: silent - the rolled villain name is folded into the single wave
@@ -784,7 +849,7 @@ end)
 Ext.RegisterConsoleCommand("chaos_wolf", function ()
     local host = Osi.GetHostCharacter()
     if host and host ~= "" then
-        spawnCreature(host, { id = "Wolf_41da0eff-b533-43cc-a014-218f7d23fa11", hp = 11, cost = 1 }, 1)
+        spawnCreature(host, { id = "Wolf_41da0eff-b533-43cc-a014-218f7d23fa11", hp = 11, cost = 1 }, 1, nil, nil, true)
     end
 end)
 -- !chaos_root: are our CHAOST_* root templates registered in the live game?
