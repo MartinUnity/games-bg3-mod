@@ -251,8 +251,42 @@ local function pushNemesisTitle()
         log("tune: Ext.Loca.UpdateTranslatedString absent - title text server-side skipped")
     end
     if Channels and Channels.TuneText then
-        local ok, err = pcall(function () Channels.TuneText:Broadcast(text) end)
+        -- payload carries the handle so the client can serve BOTH tune shouts
+        -- over the one channel (v5.3: the xp shout title works the same way)
+        local ok, err = pcall(function ()
+            Channels.TuneText:Broadcast({ handle = NEMESIS_TITLE_HANDLE, text = text })
+        end)
         if not ok then log("tune: nemesis title broadcast failed:", tostring(err)) end
+    end
+end
+
+-- v5.3 (owner 2026-01-01): the XP Tier shout's NAME carries the current setting
+-- too - "Chaos Tune: XP Tier (current: Quarter)" - same runtime-loca pattern as
+-- the nemesis title above (server write + ChaosTuneText broadcast; the client
+-- applies per-handle, see Client/TuneTextClient.lua). Runtime-only, re-applied
+-- on every SessionLoaded and after every change.
+local XP_TITLE_HANDLE = "hd208fa0fg698fg4e58gb6a2g32f272cd5f72"  -- Shout_CHAOS_TuneXP DisplayName
+local XP_TITLE_BASE = "Chaos Tune: XP Tier"
+
+local function xpTitleText()
+    return XP_TITLE_BASE .. " (current: "
+        .. valueText(difficultyTier(), "xp") .. ")"
+end
+
+local function pushXPTitle()
+    local text = xpTitleText()
+    if Ext.Loca and Ext.Loca.UpdateTranslatedString then
+        local ok, err = pcall(Ext.Loca.UpdateTranslatedString, XP_TITLE_HANDLE, text)
+        log("tune: xp title loca write (server):",
+            ok and "ok" or ("threw: " .. tostring(err)), "-", text)
+    else
+        log("tune: Ext.Loca.UpdateTranslatedString absent - xp title server-side skipped")
+    end
+    if Channels and Channels.TuneText then
+        local ok, err = pcall(function ()
+            Channels.TuneText:Broadcast({ handle = XP_TITLE_HANDLE, text = text })
+        end)
+        if not ok then log("tune: xp title broadcast failed:", tostring(err)) end
     end
 end
 
@@ -325,8 +359,11 @@ local function stepKnob(knob, caster)
     Announce("Chaos " .. spec.label .. ": " .. valueText(tier, knob)
         .. (tuned and " [tuned]" or " [default]") .. " - " .. tuneSummaryLine(tier))
     if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
-    if knob == "xp" and type(XPOnTierChanged) == "function" then
-        pcall(XPOnTierChanged, "step")   -- re-apply the XP swaps at the new tier (XPTier.lua)
+    if knob == "xp" then
+        pushXPTitle()   -- v5.3: the xp shout name shows the state too
+        if type(XPOnTierChanged) == "function" then
+            pcall(XPOnTierChanged, "step")   -- re-apply the XP swaps at the new tier (XPTier.lua)
+        end
     end
 end
 
@@ -342,6 +379,7 @@ local function resetTune(caster)
     log("tune: reverted to", tier, "defaults", caster and ("(cast by " .. tostring(caster) .. ")") or "")
     Announce("Chaos: tuning reverted to " .. tier .. " defaults - " .. tuneSummaryLine(tier))
     pushNemesisTitle()   -- v4.8.1: the reset moves the nemesis tier too
+    pushXPTitle()   -- v5.3: and the xp tier back to Full
     if type(XPOnTierChanged) == "function" then
         pcall(XPOnTierChanged, "reset")   -- the reset moves the xp tier back to Full too
     end
@@ -374,6 +412,7 @@ pcall(function ()
                 return n
             end)() .. ")")
         pushNemesisTitle()   -- v4.8.1: loca overrides are runtime-only - re-apply on load
+        pushXPTitle()   -- v5.3: same for the xp shout title
     end)
 end)
 
@@ -417,8 +456,11 @@ Ext.RegisterConsoleCommand("chaos_tune", function (cmd, knob, value)
     markChanged(tier)
     log("tune:", knob, "set to index", idx, "=", valueText(tier, knob))
     if knob == "nemesis" then pushNemesisTitle() end   -- v4.8.1: shout name shows the state
-    if knob == "xp" and type(XPOnTierChanged) == "function" then
-        pcall(XPOnTierChanged, "console")   -- re-apply the XP swaps at the new tier
+    if knob == "xp" then
+        pushXPTitle()   -- v5.3: the xp shout name shows the state too
+        if type(XPOnTierChanged) == "function" then
+            pcall(XPOnTierChanged, "console")   -- re-apply the XP swaps at the new tier
+        end
     end
 end)
 Ext.RegisterConsoleCommand("chaos_tune_next", function (cmd, knob)

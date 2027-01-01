@@ -729,7 +729,7 @@ nemesis tier and the XP tier keep their panel shouts.
 | `ladder` | `cooldownBudget` — escalation cooldown budget (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 |
 | `odds` | `ramp` — the per-round escalation ramp (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 |
 | `size` | `budgetMul` — how big a wave is (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 1.75 |
-| `xp` | the **kill-XP tier** (obs044, owner 2026-01-01) — how much kill XP the mobs the engine spawns grant; read by XPTier.lua via `TuneXPTier()`, NOT merged into `diffProfile()`; panel shout `Shout_CHAOS_TuneXP` | **Full (default = 100%, current behavior)** / Quarter (25%, floor-rounded, via the pak's `CHAOS_XP_QUARTER` reward node) / None (0% — battles + loot only) |
+| `xp` | the **kill-XP tier** (obs044, owner 2026-01-01) — how much kill XP the mobs the engine spawns grant; read by XPTier.lua via `TuneXPTier()`, NOT merged into `diffProfile()`; panel shout `Shout_CHAOS_TuneXP` (v5.3: its name shows the current setting, e.g. "Chaos Tune: XP Tier (current: Quarter)", same runtime-loca pattern as the nemesis title) | **Full (default = 100%, current behavior)** / Quarter (25%, floor-rounded, via the pak's `CHAOS_XP_QUARTER` reward node) / None (0% — battles + loot only) |
 | `nemesis` | the **nemesis party tier** (v4.8, owner 2026-12-30; v4.8.1 adds Off) — read by Nemesis.lua at trigger time via `TuneNemesisTier()`, NOT merged into `diffProfile()` | Easy (level bump −2, budget rand 0–1 + pity counter, ambush channel off) / **Normal (default = the playtested sweet spot)** / Hard (level bump +2, otherwise Normal) / **Off (v4.8.1: team fully inert — no triggers, no force spawns, no budget/pity accrual)** |
 
 Knobs are factors on the difficulty you are playing, so Tactician stays Tactician and Honour keeps
