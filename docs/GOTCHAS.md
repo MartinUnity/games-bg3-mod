@@ -2106,6 +2106,14 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   remain the faction-standing comparison, not a reason to hard-code either as universally
   safe/hostile. Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination
   observed).
+- Offline API feasibility + probe (2027-01-01, commit `e4f44a6`): BG3SE source exposes live
+  `ServerCrimeRegionTrigger` entities (`Ext.Entity.GetAllEntitiesWithComponent`), GUIDs via
+  `Ext.Entity.HandleToUuid` / `handle.Uuid.EntityUuid`, and `Region` (including empty values).
+  The generated Osiris signature is `PositionIsInTrigger(x, y, z, trigger) -> integer bool`.
+  This is a candidate route for exact spawn-point checks, NOT yet a live-proven gate. The
+  read-only `!chaos_crimeprobe` dev pak is installed; live inside/outside agreement and the
+  two logged unsafe centres must be checked before candidate-point validation is enabled.
+  Offline polygon check: both log-049 centres are inside `S_GOB_CrimeRegion_Festivities`.
 
 ## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
 
