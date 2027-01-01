@@ -507,9 +507,11 @@ end
 -- Working branches keep it true; the released pak ships with false (flipped in
 -- the release-prep commit) so official bytes carry no live probe surface.
 -- v5.0 release: false. For probe sessions flip this one line to true and repack.
--- feat-xp-probe (2026-12-31): TRUE for the XP-reward probe session (!chaos_xpprobe,
--- P1-P3); release prep MUST flip back to false before any released pak.
-PROBES_ENABLED = true
+-- feat-xp-probe (2026-12-31/2026-01-01): TRUE for the XP-reward probe + feature
+-- verification sessions (!chaos_xpprobe, obs044 rounds 1-4); release prep flipped
+-- back to false for v5.3 (this commit) - probe files stay in the pak, gated.
+-- v5.3 release: false.
+PROBES_ENABLED = false
 function probesEnabled() return PROBES_ENABLED end
 
 -- ===================== OBS042 non-humanoid level scaling (2026-12-31) =============
