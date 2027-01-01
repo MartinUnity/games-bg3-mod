@@ -2125,6 +2125,14 @@ screenshots: docs/disposable-text/screenshots/042-1/.
 
 - Obs #051 (2027-01-01): the corrected probe enumerated 11/11 live triggers with no skips/errors; inside and both logged unsafe centres hit Festivities, while outside host `(-102.9,9.9,379.7)` returned zero point hits but retained `hostCrime=WLD_Main_A_GOB`. The initial offline dump omitted `Mods/GustavDev/Levels/WLD_Main_A/Triggers/_merged.lsf` (four triggers) and `Mods/Gustav/Globals/WLD_Main_A/Triggers/_merged.lsf` (the eleventh, `303267df…`, `S_DEN_CrimeRegionTrigger`); after extracting both, offline geometry agrees with all live point answers. Obs #052 then confirmed the checkpoint mismatch is vertical: low-Y exact points miss, while the same X/Z at checkpoint height and the checkpoint centre hit `556b9e9f…`; the transform/extents are consistent with center +/- extents (lower Y `11.094817`). `CharacterGetCrimeRegion` can still report the region at a low-Y host, possibly because of character capsule/tolerance (mechanism unproven). Therefore `PositionIsInTrigger` is useful but an exact ground-level candidate point is NOT sufficient for spawn safety; use a capsule/vertical-aware check or another safe fallback. No candidate-point gate enabled.
 
+- Obs #053 (2027-01-01, source commit `0d4c33e`): the vendored BG3SE definitions expose
+  `TriggerArea` (`ls::trigger::AreaComponent`) with a `Physics` variant (box `Extents`, poly
+  `Height`/`Points`, sphere `Radius`), `Bounds` (`BoundsMin`/`BoundsMax`/`Position`), and
+  `RotationInv`. `!chaos_crimeprobe` now dumps each live component read-only with
+  `Ext.DumpExport`; focused sim 32/32 and dev pak `e0c5f873…` are installed with owner
+  approval under BG3-closed. Live coordinate-space and capsule semantics are still pending;
+  this is a geometry witness, not a candidate-point gameplay gate.
+
 ## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
 
 - Preserved live log `docs/disposable-text/048-load-leaves-wild-spawns-camped-until-camp-exit.log`
