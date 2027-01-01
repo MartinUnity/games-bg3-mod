@@ -2095,8 +2095,14 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   discovered and `wave done: 4 spawned` at +00:16:59, with no `wave: crime-region gate` line.
   This confirms that normal waves can still arrive outside a crime region; it does not test
   enemy-anchor blocking.
-- Live evidence still needed: enemy-anchor crime reads during a blocking reinforcement fight,
-  a copied controlled-boundary log, and whether a hub's coarse region hides a sub-area exception.
-  Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the faction-standing comparison,
-  not a reason to hard-code either as universally safe/hostile. Regression coverage:
-  `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination observed).
+- Reinforcement host-block evidence (2027-01-01; live log read directly): goblin-camp vanilla
+  combat hit at round 16 (roll 3 <= 10.0%); after anchor discovery, `wave: crime-region gate -
+  host crime region WLD_Main_A_GOB`; no `wave done`/spawn lines followed. Cooldown was set
+  before the delayed rejection, so a blocked attempt may consume cooldown; refund semantics
+  remain an owner follow-up.
+- Live evidence still needed: enemy-anchor crime reads during a blocking reinforcement fight
+  (host outside, anchor inside), a copied controlled-boundary log, and whether a hub's coarse
+  region hides a sub-area exception. Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart
+  remain the faction-standing comparison, not a reason to hard-code either as universally
+  safe/hostile. Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination
+  observed).
