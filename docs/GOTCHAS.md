@@ -2123,6 +2123,8 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   Focused lupa regression: 28/28; pre-fix source fails the new discrimination cases. Live
   inside/outside agreement is still pending; no candidate-point gate is enabled.
 
+- Obs #051 (2027-01-01): the corrected probe enumerated 11/11 live triggers with no skips/errors; inside and both logged unsafe centres hit Festivities, while outside host `(-102.9,9.9,379.7)` returned zero point hits but retained `hostCrime=WLD_Main_A_GOB`. The initial offline dump omitted `Mods/GustavDev/Levels/WLD_Main_A/Triggers/_merged.lsf` (four triggers) and `Mods/Gustav/Globals/WLD_Main_A/Triggers/_merged.lsf` (the eleventh, `303267df…`, `S_DEN_CrimeRegionTrigger`); after extracting both, offline geometry agrees with all live point answers. Treat the host crime string as a separate, potentially stale character-scoped read until a controlled movement/delay repeat; it is not proof of the exact current point. No candidate-point gate enabled.
+
 ## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
 
 - Preserved live log `docs/disposable-text/048-load-leaves-wild-spawns-camped-until-camp-exit.log`
