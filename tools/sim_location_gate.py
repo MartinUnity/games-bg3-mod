@@ -61,8 +61,11 @@ def probe(host='"host-guid"', region="", crime=""):
 
 
 # --- pattern lists are the shared single source of truth
-H.check("allowlist is the shared ^WLD_ list",
-        H.lua('table.concat(CHAOS_LEVEL_PATTERNS, ",")') == "^WLD_")
+# TEMP (2027-01-01, feat-scl-discovery-gate): allowlist temporarily includes ^SCL_
+# for the Shadow-Cursed Lands discovery run - revert BOTH this check and Common.lua
+# before any release.
+H.check("allowlist is the shared ^WLD_ list (+ TEMP ^SCL_ discovery)",
+        H.lua('table.concat(CHAOS_LEVEL_PATTERNS, ",")') == "^WLD_,^SCL_")
 H.check("safe patterns list is shared",
         H.lua('table.concat(CHAOS_SAFE_PATTERNS, ",")')
         == "DruidGrove,DruidSubs,Campfire,_CIN_,^WLD_CAMP_,Vista")
