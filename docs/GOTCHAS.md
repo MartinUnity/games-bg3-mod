@@ -2090,8 +2090,13 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   killed; `wild: crime-region -> (nil)` at +00:08:43 outside opened spawning. The `already
   active` nemesis lines are a separate gate. This is scoped trigger-region evidence, not proof
   of faction standing or spawn-point safety.
-- Live evidence still needed: enemy-anchor reads during a real reinforcement fight, a copied
-  controlled-boundary log, and whether a hub's coarse region hides a sub-area exception. Neutral
-  `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the faction-standing comparison, not
-  a reason to hard-code either as universally safe/hostile. Regression coverage:
+- Reinforcement positive control (2027-01-01; live log read directly): vanilla combat at
+  `WLD_Main_A` missed at rounds 2/3, then round 4 roll 3 <= 6.0% at +00:16:58; 13 anchors were
+  discovered and `wave done: 4 spawned` at +00:16:59, with no `wave: crime-region gate` line.
+  This confirms that normal waves can still arrive outside a crime region; it does not test
+  enemy-anchor blocking.
+- Live evidence still needed: enemy-anchor crime reads during a blocking reinforcement fight,
+  a copied controlled-boundary log, and whether a hub's coarse region hides a sub-area exception.
+  Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart remain the faction-standing comparison,
+  not a reason to hard-code either as universally safe/hostile. Regression coverage:
   `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination observed).
