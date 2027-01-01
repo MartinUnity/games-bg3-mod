@@ -1549,3 +1549,31 @@ need owner references / in-game verdicts before tuning:
   from CLOTHED_RACES/RACE_TO_DONOR (Common.lua); wild drow spawns get no dress mapping.
 - **obs043 (2026-12-31) — grep pitfall**: "HalfElves" does NOT contain the substring
   "HalfElf" (halfelves ≠ halfelf); race greps must use "HalfElves" or "half elf" (with space).
+
+## XP tier knob for spawned mobs (beta-tester request 2026-12-31) — FEATURE BUILT 2026-01-01, all gates green, AWAITING pack + install approval + in-game verification (HANDOVER top entry); owner decisions locked: FULL coverage + floor rounding; mechanism in GOTCHAS §23 + obs044 addenda; history below
+- Wanted: in-game 3-position knob (100% / 25% / 0%) scaling kill XP of the mobs WE
+  spawn, mirroring the `Shout_CHAOS_TuneNemesis` pattern (shout + UnlockSpell in
+  CHAOS_CONFIG_MENU + Tune.lua dispatch + persisted position — append-only index,
+  GOTCHAS §18). Quest/exploration XP stays untouched; battles + loot unchanged.
+- Design (data-proven, swap route not yet probe-verified): ship one custom
+  `Public/ChaosReinforcements/Levelmaps/ExperienceRewards.lsx` node = exact ¼ copy
+  of Miniboss columns (same LevelSource/RewardType/column shape so engine semantics
+  are identical, only values scale; rounding of 12.5/37.5 to be decided). 100% =
+  keep Miniboss GUID; 0% = vanilla **Zero** GUID `40806669-...` (no custom data
+  needed). On tier change + every load: loop our CHAOST_* entries,
+  `Ext.Stats.Get(n).XPReward = guid; Sync()`.
+- ⚠️ Scope decision needed (owner): CHAOST_-class only (nemesis + humanoid team
+  fights — clean, exact) vs ALL our spawns (wild ambushes/reinforcements use
+  vanilla shared stats — needs the clawback probe route instead).
+- **2026-12-31 UPDATE: round 1 RAN (obs044).** Mechanism CONFIRMED in-game:
+  kill XP = ExperienceRewards[GUID][victim level] (L1=+20 Miniboss L1, L6=+230
+  SharedDev extended Miniboss L6 — effective table has L1-12 columns); award =
+  full amount per party member. Post-spawn swaps DO NOT change awards (spawn-time
+  snapshot) — round 2 (`run ... pre`, `van <reward>`) tests pre-spawn swaps and
+  the vanilla-entry swap-spawn-restore window (full-coverage route). Design
+  consequence: 25% node must mirror the L1-12 column shape; tier knob swaps on
+  change + load, affecting future spawns only. HANDOVER top entry has the
+  round-2 runbook + candidate hash (`020f128e…`).
+  P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
+  `entity.Experience` field writability for a post-kill clawback on tagged spawns
+  (we already tag all spawns + run IsDead polls).

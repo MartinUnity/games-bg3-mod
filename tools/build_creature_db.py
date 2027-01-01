@@ -628,6 +628,10 @@ def main():
              "-- passives = resolved Passives string (curation reference for ability intel),",
              "-- lvl = native level: stats Level OR root-template LevelOverride (v3.30 -",
              "--     the real one for most monsters; gated at pick time vs player level),",
+             "-- stat = the template's Stats attribute (stats entry name) - the XP-tier",
+             "--     swap windows (Server/XPTier.lua) swap THIS entry around the spawn;",
+             "--     omitted when the template carries no own Stats attr (inherits via",
+             "--     parent chain - those spawns keep their native XP rate),",
              "-- nm = pretty stats name, the fallback display name for blank-named mobs",
              "-- (neither template nor stats carries DisplayName; the race resource usually",
              "-- does, but some (ettercap, hook horror, hobgoblin) render BLANK - Flavor.lua",
@@ -638,7 +642,8 @@ def main():
     for t in sorted(bytype):
         lines.append(f"  {t} = {{")
         for name, guid, hp, cost, sn, level, imm, ac, strength, dex, con, wis, cha, ea, prof, unarmed, pr, pv in sorted(bytype[t]):
-            extra = f", nm = \"{pretty(sn)}\"" if pretty(sn) else ""
+            extra = f', stat = "{sn}"' if sn else ""
+            extra += f", nm = \"{pretty(sn)}\"" if pretty(sn) else ""
             extra += f", lvl = {level}" if level > 1 else ""
             extra += f", imm = {imm}" if imm > 0 else ""
             extra += f", ac = {num(ac)}" if num(ac) is not None else ""

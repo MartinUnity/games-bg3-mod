@@ -1974,3 +1974,92 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   atlases); prefer no-equipment-infix keys and own-body/proven-rendering keys.
 - Faction roots are unaffected: their chains carry real icons keyed to their (naked)
   bodies, which render real portraits (round-3 shots 204811/204903).
+
+## 23. Kill-XP mechanism: stats `XPReward` Guid -> `ExperienceRewards.lsx` region (researched 2026-12-31 from current paks; beta-tester XP-tier request)
+- Kill XP is NOT computed from level curves at death time by script — it is a flat
+  per-level table lookup: the VICTIM's Character-stat **`XPReward`** (a `Guid`
+  modifier, `Modifiers.txt`) resolves to a node in region **`ExperienceRewards`**
+  (`Public/<module>/Levelmaps/ExperienceRewards.lsx`). Node = `Level1..Level10`
+  uint32 columns + `LevelSource` (uint8) + `RewardType` (uint8: 0 = kill reward,
+  1/2 = quest/booster) + `Name` + `UUID`. Most kill nodes only fill Level1-5;
+  Level6-10 absent (0 or clamp — UNPROBED, see backlog XP-tier entry).
+- The region **merges additively across paks**: Shared.pak carries 19 nodes,
+  Gustav.pak adds 4 more (disjoint UUIDs, same region id) — so a mod pak can ship
+  its own `Public/<Mod>/Levelmaps/ExperienceRewards.lsx` with new-UUID nodes and
+  they merge. Verified 2026-12-31: none of the 19 installed profile mod paks
+  overrides ExperienceRewards or XPData → clean merge space on this install.
+- Vanilla kill-reward nodes (RewardType=0): **Zero** `40806669-8c6b-4068-8bc4-07e4981bb020`
+  (all columns 0), Civilian `c83d6caa-...` (1 flat), Pack `c1d87aaa-...`
+  (3/5/10/20/40), **Combatant** `810b5510-...` (10/15/20/40/75 = `_Base` default),
+  Elite `4ee02692-...`, **Miniboss** `206b753f-bc3b-46af-98b9-0c711d98c678`
+  (20/40/50/100/150 at L1-5), Boss `484393d9-...` (30/75/100/150/250). `_Hero`
+  (players) has `XPReward ""` = gives none.
+- Our 178 `CHAOST_*` stats (CHAOS_Teams.txt, L1-12 rungs) ALL point at **Miniboss**;
+  obs#018's "+20 XP per kill" at L1 matches Miniboss Level1=20 → mechanism
+  confirmed end-to-end in-game. Current Shared.pak `XPData.txt` is only
+  Level1-5/MaxXPLevel 5 (the L6+ requirement curve lives elsewhere, unprobed);
+  obs#018's "20/26 to level 2" was a TUTORIAL save (tutorial curve), not an
+  owner-modded curve.
+- Runtime lever (NOT yet probe-verified in-game): `Ext.Stats.Get(name).XPReward =
+  "<guid>"` + `stat:Sync()` — XPReward is a writable Guid modifier per SE docs.
+  Stats reload from pak every session → any runtime swap must re-apply on load.
+- ⚠️ COVERAGE SPLIT: CHAOS_DB wild-ambush/reinforcement spawns use VANILLA root
+  templates → their XPReward lives on SHARED vanilla stats entries (our wolf =
+  the campaign's wolf stats entry; swapping it nerfs vanilla content too). Only
+  the CHAOST_ class (nemesis + humanoid team fights, `CHAOS_TEAMS`) is ours alone.
+  Full-coverage alternatives need probes: post-kill clawback via negative
+  `Osi.AddExplorationExperience` or `entity.Experience` writes (readable per §8,
+  writability unproven), or per-spawn stats reassignment.
+
+### obs044 addendum (2026-12-31, probe round 1 — log docs/disposable-text/044-limit-xp-options.log)
+- ⚠️ MECHANISM CONFIRMED IN-GAME: kill XP = `ExperienceRewards[XPReward GUID][victim
+  level]`. L1 victim paid +20 (= Miniboss Level1), L6 victim paid +230 (= SharedDev
+  extended Miniboss **Level6=230**; Shared's own Miniboss stops at L5=150). Two exact
+  column matches. The award is the FULL amount to EACH party member (6 members each
+  +20 — not split).
+- ⚠️ The EFFECTIVE ExperienceRewards table in this install has **L1-12 columns**
+  (SharedDev's extended version: Miniboss 20/40/50/100/150/230/280/350/500/640/800/
+  1000). No SharedDev module in modsettings.lsx — the engine appears to merge
+  Levelmaps regions across loaded pak contents (Shared.pak carries both
+  Public/Shared/ and Public/SharedDev/ Levelmaps). Exact loading rule unpinned;
+  design consequence: any custom reward node must mirror the L1-12 column shape.
+- ⚠️ POST-SPAWN stats-entry `XPReward` swaps do NOT change kill XP: read-backs
+  proved Zero/custom GUIDs landed on the entry, yet kills paid Miniboss rates.
+  The reward is **snapshotted at spawn** (entity stats copied per-entity at
+  creation — consistent with CreatureDB's "NATIVE stat blocks" note). Any tier
+  knob must swap BEFORE `CreateAtObject`; mobs already alive keep their
+  spawn-time rate.
+- Quirk: `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
+  every obs044 read (27214->27504, both fields) — do not treat cur/next as
+  progress/requirement without care (nemesis XP pacing reads cur/next).
+- ⚠️ obs044 round 2 (log 044-2-limit-xp-options.log) — PRE-SPAWN SWAPS WORK:
+  `run zero 1 pre` paid +0, `run custom 1 pre` paid +7 (the mod-pak
+  CHAOS_XP_PROBE node merges + resolves), `van zero`/`van custom` on the vanilla
+  Boar entry paid +0/+7 vs its Pack baseline. So: (a) the tier knob swaps
+  entry GUIDs BEFORE CreateAtObject (at tier change + on load; mobs already
+  alive keep their spawn-time rate); (b) FULL coverage is feasible via a
+  swap->spawn->restore window around each vanilla-template spawn (our spawn
+  sites: Chaos.lua spawnCreature, Wild.lua, Nemesis.lua) — no clawback needed;
+  (c) custom ExperienceRewards nodes shipped in our own pak's Levelmaps work.
+- ⚠️ Timer hygiene landmine (obs044-2): long-lived timers must be guarded by a
+  PER-RUN GENERATION counter, not a global busy flag — a previous run's 30 s
+  watchdog fired during the next run and crossed the restore chain (results
+  stayed valid only because every mob had snapshotted first). Pattern:
+  Nemesis.lua fleePoll's generation counter; sim regression test in
+  tools/sim_xpprobe.py (validated against unfixed code).
+- ⚠️ obs044 round 3 (log 044-3-limit-xp-options.log): the stats snapshot is
+  ASYNC — restoring the entry IMMEDIATELY after CreateAtObject returns makes
+  the mob pay its ORIGINAL rate (van zero fast / van custom fast both paid the
+  Pack L1 baseline +3 instead of +0/+7). Swap windows therefore need a short
+  DELAYED restore (feature default 2000 ms, XPTier.lua XP_WINDOW_MS; ~1 s
+  actor settle time per obs#018). Overlapping windows on the same entry need
+  a refcount (capture the original only on the first open; restore when the
+  last close lands) or a later window captures the tier GUID as its
+  'original' and leaves the entry swapped forever. XPTier.lua's close timers
+  carry NO generation guard on purpose: the refcount + a window-table
+  identity check (a stale timer no-ops when its table is no longer the live
+  window) is the correctness mechanism — a gen guard would strand counts and
+  leave an entry swapped forever; force-close on LevelGameplayStarted + tier
+  change clears the table so stranded timers become no-ops. Sim:
+  tools/sim_xptier.py (stale-timer identity, refcount overlap, throw/arm-
+  failure no-strand).

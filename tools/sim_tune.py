@@ -66,7 +66,7 @@ Ext.Loca = {
     GetTranslatedString = function (handle) return rec.loca[handle] end,
 }
 Channels = { TuneText = { Broadcast = function (self, payload)
-    rec.tuneText[#rec.tuneText + 1] = tostring(payload) end } }
+    rec.tuneText[#rec.tuneText + 1] = payload end } }   -- v5.3: { handle, text } tables
 
 -- the real numbers, copied from Common.lua DIFF_PROFILES (the harness must not drift: the
 -- wiring gate below reads the real file for the knob table)
@@ -207,9 +207,16 @@ chk("summary marks Off as tuned",
     tuneSummaryLine("baseline"):find("nemesis tier %*Off") ~= nil,
     tuneSummaryLine("baseline"))
 local HANDLE = "h72108e3ag6aa5g4e7dg84eagb77f958730da"
-chk("title text pushed to the client channel",
-    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Off)",
-    rec.tuneText[#rec.tuneText])
+local XP_HANDLE = "hd208fa0fg698fg4e58gb6a2g32f272cd5f72"
+local function lastTitle()
+    local p = rec.tuneText[#rec.tuneText]
+    return type(p) == "table" and (p.handle .. "|" .. p.text) or tostring(p)
+end
+chk("title text pushed to the client channel (handle + text payload)",
+    type(rec.tuneText[#rec.tuneText]) == "table"
+    and rec.tuneText[#rec.tuneText].handle == HANDLE
+    and rec.tuneText[#rec.tuneText].text == "Chaos Tune: Nemesis Tier (current: Off)",
+    lastTitle())
 chk("title loca written server-side",
     rec.loca[HANDLE] == "Chaos Tune: Nemesis Tier (current: Off)",
     rec.loca[HANDLE])
@@ -220,8 +227,8 @@ tune("nemesis")   -- -> 2 = the default index: the override clears
 chk("landing on the default clears the nemesis override",
     TuneNemesisTier() == 2 and (TUNE.baseline == nil or TUNE.baseline.nemesis == nil))
 chk("title follows the cleared knob back to Normal",
-    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Normal)",
-    rec.tuneText[#rec.tuneText])
+    rec.tuneText[#rec.tuneText].text == "Chaos Tune: Nemesis Tier (current: Normal)",
+    lastTitle())
 
 -- persistence: index 4 round-trips through the settings file, and SessionLoaded
 -- re-applies the runtime-only title text
@@ -230,9 +237,58 @@ TUNE = {}
 rec.sessionLoaded()
 chk("a persisted Off (nemesis=4) restores", TuneNemesisTier() == 4,
     tostring(TuneNemesisTier()))
-chk("SessionLoaded re-pushes the title text",
-    rec.tuneText[#rec.tuneText] == "Chaos Tune: Nemesis Tier (current: Off)",
-    rec.tuneText[#rec.tuneText])
+local function pushedTitle(handle)
+    for i = #rec.tuneText, 1, -1 do
+        local p = rec.tuneText[i]
+        if type(p) == "table" and p.handle == handle then return p.text end
+    end
+    return nil
+end
+chk("SessionLoaded re-pushes the nemesis title text",
+    pushedTitle(HANDLE) == "Chaos Tune: Nemesis Tier (current: Off)",
+    tostring(pushedTitle(HANDLE)))
+
+-- 13. v5.3 (owner 2026-01-01): the XP Tier shout title carries the current setting
+-- too - same runtime-loca pattern, per-handle payloads over the one channel.
+tune("reset")   -- clean slate (also re-pushes both titles at Full/Normal)
+chk("xp knob default is Full (index 1)", TuneXPTier() == 1)
+chk("summary shows the xp label",
+    tuneSummaryLine("baseline"):find("xp tier Full") ~= nil,
+    tuneSummaryLine("baseline"))
+rec.listeners["CastedSpell"]("host-guid", TUNE_KNOBS.xp.spell, "Shout", "", 0)
+chk("casting the xp shout steps the tier", TuneXPTier() == 2,
+    tostring(TuneXPTier()))
+chk("xp title pushed with the XP handle",
+    type(rec.tuneText[#rec.tuneText]) == "table"
+    and rec.tuneText[#rec.tuneText].handle == XP_HANDLE
+    and rec.tuneText[#rec.tuneText].text == "Chaos Tune: XP Tier (current: Quarter)",
+    lastTitle())
+chk("xp title loca written server-side",
+    rec.loca[XP_HANDLE] == "Chaos Tune: XP Tier (current: Quarter)",
+    rec.loca[XP_HANDLE])
+tune("xp", 3)   -- None via the console
+chk("console sets the xp None position", TuneXPTier() == 3)
+chk("xp title follows the console set",
+    rec.tuneText[#rec.tuneText].text == "Chaos Tune: XP Tier (current: None)",
+    lastTitle())
+chk("summary marks the xp knob tuned",
+    tuneSummaryLine("baseline"):find("xp tier %*None") ~= nil,
+    tuneSummaryLine("baseline"))
+tune("xp")   -- wraps None -> Full = the default index: the override clears
+chk("xp wrap lands on Full and clears the override",
+    TuneXPTier() == 1 and (TUNE.baseline == nil or TUNE.baseline.xp == nil))
+chk("xp title follows the wrap back to Full",
+    rec.tuneText[#rec.tuneText].text == "Chaos Tune: XP Tier (current: Full)",
+    lastTitle())
+-- persistence: the xp index round-trips and SessionLoaded re-pushes both titles
+rec.files["ChaosReinforcements.tune"] = "baseline:xp=2;nemesis=4"
+TUNE = {}
+rec.sessionLoaded()
+chk("a persisted xp=2 restores Quarter", TuneXPTier() == 2, tostring(TuneXPTier()))
+chk("SessionLoaded re-pushes the xp title",
+    rec.tuneText[#rec.tuneText].handle == XP_HANDLE
+    and rec.tuneText[#rec.tuneText].text == "Chaos Tune: XP Tier (current: Quarter)",
+    lastTitle())
 tune("reset")
 """
 

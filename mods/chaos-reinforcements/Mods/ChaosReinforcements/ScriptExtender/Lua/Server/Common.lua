@@ -501,11 +501,16 @@ end
 
 -- ===================== probe gate (owner 2026-12-31) =====================
 -- Single CODE-ONLY switch for all probe console commands (!chaos_scaleprobe,
--- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2).
+-- !chaos_despawnprobe, !chaos_identityprobe, !chaos_tagprobe, !chaos_tagprobe2,
+-- !chaos_xpprobe).
 -- NOT console-/in-game-overridable by design: flip this one line and repack.
 -- Working branches keep it true; the released pak ships with false (flipped in
 -- the release-prep commit) so official bytes carry no live probe surface.
 -- v5.0 release: false. For probe sessions flip this one line to true and repack.
+-- feat-xp-probe (2026-12-31/2026-01-01): TRUE for the XP-reward probe + feature
+-- verification sessions (!chaos_xpprobe, obs044 rounds 1-4); release prep flipped
+-- back to false for v5.3 (this commit) - probe files stay in the pak, gated.
+-- v5.3 release: false.
 PROBES_ENABLED = false
 function probesEnabled() return PROBES_ENABLED end
 
@@ -2321,6 +2326,12 @@ function RunLoadWork(origin)
     pcall(SweepHumanoidHpGuards, "load")  -- v4.4 obs 027-10: migrate restored humanoids
     pcall(SweepLeakedGear)          -- delete OUR gear whose owner vanished
     pcall(ReportProbeSpawns)
+    if type(XPApplyChaosEntries) == "function" then
+        -- obs044 XP tier: re-apply the CHAOST session swap at the persisted tier
+        -- (stats reload from the paks on every load; Tune.lua's restore() has already
+        -- run at SessionLoaded, before this +5s/+3s timer fires)
+        pcall(XPApplyChaosEntries, "load")
+    end
 end
 
 local okSub, errSub = pcall(function ()
