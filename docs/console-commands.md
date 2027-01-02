@@ -28,18 +28,20 @@ the approved build/install noted in their entries.
 > code-only global `PROBES_ENABLED` in `Server/Common.lua` — flip that one line and
 > repack to enable/disable all of them; NOT console- or in-game-overridable by design.
 > Working branches keep it `true`; released paks ship with `false`. Read-only
-> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`) are NOT gated.
+> inspectors (`!chaos_kit`, `!chaos_log`, `!chaos_gear`, `!chaos_status`, `!chaos_camp`, `!chaos_crimeprobe`) are NOT gated.
 
 | Command | What it does | Skips which gates? |
 |---|---|---|
-| `!chaos` | Force a **reinforcement wave** into the current fight right now | skips the ~30%+stack trigger roll only |
+| `!chaos` | Force a **reinforcement wave** into the current fight right now | explicit test route: skips the trigger roll and automatic crime-geometry/final-placement gates |
 | `!chaos_status` | One-shot snapshot of both engines (see §3.2) | nothing, read-only |
+| `!chaos_camp` | Read-only camp/load witness: persisted `WildAtCamp`, normalized host key/latch, quiet window, and bounded session event trail (§3.2a) | nothing, read-only |
+| `!chaos_crimeprobe [x y z]` | Read-only crime-trigger witness: enumerates live `ServerCrimeRegionTrigger` entities, resolves trigger GUIDs, and tests the host or an exact point through `PositionIsInTrigger` (including SE callable Osi proxies; negative/comma coordinate forms accepted) (§3.2b) | nothing, read-only |
 | `!chaos_up` | How many wild packs are up right now (0-3) — one line each: alive/total, type, faction, map coords, distance from the host, which clock ends it (v3.105) (§3.16) | nothing, read-only |
 | `!chaos_diff [tier]` | Probe the game difficulty and print the **raw evidence** behind the tier + the live ladder; `honour\|tactician\|baseline` forces a tier (memory-only), `auto` clears it (§3.15) | nothing, read-only unless forced |
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
-| `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (125 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 10 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` is the LAST filter, idx 125 — idx values renumbered again, use names/fragments not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
+| `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); `PACK=none` skips both the pack and its stats witness for direct exact-root render inspection (not natural-roll or production-`EquipMob` proof); v3.89 says up front whether a real pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (139 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 24 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` remains idx 125; obs056 appended seven probe-only `H3*` filters at idx 126–132; obs057 source appends four probe-only `H4*` paired-portrait filters at idx 133–136 (installed dev `6409ca5f…`); obs061 source appends three probe-only `H5*` exact-root REFUGEE-control/HARPER filters at idx 137–139 (**installed dev `3a15ab7f…`; obs063 direct-root clothing/mechanics pass 3/3; natural-production proof and portraits open**) — use names/fragments, not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -63,7 +65,7 @@ the approved build/install noted in their entries.
 | `!chaos_tune [knob] [index]` | Live number tuning (v3.91 knobs, v3.92 numbers, v4.8 nemesis tier, v4.8.1 Off position + console-only wave knobs): list the current values, step a knob, or set one exactly — knobs `chance\|round\|ladder\|odds\|size\|nemesis\|xp`; `!chaos_tune reset` reverts the difficulty (§3.14) | nothing — it changes the numbers the next roll uses |
 | `!chaos_tune_next <knob>` | Same single step as the panel shout casts (wrap included); for the wave knobs (no panel shout since v4.8.1) this is the shout equivalent | as above |
 | `!chaos_pathprobe [m]` | v3.112 reachability witness (source-proven pattern, GOTCHAS §2; PROVEN live + shipped as the v3.113 pocket guard): pathfinds the host to a point N metres east (default 30 = the wild ring, positive control) and 300m straight up (negative control) via `BeginPathfindingImmediate` + `FindPath` (which returns `GoalFound`), logging FindPath/GoalFound/SearchComplete/DestinationReached/ErrorCause/waypoint count (§3.17) | nothing, read-only |
-| `!chaos_nemesis [status\|probe [join\|group]\|force [N]\|fleetest [kill]\|reptest [probe\|evil]\|trigger [ambush\|crash]\|reset]` | **Variant gate** (CHAOS_VARIANT stamp, dual-release-plan §8): v4.4 dev-only'd the party as a P1 hotfix (town/safe-place spawns); **2026-12-30 enabled on dev + extended** (core stays out) behind the shared location gate (`ChaosLocationGate`, the wild rules — §3.22) and the Easy/Normal/Hard tier knob (§3.14). On core paks every spawn route still refuses with a log line via the `nemesisEnabled()` gate. Recurring-nemesis-party MVP + phase-3 probe (packed+installed 2026-12-18, obs #018 fixes in): status prints the `ChaosNemesis` ledger roster + current party size; `probe` dumps the XP getters + `DB_Players` counts + tutorial-level flag + live XP values from `entity.Experience` (Total/CurrentLevel/NextLevelExperience — the phase-2 XP/party-size probe), raw arity-2 `DB_Is_InCombat` rows (both columns, for authoritative participant readback) and combat-join readbacks (`IsInCombat`, `CanJoinCombat`, `CombatGetGuidFor`, `GetCombatGroupID`, enter/join radii); `probe join` is a console-only probe that tries `SetFaction(EVIL)` + `SetCanJoinCombat(1)` + `EnterCombat` on every living active member and logs immediate readbacks (rerun `probe` after ~8s for settled state (018-24: immediate reads can still be 0/nil)); `probe group` is the separate vanilla shared-group route (`SetCombatGroupID` + `SetCombatGroupAndEnterCombat`) with the host group left unchanged; combat probes also dump positions, host distances, and actual combat-party enumeration; `force [N]` spawns N roster members at the host now (default = party-size row of the owner's size table; pre-fix members spawn via same-build template substitution); **every spawned member is armed with the phase-3 death→resurrect→Invulnerable→flee-sprint→despawn chain** (500 ms IsDead poll, flee point fixed at arm time = host + 25 m on X; sprint ordered TWICE +4.5 s apart per the MMM timeline, random corny overhead line at the first order, despawn ~8.5 s after death); `fleetest [kill]` spawns one neutral body on top of the host (1-HP setup after a 1 s settle) and arms the MMM death→resurrect→Invulnerable→flee-sprint→despawn chain, driven by a **500 ms IsDead poll** (the Died event never fires for our spawns; load-time listener kept as backup) with per-step logging (`kill` = hands-free auto-kill after 3 s); `reptest [probe|evil]` spawns three passive bodies around the host — chaost (CHAOST class-build), poolguard (vanilla pool Duergar Guard Melee, the same template CHAOST uses as its dwarf_f donor) and wolf (negative control) — and maps faction reads: `Osi.GetFaction` WORKS + `Osi.IsDead` logged every round (obs #018-4/5), `entity.Faction` field values are dumped, and `evil` mode additionally SetFaction(EVIL) on chaost + poolguard (wolf stays neutral control) with a 2 s delayed re-probe (GetFaction can be stale after SetFaction); owner kills the bodies, watches for floating reputation text, then `reptest probe` re-reads host + all guids; `reset` clears the roster ledger **and the per-level trigger ledger** (`ChaosNemesisTrigger`, so save+load cannot re-roll or refund the budget); `trigger` dumps the per-level encounter budget + channel flags + live XP progress % (restored from the ledger on load), and `trigger ambush` / `trigger crash` force a channel spawn — console test routes that bypass the XP/budget/camp gates like `force` and spend no budget. Automatic channels: **ambush spends on aggro** (engagement; a waiting party found with any member IsInCombat also counts as engaged - spends and clears the waiting state so fleeing despawns them), crash spends at spawn; the ambush centre is pathable-only via Wild.lua's exported `WildFindSpot` (walkable + reachable, v3.113 pocket guard); v3.125 additionally validates the exact centre and every member's jitter with `WildValidateSpot`, skips automatic invalid centres, uses the host as the forced-test fallback, and logs a 2 s `placement check` drift witness (warning only, no automatic repair); v3.126 automatic aggro also sends `SetCanJoinCombat(1)` + `EnterCombat` for members outside combat (018-24), without issuing a new explicit join for members already fighting; a party left out of combat is swept after a 20 min TTL so the one-party gate reopens | `force`/`fleetest`/`reptest` deliberately **bypass the ^TUT_ tutorial gate** (console test routes); automatic ambush/crash channels are gated by tutorial/XP/budget/camp/load-grace |
+| `!chaos_nemesis [status\|probe [join\|group]\|force [N]\|fleetest [kill]\|reptest [probe\|evil]\|trigger [explore\|ambush\|crash]\|reset]` | **Variant gate** (CHAOS_VARIANT stamp, dual-release-plan §8): v4.4 dev-only'd the party as a P1 hotfix (town/safe-place spawns); **2026-12-30 enabled on dev + extended** (core stays out) behind the shared location gate (`ChaosLocationGate`, the wild rules — §3.22) and the Easy/Normal/Hard tier knob (§3.14). On core paks every spawn route still refuses with a log line via the `nemesisEnabled()` gate. Recurring-nemesis-party MVP + phase-3 probe (packed+installed 2026-12-18, obs #018 fixes in): status prints the `ChaosNemesis` ledger roster + current party size; `probe` dumps the XP getters + `DB_Players` counts + tutorial-level flag + live XP values from `entity.Experience` (Total/CurrentLevel/NextLevelExperience — the phase-2 XP/party-size probe), raw arity-2 `DB_Is_InCombat` rows (both columns, for authoritative participant readback) and combat-join readbacks (`IsInCombat`, `CanJoinCombat`, `CombatGetGuidFor`, `GetCombatGroupID`, enter/join radii); `probe join` is a console-only probe that tries `SetFaction(EVIL)` + `SetCanJoinCombat(1)` + `EnterCombat` on every living active member and logs immediate readbacks (rerun `probe` after ~8s for settled state (018-24: immediate reads can still be 0/nil)); `probe group` is the separate vanilla shared-group route (`SetCombatGroupID` + `SetCombatGroupAndEnterCombat`) with the host group left unchanged; combat probes also dump positions, host distances, and actual combat-party enumeration; `force [N]` spawns N roster members at the host now (default = party-size row of the owner's size table; pre-fix members spawn via same-build template substitution); **every spawned member is armed with the phase-3 death→resurrect→Invulnerable→flee-sprint→despawn chain** (500 ms IsDead poll, flee point fixed at arm time = host + 25 m on X; sprint ordered TWICE +4.5 s apart per the MMM timeline, random corny overhead line at the first order, despawn ~8.5 s after death); `fleetest [kill]` spawns one neutral body on top of the host (1-HP setup after a 1 s settle) and arms the MMM death→resurrect→Invulnerable→flee-sprint→despawn chain, driven by a **500 ms IsDead poll** (the Died event never fires for our spawns; load-time listener kept as backup) with per-step logging (`kill` = hands-free auto-kill after 3 s); `reptest [probe|evil]` spawns three passive bodies around the host — chaost (CHAOST class-build), poolguard (vanilla pool Duergar Guard Melee, the same template CHAOST uses as its dwarf_f donor) and wolf (negative control) — and maps faction reads: `Osi.GetFaction` WORKS + `Osi.IsDead` logged every round (obs #018-4/5), `entity.Faction` field values are dumped, and `evil` mode additionally SetFaction(EVIL) on chaost + poolguard (wolf stays neutral control) with a 2 s delayed re-probe (GetFaction can be stale after SetFaction); owner kills the bodies, watches for floating reputation text, then `reptest probe` re-reads host + all guids; `reset` clears the roster ledger **and the per-level trigger ledger** (`ChaosNemesisTrigger`, so save+load cannot re-roll or refund the budget); `trigger` dumps the per-level encounter budget + channel flags + live `current/effective LevelN` XP progress and total (restored from the ledger on load; `NextLevelExperience` mirrors Total and is not used as the requirement), and `trigger explore` / `trigger ambush` / `trigger crash` force a channel spawn — console test routes that bypass the XP/budget/camp gates like `force` and spend no budget. Automatic channels: **exploration rolls d100 after the shared gates — 80% visible / 20% hidden ambush**. Both variants spawn 30–40 m out, aggro at 12 m, and spend one shared out-of-combat slot on engagement (a waiting party found with any member IsInCombat also counts as engaged - spends and clears the waiting state so fleeing despawns them); visible exploration has no AMBUSHING/INVISIBLE/CanJoinCombat 0/detect roll, while hidden ambush keeps the 20 m Perception reveal. Crash keeps its own slot and spends at spawn; the exploration centre is pathable-only via Wild.lua's exported `WildFindSpot` (walkable + reachable, v3.113 pocket guard); v3.125 additionally validates the exact centre and every member's jitter with `WildValidateSpot`, skips automatic invalid centres, and uses the host as the forced-test fallback; the current candidate adds bounded final-position crime verification (3 s first attempt, stable near-target reads) with temporary-actor rejection cleanup, while force routes retain diagnostic-only placement reads; v3.126 automatic aggro also sends `SetCanJoinCombat(1)` + `EnterCombat` for members outside combat (018-24), without issuing a new explicit join for members already fighting; a party left out of combat is swept after a 20 min TTL so the one-party gate reopens | `force` and `trigger explore\|ambush\|crash` are explicit test routes that bypass the tutorial and automatic crime-geometry/final-placement gates (nemesis variant/Off gates still apply); `fleetest`/`reptest` are direct probes and bypass the tutorial gate; automatic exploration/crash channel slots are gated by tutorial/XP/budget/camp/load-grace/crime geometry |
 
 ## 2. Non-console equivalent
 
@@ -103,7 +105,7 @@ and a line from the round clock; v3.103 adds the probe-evidence line):
 status: difficulty honour | level WLD_Feycross_Crossroads | misses N combats seen M armed 1 waves pending 0 | wave chance 60% +stack 15-35 budget x1.5 cap 12 leader 25% extraDice 2 secondWave draw 0-30% per fight chaosType 30% | arrival round 2 | ladder anchor 8 (party-4, floor 3) tier1 windows 8/30/50% tier2+ 25/50% each roll capped 75% ladder waves 3 size cap 60% | toggles: wilds ON reinforce ON
 difficulty probe: honour - honour: DB_HonorMode_Enabled has 1 row(s) | hard: HEALTHBOOST_HARDCORE active on mob …
 rounds: 1 open combat(s) - round 4 [osiris raw 4] 33 turn events, 12 in combat
-wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | gate clear
+wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | crime WLD_Main_A_FAR | fight pending | misses 3 (next 57-69%) | heartbeat 60s | tiers 60/90 | force - | camp saved false host-latch false | gate clear
 ```
 - `difficulty` = probed game tier (baseline / tactician / honour — see GOTCHAS §3); every
   knob shown is the live value from that difficulty's profile (`DIFF_PROFILES`, Common.lua)
@@ -129,6 +131,73 @@ wild: diff honour | lvl WLD_Main_A | groups 2/3 | backoff 4min | campers 0 - | c
 - `misses N (next lo-hi%)` = the wild heartbeat stack; `heartbeat` = current roll interval;
   `tiers a/b` = the wild tier roll thresholds (roll <= a → tier 1, <= b → tier 2, else 3)
 - `force …` = active `!chaos_force` overrides; `gate` = why the last heartbeat was blocked
+- `camp saved … host-latch …` = the persisted `WildAtCamp` value and whether the
+  normalized host key is currently latched. Use `!chaos_camp` (§3.2a) for the host key,
+  quiet-window timer, and the session's camp/load event trail.
+
+### 3.2a `!chaos_camp` — read-only camp/load witness (obs #048)
+
+Prints the current snapshot and up to 32 session-local trail entries:
+
+```
+camp: saved=true host=4cae379d-… hostKey=4cae379d-… hostLatched=true campers=1 quiet=30s sinceLoad=284s
+camp: trail 10000|SessionLoaded|10000|saved=true|host=-|hostKey=-|campers=-
+camp: trail 10000|Restore+0|timer|saved=true|host=4cae379d-…|hostKey=4cae379d-…|campers=4cae379d-…
+```
+
+- `saved` is the persisted `WildAtCamp` ModVar at read time; it is **not** proof that
+  the host is physically at camp. `hostLatched` is the normalized host-key match used
+  by `hostAtCamp()`; `quiet` is the remaining camp-event flap window and `sinceLoad`
+  is the time since `SessionLoaded`.
+- The trail records `SessionLoaded`, `LevelLoaded` (including whether the flap
+  protected the latch), every `ToCamp`/`FromCamp`, and each `Restore+<delay>` timer.
+  It is bounded and memory-only: no new save data, no latch changes, no gate changes.
+- If a load reports `saved=true` but `hostLatched=false`, inspect the trail for a
+  missing host, a level reset outside the flap, or a restore timer that has not run.
+  If `saved=false` but `hostLatched=true`, the in-memory event latch is still active;
+  the normal host `FromCamp` or a later level reset clears it. Do not use this probe
+  as a manual reset command.
+
+### 3.2b `!chaos_crimeprobe [x y z]` — read-only crime-point witness (obs #049/#052/#053)
+
+With no arguments, tests the host position. With three numeric arguments, tests that exact
+`x y z` point instead (useful for a logged candidate centre). Console string arguments,
+including negative coordinates, and a quoted/comma-separated coordinate string are accepted.
+It is a read-only API witness, not a spawn gate or a toggle for the separate candidate gate:
+
+```
+crimeprobe: host pos=(10.0, 11.0, 20.0) hostCrime=WLD_Main_A_GOB triggers=3 skipped=0 hits=1 errors=0
+crimeprobe: trigger 1a01368e-… region= GOB
+crimeprobe: area 1a01368e-… <read-only TriggerArea dump>
+crimeprobe: INSIDE 1a01368e-… region= GOB
+```
+
+- `triggers` is the live `ServerCrimeRegionTrigger` entity count; `skipped` counts handles
+  whose GUID/component could not be resolved. Empty `Region` values are retained and shown
+  as `<empty>` — they still matter because the engine can name those regions by trigger.
+- Each `crimeprobe: area` line is a read-only `Ext.DumpExport` of the live `TriggerArea`
+  component (obs #053), including its engine bounds/physics data when available. `TriggerArea
+  absent` or a dump error is reported explicitly; it is not evidence that a crime region is
+  absent. This witness is for designing a candidate-safety check and does not enable one.
+- `hits` counts `PositionIsInTrigger` answers of numeric `1` or boolean `true`; `errors`
+  counts thrown or malformed answers. The call is made through a closure because SE can
+  expose an Osiris symbol as a callable non-function proxy; a Lua `type` check is not an
+  availability test. `OUTSIDE all crime triggers` is printed only when there are triggers,
+  no hits **and** no errors. Otherwise an unconfirmed read is explicitly labelled, including
+  an empty trigger list or a total call failure (with the real error where available).
+- The host's `CharacterGetCrimeRegion` value is printed alongside the point result. At
+  vertical trigger boundaries they can disagree: obs #052 found low-Y exact points with zero
+  hits while the host still reported `WLD_Main_A_GOB`; the same X/Z at checkpoint height hit.
+  This is consistent with character capsule/tolerance, but the mechanism is unproven. Do not
+  treat zero hits at a ground-level candidate as proof of safety or require host/point
+  agreement as an acceptance test. No spawn, delete, ModVar, or gate change is performed.
+
+The current working-tree candidate separately uses this live geometry for automatic
+candidate-position and bounded final-position checks; running `!chaos_crimeprobe` does not
+enable, disable, or bypass that logic. `!chaos` and nemesis `force`/`trigger explore|ambush|crash`
+are the explicit crime-gate bypass test routes. `!chaos_force spawn on` is different: it
+forces wild chance/type/tier rolls but deliberately keeps the sanity and crime-geometry gates
+(§3.6). See `GOTCHAS.md` §24 for the implementation and live-validation limits.
 
 ### 3.3 `!chaos_wolf`
 Spawns `Wolf_41da0eff-…` at the host. Proves the create→faction→position primitive chain
@@ -160,8 +229,10 @@ and needs one click to re-sync. Opening the panel is also how you reach the swit
   donor-race leader) and forces evil packs (no neutral travelers), and it beats the
   region theme (goblin-camp themed pools are skipped).
 - **Sanity gates still apply in force mode**: camp guard/quiet window, host-in-combat,
-  safe havens (grove/camp/cinematics + safe crime regions), post-fight backoff, and the
-  3-group cap. (That's deliberate — camp must stay spawn-free.)
+  safe havens (grove/camp/cinematics + safe crime regions), the candidate/final crime-geometry
+  checks, post-fight backoff, and the 3-group cap. (That's deliberate — camp must stay
+  spawn-free. Use the separately documented `!chaos`/nemesis force routes when a bypass is
+  explicitly wanted.)
 - Typical iteration session: `!chaos_force spawn on` + `!chaos_force type Humanoid` →
   one humanoid squad per heartbeat; `!chaos_force off` when satisfied.
 
@@ -275,7 +346,7 @@ component's shape surprises us, the log prints the property names instead of dyi
 that line back and the next build targets them. Identity lines use Osi queries only
 (`GetStatString`/`GetLevel`/`GetHitpoints`), so those cannot throw.
 
-### 3.10a `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93)
+### 3.10a `!chaos_packtest [PACK] [TARGET]` — post-spawn equipment-pack or direct-root probe (obs #007, v3.79; race arg v3.81; stats check v3.89; creature arg v3.93; PACK=none obs060 follow-up)
 Spawns ONE CHAOST `fighter_brute` L4 at the host (via the engine's own
 `CHAOS_TEAMS` table, server VM — raw Lua can't see any of that, see §4); RACE = the
 donor-race token from the template id (`dwarf_f`, `tiefling_m`, `halfling_m`, `goblin_m`,
@@ -288,6 +359,26 @@ obs028 (2026-12-29):** packs were believed to compose body art post-spawn. Contr
 readbacks now prove that a give can equip items while the tested CHAOST body art stays
 unchanged, and that immediate-post-CreateAtObject gives no-op while settled gives work. Use
 `!chaos_gear` (§3.10d) for actual slots and your eyes for visuals; see GOTCHAS §5.
+
+**PACK=none — direct exact-root render inspection (obs060 production follow-up).** Use
+`!chaos_packtest none <full-template-id>` to spawn the exact root with **no** equipment-pack
+stats witness and **no** `CharacterGiveEquipmentSet` call. This prevents post-spawn gear from
+masking the baked CVRID/body result. Example (the original halfling baseline root):
+
+```
+!chaos_packtest none CHAOST_druid_shifter_L11_halfling_m_d74818c9-93e4-5360-9eef-fca52516630c
+```
+
+The log explicitly says `direct template render only; no equipment pack and no production
+EquipMob`. This is deterministic evidence for the packed root template, **not** natural-roll
+proof and **not** proof of the production `EquipMob` path. Use `!chaos_force` for the separate
+real-path equipment check and `!chaos_gear <guid>` only as mechanical context. Regression sim:
+`tools/sim_packtest_command.py` (13 checks; pre-none source fails the six intended checks).
+Obs063 used this route on installed dev pak `3a15ab7f…`: all three approved halfling roots passed
+strict front/back clothing and exact mechanical panels (**3/3 each**). This validates those direct
+root templates only; natural-production/`EquipMob` proof and portrait matching remain open. See
+`build/clothing-056/production-inspection/obs063-screenshot-manifest.md`.
+
 **v3.89 (obs #009):** the command prints the decisive line FIRST —
 
 ```
@@ -411,18 +502,21 @@ VisualTemplate and spawn-time Equipment. A post-spawn `PACK` argument is only a 
 obs028 proved that equipped slots/AC can change while the body art stays identical.
 
 ```
-!chaos_look                  → refused when more than 3 entries match (125 entries now)
+!chaos_look                  → refused when more than 3 entries match (139 entries now)
 !chaos_look guard            → matching entries by fragment (or use the listed idx)
-!chaos_look Halfling         → matches 23 entries since the promotion (Halfling Team + HalflingF + HalflingMGuild + 20 per-root filters) - use the exact names instead
+!chaos_look Halfling         → matches 29 entries after obs057 (previous 27 + two H4Halfling* probes) - use exact names
 !chaos_look HalflingF         → obs043 female-halfling ladder, NOW LIVE (pool spawns the FEMCIV winner): BARE + CIVILIAN + REFUGEE + FEMCIV (4 actors)
 !chaos_look HalflingFZhentarimCaster → one promoted root: BARE (vanilla root) + FEMCIV (the live winner)
 !chaos_look 5 EQP_Leather    → entry 5 by idx, pack afterwards (regression only; idx renumbered - prefer names)
 ```
 
 Use the exact `Halfling Team` filter name for the obs028 entry (the bare `Halfling` fragment now
-matches 23 entries since the obs043 promotion); quoted multi-word console arguments are not
-proven. Promoted entries log `the pool spawns CHAOSDRESSED_...` (live) instead of `PROBE ONLY`;
-the 9 remaining probe-only entries are the pre-obs043 ladders (obs028 team probe, the H2* ladders). The three actors are labelled `LOOK BARE`, `LOOK EQ-UNDERWEAR` and `LOOK PARENT-BODY`.
+matches 29 entries after obs057); quoted multi-word console arguments are not proven. Promoted
+entries log `the pool spawns CHAOSDRESSED_...` (live) instead of `PROBE ONLY`. There are 23
+probe-only base entries: the nine frozen obs028/H2 ladders, seven obs056 H3 ladders, four
+obs057 H4 paired-portrait ladders and three obs061 H5 exact-root ladders. `H2IconFemale` is an
+additional filter on the H2Female base, giving 24 probe-only filters total.
+The obs028 actors are labelled `LOOK BARE`, `LOOK EQ-UNDERWEAR` and `LOOK PARENT-BODY`.
 
 ```
 chaos_look: Vampire - the pool spawns CHAOSDRESSED_Vampire_9b57719f…
@@ -612,9 +706,108 @@ natural-equipment leg control remains separate.
 **Do not apply a full `gen_teams.py` run as-is.** Fresh baseline output re-rolls **46
 `DefaultBoosts` entries**, and the current unindented loca BEGIN marker makes the generator append a
 **duplicate set of all 144 team names**. Both are independent of the donor mapping and of H2. Fixing
-loca marker handling and choosing spell re-rolls are separate PRIO-2 work. No production promotion,
-mass regeneration or `EquipMob`/AC change has been made; the approved H2 probe pak builds/installs were
-content-verified. Any later promotion needs its own owner decision and representative eye tests.
+loca marker handling and choosing spell re-rolls are separate PRIO-2 work. The H2 work made no
+production promotion or `EquipMob`/AC change; its approved probe pak builds/installs were
+content-verified. Obs056 later used the selective 218-node LSX route below, **not** a full generator
+run. Any further promotion needs its own owner decision and representative eye tests.
+
+**Obs056 selective CHAOST donors + H3 append-only probes (dev pak installed; obs057 reviewed, coverage gaps remain).** The production patch changes exactly **218 / 1,958 CHAOST nodes**, CVRID only:
+103 half-elf melee + 12 half-elf ranged to complete city-watch `c352110b-…`, and 103 halfling melee
+to the obs029-proven refugee `41332b02-…`. The other **1,740 nodes**, all MapKeys/icons/parents/
+stats/levels, half-elf caster, halfling ranged/caster, every female mapping, loca and
+`TeamTemplates.lua` are unchanged. Current-pass/pre-fix-fail regression evidence is in
+`tools/test_team_visual_donors.py`.
+
+Seven H3 filters append **27 probe-only templates** at indices **126–132**. All 179 old dressed
+nodes, 115 live mappings and 125 old filter blocks remain byte-identical. Every H3 variant keeps the
+original parent and real stats, has no `pool` key and no parent override; OLD and inherited/cleared
+controls isolate the body effect. `OLD` is an intentional minted-shape control and may match
+`BARE`; actors initially pile onto one tile until the engine settles them. Run **one exact filter
+at a time**, capture front/back views and use `!chaos_gear <guid>` only for mechanical context
+(direct look bypasses production `EquipMob`):
+
+| filter | variants / question |
+|---|---|
+| `H3HalfElfMCaster` | OLD / CITYWATCH / CITYWATCH-CLEAR — does the complete male donor reach half-elf caster? |
+| `H3HalflingMRanged` | OLD / REFUGEE / REFUGEE-CLEAR / HARPER — ranged-role reach and alternative |
+| `H3HalflingMCaster` | OLD / REFUGEE / REFUGEE-CLEAR / HARPER — caster-role reach and alternative |
+| `H3HalfElfFMelee` | OLD / HIGHCIV / HIGHCIV-CLEAR / DROWCIV / DROW-CONTROL — female high-elf pool melee |
+| `H3HalfElfFCaster` | OLD / HIGHCIV / DROW-CONTROL — female high-elf pool caster |
+| `H3HalflingBase` | OLD / REFUGEE / REFUGEE-CLEAR / HARPER — unmapped `BASE_Halflings` commoner |
+| `H3HalflingMFlamingFistCaster` | OLD / REFUGEE / REFUGEE-CLEAR / HARPER — unmapped male pool caster |
+
+The female Drow roots already resolve to complete bodies; DROW-CONTROL tests that body on the
+high-elf parent rather than promoting anything. The player trailer is excluded, and the already
+complete `Halflings_Male_Harper_Melee` root is not remapped. **H3 remains probe-only. Obs057
+visually reviewed only the captured labels in its manifest; uncaptured labels and natural production
+spawns remain unproven.** Installed pre-H4 dev pak: **1,020,395 bytes**, SHA256
+`5ff2a00e874e5ca4812aa779c57021ea0bb8e4ba8232f0af83c506d186188ec9`, exact-candidate `cmp` verified;
+see `build/clothing-056/install/install-verification.md` and `build/clothing-056/live-runbook.md`.
+Source scope and append-only preservation checks: `tools/test_look_append_probes.py`.
+
+**Obs057 review + H4 paired-portrait probes (clothing picks only; dev pak installed).** All 25
+screenshots were reviewed in `build/clothing-056/obs057-screenshot-manifest.md`. The owner accepted
+only provisional clothing picks: CITYWATCH for `H3HalfElfMCaster`, HARPER for
+`H3HalflingMRanged`/`H3HalflingMCaster`, and female HIGHCIV-CLEAR with DROW-CONTROL as the
+inherited-template alternative. Their real portraits are inherited and visibly mismatched; no
+reviewed shot proves a natural production spawn. `H3HalflingBase` has no acceptable pick (shadow
+portrait; REFUGEE also has bare knees). Obs058 subsequently captured `H3HalfElfFCaster` and the Gith control; natural production remains unproven.
+
+The follow-up source appends **four H4 filters / six probe-only templates** at indices **133–136**.
+All **206 old nodes, 115 live mappings and 132 old filter blocks are byte-identical**; new totals are
+**212 nodes / 136 filters**. Every H4 variant keeps its exact H3 parent, stats, CVRID and
+VisualTemplate shape and adds only the vanilla donor's paired `Icon` + `GeneratePortrait`. There is
+no `pool` key, parent override or production promotion. The installed dev pak is **1,022,124 bytes**,
+SHA256 `6409ca5f66d0a8de8521896cad5f47758a0574e18e99397aaf97e38af39f1918`; it was built once,
+hash-verified, installed with owner approval while BG3 was closed, and extracted back file-for-file.
+See `build/clothing-056/h4-install/install-verification.md`.
+
+| H4 filter | probe-only variants / A/B question |
+|---|---|
+| `H4HalfElfMCasterPortrait` | CITYWATCH-PORTRAIT — same H3 CITYWATCH body; exact city-watch portrait pair |
+| `H4HalflingMRangedPortrait` | HARPER-PORTRAIT — same H3 ranged HARPER body; exact Harper portrait pair |
+| `H4HalflingMCasterPortrait` | HARPER-PORTRAIT — same H3 caster HARPER body; exact Harper portrait pair |
+| `H4HalfElfFMeleePortrait` | HIGHCIV-PORTRAIT / HIGHCIV-CLEAR-PORTRAIT / DROW-CONTROL-PORTRAIT — same three H3 body shapes with their exact female portrait pairs |
+
+Run the H3 control and H4 partner in one session; acceptance is unchanged body/clothing/stats with
+only the portrait changed. Natural-production captures remain open; obs058 covers the female-caster
+and Gith labelled controls. Exact acceptance steps and the next-observation rule are in
+`build/clothing-056/live-runbook-h4.md`. Vanilla donor
+chains: `build/clothing-056/obs057-portrait-donor-chains.txt`; regression checks:
+`tools/test_look_portrait_probes.py` and `tools/test_look_append_probes.py`.
+
+**Obs062/063 HARPER probes and installed direct-root check (both live passes 3/3; natural-production proof open).** After all three
+sampled production halfling roots still failed strict clothing with REFUGEE, the owner selected
+**Probe HARPER first**. `APPEND_EXACT_ROOT_DRESSED` adds three filters / six probe-only templates
+at indices **137–139**. Each filter spawns the exact production root as BARE, a minted-child
+REFUGEE-CONTROL and a minted-child HARPER. The children share the exact root as parent and differ
+only by Name/MapKey/CVRID; the duplicate REFUGEE child isolates minted-child inheritance from the
+donor change. No `pool`, parent override, VisualTemplate, Equipment, Icon or GeneratePortrait is
+allowed. Generated look totals remain **218 nodes / 139 filters / 115 live mappings**; both generated
+look files remain byte-identical. The source candidate changes exactly three `ChaosTeams.lsx` CVRID
+lines: only the three listed roots are promoted and the other 100 stay REFUGEE.
+
+| H5 filter | Exact production root / labels |
+|---|---|
+| `H5DruidShifterL11` | `CHAOST_druid_shifter_L11_halfling_m_d74818c9…` — BARE / REFUGEE-CONTROL / HARPER |
+| `H5FighterBruteL8` | `CHAOST_fighter_brute_L8_halfling_m_c83435e8…` — BARE / REFUGEE-CONTROL / HARPER |
+| `H5FighterDualL11` | `CHAOST_fighter_dual_L11_halfling_m_39a0ed84…` — BARE / REFUGEE-CONTROL / HARPER |
+
+Obs062 acceptance passed: mechanics matched within each trio, BARE and REFUGEE-CONTROL reproduced
+the obs061 ragged/control appearance, and HARPER passed strict front/back clothing on all three
+roots. The owner clarified that the control knee opening is intentional rags/commoner clothing.
+Portraits stay inherited and still mismatch; they are judged separately. This remains direct probe
+evidence, not natural-roll or production-`EquipMob` proof. Evidence: observation 062 and
+`build/clothing-056/production-inspection/obs062-screenshot-manifest.md`. The owner subsequently
+selected exactly these three roots. Dev pak `3a15ab7f…` is now installed and fresh-extraction
+verified. Obs063 then independently verified all six direct-root front/back captures: **3/3 strict
+clothing passes and 3/3 exact mechanical-identity matches**; inherited portraits still mismatch.
+Evidence: observation 063 and `build/clothing-056/production-inspection/obs063-screenshot-manifest.md`.
+In this candidate BARE uses HARPER and REFUGEE-CONTROL preserves the old donor;
+natural-production proof is explicitly open by the owner's direct-roots-only choice. Historical probe steps:
+`build/clothing-056/production-inspection/live-runbook-h5-exact-root.md`. Installed-candidate runbook
+and commands: `build/clothing-056/production-inspection/live-runbook-harper-three-production.md`
+and `harper-three-packtest-commands.txt`. Regression spec: `tools/test_look_exact_root_probes.py`.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 
@@ -730,7 +923,7 @@ nemesis tier and the XP tier keep their panel shouts.
 | `odds` | `ramp` — the per-round escalation ramp (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 2 |
 | `size` | `budgetMul` — how big a wave is (factor) | ×0.5 / 0.75 / 1 / 1.25 / 1.5 / 1.75 |
 | `xp` | the **kill-XP tier** (obs044, owner 2026-01-01) — how much kill XP the mobs the engine spawns grant; read by XPTier.lua via `TuneXPTier()`, NOT merged into `diffProfile()`; panel shout `Shout_CHAOS_TuneXP` (v5.3: its name shows the current setting, e.g. "Chaos Tune: XP Tier (current: Quarter)", same runtime-loca pattern as the nemesis title) | **Full (default = 100%, current behavior)** / Quarter (25%, floor-rounded, via the pak's `CHAOS_XP_QUARTER` reward node) / None (0% — battles + loot only) |
-| `nemesis` | the **nemesis party tier** (v4.8, owner 2026-12-30; v4.8.1 adds Off) — read by Nemesis.lua at trigger time via `TuneNemesisTier()`, NOT merged into `diffProfile()` | Easy (level bump −2, budget rand 0–1 + pity counter, ambush channel off) / **Normal (default = the playtested sweet spot)** / Hard (level bump +2, otherwise Normal) / **Off (v4.8.1: team fully inert — no triggers, no force spawns, no budget/pity accrual)** |
+| `nemesis` | the **nemesis party tier** (v4.8, owner 2026-12-30; v4.8.1 adds Off) — read by Nemesis.lua at trigger time via `TuneNemesisTier()`, NOT merged into `diffProfile()` | Easy (level bump −2, budget rand 0–1 + pity counter, out-of-combat variants off) / **Normal (default = the playtested sweet spot)** / Hard (level bump +2, otherwise Normal) / **Off (v4.8.1: team fully inert — no triggers, no force spawns, no budget/pity accrual)** |
 
 Knobs are factors on the difficulty you are playing, so Tactician stays Tactician and Honour keeps
 its own vanilla numbers; landing back on the default index clears a knob. Bent values are marked
@@ -1160,24 +1353,34 @@ like the wild groups:
   Easy: team levels −2, per-level budget rand(0–1)
   with a **pity counter** (a level that passed with no spawn forces the next budget roll to
   ≥1 — it guarantees the budget roll, not the encounter; the 34% XP gate and channel
-  conditions still apply), and the **ambush channel disabled** (crash-into-combat only).
+  conditions still apply), and **both out-of-combat variants disabled** (crash-into-combat only).
   **Normal (default) is the playtested sweet spot** (owner playtest 2026-12-30). Hard:
   team levels +2, otherwise Normal. **Off (v4.8.1, owner: the beta tester can disable the
   team without leaving the newest release)**: fully inert like the old dev-only gate — no
   automatic triggers, no console force spawns, no budget rolls and no pity accrual while off
-  (disabled levels never count as zero-spawn pity debt); a waiting unengaged ambush is
-  cancelled on the next heartbeat (no budget spent); an active party finishes the fight and
+  (disabled levels never count as zero-spawn pity debt); a waiting unengaged exploration
+  party (visible or hidden) is cancelled on the next heartbeat (no budget spent); an active party finishes the fight and
   cleans up via the usual disengage/TTL paths; re-enabling on the same level restores the
   ledger budget/spent, at a new level rolls fresh. The tier is read at trigger/spawn time
   (`TuneNemesisTier()`), so a change lands on the next spawn; it persists per difficulty
   in `ChaosReinforcements.tune` like every other knob. `!chaos_nemesis trigger` dumps the
   current tier + pity debt (and runs no upkeep while Off).
-- **Location gate** — both automatic channels (ambush, crash) pass `ChaosLocationGate`
-  (Common.lua), the wild groups' rules adopted as one shared pipeline: `^WLD_` level
-  allowlist, live region + crime-region safe havens (grove, camp, cinematics, vistas, the
-  DEN courtyard, the Myconid colony), level-name safe patterns, tutorial. New safe havens
+- **Exploration distribution** — on Normal/Hard, the out-of-combat heartbeat passes all
+  shared gates first, then rolls d100: **1–20 hidden ambush / 21–100 visible exploration**.
+  Both use 30–40 m pathable placement and 12 m proximity aggro, and spend the same legacy
+  `ambushUsed` out-of-combat slot only on engagement; crash keeps a separate slot and spends
+  at spawn. Visible spawns have no AMBUSHING/INVISIBLE status, CanJoinCombat 0, detect timer,
+  or Perception roll. Hidden ambush keeps its 20 m passive Perception reveal. The five-field
+  trigger ledger is unchanged. `trigger explore` and `trigger ambush` force the respective
+  variant without spending budget; Easy remains crash-only and Off cancels either waiting
+  variant without spending.
+- **Location gate** — both automatic channel slots (exploration, crash) pass `ChaosLocationGate`
+  (Common.lua), the wild groups' rules adopted as one shared pipeline: the owner-approved v5.4
+  beta `^WLD_` + `^SCL_` level allowlist (Act 1 + Act 2; not spawn-unless-safe), live region +
+  crime-region safe havens (grove, camp, cinematics, vistas, the DEN courtyard, the Myconid
+  colony), level-name safe patterns, tutorial. New safe havens
   are added to the pattern lists in Common.lua and every channel picks them up. Console
-  force routes (`force`, `trigger ambush|crash`) deliberately bypass it (test routes).
+  force routes (`force`, `trigger explore|ambush|crash`) deliberately bypass it (test routes).
   This is the stopgap for the P1 town/safe-place spawns that dev-only'd nemesis in v4.4;
   nemesis is enabled on **dev + extended** paks (core stays out).
 

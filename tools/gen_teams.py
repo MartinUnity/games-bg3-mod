@@ -541,10 +541,16 @@ RACE_VISUALS = {
     "elf_f":      {"melee": "04a453b4-8195-25c7-da7e-dc82621ad792",
                    "ranged": "8334eb6d-7aa5-1543-8af5-c65adf8adb65",
                    "caster": "dabc3b41-ab12-c480-7deb-31991fcff959"},
-    "halfelf_m":  {"melee": "eaf54c93-b352-2b0d-4826-a8612b89b277",
-                   "ranged": "238c39bf-cc0b-0b4f-dae2-b9e1997243bf",
+    # obs056 (2027-01-02): the old half-elf guard bodies have no Underwear slot.
+    # Use the owner-eyed complete city-watch donor for the reported melee/ranged
+    # teams; caster stays on its old body pending the probe-only follow-up.
+    "halfelf_m":  {"melee": "c352110b-1462-c45e-5697-dc244e948a91",
+                   "ranged": "c352110b-1462-c45e-5697-dc244e948a91",
                    "caster": "f87255bc-40a8-a7ec-efd4-a650181719d9"},
-    "halfling_m": {"melee": "e682cca7-3c57-475a-66a2-e7e4d1726afe",
+    # obs028/obs029 proved the complete refugee body on this CHAOST parent.
+    # Limit the production swap to melee (including druid_shifter); ranged and
+    # caster stay unchanged until their probe-only eye tests are complete.
+    "halfling_m": {"melee": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
                    "ranged": "9e36debd-d0de-08bc-dac8-884d75c8f078",
                    "caster": "91d0c768-02d0-054d-ed11-231ddb33292e"},
     "dwarf_f":    {"melee": "ef5208d8-aef6-a411-77ef-fbf4139b1006",
@@ -578,10 +584,29 @@ RACE_VISUALS = {
                    "caster": "2572d868-df2e-47ae-12d3-f7c159bf0339"},
 }
 
+# obs062 (2027-01-02): owner approved HARPER for only the three exact roots that
+# passed live A/B/A. Keyed by stable CHAOST Name; tests pin their uuid5 MapKeys.
+# The other 100 halfling-melee roots intentionally remain on RACE_VISUALS REFUGEE.
+# Do not broaden this dict without new exact-root evidence and owner approval.
+TEMPLATE_CVRID_OVERRIDES = {
+    "CHAOST_druid_shifter_L11_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+    "CHAOST_fighter_brute_L8_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+    "CHAOST_fighter_dual_L11_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+}
+
+
+def template_cvrid(name, tag, vis):
+    """Return an exact-root override, otherwise the normal race/role donor."""
+    return TEMPLATE_CVRID_OVERRIDES.get(
+        name, RACE_VISUALS.get(tag, {}).get(vis))
+
+
 # v3.121: the halfling crowd donor inherits Portrait_Unknown. These are the
-# exact Icon attributes from the vanilla guard templates whose CVRIDs are already
+# exact Icon attributes from the vanilla guard templates whose CVRIDs were already
 # used by RACE_VISUALS (melee/ranged/caster); stamp them explicitly so the child
-# nodes do not inherit the crowd donor's shadowed fallback portrait.
+# nodes do not inherit the crowd donor's shadowed fallback portrait. Obs056 freezes
+# these Icons while changing only CVRIDs: the melee portrait therefore still depicts
+# the old guard body until a separate owner-approved portrait decision/probe.
 PORTRAIT_ICONS = {
     ("halfling_m", "melee"): "e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)",
     ("halfling_m", "ranged"): "9e36debd-d0de-08bc-dac8-884d75c8f078-_(Icon_Halfling_Male)",
@@ -736,7 +761,7 @@ def main():
                 mapkey = str(uuid.uuid5(TEMPLATE_NS, f"CHAOST_{build}_L{lvl}_{tag}"))
                 name = f"CHAOST_{build}_L{lvl}_{tag}"
                 lookup[build][lvl].append(f"{name}_{mapkey}")
-                vis = RACE_VISUALS.get(tag, {}).get(cfg["vis"])
+                vis = template_cvrid(name, tag, cfg["vis"])
                 if not vis:
                     print(f"WARN: no CVRID visual for {tag}/{build}")
                 tpl_lines += [

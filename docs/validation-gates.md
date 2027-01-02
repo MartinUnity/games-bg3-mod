@@ -46,9 +46,16 @@ list: docs/release-cycle.md section 2.
   `tools/sim_pack_pick.py` (equipment-pack pick + every pack name must be defined in a stats file),
   `tools/sim_gear_command.py` (read-only `!chaos_gear` slot/template witness + read-API-only gate;
   optional pre-fix Equip.lua path as first arg),
-  `tools/sim_reach_gate.py` (v3.113 wild-spawn reachability gate: accept/reject/fail-open +
-  pre-fix discrimination; accepts an optional pre-fix Wild.lua path as 2nd arg)
-  and `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
+  `tools/sim_reach_gate.py` (wild reachability + crime-aware spot/exact validation: 27 checks;
+  accepts an optional pre-fix Wild.lua path as 2nd arg), `tools/sim_crime_area_gate.py` (live
+  #053 box/polygon/rotated-box fixtures, capsule overlap, fail-closed geometry, and bounded
+  final-position watcher: 56 checks), `tools/sim_crime_gate.py` (real Common/Chaos
+  host/anchor/geometry/force-route/fresh-actor regression: 37 checks),
+  `tools/sim_crime_point_probe.py` (read-only live-trigger/point witness: 28 checks, including
+  callable Osi proxies and pre-fix discrimination), `tools/sim_wild_monitor.py` (monitor +
+  real wild member crime/final-placement paths: 79 checks), `tools/sim_wild_budget.py`
+  (composition + last-member rejection/empty-ledger persistence: 28 checks), and
+  `python3 tools/check_pack_entries.py` (every `add equipment entry` in our
   `Stats/Generated/Equipment.txt` must exist in vanilla stats with a RootTemplate on its `using`
   chain — the obs #009 failure class one level down: a pack entry that resolves to nothing).
 - Visual/parent-chain audit (read-only, reports only): `python3 tools/visual_chain_audit.py --check`
@@ -61,11 +68,30 @@ list: docs/release-cycle.md section 2.
   warn). Rules + baseline: `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
-  (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor
-  CVRIDs and empty pack names are refused; the uuid5 namespace is frozen). An entry with no `pool`
-  key is **probe-only**: `!chaos_look` can spawn it, but it never joins `CHAOS_DRESSED` or a live
-  spawn table. Fixtures: `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`.
-  Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
+  plus the append-only `APPEND_DRESSED`, `APPEND_PORTRAIT_DRESSED` and
+  `APPEND_EXACT_ROOT_DRESSED` probe lists (combined as `ALL_APPEND_DRESSED`). Parent = the pool
+  template; curated CVRID + optional spawn-time
+  `Equipment`; known-bad donor CVRIDs and empty pack names are refused; the
+  uuid5 namespace is frozen). An entry with no `pool` key is **probe-only**: `!chaos_look` can
+  spawn it, but it never joins `CHAOS_DRESSED` or a live spawn table. Use `APPEND_DRESSED` for a
+  new ladder that must preserve every existing filter index or share a base with a frozen ladder;
+  adding a sorted `DRESSED` key can renumber filters or replace the old entry. Obs057 paired portraits
+  use `APPEND_PORTRAIT_DRESSED` so the H3 controls stay byte-identical; every portrait variant must
+  keep its H3 parent/stats/CVRID/VisualTemplate and add only a vanilla-supported `Icon` +
+  `GeneratePortrait` pair. Obs061 exact-root HARPER probes use `APPEND_EXACT_ROOT_DRESSED`: each
+  REFUGEE-CONTROL/HARPER child parents to the exact failed production root and the pair may differ
+  only by Name/MapKey/CVRID; no production mapping or portrait field changes in that probe.
+  Obs062 subsequently promoted only three exact base roots in source through
+  `TEMPLATE_CVRID_OVERRIDES`; generated look files and the other 100 roots stay unchanged. Fixtures:
+  `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`,
+  `python3 tools/test_look_append_probes.py -v`,
+  `python3 tools/test_look_portrait_probes.py -v` (set `H4_BASELINE_LUA` + `H4_BASELINE_LSX` to the
+  pre-H4 outputs for the 206-node/132-filter preservation check),
+  `python3 tools/test_look_exact_root_probes.py -v` (set `H5_BASELINE_LUA` + `H5_BASELINE_LSX` to
+  the pre-H5 outputs for the 212-node/136-filter preservation check), and (for selective CHAOST
+  donor patches) `python3 tools/test_team_visual_donors.py -v` (also set
+  `CHAOS_TEAMS_HARPER_BASELINE` to the pre-obs062 `ChaosTeams.lsx` so the exact-three raw-delta
+  test runs rather than skips). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds
@@ -99,10 +125,12 @@ list: docs/release-cycle.md section 2.
   **Re-run `collect --strict` after every flag edit**:
   the pack script does not enforce it yet. Do not park layer dirs; `local-datamode.sh` and
   `probe-loose-loading.sh` are obsolete. Classification/generation retain only a legacy
-  `<layer>2` read fallback for old worktrees. Lua is byte-identical across variants —
-  per-variant Lua gates read `CHAOS_VARIANT` from `Shared/ChaosVariant.lua` (workspace
+  `<layer>2` read fallback for old worktrees. Lua source is shared across variants (the
+  packed `CHAOS_VARIANT` stamp differs by design) — per-variant Lua gates read it from
+  `Shared/ChaosVariant.lua` (workspace
   default `dev`, nil fails open; `pack_mod.sh --variant` stamps the staged copy only) —
-  nemesis is dev-only since v4.4 (dual-release-plan §8).
+  nemesis is enabled on Extended/Dev and refused on Core (the v4.4 dev-only state was
+  superseded on 2026-12-30; dual-release-plan §8).
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability

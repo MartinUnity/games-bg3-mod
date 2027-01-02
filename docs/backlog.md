@@ -206,6 +206,11 @@ when they graduate. Date each entry; delete when done or rejected.
   one shared pipeline — `Common.lua ChaosLocationGate` (^WLD_ allowlist, live region +
   crime-region safe havens, level-name safe patterns, tutorial) now gates BOTH nemesis
   channels, and nemesis is enabled on dev + extended (core stays out) for beta feedback.
+  **2027-01-01 candidate update (not closed):** live #053 TriggerArea geometry now feeds a
+  conservative candidate-position gate plus bounded final-position verification for wild,
+  nemesis, and reinforcements. Independent review prompted stable-read and corpse/registry
+  cleanup hardening; all 39 sim harnesses + lint pass. NO gameplay pak is built/installed and
+  no live final-position pass has run. See newest `docs/HANDOVER.md` + `docs/GOTCHAS.md` §24.
   **Still open:** the finer investigation — location/safe-zone detection beyond the
   pattern lists (level templates, area tags, Osiris DBs), more safe havens as discovery
   logs map them (add to the Common.lua pattern lists), and whether core should ever get
@@ -223,6 +228,19 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
+- **P2 — Clothing/portrait production-scope follow-up (owner parked 2027-01-02 after obs063
+  closure; revisit during open-item review).** The three approved halfling roots are HARPER,
+  direct-root verified and owner-closed; this item is not a blocker for the explicitly accepted
+  accumulated playtest beta. Remaining scope: inherited portrait/body mismatches on those roots,
+  the other **100 halfling-melee roots still on REFUGEE**, natural-roll/production-`EquipMob`
+  visual evidence, and any races/genders/roots not encountered during the owner/beta playthroughs.
+  The upcoming playthrough survey has **not run** and will cover only spawns actually encountered.
+  Revisit portrait remediation and any broader promotion together rather than implicitly sweeping
+  all roots. Future changes require a new owner decision, selective deltas only (never unsafe full
+  `tools/gen_teams.py` regeneration), regression gates, and fresh closed-game install approval.
+  Evidence: observation 063, `docs/disposable-text/063-clothing-6.log`,
+  `build/clothing-056/production-inspection/obs063-screenshot-manifest.md`, and HANDOVER's
+  owner-release-scope entry.
 - **Spawn identity / entity enumeration — LIVE API + registry/log PASS; tag repair gate and
   full metadata system remain P2 (owner idea 2026-12-30; installed `1734a16` / `e0fd58f`;
   local uninstalled `0734878` / `bd841a2`; resume: `docs/OBS034-RESUME.md`).** OBS034 proved
@@ -258,7 +276,46 @@ when they graduate. Date each entry; delete when done or rejected.
   144 team names instead of replacing the existing block. Fix marker matching with a
   failing-pre-fix fixture and decide spell-roll policy separately. The halfling donor
   promotion does not need to wait for this if the owner approves the reviewed selective
-  `ChaosTeams.lsx`-only route; do not run the full generator accidentally.
+  `ChaosTeams.lsx`-only route; do not run the full generator accidentally. **Obs056 used that
+  selective route on 2027-01-02**: exactly 218 / 1,958 CVRIDs changed, 1,740 nodes and every
+  non-CVRID attribute preserved, with current-pass/pre-fix-fail tests in
+  `tools/test_team_visual_donors.py`. This does NOT make full regeneration safe. Obs057 reviewed all
+  25 screenshots and the owner selected **clothing picks only**. Follow-up source appends four H4
+  filters / six paired-portrait probe templates (212 nodes / 136 filters), preserving all 206 old
+  nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 dev pak `6409ca5f…`
+  is installed (1,022,124 bytes); obs060 now completes the labelled H3/H4 A/B matrix with all
+  32 images reviewed, including the added HIGHCIV-PORTRAIT pair. Production-inspection dev pak
+  **1,022,506 B / SHA256 `3f04439f966f34f95af7331721e05a47e867cb79d84e431b48a22692e89c9614`**
+  is installed and extraction-verified after one owner-approved build with BG3 closed;
+  `!chaos_packtest none <full-template-id>` has 13/13 focused checks and the full suite is 40/40.
+  `build/clothing-056/production-inspection/` has the six-root core and optional 24-root matrices,
+  real-path runbook and `install/install-verification.md`. The owner selected an **accumulated dev beta** after inspection, not a
+  clean clothing-only release; Act2/crime/nemesis/curse open items therefore need resolution or
+  explicit owner acceptance before release. **Obs061 result (2027-01-02):** all three sampled
+  half-elf direct roots pass strict clothing; all three sampled halfling direct roots still fail
+  with bare knee/thigh skin, so the current candidate is not fixed. All six sampled portraits
+  mismatch. The later forced-session capture produced only human/gith/dwarf groups and no target
+  real-path visual capture; the owner stopped random rolls. Park natural-roll/full-matrix and
+  portrait promotion unless explicitly accepted with honest release notes. The owner then selected
+  **Probe HARPER first**: three H5 exact-root A/B/A ladders / six probe-only templates are installed
+  in dev pak `b3dc4d61…` and fresh-extraction verified, with every production mapping byte-identical.
+  Obs062 live A/B/A passed: HARPER is fully clothed on all three exact roots, with valid controls
+  and mechanical identity; portraits still mismatch. The owner selected **only those three roots**
+  for a selective source candidate, now offline-green with exactly three CVRID line changes and
+  the other 100 halfling-melee roots unchanged. Dev pak `3a15ab7f…` is installed and
+  fresh-extraction verified. Obs063 then passed direct-root live inspection: **3/3 strict
+  front/back clothing passes and 3/3 mechanical-identity matches** on the installed candidate;
+  inherited portraits still mismatch. **Owner closure:** the owner accepted obs063 and closed the
+  three-root direct-root task. A natural-production visual survey is planned during the upcoming
+  normal playthrough across spawns actually encountered; it has **not run** and will not prove
+  unseen races/genders/roots. Portraits and the remaining 100 roots stay parked. Evidence:
+  `build/clothing-056/harper-three-install/install-verification.md`,
+  `build/clothing-056/pre-harper-three/verification.md`,
+  `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`, observation 062's
+  preserved log, `build/clothing-056/production-inspection/obs063-screenshot-manifest.md`,
+  observation 063's preserved log, `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`
+  and observation 061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
+  changing the diagnostic to `level-up pending` is optional and unimplemented.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within
@@ -1577,3 +1634,22 @@ need owner references / in-game verdicts before tuning:
   P4 (only if full coverage wanted) negative `Osi.AddExplorationExperience` and/or
   `entity.Experience` field writability for a post-kill clawback on tagged spawns
   (we already tag all spawns + run IsDead polls).
+
+## 2027-01-01 — Act 2 (SCL_Main_A) spawned mobs carry the Shadow Curse condition (obs 047 live find, dev pak feat-scl-discovery-gate)
+
+Owner live observation (2027-01-01, discovery walk): every mob spawned in Act 2 / Shadow-Cursed Lands comes with the **Shadow Curse** condition — 16d4 necrotic damage every few seconds, instant heal afterwards while not in combat = never-ending damage+heal chain; if engaged they auto-die after 2-4 rounds of kiting from the DoT. Mobs examined DEAD did NOT carry it. Owner call: unset the condition on spawn for this act (design TBD — spawn-time strip vs aura source); **POSTPONED by owner until location testing is done**. Related uninvestigated note from the same session: group aggro "fizzled" with EnterCombatFailed (obs 047).
+
+**SOURCE IMPLEMENTED + DEV PAK INSTALLED 2027-01-02 (`82661a6`; live verification pending):** vanilla stats showed the damaging condition is a five-status reapplication/tick chain (`SCL_SHADOW_CURSE` + `_1.._4`), so plain removal can reapply `_1`. Added hidden `CHAOS_SCL_CURSE_GUARD` with five targeted `StatusImmunity` boosts at the earliest post-`CreateAtObject` point in reinforcement, wild, and nemesis gameplay spawns on exact `^SCL_` levels. Non-SCL/probe spawns and area/travel/Moonshield/UNDEAD mechanics are unchanged. Bounded active+applied readbacks allow one repair and then warn; no RemoveStatus or runtime SetTag. Focused 197/197, full gates green, four intended mutation failures, independent follow-up no blockers. The combined dev pak with the nemesis 80/20 split is installed: 1,012,522 bytes, SHA256 `4975cc4e371234d9111a4657d4b2ba3e1bda9d0d2fdb0350d8cedc57cd7f92f1`; record: `build/scl-curse-nemesis-explore-install/install-verification.md`. Live runbook: `build/scl-curse-guard/live-runbook.md`; existing-stack clearance, pre-Lua ticks, transitions, and persistence remain live-test items. The EnterCombatFailed note remains separate and uninvestigated.
+
+## 2027-01-01 — Crime-region gate: live validation and faction-standing follow-up
+
+- **Corrected spawn-point probe installed; #051/#052 point API pass, vertical bounds confirmed, candidate gate pending (obs #049/#050/#051/#052, commit `f0213aa`).** The preserved forced-roll log's two group centres are both inside vanilla `S_GOB_CrimeRegion_Festivities` by offline polygon check, confirming the candidate-point gap. Obs #050's `PositionIsInTrigger unavailable` was the old probe's own type guard, not proof of a missing API; the revised read-only probe handles callable Osi proxies, real call errors, negative/comma coordinates, and unconfirmed empty/failed reads (28/28 focused checks; pre-fix discrimination fails). Candidate `build/crime-point-probe-corrected/ChaosReinforcements-Dev.pak` = 996019 B SHA256 `a1cdeff8a1d4e0ab8bfe4a5121892213b9afd64c9b46eeb0970faca5db50d18b`; extraction/audits green. Profile now has the exact candidate installed (996019 B, SHA256 `a1cdeff8…`, cmp-verified; previous pak + modsettings backed up, modsettings unchanged); no candidate-point gate. Obs #051/#052: all 11 triggers enumerate cleanly; inside and both unsafe centres hit Festivities. #052 confirmed the checkpoint mismatch is vertical: low-Y points miss, while the same X/Z at checkpoint height and the checkpoint centre hit `556b9e9f…`. The exact ground-level point API is therefore not sufficient for candidate spawn safety; a capsule/vertical-aware check or another safe fallback is needed. No candidate-point gate yet. See HANDOVER top entry and `build/crime-point-probe-corrected/install-verification.md`.
+
+- Offline implementation is committed as `f593269` (wild/nemesis host any-crime gate; reinforcement host + enemy-anchor gate; explicit force route preserved). The new sim is 28/28 and the full offline gate suite is green; see HANDOVER top entry for the results and live-test runbook. **Dev pak installed and hash-verified: `d4bbd7c8ba5e5fda6f2dc181ae8843600a5b04cea1554e96e81db58ef57f0f24`; host-gate plus reinforcement allow/host-block live checks complete; enemy-anchor case and cooldown-on-block follow-up pending.**
+- Live result (2027-01-01; live log read directly, no copy made): inside Last Light Inn both wild and nemesis block on `SCL_Main_A_HAV`; outside the toast boundary the host crime read becomes nil and the gate opens (`wild: crime-region -> (nil)` at +00:09:41), followed by automatic wild groups 1/2 at +00:10:41/+00:12:41. The host read returns to HAV by +00:13:41 and later automatic attempts block. This validates the host-level gate only.
+- The reported inn NPC kill is **not** explained by this gate: wild spawn-point selection checks walkability/path, not the candidate point's crime region, and the log cannot distinguish spawn-inside from spawn-outside-then-entry. Keep this as the separate placement follow-up; do not rebuild for it in this pass. No nemesis spawn appears in the live log (only XP/crime gate rejections); the two spawn records are wild.
+- Goblin-camp owner-reported mapping (2027-01-01; chat snippet, original log not preserved): `WLD_Main_A_GOB` blocked wild at +00:04:43 and nemesis repeatedly; `wild: crime-region -> (nil)` at +00:08:43 outside, where spawns resumed. `nemesis: ... a nemesis party is already active` is a separate earlier gate, not a crime-gate failure. This supports the host/trigger policy in this save, including neutral/cleared camp areas; it is not universal faction-standing proof.
+- Reinforcement positive control (2027-01-01; live log read directly, no copy made): vanilla combat at `WLD_Main_A` missed at rounds 2/3, then round 4 roll 3 <= 6.0% at +00:16:58; 13 anchors were discovered and `wave done: 4 spawned` at +00:16:59, with no `wave: crime-region gate` line. This confirms the allow path, not enemy-anchor blocking.
+- Reinforcement negative control (2027-01-01; live log read directly): goblin-camp vanilla combat hit at round 16 (roll 3 <= 10.0%); after anchor discovery, `wave: crime-region gate - host crime region WLD_Main_A_GOB`; no `wave done`/spawn lines followed. This confirms host-side reinforcement blocking. `wave: cooldown set to 5 rounds` was logged before the delayed rejection, so a blocked attempt may consume cooldown; owner follow-up on refund semantics.
+- Next: a fight with the host outside but an enemy anchor inside a crime region to exercise anchor blocking; copy the log afterward. Use vanilla enemies, not our own patrol.
+- Open design question: crime-region presence is **not** a faction-standing probe. Neutral `WLD_Main_A_GOB` was observed with a crime region, while nil can mean outside a trigger; use neutral/hostile goblin saves (and an evil-route reversal if available) before deciding whether this policy needs exceptions. Do not claim that every spawn point is safe from these host/anchor reads. Shadow Curse guard is implemented at 82661a6 and installed in the combined `4975cc4e…` dev pak (live pending; see entry above).

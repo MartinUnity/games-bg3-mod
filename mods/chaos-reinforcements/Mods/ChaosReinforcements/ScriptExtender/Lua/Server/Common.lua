@@ -355,10 +355,14 @@ end
 -- it was dev-only'd in v4.4); finer carve-outs (level templates, area tags, Osiris DBs)
 -- remain the P1 follow-up. ADD NEW SAFE HAVENS TO THE PATTERN LISTS HERE as the
 -- discovery logs map them - every channel picks them up.
--- Level allowlist: only ^WLD_ levels. That covers surface wilderness AND the goblin camp
+-- Level allowlist: ^WLD_ covers surface wilderness AND the goblin camp
 -- (WLD_GoblinCamp_D) AND the underdark (WLD_Underdark_*) - the real level names,
 -- docs/levels.md; the old ^GOB_/^UND_ theme gates never fired on real names.
-CHAOS_LEVEL_PATTERNS = { "^WLD_" }
+-- v5.4 beta policy (owner decision 2027-01-02): ^SCL_ stays enabled for the
+-- Shadow-Cursed Lands. Act 2 is one root level (SCL_Main_A), so its sub-areas rely
+-- on the live region/crime-region and trigger-geometry gates below. This is NOT the
+-- broader spawn-unless-safe policy; unlisted levels remain refused.
+CHAOS_LEVEL_PATTERNS = { "^WLD_", "^SCL_" } -- v5.4 beta: Act 1 + Act 2 allowlist
 -- Safe havens, matched against the host's LIVE region, the crime region, and the level
 -- name: grove interior (WLD_DruidSubs_B), grove gate (WLD_BlockerDruidGrove_A), camp
 -- (WLD_Campfire_E / WLD_CAMP_*), cinematics (_CIN_), vistas (Vista). The grove ENTRANCE
@@ -397,10 +401,631 @@ function ChaosRegionSafe(host)
     return nil
 end
 
+-- Crime-region-only gate for reinforcement anchors. Unlike ChaosLocationGate this
+-- deliberately does NOT impose the level allowlist or the old safe-pattern lists:
+-- reinforcement waves need a host + enemy-anchor check, not a wilderness-only gate.
+-- A non-empty string is a confirmed crime region. Nil, empty, boolean, or thrown
+-- reads are unconfirmed (nil is also the documented outside-trigger answer), so they
+-- do not invent a block; the existing region/camp gates still apply. This is a
+-- host/anchor signal, not a radius or arbitrary-spawn-point safety proof.
+function ChaosCrimeRegionGate(host, anchors)
+    if not host or host == "" then return false, "no host character" end
+    local function crimeFor(guid)
+        if not guid or guid == "" then return nil end
+        local ok, crime = pcall(Osi.CharacterGetCrimeRegion, guid)
+        if ok and type(crime) == "string" and crime ~= "" then return crime end
+        return nil
+    end
+    local hostCrime = crimeFor(host)
+    if hostCrime then return false, "host crime region " .. hostCrime end
+    for _, anchor in ipairs(anchors or {}) do
+        if anchor and anchor ~= "" and anchor ~= host then
+            local crime = crimeFor(anchor)
+            if crime then
+                return false, "spawn anchor " .. tostring(anchor)
+                    .. " crime region " .. crime
+            end
+        end
+    end
+    return true, ""
+end
+
+-- Candidate-position crime gate (obs #053). A character is a capsule, not a point:
+-- #052 proved that an exact ground-level PositionIsInTrigger can miss a trigger while
+-- CharacterGetCrimeRegion still reports it. The live TriggerArea dump supplies the
+-- missing geometry. We use a deliberately conservative capsule AABB (1 m horizontally,
+-- 3 m upward from the requested feet position), transform its corners into each
+-- trigger's local space, and test box/polygon/sphere overlap. The transform is accepted
+-- only when it reproduces the engine's own world Bounds; otherwise the read is
+-- unconfirmed. Automatic callers fail closed on incomplete geometry. Explicit console
+-- force routes may pass allowUnconfirmed=true, but confirmed hits still refuse.
+local CRIME_SPAWN_RADIUS = 1.0
+local CRIME_SPAWN_HEIGHT = 3.0
+local CRIME_SPAWN_EPS = 0.1
+
+local function crimeSpawnVec(value, n)
+    if type(value) == "nil" then return nil end
+    local ok, a, b, c, d = pcall(function ()
+        if n == 4 then return value[1], value[2], value[3], value[4] end
+        return value[1], value[2], value[3]
+    end)
+    if ok then
+        if n == 4 and type(a) == "number" and type(b) == "number"
+           and type(c) == "number" and type(d) == "number" then
+            return { a, b, c, d }
+        elseif n == 3 and type(a) == "number" and type(b) == "number"
+               and type(c) == "number" then
+            return { a, b, c }
+        end
+    end
+    local okN, x, y, z, w = pcall(function ()
+        if n == 4 then return value.x, value.y, value.z, value.w end
+        return value.x, value.y, value.z
+    end)
+    if okN then
+        if n == 4 and type(x) == "number" and type(y) == "number"
+           and type(z) == "number" and type(w) == "number" then
+            return { x, y, z, w }
+        elseif n == 3 and type(x) == "number" and type(y) == "number"
+               and type(z) == "number" then
+            return { x, y, z }
+        end
+    end
+    return nil
+end
+
+local function crimeSpawnPoint(value)
+    if type(value) == "nil" then return nil end
+    local ok, a, b = pcall(function () return value[1], value[2] end)
+    if ok and type(a) == "number" and type(b) == "number" then return { a, b } end
+    local okN, x, z = pcall(function () return value.x, value.z end)
+    if okN and type(x) == "number" and type(z) == "number" then return { x, z } end
+    local okY, xx, yy = pcall(function () return value.x, value.y end)
+    if okY and type(xx) == "number" and type(yy) == "number" then return { xx, yy } end
+    return nil
+end
+
+-- SE arrays may be light-C++ proxies rather than plain Lua tables. Use guarded
+-- length and numeric indexing (with an ipairs fallback) instead of requiring
+-- type(value) == "table"; this is what lets the live Polygon Points proxy work.
+local function crimeSpawnArrayLength(value)
+    if type(value) == "nil" then return nil end
+    local n
+    local okN, length = pcall(function () return #value end)
+    if okN and type(length) == "number" and length >= 0 then n = math.floor(length) end
+    local okI, count = pcall(function ()
+        local count = 0
+        for _ in ipairs(value) do count = count + 1 end
+        return count
+    end)
+    if okI and type(count) == "number" and (not n or count > n) then n = count end
+    return n
+end
+
+local function crimeSpawnQRot(q, v)
+    local x, y, z, w = q[1], q[2], q[3], q[4]
+    local vx, vy, vz = v[1], v[2], v[3]
+    local tx = 2 * (y * vz - z * vy)
+    local ty = 2 * (z * vx - x * vz)
+    local tz = 2 * (x * vy - y * vx)
+    return {
+        vx + w * tx + (y * tz - z * ty),
+        vy + w * ty + (z * tx - x * tz),
+        vz + w * tz + (x * ty - y * tx),
+    }
+end
+
+local function crimeSpawnQConj(q)
+    return { -q[1], -q[2], -q[3], q[4] }
+end
+
+local function crimeSpawnNormalizeQ(q)
+    local len = math.sqrt(q[1] * q[1] + q[2] * q[2] + q[3] * q[3] + q[4] * q[4])
+    if not len or len <= 0 then error("invalid RotationInv quaternion") end
+    for i = 1, 4 do q[i] = q[i] / len end
+    return q
+end
+
+-- Read one live AreaComponent into plain Lua data. No SE object is retained after
+-- this call. field_40/field_4C are the engine's world AABB; checking our reconstructed
+-- bounds against them catches a wrong coordinate-space or scale assumption.
+local function crimeSpawnReadArea(handle)
+    local okArea, area = pcall(function () return handle.TriggerArea end)
+    if not okArea then return nil, "TriggerArea read failed: " .. tostring(area) end
+    if type(area) == "nil" then return nil, "TriggerArea absent" end
+    local ok, data = pcall(function ()
+        local bounds = area.Bounds
+        local physics = area.Physics
+        if type(bounds) == "nil" or type(physics) == "nil" then
+            error("TriggerArea Bounds/Physics absent")
+        end
+        local center = crimeSpawnVec(bounds.Position, 3)
+        local min = crimeSpawnVec(bounds.BoundsMin, 3)
+        local max = crimeSpawnVec(bounds.BoundsMax, 3)
+        local worldMin = crimeSpawnVec(bounds["field_40"], 3)
+        local worldMax = crimeSpawnVec(bounds["field_4C"], 3)
+        local inv = crimeSpawnVec(area.RotationInv, 4)
+        if not center or not min or not max or not worldMin or not worldMax or not inv then
+            error("incomplete TriggerArea bounds/rotation")
+        end
+        inv = crimeSpawnNormalizeQ(inv)
+
+        local okPoints, pointsValue = pcall(function () return physics.Points end)
+        local okExtents, extentsValue = pcall(function () return physics.Extents end)
+        local okRadius, radiusValue = pcall(function () return physics.Radius end)
+        local shape, points, radius, height = "aabb", nil, nil, nil
+        if okPoints and type(pointsValue) ~= "nil" then
+            local pointCount = crimeSpawnArrayLength(pointsValue)
+            if not pointCount then error("polygon points unreadable") end
+            if pointCount < 3 then error("polygon has fewer than three points") end
+            points = {}
+            for i = 1, pointCount do
+                local point = crimeSpawnPoint(pointsValue[i])
+                if not point then error("invalid polygon point") end
+                points[#points + 1] = point
+            end
+            height = tonumber(physics.Height)
+            if not height or height <= 0 then error("invalid polygon Height") end
+            shape = "polygon"
+        elseif okExtents and crimeSpawnVec(extentsValue, 3) then
+            shape = "box"
+        elseif okRadius and tonumber(radiusValue) then
+            shape = "sphere"
+            radius = tonumber(radiusValue)
+            if radius <= 0 then error("invalid sphere Radius") end
+        end
+
+        -- For a polygon, Bounds.Position is the transformed average-point centre,
+        -- not the transform origin. offset converts back to the local point space.
+        local offset = { 0, 0, 0 }
+        if shape == "polygon" then
+            local sx, sz = 0, 0
+            for _, point in ipairs(points) do sx = sx + point[1]; sz = sz + point[2] end
+            offset = { sx / #points, height / 2, sz / #points }
+        end
+        local result = {
+            kind = shape, center = center, min = min, max = max,
+            worldMin = worldMin, worldMax = worldMax, inv = inv,
+            offset = offset, points = points, radius = radius,
+        }
+
+        -- Reconstruct the world AABB from local bounds and the inverse rotation.
+        -- RotationInv is R^-1, so its conjugate is R. This also verifies scale=1;
+        -- a scaled trigger will not match and will be treated as unconfirmed.
+        local forward = crimeSpawnQConj(inv)
+        local calcMin = { math.huge, math.huge, math.huge }
+        local calcMax = { -math.huge, -math.huge, -math.huge }
+        for _, x in ipairs({ min[1], max[1] }) do
+            for _, y in ipairs({ min[2], max[2] }) do
+                for _, z in ipairs({ min[3], max[3] }) do
+                    local relative = { x - offset[1], y - offset[2], z - offset[3] }
+                    local delta = crimeSpawnQRot(forward, relative)
+                    for i = 1, 3 do
+                        local world = center[i] + delta[i]
+                        if world < calcMin[i] then calcMin[i] = world end
+                        if world > calcMax[i] then calcMax[i] = world end
+                    end
+                end
+            end
+        end
+        for i = 1, 3 do
+            if math.abs(calcMin[i] - worldMin[i]) > CRIME_SPAWN_EPS
+               or math.abs(calcMax[i] - worldMax[i]) > CRIME_SPAWN_EPS then
+                error("TriggerArea world-bounds transform mismatch")
+            end
+        end
+        return result
+    end)
+    if not ok then return nil, tostring(data) end
+    return data, nil
+end
+
+local function crimeSpawnAabbOverlap(minA, maxA, minB, maxB)
+    return not (maxA[1] < minB[1] or minA[1] > maxB[1]
+             or maxA[2] < minB[2] or minA[2] > maxB[2]
+             or maxA[3] < minB[3] or minA[3] > maxB[3])
+end
+
+local function crimeSpawnWorldCandidate(x, y, z, radius, height)
+    return { x - radius, y, z - radius }, { x + radius, y + height, z + radius }
+end
+
+local function crimeSpawnLocalCandidate(area, x, y, z, radius, height)
+    local worldMin, worldMax = crimeSpawnWorldCandidate(x, y, z, radius, height)
+    local localMin = { math.huge, math.huge, math.huge }
+    local localMax = { -math.huge, -math.huge, -math.huge }
+    for _, x in ipairs({ worldMin[1], worldMax[1] }) do
+        for _, y in ipairs({ worldMin[2], worldMax[2] }) do
+            for _, z in ipairs({ worldMin[3], worldMax[3] }) do
+                local delta = crimeSpawnQRot(area.inv,
+                    { x - area.center[1], y - area.center[2], z - area.center[3] })
+                for i = 1, 3 do
+                    local value = delta[i] + area.offset[i]
+                    if value < localMin[i] then localMin[i] = value end
+                    if value > localMax[i] then localMax[i] = value end
+                end
+            end
+        end
+    end
+    return localMin, localMax
+end
+
+-- Liang-Barsky segment/AABB clip in the X/Z plane. Touching counts as overlap.
+local function crimeSpawnSegmentAabb(a, b, min, max)
+    local t0, t1 = 0, 1
+    local dx, dz = b[1] - a[1], b[2] - a[2]
+    local function clip(p, q)
+        if math.abs(p) < 1e-9 then return q >= 0 end
+        local t = q / p
+        if p < 0 then
+            if t > t1 then return false end
+            if t > t0 then t0 = t end
+        else
+            if t < t0 then return false end
+            if t < t1 then t1 = t end
+        end
+        return true
+    end
+    return clip(-dx, a[1] - min[1]) and clip(dx, max[1] - a[1])
+        and clip(-dz, a[2] - min[3]) and clip(dz, max[3] - a[2])
+end
+
+local function crimeSpawnPointInPolygon(points, x, z)
+    local inside = false
+    local j = #points
+    for i = 1, #points do
+        local a, b = points[i], points[j]
+        if (a[2] > z) ~= (b[2] > z)
+           and x < (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2]) + a[1] then
+            inside = not inside
+        end
+        j = i
+    end
+    return inside
+end
+
+local function crimeSpawnAreaOverlap(area, x, y, z, radius, height)
+    local worldMin, worldMax = crimeSpawnWorldCandidate(x, y, z, radius, height)
+    if not crimeSpawnAabbOverlap(worldMin, worldMax, area.worldMin, area.worldMax) then
+        return false
+    end
+    if area.kind == "sphere" then
+        -- Exact sphere versus the conservative world capsule AABB.
+        local closest = {
+            math.max(worldMin[1], math.min(area.center[1], worldMax[1])),
+            math.max(worldMin[2], math.min(area.center[2], worldMax[2])),
+            math.max(worldMin[3], math.min(area.center[3], worldMax[3])),
+        }
+        local dx, dy, dz = area.center[1] - closest[1], area.center[2] - closest[2],
+                           area.center[3] - closest[3]
+        return dx * dx + dy * dy + dz * dz <= area.radius * area.radius
+    end
+
+    local localMin, localMax = crimeSpawnLocalCandidate(area, x, y, z, radius, height)
+    if localMax[2] < area.min[2] or localMin[2] > area.max[2] then return false end
+    if area.kind == "box" or area.kind == "aabb" then
+        return crimeSpawnAabbOverlap(localMin, localMax, area.min, area.max)
+    end
+
+    -- Polygon versus the transformed candidate AABB. This covers a polygon inside
+    -- the AABB, the AABB inside the polygon, and every edge crossing either.
+    for _, point in ipairs(area.points) do
+        if point[1] >= localMin[1] and point[1] <= localMax[1]
+           and point[2] >= localMin[3] and point[2] <= localMax[3] then
+            return true
+        end
+    end
+    local cx, cz = (localMin[1] + localMax[1]) / 2, (localMin[3] + localMax[3]) / 2
+    if crimeSpawnPointInPolygon(area.points, cx, cz) then return true end
+    for i = 1, #area.points do
+        local a = area.points[i]
+        local b = area.points[i == #area.points and 1 or i + 1]
+        if crimeSpawnSegmentAabb(a, b, localMin, localMax) then return true end
+    end
+    return false
+end
+
+-- Returns allowed, reason. `allowUnconfirmed` is only for explicit console force
+-- routes; it never hides a confirmed trigger hit. The default automatic policy is
+-- fail-closed: no triggers, missing components, malformed values, or transform
+-- mismatches are not evidence that a candidate is safe.
+function ChaosCrimeSpawnGate(x, y, z, opts)
+    opts = opts or {}
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not x or not y or not z then return false, "candidate position unreadable" end
+    local radius = tonumber(opts.radius) or CRIME_SPAWN_RADIUS
+    local height = tonumber(opts.height) or CRIME_SPAWN_HEIGHT
+    if radius < 0 or height < 0 then return false, "invalid capsule dimensions" end
+    local allowUnconfirmed = opts.allowUnconfirmed == true
+    local function unknown(reason)
+        if allowUnconfirmed then return true, "unconfirmed: " .. reason end
+        return false, "unconfirmed: " .. reason
+    end
+
+    local okHandles, handles = pcall(function ()
+        if type(Ext) == "nil" or type(Ext.Entity) == "nil" then error("entity API unavailable") end
+        return Ext.Entity.GetAllEntitiesWithComponent("ServerCrimeRegionTrigger")
+    end)
+    if not okHandles then
+        return unknown("trigger enumeration failed: " .. tostring(handles))
+    end
+    local handleCount = crimeSpawnArrayLength(handles)
+    if not handleCount then
+        return unknown("trigger enumeration returned a non-array: " .. type(handles))
+    end
+    if handleCount == 0 then return unknown("no crime triggers enumerated") end
+
+    local count = 0
+    local unknownReason = nil
+    for index = 1, handleCount do
+        local okEntry, entry = pcall(function ()
+            local handle = handles[index]
+            if type(handle) == "nil" then error("empty trigger handle") end
+            local okId, id = pcall(function () return Ext.Entity.HandleToUuid(handle) end)
+            if not okId or type(id) ~= "string" or id == "" then
+                local okFallback, fallback = pcall(function () return handle.Uuid.EntityUuid end)
+                if okFallback and type(fallback) == "string" and fallback ~= "" then id = fallback end
+            end
+            if type(id) ~= "string" or id == "" then error("no trigger GUID") end
+            local okRegion, region = pcall(function ()
+                return handle.ServerCrimeRegionTrigger.Region
+            end)
+            if not okRegion or type(region) ~= "string" then region = "" end
+            local area, areaError = crimeSpawnReadArea(handle)
+            if not area then error(areaError or "unreadable TriggerArea") end
+            return { id = id, region = region, area = area }
+        end)
+        if not okEntry then
+            -- Do not return yet: a forced route must still refuse a confirmed hit in
+            -- a later readable trigger. Remember the first uncertainty and finish
+            -- scanning all readable triggers.
+            if not unknownReason then
+                unknownReason = "trigger " .. tostring(index) .. " unreadable: " .. tostring(entry)
+            end
+        else
+            count = count + 1
+            local okOverlap, hit = pcall(crimeSpawnAreaOverlap,
+                entry.area, x, y, z, radius, height)
+            if not okOverlap then
+                if not unknownReason then
+                    unknownReason = "trigger " .. tostring(index) .. " overlap failed: " .. tostring(hit)
+                end
+            elseif hit then
+                local region = entry.region ~= "" and entry.region or "<empty>"
+                return false, "candidate crime region " .. region .. " (" .. entry.id .. ")"
+            end
+        end
+    end
+    if unknownReason then return unknown(unknownReason) end
+    if count == 0 then return unknown("no readable crime triggers") end
+    return true, ""
+end
+
+-- Uniform caller wrapper. Existing explicit console force routes deliberately bypass
+-- this candidate gate (see docs/chaos-engine.md); automatic callers must not set force.
+-- Keeping the wrapper in Common.lua makes a missing gate fail closed in every channel.
+function ChaosCrimeSpawnAllowed(x, y, z, opts)
+    opts = opts or {}
+    if opts.force == true then return true, "forced route" end
+    if type(ChaosCrimeSpawnGate) ~= "function" then
+        return false, "crime geometry gate unavailable"
+    end
+    local ok, allowed, reason = pcall(ChaosCrimeSpawnGate, x, y, z, opts)
+    if not ok then return false, "crime geometry read failed: " .. tostring(allowed) end
+    if allowed ~= true then return false, reason or "crime geometry refused" end
+    return true, ""
+end
+
+local function crimePlacementReject(guid, reason)
+    log("crime placement: reject", guid, reason)
+    -- A corpse is loot, not a live unsafe spawn. Delete only after a successful
+    -- not-dead read; an IsDead fault or an explicit delete refusal leaves the actor
+    -- registered so the normal despawn/cleanup paths can still see it.
+    local cleanup = "unknown"
+    local okD, dead = pcall(Osi.IsDead, guid)
+    if not okD then
+        log("crime placement: liveness unreadable - leaving registered", guid, dead)
+    elseif dead == 1 or dead == true then
+        cleanup = "corpse"
+        log("crime placement: corpse left for loot", guid)
+    else
+        local okDel, delResult = pcall(Osi.RequestDeleteTemporary, guid)
+        if okDel and delResult ~= false then
+            cleanup = "deleted"
+        else
+            log("crime placement: delete refused/failed - leaving registered", guid, delResult)
+        end
+    end
+    if cleanup ~= "unknown" and type(ForgetSpawned) == "function" then
+        pcall(ForgetSpawned, guid)
+    end
+    return false, reason, cleanup
+end
+
+-- Read the engine's actual post-AppearAtPosition position and apply the same gate.
+-- This is the backstop for engine correction/fallback; the requested-coordinate check
+-- alone cannot prove where the actor ended up. Force routes retain their old behavior.
+-- The third return is cleanup state: deleted / corpse / unknown (and allowed/forced
+-- for the corresponding non-rejection paths).
+function ChaosCrimePlacementCheck(guid, opts)
+    opts = opts or {}
+    if opts.force == true then return true, "forced route", "forced" end
+    local okD, dead = pcall(Osi.IsDead, guid)
+    if not okD then return crimePlacementReject(guid, "actor liveness unreadable") end
+    if dead == 1 or dead == true then
+        if type(ForgetSpawned) == "function" then pcall(ForgetSpawned, guid) end
+        return false, "dead", "corpse"
+    end
+    local okP, x, y, z = pcall(Osi.GetPosition, guid)
+    if not okP or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
+        return crimePlacementReject(guid, "final position unreadable")
+    end
+    local okGate, allowed, reason = pcall(ChaosCrimeSpawnAllowed, x, y, z, opts)
+    if not okGate then
+        return crimePlacementReject(guid, "crime geometry read failed: " .. tostring(allowed))
+    end
+    if not allowed then return crimePlacementReject(guid, reason) end
+    return true, "", "allowed"
+end
+
+-- Bounded asynchronous final-position verification. A single early GetPosition can
+-- still be the host-adjacent create spot (GOTCHAS §3), so automatic callers must not
+-- treat one numeric read as proof of settlement. The watcher retries unreadable or
+-- implausible reads, normally requires two credible reads, and optionally requires a stable
+-- position near the requested target before allowing the spawn. The first attempt is
+-- deliberately >=3s (fresh-delete lesson); callers can use a longer wild settle ladder.
+-- Movement/settlement uncertainty alone never deletes: at the last rung the latest readable
+-- position is still geometry-gated and the uncertainty is logged. Persistent unreadable
+-- positions or uncertain geometry fail closed. onReject(guid, reason, cleanup) receives
+-- deleted/corpse/unknown; unknown means the
+-- actor was left registered for the ordinary cleanup paths. onDead is a separate
+-- non-crime exit: the spawn registry is forgotten, but the corpse is not deleted or
+-- mislabeled as a crime rejection.
+function ChaosCrimePlacementWatch(guid, opts)
+    opts = opts or {}
+    if opts.force == true then return true, "forced route", "forced" end
+    local ladder = opts.ladder or { 3000, 1000, 1000, 1000 }
+    if type(ladder) ~= "table" or #ladder == 0 then
+        ladder = { 3000, 1000, 1000, 1000 }
+    end
+    local minReads = math.max(1, tonumber(opts.minReads) or 2)
+    local stableEps = tonumber(opts.stableEps) or 0.25
+    local targetSlack = tonumber(opts.targetSlack) or 25
+    local requireStable = opts.requireStable == true
+    local attempt, reads = 0, 0
+    local previous = nil
+    local finished = false
+    local verify
+
+    local function callback(name, ...)
+        if type(opts[name]) == "function" then pcall(opts[name], ...) end
+    end
+    local function reject(reason)
+        if finished then return end
+        finished = true
+        local _, out, cleanup = crimePlacementReject(guid, reason)
+        callback("onReject", guid, out, cleanup)
+    end
+    local function timerFailed(err)
+        if finished then return end
+        finished = true
+        log("crime placement: verification timer unavailable - leaving registered", guid, err)
+        callback("onReject", guid, "placement timer unavailable: " .. tostring(err), "unknown")
+    end
+    local function schedule(ms)
+        if finished then return end
+        local ok, err
+        if opts.realtime then
+            ok, err = pcall(Ext.Timer.WaitForRealtime, ms, verify)
+        else
+            ok, err = pcall(Ext.Timer.WaitFor, ms, verify)
+        end
+        if not ok then timerFailed(err) end
+    end
+
+    local function gateReadable(x, y, z, settlementUnconfirmed)
+        if finished then return end
+        local okGate, allowed, reason = pcall(ChaosCrimeSpawnAllowed, x, y, z, opts)
+        if not okGate then
+            if settlementUnconfirmed or attempt >= #ladder then
+                reject("crime geometry read failed: " .. tostring(allowed))
+            else
+                schedule(ladder[attempt + 1])
+            end
+            return
+        end
+        if not allowed then
+            -- Confirmed hits reject immediately. Unconfirmed geometry gets the
+            -- remaining bounded reads, then fails closed rather than becoming safe.
+            local confirmed = tostring(reason or ""):find("^candidate crime region") ~= nil
+            if not confirmed and not settlementUnconfirmed and attempt < #ladder then
+                schedule(ladder[attempt + 1])
+                return
+            end
+            reject(reason or "crime geometry refused")
+            return
+        end
+        finished = true
+        if settlementUnconfirmed then
+            -- Movement or an incomplete settle window is not, by itself, a reason
+            -- to kill a healthy actor. The last readable position still had to pass
+            -- the same fail-closed geometry gate; make the residual uncertainty visible.
+            log("crime placement: settlement unconfirmed; geometry allowed last readable position", guid)
+        end
+        callback("onAllowed", guid, x, y, z, settlementUnconfirmed == true)
+    end
+
+    verify = function ()
+        if finished then return end
+        attempt = attempt + 1
+        local last = attempt >= #ladder
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if not okD then
+            if last then reject("actor liveness unreadable")
+            else schedule(ladder[attempt + 1]) end
+            return
+        end
+        if dead == 1 or dead == true then
+            finished = true
+            if type(ForgetSpawned) == "function" then pcall(ForgetSpawned, guid) end
+            callback("onDead", guid)
+            return
+        end
+        local okP, x, y, z = pcall(Osi.GetPosition, guid)
+        if not okP or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
+            if last then reject("final position unreadable")
+            else schedule(ladder[attempt + 1]) end
+            return
+        end
+
+        local drift = nil
+        if opts.target then
+            local tx = tonumber(opts.target.x or opts.target[1])
+            local ty = tonumber(opts.target.y or opts.target[2])
+            local tz = tonumber(opts.target.z or opts.target[3])
+            if not tx or not ty or not tz then
+                reject("requested final-position target unreadable")
+                return
+            end
+            drift = math.sqrt((x - tx) ^ 2 + (y - ty) ^ 2 + (z - tz) ^ 2)
+            if drift > targetSlack then
+                if last then gateReadable(x, y, z, true)
+                else schedule(ladder[attempt + 1]) end
+                return
+            end
+        end
+
+        reads = reads + 1
+        local changed = previous ~= nil and (
+            math.abs(x - previous[1]) > stableEps
+            or math.abs(y - previous[2]) > stableEps
+            or math.abs(z - previous[3]) > stableEps)
+        previous = { x, y, z }
+        if requireStable and changed then
+            if last then gateReadable(x, y, z, true)
+            else schedule(ladder[attempt + 1]) end
+            return
+        end
+        if reads < minReads then
+            if last then gateReadable(x, y, z, true)
+            else schedule(ladder[attempt + 1]) end
+            return
+        end
+
+        gateReadable(x, y, z, false)
+    end
+
+    schedule(ladder[1])
+    return true, "pending"
+end
+
 -- Full location gate for one spawn decision. Returns allowed, reason, region, crime -
 -- region/crime are the live reads so callers keep their transition/discovery logging.
 -- Order: level allowlist -> live region -> crime region -> level-name safe -> tutorial.
-function ChaosLocationGate(host, levelName)
+-- opts.anyCrime = true is the automatic wild/nemesis policy: ANY confirmed host crime
+-- region refuses, not just the old safe-pattern subset. The default two-argument form
+-- retains the legacy pattern behavior for existing callers and tests.
+function ChaosLocationGate(host, levelName, opts)
     levelName = tostring(levelName or "")
     local allowed = false
     for _, p in ipairs(CHAOS_LEVEL_PATTERNS) do
@@ -420,6 +1045,9 @@ function ChaosLocationGate(host, levelName)
     end
     for _, p in ipairs(CHAOS_SAFE_CRIME_PATTERNS) do
         if crime:find(p) then return false, "safe haven (crime region " .. crime .. ")", region, crime end
+    end
+    if opts and opts.anyCrime and crime ~= "" then
+        return false, "crime region " .. crime, region, crime
     end
     for _, p in ipairs(CHAOS_SAFE_PATTERNS) do
         if levelName:find(p) then return false, "safe haven (level " .. levelName .. ")", region, crime end
@@ -778,6 +1406,115 @@ function applyHumanoidHpGuard(guid, humanoidHint)
     end
     local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, verify)
     if not okT then log("humanoid HP guard verify timer threw for", guid, "-", tostring(errT)) end
+    return true
+end
+
+-- Act 2 Shadow Curse (obs047 follow-up, owner 2027-01-02). SCL_AREA applies
+-- SCL_SHADOW_CURSE; removing the base can immediately apply _1 while the area is
+-- present, and _1/_2/_3 tick onward to the 16d4 _4 stack. A plain RemoveStatus is
+-- therefore insufficient. CHAOS_SCL_CURSE_GUARD instead carries StatusImmunity for
+-- all five damaging statuses, using the same clear-and-block mechanism proven for
+-- HEALTHBOOST_HARDCORE in obs027-10. Curse-specific clearance still needs live proof.
+-- Apply sent is not claimed as success: bounded 500 ms/2 s readbacks verify the guard
+-- and all five curse statuses, with at most one repair apply and a final WARNING.
+-- Apply on EVERY SCL_ gameplay spawn, not only when a fresh read happens to show the
+-- curse: area statuses can arrive as the new actor settles. The earliest call site is
+-- immediately after CreateAtObject succeeds. Non-SCL levels and direct diagnostic
+-- probe spawns are untouched. SCL_AREA, travel, Moonshield and the separate UNDEAD
+-- status are deliberately not changed; no runtime SetTag or RemoveStatus is used.
+local SCL_CURSE_GUARD_STATUS = "CHAOS_SCL_CURSE_GUARD"
+local SCL_CURSE_STATUSES = {
+    "SCL_SHADOW_CURSE", "SCL_SHADOW_CURSE_1", "SCL_SHADOW_CURSE_2",
+    "SCL_SHADOW_CURSE_3", "SCL_SHADOW_CURSE_4",
+}
+local function sclStatusOn(value)
+    return value == 1 or value == true
+end
+
+-- Returns readable, present, applied, active. A positive read proves presence even
+-- if the other route fails; confirmed absence requires BOTH routes to answer negative.
+local function sclReadStatus(guid, status)
+    local okP, applied = pcall(Osi.HasAppliedStatus, guid, status)
+    if okP and sclStatusOn(applied) then return true, true, applied, nil end
+    local okA, active = pcall(Osi.HasActiveStatus, guid, status)
+    if okA and sclStatusOn(active) then return true, true, applied, active end
+    if okP and okA then return true, false, applied, active end
+    return false, false, applied, active
+end
+
+local function sclGuardPresent(guid)
+    local _, present = sclReadStatus(guid, SCL_CURSE_GUARD_STATUS)
+    return present == true
+end
+
+local function sclList(items)
+    return #items > 0 and table.concat(items, ",") or "none"
+end
+
+local function sclCurseSnapshot(guid)
+    local present, unreadable = {}, {}
+    for _, status in ipairs(SCL_CURSE_STATUSES) do
+        local readable, has = sclReadStatus(guid, status)
+        if not readable then
+            unreadable[#unreadable + 1] = status
+        elseif has then
+            present[#present + 1] = status
+        end
+    end
+    return present, unreadable
+end
+
+-- Bounded verification: 500 ms first read, at most ONE repair apply, then one final
+-- read 2 s later. Confirmed absence/presence drives repair; uncertain reads never
+-- cause a blind duplicate. There is no RemoveStatus or retry loop.
+local function sclVerifyCurseGuard(guid, attempt)
+    local okD, dead = pcall(Osi.IsDead, guid)
+    if okD and sclStatusOn(dead) then return end
+    local guardReadable, guardPresent, guardApplied, guardActive =
+        sclReadStatus(guid, SCL_CURSE_GUARD_STATUS)
+    local present, unreadable = sclCurseSnapshot(guid)
+    if guardReadable and guardPresent and #present == 0 and #unreadable == 0 then
+        log("scl curse guard verified:", guid,
+            "guard active/applied", tostring(guardActive) .. "/" .. tostring(guardApplied),
+            "curse present", sclList(present), "unreadable", sclList(unreadable))
+        return
+    end
+    if attempt >= 2 then
+        log("scl curse guard WARNING: not verified after two readbacks:", guid,
+            "guard readable/present", tostring(guardReadable) .. "/" .. tostring(guardPresent),
+            "guard active/applied", tostring(guardActive) .. "/" .. tostring(guardApplied),
+            "curse present", sclList(present), "unreadable", sclList(unreadable))
+        return
+    end
+    if guardReadable and (not guardPresent or #present > 0) then
+        local ok, err = pcall(Osi.ApplyStatus, guid, SCL_CURSE_GUARD_STATUS, -1, 1, guid)
+        log("scl curse guard repair apply", ok and "sent" or ("threw: " .. tostring(err)), guid)
+    end
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 2000, function ()
+        sclVerifyCurseGuard(guid, 2)
+    end)
+    if not okT then
+        log("scl curse guard WARNING: final verify timer threw for", guid, "-", tostring(errT))
+    end
+end
+
+function applyShadowCurseGuard(guid, levelName)
+    if not guid or guid == "" then return false end
+    if not tostring(levelName or ""):find("^SCL_") then return false end
+    if sclGuardPresent(guid) then return false end   -- active or still settling
+    local ok, err = pcall(Osi.ApplyStatus, guid, SCL_CURSE_GUARD_STATUS, -1, 1, guid)
+    if not ok then
+        log("scl curse guard apply threw for", guid, "-", tostring(err))
+        return false
+    end
+    log("scl curse guard apply sent (", SCL_CURSE_GUARD_STATUS, "):", guid,
+        "level", tostring(levelName))
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, function ()
+        sclVerifyCurseGuard(guid, 1)
+    end)
+    if not okT then
+        log("scl curse guard WARNING: first verify timer threw for", guid, "-", tostring(errT))
+    end
     return true
 end
 

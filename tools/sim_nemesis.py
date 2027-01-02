@@ -25,8 +25,11 @@ Covers the pure/logic surface the MVP adds:
     ALWAYS resolving an exact template (the fixture mirrors the matrix's
     fixed-sex donor combos), pre-fix ledger members spawning via template
     substitution, and !chaos_nemesis reset clearing roster+ledger.
-  - phase-2 triggers (budget / XP gates / ambush aggro / crash / camp and
-    tutorial gates / forced console routes), and the obs #018-8 disengage
+  - phase-2 triggers (budget / XP gates / exploration aggro / crash / camp and
+    tutorial gates / forced console routes), including the owner 2027-01-02
+    d100 split (20% hidden ambush / 80% visible exploration), shared out-of-combat
+    spending, no hidden statuses/detect on visible spawns, stale-detect disarm,
+    and visible engaged-by-others behavior; plus the obs #018-8 disengage
     cleanup: a player combat true->false transition despawns LIVING members
     (SetOnStage 0 + both registries drained), skips dead members (their flee
     chain owns them), skips a waiting ambush party, never fires on a
@@ -71,11 +74,38 @@ COMBAT_GUIDS = {}   -- per-guid combat override (obs #018-9 engaged-by-others)
 COMBAT_DB_ROWS = {}  -- raw arity-2 DB_Is_InCombat rows for the read-only probe
 COMBAT_DB_CALLS = 0
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
+FORCE_CHANNEL_ROLL = 20  -- deterministic exploration variant; new tests override it
+CHANNEL_ROLL_RANGE = nil -- records the automatic roll's upper bound when consumed
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
 MOB_LEVELS = {}          -- per-guid level overrides (v4.4 backstop test)
 HOST_X, HOST_Y, HOST_Z = 100, 5, 200
-XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0   -- stubbed entity.Experience fields
+XP_CUR, XP_NEXT, XP_TOTAL, XP_REQ = 0, 0, 0, 100
+XP_AUTO_TOTAL = true       -- model live Total and Next from level curve + current XP
+XP_STATS_MODE = "ok"      -- ok | missing | throw
+XP_FALLBACK_MODE = "ok"   -- documented Ext.Stats.ExtraData alias: ok | missing | throw
+XP_MISSING_LEVEL = nil    -- optionally omit one effective LevelN key
+local function xpRequirement(level)
+    if type(XP_REQ) == "table" then return XP_REQ[level] end
+    return XP_REQ
+end
+local function xpTotal()
+    if not XP_AUTO_TOTAL then return XP_TOTAL end
+    local total = XP_CUR
+    for i = 1, LEVEL_NOW - 1 do
+        total = total + (xpRequirement(i) or 0)
+    end
+    return total
+end
+local function xpExtraDataStub()
+    local extra = { MaxXPLevel = 50 }
+    if XP_STATS_MODE ~= "missing" then
+        for i = 1, 50 do
+            if i ~= XP_MISSING_LEVEL then extra["Level" .. i] = xpRequirement(i) end
+        end
+    end
+    return extra
+end
 function MonotonicMs() return MONOTONIC_MS end
 Ext = {
     Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
@@ -88,17 +118,30 @@ Ext = {
         SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
     Entity = { Get = function (guid)
         if guid == "host-guid" then
+            local total = xpTotal()
             return { Experience = { CurrentLevelExperience = XP_CUR,
-                                    NextLevelExperience = XP_NEXT,
-                                    TotalExperience = XP_TOTAL } }
+                                    NextLevelExperience = XP_AUTO_TOTAL and total or XP_NEXT,
+                                    TotalExperience = total } }
         end
         return nil
     end },
+    Stats = {
+        GetStatsManager = function ()
+            if XP_STATS_MODE == "throw" then error("stub StatsManager failure") end
+            return { ExtraData = xpExtraDataStub() }
+        end,
+        ExtraData = setmetatable({}, { __index = function (_, key)
+            if XP_FALLBACK_MODE == "throw" then error("stub ExtraData fallback failure") end
+            if XP_FALLBACK_MODE == "missing" then return nil end
+            return xpExtraDataStub()[key]
+        end }),
+    },
     IO = { SaveFile = function () return true end },
 }
 function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
 
 SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+DELETED, FORGOTTEN, PLACEMENT_CHECKS = {}, {}, {}
 CALLS = {}          -- generic Osi call recorder for the fleetest chain
 HP_VALUE = 22       -- stubbed live HP returned by Osi.GetHitPoints
 local function rec(name, ...)
@@ -125,6 +168,10 @@ Osi = {
     CreateAtObject = function (tpl, anchor)
         SPAWNED[#SPAWNED + 1] = tpl
         return "mob-" .. #SPAWNED
+    end,
+    RequestDeleteTemporary = function (guid)
+        DELETED[#DELETED + 1] = guid
+        return true
     end,
     AppearAtPosition = function (...) return rec("AppearAtPosition", ...) end,
     IsDead = function (guid)
@@ -194,6 +241,62 @@ WildValidateSpot = function (x, y, z, host)
     return x, y, z
 end
 
+-- The standalone harness normally exercises Nemesis.lua without Common.lua.
+-- Keep the shared location layer explicitly allow-by-default; crime-specific
+-- scenarios below replace the candidate helpers with their own controls.
+function ChaosLocationGate(host, level, opts) return true, "", "", "" end
+
+-- Common.lua's candidate-crime helpers are stubbed in this standalone Nemesis
+-- harness. The default is a confirmed-safe geometry read; individual regression
+-- scenarios can set CRIME_ALLOW/CRIME_PLACEMENT_ALLOW to false or "throw" to
+-- exercise the real call sites' fail-closed and forced-route branches.
+CRIME_ALLOW = true
+CRIME_PLACEMENT_ALLOW = true
+function ChaosCrimeSpawnAllowed(x, y, z, opts)
+    if opts and opts.force then return true, "forced route" end
+    if CRIME_ALLOW == "throw" then error("crime geometry fault") end
+    if CRIME_ALLOW then return true, "" end
+    return false, "test crime region"
+end
+function ChaosCrimePlacementCheck(guid, opts)
+    PLACEMENT_CHECKS[#PLACEMENT_CHECKS + 1] = guid
+    if opts and opts.force then return true, "forced route", "forced" end
+    if CRIME_PLACEMENT_ALLOW == "throw" then error("placement geometry fault") end
+    if CRIME_PLACEMENT_ALLOW then return true, "", "allowed" end
+    -- Mirror Common.lua's real rejection side effects so the call-site test can
+    -- verify both cleanup and registry removal, not just a returned false.
+    Osi.RequestDeleteTemporary(guid)
+    ForgetSpawned(guid)
+    return false, "test placement crime region", "deleted"
+end
+function ForgetSpawned(guid)
+    FORGOTTEN[#FORGOTTEN + 1] = guid
+end
+-- Standalone Nemesis.lua does not load Common.lua. Model the watcher boundary
+-- with one queued callback here; tools/sim_crime_area_gate.py exercises the real
+-- bounded retry/stability implementation separately.
+function ChaosCrimePlacementWatch(guid, opts)
+    opts = opts or {}
+    if opts.force then return true, "forced route", "forced" end
+    local ms = opts.ladder and opts.ladder[1] or 2000
+    TIMER_Q[#TIMER_Q + 1] = { ms = ms, fn = function ()
+        local okD, dead = pcall(Osi.IsDead, guid)
+        if okD and (dead == 1 or dead == true) then
+            ForgetSpawned(guid)
+            if opts.onDead then opts.onDead(guid) end
+            return
+        end
+        local ok, reason, cleanup = ChaosCrimePlacementCheck(guid, opts)
+        if not ok then
+            if opts.onReject then opts.onReject(guid, reason, cleanup) end
+        elseif opts.onAllowed then
+            local x, y, z = Osi.GetPosition(guid)
+            opts.onAllowed(guid, x, y, z)
+        end
+    end }
+    return true, "pending"
+end
+
 LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
 function LedgerRead(name)
     LEDGER_READS = LEDGER_READS + 1
@@ -261,6 +364,7 @@ function tagAsOurs(g) TAGGED[#TAGGED + 1] = g end
 function applyHonourBoost(g) end
 function applyHumanoidHpGuard(g, h) end   -- v4.4 obs 027-10: Common.lua global, stubbed here
 function applyLevelScale(g, e, b, h) end   -- OBS042: Common.lua global, stubbed here
+function applyShadowCurseGuard(g, level) end   -- obs047: standalone Common.lua stub
 function EquipMob(mob, base, entry)
     EQUIPPED[#EQUIPPED + 1] = { mob = mob, id = entry.id, nm = entry.nm }
 end
@@ -291,8 +395,12 @@ return {
         return n
     end,
     _nemTrig = function () return NEM_TRIG end,
+    _xpProgress = xpProgress,
     _nemAmbush = function () return nemAmbush end,
     _nemDetectEvent = function () return NEM_DETECT_EVENT end,
+    _nemDetectState = function ()
+        return { polling = nemDetectPolling, gen = nemDetectGen }
+    end,
     _nemTier = function () return nemTier() end,
     _nemTierSpec = function () return nemTierSpec() end,
     _pityOwed = function () return pityOwed() end,
@@ -309,10 +417,25 @@ return {
 
 TESTS = r"""
 math.randomseed(20261218)
+-- Preserve every pre-existing ambush scenario by default (roll 20), while new
+-- visible-exploration scenarios force 21+. Record the range so a missing or
+-- changed channel roll cannot silently pass the boundary tests.
+local nativeRandom = math.random
+math.random = function (...)
+    local argc = select("#", ...)
+    local a, b = ...
+    if argc == 2 and a == 1 and (b == 100 or b == 99)
+       and FORCE_CHANNEL_ROLL ~= nil then
+        CHANNEL_ROLL_RANGE = b
+        return FORCE_CHANNEL_ROLL
+    end
+    return nativeRandom(...)
+end
 
 local function resetGlobals()
     LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
     SPAWNED, TAGGED, MARKED, EQUIPPED, NAMEFIXED = {}, {}, {}, {}, {}
+    DELETED, FORGOTTEN, PLACEMENT_CHECKS = {}, {}, {}
     CALLS, HP_VALUE = {}, 22
     TIMER_Q, IS_DEAD = {}, false
     DEAD_GUIDS = {}
@@ -320,12 +443,15 @@ local function resetGlobals()
     COMBAT_DB_ROWS, COMBAT_DB_CALLS = {}, 0
     WILD_SPOT_MODE = "ok"
     VALIDATE_MODE, VALIDATE_CALLS = "ok", 0
+    CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, true
     PLAYERS, NAME_COUNTER = {}, 0
-    XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
+    XP_CUR, XP_NEXT, XP_TOTAL, XP_REQ = 0, 0, 0, 100
+    XP_AUTO_TOTAL, XP_STATS_MODE, XP_FALLBACK_MODE, XP_MISSING_LEVEL = true, "ok", "ok", nil
     IN_COMBAT, LEVEL_NOW = false, 5
     MOB_LEVELS, SCHEDULE_DELETES = {}, {}
     HOST_X, HOST_Y, HOST_Z = 100, 5, 200
     MONOTONIC_MS = 1000000
+    FORCE_CHANNEL_ROLL, CHANNEL_ROLL_RANGE = 20, nil
     LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}   -- fresh() reload re-registers
 end
 -- a fresh chunk per scenario: the module's roster cache starts nil again
@@ -545,6 +671,16 @@ local function fireTimers(cap)
     end
     return n
 end
+local function fireTimerMs(ms)
+    for i, t in ipairs(TIMER_Q) do
+        if t.ms == ms then
+            table.remove(TIMER_Q, i)
+            t.fn()
+            return true
+        end
+    end
+    return false
+end
 mod = fresh()
 check("load-time Died listener registered", LISTENERS.Died ~= nil)
 mod.fleetest(nil)
@@ -735,6 +871,298 @@ check("ambush does NOT spend at spawn (owner: spend on aggro)",
       mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
 fireTimers()   -- further heartbeats: party active -> no second spawn
 check("one active party blocks further ambushes", #SPAWNED == 1, tostring(#SPAWNED))
+
+-- 22b. obs #054 live XP semantics: Next mirrors Total; effective LevelN is the
+-- requirement. The owner's level-10 dump was Current=14702, Total=Next=59228,
+-- with 1298 XP remaining, so Level10=16000 and real progress=91.8875%.
+mod = fresh()
+LEVEL_NOW = 10
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_AUTO_TOTAL = false       -- independent literal from the owner's live dump, not curve-derived
+XP_TOTAL, XP_NEXT = 59228, 59228
+local liveExp = Ext.Entity.Get("host-guid").Experience
+check("live-shaped fixture has Next=Total=59228",
+      liveExp.NextLevelExperience == 59228 and liveExp.TotalExperience == 59228)
+check("old denominator would wrongly block the live 91.9% case",
+      liveExp.CurrentLevelExperience / liveExp.NextLevelExperience < 0.34)
+local prog, cur, requirement, total, err = mod._xpProgress("host-guid")
+check("obs054 progress uses effective Level10=16000",
+      prog and math.abs(prog - (14702 / 16000)) < 0.0000001, tostring(prog))
+check("obs054 raw values preserved",
+      cur == 14702 and requirement == 16000 and total == 59228 and err == nil,
+      tostring(cur) .. "/" .. tostring(requirement) .. " total=" .. tostring(total) ..
+      " err=" .. tostring(err))
+local capturedLogs = {}
+local originalLog = log
+log = function (...) capturedLogs[#capturedLogs + 1] = { ... } end
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger")
+log = originalLog
+local dumpFound = false
+for _, parts in ipairs(capturedLogs) do
+    for i, value in ipairs(parts) do parts[i] = tostring(value) end
+    if table.concat(parts, " "):find("14702/16000 (91.9%, total 59228)", 1, true) then
+        dumpFound = true
+    end
+end
+check("trigger dump shows effective requirement and real progress", dumpFound)
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+fireTimers()
+check("obs054 live-shaped 91.9% opens the automatic ambush gate", #SPAWNED == 1,
+      tostring(#SPAWNED))
+
+mod = fresh()
+LEVEL_NOW = 11
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 59228, 59228
+local mismatchProg, _, _, _, mismatchErr = mod._xpProgress("host-guid")
+check("level/total transition mismatch fails closed",
+      not mismatchProg and mismatchErr and mismatchErr:find("mismatch", 1, true) ~= nil,
+      tostring(mismatchErr))
+XP_TOTAL, XP_NEXT = 75228, 75228   -- matching level-11 base 60526 + current 14702
+local recoveredProg, _, recoveredReq, _, recoveredErr = mod._xpProgress("host-guid")
+check("matching retry recovers after a transient mismatch",
+      recoveredProg and math.abs(recoveredProg - (14702 / 19200)) < 0.0000001
+      and recoveredReq == 19200 and recoveredErr == nil,
+      tostring(recoveredProg) .. " err=" .. tostring(recoveredErr))
+
+mod = fresh()
+LEVEL_NOW = 10
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_MISSING_LEVEL = 10
+local missingProg, _, _, _, missingErr = mod._xpProgress("host-guid")
+check("missing effective LevelN fails closed",
+      not missingProg and missingErr and missingErr:find("Level10", 1, true) ~= nil,
+      tostring(missingErr))
+
+mod = fresh()
+XP_STATS_MODE = "throw"   -- primary route fails; documented alias remains available
+local fallbackProg, _, fallbackReq, _, fallbackErr = mod._xpProgress("host-guid")
+check("documented ExtraData fallback preserves the reading",
+      fallbackProg == 0 and fallbackReq == 100 and fallbackErr == nil,
+      tostring(fallbackProg) .. " req=" .. tostring(fallbackReq) ..
+      " err=" .. tostring(fallbackErr))
+
+mod = fresh()
+XP_STATS_MODE = "throw"
+XP_FALLBACK_MODE = "throw"
+local statsProg, _, _, _, statsErr = mod._xpProgress("host-guid")
+check("both stats routes unavailable fail closed",
+      not statsProg and statsErr ~= nil, tostring(statsErr))
+
+mod = fresh()
+LEVEL_NOW = 1
+XP_REQ = { 26 }
+XP_CUR = 20
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 20, 20
+local level1Prog, _, level1Req, _, level1Err = mod._xpProgress("host-guid")
+check("level-1 UI 20/26 maps to 76.9 percent",
+      level1Prog and math.abs(level1Prog - (20 / 26)) < 0.0000001
+      and level1Req == 26 and level1Err == nil,
+      tostring(level1Prog) .. " err=" .. tostring(level1Err))
+
+mod = fresh()
+LEVEL_NOW = 50             -- synthetic curve read only; engine cap behavior needs live proof
+XP_CUR = 50
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 4950, 4950   -- 49 * 100 base + 50 current
+local capProg, _, capReq, _, capErr = mod._xpProgress("host-guid")
+check("synthetic level-50 curve read remains consistent",
+      capProg == 0.5 and capReq == 100 and capErr == nil,
+      tostring(capProg) .. " req=" .. tostring(capReq) .. " err=" .. tostring(capErr))
+
+-- 22c. exploration variant roll (owner 2027-01-02): one shared out-of-combat
+-- slot rolls d100 AFTER the shared gates; 1-20 = hidden ambush, 21-100 = visible.
+-- Both variants use the same placement/aggro path and spend only on engagement.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 20
+check("ambush boundary heartbeat fires", fireTimerMs(15000))
+local hiddenBoundary = mod._nemAmbush()
+check("roll 20 consumes d100 and spawns hidden ambush",
+      CHANNEL_ROLL_RANGE == 100 and #SPAWNED == 1 and hiddenBoundary ~= nil
+      and hiddenBoundary.kind == "ambush" and hiddenBoundary.revealed == false,
+      tostring(CHANNEL_ROLL_RANGE) .. "/" .. tostring(#SPAWNED))
+check("roll 20 keeps AMBUSHING + INVISIBLE hide",
+      #callsNamed("ApplyStatus") == 2, tostring(#callsNamed("ApplyStatus")))
+local hiddenJoin = callsNamed("SetCanJoinCombat")
+check("roll 20 keeps CanJoinCombat 0",
+      #hiddenJoin == 1 and hiddenJoin[1].args[2] == 0, tostring(#hiddenJoin))
+check("roll 20 does not spend at placement",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+check("visible boundary heartbeat fires", fireTimerMs(15000))
+local visibleBoundary = mod._nemAmbush()
+check("roll 21 consumes d100 and spawns visible exploration",
+      CHANNEL_ROLL_RANGE == 100 and #SPAWNED == 1 and visibleBoundary ~= nil
+      and visibleBoundary.kind == "explore" and visibleBoundary.revealed == true,
+      tostring(CHANNEL_ROLL_RANGE) .. "/" .. tostring(#SPAWNED))
+check("visible spawn applies no ambush statuses",
+      #callsNamed("ApplyStatus") == 0, tostring(#callsNamed("ApplyStatus")))
+check("visible spawn requests no Perception roll",
+      #callsNamed("RequestPassiveRoll") == 0,
+      tostring(#callsNamed("RequestPassiveRoll")))
+check("visible spawn does not disable combat joining",
+      #callsNamed("SetCanJoinCombat") == 0,
+      tostring(#callsNamed("SetCanJoinCombat")))
+check("visible spawn does not spend at placement",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+mod._nemTrig().budget = 2   -- ensure the second-gate/shared-slot check is reachable
+HOST_X, HOST_Z = visibleBoundary.cx, visibleBoundary.cz
+fireTimerMs(15000)
+check("visible proximity aggro uses the proven hostile path",
+      #callsNamed("SetHostileAndEnterCombat") == 1,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("visible aggro spends the shared out-of-combat slot",
+      mod._nemAmbush() == nil and mod._nemTrig().spent == 1
+      and mod._nemTrig().ambushUsed == true and mod._nemTrig().crashUsed == false)
+check("visible aggro removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+-- Simulate ordinary post-combat cleanup, then prove the shared slot blocks another
+-- out-of-combat variant without consuming a fresh roll (crash keeps its own slot).
+mod._setNemesisState({}, nil, {})
+HOST_X, HOST_Z = 100, 200
+XP_CUR = 70
+FORCE_CHANNEL_ROLL = 21
+CHANNEL_ROLL_RANGE = nil
+fireTimerMs(15000)
+check("shared out-of-combat slot blocks a second variant before reroll",
+      #SPAWNED == 1 and CHANNEL_ROLL_RANGE == nil,
+      tostring(#SPAWNED) .. "/range=" .. tostring(CHANNEL_ROLL_RANGE))
+
+-- Shared location refusal happens before the variant roll, so safe-haven gates do
+-- not consume or alter the 80/20 odds.
+mod = fresh()
+local savedLocationGate = ChaosLocationGate
+ChaosLocationGate = function () return false, "safe haven (region TEST)", "TEST", "" end
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+check("location refusal consumes no exploration variant roll",
+      #SPAWNED == 0 and CHANNEL_ROLL_RANGE == nil,
+      tostring(#SPAWNED) .. "/range=" .. tostring(CHANNEL_ROLL_RANGE))
+ChaosLocationGate = savedLocationGate
+
+-- Explicit visible test route bypasses the tutorial like the existing forced
+-- ambush/crash routes, but never spends budget and never applies hidden state.
+mod = fresh()
+LISTENERS.LevelLoaded("TUT_Test")
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "explore")
+local forcedVisible = mod._nemAmbush()
+check("forced explore bypasses tutorial and stays visible",
+      #SPAWNED == 1 and forcedVisible ~= nil and forcedVisible.kind == "explore"
+      and forcedVisible.forced == true, tostring(#SPAWNED))
+check("forced explore has no hidden statuses or detect roll",
+      #callsNamed("ApplyStatus") == 0 and #callsNamed("RequestPassiveRoll") == 0)
+check("forced explore does not spend budget",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+
+-- Off cancels a waiting visible party through the same registry path, without
+-- pretending it had ambush statuses to remove or spending an unengaged budget.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+check("Off setup has a waiting visible party",
+      mod._nemAmbush() ~= nil and mod._nemAmbush().kind == "explore")
+TuneNemesisTier = function () return 4 end
+fireTimerMs(15000)
+check("Off cancels visible waiting party without budget spend",
+      mod._nemAmbush() == nil and mod._nemActive() == 0
+      and mod._nemTrig().spent == 0 and #callsNamed("SetOnStage") == 1)
+check("Off visible cancellation removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+TuneNemesisTier = nil
+
+-- Review follow-up: a detect chain armed by a hidden ambush can still be queued
+-- when Off clears that party and a visible variant spawns before the old 1 s tick.
+-- The cross-variant guard must disarm the stale chain without rolls/status changes.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 20
+fireTimerMs(15000)
+check("stale-detect setup arms a hidden detect chain",
+      mod._nemAmbush() ~= nil and mod._nemAmbush().kind == "ambush"
+      and mod._nemDetectState().polling == true)
+TuneNemesisTier = function () return 4 end
+fireTimerMs(15000)   -- Off clears hidden members but does not invalidate the queued tick
+TuneNemesisTier = nil
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+local staleVisible = mod._nemAmbush()
+check("stale-detect setup spawns visible before the old tick",
+      staleVisible ~= nil and staleVisible.kind == "explore"
+      and mod._nemDetectState().polling == true)
+HOST_X, HOST_Z = staleVisible.cx, staleVisible.cz   -- inside any hypothetical detect band
+local applyBeforeStale = #callsNamed("ApplyStatus")
+local removeBeforeStale = #callsNamed("RemoveStatus")
+local rollBeforeStale = #callsNamed("RequestPassiveRoll")
+check("stale-detect queue first fires disengage ensure", fireTimerMs(1000))
+check("stale-detect queue then fires the old detect tick", fireTimerMs(1000))
+check("stale detect tick disarms on a visible waiting party",
+      mod._nemDetectState().polling == false)
+check("stale detect tick causes no rolls or status changes",
+      #callsNamed("ApplyStatus") == applyBeforeStale
+      and #callsNamed("RemoveStatus") == removeBeforeStale
+      and #callsNamed("RequestPassiveRoll") == rollBeforeStale)
+
+-- Review follow-up: engaged-by-others is shared, but visible must not drop statuses.
+-- With the host OUT of combat, another group's fight spends once and is left alone.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+COMBAT_GUIDS["mob-1"] = true
+IN_COMBAT = false   -- host is far away and not in the other group's fight
+fireTimerMs(15000)
+check("visible engaged-by-others spends once and clears waiting",
+      mod._nemAmbush() == nil and mod._nemTrig().spent == 1
+      and mod._nemTrig().ambushUsed == true)
+check("visible other-group fight is left alone when host is not in combat",
+      #callsNamed("SetHostileAndEnterCombat") == 0 and #callsNamed("SetFaction") == 0)
+check("visible engaged-by-others removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+fireTimerMs(15000)
+check("visible engaged-by-others does not spend twice", mod._nemTrig().spent == 1,
+      tostring(mod._nemTrig().spent))
+
+-- Same engagement path with the host IN combat: whole-party aggro is allowed,
+-- but the visible variant still has no hidden statuses to remove.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+COMBAT_GUIDS["mob-1"] = true
+IN_COMBAT = true
+fireTimerMs(15000)
+check("visible engaged-by-others aggros when host is in combat",
+      #callsNamed("SetHostileAndEnterCombat") == 1 and #callsNamed("SetFaction") == 1,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("visible host-in-combat engagement spends once without status removal",
+      mod._nemTrig().spent == 1 and mod._nemAmbush() == nil
+      and #callsNamed("RemoveStatus") == 0)
 
 -- 23. ambush aggro: host within 12 m -> EVIL + hostile (Wild.lua pattern)
 mod = fresh()
@@ -1447,9 +1875,9 @@ check("launch aggros and clears the waiting state",
       and mod._nemTrig().spent == 1)
 
 -- 49. party tiers (owner 2026-12-30): TuneNemesisTier() 1 = Easy, 2 = Normal (default,
--- absent knob), 3 = Hard. Easy: bump -2, budget rand(0,1) + pity counter, ambush channel
--- disabled. Hard: bump +2, otherwise Normal. The shared location gate (ChaosLocationGate)
--- refuses both channels when it says no.
+-- absent knob), 3 = Hard. Easy: bump -2, budget rand(0,1) + pity counter, BOTH
+-- out-of-combat variants disabled. Hard: bump +2, otherwise Normal. The shared location
+-- gate (ChaosLocationGate) refuses both channel slots when it says no.
 TuneNemesisTier = nil   -- default: Normal
 mod = fresh()
 check("default tier is Normal (sweet spot)", mod._nemTier() == 2
@@ -1459,7 +1887,7 @@ check("default tier is Normal (sweet spot)", mod._nemTier() == 2
 TuneNemesisTier = function() return 1 end   -- Easy
 mod = fresh()
 local easySpec = mod._nemTierSpec()
-check("Easy spec: bump -2, budget 0-1, ambush off, pity on", mod._nemTier() == 1
+check("Easy spec: bump -2, budget 0-1, exploration off, pity on", mod._nemTier() == 1
       and easySpec.bump == -2 and easySpec.budget[1] == 0 and easySpec.budget[2] == 1
       and easySpec.ambush == false and easySpec.pity == true)
 PLAYERS = { "host-guid", "companion-guid" }
@@ -1467,9 +1895,10 @@ for _, fn in ipairs(SUBSCRIBERS) do fn() end
 MONOTONIC_MS = 1061000
 XP_CUR = 50
 LEVEL_NOW = 5
-fireTimers()   -- upkeep rolls the level-5 Easy budget; ambush channel refuses
-check("Easy: ambush channel disabled (no spawn at 50% XP)", #SPAWNED == 0
-      and mod._nemAmbush() == nil, tostring(#SPAWNED))
+FORCE_CHANNEL_ROLL = 21   -- would be visible on Normal; Easy must refuse before rolling
+fireTimers()   -- upkeep rolls the level-5 Easy budget; exploration gate refuses
+check("Easy: visible out-of-combat variant disabled (no spawn at 50% XP)", #SPAWNED == 0
+      and mod._nemAmbush() == nil and CHANNEL_ROLL_RANGE == nil, tostring(#SPAWNED))
 local b5 = mod._nemTrig().budget
 check("Easy budget rolls 0-1", b5 == 0 or b5 == 1, tostring(b5))
 LEVEL_NOW = 6
@@ -1489,7 +1918,7 @@ check("pity debt persisted to its own ledger", LEDGER_STORE.ChaosNemesisPity ~= 
 -- a real spawn pays the debt: force a crash spawn on Easy (host in combat)
 IN_COMBAT = true
 LISTENERS.CombatStarted("combat-easy")
-check("Easy crash channel still spawns (ambush off, crash on)", #SPAWNED >= 1,
+check("Easy crash channel still spawns (exploration off, crash on)", #SPAWNED >= 1,
       tostring(#SPAWNED))
 check("a real spawn pays the pity debt", mod._pityOwed() == 0, tostring(mod._pityOwed()))
 IN_COMBAT = false
@@ -1604,6 +2033,56 @@ check("same-level re-enable restores the ledger budget",
       tostring(mod._nemTrig().level) .. "/" .. tostring(mod._nemTrig().budget)
       .. " vs " .. tostring(b7))
 TuneNemesisTier = nil
+
+-- 49. crime geometry is enforced at the real nemesis spawn call site. Automatic
+-- spawns refuse a confirmed unsafe centre; the explicit console route retains its
+-- bypass, including the delayed final-position check.
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = false, false
+local crimeBlocked = mod.spawnParty("host-guid", 5, 1, false)
+check("nemesis automatic spawn refuses confirmed crime geometry",
+      #crimeBlocked == 0 and #SPAWNED == 0,
+      tostring(#crimeBlocked) .. "/" .. tostring(#SPAWNED))
+
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = false, false
+local crimeForced = mod.spawnParty("host-guid", 5, 1, true)
+check("nemesis forced spawn retains the explicit geometry bypass",
+      #crimeForced == 1 and #SPAWNED == 1 and #DELETED == 0,
+      tostring(#crimeForced) .. "/" .. tostring(#SPAWNED) .. "/" .. tostring(#DELETED))
+check("nemesis forced spawn schedules no automatic placement rejection",
+      fireTimerMs(2000) and #PLACEMENT_CHECKS == 0 and #DELETED == 0,
+      tostring(#PLACEMENT_CHECKS) .. "/" .. tostring(#DELETED))
+
+-- The delayed callback must clean up both the temporary actor and every nemesis
+-- registry/group reference when the final position is confirmed unsafe.
+mod = fresh()
+PLAYERS = { "host-guid" }
+CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, false
+local crimePlaced = mod.spawnParty("host-guid", 5, 1, false)
+check("nemesis automatic spawn reaches final placement verification",
+      #crimePlaced == 1 and mod._nemActive() == 1,
+      tostring(#crimePlaced) .. "/" .. tostring(mod._nemActive()))
+-- Attach the returned member table to a waiting ambush as the real ambush channel
+-- does; rejection must clear both references without deleting the roster identity.
+mod._setNemesisState({ ["mob-1"] = "TestName" },
+    { members = crimePlaced, cx = HOST_X, cy = HOST_Y, cz = HOST_Z,
+      forced = false, revealed = false, inDetect = false }, {})
+check("nemesis final crime rejection fires the delayed witness",
+      fireTimerMs(3000) and #PLACEMENT_CHECKS == 1,
+      tostring(#PLACEMENT_CHECKS))
+check("nemesis final crime rejection deletes and forgets the temporary actor",
+      #DELETED == 1 and #FORGOTTEN == 1 and DELETED[1] == "mob-1"
+      and FORGOTTEN[1] == "mob-1",
+      tostring(#DELETED) .. "/" .. tostring(#FORGOTTEN))
+check("nemesis final crime rejection removes active and returned-member state",
+      mod._nemActive() == 0 and #crimePlaced == 0,
+      tostring(mod._nemActive()) .. "/" .. tostring(#crimePlaced))
+check("nemesis final crime rejection clears waiting ambush state",
+      mod._nemAmbush() == nil and mod._getRoster() ~= nil,
+      tostring(mod._nemAmbush()))
 """
 
 

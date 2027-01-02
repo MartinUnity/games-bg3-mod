@@ -364,5 +364,18 @@ CharacterVisualBank definition. They remain gaps, not confirmed defects.
   all blocklisted per owner decision (HANDOVER obs040, GOTCHAS §15). No index change —
   the counts above still hold.
 
+### Obs056 current-workspace check (2027-01-02)
+
+After the selective 218-node CHAOST donor patch and 27 append-only H3 probes, `python3
+tools/visual_chain_audit.py --check` reports **2,519 rows; review=3; structural=0**. Queues are
+`live-clothed=1`, `live-dressed=112`, `needs-probe=3`, `probe-only=91`, and
+`static-resolved=2312`. Against the pre-obs056 run this is exactly +27 rows, all in `probe-only`
+(64 → 91); the other queue counts are unchanged. The three review/needs-probe rows are the
+pre-existing obs043 DwarfM FlamingFist Ranger, HalflingM Zhentarim Caster and HumanF Zhentarim
+Ranger post-promotion cases, not H3 rows. Reports are in `build/visual-chain-audit/` and the gate
+log is `build/clothing-056/gates/visual-chain.log`. Static resolution and slot presence
+remain candidate evidence, not rendered-clothing proof; H3 promotion still requires owner eye
+tests. The older counts above are retained as the original index-expansion baseline.
+
 Treat these counts as the drift anchor: after intentional template/evidence/index
 changes, regenerate and compare against this section and update it in the same commit.

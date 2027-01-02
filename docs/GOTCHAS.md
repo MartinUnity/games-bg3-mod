@@ -1281,9 +1281,22 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Ext.Entity.Get(host).Experience` is a readable component with fields
   **`TotalExperience`, `CurrentLevelExperience`, `NextLevelExperience`**
   (+ `field_28`). A mob kill granted +20 XP and `TotalExperience` reflected it
-  immediately (20/26 to level 2 on the owner's modded curve). Phase-2
-  XP-paced triggers read these directly — no XPData curve parsing needed at
-  runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
+  immediately (GUI 20/26 to level 2 on the owner's modded curve). Obs #054
+  later proved the semantics: **Current = XP inside the level, Total = cumulative
+  XP, Next mirrors Total and is NOT the requirement**. Nemesis now reads the
+  effective `LevelN` requirement and cumulative base through
+  `Ext.Stats.GetStatsManager().ExtraData` (guarded `Ext.Stats.ExtraData`
+  fallback), with no file parsing; level/total mismatch fails closed. See §23.
+  **Obs061 confirmed the pending-level-up exception:** at host level 7 the live values were
+  `Total=25354`, `Current=1628`, cumulative Level1…6 base `16526`, and `Level7=7200`, so
+  `Total = base + Level7 + Current` exactly. While the level-up is unconfirmed, `Osi.GetLevel`
+  remains 7 and Total includes the completed level requirement plus overflow; this is valid
+  engine state, not corrupt XP. After the owner confirmed level 8, the gate recovered at
+  `1628 / Level8 9600 = 16.958%` (log displays 17.0%). Keep fail-closed pacing but diagnose this
+  case as `level-up pending`, not `XP progress unreadable`; allowing spawns before confirmation
+  would be a separate owner pacing decision. Evidence: `061-2-clothing-5.log` (+00:06:12 →
+  +00:06:27).
+  (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
 - ⚠️ **Obs031 exact entity read paths (2026-12-29):** for a runtime character GUID,
   `Ext.Entity.Get(guid):GetComponent("OriginalTemplate").OriginalTemplate` is the exact
@@ -2029,9 +2042,22 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   creation — consistent with CreatureDB's "NATIVE stat blocks" note). Any tier
   knob must swap BEFORE `CreateAtObject`; mobs already alive keep their
   spawn-time rate.
-- Quirk: `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
-  every obs044 read (27214->27504, both fields) — do not treat cur/next as
-  progress/requirement without care (nemesis XP pacing reads cur/next).
+- ⚠️ **XP pacing denominator (obs044 + obs054, fixed in `3916219`):**
+  `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
+  every obs044 read and in the obs054 level-10 dump (`Current=14702`,
+  `Total=Next=59228`, `field_28=0`). The GUI showed 1298 XP remaining to level
+  11; live `Ext.Stats.GetStatsManager().ExtraData.Level10=16000` and
+  `MaxXPLevel=50`. Correct progress = **14702/16000 = 91.8875%**, not
+  14702/59228 = 24.82%; Total−Current = 44526 = cumulative Level1…Level9.
+  Nemesis now uses Current/effective LevelN, ignores Next, and fails closed on
+  missing keys or level/total mismatch. The documented `Ext.Stats.ExtraData`
+  alias was **absent** in the owner's post-install live console probe on this SE
+  build (`attempt to index a nil value (field 'ExtraData')`; live log preserved as
+  obs055). Use `Ext.Stats.GetStatsManager().ExtraData` here; the guarded
+  alias fallback remains only for other builds. Mid-save XP-curve
+  replacement is unsupported. The 0.34/0.67 thresholds are unchanged. Obs061 has since
+  confirmed one pending-level-up/recovery case (§8); real pacing at level 7+ and engine
+  behavior at level 50 still need live playtests.
 - ⚠️ obs044 round 2 (log 044-2-limit-xp-options.log) — PRE-SPAWN SWAPS WORK:
   `run zero 1 pre` paid +0, `run custom 1 pre` paid +7 (the mod-pak
   CHAOS_XP_PROBE node merges + resolves), `van zero`/`van custom` on the vanilla
@@ -2063,3 +2089,238 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   change clears the table so stranded timers become no-ops. Sim:
   tools/sim_xptier.py (stale-timer identity, refcount overlap, throw/arm-
   failure no-strand).
+
+## 24. Crime-region reads are a trigger signal, not faction or spawn-point proof (2027-01-01, feat-scl-discovery-gate)
+
+- `Osi.CharacterGetCrimeRegion(guid)` has been observed returning a non-empty region string
+  inside a trigger and **nil outside any crime-region trigger** (the colony-edge observation in
+  the Underdark section above); empty reads also occur. The new gate treats only a non-empty
+  string as confirmed crime. Nil, empty, boolean, or thrown wrapper reads are unconfirmed and
+  fail open rather than inventing a block; use `pcall` plus `type(value) == "string"` because
+  Osiris wrapper multi-returns can otherwise leak `true` into a string read.
+- Current automatic policy: wild + nemesis use `ChaosLocationGate(..., { anyCrime = true })`
+  for the host; reinforcement waves use `ChaosCrimeRegionGate(host, anchors)` and check every
+  discovered enemy anchor, with the host as the empty-discovery fallback. Explicit console force
+  routes intentionally bypass only this new crime gate. Existing level, region, safe-pattern,
+  and camp gates still apply. This is deliberately not a claim that all spawn points are safe,
+  nor that crime presence proves friendly/neutral/hostile faction standing.
+- Live host-gate evidence (2027-01-01): Last Light Inn/Haven read `SCL_Main_A_HAV`; wild and
+  nemesis both block there. At the toast boundary the host read can become nil (`wild:
+  crime-region -> (nil)` at +00:09:41), opening the gate; automatic wild groups 1/2 spawned at
+  +00:10:41/+00:12:41, and the host read returned to HAV by +00:13:41. This is a host/trigger
+  result, not spawn-point proof: wild's `findGroupSpot` checks walkability/reachability, not the
+  candidate point's crime region, and the log cannot distinguish spawn-inside from
+  spawn-outside-then-entry. The reported inn NPC kill remains a separate placement follow-up.
+- Goblin-camp owner-reported evidence (2027-01-01; chat snippet, original log not preserved):
+  `WLD_Main_A_GOB` blocked wild/nemesis throughout the camp, including after neutral mobs were
+  killed; `wild: crime-region -> (nil)` at +00:08:43 outside opened spawning. The `already
+  active` nemesis lines are a separate gate. This is scoped trigger-region evidence, not proof
+  of faction standing or spawn-point safety.
+- Reinforcement positive control (2027-01-01; live log read directly): vanilla combat at
+  `WLD_Main_A` missed at rounds 2/3, then round 4 roll 3 <= 6.0% at +00:16:58; 13 anchors were
+  discovered and `wave done: 4 spawned` at +00:16:59, with no `wave: crime-region gate` line.
+  This confirms that normal waves can still arrive outside a crime region; it does not test
+  enemy-anchor blocking.
+- Reinforcement host-block evidence (2027-01-01; live log read directly): goblin-camp vanilla
+  combat hit at round 16 (roll 3 <= 10.0%); after anchor discovery, `wave: crime-region gate -
+  host crime region WLD_Main_A_GOB`; no `wave done`/spawn lines followed. Cooldown was set
+  before the delayed rejection, so a blocked attempt may consume cooldown; refund semantics
+  remain an owner follow-up.
+- Live evidence still needed: enemy-anchor crime reads during a blocking reinforcement fight
+  (host outside, anchor inside), a copied controlled-boundary log, and whether a hub's coarse
+  region hides a sub-area exception. Neutral `WLD_Main_A_GOB` and a hostile-goblin counterpart
+  remain the faction-standing comparison, not a reason to hard-code either as universally
+  safe/hostile. Regression coverage: `tools/sim_crime_gate.py` (28 checks; pre-fix discrimination
+  observed).
+- Offline API feasibility + probe (2027-01-01, commit `e4f44a6`): BG3SE source exposes live
+  `ServerCrimeRegionTrigger` entities (`Ext.Entity.GetAllEntitiesWithComponent`), GUIDs via
+  `Ext.Entity.HandleToUuid` / `handle.Uuid.EntityUuid`, and `Region` (including empty values).
+  The generated Osiris signature is `PositionIsInTrigger(x, y, z, trigger) -> integer bool`.
+  This is a candidate route for exact spawn-point checks, NOT yet a live-proven gate. The
+  read-only `!chaos_crimeprobe` dev pak is installed; live inside/outside agreement and the
+  two logged unsafe centres must be checked before candidate-point validation is enabled.
+  Offline polygon check: both log-049 centres are inside `S_GOB_CrimeRegion_Festivities`.
+- Obs #050 correction: the live line `PositionIsInTrigger unavailable` was printed by the
+  probe's own `type(Osi.PositionIsInTrigger) ~= "function"` guard before any Osiris call;
+  it does **not** prove the installed SE build lacks the function. SE can resolve an Osiris
+  symbol through a callable non-function proxy, so invoke it inside a `pcall` closure and
+  retain the real error. The revised read-only probe also accepts negative/comma coordinate
+  forms and treats an empty trigger list or total call failure as unconfirmed, never outside.
+  Focused lupa regression: 28/28; pre-fix source fails the new discrimination cases. Live
+  inside/outside agreement is still pending; no candidate-point gate is enabled.
+
+- Obs #051 (2027-01-01): the corrected probe enumerated 11/11 live triggers with no skips/errors; inside and both logged unsafe centres hit Festivities, while outside host `(-102.9,9.9,379.7)` returned zero point hits but retained `hostCrime=WLD_Main_A_GOB`. The initial offline dump omitted `Mods/GustavDev/Levels/WLD_Main_A/Triggers/_merged.lsf` (four triggers) and `Mods/Gustav/Globals/WLD_Main_A/Triggers/_merged.lsf` (the eleventh, `303267df…`, `S_DEN_CrimeRegionTrigger`); after extracting both, offline geometry agrees with all live point answers. Obs #052 then confirmed the checkpoint mismatch is vertical: low-Y exact points miss, while the same X/Z at checkpoint height and the checkpoint centre hit `556b9e9f…`; the transform/extents are consistent with center +/- extents (lower Y `11.094817`). `CharacterGetCrimeRegion` can still report the region at a low-Y host, possibly because of character capsule/tolerance (mechanism unproven). Therefore `PositionIsInTrigger` is useful but an exact ground-level candidate point is NOT sufficient for spawn safety; use a capsule/vertical-aware check or another safe fallback. No candidate-point gate enabled.
+
+- Obs #053 (2027-01-01, source commit `0d4c33e`): the vendored BG3SE definitions expose
+  `TriggerArea` (`ls::trigger::AreaComponent`) with a `Physics` variant (box `Extents`, poly
+  `Height`/`Points`, sphere `Radius`), `Bounds` (`BoundsMin`/`BoundsMax`/`Position`), and
+  `RotationInv`. `!chaos_crimeprobe` now dumps each live component read-only with
+  `Ext.DumpExport`; focused sim 32/32 and dev pak `e0c5f873…` are installed with owner
+  approval under BG3-closed. The live dump is now complete; the candidate gameplay gate and
+  its remaining live-validation limits are recorded in the subsection below.
+
+### Candidate geometry gate + bounded final-position verification (code snapshot `a8201ed`, 2027-01-01)
+
+- Obs #053 is now a completed live read-only dump: 11 triggers, `skipped=0 hits=0 errors=0`, and 11 `TriggerArea` dumps in `docs/disposable-text/053-read-only-triggerarea-geometry-probe-installed.log` (MD5 `e5241b35c9f82acd16a1be89e8a9bedb`). The candidate gate uses those live shapes, not an exact-point assumption. Checkpoint, Festivities polygon, and rotated-box fixtures are in `tools/sim_crime_area_gate.py`.
+- `ChaosCrimeSpawnGate` tests a conservative character capsule (1 m horizontal radius, 3 m upward) against box/polygon/sphere/generic-AABB trigger geometry. It reconstructs world bounds and requires agreement with engine `field_40`/`field_4C` within 0.1. Automatic callers fail closed on absent/malformed/uncertain geometry; a confirmed hit wins over an earlier unreadable trigger. Explicit console force routes are the only bypass. Empty trigger enumeration is therefore intentionally a silent-level condition, not proof of safety.
+- A single early `GetPosition` is NOT a final-position witness (GOTCHAS §3). `ChaosCrimePlacementWatch` now uses bounded asynchronous ladders: reinforcement `{3000,1000,1000,1000}` normally with two readable reads (movement allowed), wild `{5000,1000,1000}` normally with stable reads within 25 m of the requested member target, and nemesis `{3000,1000,1000,1000}` realtime with the same target/stability rule. Nil/off-target/unstable reads retry. At the last rung the latest readable position is still geometry-gated; movement/settlement uncertainty is logged rather than deleting a healthy actor, while persistent unreadable positions or uncertain geometry fail closed. Automatic creation refuses if the watcher is missing. The old immediate destructive check in `Chaos.lua` was removed after a regression proved transient nil could delete a healthy fresh actor.
+- Cleanup is stateful: `crimePlacementReject` returns `deleted`, `corpse`, or `unknown`. A successful not-dead read permits temporary-actor deletion and registry forgetting; a confirmed corpse is forgotten but never deleted; an `IsDead` fault or refused/failed deletion leaves the actor registered for ordinary cleanup. Wild group and nemesis `NEM_ACTIVE`/waiting-ambush references are removed only for confirmed cleanup; dead actors use a separate non-crime exit that forgets the spawn registry without deleting the corpse. Last-member wild rejection untracks the group and rewrites the empty group ledger.
+- Missing `ChaosCrimeRegionGate`/`ChaosLocationGate` helpers no longer silently disable automatic layers. Force routes remain explicit console test routes, not a fallback for automatic uncertainty.
+- Offline evidence after independent review: 39/39 sim harnesses + lint 29/0; focused area/watcher 56/56, reinforcement 37/37, nemesis 895/895, wild monitor 79/79, wild budget/persistence 28/28, reach/spot 27/27. These are sims, not live spawn-safety proof. Mutation copies restoring movement-rejection or the old cleanup each fail the two intended checks (54/56; logs `build/crime-spawn-gate/mutation-movement.log` and `mutation-cleanup.log`). Still require an approved dev-pak live pass for final per-member positions, safe outdoor controls, force controls, rotated polygons/spheres, and trigger-less levels. Full per-trigger reads on every candidate may also need performance measurement before release.
+
+## 25. Camp/load latch needs a session witness, not a behavior guess (obs #048, 2027-01-01)
+
+- Preserved live log `docs/disposable-text/048-load-leaves-wild-spawns-camped-until-camp-exit.log`
+  shows the persisted-restore branch really ran: `restored AT CAMP from save (modvar WildAtCamp,
+  +10.0s)` at +00:00:23, followed by `host CAMPED (TeleportedToCamp latched)` at +00:04:44.
+  Real `TeleportedToCamp` events arrived at +00:04:54 and the host `FromCamp`/`camp done` at
+  +00:04:59; the later crime-region block at +00:06:14 is a separate gate. This proves the
+  restore path and event ordering, **not** why the save carried `WildAtCamp=true` in the first
+  place. Do not claim that camp+exit is a general fix without another captured load.
+- Code-level distinction for the next probe: `LevelLoaded` outside the flap clears the in-memory
+  `campers` table but deliberately leaves the persisted ModVar untouched; a matching host
+  `TeleportedFromCamp` clears both. Thus `saved=true` with `hostLatched=false` is a meaningful
+  diagnostic state, not something to "repair" by changing camp behavior blindly.
+- Added read-only `!chaos_camp` (and `camp saved … host-latch …` in `!chaos_status`): it reports
+  the normalized host/key/latch, quiet window, time since load, and a bounded 32-entry trail of
+  SessionLoaded/LevelLoaded/camp/restore-timer events. The trail is memory-only and the command
+  writes no ModVar or camp state. `tools/sim_camp_probe.py` covers restore success/failure,
+  GUID normalization, flap protection, host-leave clearing, false-flag load, read-only output,
+  and trail bounding (31/31); existing wild-monitor coverage remains 74/74.
+
+## 26. Act 2 Shadow Curse is a five-status reapplication chain (obs047 follow-up, 2027-01-02)
+
+- Vanilla `GustavDev/Stats/Generated/Data/Status_BOOST.txt` proves `SCL_AREA` applies
+  `SCL_SHADOW_CURSE` (`:491-500`). The base status's `OnRemoveFunctors` can immediately
+  apply `SCL_SHADOW_CURSE_1` while `SCL_AREA` remains (`:359`); `_1/_2/_3` tick onward
+  (`:517-550`), and `_4` deals **16d4 necrotic** on apply and EndTurn (`:364-375`).
+  `_1.._4` inherit the base, including its removal functor. Therefore a plain
+  `RemoveStatus(SCL_SHADOW_CURSE)` is not a durable fix and removing only the visible
+  top stack leaves the lower/reapplication routes alive.
+- Do not solve this with an invented runtime tag: OBS036 proved unknown `Osi.SetTag`
+  names are silently refused. `ACT2_SHADOW_CURSE_IMMUNE` also participates in Moonshield
+  aura logic, so the implementation deliberately does not alter that tag or `SCL_AREA`,
+  travel, Moonshield, or the separate `SCL_SHADOW_CURSE_UNDEAD` status.
+- Source snapshot `82661a6` adds hidden `CHAOS_SCL_CURSE_GUARD` with exactly five
+  `StatusImmunity` boosts (base + `_1.._4`) and applies it immediately after
+  `CreateAtObject` in the three gameplay spawn functions on exact `^SCL_` levels.
+  Non-SCL levels, vanilla mobs, and direct diagnostic probes are untouched. The
+  StatusImmunity clear-and-block mechanism is live-proven for HEALTHBOOST_HARDCORE
+  (obs027-10), but **curse-specific clearance is not yet live-proven**. Bounded 500 ms/2 s
+  active+applied readbacks check guard + all five statuses, allow at most one repair on
+  confirmed failure, never blindly repair uncertain reads, and end in a persistent WARNING.
+- Limits for the live runbook: the engine may apply a first tick before Lua regains
+  control; pre-feature actors get no retroactive load sweep; `currentLevel` transitions
+  and save persistence need in-game proof. `apply sent` is not success—require the
+  `scl curse guard verified` line and subsequent flat HP/end-turn behavior.
+- Obs056/056-2 (2027-01-02) recorded 45 unique new-spawn verified readbacks across the
+  extended capture with `curse present none`, zero repairs and zero WARNINGs. The only
+  unverified apply in each capture is the same actor who died immediately afterward,
+  consistent with the dead-actor stop. This is evidence of guard application/readback on
+  those new spawns, **not** clearance of pre-existing stacks, flat HP/end-turn behavior,
+  reinforcement-route coverage, WLD↔SCL transitions or save persistence. Both proximity
+  aggro lines were followed by `EnterCombatFailed` bursts, so on-aggro budget spending is
+  still unisolated. Evidence: `docs/disposable-text/observations_playing.md` #056.
+
+## 27. Selective visual-donor patches and append-only look probes (obs056/057, 2027-01-02)
+
+- A full `tools/gen_teams.py` run is still unsafe for a donor-only change: the obs029
+  baseline review reproduced 46 `DefaultBoosts` re-rolls and duplication of all 144 loca
+  names. Obs056 therefore patched `ChaosTeams.lsx` selectively and changed only 218 / 1,958
+  CVRIDs (103 half-elf melee, 12 half-elf ranged, 103 halfling melee). Independent
+  baseline comparison proved 1,740 unchanged nodes, zero non-CVRID attribute changes and
+  stable MapKeys/icons/parents/stats/levels. `tools/test_team_visual_donors.py` passes on
+  the candidate and fails on the preserved pre-fix source; keep that mutation evidence.
+  The 103 halfling-melee nodes intentionally keep Icon `e682cca7-…`, so their portraits
+  still depict the old guard body after the CVRID change; portrait remediation is a separate
+  owner-approved probe, not part of this patch.
+- Do not add a new key to the sorted `DRESSED` map when a new probe must preserve existing
+  `!chaos_look` indices: sorted insertion renumbers later filters, and a second ladder on
+  the same base would replace the frozen entry. `APPEND_DRESSED` is a separate list of
+  `(base_id, entry)` pairs, so obs029 H2 and obs056 H3 can share a real base safely. The
+  generator emits old entries first, then old extra filters, then append probes. Obs056
+  preserved all 179 old nodes, 115 live mappings and 125 old filter blocks byte-for-byte,
+  and appended 27 probe-only variants in seven filters. `tools/test_look_append_probes.py`
+  checks exact scope, real parents/stats, frozen MapKeys and pre-fix output preservation.
+- Static slot lists are candidate evidence, not rendered-clothing proof. In particular an
+  `Underwear` slot does not prove the legs render correctly on a different parent, and a
+  complete donor on one role/sex does not promote every other role/sex. H3 entries have no
+  `pool` key and no parent override; owner front/back eye tests are required before any
+  promotion. The obs056 screenshots came from older installed pak `4975cc4e…`, before the
+  clothing edits, so they are the baseline defect report—not a candidate failure.
+- Obs057 separated **portrait presence from portrait matching**. All 25 captured H3 images were
+  reviewed directly: several bodies were fully clothed with a real but inherited, visibly mismatched
+  portrait; `BASE_Halflings` still rendered the shadow placeholder, and REFUGEE variants could still
+  have bare knees. The H3 probes declare no explicit Icon/GeneratePortrait, so a real portrait does
+  not prove the donor body and portrait match. No reviewed image was an identified natural
+  production spawn; `H3HalfElfFCaster` had no screenshot. Owner verdict: clothing picks only, no
+  production promotion. Full matrix: `build/clothing-056/obs057-screenshot-manifest.md`.
+- Obs057 H4 uses a second append list, `APPEND_PORTRAIT_DRESSED`, combined as `ALL_APPEND_DRESSED`;
+  this lets H3/H4 share base IDs while preserving every H3 node/filter. Each H4 variant keeps the
+  exact H3 parent/stats/CVRID/VisualTemplate and adds only a vanilla-traced Icon + GeneratePortrait
+  pair. Verify the direct donor Icon and the donor/ancestor GeneratePortrait, and require the icon
+  name inside `_( )` to equal GeneratePortrait. CITYWATCH intentionally reuses the exact
+  equipment-infix key already owner-proven in obs043; §22's no-infix preference does not justify
+  inventing a different key. Direct parser verification passed 6/6 against 25,560 vanilla MapKeys,
+  but live rendering remains unproven.
+- Duplicate append bases also affect diagnostic code: plain `sorted(ALL_APPEND_DRESSED)` compares
+  the entry dicts when base IDs match and raises `TypeError`; the final print sort must key on
+  `(base_id, filter_name)`. Generation itself sorts on `(filter_name, base_id)`. Obs057 preserved
+  the old 206-node LSX as an exact byte prefix + six nodes and identical footer, plus the first 132
+  Lua filter blocks and all 115 live mappings byte-for-byte; totals are 212 nodes / 136 filters.
+  Baseline env vars are optional in the test files, so retain the explicit byte-preservation and
+  deterministic-generation logs rather than assuming a default pytest run exercised them. Evidence:
+  `build/clothing-056/h4-gates/` and `tools/test_look_portrait_probes.py`.
+- Obs061 direct production-root captures resolved the candidate question: the three sampled
+  half-elf city-watch roots pass strict front/back clothing, while all three sampled halfling
+  refugee roots still show bare knee/thigh skin. All six sampled portraits mismatch as well.
+  `pack NONE` proves the exact root render without an equipment pack, not natural-roll or
+  production-`EquipMob` behavior; nevertheless the representative halfling failures are enough
+  to reject the current candidate as a completed fix. Do not automatically substitute HARPER:
+  that is a new owner-approved production scope. Full per-image map:
+  `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`.
+- Obs061 H5 exact-root probes use a third append list, `APPEND_EXACT_ROOT_DRESSED`. Each
+  REFUGEE-CONTROL/HARPER child parents to the exact failed production root, inheriting its level,
+  stats, Icon and DisplayName; mint re-emits the standard CHAOS_Spawn tag (the only tag on these
+  roots today). The pair differs only by Name/MapKey/CVRID. The duplicate
+  REFUGEE child is required as an A/B/A control because older REFUGEE probe verdicts and obs061's
+  strict direct-root captures disagree—without it, a HARPER difference could be a minted-child
+  inheritance effect rather than a donor effect. Never add parent/VisualTemplate/Equipment/Icon/
+  GeneratePortrait overrides to these probes. Generated totals are 218 nodes / 139 filters; all
+  212 old nodes, 136 old filters, 115 live mappings and `ChaosTeams.lsx` stay byte-identical.
+  Spec: `tools/test_look_exact_root_probes.py`; scope proof:
+  `build/clothing-056/h5-gates/scope-verification.log`.
+
+- Obs062 live labelled A/B/A validated the H5 probe shape on three exact halfling roots: HARPER
+  passed strict front/back clothing 3/3, BARE/REFUGEE-CONTROL controls matched, and level/race/
+  stats/HP/AC panels matched within each trio. The owner clarified that the controls' asymmetric
+  knee opening is intentional rags/commoner clothing. Inherited portraits still mismatch. This is
+  direct labelled-probe evidence only—not natural-roll, production-mapping or production-EquipMob
+  proof—and did not itself authorize production remapping. The owner subsequently selected exactly
+  three roots; see the next bullet. Evidence: observation 062,
+  `docs/disposable-text/062-h5-exact-root-harper.log`, and
+  `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`.
+
+- Obs062 owner-approved selective source candidate: `TEMPLATE_CVRID_OVERRIDES` names only
+  druid_shifter L11, fighter_brute L8 and fighter_dual L11. The raw `ChaosTeams.lsx` delta is
+  exactly three CVRID lines (1622/4937/19744), REFUGEE 103→100 and HARPER 0→3; all identity fields
+  and the other 100 halfling-melee roots are unchanged. Generated look files stay byte-identical.
+  Focused/full/sim/lint/content/boost/pack/treasure/variant/visual gates are green and independent
+  review found no blockers. One dev build/install then completed: pak `3a15ab7f…` is installed,
+  candidate-identical and fresh-extraction verified; obs063 direct-root live testing then passed
+  3/3 strict front/back clothing and 3/3 mechanical-identity checks. Natural-production proof was
+  explicitly deferred by the owner; portrait remediation remains open.
+  Evidence: `build/clothing-056/pre-harper-three/verification.md` and
+  `build/clothing-056/harper-three-install/install-verification.md`.
+
+- Obs063 independently inspected all six installed-candidate direct-root captures: the three approved
+  halfling roots have front/back views, no visible bare torso/thighs/knees/legs/feet, and exact
+  expected level/race/stats/HP/AC panels (**3/3 clothing and 3/3 mechanics**). Log:
+  `docs/disposable-text/063-clothing-6.log` (16,358 B, SHA256
+  `24650e8e05caffc2988bfa7ac481d1bd6221553589bb7c07132a89426f967982`); GUID/view mapping and
+  hashes: `build/clothing-056/production-inspection/obs063-screenshot-manifest.md` and
+  `obs063-screenshot-sha256.txt`. Every spawn explicitly used `PACK=none`, so this proves the
+  installed root-template rendering only—not natural rolls or production `EquipMob`. Inherited
+  portraits still mismatch; the other 100 roots remain REFUGEE and unauthorized. The log's
+  `EnterCombatFailed listener registered` line does not close that separate investigation. Next
+  new observation: **064**.

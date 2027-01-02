@@ -34,10 +34,10 @@ WILD = os.path.join(ROOT, "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
                           "ScriptExtender/Lua/Server/Wild.lua")
 
 INSTRUMENT = [
-    ("local function spawnWildGroup(host, base)", "function spawnWildGroup(host, base)"),
-    ("local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader)",
-     "function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader)"),
-    ("local function findGroupSpot(px, py, pz, host)", "function findGroupSpot(px, py, pz, host)"),
+    ("local function spawnWildGroup(host, base, opts)", "function spawnWildGroup(host, base, opts)"),
+    ("local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)",
+     "function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)"),
+    ("local function findGroupSpot(px, py, pz, host, opts)", "function findGroupSpot(px, py, pz, host, opts)"),
     ("local function persistGroups()", "function persistGroups()"),
     ("local currentLevel = \"\"", "currentLevel = \"\""),
     ("local groups = {}", "groups = {}"),
@@ -48,16 +48,18 @@ INSTRUMENT = [
 
 OVERRIDES = r"""
 rec.spawns = {} rec.leaderCalls = {} rec.announcements = {} rec.loglines = {}
-rec.spawnCounter = 0
+rec.spawnCounter = 0 rec.persistCalls = 0
+rec.savedPersistGroups = persistGroups
 
-findGroupSpot = function (px, py, pz, host) return 110, 0, 210, 25 end
-persistGroups = function () end
+findGroupSpot = function (px, py, pz, host, opts) return 110, 0, 210, 25 end
+persistGroups = function () rec.persistCalls = rec.persistCalls + 1 end
 Announce = function (text, ms) rec.announcements[#rec.announcements + 1] = text end
 FlavorLeaderCommon = function (guid, isBoss)
     rec.leaderCalls[#rec.leaderCalls + 1] = { guid = guid, isBoss = isBoss }
     return "Villain"
 end
-spawnWildMob = function (entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader)
+spawnWildMob = function (entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)
+    rec.lastCrimeReject = onCrimeReject
     if entry.id:find("^FAIL") then return nil end
     rec.spawnCounter = rec.spawnCounter + 1
     local guid = "mob-" .. rec.spawnCounter
@@ -131,7 +133,7 @@ def set_party(levels):
 
 def reset():
     exec("rec.spawns = {} rec.leaderCalls = {} rec.announcements = {} rec.loglines = {} "
-         "rec.spawnCounter = 0")
+         "rec.spawnCounter = 0 rec.persistCalls = 0 rec.lastCrimeReject = nil")
     exec("groups = {} nextGroupId = 0")
     exec("WILD_FORCE.roll = false WILD_FORCE.type = nil WILD_FORCE.tier = nil")
     exec("CHAOS_TEAMS = nil TEAM_SLOTS = nil BUILD_MIN = nil BUILD_LABEL = nil "
@@ -358,6 +360,27 @@ for lvl = 1, 12 do CHAOS_TEAMS.fighter[lvl] = { 'CHAOST_Fighter_L' .. lvl .. '_h
           lua("pickFromPool({{id='A',cost=2,threat=4},{id='B',cost=3}}, 5).id") == "B")
     check("T10 pickFromPool: nil/empty pool -> nil",
           lua("pickFromPool(nil, 5)") is None and lua("pickFromPool({}, 5)") is None)
+
+    # ---- T11: delayed rejection of the last member untracks + persists -----------
+    reset()
+    exec("CHAOS_DB = { Beast = { { id = 'Wolf_1', hp = 11, cost = 1 } } }")
+    exec("WILD_FORCE.type = 'Beast'")
+    set_party([1])
+    exec("persistGroups = rec.savedPersistGroups")
+    exec("rec.ledgerWrites = {}")
+    exec("LedgerWrite = function (var, entries, ...) "
+         "rec.ledgerWrites[#rec.ledgerWrites + 1] = { var = var, entries = entries }; return 0 end")
+    check("T11 setup spawns one tracked wild member",
+          run_group(1) is True and lua("#groups") == 1 and len(spawns()) == 1,
+          f"groups={lua('#groups')}, spawns={len(spawns())}")
+    before_writes = lua("#rec.ledgerWrites")
+    lua("rec.lastCrimeReject('mob-1')")
+    check("T11 last-member crime rejection untracks the empty group",
+          lua("#groups") == 0, lua("#groups"))
+    check("T11 last-member rejection rewrites an empty group ledger",
+          lua("#rec.ledgerWrites") == before_writes + 1
+          and lua("#rec.ledgerWrites[#rec.ledgerWrites].entries") == 0,
+          f"writes={lua('#rec.ledgerWrites')}, before={before_writes}")
 
     # ---- summary ------------------------------------------------------------------
     failed = [r for r in results if not r[1]]

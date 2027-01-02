@@ -3405,6 +3405,727 @@
 							</node>
 						</children>
 					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFCasterOld" />
+						<attribute id="MapKey" type="FixedString" value="2ce59aca-d128-5618-bbb1-76d65809549f" />
+						<attribute id="ParentTemplateId" type="FixedString" value="798ee8f7-358e-4664-89dd-38cba4743ea3" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="69eec15b-8b91-2b8f-4056-223ecf1bbd14" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFCasterHighciv" />
+						<attribute id="MapKey" type="FixedString" value="0d6d3a3b-c272-528a-be53-1b49266d5881" />
+						<attribute id="ParentTemplateId" type="FixedString" value="798ee8f7-358e-4664-89dd-38cba4743ea3" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFCasterDrowControl" />
+						<attribute id="MapKey" type="FixedString" value="c9e6817f-86bc-542b-8c18-ce9366fb87c3" />
+						<attribute id="ParentTemplateId" type="FixedString" value="798ee8f7-358e-4664-89dd-38cba4743ea3" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c88abef0-86fa-904f-36cd-8985151318b4" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFMeleeOld" />
+						<attribute id="MapKey" type="FixedString" value="25946b36-740e-5bab-a887-b0fa94b6dffd" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="80ef47f8-58e4-a6f0-e19a-45cd2895187f" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFMeleeHighciv" />
+						<attribute id="MapKey" type="FixedString" value="bf48fd87-8a08-5959-b72f-7af2e7586196" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFMeleeHighcivClear" />
+						<attribute id="MapKey" type="FixedString" value="5a7aeea5-7bf2-5d76-9972-7cdba424e0fe" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFMeleeDrowciv" />
+						<attribute id="MapKey" type="FixedString" value="9d1a6a1d-d63b-5a32-bbcf-10e178f65d7e" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="28ba06b8-741e-349a-da9d-b0c130796b6e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfFMeleeDrowControl" />
+						<attribute id="MapKey" type="FixedString" value="1a531e56-2f3b-5c5c-be7a-ae15008e6129" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c88abef0-86fa-904f-36cd-8985151318b4" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfMCasterOld" />
+						<attribute id="MapKey" type="FixedString" value="2628349e-fe72-5727-a6c4-08bcb6702294" />
+						<attribute id="ParentTemplateId" type="FixedString" value="a5269fa0-9cbc-5969-97cf-afb506f5fca0" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="f87255bc-40a8-a7ec-efd4-a650181719d9" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfMCasterCitywatch" />
+						<attribute id="MapKey" type="FixedString" value="77251c05-c239-524c-8744-1acc1381d736" />
+						<attribute id="ParentTemplateId" type="FixedString" value="a5269fa0-9cbc-5969-97cf-afb506f5fca0" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalfElfMCasterCitywatchClear" />
+						<attribute id="MapKey" type="FixedString" value="7163bcbf-1955-55fe-8309-dedb43727408" />
+						<attribute id="ParentTemplateId" type="FixedString" value="a5269fa0-9cbc-5969-97cf-afb506f5fca0" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingBaseOld" />
+						<attribute id="MapKey" type="FixedString" value="4122f670-2214-535a-b17f-b272b3f345d5" />
+						<attribute id="ParentTemplateId" type="FixedString" value="4ee6c70a-510b-4b4f-915a-0218fa444f4d" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="13b8a6c9-8b6d-c374-a17f-96e801ef6b18" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingBaseRefugee" />
+						<attribute id="MapKey" type="FixedString" value="7fbf33cf-08a8-5275-a359-2bbadf020b39" />
+						<attribute id="ParentTemplateId" type="FixedString" value="4ee6c70a-510b-4b4f-915a-0218fa444f4d" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingBaseRefugeeClear" />
+						<attribute id="MapKey" type="FixedString" value="c3efccdb-0c0b-59cb-ba96-e185707daeba" />
+						<attribute id="ParentTemplateId" type="FixedString" value="4ee6c70a-510b-4b4f-915a-0218fa444f4d" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingBaseHarper" />
+						<attribute id="MapKey" type="FixedString" value="a12d3e89-772b-55d0-9660-54a9941cdc1e" />
+						<attribute id="ParentTemplateId" type="FixedString" value="4ee6c70a-510b-4b4f-915a-0218fa444f4d" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Commoner" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMCasterOld" />
+						<attribute id="MapKey" type="FixedString" value="18c4a4db-01a0-5f60-9fb1-bdee6bd6467a" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="91d0c768-02d0-054d-ed11-231ddb33292e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMCasterRefugee" />
+						<attribute id="MapKey" type="FixedString" value="20d00e9c-a260-53fd-8d21-54527c5ebca4" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMCasterRefugeeClear" />
+						<attribute id="MapKey" type="FixedString" value="2216e256-0624-5a9a-a312-afb4455b9240" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMCasterHarper" />
+						<attribute id="MapKey" type="FixedString" value="6cf292af-ef1e-575d-9462-fa2a2b6e8598" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMFlamingFistCasterOld" />
+						<attribute id="MapKey" type="FixedString" value="5eb6aa45-6604-5e27-a272-551765368cee" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c3bd4282-766d-401f-86d4-415182420ac1" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="9527c9d2-9c3c-278e-a236-bc88c7dae076" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMFlamingFistCasterRefugee" />
+						<attribute id="MapKey" type="FixedString" value="0ae4f2de-a6fb-5b98-bde9-04f392acf1ab" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c3bd4282-766d-401f-86d4-415182420ac1" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMFlamingFistCasterRefugeeClear" />
+						<attribute id="MapKey" type="FixedString" value="4b13f6fb-25fc-5a37-90bd-e7823b876cb3" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c3bd4282-766d-401f-86d4-415182420ac1" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMFlamingFistCasterHarper" />
+						<attribute id="MapKey" type="FixedString" value="f183c397-786c-5412-bf60-3a3935e72e78" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c3bd4282-766d-401f-86d4-415182420ac1" />
+						<attribute id="Stats" type="FixedString" value="Halfling_Caster" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMRangedOld" />
+						<attribute id="MapKey" type="FixedString" value="16f31686-bd8e-5804-84c0-acfe1076d174" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="9e36debd-d0de-08bc-dac8-884d75c8f078" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMRangedRefugee" />
+						<attribute id="MapKey" type="FixedString" value="fbc27015-3a0d-513b-9eb6-88d5ea57e02c" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMRangedRefugeeClear" />
+						<attribute id="MapKey" type="FixedString" value="f32d7c73-87db-526a-9b14-d347d9bbffdb" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H3HalflingMRangedHarper" />
+						<attribute id="MapKey" type="FixedString" value="17bd1588-3929-52ee-9e83-b16817df2507" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalfElfFMeleeHighcivPortrait" />
+						<attribute id="MapKey" type="FixedString" value="5f20bfde-c8b7-5a28-b2ae-1d350522844c" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_HalfElf_Female" />
+						<attribute id="Icon" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalfElfFMeleeHighcivClearPortrait" />
+						<attribute id="MapKey" type="FixedString" value="0638e79a-ca8a-50a5-9933-490ced31e37a" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="VisualTemplate" type="FixedString" value="" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_HalfElf_Female" />
+						<attribute id="Icon" type="FixedString" value="6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalfElfFMeleeDrowControlPortrait" />
+						<attribute id="MapKey" type="FixedString" value="b794c0f9-7f4e-5a5e-a25d-cf25c4f0047c" />
+						<attribute id="ParentTemplateId" type="FixedString" value="772eb5f4-f9a3-480e-90b1-25b0ba107a44" />
+						<attribute id="Stats" type="FixedString" value="HalfElf_Melee" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c88abef0-86fa-904f-36cd-8985151318b4" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Drow_Female" />
+						<attribute id="Icon" type="FixedString" value="c88abef0-86fa-904f-36cd-8985151318b4-_(Icon_Drow_Female)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalfElfMCasterCitywatchPortrait" />
+						<attribute id="MapKey" type="FixedString" value="735358da-0bc0-5dd2-8239-7ac1b99068c5" />
+						<attribute id="ParentTemplateId" type="FixedString" value="a5269fa0-9cbc-5969-97cf-afb506f5fca0" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_HalfElf_Male" />
+						<attribute id="Icon" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalflingMCasterHarperPortrait" />
+						<attribute id="MapKey" type="FixedString" value="c060e706-bee1-5f3c-b352-44f0ca328131" />
+						<attribute id="ParentTemplateId" type="FixedString" value="fe3af2e1-a72b-529d-8749-ccf7888379b3" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_wizard_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Male" />
+						<attribute id="Icon" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H4HalflingMRangedHarperPortrait" />
+						<attribute id="MapKey" type="FixedString" value="8bb22b54-b040-5110-b203-595799282ad8" />
+						<attribute id="ParentTemplateId" type="FixedString" value="0fab5e35-6135-5734-b468-c369860a3ff2" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_ranger_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<attribute id="GeneratePortrait" type="LSString" value="Icon_Halfling_Male" />
+						<attribute id="Icon" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5DruidShifterL11RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="6758b673-b5af-5d92-875f-1f41c45c34ac" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d74818c9-93e4-5360-9eef-fca52516630c" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_druid_shifter_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5DruidShifterL11Harper" />
+						<attribute id="MapKey" type="FixedString" value="210ef4fa-23f5-5b3b-b41d-7aadfbf236e8" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d74818c9-93e4-5360-9eef-fca52516630c" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_druid_shifter_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterBruteL8RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="db48f91e-0843-5ecd-bcfd-4599e67f227f" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterBruteL8Harper" />
+						<attribute id="MapKey" type="FixedString" value="fcaa7ffd-191a-5ccd-8e95-04965b33fe48" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterDualL11RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="e7776cd8-7495-53d9-a77a-25f042d50517" />
+						<attribute id="ParentTemplateId" type="FixedString" value="39a0ed84-eb81-502f-934c-ea3b0cf0c955" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterDualL11Harper" />
+						<attribute id="MapKey" type="FixedString" value="394a30ae-3573-54b2-ab12-f7b3e9285a23" />
+						<attribute id="ParentTemplateId" type="FixedString" value="39a0ed84-eb81-502f-934c-ea3b0cf0c955" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
 			</children>
 		</node>
 	</region>

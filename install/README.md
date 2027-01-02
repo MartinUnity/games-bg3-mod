@@ -1,9 +1,9 @@
-# Chaos Reinforcements — installer (v5.3, Core + Extended)
+# Chaos Reinforcements — installer (v5.4, Core + Extended)
 
-**This release publishes both variants.** Core and Extended share one mod UUID —
-install exactly one at a time, and do not mix v5.2 paks with v5.3 paks. The
-recurring nemesis party is **enabled on Extended** (behind the shared location
-gate and the in-game tier knob, which has an **Off** position); Core stays
+**This beta release publishes both variants.** Core and Extended share one mod UUID —
+install exactly one at a time, and do not mix v5.3 paks with v5.4 paks. The
+recurring nemesis party is **enabled on Extended** (behind the shared location/crime
+gates and the in-game tier knob, which has an **Off** position); Core stays
 nemesis-free.
 
 - **Extended** (`ChaosReinforcements-Extended.pak`): the chaos engine plus direct
@@ -13,17 +13,17 @@ nemesis-free.
   level-1 spell, …), **and the nemesis party**. 56 packed files.
 - **Core** (`ChaosReinforcements.pak`): the chaos engine and all mod content
   (Lua, root templates, Tags, loca, the mod's own stats) **without** the
-  extended-flagged direct game changes — 48 packed files. All Lua, templates and
-  the ownership Tag are byte-identical to Extended; only the curated stats subset
-  differs. The nemesis Lua ships in Core too but its variant gate refuses every
-  spawn route there.
+  extended-flagged direct game changes — 48 packed files. Apart from the variant
+  stamp and binary repack artifacts, Lua/template/Tag content is identical to
+  Extended; only the curated stats subset differs. The nemesis Lua ships in Core
+  too, but its variant gate refuses every spawn route there.
 
 ## Requirements
 
 - Baldur's Gate 3 (Windows, or Linux via Steam Proton).
 - Official Norbyte **BG3 Script Extender v33**:
   <https://wiki.bg3.community/Tutorials/Mod-Use/How-to-install-Script-Extender>.
-- **UtutsCoreLibrary** remains required in v5.3:
+- **UtutsCoreLibrary** remains required in v5.4:
   <https://www.nexusmods.com/baldursgate3/mods/11061>. The 34 referenced
   progression tables are carried in our own pak, but the remaining
   UCL-custom passives/spell lists have not all been lifted (phase 2 is open).
@@ -33,8 +33,8 @@ nemesis-free.
 ## Get the files
 
 Download the zip for your variant from the
-[GitHub v5.3 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.3):
-`ChaosReinforcements-Core-v5.3.zip` or `ChaosReinforcements-Extended-v5.3.zip`.
+[GitHub v5.4 release](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.4):
+`ChaosReinforcements-Core-v5.4.zip` or `ChaosReinforcements-Extended-v5.4.zip`.
 Each zip contains that variant's pak plus the install scripts, this README and a
 SHA256SUMS.txt. Extract it, keep everything in the same folder, and verify the pak
 with `sha256sum -c SHA256SUMS.txt`. The install scripts only copy files from that
@@ -67,93 +67,99 @@ Do not edit `modsettings.lsx`; BG3 maintains it when you enable mods.
 
 Disable the mod in **Mods** or delete the pak, then restart BG3.
 
-## What changed since v5.2
+## What changed since v5.3
 
-v5.3 is the **XP-tier knob release** (beta-tester request): in-game control of
-how much kill XP the mobs the chaos engine spawns grant.
+v5.4 is the **Act 2 / crime-region beta-fix release**. It accumulates the owner-
+approved playtest scope; it is not a claim that every accumulated item has completed
+live validation.
 
-- **New panel shout "Chaos Tune: XP Tier"** (config panel, next to the nemesis
-  tier shout) cycling **Full → Quarter → None**, plus console
-  `!chaos_tune xp [index]` / `!chaos_tune_next xp`. The knob position persists
-  per difficulty like the other tuning knobs, and the shout's **name shows the
-  current setting** (e.g. "Chaos Tune: XP Tier (current: Quarter)"), same
-  pattern as the nemesis tier title.
-- **Full** (default): 100% — unchanged behavior.
-- **Quarter**: **25% of each mob's own current kill-XP rate, rounded down.**
-  Implemented with per-category reward tables, so a wild Combatant-native mob,
-  a Pack-native critter and a team/nemesis mob each pay exactly a quarter of
-  what they paid before (very low rates round down to 0, e.g. a level-1 boar
-  3 → 0).
-- **None**: 0% — battles and loot only, no kill XP at all, for purists.
-- **Coverage:** everything the engine spawns — wild ambushes, reinforcement
-  waves, team fights and the nemesis party. Quest/exploration XP is never
-  affected, and vanilla campaign mobs keep their native rates.
-- **Behavior notes:** mobs already alive when the tier changes keep the rate
-  they spawned with (the reward is snapshotted at spawn). Console diagnostic
-  spawns (`!chaos_packtest` / `!chaos_look` / `!chaos_leak` / `!chaos_persist`)
-  keep native rates.
-- **Version64** 5.2.0.0 → 5.3.0.0 (meta.lsx, both attributes).
-- Probe commands stay in the pak but **gated off** (`PROBES_ENABLED = false` in
-  the released bytes) — no live probe surface.
-
-Everything else (the v5.2 clothing batch, the v5.0 non-humanoid scaling engine,
-nemesis, wild ambushes, loot bands D1–D5, tuning knobs, location gate) is
-unchanged — see the [v5.2](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.2),
-[v5.1](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.1) and
-[v5.0](https://github.com/MartinUnity/games-bg3-mod/releases/tag/v5.0) release
-notes.
+- **Automatic crime-region and spawn-position gates.** Wild and nemesis automatic
+  spawns refuse a confirmed host crime region. Reinforcement waves check the host
+  and discovered enemy anchors. Requested and bounded final positions are also
+  checked against live crime-trigger geometry, with fail-closed handling for
+  missing/uncertain automatic-path data and cleanup that does not delete corpses.
+  Documented console force/test routes have their own explicit bypass or sanity
+  behavior; they are not proof of automatic-path safety.
+- **Act 2 is intentionally enabled for this beta.** The level allowlist is now an
+  approved `^WLD_` + `^SCL_` policy, replacing the old temporary discovery marker.
+  This is **not** the broader “spawn everywhere unless safe” policy: unlisted levels
+  remain refused. Act 2 is one root level (`SCL_Main_A`), so sub-areas depend on the
+  live region/crime/geometry gates.
+- **Act 2 Shadow Curse guard on our spawns.** Engine-created reinforcement, wild and
+  nemesis actors in `SCL_` levels receive a hidden guard with immunity to the five
+  damaging `SCL_SHADOW_CURSE` statuses (base + `_1`…`_4`). It does not use plain
+  `RemoveStatus` or a runtime invented tag, and it does not alter `SCL_AREA`, travel,
+  Moonshield or the separate UNDEAD status. It is applied at spawn, not as a
+  retroactive sweep of every vanilla/pre-existing actor.
+- **Nemesis XP pacing and exploration forms.** XP gates now use the effective
+  per-level requirement from `Ext.Stats.GetStatsManager().ExtraData.LevelN` rather
+  than the cumulative `NextLevelExperience`/`TotalExperience` value. On Normal/Hard,
+  the out-of-combat roll is **80% visible exploration / 20% hidden ambush** after the
+  shared gates; both use the same out-of-combat slot on engagement, while crash keeps
+  its separate slot. Easy remains crash-only and Off disables the party.
+- **Selective visual work and diagnostics.** The release includes the accumulated
+  selective donor/CVRID changes, append-only H3/H4/H5 look probes, three exact-root
+  HARPER promotions, direct exact-root `!chaos_packtest none <template-id>` inspection,
+  and read-only `!chaos_camp` / `!chaos_crimeprobe [x y z]` witnesses. Code-only probes
+  remain gated off with `PROBES_ENABLED = false`; the documented diagnostic console
+  commands are not all behind that gate.
+- **Version64:** 5.3.0.0 → 5.4.0.0 in both ModuleInfo and PublishVersion.
+- **Not included:** the beta MaxHP-fluctuation investigation, its `!chaos_hpspawn`
+  probe, and any HP calibration/dice changes are deliberately excluded. That work is
+  preserved on the separate `feat/hp-fluctuation-investigation` branch; the HP root
+  cause is still unproven.
 
 ## Verification scope and beta notes
 
-- **Offline gates:** full sim suite green (35 sims, incl. the new
-  `tools/sim_xptier.py` with 33 checks covering the tier swap mechanics and the
-  per-category Quarter mapping) plus Lua lint (29 files, 0 errors); 170 pytest
-  tests + 1 skipped + 26 subtests; boost-overlap gate OK; pack-entry gate PASS;
-  variant gate OK; workspace treasure 0 errors (364 known warnings = accepted
-  baseline); spell-registry gates pass; link-log check 0 problems; strict
-  content audits **0 findings on both** extracted paks; staged treasure 0/0 on
-  both.
-- **Pak verification:** both paks extracted and audited; Core 48 files /
-  Extended 56 files (v5.2 was 45/53; +3 each = `XPTier.lua`, `XPProbe.lua`
-  (gated off), `Levelmaps/ExperienceRewards.lsx`). The delta vs the v5.2 paks is
-  exactly the intended file set: the XP-tier Lua (`XPTier.lua` new, `Tune.lua`,
-  `Chaos.lua`, `Wild.lua`, `Common.lua`, `BootstrapServer.lua`,
-  `CreatureDB.lua` (new `stat` field on all 470 entries), `Channels.lua`,
-  `Client/TuneTextClient.lua`), the shout wiring (`CHAOS_Spells.txt`,
-  `CHAOS_Config.txt`, loca xml + .loca with the two new handles), the new
-  `Levelmaps/ExperienceRewards.lsx` (5 reward nodes), `meta.lsx` (Version64
-  5.2.0.0 → 5.3.0.0, exactly two lines), and the 4 usual `.lsf` repack
-  artifacts (lsx round-trips old == new, proven pure repack). Cross-variant
-  delta: only the variant stamp, the 4 `.lsf` and the 8 extended-flagged stats
-  files. Candidates: Core `ChaosReinforcements.pak` 954,778 bytes SHA256
-  `92bf3120…`; Extended `ChaosReinforcements-Extended.pak` 988,975 bytes SHA256
-  `14eff083…` (full hashes in SHA256SUMS.txt).
-- **Production evidence — read this honestly:** the XP-tier feature was
-  **live-verified in-game by the owner on a feature-candidate pak** built from
-  the same source (log obs044 round 4): the shout cycled Full/Quarter/None with
-  all 178 team-stat swaps landing (0 failed), and a forced reinforcement wave
-  (Displacer Beast L1, Shadow Mastiff L6, Worg L2) spawned at Quarter with all
-  swap windows restoring cleanly; the owner confirmed the 25% award in-game.
-  **Caveats, stated plainly:** the **None (0%) tier has not been combat-tested**
-  (shout-cycled only), the verification was a **single combat against one
-  spawned wave**, and the **nemesis and wild-ambush channels were not
-  combat-tested** at a non-Full tier. The release bytes additionally differ
-  from the verified candidate by `PROBES_ENABLED = false`, the Version64 bump
-  and the shout-title feature (sim-verified, not yet loaded in-game). Please
-  report anything that looks off.
-- **Beta requests:** (1) **XP tier (new)** — try the Quarter and None tiers in
-  real fights across wild ambushes, reinforcements, team fights and the nemesis
-  party; report any spawned mob that still pays full XP at Quarter/None (with
-  the `ChaosReinforcements.log` lines around the spawn), and any case where the
-  tier feels wrong for pacing. (2) Carried over from v5.0–v5.2 (still open):
-  scaling calibration (`scale:` lines per non-humanoid spawn), loot-band clamp
-  violations on level 1–3 mobs, potion spam, nemesis difficulty, location-gate
-  leaks into safe havens, and the humanoid HP calibration P1 — report with log
-  + save. (3) Clothing/portraits: the dressed humanoid pool is complete except
-  the owner-excluded Meazel and fish folk; report any naked/mis-dressed spawn or
-  shadowed-face portrait.
-- Local test items and the local Dev variant are not released. Use a disposable
-  save: SE mods mark saves as modded and disable achievements.
+- **Fresh offline gates on the release base:** 40 sim harnesses / 0 failures plus Lua
+  lint (29 files, 0 errors); 181 pytest tests passed / 1 skipped / 26 subtests;
+  boost-overlap gate OK (178 entries / 891 tokens); pack-entry gate PASS; variant
+  check OK (2,144 rows, missing 0, stale 0, two pre-existing category notes);
+  workspace treasure 0 errors / 364 accepted baseline warnings; observation-link
+  check 0 problems.
+- **Pak verification:** the packer ran once per variant with `--audit-strict`; both
+  candidates and the preserved v5.3 paks were extracted. Core remains 48 files and
+  Extended 56, with no added/removed entries. The v5.3 → v5.4 delta is exactly the
+  intended 13 files per variant (five Lua files, `meta.lsx`, `CHAOS_Boosts.txt`, two
+  changed root-template LSX files, and four LSF artifacts). Old/new changed text files
+  match their respective git/workspace sources; `meta.lsx` changes exactly two
+  Version64 lines. Cross-variant delta is only the stamp, four LSF files and eight
+  Extended-only stats files. LSF round-trips semantically match their source LSX;
+  unchanged `ChaosItems`/Tags round-trip byte-identically. Strict extracted content
+  audits report **0 findings on both**, staged treasure **0/0 on both**, and extracted
+  Lua parses **29/29 on both**. A consolidated read-only verifier passes **126/126
+  candidate assertions**. Independent review also caught an SE-object `== nil` guard
+  in the read-only crime-area dump; the final bytes use `type(area) == "nil"` instead.
+  The regression fails pre-fix (**32/33**, intended failure) and passes post-fix
+  (**33/33**); automatic spawn paths were not changed by that review fix.
+- **Candidates:** Core `ChaosReinforcements.pak` **987,291 bytes**, SHA256
+  `bbfe17164c4cf6250cd4bdbabe554a3e38710c6b7408e1132f77ec277c9af90f`;
+  Extended `ChaosReinforcements-Extended.pak` **1,021,672 bytes**, SHA256
+  `c3d3dbefe8f70687ec0022f06c5059a8f50de216fff8310a8a2da798792079ec`.
+  The corresponding full hash is in each zip's SHA256SUMS.txt.
+- **Production evidence — read this honestly:** **no v5.4 Core/Extended release-
+  candidate live pass has run yet.** Feature-candidate packs supplied partial live
+  evidence: Last Light Inn and goblin-camp host crime blocks plus an outdoor
+  reinforcement allow path; one automatic hidden-ambush placement pass; effective-XP
+  readback at `14632/16000` and a four-member ambush; partial wild/nemesis Shadow
+  Curse guard readbacks with `curse present none`; and three exact-root direct-root
+  clothing/mechanics passes. These are not full-matrix or natural-production proofs.
+- **Open beta test items:** (1) full crime/candidate-geometry and enemy-anchor
+  coverage, including moving combatants, trigger-less levels, save/reload and the
+  camp/load `TeleportedToCamp` latch. Unsupported/uncertain geometry can fail closed
+  and make an area silent; a blocked reinforcement attempt may also consume cooldown.
+  (2) The complete Shadow Curse matrix: reinforcement route, pre-existing stacks and
+  manual reapplication, non-SCL controls, WLD↔SCL transitions, first tick and
+  save/reload persistence. (3) Automatic nemesis 80/20 distribution, shared-slot
+  spending on actual aggro, `EnterCombatFailed`, real level-7+ pacing and level-50
+  behavior. (4) Natural-roll/production-`EquipMob` clothing coverage, inherited
+  portrait/body mismatches, and the other **100 halfling-melee roots still on
+  REFUGEE**. (5) Earlier scaling/loot/potion/HP-calibration reports are not declared
+  fixed by this release. Please report issues with the exact pak SHA256, log and a
+  disposable save; for HP fluctuations also include target GUID/root/race, difficulty,
+  XP tier and host level.
+- Local test items and the local Dev variant are not released. Use a disposable save:
+  SE mods mark saves as modded and disable achievements.
 
 The mod log is normally at:
 

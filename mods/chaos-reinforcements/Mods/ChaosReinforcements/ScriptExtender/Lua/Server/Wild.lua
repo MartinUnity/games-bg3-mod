@@ -202,6 +202,46 @@ local function hostAtCamp()
     return host ~= nil and host ~= "" and campers[charKey(host)] == true
 end
 
+-- Read-only camp/load diagnostic (obs #048). The event trail is deliberately
+-- in-memory only: it answers "what did this session see?" without adding another
+-- savegame-persistent value or changing any camp gate. Keep the tail bounded;
+-- camp wake/sleep can emit a pair for every party member and pet.
+local CAMP_EVENT_LOG_MAX = 32
+local campEventLog = {}
+local function campEvent(kind, who)
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH then host = nil end
+    local hostText = host and host ~= "" and tostring(host) or "-"
+    local keys = {}
+    for k in pairs(campers) do keys[#keys + 1] = k end
+    table.sort(keys)
+    campEventLog[#campEventLog + 1] = table.concat({
+        tostring(MonotonicMs()), tostring(kind), tostring(who or "-"),
+        "saved=" .. tostring(atCampVar()),
+        "host=" .. hostText,
+        "hostKey=" .. tostring(host and host ~= "" and charKey(host) or "-"),
+        "campers=" .. (#keys > 0 and table.concat(keys, ",") or "-"),
+    }, "|")
+    if #campEventLog > CAMP_EVENT_LOG_MAX then table.remove(campEventLog, 1) end
+end
+local function campSnapshot()
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH then host = nil end
+    local hostText = host and host ~= "" and tostring(host) or "-"
+    local key = host and host ~= "" and charKey(host) or ""
+    local n = 0
+    for _ in pairs(campers) do n = n + 1 end
+    return {
+        saved = atCampVar(),
+        host = hostText,
+        hostKey = key ~= "" and key or "-",
+        hostLatched = key ~= "" and campers[key] == true or false,
+        campers = n,
+        quietMs = math.max(0, campFlapUntil - MonotonicMs()),
+        sinceLoadMs = sessionLoadedMs > 0 and MonotonicMs() - sessionLoadedMs or -1,
+    }
+end
+
 -- State-based safe-area/camp probe (v3.48, obs #002: "warbands still spawn in camp").
 -- The camp screen is NOT a level (no LevelLoaded fires), so the event latch + 30s flap
 -- window is the only camp signal so far - and it reopens whenever the party idles at
@@ -213,6 +253,85 @@ end
 -- gate). Returns a human-readable reason string when safe, nil otherwise.
 local function hostRegionSafe(host)
     return ChaosRegionSafe and ChaosRegionSafe(host) or nil
+end
+
+-- Read-only crime-trigger witness (obs #049). CharacterGetCrimeRegion only answers for
+-- a character; candidate spawn points need the trigger geometry instead. BG3SE exposes
+-- the live ServerCrimeRegionTrigger components, and Osiris PositionIsInTrigger tests an
+-- exact point against one trigger GUID. Keep all entity access inside pcall: a missing
+-- component or a dead handle must be reported, never mistaken for an outside point.
+local function crimeTriggerList()
+    if type(Ext.Entity) == "nil"
+       or type(Ext.Entity.GetAllEntitiesWithComponent) ~= "function"
+       or type(Ext.Entity.HandleToUuid) ~= "function" then
+        return nil, "entity enumeration API unavailable", 0
+    end
+    local ok, handles = pcall(Ext.Entity.GetAllEntitiesWithComponent,
+                              "ServerCrimeRegionTrigger")
+    if not ok or type(handles) ~= "table" then
+        return nil, "GetAllEntitiesWithComponent: " .. tostring(handles), 0
+    end
+    local out, skipped = {}, 0
+    for _, handle in ipairs(handles) do
+        local okOne, entry = pcall(function ()
+            local okU, id = pcall(function () return Ext.Entity.HandleToUuid(handle) end)
+            if (not okU or type(id) ~= "string" or id == "") then
+                local okFallback, fallback = pcall(function ()
+                    return handle.Uuid.EntityUuid
+                end)
+                if okFallback and type(fallback) == "string" and fallback ~= "" then
+                    id = fallback
+                end
+            end
+            if type(id) ~= "string" or id == "" then return nil, "no trigger GUID" end
+            local okC, region = pcall(function ()
+                return handle.ServerCrimeRegionTrigger.Region
+            end)
+            if not okC then return nil, "crime component unreadable" end
+            if type(region) ~= "string" then region = "" end
+            return { id = id, region = region, handle = handle }
+        end)
+        if okOne and type(entry) == "table" then
+            out[#out + 1] = entry
+        else
+            skipped = skipped + 1
+        end
+    end
+    return out, nil, skipped
+end
+
+-- Returns hits, errors. A hit is numeric 1 or boolean true; 0/false is outside.
+-- Throws and malformed answers are errors, never proof that the point is safe. Do not
+-- type-check Osi symbols: SE resolves them through a callable proxy, and a non-function
+-- Lua type does NOT mean the Osiris function is absent. Call through a closure so both
+-- ordinary functions and callable proxies are exercised, and retain the real error.
+local function crimePointHits(x, y, z, triggers)
+    if #triggers == 0 then return nil, "no crime triggers enumerated" end
+    local hits, errors, answered = {}, 0, 0
+    local firstError
+    for _, trigger in ipairs(triggers) do
+        local ok, inside = pcall(function ()
+            return Osi.PositionIsInTrigger(x, y, z, trigger.id)
+        end)
+        if ok then
+            if inside == 1 or inside == true then
+                answered = answered + 1
+                hits[#hits + 1] = trigger
+            elseif inside == 0 or inside == false then
+                answered = answered + 1
+            else
+                errors = errors + 1
+                firstError = firstError or ("malformed answer: " .. tostring(inside))
+            end
+        else
+            errors = errors + 1
+            firstError = firstError or tostring(inside)
+        end
+    end
+    if answered == 0 then
+        return nil, "PositionIsInTrigger call failed: " .. tostring(firstError or "no valid answer")
+    end
+    return hits, errors
 end
 
 local function rand(lo, hi) return math.random(lo, hi) end
@@ -298,6 +417,25 @@ local function spotReachable(handle, x, y, z)
     return res
 end
 
+-- Optional candidate-crime check for spot selection. It is opt-in so the existing
+-- reachability harnesses and non-spawn callers keep their old API; automatic wild and
+-- nemesis callers pass crime=true. ChaosCrimeSpawnAllowed supplies the fail-closed
+-- missing-gate behavior and preserves explicit force routes.
+local function wildCrimeSpotAllowed(x, y, z, opts)
+    opts = opts or {}
+    if not opts.crime then return true end
+    if opts.force then return true end
+    if type(ChaosCrimeSpawnAllowed) ~= "function" then
+        log(opts.label or "wild", "spot rejected - crime geometry gate unavailable")
+        return false
+    end
+    local allowed, reason = ChaosCrimeSpawnAllowed(x, y, z)
+    if not allowed then
+        log(opts.label or "wild", "spot rejected - crime geometry:", reason)
+    end
+    return allowed
+end
+
 -- pick a valid, out-of-sight group spot: random angle/radius, then FindValidPosition
 -- corrects the raw point to the nearest walkable ground within WILD_SPOT_SLACK; if the
 -- correction is bigger than that (target was inside a wall / off the map - common in
@@ -306,7 +444,7 @@ end
 -- parameterized spot picker: random angle/radius, FindValidPosition correction
 -- within WILD_SPOT_SLACK (3D drift checked), optional wild-group clash check,
 -- v3.113 reachability gate (nil = unknown, accept). Returns x, y, z, radius.
-local function pickSpot(px, py, pz, host, minR, maxR, tries, avoidGroups)
+local function pickSpot(px, py, pz, host, minR, maxR, tries, avoidGroups, opts)
     -- resolve the host entity handle once per call; unresolvable = gate off (fail-open)
     local reachHandle = nil
     local okH, h = pcall(function ()
@@ -351,10 +489,14 @@ local function pickSpot(px, py, pz, host, minR, maxR, tries, avoidGroups)
                             log("wild: spot rejected - no path from host (pocket guard)",
                                 string.format("(%.0f, %.0f, %.0f)", vx, vy, vz))
                         else
-                            return vx, vy, vz, radius
+                            if wildCrimeSpotAllowed(vx, vy, vz, opts) then
+                                return vx, vy, vz, radius
+                            end
                         end
                     else
-                        return vx, vy, vz, radius
+                        if wildCrimeSpotAllowed(vx, vy, vz, opts) then
+                            return vx, vy, vz, radius
+                        end
                     end
                 end
             end
@@ -363,9 +505,9 @@ local function pickSpot(px, py, pz, host, minR, maxR, tries, avoidGroups)
     return nil
 end
 
-local function findGroupSpot(px, py, pz, host)
+local function findGroupSpot(px, py, pz, host, opts)
     return pickSpot(px, py, pz, host, WILD_SPAWN_MIN, WILD_SPAWN_MAX,
-                    WILD_SPOT_TRIES, true)
+                    WILD_SPOT_TRIES, true, opts)
 end
 
 -- Exported for Nemesis.lua (required after Wild.lua): the same walkable +
@@ -373,28 +515,32 @@ end
 -- clash check (owner 2026-12-20: a nemesis ambush landing near a wild pack is
 -- acceptable - the two fights can merge). Returns x, y, z, radius or nil;
 -- the reachability gate fails open on API trouble exactly like findGroupSpot.
-function WildFindSpot(px, py, pz, host, minR, maxR, tries)
-    return pickSpot(px, py, pz, host, minR, maxR, tries or WILD_SPOT_TRIES, false)
+function WildFindSpot(px, py, pz, host, minR, maxR, tries, opts)
+    return pickSpot(px, py, pz, host, minR, maxR, tries or WILD_SPOT_TRIES, false, opts)
 end
 
 -- Validate one exact point for a caller that already has a target (unlike
 -- WildFindSpot, which picks a random point). Returns the corrected x, y, z, or
--- nil when walkability/drift or a definitive no-path result rejects it. API
--- trouble remains fail-open, matching the centre gate: return the requested
--- point and let the caller decide whether it is safe to use.
-function WildValidateSpot(x, y, z, host)
+-- nil when walkability/drift, a definitive no-path result, or an enabled crime
+-- check rejects it. Walkability API trouble remains fail-open; an enabled crime
+-- check is deliberately fail-closed through ChaosCrimeSpawnAllowed.
+function WildValidateSpot(x, y, z, host, opts)
     local reachHandle = nil
     local okH, h = pcall(function ()
         if type(Ext.Level) == "nil" or type(Ext.Entity) == "nil" then return nil end
         return Ext.Entity.Get(host)
     end)
     if okH and type(h) ~= "nil" then reachHandle = h end
+    local function crimeValidated(vx, vy, vz)
+        if wildCrimeSpotAllowed(vx, vy, vz, opts) then return vx, vy, vz end
+        return nil
+    end
 
     local ok, vx, vy, vz = pcall(Osi.FindValidPosition, x, y, z,
                                  WILD_SPOT_SLACK, host, 1)
     if not ok or type(vx) ~= "number" or type(vy) ~= "number" or type(vz) ~= "number" then
         reachGateWarn("FindValidPosition: " .. tostring(vx))
-        return x, y, z
+        return crimeValidated(x, y, z)
     end
     local drift = math.sqrt((vx - x) ^ 2 + (vy - y) ^ 2 + (vz - z) ^ 2)
     if drift > WILD_SPOT_SLACK then return nil end
@@ -402,7 +548,7 @@ function WildValidateSpot(x, y, z, host)
         local reach = spotReachable(reachHandle, vx, vy, vz)
         if reach == false then return nil end
     end
-    return vx, vy, vz
+    return crimeValidated(vx, vy, vz)
 end
 
 -- spawn one mob at a position; returns the created guid (or nil).
@@ -413,7 +559,26 @@ end
 -- PreventTeleportOnFailure=0 the engine falls back to the nearest valid position on
 -- its own if the exact spot is bad. A delayed verify pass logs the final position so
 -- playtests can confirm the mob actually left the host's feet.
-local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader)
+local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupTier, isBoss, isLeader, force, onCrimeReject)
+    -- Check the requested member position before creating anything. Explicit force
+    -- routes retain their previous bypass; automatic callers fail closed if the
+    -- geometry helper or its bounded final-position watcher is unavailable.
+    local crimeAllowed, crimeReason = true, ""
+    if not force then
+        if type(ChaosCrimePlacementWatch) ~= "function" then
+            log("wild: spawn rejected - final placement watch unavailable")
+            return nil
+        end
+        if type(ChaosCrimeSpawnAllowed) == "function" then
+            crimeAllowed, crimeReason = ChaosCrimeSpawnAllowed(x, y, z)
+        else
+            crimeAllowed, crimeReason = false, "crime geometry gate unavailable"
+        end
+    end
+    if not crimeAllowed then
+        log("wild: spawn rejected - crime geometry:", crimeReason)
+        return nil
+    end
     local ok, created = pcall(function ()
         -- XP tier (obs044): XPSpawnWrapped opens the tier's XPReward swap window around
         -- the spawn (Server/XPTier.lua); absent in sim harnesses -> the plain call.
@@ -427,6 +592,8 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
             log("wild: CreateAtObject failed for", entry.id)
             return nil
         end
+        -- Clear/block Act 2's Shadow Curse before moving the fresh actor.
+        applyShadowCurseGuard(mob, currentLevel)
         local okA = pcall(Osi.AppearAtPosition, mob, x, y, z, 0, "", "", 0)
         if not okA then
             log("wild: AppearAtPosition errored for", mob, "- it stays near the host!")
@@ -479,20 +646,50 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
         applyLevelScale(mob, entry, base, entry and tostring(entry.id):find("CHAOST_", 1, true) ~= nil)   -- OBS042 non-humanoid scaling
         if doEquip then EquipMob(mob, base, entry, groupTier, isBoss, isLeader) end
         -- NOTE: no SetFaction / no SetHostileAndEnterCombat here - the group stays put
-        -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below)
-        -- verify (deferred: appear + faction change resolve next frame)
-        pcall(Ext.Timer.WaitFor, 500, function ()
-            local okP, mx, my, mz = pcall(Osi.GetPosition, mob)
-            if okP and type(mx) == "number" then
-                local drift = math.sqrt((mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2)
-                local fac = "-"
-                if faction then
-                    local okF, f = pcall(Osi.GetFaction, mob)
-                    if okF then fac = tostring(f) end
-                end
-                log("wild: member placed, drift", string.format("%.1fm", drift), fac)
+        -- and neutral until the player walks into WILD_AGGRO_RANGE (monitor below).
+        local function logPlacement(guid, mx, my, mz, settlementUnconfirmed)
+            if settlementUnconfirmed then
+                log("wild: placement settlement unconfirmed; geometry allowed last readable position", guid)
             end
-        end)
+            local drift = math.sqrt((mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2)
+            local fac = "-"
+            if faction then
+                local okF, f = pcall(Osi.GetFaction, guid)
+                if okF then fac = tostring(f) end
+            end
+            log("wild: member placed, drift", string.format("%.1fm", drift), fac)
+        end
+        if not force then
+            -- Wild members are expected to remain near their requested cluster spot.
+            -- Require repeated, stable reads near that target before calling the
+            -- position final; this avoids judging the host-adjacent create spot.
+            ChaosCrimePlacementWatch(mob, {
+                ladder = { 5000, 1000, 1000 },
+                target = { x = x, y = y, z = z },
+                targetSlack = WILD_MEMBER_SANITY_M,
+                requireStable = true,
+                onReject = function (guid, reason, cleanup)
+                    log("wild: final crime placement rejected", guid, reason, cleanup)
+                    if cleanup ~= "unknown" and onCrimeReject then
+                        pcall(onCrimeReject, guid)
+                    else
+                        log("wild: rejected member left tracked for ordinary cleanup", guid)
+                    end
+                end,
+                onAllowed = function (guid, mx, my, mz, settlementUnconfirmed)
+                    logPlacement(guid, mx, my, mz, settlementUnconfirmed)
+                end,
+            })
+        else
+            -- Explicit force keeps its old diagnostic placement read, but never
+            -- invokes the automatic crime rejection path.
+            pcall(Ext.Timer.WaitFor, 500, function ()
+                local okP, mx, my, mz = pcall(Osi.GetPosition, mob)
+                if okP and type(mx) == "number" and type(my) == "number" and type(mz) == "number" then
+                    logPlacement(mob, mx, my, mz)
+                end
+            end)
+        end
         return mob
     end)
     return ok and created or nil
@@ -676,7 +873,9 @@ local function adoptPersistedGroups(attempt)
     return adopted
 end
 
-local function spawnWildGroup(host, base)
+local function spawnWildGroup(host, base, opts)
+    opts = opts or {}
+    local spotOpts = { crime = true, force = opts.force, label = "wild" }
     local theme = themeFor(currentLevel)
     if WILD_FORCE.type then theme = nil end   -- forced flavor beats the region theme
     local themedPool = nil
@@ -758,7 +957,7 @@ local function spawnWildGroup(host, base)
         log("wild: GetPosition failed, skipping")
         return
     end
-    local x, y, z, radius = findGroupSpot(px, py, pz, host)
+    local x, y, z, radius = findGroupSpot(px, py, pz, host, spotOpts)
     if not x then
         log("wild: no valid spot found within", WILD_SPAWN_MIN .. "-" .. WILD_SPAWN_MAX ..
             "m (cramped interiors?), skipping this heartbeat")
@@ -797,6 +996,22 @@ local function spawnWildGroup(host, base)
     local spawned, spent, fails = 0, 0, 0
     local bossPending, leadersPending = boss, #leaderSlots
 
+    -- A delayed final-position rejection can happen after this member was registered.
+    -- Remove that guid from the group; if the last member is rejected, untrack an empty
+    -- group instead of leaving a phantom pack in the adoption/TTL logic.
+    local function rejectPlacedMember(guid)
+        for i = #group.members, 1, -1 do
+            if group.members[i] == guid then table.remove(group.members, i) end
+        end
+        if #group.members == 0 then
+            for i, tracked in ipairs(groups) do
+                if tracked == group then table.remove(groups, i) break end
+            end
+            persistGroups()
+        end
+        log("wild: group member removed after crime placement rejection:", guid)
+    end
+
     -- one member spawn + registration (jitter/equip/flags shared by both modes)
     local function spawnMember(entry, isBoss, isLeader)
         -- per-member jitter around the validated group center (WILD_CLUSTER/2 each way)
@@ -806,7 +1021,8 @@ local function spawnWildGroup(host, base)
         -- nothing from EquipMob anyway)
         local doEquip = (entry.prof ~= nil and entry.prof ~= "")
         local guid = spawnWildMob(entry, host, x + jitter, y, z + jitterZ, base, doEquip,
-                                  groupFaction, tier, isBoss, isLeader)
+                                  groupFaction, tier, isBoss, isLeader, opts.force,
+                                  rejectPlacedMember)
         if guid then
             group.members[#group.members + 1] = guid
             spawned = spawned + 1
@@ -947,9 +1163,11 @@ local function heartbeat()
     -- at the campsite the region/crime region switch to camp values even though no
     -- LevelLoaded fires; transitions are logged so the exact strings land in the log).
     local locOk, locReason, region, crime = true, "", "", ""
-    if ChaosLocationGate then
-        locOk, locReason, region, crime = ChaosLocationGate(host, currentLevel)
+    if type(ChaosLocationGate) ~= "function" then
+        wildIdle("location gate unavailable")
+        return
     end
+    locOk, locReason, region, crime = ChaosLocationGate(host, currentLevel, { anyCrime = true })
     if region ~= lastRegion then
         log("wild: region ->", region ~= "" and region or "(nil)")
         lastRegion = region
@@ -1216,8 +1434,8 @@ end
 -- one-line wild-pipeline snapshot for the !chaos_status console command (Chaos.lua):
 -- gate verdict without waiting for the next heartbeat, backoff/campers live values.
 WILD_STATUS = function ()
-    local n = 0
-    for _ in pairs(campers) do n = n + 1 end
+    local camp = campSnapshot()
+    local n = camp.campers
     local P = diffProfile()
     local lo = math.min(100, P.wild + wildMisses * P.wildStackMin)
     local hi = math.min(100, P.wild + wildMisses * P.wildStackMax)
@@ -1228,7 +1446,7 @@ WILD_STATUS = function ()
     local quiet = MonotonicMs() < campFlapUntil
         and ("camp-quiet " .. math.ceil((campFlapUntil - MonotonicMs()) / 1000) .. "s") or "-"
     return string.format(
-        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | gate %s",
+        "wild: diff %s | lvl %s | groups %d/%d | backoff %dmin | campers %d %s | region %s | crime %s | fight %s | misses %d (next %d-%d%%) | heartbeat %ds | tiers %d/%d | force %s | camp saved %s host-latch %s | gate %s",
         P.label, currentLevel, #groups, WILD_MAX_GROUPS, math.ceil(backoffMs / 60000), n, quiet,
         lastRegion ~= "" and lastRegion or "-",
         lastCrimeRegion ~= "" and lastCrimeRegion or "-",
@@ -1237,6 +1455,7 @@ WILD_STATUS = function ()
             or "pending") or "-",
         wildMisses, lo, hi, math.floor(wildHeartbeatMs() / 1000), P.tier1, P.tier2,
         #f > 0 and table.concat(f, ",") or "-",
+        tostring(camp.saved), tostring(camp.hostLatched),
         idleReason ~= "" and ("blocked: " .. idleReason) or "clear")
 end
 
@@ -1248,7 +1467,10 @@ pcall(function ()
         -- fast-travel can swap levels without TeleportedFromCamp; BUT a LevelLoaded
         -- that fires DURING camp-event flapping (load-into-camp save, re-enter camp)
         -- must not wipe a fresh latch - v3.48 obs #002 ("second camp entry resets it")
-        if MonotonicMs() >= campFlapUntil then campers = {} end
+        local campNow = MonotonicMs()
+        local campFlap = campNow < campFlapUntil
+        if campNow >= campFlapUntil then campers = {} end
+        campEvent("LevelLoaded", tostring(level) .. " flap=" .. tostring(campFlap))
         -- explicit gate verdict on EVERY level entry (owner 2026-11-02): definite
         -- proof the safe/theme patterns matched - a silently-missed pattern (like the
         -- old GOB_/UND_ that never matched any real level) shows up here immediately.
@@ -1291,6 +1513,7 @@ pcall(function ()
         campers[charKey(char)] = true
         campFlapUntil = MonotonicMs() + WILD_CAMP_QUIET_MS
         setAtCampVar(true)   -- v3.48.2: persist so a save made at camp restores camped
+        campEvent("ToCamp", char)
         log("wild: at CAMP (", tostring(char) .. ") - spawns + aggro paused")
     end)
     Ext.Osiris.RegisterListener("TeleportedFromCamp", 1, "after", function (char)
@@ -1305,10 +1528,12 @@ pcall(function ()
             log("wild: host LEFT CAMP - quiet ~", WILD_CAMP_QUIET_MS / 1000 ..
                 "s (wake/transition grace)")
         end
+        campEvent("FromCamp", char)
         if next(campers) == nil then log("wild: camp done - world active again") end
     end)
     Ext.Events.SessionLoaded:Subscribe(function ()
         sessionLoadedMs = MonotonicMs()
+        campEvent("SessionLoaded", tostring(sessionLoadedMs))
         -- v3.48.2: a save made AT CAMP loads without any camp events - restore the
         -- latch from the persisted modvar. The flap window also protects the latch
         -- from the LevelLoaded reset that follows SessionLoaded.
@@ -1326,6 +1551,7 @@ pcall(function ()
                                 delay / 1000 .. "s) - spawns + aggro paused")
                         end
                     end
+                    campEvent("Restore+" .. delay, "timer")
                 end)
             end
         end
@@ -1351,6 +1577,121 @@ end)
 --                                  Humanoid/Undead/Fiend; overrides region theme,
 --                                  forces evil packs -> Humanoid = TEAM-mode squads)
 --   !chaos_force tier 2         -> force the squad tier (1/2/3)
+-- Read-only obs #048 camp/load witness. The trail is session-local and bounded;
+-- this command never writes the ModVar or changes the camp latch.
+Ext.RegisterConsoleCommand("chaos_camp", function ()
+    local s = campSnapshot()
+    log(string.format(
+        "camp: saved=%s host=%s hostKey=%s hostLatched=%s campers=%d quiet=%ds sinceLoad=%ds",
+        tostring(s.saved), tostring(s.host), tostring(s.hostKey), tostring(s.hostLatched),
+        s.campers, math.floor(s.quietMs / 1000),
+        s.sinceLoadMs >= 0 and math.floor(s.sinceLoadMs / 1000) or -1))
+    if #campEventLog == 0 then
+        log("camp: event trail empty (no camp/load events this session)")
+        return
+    end
+    for _, entry in ipairs(campEventLog) do log("camp: trail", entry) end
+end)
+
+-- Read-only obs #049 crime-point witness. No argument checks the host position;
+-- `!chaos_crimeprobe x y z` checks one exact point instead. The output compares the
+-- character-scoped crime read with live trigger geometry so the API can be validated
+-- before any candidate-point gate relies on it. Nothing is spawned, deleted or written.
+-- Console arguments are strings; accept negative values and a quoted/comma-separated
+-- coordinate form as well as the ordinary three-argument form.
+local function crimeProbeCoordinates(...)
+    local raw = { ... }
+    if raw[1] == "chaos_crimeprobe" then table.remove(raw, 1) end
+    local tokens = {}
+    for _, value in ipairs(raw) do
+        if value ~= nil then
+            for token in tostring(value):gmatch("[^,%s]+") do
+                tokens[#tokens + 1] = token
+            end
+        end
+    end
+    if #tokens == 0 then return nil end
+    if #tokens ~= 3 then return nil, nil, nil, "usage" end
+    local coords = {}
+    for i = 1, 3 do
+        coords[i] = tonumber(tokens[i])
+        if coords[i] == nil then return nil, nil, nil, "usage" end
+    end
+    return coords[1], coords[2], coords[3]
+end
+
+-- Read-only TriggerArea witness for the next candidate-safety design. The component
+-- contains the engine's physics shape and bounds; dump it rather than guessing its
+-- Lua representation. All access is guarded: an absent component or a serialization
+-- failure is evidence about the probe, not a reason to change spawning or throw.
+local function crimeAreaDump(handle)
+    local okArea, area = pcall(function () return handle.TriggerArea end)
+    if not okArea then return "TriggerArea read failed: " .. tostring(area) end
+    -- type() only: an SE object's __eq metamethod can fault on == nil (GOTCHAS 2).
+    if type(area) == "nil" then return "TriggerArea absent" end
+    local okDump, dump = pcall(function () return Ext.DumpExport(area) end)
+    if not okDump then return "TriggerArea dump failed: " .. tostring(dump) end
+    if type(dump) ~= "string" then return "TriggerArea dump returned " .. type(dump) end
+    return dump
+end
+
+Ext.RegisterConsoleCommand("chaos_crimeprobe", function (...)
+    local px, py, pz, coordError = crimeProbeCoordinates(...)
+    if coordError then
+        log("crimeprobe: usage - !chaos_crimeprobe [x y z]")
+        return
+    end
+    local explicit = px ~= nil
+    local okH, host = pcall(Osi.GetHostCharacter)
+    if not okH or not host or host == "" then
+        log("crimeprobe: no host character")
+        return
+    end
+    if not explicit then
+        local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
+        if not okP or type(hx) ~= "number" or type(hy) ~= "number" or type(hz) ~= "number" then
+            log("crimeprobe: host position unreadable")
+            return
+        end
+        px, py, pz = hx, hy, hz
+    end
+    local okC, hostCrime = pcall(Osi.CharacterGetCrimeRegion, host)
+    if not okC or type(hostCrime) ~= "string" then hostCrime = "" end
+    local triggers, err, skipped = crimeTriggerList()
+    if not triggers then
+        log("crimeprobe: trigger enumeration unavailable -", err)
+        return
+    end
+    local hits, pointErrors = crimePointHits(px, py, pz, triggers)
+    if not hits then
+        log("crimeprobe: point test unavailable -", pointErrors)
+        return
+    end
+    log(string.format(
+        "crimeprobe: %s pos=(%.1f, %.1f, %.1f) hostCrime=%s triggers=%d skipped=%d hits=%d errors=%d",
+        explicit and "point" or "host", px, py, pz,
+        hostCrime ~= "" and hostCrime or "(nil)", #triggers, skipped, #hits, pointErrors))
+    for i, trigger in ipairs(triggers) do
+        if i <= 12 then
+            log("crimeprobe: trigger", trigger.id, "region=",
+                trigger.region ~= "" and trigger.region or "<empty>")
+            log("crimeprobe: area", trigger.id, crimeAreaDump(trigger.handle))
+        end
+    end
+    if #triggers > 12 then log("crimeprobe: trigger list truncated after 12") end
+    for _, trigger in ipairs(hits) do
+        log("crimeprobe: INSIDE", trigger.id, "region=",
+            trigger.region ~= "" and trigger.region or "<empty>")
+    end
+    if #hits == 0 then
+        if pointErrors == 0 then
+            log("crimeprobe: OUTSIDE all crime triggers")
+        else
+            log("crimeprobe: NO CONFIRMED HIT - point reads unconfirmed")
+        end
+    end
+end)
+
 -- v3.105 the convenience readout the owner asked for: "how many are up, and where?" One line
 -- per tracked pack (alive/total, type, faction, map coords, distance from the host, which
 -- clock will end it). The same total sits in `!chaos_status` as `groups N/3`.

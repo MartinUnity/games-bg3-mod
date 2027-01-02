@@ -14,10 +14,14 @@ Drives the REAL Server/Common.lua against a stubbed Ext/Osi world and checks:
     rejection, bounded read-only verification (never RemoveStatus), and the SpawnNames +
     probed-ledger load sweep with realtime backend retries and stale-entity filtering;
     packed guard wiring and ownership-gated discovery checks
+  - obs047 applyShadowCurseGuard: exact SCL_ matching, permanent five-status immunity,
+    active/applied dedup, no RemoveStatus, bounded 500 ms/2 s verification with at most
+    one repair apply, read/apply failure handling, packed boost coverage and all three
+    gameplay spawn-site wirings
   - parse check of the modified Chaos.lua / Wild.lua / Nemesis.lua (load() only)
 
-Usage: /tmp/opencode/luachk/bin/python3 tools/sim_hp_gates.py [Common.lua path]
-       (default: the repo working-tree copy; pass a path to test a branch copy)
+Usage: /tmp/opencode/luachk/bin/python3 tools/sim_hp_gates.py [Common.lua path] [CHAOS_Boosts.txt path]
+       (defaults: repo working-tree copies; pass paths to test branch/mutation copies)
 """
 import os
 import re
@@ -33,6 +37,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(TARGET))) if os.path.isab
 LUA_DIR = os.path.join(ROOT, "mods/chaos-reinforcements/Mods/ChaosReinforcements/"
                              "ScriptExtender/Lua/Server") if not os.path.isabs(TARGET) \
     else os.path.dirname(TARGET)
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOOSTS_TARGET = sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO_ROOT,
+    "mods/chaos-reinforcements/Public/ChaosReinforcements/Stats/Generated/Data/CHAOS_Boosts.txt")
 
 LUA = lupa.LuaRuntime(unpack_returned_tuples=True)
 
@@ -472,8 +479,7 @@ def main():
           "pcall(SweepHumanoidHpGuards, \"load\")" in common_src)
     check("combat discovery guards ONLY our tagged spawns",
           "if isOurs(g) then applyHumanoidHpGuard(g, t == \"Humanoid\") end" in chaos_src)
-    boosts_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "mods/chaos-reinforcements/Public/ChaosReinforcements/Stats/Generated/Data/CHAOS_Boosts.txt")
+    boosts_path = BOOSTS_TARGET
     boosts_src = open(boosts_path, encoding="utf-8").read()
     check("packed guard uses the proven StatusImmunity boost",
           re.search(r'new entry "CHAOS_HUMANOID_HP_GUARD".*?using "DIFFICULTY".*?'
@@ -709,6 +715,216 @@ def main():
               and gg.simAppliedCount() == 1)   # only the earlier recovery application
     else:
         check("pre-fix discriminator: load sweep behavior", False)
+
+    # ---- obs047: Act 2 Shadow Curse immunity guard -----------------------------
+    # Offline proof covers the real helper's decisions and the packed immunity list.
+    # Engine clearance/reapplication prevention remains an explicit live-test item.
+    scl_guard_available = lua("type(applyShadowCurseGuard)") == "function"
+    check("applyShadowCurseGuard exists (pre-fix discriminator)", scl_guard_available)
+    curse_statuses = ("SCL_SHADOW_CURSE", "SCL_SHADOW_CURSE_1", "SCL_SHADOW_CURSE_2",
+                      "SCL_SHADOW_CURSE_3", "SCL_SHADOW_CURSE_4")
+    guard_match = re.search(r'new entry "CHAOS_SCL_CURSE_GUARD"(.*?)(?=\r?\nnew entry |\Z)',
+                            boosts_src, re.S)
+    check("packed CHAOS_SCL_CURSE_GUARD status exists", guard_match is not None)
+    guard_block = guard_match.group(1) if guard_match else ""
+    boost_lines = re.findall(r'data "Boosts" "([^"]*)"', guard_block)
+    check("SCL guard has exactly one Boosts row", len(boost_lines) == 1,
+          f"rows={len(boost_lines)}")
+    curse_boosts = boost_lines[0] if boost_lines else ""
+    for status in curse_statuses:
+        check(f"packed SCL guard immunizes {status}",
+              f"StatusImmunity({status})" in curse_boosts)
+    check("packed SCL guard has exactly the five targeted immunities",
+          curse_boosts.count("StatusImmunity(") == 5,
+          f"count={curse_boosts.count('StatusImmunity(')}")
+    check("packed SCL guard leaves area/undead/moonshield/tag mechanics untouched",
+          all(token not in curse_boosts for token in
+              ("SCL_AREA", "UNDEAD", "MOONSHIELD", "ACT2_SHADOW_CURSE_IMMUNE")))
+    check("packed SCL guard preserves proven hidden-flag inheritance",
+          'using "DIFFICULTY"' in guard_block
+          and 'data "StatusPropertyFlags"' not in guard_block)
+
+    wiring = {"Chaos.lua": ("created", chaos_src)}
+    for name in ("Wild.lua", "Nemesis.lua"):
+        path = os.path.join(os.path.dirname(TARGET) if os.path.isabs(TARGET) else LUA_DIR, name)
+        src = open(path, encoding="utf-8").read() if os.path.isfile(path) else ""
+        wiring[name] = ("mob", src)
+    for name, (var, src) in wiring.items():
+        needle = f"applyShadowCurseGuard({var}, currentLevel)"
+        check(f"{name} gameplay spawn applies the SCL guard exactly once",
+              src.count(needle) == 1, f"count={src.count(needle)}")
+        pos = src.find(needle)
+        if name == "Chaos.lua":
+            later = src.find("Osi.SetHostileAndEnterCombat", pos) if pos >= 0 else -1
+            check("Chaos.lua applies the guard before hostility", pos >= 0 and later > pos)
+        else:
+            later = src.find("Osi.AppearAtPosition", pos) if pos >= 0 else -1
+            check(f"{name} applies the guard before placement", pos >= 0 and later > pos)
+
+    if not scl_guard_available:
+        check("pre-fix discriminator: SCL spawn receives the immunity guard", False)
+        check("pre-fix discriminator: non-SCL spawn remains untouched", False)
+    else:
+        # Level matching is exact and case-sensitive; near-misses must not leak the guard.
+        for index, (label, literal) in enumerate((
+                ("WLD", "'WLD_Main_A'"), ("tutorial", "'TUT_Test'"),
+                ("missing underscore", "'SCL'"), ("prefixed", "'XSCL_Main_A'"),
+                ("lowercase", "'scl_main_a'"), ("nil", "nil"))):
+            gg.simResetApplied()
+            gg.simResetRemoved()
+            result = lua(f"applyShadowCurseGuard('scl-off-{index}', {literal})")
+            check(f"non-SCL {label} is a no-op",
+                  result is False and gg.simAppliedCount() == 0
+                  and lua("simRemovedCount()") == 0)
+
+        # Existing active/applied curse rows must not suppress protection. The stub does
+        # not pretend to prove engine clearance; it verifies the real helper still applies
+        # the packed immunity guard and never takes the unsafe RemoveStatus route.
+        gg.simHas("sclmob", "SCL_SHADOW_CURSE_4", True)
+        gg.simApplied("sclmob", "SCL_SHADOW_CURSE", True)
+        gg.simResetApplied()
+        gg.simResetRemoved()
+        t_scl = lua("simTimerCount()")
+        result = lua("applyShadowCurseGuard('sclmob', 'SCL_Main_A')")
+        check("SCL spawn with existing curse receives one guard",
+              result is True and gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_SCL_CURSE_GUARD",
+              f"result={result} applied={gg.simAppliedCount()}")
+        check("SCL guard is permanent and self-caused",
+              lua("rec.applied[#rec.applied].duration") == -1
+              and lua("rec.applied[#rec.applied].force") == 1
+              and lua("rec.applied[#rec.applied].cause") == "sclmob")
+        check("SCL guard uses no RemoveStatus and arms one +500ms readback",
+              lua("simRemovedCount()") == 0 and lua("simTimerCount()") == t_scl + 1
+              and lua("rec.timers[#rec.timers].kind") == "realtime"
+              and lua("rec.timers[#rec.timers].ms") == 500)
+        result = lua("applyShadowCurseGuard('sclmob', 'SCL_Main_A')")
+        check("HasAppliedStatus suppresses a duplicate settling guard",
+              result is False and gg.simAppliedCount() == 1)
+        gg.simApplied("sclmob", "CHAOS_SCL_CURSE_GUARD", False)
+        gg.simHas("sclmob", "CHAOS_SCL_CURSE_GUARD", True)
+        result = lua("applyShadowCurseGuard('sclmob', 'SCL_Main_A')")
+        check("HasActiveStatus suppresses a duplicate active guard",
+              result is False and gg.simAppliedCount() == 1)
+
+        # Successful first readback: guard active/applied and every curse route absent.
+        gg.simHas("sclmob", "SCL_SHADOW_CURSE_4", False)
+        gg.simApplied("sclmob", "SCL_SHADOW_CURSE", False)
+        gg.simApplied("sclmob", "CHAOS_SCL_CURSE_GUARD", True)
+        gg.simHas("sclmob", "CHAOS_SCL_CURSE_GUARD", True)
+        log_mark = len(logtext())
+        t_verified = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")
+        check("first readback verifies guard and all five curse statuses absent",
+              "scl curse guard verified:" in logtext()[log_mark:]
+              and "sclmob" in logtext()[log_mark:]
+              and lua("simTimerCount()") == t_verified
+              and lua("simRemovedCount()") == 0)
+
+        gg.simResetApplied()
+        nil_result = lua("applyShadowCurseGuard(nil, 'SCL_Main_A')")
+        empty_result = lua("applyShadowCurseGuard('', 'SCL_Main_A')")
+        check("missing GUIDs never apply the guard",
+              nil_result is False and empty_result is False and gg.simAppliedCount() == 0)
+
+        # Status-read failures must not disable a beneficial guard; apply failures are
+        # contained and logged rather than escaping into the spawn path.
+        LUA.execute("""originalSclHasApplied = Osi.HasAppliedStatus
+        originalSclHasActive = Osi.HasActiveStatus
+        Osi.HasAppliedStatus = function () error('sim applied-read failure') end
+        Osi.HasActiveStatus = function () error('sim active-read failure') end""")
+        gg.simResetApplied()
+        result = lua("applyShadowCurseGuard('scl-read-fail', 'SCL_Main_A')")
+        LUA.execute("""Osi.HasAppliedStatus = originalSclHasApplied
+        Osi.HasActiveStatus = originalSclHasActive""")
+        check("status-read failures still allow the protective guard",
+              result is True and gg.simAppliedCount() == 1
+              and gg.simLastAppliedStatus() == "CHAOS_SCL_CURSE_GUARD")
+        t_apply_fail = lua("simTimerCount()")
+        LUA.execute("""originalSclApply = Osi.ApplyStatus
+        Osi.ApplyStatus = function () error('sim apply failure') end""")
+        gg.simResetApplied()
+        result = lua("applyShadowCurseGuard('scl-apply-fail', 'SCL_Main_A')")
+        LUA.execute("Osi.ApplyStatus = originalSclApply")
+        check("apply failure is contained, logged, and arms no timer",
+              result is False and gg.simAppliedCount() == 0
+              and lua("simTimerCount()") == t_apply_fail
+              and "scl curse guard apply threw" in logtext())
+
+        # Confirmed absent guard: one repair apply, then a successful final read.
+        gg.simResetApplied()
+        lua("applyShadowCurseGuard('scl-repair', 'SCL_Main_A')")
+        gg.simApplied("scl-repair", "CHAOS_SCL_CURSE_GUARD", False)
+        gg.simHas("scl-repair", "CHAOS_SCL_CURSE_GUARD", False)
+        log_mark = len(logtext())
+        lua("rec.timers[#rec.timers].fn()")
+        check("confirmed missing guard gets exactly one repair apply",
+              gg.simAppliedCount() == 2
+              and lua("rec.timers[#rec.timers].ms") == 2000
+              and "scl curse guard repair apply sent" in logtext()[log_mark:])
+        gg.simHas("scl-repair", "CHAOS_SCL_CURSE_GUARD", True)
+        log_mark = len(logtext())
+        t_repair_final = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")
+        check("repair final read verifies and stops without another apply",
+              gg.simAppliedCount() == 2 and lua("simTimerCount()") == t_repair_final
+              and "scl curse guard verified:" in logtext()[log_mark:])
+
+        # Guard active but a damaging stack is still present: one repair is allowed.
+        gg.simResetApplied()
+        lua("applyShadowCurseGuard('scl-curse-repair', 'SCL_Main_A')")
+        gg.simHas("scl-curse-repair", "CHAOS_SCL_CURSE_GUARD", True)
+        gg.simHas("scl-curse-repair", "SCL_SHADOW_CURSE_4", True)
+        lua("rec.timers[#rec.timers].fn()")
+        check("confirmed curse presence triggers one repair despite active guard",
+              gg.simAppliedCount() == 2 and lua("rec.timers[#rec.timers].ms") == 2000)
+        gg.simHas("scl-curse-repair", "SCL_SHADOW_CURSE_4", False)
+        lua("rec.timers[#rec.timers].fn()")
+        check("curse repair final read stops at two total applies",
+              gg.simAppliedCount() == 2)
+
+        # Uncertain reads schedule another read but never a blind duplicate apply.
+        gg.simResetApplied()
+        lua("applyShadowCurseGuard('scl-uncertain', 'SCL_Main_A')")
+        LUA.execute("""originalSclHasApplied = Osi.HasAppliedStatus
+        originalSclHasActive = Osi.HasActiveStatus
+        Osi.HasAppliedStatus = function () error('sim applied-read failure') end
+        Osi.HasActiveStatus = function () error('sim active-read failure') end""")
+        lua("rec.timers[#rec.timers].fn()")
+        LUA.execute("""Osi.HasAppliedStatus = originalSclHasApplied
+        Osi.HasActiveStatus = originalSclHasActive""")
+        check("uncertain first read does not blindly reapply",
+              gg.simAppliedCount() == 1 and lua("rec.timers[#rec.timers].ms") == 2000)
+        gg.simHas("scl-uncertain", "CHAOS_SCL_CURSE_GUARD", True)
+        log_mark = len(logtext())
+        lua("rec.timers[#rec.timers].fn()")
+        check("uncertain read recovers on the final read without repair",
+              gg.simAppliedCount() == 1
+              and "scl curse guard verified:" in logtext()[log_mark:])
+
+        # Persistent absence warns on the second read and stops: two applies maximum.
+        gg.simResetApplied()
+        lua("applyShadowCurseGuard('scl-warn', 'SCL_Main_A')")
+        gg.simApplied("scl-warn", "CHAOS_SCL_CURSE_GUARD", False)
+        gg.simHas("scl-warn", "CHAOS_SCL_CURSE_GUARD", False)
+        lua("rec.timers[#rec.timers].fn()")   # first read -> one repair
+        gg.simApplied("scl-warn", "CHAOS_SCL_CURSE_GUARD", False)
+        gg.simHas("scl-warn", "CHAOS_SCL_CURSE_GUARD", False)
+        log_mark = len(logtext())
+        t_warning = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")   # final read -> WARNING, no third apply/timer
+        check("persistent failure warns and stops after two reads/applies",
+              gg.simAppliedCount() == 2 and lua("simTimerCount()") == t_warning
+              and "scl curse guard WARNING: not verified after two readbacks:" in logtext()[log_mark:])
+
+        # Dead actors are left to ordinary corpse/cleanup handling.
+        gg.simResetApplied()
+        lua("applyShadowCurseGuard('scl-dead', 'SCL_Main_A')")
+        gg.simDead("scl-dead", True)
+        t_dead = lua("simTimerCount()")
+        lua("rec.timers[#rec.timers].fn()")
+        check("dead actor verification stops without repair or another timer",
+              gg.simAppliedCount() == 1 and lua("simTimerCount()") == t_dead)
 
     # ---- summary ---------------------------------------------------------------
     failed = [r for r in results if not r[1]]

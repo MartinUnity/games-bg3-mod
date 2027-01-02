@@ -98,7 +98,7 @@ DRESSED = {
                 "label": "EQ-UNDERWEAR",
                 "short": "HalflingTeamEqUnderwear",
                 "stats": "CHAOST_fighter_dual_L8",
-                "cvrid": "e682cca7-3c57-475a-66a2-e7e4d1726afe",  # current Guard melee body
+                "cvrid": "e682cca7-3c57-475a-66a2-e7e4d1726afe",  # frozen pre-obs056 Guard body control
                 "equipment": "EQ_Underwear_Halflings",
                 "note": "obs028 probe only: same CHAOST body/stats + spawn-time underwear Equipment",
             },
@@ -1549,6 +1549,240 @@ DRESSED = {
     },
 }
 
+# obs056 (2027-01-02) - append-only probe ladders for the selective CHAOST donor patch.
+# These are deliberately NOT in DRESSED: two bases already have frozen obs029 H2 ladders, and a
+# dict keyed by base id cannot hold a second ladder without replacing it. Every entry is probe-only
+# (no pool), keeps the original parent and real stats, and is appended after all existing filters.
+# No female production mapping is promoted here; the player trailer and complete Harper root are
+# intentionally absent. OLD controls and inherited/cleared pairs isolate body vs VisualTemplate.
+APPEND_DRESSED = [
+    ("CHAOST_wizard_L8_halfelf_m_a5269fa0-9cbc-5969-97cf-afb506f5fca0", {
+        "nm": "H3HalfElfMCaster",
+        "variants": [
+            {"label": "OLD", "short": "H3HalfElfMCasterOld", "stats": "CHAOST_wizard_L8",
+             "cvrid": "f87255bc-40a8-a7ec-efd4-a650181719d9",
+             "note": "obs056 probe only: original half-elf caster body on the original CHAOST parent"},
+            {"label": "CITYWATCH", "short": "H3HalfElfMCasterCitywatch", "stats": "CHAOST_wizard_L8",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91",
+             "note": "obs056 probe only: complete city-watch body with inherited VisualTemplate; caster production unchanged"},
+            {"label": "CITYWATCH-CLEAR", "short": "H3HalfElfMCasterCitywatchClear", "stats": "CHAOST_wizard_L8",
+             "cvrid": "c352110b-1462-c45e-5697-dc244e948a91", "visual": "",
+             "note": "obs056 probe only: same city-watch body with VisualTemplate cleared to isolate the body effect"},
+        ],
+    }),
+    ("CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2", {
+        "nm": "H3HalflingMRanged",
+        "variants": [
+            {"label": "OLD", "short": "H3HalflingMRangedOld", "stats": "CHAOST_ranger_L8",
+             "cvrid": "9e36debd-d0de-08bc-dac8-884d75c8f078",
+             "note": "obs056 probe only: original halfling ranged body; frozen obs029 H2 ladder is unchanged"},
+            {"label": "REFUGEE", "short": "H3HalflingMRangedRefugee", "stats": "CHAOST_ranger_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs056 probe only: proven melee refugee body reached on the ranged CHAOST parent"},
+            {"label": "REFUGEE-CLEAR", "short": "H3HalflingMRangedRefugeeClear", "stats": "CHAOST_ranger_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
+             "note": "obs056 probe only: refugee body with VisualTemplate cleared for the inherited/cleared control"},
+            {"label": "HARPER", "short": "H3HalflingMRangedHarper", "stats": "CHAOST_ranger_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs056 probe only: owner-eyed Harper pool body as a ranged-role alternative; not a promotion"},
+        ],
+    }),
+    ("CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3", {
+        "nm": "H3HalflingMCaster",
+        "variants": [
+            {"label": "OLD", "short": "H3HalflingMCasterOld", "stats": "CHAOST_wizard_L8",
+             "cvrid": "91d0c768-02d0-054d-ed11-231ddb33292e",
+             "note": "obs056 probe only: original halfling caster body; frozen obs029 H2 ladder is unchanged"},
+            {"label": "REFUGEE", "short": "H3HalflingMCasterRefugee", "stats": "CHAOST_wizard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs056 probe only: proven melee refugee body reached on the caster CHAOST parent"},
+            {"label": "REFUGEE-CLEAR", "short": "H3HalflingMCasterRefugeeClear", "stats": "CHAOST_wizard_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
+             "note": "obs056 probe only: refugee body with VisualTemplate cleared for the inherited/cleared control"},
+            {"label": "HARPER", "short": "H3HalflingMCasterHarper", "stats": "CHAOST_wizard_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs056 probe only: owner-eyed Harper pool body as a caster-role alternative; not a promotion"},
+        ],
+    }),
+    ("HalfElves_Female_High_Guard_Melee_772eb5f4-f9a3-480e-90b1-25b0ba107a44", {
+        "nm": "H3HalfElfFMelee",
+        "variants": [
+            {"label": "OLD", "short": "H3HalfElfFMeleeOld", "stats": "HalfElf_Melee",
+             "cvrid": "80ef47f8-58e4-a6f0-e19a-45cd2895187f",
+             "note": "obs056 probe only: original high-elf female guard body has no Underwear slot"},
+            {"label": "HIGHCIV", "short": "H3HalfElfFMeleeHighciv", "stats": "HalfElf_Melee",
+             "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a",
+             "note": "obs056 probe only: high-elf female civilian body with Underwear; original parent and real melee stats"},
+            {"label": "HIGHCIV-CLEAR", "short": "H3HalfElfFMeleeHighcivClear", "stats": "HalfElf_Melee",
+             "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a", "visual": "",
+             "note": "obs056 probe only: same high civilian body with VisualTemplate cleared"},
+            {"label": "DROWCIV", "short": "H3HalfElfFMeleeDrowciv", "stats": "HalfElf_Melee",
+             "cvrid": "28ba06b8-741e-349a-da9d-b0c130796b6e",
+             "note": "obs056 probe only: drow female civilian body with Underwear as a cross-subrace candidate"},
+            {"label": "DROW-CONTROL", "short": "H3HalfElfFMeleeDrowControl", "stats": "HalfElf_Melee",
+             "cvrid": "c88abef0-86fa-904f-36cd-8985151318b4",
+             "note": "obs056 probe only: statically complete drow female body as a control on the high-elf parent"},
+        ],
+    }),
+    ("HalfElves_Female_High_Guard_Caster_798ee8f7-358e-4664-89dd-38cba4743ea3", {
+        "nm": "H3HalfElfFCaster",
+        "variants": [
+            {"label": "OLD", "short": "H3HalfElfFCasterOld", "stats": "HalfElf_Caster",
+             "cvrid": "69eec15b-8b91-2b8f-4056-223ecf1bbd14",
+             "note": "obs056 probe only: original high-elf female caster body has no Underwear slot"},
+            {"label": "HIGHCIV", "short": "H3HalfElfFCasterHighciv", "stats": "HalfElf_Caster",
+             "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a",
+             "note": "obs056 probe only: high civilian candidate reached on the female caster pool root"},
+            {"label": "DROW-CONTROL", "short": "H3HalfElfFCasterDrowControl", "stats": "HalfElf_Caster",
+             "cvrid": "c88abef0-86fa-904f-36cd-8985151318b4",
+             "note": "obs056 probe only: complete drow female control on the high-elf caster parent"},
+        ],
+    }),
+    ("BASE_Halflings_4ee6c70a-510b-4b4f-915a-0218fa444f4d", {
+        "nm": "H3HalflingBase",
+        "variants": [
+            {"label": "OLD", "short": "H3HalflingBaseOld", "stats": "Halfling_Commoner",
+             "cvrid": "13b8a6c9-8b6d-c374-a17f-96e801ef6b18",
+             "note": "obs056 probe only: original BASE_Halflings body on its own commoner root"},
+            {"label": "REFUGEE", "short": "H3HalflingBaseRefugee", "stats": "Halfling_Commoner",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs056 probe only: refugee candidate on the previously unmapped base pool root"},
+            {"label": "REFUGEE-CLEAR", "short": "H3HalflingBaseRefugeeClear", "stats": "Halfling_Commoner",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
+             "note": "obs056 probe only: base-root refugee candidate with VisualTemplate cleared"},
+            {"label": "HARPER", "short": "H3HalflingBaseHarper", "stats": "Halfling_Commoner",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs056 probe only: Harper alternative on the base root; no live mapping"},
+        ],
+    }),
+    ("Halflings_Male_FlamingFist_Caster_c3bd4282-766d-401f-86d4-415182420ac1", {
+        "nm": "H3HalflingMFlamingFistCaster",
+        "variants": [
+            {"label": "OLD", "short": "H3HalflingMFlamingFistCasterOld", "stats": "Halfling_Caster",
+             "cvrid": "9527c9d2-9c3c-278e-a236-bc88c7dae076",
+             "note": "obs056 probe only: original Flaming Fist caster body and inherited native equipment"},
+            {"label": "REFUGEE", "short": "H3HalflingMFlamingFistCasterRefugee", "stats": "Halfling_Caster",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs056 probe only: refugee candidate on the unmapped male pool caster root"},
+            {"label": "REFUGEE-CLEAR", "short": "H3HalflingMFlamingFistCasterRefugeeClear", "stats": "Halfling_Caster",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", "visual": "",
+             "note": "obs056 probe only: pool-caster refugee candidate with VisualTemplate cleared"},
+            {"label": "HARPER", "short": "H3HalflingMFlamingFistCasterHarper", "stats": "Halfling_Caster",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs056 probe only: Harper alternative on the pool caster root; no live mapping"},
+        ],
+    }),
+]
+
+# obs057 (2027-01-02) - paired-portrait follow-ups for the owner's clothing-only picks.
+# Keep these in a separate list so the obs056 H3 controls remain byte-identical. Every entry is
+# probe-only (no pool), keeps the original parent and real stats, and adds only the vanilla donor's
+# paired Icon + GeneratePortrait to the corresponding H3 body/VisualTemplate shape. No production
+# mapping is promoted.
+APPEND_PORTRAIT_DRESSED = [
+    ("CHAOST_wizard_L8_halfelf_m_a5269fa0-9cbc-5969-97cf-afb506f5fca0", {
+        "nm": "H4HalfElfMCasterPortrait",
+        "variants": [
+            {"label": "CITYWATCH-PORTRAIT", "short": "H4HalfElfMCasterCitywatchPortrait",
+             "stats": "CHAOST_wizard_L8", "cvrid": "c352110b-1462-c45e-5697-dc244e948a91",
+             "icon": "c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)",
+             "generate_portrait": "Icon_HalfElf_Male",
+             "note": "obs057 probe only: CITYWATCH clothing pick + exact QUEST_END_HalfElves_Male_CityWatch_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2", {
+        "nm": "H4HalflingMRangedPortrait",
+        "variants": [
+            {"label": "HARPER-PORTRAIT", "short": "H4HalflingMRangedHarperPortrait",
+             "stats": "CHAOST_ranger_L8", "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "icon": "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)",
+             "generate_portrait": "Icon_Halfling_Male",
+             "note": "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3", {
+        "nm": "H4HalflingMCasterPortrait",
+        "variants": [
+            {"label": "HARPER-PORTRAIT", "short": "H4HalflingMCasterHarperPortrait",
+             "stats": "CHAOST_wizard_L8", "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "icon": "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)",
+             "generate_portrait": "Icon_Halfling_Male",
+             "note": "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("HalfElves_Female_High_Guard_Melee_772eb5f4-f9a3-480e-90b1-25b0ba107a44", {
+        "nm": "H4HalfElfFMeleePortrait",
+        "variants": [
+            {"label": "HIGHCIV-PORTRAIT", "short": "H4HalfElfFMeleeHighcivPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a",
+             "icon": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)",
+             "generate_portrait": "Icon_HalfElf_Female",
+             "note": "obs057 probe only: inherited HIGHCIV control + exact HalfElves_Female_High_Civilian portrait pair; original parent/stats"},
+            {"label": "HIGHCIV-CLEAR-PORTRAIT", "short": "H4HalfElfFMeleeHighcivClearPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a", "visual": "",
+             "icon": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)",
+             "generate_portrait": "Icon_HalfElf_Female",
+             "note": "obs057 probe only: HIGHCIV-CLEAR clothing pick + exact female-civilian portrait pair; original parent/stats"},
+            {"label": "DROW-CONTROL-PORTRAIT", "short": "H4HalfElfFMeleeDrowControlPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "c88abef0-86fa-904f-36cd-8985151318b4",
+             "icon": "c88abef0-86fa-904f-36cd-8985151318b4-_(Icon_Drow_Female)",
+             "generate_portrait": "Icon_Drow_Female",
+             "note": "obs057 probe only: DROW-CONTROL alternative + exact BASE_HalfElves_Female_Drow portrait pair; original parent/stats"},
+        ],
+    }),
+]
+
+# obs061 (2027-01-02) - exact-production-root HARPER A/B/A probes. Each minted child uses the
+# failed production root itself as parent, so level/stats/Icon/DisplayName inherit from that root;
+# mint re-emits the standard CHAOS_Spawn tag (the only tag on these roots today). REFUGEE-CONTROL
+# duplicates the current donor to isolate minted-child inheritance; HARPER
+# changes only CVRID. No pool/live mapping, parent override, VisualTemplate, Equipment or portrait
+# change is allowed here. This is probe-only and does not promote any of the 103 production roots.
+APPEND_EXACT_ROOT_DRESSED = [
+    ("CHAOST_druid_shifter_L11_halfling_m_d74818c9-93e4-5360-9eef-fca52516630c", {
+        "nm": "H5DruidShifterL11",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5DruidShifterL11RefugeeControl",
+             "stats": "CHAOST_druid_shifter_L11",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5DruidShifterL11Harper",
+             "stats": "CHAOST_druid_shifter_L11",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+    ("CHAOST_fighter_dual_L11_halfling_m_39a0ed84-eb81-502f-934c-ea3b0cf0c955", {
+        "nm": "H5FighterDualL11",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5FighterDualL11RefugeeControl",
+             "stats": "CHAOST_fighter_dual_L11",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5FighterDualL11Harper",
+             "stats": "CHAOST_fighter_dual_L11",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+    ("CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6", {
+        "nm": "H5FighterBruteL8",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5FighterBruteL8RefugeeControl",
+             "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5FighterBruteL8Harper",
+             "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+]
+
+ALL_APPEND_DRESSED = (APPEND_DRESSED + APPEND_PORTRAIT_DRESSED
+                      + APPEND_EXACT_ROOT_DRESSED)
+
 # Curated dead ends (live verdicts): keep so nobody re-tries a body resource that cannot work.
 BAD_DONORS = {
     "9101c480-db65-8ab3-0992-e21f8bdb9af7": "Cazador's body on a BASE vampire parent -> bare head only",
@@ -1588,7 +1822,11 @@ def mint(name, parent, spec):
 
 
 def main() -> int:
-    for entry in DRESSED.values():
+    for _, entry in ALL_APPEND_DRESSED:
+        if entry.get("pool") or any("look" in v for v in entry["variants"]):
+            print(f"FAIL: append probe '{entry['nm']}' must be a plain probe-only ladder (no pool/look)")
+            return 1
+    for entry in list(DRESSED.values()) + [e for _, e in ALL_APPEND_DRESSED]:
         labels = [v["label"] for v in entry["variants"]]
         if entry.get("pool") and entry["pool"] not in labels:
             print(f"FAIL: pool variant '{entry['pool']}' is not in the ladder {labels}")
@@ -1610,7 +1848,8 @@ def main() -> int:
 
     # one MapKey per template: a repeated `short` would mint two nodes with the same uuid5 and the
     # game keeps one - a silently missing body.
-    shorts = [v["short"] for e in DRESSED.values() for v in e["variants"]]
+    shorts = [v["short"] for e in list(DRESSED.values()) + [e for _, e in ALL_APPEND_DRESSED]
+              for v in e["variants"]]
     dupes = {s for s in shorts if shorts.count(s) > 1}
     if dupes:
         print(f"FAIL: duplicate variant name(s) -> colliding MapKeys: {sorted(dupes)}")
@@ -1620,8 +1859,14 @@ def main() -> int:
                       "-- pool entries whose body cannot compose gear (obs #010/#011).",
                       "-- CHAOS_DRESSED rewrites CHAOS_DB ids at load; CHAOS_LOOK feeds !chaos_look.",
                       "CHAOS_DRESSED = {"]
-    pairs, extra_pairs = [], []
-    for pool_id, entry in sorted(DRESSED.items()):
+    pairs, extra_pairs, append_pairs = [], [], []
+    # Existing entries retain their historical sorted order and filter indices. Standalone append
+    # probes are generated afterward and appended after the existing extra filters. The separate
+    # list permits a second probe ladder on the same base without replacing its frozen DRESSED key.
+    ordered = [(pid, e, False) for pid, e in sorted(DRESSED.items())]
+    append_ordered = [(pid, e, True) for pid, e in sorted(
+        ALL_APPEND_DRESSED, key=lambda item: (item[1]["nm"], item[0]))]
+    for pool_id, entry, is_append in ordered + append_ordered:
         pool_parent = pool_id.split("_")[-1]            # the MapKey tail of the pool id
         chosen, variants = None, []
         extra_variants = {}
@@ -1640,13 +1885,16 @@ def main() -> int:
                 extra_variants.setdefault(var["look"], []).append(row)
             else:
                 variants.append(row)
-        pairs.append((entry["nm"], pool_id, chosen, variants))
+        target_pairs = append_pairs if is_append else pairs
+        target_pairs.append((entry["nm"], pool_id, chosen, variants))
         for look_nm, look_rows in extra_variants.items():
             extra_pairs.append((look_nm, pool_id, None, look_rows))
 
     # Additional probe filters share a real base template without replacing its DRESSED dict key.
     # Append them after the original filters so every existing CHAOS_LOOK idx/row stays byte-identical.
     pairs.extend(sorted(extra_pairs, key=lambda pair: (pair[0], pair[1])))
+    # New standalone probe ladders come last; neither their base ids nor their variants go live.
+    pairs.extend(append_pairs)
     lua.append("}")
     lua.append("CHAOS_LOOK = {")
     for i, (short, base_id, chosen, variants) in enumerate(pairs, 1):
@@ -1677,9 +1925,11 @@ def main() -> int:
     with open(OUT_LUA, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lua) + "\n")
 
-    print(f"{sum(len(e['variants']) for e in DRESSED.values())} dressed template(s) "
-          f"for {len(DRESSED)} pool entry(ies) -> {os.path.relpath(OUT_TPL, REPO)}")
-    for pool_id, entry in sorted(DRESSED.items()):
+    all_entries = list(DRESSED.items()) + ALL_APPEND_DRESSED
+    print(f"{sum(len(e['variants']) for _, e in all_entries)} dressed template(s) "
+          f"for {len(all_entries)} pool entry(ies) -> {os.path.relpath(OUT_TPL, REPO)}")
+    for pool_id, entry in sorted(DRESSED.items()) + sorted(
+            ALL_APPEND_DRESSED, key=lambda item: (item[0], item[1]["nm"])):
         print(f"  {pool_id}")
         for var in entry["variants"]:
             mark = "  <- in the pool" if var["label"] == entry.get("pool") else ""
