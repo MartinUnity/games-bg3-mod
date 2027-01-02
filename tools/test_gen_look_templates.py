@@ -430,7 +430,7 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 206)   # 179 frozen + 27 obs056 append-only probes
+                self.assertEqual(len(nodes), 212)   # 179 frozen + 27 H3 + 6 obs057 paired-portrait probes
                 heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
                 self.assertEqual(heavy["Equipment"], "EQP_Splint")
                 self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
@@ -496,12 +496,12 @@ class LookTemplateTests(unittest.TestCase):
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)
                 look_entries = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "', lua, re.M)
-                self.assertEqual(len(look_entries), 132)  # 125 frozen + 7 obs056 append-only filters
-                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 133)))
+                self.assertEqual(len(look_entries), 136)  # 125 frozen + 7 H3 + 4 obs057 portrait filters
+                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 137)))
                 self.assertEqual(sum(row[1].startswith("H2") for row in look_entries), 9)
                 self.assertEqual(look_entries[124][1], ICON_FILTER)  # old last filter keeps idx 125
                 self.assertEqual(look_entries[124][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
-                self.assertEqual(look_entries[-1][1], "H3HalflingMRanged")
+                self.assertEqual(look_entries[-1][1], "H4HalflingMRangedPortrait")
                 self.assertEqual(look_entries[-1][2], "CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2")
                 female_block = lua.split('nm = "H2Female"', 1)[1].split("} },", 1)[0]
                 self.assertEqual(len(re.findall(r"\{ label = ", female_block)), 4)

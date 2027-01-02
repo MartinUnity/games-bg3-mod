@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact scope and append-only generation checks for the obs056 H3 visual probes."""
+"""Exact scope and append-only generation checks for the H3/H4 visual probes."""
 import contextlib
 import importlib.util
 import io
@@ -103,7 +103,7 @@ class AppendProbeTests(unittest.TestCase):
         self.assertEqual(set(actual), set(EXPECTED))
         self.assertEqual(len(G.APPEND_DRESSED), 7)
         self.assertEqual(sum(len(entry["variants"]) for _, entry in G.APPEND_DRESSED), 27)
-        all_shorts = [v["short"] for e in list(G.DRESSED.values()) + [e for _, e in G.APPEND_DRESSED]
+        all_shorts = [v["short"] for e in list(G.DRESSED.values()) + [e for _, e in G.ALL_APPEND_DRESSED]
                       for v in e["variants"]]
         self.assertEqual(len(all_shorts), len(set(all_shorts)))
         teams_path = Path(G.WS) / "Public/ChaosReinforcements/RootTemplates/ChaosTeams.lsx"
@@ -136,7 +136,7 @@ class AppendProbeTests(unittest.TestCase):
                 line = next((line for line in creature_db.splitlines() if f'id = "{base}"' in line), "")
                 self.assertTrue(line, nm)
                 self.assertIn(f'stat = "{stats}"', line, nm)
-        bases = {base for base, _ in G.APPEND_DRESSED}
+        bases = {base for base, _ in G.ALL_APPEND_DRESSED}
         self.assertFalse(any("Player_Trailer" in base for base in bases))
         self.assertNotIn("Halflings_Male_Harper_Melee_d2254595-972e-4286-bd5e-ba4bed78b9fd", bases)
 
@@ -151,7 +151,7 @@ class AppendProbeTests(unittest.TestCase):
                 raw = Path(G.OUT_TPL).read_bytes()
                 self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 206)
+                self.assertEqual(len(nodes), 212)
                 expected_names = set()
                 for nm, (base, stats, variants) in EXPECTED.items():
                     for _, short, cvrid, clear in variants:
@@ -167,16 +167,20 @@ class AppendProbeTests(unittest.TestCase):
                             self.assertEqual(node["VisualTemplate"], "", name)
                         for field in ("LevelOverride", "Equipment", "Icon", "GeneratePortrait"):
                             self.assertNotIn(field, node, name)
+                for _, entry in G.APPEND_PORTRAIT_DRESSED:
+                    for variant in entry["variants"]:
+                        expected_names.add(f"CHAOSDRESSED_{variant['short']}")
                 lua = Path(G.OUT_LUA).read_text()
                 live = lua.split("CHAOS_LOOK = {", 1)[0]
                 mappings = [line for line in live.splitlines() if line.lstrip().startswith('["')]
                 self.assertEqual(len(mappings), 115)
-                for base, _ in G.APPEND_DRESSED:
+                for base, _ in G.ALL_APPEND_DRESSED:
                     self.assertNotIn(base, live)
                 rows = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "([^"]*)"', lua, re.M)
-                self.assertEqual(len(rows), 132)
-                self.assertEqual([int(row[0]) for row in rows], list(range(1, 133)))
-                self.assertEqual([row[1] for row in rows[125:]], sorted(EXPECTED))
+                self.assertEqual(len(rows), 136)
+                self.assertEqual([int(row[0]) for row in rows], list(range(1, 137)))
+                self.assertEqual([row[1] for row in rows[125:]],
+                                 sorted(entry["nm"] for _, entry in G.ALL_APPEND_DRESSED))
                 self.assertTrue(all(row[3] == "" for row in rows[125:]))
 
                 baseline_lua = os.environ.get("LOOK_BASELINE_LUA")

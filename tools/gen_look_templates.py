@@ -1674,6 +1674,66 @@ APPEND_DRESSED = [
     }),
 ]
 
+# obs057 (2027-01-02) - paired-portrait follow-ups for the owner's clothing-only picks.
+# Keep these in a separate list so the obs056 H3 controls remain byte-identical. Every entry is
+# probe-only (no pool), keeps the original parent and real stats, and adds only the vanilla donor's
+# paired Icon + GeneratePortrait to the corresponding H3 body/VisualTemplate shape. No production
+# mapping is promoted.
+APPEND_PORTRAIT_DRESSED = [
+    ("CHAOST_wizard_L8_halfelf_m_a5269fa0-9cbc-5969-97cf-afb506f5fca0", {
+        "nm": "H4HalfElfMCasterPortrait",
+        "variants": [
+            {"label": "CITYWATCH-PORTRAIT", "short": "H4HalfElfMCasterCitywatchPortrait",
+             "stats": "CHAOST_wizard_L8", "cvrid": "c352110b-1462-c45e-5697-dc244e948a91",
+             "icon": "c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)",
+             "generate_portrait": "Icon_HalfElf_Male",
+             "note": "obs057 probe only: CITYWATCH clothing pick + exact QUEST_END_HalfElves_Male_CityWatch_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2", {
+        "nm": "H4HalflingMRangedPortrait",
+        "variants": [
+            {"label": "HARPER-PORTRAIT", "short": "H4HalflingMRangedHarperPortrait",
+             "stats": "CHAOST_ranger_L8", "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "icon": "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)",
+             "generate_portrait": "Icon_Halfling_Male",
+             "note": "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3", {
+        "nm": "H4HalflingMCasterPortrait",
+        "variants": [
+            {"label": "HARPER-PORTRAIT", "short": "H4HalflingMCasterHarperPortrait",
+             "stats": "CHAOST_wizard_L8", "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "icon": "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)",
+             "generate_portrait": "Icon_Halfling_Male",
+             "note": "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats"},
+        ],
+    }),
+    ("HalfElves_Female_High_Guard_Melee_772eb5f4-f9a3-480e-90b1-25b0ba107a44", {
+        "nm": "H4HalfElfFMeleePortrait",
+        "variants": [
+            {"label": "HIGHCIV-PORTRAIT", "short": "H4HalfElfFMeleeHighcivPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a",
+             "icon": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)",
+             "generate_portrait": "Icon_HalfElf_Female",
+             "note": "obs057 probe only: inherited HIGHCIV control + exact HalfElves_Female_High_Civilian portrait pair; original parent/stats"},
+            {"label": "HIGHCIV-CLEAR-PORTRAIT", "short": "H4HalfElfFMeleeHighcivClearPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a", "visual": "",
+             "icon": "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)",
+             "generate_portrait": "Icon_HalfElf_Female",
+             "note": "obs057 probe only: HIGHCIV-CLEAR clothing pick + exact female-civilian portrait pair; original parent/stats"},
+            {"label": "DROW-CONTROL-PORTRAIT", "short": "H4HalfElfFMeleeDrowControlPortrait",
+             "stats": "HalfElf_Melee", "cvrid": "c88abef0-86fa-904f-36cd-8985151318b4",
+             "icon": "c88abef0-86fa-904f-36cd-8985151318b4-_(Icon_Drow_Female)",
+             "generate_portrait": "Icon_Drow_Female",
+             "note": "obs057 probe only: DROW-CONTROL alternative + exact BASE_HalfElves_Female_Drow portrait pair; original parent/stats"},
+        ],
+    }),
+]
+
+ALL_APPEND_DRESSED = APPEND_DRESSED + APPEND_PORTRAIT_DRESSED
+
 # Curated dead ends (live verdicts): keep so nobody re-tries a body resource that cannot work.
 BAD_DONORS = {
     "9101c480-db65-8ab3-0992-e21f8bdb9af7": "Cazador's body on a BASE vampire parent -> bare head only",
@@ -1713,11 +1773,11 @@ def mint(name, parent, spec):
 
 
 def main() -> int:
-    for _, entry in APPEND_DRESSED:
+    for _, entry in ALL_APPEND_DRESSED:
         if entry.get("pool") or any("look" in v for v in entry["variants"]):
             print(f"FAIL: append probe '{entry['nm']}' must be a plain probe-only ladder (no pool/look)")
             return 1
-    for entry in list(DRESSED.values()) + [e for _, e in APPEND_DRESSED]:
+    for entry in list(DRESSED.values()) + [e for _, e in ALL_APPEND_DRESSED]:
         labels = [v["label"] for v in entry["variants"]]
         if entry.get("pool") and entry["pool"] not in labels:
             print(f"FAIL: pool variant '{entry['pool']}' is not in the ladder {labels}")
@@ -1739,7 +1799,7 @@ def main() -> int:
 
     # one MapKey per template: a repeated `short` would mint two nodes with the same uuid5 and the
     # game keeps one - a silently missing body.
-    shorts = [v["short"] for e in list(DRESSED.values()) + [e for _, e in APPEND_DRESSED]
+    shorts = [v["short"] for e in list(DRESSED.values()) + [e for _, e in ALL_APPEND_DRESSED]
               for v in e["variants"]]
     dupes = {s for s in shorts if shorts.count(s) > 1}
     if dupes:
@@ -1756,7 +1816,7 @@ def main() -> int:
     # list permits a second probe ladder on the same base without replacing its frozen DRESSED key.
     ordered = [(pid, e, False) for pid, e in sorted(DRESSED.items())]
     append_ordered = [(pid, e, True) for pid, e in sorted(
-        APPEND_DRESSED, key=lambda item: (item[1]["nm"], item[0]))]
+        ALL_APPEND_DRESSED, key=lambda item: (item[1]["nm"], item[0]))]
     for pool_id, entry, is_append in ordered + append_ordered:
         pool_parent = pool_id.split("_")[-1]            # the MapKey tail of the pool id
         chosen, variants = None, []
@@ -1816,10 +1876,11 @@ def main() -> int:
     with open(OUT_LUA, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lua) + "\n")
 
-    all_entries = list(DRESSED.items()) + APPEND_DRESSED
+    all_entries = list(DRESSED.items()) + ALL_APPEND_DRESSED
     print(f"{sum(len(e['variants']) for _, e in all_entries)} dressed template(s) "
           f"for {len(all_entries)} pool entry(ies) -> {os.path.relpath(OUT_TPL, REPO)}")
-    for pool_id, entry in sorted(DRESSED.items()) + sorted(APPEND_DRESSED):
+    for pool_id, entry in sorted(DRESSED.items()) + sorted(
+            ALL_APPEND_DRESSED, key=lambda item: (item[0], item[1]["nm"])):
         print(f"  {pool_id}")
         for var in entry["variants"]:
             mark = "  <- in the pool" if var["label"] == entry.get("pool") else ""

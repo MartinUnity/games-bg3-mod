@@ -721,4 +721,22 @@ CHAOS_LOOK = {
       { label = "REFUGEE-CLEAR", id = "CHAOSDRESSED_H3HalflingMRangedRefugeeClear_f32d7c73-87db-526a-9b14-d347d9bbffdb", cvrid = "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", visual = "cleared", equipment = "", note = "obs056 probe only: refugee body with VisualTemplate cleared for the inherited/cleared control" },
       { label = "HARPER", id = "CHAOSDRESSED_H3HalflingMRangedHarper_17bd1588-3929-52ee-9e83-b16817df2507", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs056 probe only: owner-eyed Harper pool body as a ranged-role alternative; not a promotion" },
     } },
+  { idx = 133, nm = "H4HalfElfFMeleePortrait", base = "HalfElves_Female_High_Guard_Melee_772eb5f4-f9a3-480e-90b1-25b0ba107a44", dressed = "",
+    variants = {
+      { label = "HIGHCIV-PORTRAIT", id = "CHAOSDRESSED_H4HalfElfFMeleeHighcivPortrait_5f20bfde-c8b7-5a28-b2ae-1d350522844c", cvrid = "6070ef4e-d7ae-2f7c-c248-fab45ec2536a", visual = "inherited", equipment = "", note = "obs057 probe only: inherited HIGHCIV control + exact HalfElves_Female_High_Civilian portrait pair; original parent/stats", icon = "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)", generatePortrait = "Icon_HalfElf_Female" },
+      { label = "HIGHCIV-CLEAR-PORTRAIT", id = "CHAOSDRESSED_H4HalfElfFMeleeHighcivClearPortrait_0638e79a-ca8a-50a5-9933-490ced31e37a", cvrid = "6070ef4e-d7ae-2f7c-c248-fab45ec2536a", visual = "cleared", equipment = "", note = "obs057 probe only: HIGHCIV-CLEAR clothing pick + exact female-civilian portrait pair; original parent/stats", icon = "6070ef4e-d7ae-2f7c-c248-fab45ec2536a-_(Icon_HalfElf_Female)", generatePortrait = "Icon_HalfElf_Female" },
+      { label = "DROW-CONTROL-PORTRAIT", id = "CHAOSDRESSED_H4HalfElfFMeleeDrowControlPortrait_b794c0f9-7f4e-5a5e-a25d-cf25c4f0047c", cvrid = "c88abef0-86fa-904f-36cd-8985151318b4", visual = "inherited", equipment = "", note = "obs057 probe only: DROW-CONTROL alternative + exact BASE_HalfElves_Female_Drow portrait pair; original parent/stats", icon = "c88abef0-86fa-904f-36cd-8985151318b4-_(Icon_Drow_Female)", generatePortrait = "Icon_Drow_Female" },
+    } },
+  { idx = 134, nm = "H4HalfElfMCasterPortrait", base = "CHAOST_wizard_L8_halfelf_m_a5269fa0-9cbc-5969-97cf-afb506f5fca0", dressed = "",
+    variants = {
+      { label = "CITYWATCH-PORTRAIT", id = "CHAOSDRESSED_H4HalfElfMCasterCitywatchPortrait_735358da-0bc0-5dd2-8239-7ac1b99068c5", cvrid = "c352110b-1462-c45e-5697-dc244e948a91", visual = "inherited", equipment = "", note = "obs057 probe only: CITYWATCH clothing pick + exact QUEST_END_HalfElves_Male_CityWatch_Melee portrait pair; original parent/stats", icon = "c352110b-1462-c45e-5697-dc244e948a91-EQP_END_CityWatch_Melee_(Icon_HalfElf_Male)", generatePortrait = "Icon_HalfElf_Male" },
+    } },
+  { idx = 135, nm = "H4HalflingMCasterPortrait", base = "CHAOST_wizard_L8_halfling_m_fe3af2e1-a72b-529d-8749-ccf7888379b3", dressed = "",
+    variants = {
+      { label = "HARPER-PORTRAIT", id = "CHAOSDRESSED_H4HalflingMCasterHarperPortrait_c060e706-bee1-5f3c-b352-44f0ca328131", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats", icon = "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)", generatePortrait = "Icon_Halfling_Male" },
+    } },
+  { idx = 136, nm = "H4HalflingMRangedPortrait", base = "CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2", dressed = "",
+    variants = {
+      { label = "HARPER-PORTRAIT", id = "CHAOSDRESSED_H4HalflingMRangedHarperPortrait_8bb22b54-b040-5110-b203-595799282ad8", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats", icon = "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)", generatePortrait = "Icon_Halfling_Male" },
+    } },
 }
