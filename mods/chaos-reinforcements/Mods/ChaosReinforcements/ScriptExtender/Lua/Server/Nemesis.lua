@@ -52,7 +52,10 @@
 --    Ext.Entity.Get(host).Experience is readable — fields
 --    TotalExperience / CurrentLevelExperience / NextLevelExperience (a
 --    mob kill granted +20 XP and TotalExperience showed it at once).
---    Phase-2 pacing reads these directly; no XPData parsing needed.
+--    Phase-2 pacing reads Current/Total plus the effective XPData LevelN keys
+--    through Ext.Stats.GetStatsManager().ExtraData; no file parsing is needed.
+--    NextLevelExperience mirrors TotalExperience on the live engine (obs #054)
+--    and is NOT a valid level-requirement denominator.
 
 local NEM_LEDGER = "ChaosNemesis"
 local NEM_MAX_ROSTER = 12        -- hard cap; the size table's highest roll is 12
@@ -1132,7 +1135,7 @@ end
 -- Gates: ^TUT_ tutorial block, one active party at a time (NEM_ACTIVE),
 -- load grace, camp quiet window (any camp event refreshes it - v3.35
 -- pattern), channel-used flags, budget, XP progress (trigger 1 at >= 34%,
--- trigger 2 at >= 67% of CurrentLevelExperience/NextLevelExperience).
+-- trigger 2 at >= 67% of CurrentLevelExperience / effective XPData LevelN).
 -- Console test routes bypass the gates like `force` does:
 --   !chaos_nemesis trigger          - state dump (budget, flags, XP %)
 --   !chaos_nemesis trigger ambush   - force an ambush spawn now
@@ -1141,10 +1144,10 @@ end
 -- the host is already in combat), ambush spends ON AGGRO; forced console routes
 -- never spend. Per-level state persists in the ChaosNemesisTrigger ledger so
 -- save+load cannot re-roll or refund it. A party left out of combat is swept
--- after NEM_PARTY_TTL_MS (last-resort gate cleanup). Calibration items for
--- in-game verification: the XP field semantics (CurrentLevelExperience =
--- progress in level, NextLevelExperience = the requirement - obs #018-2 read
--- 20/26 at level 1->2) and the load-grace length (wild uses 210 s; here 60 s).
+-- after NEM_PARTY_TTL_MS (last-resort gate cleanup). Obs #054 proved the live
+-- XP semantics: CurrentLevelExperience is progress inside the level, Total is
+-- cumulative, and Next mirrors Total; effective LevelN comes from StatsManager
+-- ExtraData. Level/total mismatches fail closed for one heartbeat.
 --
 -- Ambush state (owner 2026-12-30: vanilla "Ambushing", Shared/.../_Global_Ambush.txt):
 -- waiting ambushers carry the AMBUSHING status (Status_BOOST.txt:448, StackId AMBUSH -
@@ -1227,25 +1230,78 @@ local function trigLedgerWrite()
     LedgerWrite(NEM_TRIG_LEDGER, { line }, 4, 256)
 end
 
--- obs #018-2: entity.Experience fields are readable live. CurrentLevelExperience
--- = progress inside the current level, NextLevelExperience = the requirement
--- (owner read 20 out of 26 at level 1 -> 2). Raw values are logged by the
--- `trigger` state dump so the semantics get verified in-game.
+-- Read the EFFECTIVE per-level XP requirement and the cumulative XP base from
+-- the live stats manager. XPData's LevelN values are exposed as ExtraData keys;
+-- reading them here respects the active override curve and mod load order.
+-- GetStatsManager is the live-proven obs #054 route; the documented
+-- Ext.Stats.ExtraData alias is a guarded fallback, not a live-proven one.
+local function xpExtraData()
+    local okS, extra = pcall(function ()
+        return Ext.Stats.GetStatsManager().ExtraData
+    end)
+    if okS and type(extra) ~= "nil" then return extra, nil end
+    local okF, fallback = pcall(function () return Ext.Stats.ExtraData end)
+    if okF and type(fallback) ~= "nil" then return fallback, nil end
+    return nil, "stats ExtraData unavailable"
+end
+
+local function xpLevelCurve(level)
+    local extra, err = xpExtraData()
+    if type(extra) == "nil" then return nil, nil, err end
+    local base = 0
+    for i = 1, level - 1 do
+        local okV, value = pcall(function () return extra["Level" .. i] end)
+        local requirement = okV and tonumber(value) or nil
+        if not requirement or requirement <= 0 then
+            return nil, nil, "Level" .. i .. " requirement unreadable"
+        end
+        base = base + requirement
+    end
+    local okR, value = pcall(function () return extra["Level" .. level] end)
+    local requirement = okR and tonumber(value) or nil
+    if not requirement or requirement <= 0 then
+        return nil, nil, "Level" .. level .. " requirement unreadable"
+    end
+    return requirement, base, nil
+end
+
+-- obs #054 live proof: at level 10 the owner had Current=14702, Total=59228,
+-- Next=59228 and 1298 XP remaining in the GUI. Effective Level10=16000, so the
+-- real progress was 14702/16000 = 91.8875%, NOT 14702/59228. Total-Current was
+-- 44526, exactly cumulative Level1..Level9. NextLevelExperience mirrors
+-- TotalExperience on this engine and is deliberately NOT used as a denominator.
+-- Returns progress, current, requirement, total, error. A level/total mismatch
+-- fails closed for this heartbeat rather than guessing during a level transition.
+-- Replacing the effective XP curve mid-save is unsupported: the gate stays closed
+-- until the save, host level, and effective curve agree again.
 local function xpProgress(host)
     local okE, ent = pcall(Ext.Entity.Get, host)
-    if not okE or not ent then return nil end
+    if not okE or type(ent) == "nil" then
+        return nil, nil, nil, nil, "entity unavailable"
+    end
     local okC, exp = pcall(function () return ent.Experience end)
-    if not okC or type(exp) == "nil" then return nil end
+    if not okC or type(exp) == "nil" then
+        return nil, nil, nil, nil, "Experience component unavailable"
+    end
     local function num(name)
         local okF, v = pcall(function () return exp[name] end)
         if okF and tonumber(v) then return tonumber(v) end
         return nil
     end
-    local cur, nxt = num("CurrentLevelExperience"), num("NextLevelExperience")
-    if cur and nxt and nxt > 0 then
-        return cur / nxt, cur, nxt, num("TotalExperience")
+    local cur, total = num("CurrentLevelExperience"), num("TotalExperience")
+    if not cur or not total or cur < 0 or total < 0 then
+        return nil, nil, nil, nil, "current/total XP unreadable"
     end
-    return nil
+    local level = math.floor(hostLevel(host))
+    local requirement, base, err = xpLevelCurve(level)
+    if not requirement then return nil, nil, nil, nil, err end
+    local expected = total - base
+    if expected ~= cur then
+        return nil, nil, nil, nil, string.format(
+            "level/total mismatch (level %d, total %.0f, base %.0f, current %.0f)",
+            level, total, base, cur)
+    end
+    return cur / requirement, cur, requirement, total, nil
 end
 
 local function nemTrigUpkeep(host)
@@ -1341,13 +1397,15 @@ local function nemTriggerGate(channel)
     end
     if channel == "ambush" and NEM_TRIG.ambushUsed then return false end
     if channel == "crash" and NEM_TRIG.crashUsed then return false end
-    local prog = xpProgress(host)
+    local prog, _, _, _, err = xpProgress(host)
     if not prog then
-        log("nemesis:", channel, "gate: XP progress unreadable") return false
+        log("nemesis:", channel, "gate: XP progress unreadable", err or "unknown reason")
+        return false
     end
     local need = NEM_TRIG.spent == 0 and NEM_XP_GATE_1 or NEM_XP_GATE_2
     if prog < need then
-        log("nemesis:", channel, "gate: XP progress below", need)
+        log("nemesis:", channel, "gate: XP progress below", need,
+            string.format("(actual %.1f%%)", prog * 100))
         return false
     end
     return true, host
@@ -1948,12 +2006,17 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
             log("nemesis: team DISABLED (tier Off) - trigger state frozen (no upkeep);",
                 "flip Chaos Tune: Nemesis Tier to re-enable")
         elseif host and host ~= "" then nemTrigUpkeep(host) end
-        local prog, cur, nxt = xpProgress(host)
+        local prog, cur, requirement, total, err = xpProgress(host)
+        local xp = "unreadable"
+        if prog then
+            xp = string.format("%.0f/%.0f (%.1f%%, total %.0f)",
+                cur, requirement, prog * 100, total)
+        elseif err then
+            xp = xp .. " (" .. err .. ")"
+        end
         log("nemesis trigger state: level", NEM_TRIG.level, "budget", NEM_TRIG.budget,
             "spent", NEM_TRIG.spent, "ambushUsed", tostring(NEM_TRIG.ambushUsed),
-            "crashUsed", tostring(NEM_TRIG.crashUsed),
-            "xp", tostring(cur), "/", tostring(nxt),
-            "progress", prog and string.format("%.0f%%", prog * 100) or "unreadable")
+            "crashUsed", tostring(NEM_TRIG.crashUsed), "xp", xp)
         if nemAmbush then
             log("nemesis: waiting ambush -", #nemAmbush.members, "member(s), revealed",
                 tostring(nemAmbush.revealed), "inDetect", tostring(nemAmbush.inDetect),

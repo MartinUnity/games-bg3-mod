@@ -75,7 +75,32 @@ IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
 MOB_LEVELS = {}          -- per-guid level overrides (v4.4 backstop test)
 HOST_X, HOST_Y, HOST_Z = 100, 5, 200
-XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0   -- stubbed entity.Experience fields
+XP_CUR, XP_NEXT, XP_TOTAL, XP_REQ = 0, 0, 0, 100
+XP_AUTO_TOTAL = true       -- model live Total and Next from level curve + current XP
+XP_STATS_MODE = "ok"      -- ok | missing | throw
+XP_FALLBACK_MODE = "ok"   -- documented Ext.Stats.ExtraData alias: ok | missing | throw
+XP_MISSING_LEVEL = nil    -- optionally omit one effective LevelN key
+local function xpRequirement(level)
+    if type(XP_REQ) == "table" then return XP_REQ[level] end
+    return XP_REQ
+end
+local function xpTotal()
+    if not XP_AUTO_TOTAL then return XP_TOTAL end
+    local total = XP_CUR
+    for i = 1, LEVEL_NOW - 1 do
+        total = total + (xpRequirement(i) or 0)
+    end
+    return total
+end
+local function xpExtraDataStub()
+    local extra = { MaxXPLevel = 50 }
+    if XP_STATS_MODE ~= "missing" then
+        for i = 1, 50 do
+            if i ~= XP_MISSING_LEVEL then extra["Level" .. i] = xpRequirement(i) end
+        end
+    end
+    return extra
+end
 function MonotonicMs() return MONOTONIC_MS end
 Ext = {
     Osiris = { RegisterListener = function (name, arity, when, fn) LISTENERS[name] = fn end },
@@ -88,12 +113,24 @@ Ext = {
         SUBSCRIBERS[#SUBSCRIBERS + 1] = fn end } },
     Entity = { Get = function (guid)
         if guid == "host-guid" then
+            local total = xpTotal()
             return { Experience = { CurrentLevelExperience = XP_CUR,
-                                    NextLevelExperience = XP_NEXT,
-                                    TotalExperience = XP_TOTAL } }
+                                    NextLevelExperience = XP_AUTO_TOTAL and total or XP_NEXT,
+                                    TotalExperience = total } }
         end
         return nil
     end },
+    Stats = {
+        GetStatsManager = function ()
+            if XP_STATS_MODE == "throw" then error("stub StatsManager failure") end
+            return { ExtraData = xpExtraDataStub() }
+        end,
+        ExtraData = setmetatable({}, { __index = function (_, key)
+            if XP_FALLBACK_MODE == "throw" then error("stub ExtraData fallback failure") end
+            if XP_FALLBACK_MODE == "missing" then return nil end
+            return xpExtraDataStub()[key]
+        end }),
+    },
     IO = { SaveFile = function () return true end },
 }
 function Ext.RegisterConsoleCommand(name, fn) COMMANDS[name] = fn end
@@ -352,6 +389,7 @@ return {
         return n
     end,
     _nemTrig = function () return NEM_TRIG end,
+    _xpProgress = xpProgress,
     _nemAmbush = function () return nemAmbush end,
     _nemDetectEvent = function () return NEM_DETECT_EVENT end,
     _nemTier = function () return nemTier() end,
@@ -384,7 +422,8 @@ local function resetGlobals()
     VALIDATE_MODE, VALIDATE_CALLS = "ok", 0
     CRIME_ALLOW, CRIME_PLACEMENT_ALLOW = true, true
     PLAYERS, NAME_COUNTER = {}, 0
-    XP_CUR, XP_NEXT, XP_TOTAL = 0, 100, 0
+    XP_CUR, XP_NEXT, XP_TOTAL, XP_REQ = 0, 0, 0, 100
+    XP_AUTO_TOTAL, XP_STATS_MODE, XP_FALLBACK_MODE, XP_MISSING_LEVEL = true, "ok", "ok", nil
     IN_COMBAT, LEVEL_NOW = false, 5
     MOB_LEVELS, SCHEDULE_DELETES = {}, {}
     HOST_X, HOST_Y, HOST_Z = 100, 5, 200
@@ -808,6 +847,110 @@ check("ambush does NOT spend at spawn (owner: spend on aggro)",
       mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
 fireTimers()   -- further heartbeats: party active -> no second spawn
 check("one active party blocks further ambushes", #SPAWNED == 1, tostring(#SPAWNED))
+
+-- 22b. obs #054 live XP semantics: Next mirrors Total; effective LevelN is the
+-- requirement. The owner's level-10 dump was Current=14702, Total=Next=59228,
+-- with 1298 XP remaining, so Level10=16000 and real progress=91.8875%.
+mod = fresh()
+LEVEL_NOW = 10
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_AUTO_TOTAL = false       -- independent literal from the owner's live dump, not curve-derived
+XP_TOTAL, XP_NEXT = 59228, 59228
+local liveExp = Ext.Entity.Get("host-guid").Experience
+check("live-shaped fixture has Next=Total=59228",
+      liveExp.NextLevelExperience == 59228 and liveExp.TotalExperience == 59228)
+check("old denominator would wrongly block the live 91.9% case",
+      liveExp.CurrentLevelExperience / liveExp.NextLevelExperience < 0.34)
+local prog, cur, requirement, total, err = mod._xpProgress("host-guid")
+check("obs054 progress uses effective Level10=16000",
+      prog and math.abs(prog - (14702 / 16000)) < 0.0000001, tostring(prog))
+check("obs054 raw values preserved",
+      cur == 14702 and requirement == 16000 and total == 59228 and err == nil,
+      tostring(cur) .. "/" .. tostring(requirement) .. " total=" .. tostring(total) ..
+      " err=" .. tostring(err))
+local capturedLogs = {}
+local originalLog = log
+log = function (...) capturedLogs[#capturedLogs + 1] = { ... } end
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger")
+log = originalLog
+local dumpFound = false
+for _, parts in ipairs(capturedLogs) do
+    for i, value in ipairs(parts) do parts[i] = tostring(value) end
+    if table.concat(parts, " "):find("14702/16000 (91.9%, total 59228)", 1, true) then
+        dumpFound = true
+    end
+end
+check("trigger dump shows effective requirement and real progress", dumpFound)
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+fireTimers()
+check("obs054 live-shaped 91.9% opens the automatic ambush gate", #SPAWNED == 1,
+      tostring(#SPAWNED))
+
+mod = fresh()
+LEVEL_NOW = 11
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 59228, 59228
+local mismatchProg, _, _, _, mismatchErr = mod._xpProgress("host-guid")
+check("level/total transition mismatch fails closed",
+      not mismatchProg and mismatchErr and mismatchErr:find("mismatch", 1, true) ~= nil,
+      tostring(mismatchErr))
+XP_TOTAL, XP_NEXT = 75228, 75228   -- matching level-11 base 60526 + current 14702
+local recoveredProg, _, recoveredReq, _, recoveredErr = mod._xpProgress("host-guid")
+check("matching retry recovers after a transient mismatch",
+      recoveredProg and math.abs(recoveredProg - (14702 / 19200)) < 0.0000001
+      and recoveredReq == 19200 and recoveredErr == nil,
+      tostring(recoveredProg) .. " err=" .. tostring(recoveredErr))
+
+mod = fresh()
+LEVEL_NOW = 10
+XP_REQ = { 26, 380, 1440, 3080, 5200, 6400, 7200, 9600, 11200, 16000, 19200 }
+XP_CUR = 14702
+XP_MISSING_LEVEL = 10
+local missingProg, _, _, _, missingErr = mod._xpProgress("host-guid")
+check("missing effective LevelN fails closed",
+      not missingProg and missingErr and missingErr:find("Level10", 1, true) ~= nil,
+      tostring(missingErr))
+
+mod = fresh()
+XP_STATS_MODE = "throw"   -- primary route fails; documented alias remains available
+local fallbackProg, _, fallbackReq, _, fallbackErr = mod._xpProgress("host-guid")
+check("documented ExtraData fallback preserves the reading",
+      fallbackProg == 0 and fallbackReq == 100 and fallbackErr == nil,
+      tostring(fallbackProg) .. " req=" .. tostring(fallbackReq) ..
+      " err=" .. tostring(fallbackErr))
+
+mod = fresh()
+XP_STATS_MODE = "throw"
+XP_FALLBACK_MODE = "throw"
+local statsProg, _, _, _, statsErr = mod._xpProgress("host-guid")
+check("both stats routes unavailable fail closed",
+      not statsProg and statsErr ~= nil, tostring(statsErr))
+
+mod = fresh()
+LEVEL_NOW = 1
+XP_REQ = { 26 }
+XP_CUR = 20
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 20, 20
+local level1Prog, _, level1Req, _, level1Err = mod._xpProgress("host-guid")
+check("level-1 UI 20/26 maps to 76.9 percent",
+      level1Prog and math.abs(level1Prog - (20 / 26)) < 0.0000001
+      and level1Req == 26 and level1Err == nil,
+      tostring(level1Prog) .. " err=" .. tostring(level1Err))
+
+mod = fresh()
+LEVEL_NOW = 50             -- synthetic curve read only; engine cap behavior needs live proof
+XP_CUR = 50
+XP_AUTO_TOTAL = false
+XP_TOTAL, XP_NEXT = 4950, 4950   -- 49 * 100 base + 50 current
+local capProg, _, capReq, _, capErr = mod._xpProgress("host-guid")
+check("synthetic level-50 curve read remains consistent",
+      capProg == 0.5 and capReq == 100 and capErr == nil,
+      tostring(capProg) .. " req=" .. tostring(capReq) .. " err=" .. tostring(capErr))
 
 -- 23. ambush aggro: host within 12 m -> EVIL + hostile (Wild.lua pattern)
 mod = fresh()
