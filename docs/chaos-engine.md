@@ -67,8 +67,9 @@ in that ledger. Every member carries the death→resurrect→flee→despawn chai
   gate below. All nemesis content (Lua, CHAOST templates) ships in every variant — only
   this Lua check gated it.
 - **Location + candidate-position gates**: wild + automatic nemesis pass
-  `ChaosLocationGate(..., { anyCrime = true })`; the TEMP discovery allowlist is `^WLD_` + `^SCL_`
-  (revert before release), and any confirmed non-empty host crime region blocks. Automatic
+  `ChaosLocationGate(..., { anyCrime = true })`; the owner-approved v5.4 beta allowlist is
+  `^WLD_` + `^SCL_` (Act 1 + Act 2, not the undecided spawn-unless-safe policy), and any
+  confirmed non-empty host crime region blocks. Automatic
   reinforcement waves use `ChaosCrimeRegionGate` on the host + every enemy anchor. The legacy
   character read still treats nil/empty/boolean/thrown values as unconfirmed rather than inventing
   a crime string, but missing shared helpers now fail closed on automatic paths.

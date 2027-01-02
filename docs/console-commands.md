@@ -1375,9 +1375,10 @@ like the wild groups:
   variant without spending budget; Easy remains crash-only and Off cancels either waiting
   variant without spending.
 - **Location gate** — both automatic channel slots (exploration, crash) pass `ChaosLocationGate`
-  (Common.lua), the wild groups' rules adopted as one shared pipeline: TEMP `^WLD_` + `^SCL_`
-  level allowlist (**revert `^SCL_` before release**), live region + crime-region safe havens (grove, camp, cinematics, vistas, the
-  DEN courtyard, the Myconid colony), level-name safe patterns, tutorial. New safe havens
+  (Common.lua), the wild groups' rules adopted as one shared pipeline: the owner-approved v5.4
+  beta `^WLD_` + `^SCL_` level allowlist (Act 1 + Act 2; not spawn-unless-safe), live region +
+  crime-region safe havens (grove, camp, cinematics, vistas, the DEN courtyard, the Myconid
+  colony), level-name safe patterns, tutorial. New safe havens
   are added to the pattern lists in Common.lua and every channel picks them up. Console
   force routes (`force`, `trigger explore|ambush|crash`) deliberately bypass it (test routes).
   This is the stopgap for the P1 town/safe-place spawns that dev-only'd nemesis in v4.4;

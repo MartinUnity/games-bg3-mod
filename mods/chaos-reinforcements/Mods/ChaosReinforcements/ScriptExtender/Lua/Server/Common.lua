@@ -355,15 +355,14 @@ end
 -- it was dev-only'd in v4.4); finer carve-outs (level templates, area tags, Osiris DBs)
 -- remain the P1 follow-up. ADD NEW SAFE HAVENS TO THE PATTERN LISTS HERE as the
 -- discovery logs map them - every channel picks them up.
--- Level allowlist: only ^WLD_ levels. That covers surface wilderness AND the goblin camp
+-- Level allowlist: ^WLD_ covers surface wilderness AND the goblin camp
 -- (WLD_GoblinCamp_D) AND the underdark (WLD_Underdark_*) - the real level names,
 -- docs/levels.md; the old ^GOB_/^UND_ theme gates never fired on real names.
--- ⚠️ TEMPORARY discovery gate (2027-01-01, branch feat-scl-discovery-gate, NEVER release
--- without owner decision): ^SCL_ added so the owner can walk the Shadow-Cursed Lands
--- sub-areas (Haven/Moontower/Temple of Shar/Gauntlet of Shar/inn) and harvest live
--- region + crime-region strings via the heartbeat transition logging (obs 046 proved
--- cross-root-level warps DO fire LevelLoaded; the whole SCL save is one root level).
-CHAOS_LEVEL_PATTERNS = { "^WLD_", "^SCL_" } -- TEMP: ^SCL_ discovery only, revert before release
+-- v5.4 beta policy (owner decision 2027-01-02): ^SCL_ stays enabled for the
+-- Shadow-Cursed Lands. Act 2 is one root level (SCL_Main_A), so its sub-areas rely
+-- on the live region/crime-region and trigger-geometry gates below. This is NOT the
+-- broader spawn-unless-safe policy; unlisted levels remain refused.
+CHAOS_LEVEL_PATTERNS = { "^WLD_", "^SCL_" } -- v5.4 beta: Act 1 + Act 2 allowlist
 -- Safe havens, matched against the host's LIVE region, the crime region, and the level
 -- name: grove interior (WLD_DruidSubs_B), grove gate (WLD_BlockerDruidGrove_A), camp
 -- (WLD_Campfire_E / WLD_CAMP_*), cinematics (_CIN_), vistas (Vista). The grove ENTRANCE
