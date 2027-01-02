@@ -52,7 +52,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -72,7 +72,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -273,7 +273,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -293,7 +293,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -494,7 +494,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -514,7 +514,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -715,7 +715,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -735,7 +735,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -936,7 +936,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -956,7 +956,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -1157,7 +1157,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -1177,7 +1177,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -1378,7 +1378,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -1398,7 +1398,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -1599,7 +1599,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -1619,7 +1619,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -1820,7 +1820,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -1840,7 +1840,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -2041,7 +2041,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -2061,7 +2061,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -2262,7 +2262,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -2282,7 +2282,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -2483,7 +2483,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h40cc305dgf566g52e5gad7ag39b52fea2d04" version="1" />
 						<children>
 							<node id="Tags">
@@ -2503,7 +2503,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -2704,7 +2704,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -2724,7 +2724,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -2925,7 +2925,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -2945,7 +2945,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -3146,7 +3146,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -3166,7 +3166,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -3367,7 +3367,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -3387,7 +3387,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -3588,7 +3588,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -3608,7 +3608,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -3809,7 +3809,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -3829,7 +3829,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -4030,7 +4030,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -4050,7 +4050,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -4251,7 +4251,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -4271,7 +4271,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -4472,7 +4472,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -4492,7 +4492,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -4693,7 +4693,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -4713,7 +4713,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -4914,7 +4914,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -4934,7 +4934,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -5135,7 +5135,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h69bc9673ga717g5f7cga074gd4d222852cef" version="1" />
 						<children>
 							<node id="Tags">
@@ -5155,7 +5155,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -5356,7 +5356,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -5376,7 +5376,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -5577,7 +5577,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -5597,7 +5597,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -5798,7 +5798,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -5818,7 +5818,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -6019,7 +6019,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -6039,7 +6039,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -6240,7 +6240,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -6260,7 +6260,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -6461,7 +6461,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -6481,7 +6481,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -6682,7 +6682,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -6702,7 +6702,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -6903,7 +6903,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h79a7f4e5g3bf1g5535ga1e2gbf419b96ea93" version="1" />
 						<children>
 							<node id="Tags">
@@ -6923,7 +6923,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h3edc5910g9895g5053gb2e6gc857f480d2da" version="1" />
 						<children>
@@ -7124,7 +7124,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -7144,7 +7144,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -7345,7 +7345,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -7365,7 +7365,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -7566,7 +7566,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -7586,7 +7586,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -7787,7 +7787,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -7807,7 +7807,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -8008,7 +8008,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -8028,7 +8028,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -8229,7 +8229,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -8249,7 +8249,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -8450,7 +8450,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -8470,7 +8470,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -8671,7 +8671,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -8691,7 +8691,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -8892,7 +8892,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -8912,7 +8912,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -9113,7 +9113,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -9133,7 +9133,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -9334,7 +9334,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -9354,7 +9354,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -9555,7 +9555,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h8c23dbc1g264cg5e52gb584g1e7dbdaa67d2" version="1" />
 						<children>
 							<node id="Tags">
@@ -9575,7 +9575,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he1a8cc5fge265g519fga9e6g386aec408786" version="1" />
 						<children>
@@ -9776,7 +9776,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -9796,7 +9796,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -9997,7 +9997,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -10017,7 +10017,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -10218,7 +10218,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -10238,7 +10238,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -10439,7 +10439,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -10459,7 +10459,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -10660,7 +10660,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -10680,7 +10680,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -10881,7 +10881,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -10901,7 +10901,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -11102,7 +11102,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -11122,7 +11122,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -11323,7 +11323,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -11343,7 +11343,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -11544,7 +11544,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -11564,7 +11564,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -11765,7 +11765,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -11785,7 +11785,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -11986,7 +11986,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -12006,7 +12006,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -12207,7 +12207,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h70c728dcg2cf0g5df2g9a8fgf32def1199f6" version="1" />
 						<children>
 							<node id="Tags">
@@ -12227,7 +12227,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h902c4f37g72aeg567cg8280g02380bd61196" version="1" />
 						<children>
@@ -12428,7 +12428,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -12448,7 +12448,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -12649,7 +12649,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -12669,7 +12669,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -12870,7 +12870,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -12890,7 +12890,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -13091,7 +13091,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -13111,7 +13111,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -13312,7 +13312,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -13332,7 +13332,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -13533,7 +13533,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -13553,7 +13553,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -13754,7 +13754,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -13774,7 +13774,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -13975,7 +13975,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h5fcacf65gccb4g5281ga451gbd4c78d10452" version="1" />
 						<children>
 							<node id="Tags">
@@ -13995,7 +13995,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hea6cd082gc569g581cga867gae0bc8a0149b" version="1" />
 						<children>
@@ -14196,7 +14196,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -14216,7 +14216,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -14417,7 +14417,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -14437,7 +14437,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -14638,7 +14638,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -14658,7 +14658,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -14859,7 +14859,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -14879,7 +14879,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -15080,7 +15080,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -15100,7 +15100,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -15301,7 +15301,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -15321,7 +15321,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -15522,7 +15522,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -15542,7 +15542,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -15743,7 +15743,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2a3fac6ga494g5ef8gbca2gefa5041e41f8" version="1" />
 						<children>
 							<node id="Tags">
@@ -15763,7 +15763,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h7b4705f0gbb8bg5395gad5ag660d74262566" version="1" />
 						<children>
@@ -15964,7 +15964,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -15984,7 +15984,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -16185,7 +16185,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -16205,7 +16205,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -16406,7 +16406,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -16426,7 +16426,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -16627,7 +16627,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -16647,7 +16647,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -16848,7 +16848,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -16868,7 +16868,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -17069,7 +17069,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -17089,7 +17089,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -17290,7 +17290,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -17310,7 +17310,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -17511,7 +17511,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="ha8c3238fg402ag580cg9b01g9f684efa3c4b" version="1" />
 						<children>
 							<node id="Tags">
@@ -17531,7 +17531,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h420b61fag556fg53f5g9f93g2352101ebb44" version="1" />
 						<children>
@@ -17732,7 +17732,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -17752,7 +17752,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -17953,7 +17953,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -17973,7 +17973,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -18174,7 +18174,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -18194,7 +18194,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -18395,7 +18395,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -18415,7 +18415,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -18616,7 +18616,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -18636,7 +18636,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -18837,7 +18837,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -18857,7 +18857,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -19058,7 +19058,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -19078,7 +19078,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -19279,7 +19279,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -19299,7 +19299,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -19500,7 +19500,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -19520,7 +19520,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -19721,7 +19721,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -19741,7 +19741,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -19942,7 +19942,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="he2089f8bg2545g5f3bg9df0gd4f1cf45d3d5" version="1" />
 						<children>
 							<node id="Tags">
@@ -19962,7 +19962,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>
@@ -20163,7 +20163,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -20384,7 +20384,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -20605,7 +20605,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -20826,7 +20826,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -21047,7 +21047,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -21268,7 +21268,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -21489,7 +21489,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -21710,7 +21710,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -21931,7 +21931,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -22152,7 +22152,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -22373,7 +22373,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -22594,7 +22594,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="238c39bf-cc0b-0b4f-dae2-b9e1997243bf" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h91f6996agbd37g55b6gbf51g4feba3f13eba" version="1" />
 						<children>
 							<node id="Tags">
@@ -36738,7 +36738,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -36758,7 +36758,7 @@
 						<attribute id="LevelOverride" type="int32" value="1" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -36959,7 +36959,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -36979,7 +36979,7 @@
 						<attribute id="LevelOverride" type="int32" value="2" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -37180,7 +37180,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -37200,7 +37200,7 @@
 						<attribute id="LevelOverride" type="int32" value="3" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -37401,7 +37401,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -37421,7 +37421,7 @@
 						<attribute id="LevelOverride" type="int32" value="4" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -37622,7 +37622,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -37642,7 +37642,7 @@
 						<attribute id="LevelOverride" type="int32" value="5" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -37843,7 +37843,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -37863,7 +37863,7 @@
 						<attribute id="LevelOverride" type="int32" value="6" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -38064,7 +38064,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -38084,7 +38084,7 @@
 						<attribute id="LevelOverride" type="int32" value="7" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -38285,7 +38285,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -38305,7 +38305,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -38506,7 +38506,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -38526,7 +38526,7 @@
 						<attribute id="LevelOverride" type="int32" value="9" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -38727,7 +38727,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -38747,7 +38747,7 @@
 						<attribute id="LevelOverride" type="int32" value="10" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -38948,7 +38948,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -38968,7 +38968,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>
@@ -39169,7 +39169,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="eaf54c93-b352-2b0d-4826-a8612b89b277" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="c352110b-1462-c45e-5697-dc244e948a91" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hc0f9a9a3g9ebcg56b2gbac6ga8b758a5c007" version="1" />
 						<children>
 							<node id="Tags">
@@ -39189,7 +39189,7 @@
 						<attribute id="LevelOverride" type="int32" value="12" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="hd3f695abg86acg5e9eg9be6g4cab8dc6617f" version="1" />
 						<children>

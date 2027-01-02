@@ -263,7 +263,12 @@ when they graduate. Date each entry; delete when done or rejected.
   144 team names instead of replacing the existing block. Fix marker matching with a
   failing-pre-fix fixture and decide spell-roll policy separately. The halfling donor
   promotion does not need to wait for this if the owner approves the reviewed selective
-  `ChaosTeams.lsx`-only route; do not run the full generator accidentally.
+  `ChaosTeams.lsx`-only route; do not run the full generator accidentally. **Obs056 used that
+  selective route on 2027-01-02**: exactly 218 / 1,958 CVRIDs changed, 1,740 nodes and every
+  non-CVRID attribute preserved, with current-pass/pre-fix-fail tests in
+  `tools/test_team_visual_donors.py`. This does NOT make full regeneration safe. The 27 H3
+  probe-only variants and any later promotion remain owner-eye-test gated; current state and
+  evidence are in HANDOVER and `build/clothing-056/`.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within

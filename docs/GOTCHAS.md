@@ -2204,3 +2204,38 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   control; pre-feature actors get no retroactive load sweep; `currentLevel` transitions
   and save persistence need in-game proof. `apply sent` is not success—require the
   `scl curse guard verified` line and subsequent flat HP/end-turn behavior.
+- Obs056/056-2 (2027-01-02) recorded 45 unique new-spawn verified readbacks across the
+  extended capture with `curse present none`, zero repairs and zero WARNINGs. The only
+  unverified apply in each capture is the same actor who died immediately afterward,
+  consistent with the dead-actor stop. This is evidence of guard application/readback on
+  those new spawns, **not** clearance of pre-existing stacks, flat HP/end-turn behavior,
+  reinforcement-route coverage, WLD↔SCL transitions or save persistence. Both proximity
+  aggro lines were followed by `EnterCombatFailed` bursts, so on-aggro budget spending is
+  still unisolated. Evidence: `docs/disposable-text/observations_playing.md` #056.
+
+## 27. Selective visual-donor patches and append-only look probes (obs056, 2027-01-02)
+
+- A full `tools/gen_teams.py` run is still unsafe for a donor-only change: the obs029
+  baseline review reproduced 46 `DefaultBoosts` re-rolls and duplication of all 144 loca
+  names. Obs056 therefore patched `ChaosTeams.lsx` selectively and changed only 218 / 1,958
+  CVRIDs (103 half-elf melee, 12 half-elf ranged, 103 halfling melee). Independent
+  baseline comparison proved 1,740 unchanged nodes, zero non-CVRID attribute changes and
+  stable MapKeys/icons/parents/stats/levels. `tools/test_team_visual_donors.py` passes on
+  the candidate and fails on the preserved pre-fix source; keep that mutation evidence.
+  The 103 halfling-melee nodes intentionally keep Icon `e682cca7-…`, so their portraits
+  still depict the old guard body after the CVRID change; portrait remediation is a separate
+  owner-approved probe, not part of this patch.
+- Do not add a new key to the sorted `DRESSED` map when a new probe must preserve existing
+  `!chaos_look` indices: sorted insertion renumbers later filters, and a second ladder on
+  the same base would replace the frozen entry. `APPEND_DRESSED` is a separate list of
+  `(base_id, entry)` pairs, so obs029 H2 and obs056 H3 can share a real base safely. The
+  generator emits old entries first, then old extra filters, then append probes. Obs056
+  preserved all 179 old nodes, 115 live mappings and 125 old filter blocks byte-for-byte,
+  and appended 27 probe-only variants in seven filters. `tools/test_look_append_probes.py`
+  checks exact scope, real parents/stats, frozen MapKeys and pre-fix output preservation.
+- Static slot lists are candidate evidence, not rendered-clothing proof. In particular an
+  `Underwear` slot does not prove the legs render correctly on a different parent, and a
+  complete donor on one role/sex does not promote every other role/sex. H3 entries have no
+  `pool` key and no parent override; owner front/back eye tests are required before any
+  promotion. The obs056 screenshots came from older installed pak `4975cc4e…`, before the
+  clothing edits, so they are the baseline defect report—not a candidate failure.

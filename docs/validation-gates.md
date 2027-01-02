@@ -68,11 +68,16 @@ list: docs/release-cycle.md section 2.
   warn). Rules + baseline: `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
-  (parent = the pool template; curated CVRID + optional spawn-time `Equipment`; known-bad donor
-  CVRIDs and empty pack names are refused; the uuid5 namespace is frozen). An entry with no `pool`
-  key is **probe-only**: `!chaos_look` can spawn it, but it never joins `CHAOS_DRESSED` or a live
-  spawn table. Fixtures: `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`.
-  Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
+  plus the append-only `APPEND_DRESSED` probe list (parent = the pool template; curated CVRID +
+  optional spawn-time `Equipment`; known-bad donor CVRIDs and empty pack names are refused; the
+  uuid5 namespace is frozen). An entry with no `pool` key is **probe-only**: `!chaos_look` can
+  spawn it, but it never joins `CHAOS_DRESSED` or a live spawn table. Use `APPEND_DRESSED` for a
+  new ladder that must preserve every existing filter index or share a base with a frozen ladder;
+  adding a sorted `DRESSED` key can renumber filters or replace the old entry. Fixtures:
+  `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`,
+  `python3 tools/test_look_append_probes.py -v`, and (for selective CHAOST donor patches)
+  `python3 tools/test_team_visual_donors.py -v`. Then rebuild and confirm the pak lists
+  `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds

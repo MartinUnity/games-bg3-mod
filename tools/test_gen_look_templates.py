@@ -174,7 +174,9 @@ class LookTemplateTests(unittest.TestCase):
         self.assertIn(base_name, nodes)
         self.assertEqual(nodes[base_name]["MapKey"], BASE_MAPKEY)
         self.assertEqual(nodes[base_name]["Stats"], "CHAOST_fighter_dual_L8")
-        self.assertEqual(nodes[base_name]["CharacterVisualResourceID"], CURRENT_CVRID)
+        # obs056 production donor is now the complete refugee body; CURRENT_CVRID
+        # remains only in the historical obs028 EQ-UNDERWEAR probe assertions.
+        self.assertEqual(nodes[base_name]["CharacterVisualResourceID"], PARENT_CVRID)
         self.assertTrue(BASE_ID.endswith(BASE_MAPKEY))
 
     def test_obs029_matrix_has_exact_scope_and_real_chaost_parents(self):
@@ -428,7 +430,7 @@ class LookTemplateTests(unittest.TestCase):
                 self.assertEqual(first_lua, Path(G.OUT_LUA).read_bytes())
 
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 179)   # 169 + 10 obs043 cycle2 single-winner variants
+                self.assertEqual(len(nodes), 206)   # 179 frozen + 27 obs056 append-only probes
                 heavy = nodes["CHAOSDRESSED_H2BruteHeavy"]
                 self.assertEqual(heavy["Equipment"], "EQP_Splint")
                 self.assertEqual(heavy["CharacterVisualResourceID"], PARENT_CVRID)
@@ -494,11 +496,13 @@ class LookTemplateTests(unittest.TestCase):
                     if entry.get("pool"):
                         self.assertIn(f'["{pool_id}"]', live_section)
                 look_entries = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "', lua, re.M)
-                self.assertEqual(len(look_entries), 125)  # 115 + 10 obs043 cycle2 single-winner filters
-                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 126)))
+                self.assertEqual(len(look_entries), 132)  # 125 frozen + 7 obs056 append-only filters
+                self.assertEqual([int(row[0]) for row in look_entries], list(range(1, 133)))
                 self.assertEqual(sum(row[1].startswith("H2") for row in look_entries), 9)
-                self.assertEqual(look_entries[-1][1], ICON_FILTER)
-                self.assertEqual(look_entries[-1][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
+                self.assertEqual(look_entries[124][1], ICON_FILTER)  # old last filter keeps idx 125
+                self.assertEqual(look_entries[124][2], "CHAOST_cleric_L8_halfling_m_5cf6b0ec-c576-5a29-8885-eb4f5a9a8834")
+                self.assertEqual(look_entries[-1][1], "H3HalflingMRanged")
+                self.assertEqual(look_entries[-1][2], "CHAOST_ranger_L8_halfling_m_0fab5e35-6135-5734-b468-c369860a3ff2")
                 female_block = lua.split('nm = "H2Female"', 1)[1].split("} },", 1)[0]
                 self.assertEqual(len(re.findall(r"\{ label = ", female_block)), 4)
                 icon_block = lua.split(f'nm = "{ICON_FILTER}"', 1)[1].split("} },", 1)[0]
