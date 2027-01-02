@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact-scope and append-only checks for the obs061 H5 direct-root HARPER probes."""
+"""Exact-scope checks for obs061 H5 probes and their obs062 production promotion."""
 import contextlib
 import importlib.util
 import io
@@ -82,7 +82,9 @@ class ExactRootProbeTests(unittest.TestCase):
             self.assertEqual(root["Stats"], stats, nm)
             self.assertEqual(root["LevelOverride"], level, nm)
             self.assertEqual(root["ParentTemplateId"], HALFLING_PARENT, nm)
-            self.assertEqual(root["CharacterVisualResourceID"], REFUGEE, nm)
+            # obs062 promoted only these three production bases to HARPER. The
+            # minted REFUGEE-CONTROL below still preserves the old-donor comparison.
+            self.assertEqual(root["CharacterVisualResourceID"], HARPER, nm)
             self.assertEqual(root["Icon"], OLD_GUARD_ICON, nm)
             self.assertNotIn("VisualTemplate", root, nm)
             self.assertNotIn("Equipment", root, nm)

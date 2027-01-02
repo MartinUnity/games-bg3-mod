@@ -2296,6 +2296,16 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   stats/HP/AC panels matched within each trio. The owner clarified that the controls' asymmetric
   knee opening is intentional rags/commoner clothing. Inherited portraits still mismatch. This is
   direct labelled-probe evidence only—not natural-roll, production-mapping or production-EquipMob
-  proof—and does not authorize remapping any of the 103 production roots. Evidence: observation
-  062, `docs/disposable-text/062-h5-exact-root-harper.log`, and
+  proof—and did not itself authorize production remapping. The owner subsequently selected exactly
+  three roots; see the next bullet. Evidence: observation 062,
+  `docs/disposable-text/062-h5-exact-root-harper.log`, and
   `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`.
+
+- Obs062 owner-approved selective source candidate: `TEMPLATE_CVRID_OVERRIDES` names only
+  druid_shifter L11, fighter_brute L8 and fighter_dual L11. The raw `ChaosTeams.lsx` delta is
+  exactly three CVRID lines (1622/4937/19744), REFUGEE 103→100 and HARPER 0→3; all identity fields
+  and the other 100 halfling-melee roots are unchanged. Generated look files stay byte-identical.
+  Focused/full/sim/lint/content/boost/pack/treasure/variant/visual gates are green and independent
+  review found no blockers. No pak was built or installed; `b3dc4d61…` remains pre-promotion.
+  Natural-production proof and portrait remediation remain open. Evidence:
+  `build/clothing-056/pre-harper-three/verification.md`.

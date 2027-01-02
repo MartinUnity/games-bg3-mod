@@ -1619,7 +1619,7 @@
 						<attribute id="LevelOverride" type="int32" value="8" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h20afd312ga511g5c40ga3e8g3c50ee4e298e" version="1" />
 						<children>
@@ -4934,7 +4934,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h37c84645g417eg54f9gb80egc7cbbfb7b90f" version="1" />
 						<children>
@@ -19741,7 +19741,7 @@
 						<attribute id="LevelOverride" type="int32" value="11" />
 						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
 						<attribute id="Type" type="FixedString" value="character" />
-						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
 						<attribute id="Icon" type="FixedString" value="e682cca7-3c57-475a-66a2-e7e4d1726afe-_(Icon_Halfling_Male)" />
 						<attribute id="DisplayName" type="TranslatedString" handle="h93477571g027fg5db9g8a37g6402b30d2a99" version="1" />
 						<children>

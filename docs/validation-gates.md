@@ -80,15 +80,18 @@ list: docs/release-cycle.md section 2.
   keep its H3 parent/stats/CVRID/VisualTemplate and add only a vanilla-supported `Icon` +
   `GeneratePortrait` pair. Obs061 exact-root HARPER probes use `APPEND_EXACT_ROOT_DRESSED`: each
   REFUGEE-CONTROL/HARPER child parents to the exact failed production root and the pair may differ
-  only by Name/MapKey/CVRID; no production mapping or portrait field changes. Fixtures:
+  only by Name/MapKey/CVRID; no production mapping or portrait field changes in that probe.
+  Obs062 subsequently promoted only three exact base roots in source through
+  `TEMPLATE_CVRID_OVERRIDES`; generated look files and the other 100 roots stay unchanged. Fixtures:
   `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`,
   `python3 tools/test_look_append_probes.py -v`,
   `python3 tools/test_look_portrait_probes.py -v` (set `H4_BASELINE_LUA` + `H4_BASELINE_LSX` to the
   pre-H4 outputs for the 206-node/132-filter preservation check),
   `python3 tools/test_look_exact_root_probes.py -v` (set `H5_BASELINE_LUA` + `H5_BASELINE_LSX` to
   the pre-H5 outputs for the 212-node/136-filter preservation check), and (for selective CHAOST
-  donor patches) `python3 tools/test_team_visual_donors.py -v`. Then rebuild and confirm the pak lists
-  `ChaosDressed.lsf`.
+  donor patches) `python3 tools/test_team_visual_donors.py -v` (also set
+  `CHAOS_TEAMS_HARPER_BASELINE` to the pre-obs062 `ChaosTeams.lsx` so the exact-three raw-delta
+  test runs rather than skips). Then rebuild and confirm the pak lists `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed
   NAME/ICON are the root template's loca handles: `python3 tools/gen_item_name_index.py` rebuilds

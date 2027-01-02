@@ -584,6 +584,23 @@ RACE_VISUALS = {
                    "caster": "2572d868-df2e-47ae-12d3-f7c159bf0339"},
 }
 
+# obs062 (2027-01-02): owner approved HARPER for only the three exact roots that
+# passed live A/B/A. Keyed by stable CHAOST Name; tests pin their uuid5 MapKeys.
+# The other 100 halfling-melee roots intentionally remain on RACE_VISUALS REFUGEE.
+# Do not broaden this dict without new exact-root evidence and owner approval.
+TEMPLATE_CVRID_OVERRIDES = {
+    "CHAOST_druid_shifter_L11_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+    "CHAOST_fighter_brute_L8_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+    "CHAOST_fighter_dual_L11_halfling_m": "a682a222-2d89-ccd5-569a-6c20fc482565",
+}
+
+
+def template_cvrid(name, tag, vis):
+    """Return an exact-root override, otherwise the normal race/role donor."""
+    return TEMPLATE_CVRID_OVERRIDES.get(
+        name, RACE_VISUALS.get(tag, {}).get(vis))
+
+
 # v3.121: the halfling crowd donor inherits Portrait_Unknown. These are the
 # exact Icon attributes from the vanilla guard templates whose CVRIDs were already
 # used by RACE_VISUALS (melee/ranged/caster); stamp them explicitly so the child
@@ -744,7 +761,7 @@ def main():
                 mapkey = str(uuid.uuid5(TEMPLATE_NS, f"CHAOST_{build}_L{lvl}_{tag}"))
                 name = f"CHAOST_{build}_L{lvl}_{tag}"
                 lookup[build][lvl].append(f"{name}_{mapkey}")
-                vis = RACE_VISUALS.get(tag, {}).get(cfg["vis"])
+                vis = template_cvrid(name, tag, cfg["vis"])
                 if not vis:
                     print(f"WARN: no CVRID visual for {tag}/{build}")
                 tpl_lines += [
