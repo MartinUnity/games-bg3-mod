@@ -270,11 +270,14 @@ when they graduate. Date each entry; delete when done or rejected.
   25 screenshots and the owner selected **clothing picks only**. Follow-up source appends four H4
   filters / six paired-portrait probe templates (212 nodes / 136 filters), preserving all 206 old
   nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 dev pak `6409ca5f…`
-  is installed (1,022,124 bytes); obs058 now covers `H3HalfElfFCaster` and the Gith control,
-  but natural-production captures and H4 A/B rendering remain, and any promotion needs a separate
-  exact-scope owner decision. Current state and evidence: newest HANDOVER entry,
-  `build/clothing-056/obs057-screenshot-manifest.md`, `build/clothing-056/h4-gates/` and
-  `build/clothing-056/live-runbook-h4.md`.
+  is installed (1,022,124 bytes); obs060 now completes the labelled H3/H4 A/B matrix with all
+  32 images reviewed, including the added HIGHCIV-PORTRAIT pair. Production inspection is prepared
+  but not installed: `!chaos_packtest none <full-template-id>` has 13/13 focused checks and the
+  full suite is 40/40; `build/clothing-056/production-inspection/` has the six-root core and
+  optional 24-root matrices, real-path runbook and release-scope options. Natural-production
+  live evidence and any promotion still need separate exact-scope owner decisions. Current state
+  and evidence: newest HANDOVER entry, `build/clothing-056/obs060-screenshot-manifest.md`,
+  `build/clothing-056/production-inspection/live-runbook.md` and `release-scope.md`.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within

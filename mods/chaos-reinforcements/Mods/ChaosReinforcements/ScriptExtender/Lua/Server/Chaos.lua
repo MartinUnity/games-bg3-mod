@@ -918,6 +918,9 @@ end)
 -- A full template id as TARGET is passed straight to CreateAtObject - the control for "what a
 -- dressed vampire spawn looks like" is vanilla's own Vampire_Spawn_A:
 --   !chaos_packtest EQP_Robe c8bdda43-03ed-4e01-a596-bf67d0b8f6d0
+-- PACK=none skips both the stats witness and GiveEquipmentSet for exact production-root
+-- render inspection (obs060 follow-up). It is NOT natural-roll or production-EquipMob proof:
+--   !chaos_packtest none CHAOST_druid_shifter_L11_halfling_m_d74818c9-93e4-5360-9eef-fca52516630c
 -- Lives HERE (not Probe.lua) because Probe.lua is not bootstrapped (reference-only).
 local function packtestCreatureId(who)
     if who:find("[a-f%d][a-f%d][a-f%d][a-f%d]%-", 1) then return who end   -- full template id
@@ -944,11 +947,18 @@ end
 Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
     local pack = (packName and packName ~= "") and packName or "EQP_Duergar_ScaleMail"
     local who = (target and target ~= "") and target or "dwarf_f"
+    local noPack = tostring(pack):lower() == "none"
     local host = Osi.GetHostCharacter()
     if not host or host == "" then log("chaos_packtest: no host"); return end
-    local known = EquipmentSetLoaded(pack)
-    log("chaos_packtest:", pack, "in loaded stats:",
-        known == true and "YES" or (known == false and "NO - give will do nothing" or "UNCHECKED"))
+    if noPack then
+        -- Direct production-template render inspection: do not let a post-spawn pack
+        -- mask the baked CVRID/body result. This deliberately bypasses EquipMob too.
+        log("chaos_packtest: pack NONE - direct template render only; no equipment pack and no production EquipMob")
+    else
+        local known = EquipmentSetLoaded(pack)
+        log("chaos_packtest:", pack, "in loaded stats:",
+            known == true and "YES" or (known == false and "NO - give will do nothing" or "UNCHECKED"))
+    end
     local id = nil
     if who:match("^[a-z]+_[mf]$") then
         local list = CHAOS_TEAMS and CHAOS_TEAMS["fighter_brute"] and CHAOS_TEAMS["fighter_brute"][4]
@@ -968,9 +978,13 @@ Ext.RegisterConsoleCommand("chaos_packtest", function (_, packName, target)
             log("chaos_packtest: race:", (okR and tostring(r)) or ("threw: " .. tostring(r)))
             local okD, def = pcall(Osi.GetDefaultEquipmentSet, created)
             log("chaos_packtest: default set:", okD and tostring(def) or ("threw: " .. tostring(def)))
-            local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
-            log("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
-            log("chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)")
+            if noPack then
+                log("chaos_packtest: GiveEquipmentSet skipped (NONE) - judge the exact root template; not natural-roll or production-EquipMob proof")
+            else
+                local okP, pr = pcall(Osi.CharacterGiveEquipmentSet, created, pack)
+                log("chaos_packtest: GiveEquipmentSet", pack, "->", okP and tostring(pr) or ("threw: " .. tostring(pr)))
+                log("chaos_packtest: inspect the mob -- garments visible yes/no (the log cannot tell, GOTCHAS 2)")
+            end
         end
     end)
     if not ok then log("chaos_packtest threw:", res) end
