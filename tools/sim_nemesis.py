@@ -364,6 +364,7 @@ function tagAsOurs(g) TAGGED[#TAGGED + 1] = g end
 function applyHonourBoost(g) end
 function applyHumanoidHpGuard(g, h) end   -- v4.4 obs 027-10: Common.lua global, stubbed here
 function applyLevelScale(g, e, b, h) end   -- OBS042: Common.lua global, stubbed here
+function applyShadowCurseGuard(g, level) end   -- obs047: standalone Common.lua stub
 function EquipMob(mob, base, entry)
     EQUIPPED[#EQUIPPED + 1] = { mob = mob, id = entry.id, nm = entry.nm }
 end

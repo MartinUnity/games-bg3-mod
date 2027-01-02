@@ -592,6 +592,8 @@ local function spawnWildMob(entry, host, x, y, z, base, doEquip, faction, groupT
             log("wild: CreateAtObject failed for", entry.id)
             return nil
         end
+        -- Clear/block Act 2's Shadow Curse before moving the fresh actor.
+        applyShadowCurseGuard(mob, currentLevel)
         local okA = pcall(Osi.AppearAtPosition, mob, x, y, z, 0, "", "", 0)
         if not okA then
             log("wild: AppearAtPosition errored for", mob, "- it stays near the host!")

@@ -77,7 +77,22 @@ data "StackId" "CHAOS_HUMANOID_HP_GUARD"
 data "StatusType" "BOOST"
 data "Boosts" "StatusImmunity(HEALTHBOOST_HARDCORE)"
 
-// ==================================== Overhead speech (flee lines) =========
+// Act 2 obs047 follow-up: SCL_AREA applies SCL_SHADOW_CURSE, base removal can
+// reapply _1, and _1/_2/_3 tick onward to the 16d4 _4 stack. This hidden permanent
+// guard targets all five damaging statuses so existing stacks clear and later
+// application/reapplication is blocked without RemoveStatus or a runtime SetTag.
+// The StatusImmunity mechanism is live-proven for HEALTHBOOST_HARDCORE (obs027-10);
+// curse-specific clearance is still a live-test item. SCL_AREA, travel, Moonshield
+// and the separate UNDEAD status are intentionally untouched. DIFFICULTY supplies
+// the hidden flags exactly as for CHAOS_HUMANOID_HP_GUARD; do not replace them here.
+new entry "CHAOS_SCL_CURSE_GUARD"
+type "StatusData"
+using "DIFFICULTY"
+data "StackId" "CHAOS_SCL_CURSE_GUARD"
+data "StatusType" "BOOST"
+data "Boosts" "StatusImmunity(SCL_SHADOW_CURSE);StatusImmunity(SCL_SHADOW_CURSE_1);StatusImmunity(SCL_SHADOW_CURSE_2);StatusImmunity(SCL_SHADOW_CURSE_3);StatusImmunity(SCL_SHADOW_CURSE_4)"
+
+// ==================================== Overhead speech (flee lines)========
 // Pattern lifted from MMM (MMM Utility.txt): overhead text needs an Icon,
 // and ForceOverhead in StatusPropertyFlags; the visible text is the
 // DisplayName loca handle (hand-written entries in ChaosReinforcements.xml,

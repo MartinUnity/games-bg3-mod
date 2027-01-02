@@ -212,6 +212,9 @@ local function spawnCreature(anchor, entry, targetLevel, doEquip, base, force)
             created = Osi.CreateAtObject(entry.id, anchor, 1, 0, "", 1)
         end
         if created and created ~= "" then
+            -- Earliest common Lua point: clear/block Act 2's stacking Shadow Curse
+            -- before faction/combat work. Non-SCL levels are a no-op.
+            applyShadowCurseGuard(created, currentLevel)
             -- The requested anchor was checked before creation. Do not read the fresh
             -- actor's position synchronously here: CreateAtObject can temporarily
             -- return nil while the engine is still constructing it, and treating that

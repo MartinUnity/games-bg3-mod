@@ -227,6 +227,7 @@ function tagAsOurs() end
 function applyHonourBoost() end
 function applyHumanoidHpGuard() end
 function applyLevelScale() end
+function applyShadowCurseGuard() end
 function EquipMob() end
 function FlavorNameFix() end
 function ScheduleOverlevelDelete() end

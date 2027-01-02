@@ -1410,6 +1410,115 @@ function applyHumanoidHpGuard(guid, humanoidHint)
     return true
 end
 
+-- Act 2 Shadow Curse (obs047 follow-up, owner 2027-01-02). SCL_AREA applies
+-- SCL_SHADOW_CURSE; removing the base can immediately apply _1 while the area is
+-- present, and _1/_2/_3 tick onward to the 16d4 _4 stack. A plain RemoveStatus is
+-- therefore insufficient. CHAOS_SCL_CURSE_GUARD instead carries StatusImmunity for
+-- all five damaging statuses, using the same clear-and-block mechanism proven for
+-- HEALTHBOOST_HARDCORE in obs027-10. Curse-specific clearance still needs live proof.
+-- Apply sent is not claimed as success: bounded 500 ms/2 s readbacks verify the guard
+-- and all five curse statuses, with at most one repair apply and a final WARNING.
+-- Apply on EVERY SCL_ gameplay spawn, not only when a fresh read happens to show the
+-- curse: area statuses can arrive as the new actor settles. The earliest call site is
+-- immediately after CreateAtObject succeeds. Non-SCL levels and direct diagnostic
+-- probe spawns are untouched. SCL_AREA, travel, Moonshield and the separate UNDEAD
+-- status are deliberately not changed; no runtime SetTag or RemoveStatus is used.
+local SCL_CURSE_GUARD_STATUS = "CHAOS_SCL_CURSE_GUARD"
+local SCL_CURSE_STATUSES = {
+    "SCL_SHADOW_CURSE", "SCL_SHADOW_CURSE_1", "SCL_SHADOW_CURSE_2",
+    "SCL_SHADOW_CURSE_3", "SCL_SHADOW_CURSE_4",
+}
+local function sclStatusOn(value)
+    return value == 1 or value == true
+end
+
+-- Returns readable, present, applied, active. A positive read proves presence even
+-- if the other route fails; confirmed absence requires BOTH routes to answer negative.
+local function sclReadStatus(guid, status)
+    local okP, applied = pcall(Osi.HasAppliedStatus, guid, status)
+    if okP and sclStatusOn(applied) then return true, true, applied, nil end
+    local okA, active = pcall(Osi.HasActiveStatus, guid, status)
+    if okA and sclStatusOn(active) then return true, true, applied, active end
+    if okP and okA then return true, false, applied, active end
+    return false, false, applied, active
+end
+
+local function sclGuardPresent(guid)
+    local _, present = sclReadStatus(guid, SCL_CURSE_GUARD_STATUS)
+    return present == true
+end
+
+local function sclList(items)
+    return #items > 0 and table.concat(items, ",") or "none"
+end
+
+local function sclCurseSnapshot(guid)
+    local present, unreadable = {}, {}
+    for _, status in ipairs(SCL_CURSE_STATUSES) do
+        local readable, has = sclReadStatus(guid, status)
+        if not readable then
+            unreadable[#unreadable + 1] = status
+        elseif has then
+            present[#present + 1] = status
+        end
+    end
+    return present, unreadable
+end
+
+-- Bounded verification: 500 ms first read, at most ONE repair apply, then one final
+-- read 2 s later. Confirmed absence/presence drives repair; uncertain reads never
+-- cause a blind duplicate. There is no RemoveStatus or retry loop.
+local function sclVerifyCurseGuard(guid, attempt)
+    local okD, dead = pcall(Osi.IsDead, guid)
+    if okD and sclStatusOn(dead) then return end
+    local guardReadable, guardPresent, guardApplied, guardActive =
+        sclReadStatus(guid, SCL_CURSE_GUARD_STATUS)
+    local present, unreadable = sclCurseSnapshot(guid)
+    if guardReadable and guardPresent and #present == 0 and #unreadable == 0 then
+        log("scl curse guard verified:", guid,
+            "guard active/applied", tostring(guardActive) .. "/" .. tostring(guardApplied),
+            "curse present", sclList(present), "unreadable", sclList(unreadable))
+        return
+    end
+    if attempt >= 2 then
+        log("scl curse guard WARNING: not verified after two readbacks:", guid,
+            "guard readable/present", tostring(guardReadable) .. "/" .. tostring(guardPresent),
+            "guard active/applied", tostring(guardActive) .. "/" .. tostring(guardApplied),
+            "curse present", sclList(present), "unreadable", sclList(unreadable))
+        return
+    end
+    if guardReadable and (not guardPresent or #present > 0) then
+        local ok, err = pcall(Osi.ApplyStatus, guid, SCL_CURSE_GUARD_STATUS, -1, 1, guid)
+        log("scl curse guard repair apply", ok and "sent" or ("threw: " .. tostring(err)), guid)
+    end
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 2000, function ()
+        sclVerifyCurseGuard(guid, 2)
+    end)
+    if not okT then
+        log("scl curse guard WARNING: final verify timer threw for", guid, "-", tostring(errT))
+    end
+end
+
+function applyShadowCurseGuard(guid, levelName)
+    if not guid or guid == "" then return false end
+    if not tostring(levelName or ""):find("^SCL_") then return false end
+    if sclGuardPresent(guid) then return false end   -- active or still settling
+    local ok, err = pcall(Osi.ApplyStatus, guid, SCL_CURSE_GUARD_STATUS, -1, 1, guid)
+    if not ok then
+        log("scl curse guard apply threw for", guid, "-", tostring(err))
+        return false
+    end
+    log("scl curse guard apply sent (", SCL_CURSE_GUARD_STATUS, "):", guid,
+        "level", tostring(levelName))
+    local okT, errT = pcall(Ext.Timer.WaitForRealtime, 500, function ()
+        sclVerifyCurseGuard(guid, 1)
+    end)
+    if not okT then
+        log("scl curse guard WARNING: first verify timer threw for", guid, "-", tostring(errT))
+    end
+    return true
+end
+
 -- registry of every character THIS MOD spawned (wave reinforcements + wild groups):
 -- lets the reinforcement engine recognize "this fight is against our own patrol"
 -- and skip stacking a second wave on top of it (owner request 2026-10-31, in-game:

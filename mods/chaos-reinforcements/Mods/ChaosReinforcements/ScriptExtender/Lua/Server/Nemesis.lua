@@ -783,6 +783,8 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
                     log("nemesis: CreateAtObject failed for", entry.id, "-",
                         okC and "empty guid" or tostring(mob))
                 else
+                    -- Clear/block Act 2's Shadow Curse before placement and aggro.
+                    applyShadowCurseGuard(mob, currentLevel)
                     local okA, errA = pcall(Osi.AppearAtPosition, mob, ax, ay, az, 0, "", "", 0)
                     log("nemesis: placement", m.name, mob,
                         "target", string.format("(%.1f, %.1f, %.1f)", ax, ay, az),
