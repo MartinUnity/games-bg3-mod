@@ -151,7 +151,7 @@ class AppendProbeTests(unittest.TestCase):
                 raw = Path(G.OUT_TPL).read_bytes()
                 self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 212)
+                self.assertEqual(len(nodes), 218)
                 expected_names = set()
                 for nm, (base, stats, variants) in EXPECTED.items():
                     for _, short, cvrid, clear in variants:
@@ -170,6 +170,9 @@ class AppendProbeTests(unittest.TestCase):
                 for _, entry in G.APPEND_PORTRAIT_DRESSED:
                     for variant in entry["variants"]:
                         expected_names.add(f"CHAOSDRESSED_{variant['short']}")
+                for _, entry in G.APPEND_EXACT_ROOT_DRESSED:
+                    for variant in entry["variants"]:
+                        expected_names.add(f"CHAOSDRESSED_{variant['short']}")
                 lua = Path(G.OUT_LUA).read_text()
                 live = lua.split("CHAOS_LOOK = {", 1)[0]
                 mappings = [line for line in live.splitlines() if line.lstrip().startswith('["')]
@@ -177,8 +180,8 @@ class AppendProbeTests(unittest.TestCase):
                 for base, _ in G.ALL_APPEND_DRESSED:
                     self.assertNotIn(base, live)
                 rows = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "([^"]*)"', lua, re.M)
-                self.assertEqual(len(rows), 136)
-                self.assertEqual([int(row[0]) for row in rows], list(range(1, 137)))
+                self.assertEqual(len(rows), 139)
+                self.assertEqual([int(row[0]) for row in rows], list(range(1, 140)))
                 self.assertEqual([row[1] for row in rows[125:]],
                                  sorted(entry["nm"] for _, entry in G.ALL_APPEND_DRESSED))
                 self.assertTrue(all(row[3] == "" for row in rows[125:]))

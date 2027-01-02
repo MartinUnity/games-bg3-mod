@@ -68,8 +68,9 @@ list: docs/release-cycle.md section 2.
   warn). Rules + baseline: `docs/visual-chain-audit.md`.
 - Dress layer (bare-body pool entries, v3.96): `python3 tools/gen_look_templates.py` regenerates
   `RootTemplates/ChaosDressed.lsx` + `Server/LookTemplates.lua` from its curated `DRESSED` table
-  plus the append-only `APPEND_DRESSED` and `APPEND_PORTRAIT_DRESSED` probe lists (combined as
-  `ALL_APPEND_DRESSED`). Parent = the pool template; curated CVRID + optional spawn-time
+  plus the append-only `APPEND_DRESSED`, `APPEND_PORTRAIT_DRESSED` and
+  `APPEND_EXACT_ROOT_DRESSED` probe lists (combined as `ALL_APPEND_DRESSED`). Parent = the pool
+  template; curated CVRID + optional spawn-time
   `Equipment`; known-bad donor CVRIDs and empty pack names are refused; the
   uuid5 namespace is frozen). An entry with no `pool` key is **probe-only**: `!chaos_look` can
   spawn it, but it never joins `CHAOS_DRESSED` or a live spawn table. Use `APPEND_DRESSED` for a
@@ -77,12 +78,16 @@ list: docs/release-cycle.md section 2.
   adding a sorted `DRESSED` key can renumber filters or replace the old entry. Obs057 paired portraits
   use `APPEND_PORTRAIT_DRESSED` so the H3 controls stay byte-identical; every portrait variant must
   keep its H3 parent/stats/CVRID/VisualTemplate and add only a vanilla-supported `Icon` +
-  `GeneratePortrait` pair. Fixtures:
+  `GeneratePortrait` pair. Obs061 exact-root HARPER probes use `APPEND_EXACT_ROOT_DRESSED`: each
+  REFUGEE-CONTROL/HARPER child parents to the exact failed production root and the pair may differ
+  only by Name/MapKey/CVRID; no production mapping or portrait field changes. Fixtures:
   `python3 -W error::ResourceWarning tools/test_gen_look_templates.py -v`,
   `python3 tools/test_look_append_probes.py -v`,
   `python3 tools/test_look_portrait_probes.py -v` (set `H4_BASELINE_LUA` + `H4_BASELINE_LSX` to the
-  pre-H4 outputs for the 206-node/132-filter preservation check), and (for selective CHAOST donor
-  patches) `python3 tools/test_team_visual_donors.py -v`. Then rebuild and confirm the pak lists
+  pre-H4 outputs for the 206-node/132-filter preservation check),
+  `python3 tools/test_look_exact_root_probes.py -v` (set `H5_BASELINE_LUA` + `H5_BASELINE_LSX` to
+  the pre-H5 outputs for the 212-node/136-filter preservation check), and (for selective CHAOST
+  donor patches) `python3 tools/test_team_visual_donors.py -v`. Then rebuild and confirm the pak lists
   `ChaosDressed.lsf`.
 - Item tier/rarity wiring (`WPN_*`/`ARM_*` tier families): `python3 tools/check_item_rarity.py`
   — the in-game colour band is `data "Rarity"` in stats (never the root template), but the printed

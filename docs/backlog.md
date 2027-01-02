@@ -283,8 +283,10 @@ when they graduate. Date each entry; delete when done or rejected.
   with bare knee/thigh skin, so the current candidate is not fixed. All six sampled portraits
   mismatch. The later forced-session capture produced only human/gith/dwarf groups and no target
   real-path visual capture; the owner stopped random rolls. Park natural-roll/full-matrix and
-  portrait promotion unless explicitly accepted with honest release notes. The current halfling
-  donor/scope decision is in HANDOVER; HARPER is not an automatic substitute. Evidence:
+  portrait promotion unless explicitly accepted with honest release notes. The owner then selected
+  **Probe HARPER first**: three H5 exact-root A/B/A ladders / six probe-only templates are prepared
+  and offline-green, with every production mapping byte-identical. Live testing needs fresh build/
+  install approval; any production remap remains a separate decision. Evidence:
   `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md` and observation
   061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
   changing the diagnostic to `level-up pending` is optional and unimplemented.

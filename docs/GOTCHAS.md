@@ -2279,3 +2279,14 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   to reject the current candidate as a completed fix. Do not automatically substitute HARPER:
   that is a new owner-approved production scope. Full per-image map:
   `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`.
+- Obs061 H5 exact-root probes use a third append list, `APPEND_EXACT_ROOT_DRESSED`. Each
+  REFUGEE-CONTROL/HARPER child parents to the exact failed production root, inheriting its level,
+  stats, Icon and DisplayName; mint re-emits the standard CHAOS_Spawn tag (the only tag on these
+  roots today). The pair differs only by Name/MapKey/CVRID. The duplicate
+  REFUGEE child is required as an A/B/A control because older REFUGEE probe verdicts and obs061's
+  strict direct-root captures disagree—without it, a HARPER difference could be a minted-child
+  inheritance effect rather than a donor effect. Never add parent/VisualTemplate/Equipment/Icon/
+  GeneratePortrait overrides to these probes. Generated totals are 218 nodes / 139 filters; all
+  212 old nodes, 136 old filters, 115 live mappings and `ChaosTeams.lsx` stay byte-identical.
+  Spec: `tools/test_look_exact_root_probes.py`; scope proof:
+  `build/clothing-056/h5-gates/scope-verification.log`.

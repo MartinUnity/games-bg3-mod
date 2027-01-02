@@ -739,4 +739,19 @@ CHAOS_LOOK = {
     variants = {
       { label = "HARPER-PORTRAIT", id = "CHAOSDRESSED_H4HalflingMRangedHarperPortrait_8bb22b54-b040-5110-b203-595799282ad8", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs057 probe only: HARPER clothing pick + exact Halflings_Male_Harper_Melee portrait pair; original parent/stats", icon = "a682a222-2d89-ccd5-569a-6c20fc482565-_(Icon_Halfling_Male)", generatePortrait = "Icon_Halfling_Male" },
     } },
+  { idx = 137, nm = "H5DruidShifterL11", base = "CHAOST_druid_shifter_L11_halfling_m_d74818c9-93e4-5360-9eef-fca52516630c", dressed = "",
+    variants = {
+      { label = "REFUGEE-CONTROL", id = "CHAOSDRESSED_H5DruidShifterL11RefugeeControl_6758b673-b5af-5d92-875f-1f41c45c34ac", cvrid = "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", visual = "inherited", equipment = "", note = "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change" },
+      { label = "HARPER", id = "CHAOSDRESSED_H5DruidShifterL11Harper_210ef4fa-23f5-5b3b-b41d-7aadfbf236e8", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change" },
+    } },
+  { idx = 138, nm = "H5FighterBruteL8", base = "CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6", dressed = "",
+    variants = {
+      { label = "REFUGEE-CONTROL", id = "CHAOSDRESSED_H5FighterBruteL8RefugeeControl_db48f91e-0843-5ecd-bcfd-4599e67f227f", cvrid = "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", visual = "inherited", equipment = "", note = "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change" },
+      { label = "HARPER", id = "CHAOSDRESSED_H5FighterBruteL8Harper_fcaa7ffd-191a-5ccd-8e95-04965b33fe48", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change" },
+    } },
+  { idx = 139, nm = "H5FighterDualL11", base = "CHAOST_fighter_dual_L11_halfling_m_39a0ed84-eb81-502f-934c-ea3b0cf0c955", dressed = "",
+    variants = {
+      { label = "REFUGEE-CONTROL", id = "CHAOSDRESSED_H5FighterDualL11RefugeeControl_e7776cd8-7495-53d9-a77a-25f042d50517", cvrid = "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e", visual = "inherited", equipment = "", note = "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change" },
+      { label = "HARPER", id = "CHAOSDRESSED_H5FighterDualL11Harper_394a30ae-3573-54b2-ab12-f7b3e9285a23", cvrid = "a682a222-2d89-ccd5-569a-6c20fc482565", visual = "inherited", equipment = "", note = "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change" },
+    } },
 }

@@ -1732,7 +1732,56 @@ APPEND_PORTRAIT_DRESSED = [
     }),
 ]
 
-ALL_APPEND_DRESSED = APPEND_DRESSED + APPEND_PORTRAIT_DRESSED
+# obs061 (2027-01-02) - exact-production-root HARPER A/B/A probes. Each minted child uses the
+# failed production root itself as parent, so level/stats/Icon/DisplayName inherit from that root;
+# mint re-emits the standard CHAOS_Spawn tag (the only tag on these roots today). REFUGEE-CONTROL
+# duplicates the current donor to isolate minted-child inheritance; HARPER
+# changes only CVRID. No pool/live mapping, parent override, VisualTemplate, Equipment or portrait
+# change is allowed here. This is probe-only and does not promote any of the 103 production roots.
+APPEND_EXACT_ROOT_DRESSED = [
+    ("CHAOST_druid_shifter_L11_halfling_m_d74818c9-93e4-5360-9eef-fca52516630c", {
+        "nm": "H5DruidShifterL11",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5DruidShifterL11RefugeeControl",
+             "stats": "CHAOST_druid_shifter_L11",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5DruidShifterL11Harper",
+             "stats": "CHAOST_druid_shifter_L11",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+    ("CHAOST_fighter_dual_L11_halfling_m_39a0ed84-eb81-502f-934c-ea3b0cf0c955", {
+        "nm": "H5FighterDualL11",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5FighterDualL11RefugeeControl",
+             "stats": "CHAOST_fighter_dual_L11",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5FighterDualL11Harper",
+             "stats": "CHAOST_fighter_dual_L11",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+    ("CHAOST_fighter_brute_L8_halfling_m_c83435e8-a800-56ee-838c-6eb096413ad6", {
+        "nm": "H5FighterBruteL8",
+        "variants": [
+            {"label": "REFUGEE-CONTROL", "short": "H5FighterBruteL8RefugeeControl",
+             "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "41332b02-4b5a-6d4b-ccc7-d9109ce3b12e",
+             "note": "obs061 probe only: minted-child REFUGEE control on the exact failed production root; isolates child inheritance from the donor change"},
+            {"label": "HARPER", "short": "H5FighterBruteL8Harper",
+             "stats": "CHAOST_fighter_brute_L8",
+             "cvrid": "a682a222-2d89-ccd5-569a-6c20fc482565",
+             "note": "obs061 probe only: HARPER on the exact failed production root; no production mapping or portrait change"},
+        ],
+    }),
+]
+
+ALL_APPEND_DRESSED = (APPEND_DRESSED + APPEND_PORTRAIT_DRESSED
+                      + APPEND_EXACT_ROOT_DRESSED)
 
 # Curated dead ends (live verdicts): keep so nobody re-tries a body resource that cannot work.
 BAD_DONORS = {

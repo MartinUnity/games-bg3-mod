@@ -4018,6 +4018,114 @@
 							</node>
 						</children>
 					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5DruidShifterL11RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="6758b673-b5af-5d92-875f-1f41c45c34ac" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d74818c9-93e4-5360-9eef-fca52516630c" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_druid_shifter_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5DruidShifterL11Harper" />
+						<attribute id="MapKey" type="FixedString" value="210ef4fa-23f5-5b3b-b41d-7aadfbf236e8" />
+						<attribute id="ParentTemplateId" type="FixedString" value="d74818c9-93e4-5360-9eef-fca52516630c" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_druid_shifter_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterBruteL8RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="db48f91e-0843-5ecd-bcfd-4599e67f227f" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterBruteL8Harper" />
+						<attribute id="MapKey" type="FixedString" value="fcaa7ffd-191a-5ccd-8e95-04965b33fe48" />
+						<attribute id="ParentTemplateId" type="FixedString" value="c83435e8-a800-56ee-838c-6eb096413ad6" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_brute_L8" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterDualL11RefugeeControl" />
+						<attribute id="MapKey" type="FixedString" value="e7776cd8-7495-53d9-a77a-25f042d50517" />
+						<attribute id="ParentTemplateId" type="FixedString" value="39a0ed84-eb81-502f-934c-ea3b0cf0c955" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="41332b02-4b5a-6d4b-ccc7-d9109ce3b12e" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
+					<node id="GameObjects">
+						<attribute id="Name" type="LSString" value="CHAOSDRESSED_H5FighterDualL11Harper" />
+						<attribute id="MapKey" type="FixedString" value="394a30ae-3573-54b2-ab12-f7b3e9285a23" />
+						<attribute id="ParentTemplateId" type="FixedString" value="39a0ed84-eb81-502f-934c-ea3b0cf0c955" />
+						<attribute id="Stats" type="FixedString" value="CHAOST_fighter_dual_L11" />
+						<attribute id="SpellSet" type="FixedString" value="CommonNPCActions" />
+						<attribute id="Type" type="FixedString" value="character" />
+						<attribute id="CharacterVisualResourceID" type="FixedString" value="a682a222-2d89-ccd5-569a-6c20fc482565" />
+						<children>
+							<node id="Tags">
+								<children>
+									<node id="Tag">
+										<attribute id="Object" type="guid" value="7dbec34c-6623-5560-9064-d31f69aeb3e3" />
+									</node>
+								</children>
+							</node>
+						</children>
+					</node>
 			</children>
 		</node>
 	</region>

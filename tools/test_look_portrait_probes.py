@@ -85,7 +85,9 @@ class PortraitProbeTests(unittest.TestCase):
         self.assertEqual(set(actual), set(EXPECTED))
         self.assertEqual(len(G.APPEND_PORTRAIT_DRESSED), 4)
         self.assertEqual(sum(len(entry["variants"]) for _, entry in G.APPEND_PORTRAIT_DRESSED), 6)
-        self.assertEqual(G.ALL_APPEND_DRESSED, G.APPEND_DRESSED + G.APPEND_PORTRAIT_DRESSED)
+        self.assertEqual(G.ALL_APPEND_DRESSED,
+                         G.APPEND_DRESSED + G.APPEND_PORTRAIT_DRESSED
+                         + G.APPEND_EXACT_ROOT_DRESSED)
         self.assertEqual(len(G.APPEND_DRESSED), 7)
         self.assertEqual(sum(len(entry["variants"]) for _, entry in G.APPEND_DRESSED), 27)
 
@@ -129,7 +131,7 @@ class PortraitProbeTests(unittest.TestCase):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(G.main(), 0)
                 nodes = generated_nodes(G.OUT_TPL)
-                self.assertEqual(len(nodes), 212)
+                self.assertEqual(len(nodes), 218)
                 h3 = {entry["nm"]: (base, entry) for base, entry in G.APPEND_DRESSED}
                 actual = {entry["nm"]: (base, entry) for base, entry in G.APPEND_PORTRAIT_DRESSED}
                 expected_names = set()
@@ -158,6 +160,9 @@ class PortraitProbeTests(unittest.TestCase):
                         node = nodes[f"CHAOSDRESSED_{variant['short']}"]
                         self.assertNotIn("Icon", node)
                         self.assertNotIn("GeneratePortrait", node)
+                for _, entry in G.APPEND_EXACT_ROOT_DRESSED:
+                    for variant in entry["variants"]:
+                        expected_names.add(f"CHAOSDRESSED_{variant['short']}")
 
                 lua = Path(G.OUT_LUA).read_text()
                 live = lua.split("CHAOS_LOOK = {", 1)[0]
@@ -166,10 +171,10 @@ class PortraitProbeTests(unittest.TestCase):
                 for base, _ in G.ALL_APPEND_DRESSED:
                     self.assertNotIn(base, live)
                 rows = re.findall(r'^  \{ idx = (\d+), nm = "([^"]+)", base = "([^"]+)", dressed = "([^"]*)"', lua, re.M)
-                self.assertEqual(len(rows), 136)
-                self.assertEqual([int(row[0]) for row in rows], list(range(1, 137)))
-                self.assertEqual([row[1] for row in rows[-4:]], sorted(EXPECTED))
-                self.assertTrue(all(row[3] == "" for row in rows[-4:]))
+                self.assertEqual(len(rows), 139)
+                self.assertEqual([int(row[0]) for row in rows], list(range(1, 140)))
+                self.assertEqual([row[1] for row in rows[132:136]], sorted(EXPECTED))
+                self.assertTrue(all(row[3] == "" for row in rows[132:136]))
                 for nm, (_, expected_variants) in EXPECTED.items():
                     block = lua.split(f'nm = "{nm}"', 1)[1].split("} },", 1)[0]
                     for label, _, _, icon, generate in expected_variants:
