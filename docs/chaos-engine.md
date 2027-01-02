@@ -39,11 +39,15 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 ## Nemesis party (recurring named rival team — `Server/Nemesis.lua`)
 
 Roster-persisted named party (ledger `ChaosNemesis`, 12-member cap, identity continuity)
-that spawns as a composed CHAOST class team. Two automatic channels: **ambush** (out of
-combat, 30–40 m out, hidden via AMBUSHING+INVISIBLE + a passive Perception reveal at 20 m,
-aggro at 12 m, budget spends on aggro) and **crash** (joins an ongoing fight on
-CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist in the
-`ChaosNemesisTrigger` ledger. Every member carries the death→resurrect→flee→despawn chain.
+that spawns as a composed CHAOST class team. Two automatic channel slots: **exploration**
+(out of combat; after all shared gates, a d100 rolls **80% visible / 20% hidden ambush**.
+Both spawn 30–40 m out and aggro at 12 m; budget spends on aggro into one shared usage
+slot) and **crash** (joins an ongoing fight on CombatStarted, spends at spawn into its own
+slot). Visible exploration has no AMBUSHING/INVISIBLE status, CanJoinCombat 0, detect timer,
+or Perception roll; hidden ambush keeps the passive Perception reveal at 20 m. The legacy
+`ambushUsed` field/ledger position means the shared exploration slot, so the five-field
+`ChaosNemesisTrigger` format is unchanged. Per-level budget + XP gates (34% / 67%) persist
+in that ledger. Every member carries the death→resurrect→flee→despawn chain.
 
 - **Variant gate** (`nemesisEnabled()`): v4.4 dev-only hotfix (P1 town spawns) →
   **2026-12-30 enabled on dev + extended, core stays out**, behind the shared location
@@ -76,12 +80,15 @@ CombatStarted, spends at spawn). Per-level budget + XP gates (34% / 67%) persist
   spot)** / Hard / **Off**. The shout's name shows the current setting (runtime loca
   override, v4.8.1). Easy: team levels −2 (`teamLevelFor(base, -2)`), budget rand(0–1) with
   a pity counter (ledger `ChaosNemesisPity`; a zero-spawn level forces the next budget roll
-  ≥1 — guarantees the roll, not the encounter), ambush channel disabled. Hard: levels +2,
-  else Normal. **Off (v4.8.1)**: fully inert — no triggers, no force spawns, no budget/pity
-  accrual while off (the gate zeroes `NEM_TRIG.level` before the upkeep; the ledger line
-  survives for same-level re-enable); a waiting unengaged ambush is cancelled on the next
-  heartbeat (no spend); an active party finishes the fight (disengage/TTL cleanup owns it).
+  ≥1 — guarantees the roll, not the encounter), both out-of-combat variants disabled
+  (crash only). Hard: levels +2, else Normal. **Off (v4.8.1)**: fully inert — no triggers,
+  no force spawns, no budget/pity accrual while off (the gate zeroes `NEM_TRIG.level`
+  before the upkeep; the ledger line survives for same-level re-enable); a waiting
+  unengaged exploration party (visible or hidden) is cancelled on the next heartbeat
+  (no spend); an active party finishes the fight (disengage/TTL cleanup owns it).
   Read at trigger time via `TuneNemesisTier()`; persists per difficulty like other knobs
   (positions persisted by INDEX — append only, GOTCHAS §18).
-- Sims: `tools/sim_nemesis.py` (tiers/pity/location/ambush-state/Off), `tools/sim_location_gate.py`.
-  Console reference: `docs/console-commands.md` §1 `!chaos_nemesis` row + §3.22.
+- Sims: `tools/sim_nemesis.py` (80/20 boundaries, shared-slot spending, visible/hidden
+  placement and engagement, stale-detect disarm, tiers/pity/location/Off),
+  `tools/sim_location_gate.py`. Console reference: `docs/console-commands.md` §1
+  `!chaos_nemesis` row + §3.22.

@@ -2042,7 +2042,10 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   14702/59228 = 24.82%; Total−Current = 44526 = cumulative Level1…Level9.
   Nemesis now uses Current/effective LevelN, ignores Next, and fails closed on
   missing keys or level/total mismatch. The documented `Ext.Stats.ExtraData`
-  alias is only a guarded fallback (not live-proven). Mid-save XP-curve
+  alias was **absent** in the owner's post-install live console probe on this SE
+  build (`attempt to index a nil value (field 'ExtraData')`; log preservation as
+  obs055 pending). Use `Ext.Stats.GetStatsManager().ExtraData` here; the guarded
+  alias fallback remains only for other builds. Mid-save XP-curve
   replacement is unsupported. The 0.34/0.67 thresholds are unchanged, but their
   real pacing at level 7+ and engine behavior across level-up/at level 50 still
   need live playtests.
