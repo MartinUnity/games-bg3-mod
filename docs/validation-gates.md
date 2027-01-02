@@ -125,10 +125,12 @@ list: docs/release-cycle.md section 2.
   **Re-run `collect --strict` after every flag edit**:
   the pack script does not enforce it yet. Do not park layer dirs; `local-datamode.sh` and
   `probe-loose-loading.sh` are obsolete. Classification/generation retain only a legacy
-  `<layer>2` read fallback for old worktrees. Lua is byte-identical across variants —
-  per-variant Lua gates read `CHAOS_VARIANT` from `Shared/ChaosVariant.lua` (workspace
+  `<layer>2` read fallback for old worktrees. Lua source is shared across variants (the
+  packed `CHAOS_VARIANT` stamp differs by design) — per-variant Lua gates read it from
+  `Shared/ChaosVariant.lua` (workspace
   default `dev`, nil fails open; `pack_mod.sh --variant` stamps the staged copy only) —
-  nemesis is dev-only since v4.4 (dual-release-plan §8).
+  nemesis is enabled on Extended/Dev and refused on Core (the v4.4 dev-only state was
+  superseded on 2026-12-30; dual-release-plan §8).
 - Gear coverage (what each family/ladder carries, per class ability):
   `python3 tools/item_coverage.py [--classes|--csv F|--md docs/item-coverage.md]` — reads the
   wiki dump `docs/wiki-dumps/class_weapons_and_armors.md` for class proficiencies + ability

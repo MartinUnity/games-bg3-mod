@@ -11,7 +11,8 @@ before any gameplay gate uses it:
 
 The command under test is read-only. Scenarios cover host/point reads, negative/comma
 coordinates, callable proxies, empty regions, GUID fallback, skipped handles,
-enumeration/point errors, malformed answers, and unconfirmed empty trigger lists.
+enumeration/point errors, malformed answers, unconfirmed empty trigger lists, and
+the SE-object `== nil` guard regression in the TriggerArea witness.
 
 Usage: /tmp/opencode/luachk/bin/python tools/sim_crime_point_probe.py
 """
@@ -267,6 +268,12 @@ def main():
     check("live area component is dumped", "crimeprobe: area area-id AREA_DUMP:box" in text, text)
     check("area dump does not mutate spawning", len(g().world.deleted) == 0 and
           len(g().world.aggro) == 0)
+
+    print("\n== SE TriggerArea absent guard uses type(), never == nil ==")
+    source = open(target_path, encoding="utf-8").read()
+    check("TriggerArea absent guard cannot invoke the SE __eq landmine",
+          'if type(area) == "nil" then return "TriggerArea absent" end' in source and
+          'if area == nil then return "TriggerArea absent" end' not in source)
 
     setup("")
     add_trigger("plain-id", "GOB", False)

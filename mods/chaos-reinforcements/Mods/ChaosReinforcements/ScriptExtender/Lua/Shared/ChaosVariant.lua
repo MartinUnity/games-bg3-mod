@@ -1,8 +1,9 @@
 -- Per-variant runtime marker (v4.4, owner 2026-12-28).
 --
--- The three release variants (core / extended / dev) share one mod UUID and byte-identical
--- Lua; they differ only in the packed stats tree. Features that must be variant-gated in
--- Lua (today: the nemesis party is dev-only, Nemesis.lua nemesisEnabled()) read this global.
+-- The three release variants (core / extended / dev) share one mod UUID and the same Lua
+-- source; packed copies differ in this stamp and the curated stats tree. Features that
+-- must be variant-gated in Lua (nemesis is enabled on extended + dev; core refuses it)
+-- read this global.
 --
 -- THIS workspace copy is the legacy default: "dev" = everything enabled, matching the
 -- pre-v4.4 behavior of unstamped installs (plain `pack_mod.sh --install` without

@@ -1627,7 +1627,8 @@ end
 local function crimeAreaDump(handle)
     local okArea, area = pcall(function () return handle.TriggerArea end)
     if not okArea then return "TriggerArea read failed: " .. tostring(area) end
-    if area == nil then return "TriggerArea absent" end
+    -- type() only: an SE object's __eq metamethod can fault on == nil (GOTCHAS 2).
+    if type(area) == "nil" then return "TriggerArea absent" end
     local okDump, dump = pcall(function () return Ext.DumpExport(area) end)
     if not okDump then return "TriggerArea dump failed: " .. tostring(dump) end
     if type(dump) ~= "string" then return "TriggerArea dump returned " .. type(dump) end
