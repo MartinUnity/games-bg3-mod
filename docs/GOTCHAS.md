@@ -1281,9 +1281,13 @@ promote to AGENTS.md if a session could trip over it without looking.
   `Ext.Entity.Get(host).Experience` is a readable component with fields
   **`TotalExperience`, `CurrentLevelExperience`, `NextLevelExperience`**
   (+ `field_28`). A mob kill granted +20 XP and `TotalExperience` reflected it
-  immediately (20/26 to level 2 on the owner's modded curve). Phase-2
-  XP-paced triggers read these directly — no XPData curve parsing needed at
-  runtime. (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
+  immediately (GUI 20/26 to level 2 on the owner's modded curve). Obs #054
+  later proved the semantics: **Current = XP inside the level, Total = cumulative
+  XP, Next mirrors Total and is NOT the requirement**. Nemesis now reads the
+  effective `LevelN` requirement and cumulative base through
+  `Ext.Stats.GetStatsManager().ExtraData` (guarded `Ext.Stats.ExtraData`
+  fallback), with no file parsing; level/total mismatch fails closed. See §23.
+  (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
 - ⚠️ **Obs031 exact entity read paths (2026-12-29):** for a runtime character GUID,
   `Ext.Entity.Get(guid):GetComponent("OriginalTemplate").OriginalTemplate` is the exact
@@ -2029,9 +2033,19 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   creation — consistent with CreatureDB's "NATIVE stat blocks" note). Any tier
   knob must swap BEFORE `CreateAtObject`; mobs already alive keep their
   spawn-time rate.
-- Quirk: `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
-  every obs044 read (27214->27504, both fields) — do not treat cur/next as
-  progress/requirement without care (nemesis XP pacing reads cur/next).
+- ⚠️ **XP pacing denominator (obs044 + obs054, fixed in `3916219`):**
+  `entity.Experience.NextLevelExperience` tracked `TotalExperience` 1:1 in
+  every obs044 read and in the obs054 level-10 dump (`Current=14702`,
+  `Total=Next=59228`, `field_28=0`). The GUI showed 1298 XP remaining to level
+  11; live `Ext.Stats.GetStatsManager().ExtraData.Level10=16000` and
+  `MaxXPLevel=50`. Correct progress = **14702/16000 = 91.8875%**, not
+  14702/59228 = 24.82%; Total−Current = 44526 = cumulative Level1…Level9.
+  Nemesis now uses Current/effective LevelN, ignores Next, and fails closed on
+  missing keys or level/total mismatch. The documented `Ext.Stats.ExtraData`
+  alias is only a guarded fallback (not live-proven). Mid-save XP-curve
+  replacement is unsupported. The 0.34/0.67 thresholds are unchanged, but their
+  real pacing at level 7+ and engine behavior across level-up/at level 50 still
+  need live playtests.
 - ⚠️ obs044 round 2 (log 044-2-limit-xp-options.log) — PRE-SPAWN SWAPS WORK:
   `run zero 1 pre` paid +0, `run custom 1 pre` paid +7 (the mod-pak
   CHAOS_XP_PROBE node merges + resolves), `van zero`/`van custom` on the vanilla
