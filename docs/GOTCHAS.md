@@ -2306,6 +2306,8 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   exactly three CVRID lines (1622/4937/19744), REFUGEE 103→100 and HARPER 0→3; all identity fields
   and the other 100 halfling-melee roots are unchanged. Generated look files stay byte-identical.
   Focused/full/sim/lint/content/boost/pack/treasure/variant/visual gates are green and independent
-  review found no blockers. No pak was built or installed; `b3dc4d61…` remains pre-promotion.
-  Natural-production proof and portrait remediation remain open. Evidence:
-  `build/clothing-056/pre-harper-three/verification.md`.
+  review found no blockers. One dev build/install then completed: pak `3a15ab7f…` is installed,
+  candidate-identical and fresh-extraction verified; direct-root live testing is pending.
+  Natural-production proof was explicitly deferred by the owner; portrait remediation remains open.
+  Evidence: `build/clothing-056/pre-harper-three/verification.md` and
+  `build/clothing-056/harper-three-install/install-verification.md`.

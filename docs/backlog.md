@@ -289,9 +289,11 @@ when they graduate. Date each entry; delete when done or rejected.
   Obs062 live A/B/A passed: HARPER is fully clothed on all three exact roots, with valid controls
   and mechanical identity; portraits still mismatch. The owner selected **only those three roots**
   for a selective source candidate, now offline-green with exactly three CVRID line changes and
-  the other 100 halfling-melee roots unchanged. No new pak has been built or installed. Next needs
-  fresh owner approval with BG3 confirmed closed, then natural-roll/production-`EquipMob` proof.
-  Portraits and the remaining 100 roots stay parked. Evidence:
+  the other 100 halfling-melee roots unchanged. Dev pak `3a15ab7f…` is installed and
+  fresh-extraction verified; the direct-root live test is next. Natural-roll/production-`EquipMob`
+  proof is explicitly open by the owner's direct-roots-only choice. Portraits and the remaining
+  100 roots stay parked. Evidence:
+  `build/clothing-056/harper-three-install/install-verification.md`,
   `build/clothing-056/pre-harper-three/verification.md`,
   `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`, observation 062's
   preserved log, `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`
