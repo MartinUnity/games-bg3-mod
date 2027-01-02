@@ -290,13 +290,15 @@ when they graduate. Date each entry; delete when done or rejected.
   and mechanical identity; portraits still mismatch. The owner selected **only those three roots**
   for a selective source candidate, now offline-green with exactly three CVRID line changes and
   the other 100 halfling-melee roots unchanged. Dev pak `3a15ab7f…` is installed and
-  fresh-extraction verified; the direct-root live test is next. Natural-roll/production-`EquipMob`
-  proof is explicitly open by the owner's direct-roots-only choice. Portraits and the remaining
-  100 roots stay parked. Evidence:
+  fresh-extraction verified. Obs063 then passed direct-root live inspection: **3/3 strict
+  front/back clothing passes and 3/3 mechanical-identity matches** on the installed candidate;
+  inherited portraits still mismatch. Natural-roll/production-`EquipMob` proof is explicitly open
+  by the owner's direct-roots-only choice. Portraits and the remaining 100 roots stay parked. Evidence:
   `build/clothing-056/harper-three-install/install-verification.md`,
   `build/clothing-056/pre-harper-three/verification.md`,
   `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`, observation 062's
-  preserved log, `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`
+  preserved log, `build/clothing-056/production-inspection/obs063-screenshot-manifest.md`,
+  observation 063's preserved log, `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`
   and observation 061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
   changing the diagnostic to `level-up pending` is optional and unimplemented.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner

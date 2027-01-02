@@ -2307,7 +2307,20 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   and the other 100 halfling-melee roots are unchanged. Generated look files stay byte-identical.
   Focused/full/sim/lint/content/boost/pack/treasure/variant/visual gates are green and independent
   review found no blockers. One dev build/install then completed: pak `3a15ab7f…` is installed,
-  candidate-identical and fresh-extraction verified; direct-root live testing is pending.
-  Natural-production proof was explicitly deferred by the owner; portrait remediation remains open.
+  candidate-identical and fresh-extraction verified; obs063 direct-root live testing then passed
+  3/3 strict front/back clothing and 3/3 mechanical-identity checks. Natural-production proof was
+  explicitly deferred by the owner; portrait remediation remains open.
   Evidence: `build/clothing-056/pre-harper-three/verification.md` and
   `build/clothing-056/harper-three-install/install-verification.md`.
+
+- Obs063 independently inspected all six installed-candidate direct-root captures: the three approved
+  halfling roots have front/back views, no visible bare torso/thighs/knees/legs/feet, and exact
+  expected level/race/stats/HP/AC panels (**3/3 clothing and 3/3 mechanics**). Log:
+  `docs/disposable-text/063-clothing-6.log` (16,358 B, SHA256
+  `24650e8e05caffc2988bfa7ac481d1bd6221553589bb7c07132a89426f967982`); GUID/view mapping and
+  hashes: `build/clothing-056/production-inspection/obs063-screenshot-manifest.md` and
+  `obs063-screenshot-sha256.txt`. Every spawn explicitly used `PACK=none`, so this proves the
+  installed root-template rendering only—not natural rolls or production `EquipMob`. Inherited
+  portraits still mismatch; the other 100 roots remain REFUGEE and unauthorized. The log's
+  `EnterCombatFailed listener registered` line does not close that separate investigation. Next
+  new observation: **064**.
