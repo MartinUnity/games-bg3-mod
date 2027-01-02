@@ -292,8 +292,10 @@ when they graduate. Date each entry; delete when done or rejected.
   the other 100 halfling-melee roots unchanged. Dev pak `3a15ab7f…` is installed and
   fresh-extraction verified. Obs063 then passed direct-root live inspection: **3/3 strict
   front/back clothing passes and 3/3 mechanical-identity matches** on the installed candidate;
-  inherited portraits still mismatch. Natural-roll/production-`EquipMob` proof is explicitly open
-  by the owner's direct-roots-only choice. Portraits and the remaining 100 roots stay parked. Evidence:
+  inherited portraits still mismatch. **Owner closure:** the owner accepted obs063 and closed the
+  three-root direct-root task. A natural-production visual survey is planned during the upcoming
+  normal playthrough across spawns actually encountered; it has **not run** and will not prove
+  unseen races/genders/roots. Portraits and the remaining 100 roots stay parked. Evidence:
   `build/clothing-056/harper-three-install/install-verification.md`,
   `build/clothing-056/pre-harper-three/verification.md`,
   `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`, observation 062's
