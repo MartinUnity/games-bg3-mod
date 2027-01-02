@@ -278,10 +278,16 @@ when they graduate. Date each entry; delete when done or rejected.
   `build/clothing-056/production-inspection/` has the six-root core and optional 24-root matrices,
   real-path runbook and `install/install-verification.md`. The owner selected an **accumulated dev beta** after inspection, not a
   clean clothing-only release; Act2/crime/nemesis/curse open items therefore need resolution or
-  explicit owner acceptance before release. Natural-production live evidence and any promotion
-  still need separate exact-scope owner decisions. Current state and evidence: newest HANDOVER
-  entry, `build/clothing-056/obs060-screenshot-manifest.md`,
-  `build/clothing-056/production-inspection/live-runbook.md` and `release-scope.md`.
+  explicit owner acceptance before release. **Obs061 result (2027-01-02):** all three sampled
+  half-elf direct roots pass strict clothing; all three sampled halfling direct roots still fail
+  with bare knee/thigh skin, so the current candidate is not fixed. All six sampled portraits
+  mismatch. The later forced-session capture produced only human/gith/dwarf groups and no target
+  real-path visual capture; the owner stopped random rolls. Park natural-roll/full-matrix and
+  portrait promotion unless explicitly accepted with honest release notes. The current halfling
+  donor/scope decision is in HANDOVER; HARPER is not an automatic substitute. Evidence:
+  `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md` and observation
+  061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
+  changing the diagnostic to `level-up pending` is optional and unimplemented.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within

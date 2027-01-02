@@ -1287,6 +1287,15 @@ promote to AGENTS.md if a session could trip over it without looking.
   effective `LevelN` requirement and cumulative base through
   `Ext.Stats.GetStatsManager().ExtraData` (guarded `Ext.Stats.ExtraData`
   fallback), with no file parsing; level/total mismatch fails closed. See §23.
+  **Obs061 confirmed the pending-level-up exception:** at host level 7 the live values were
+  `Total=25354`, `Current=1628`, cumulative Level1…6 base `16526`, and `Level7=7200`, so
+  `Total = base + Level7 + Current` exactly. While the level-up is unconfirmed, `Osi.GetLevel`
+  remains 7 and Total includes the completed level requirement plus overflow; this is valid
+  engine state, not corrupt XP. After the owner confirmed level 8, the gate recovered at
+  `1628 / Level8 9600 = 16.958%` (log displays 17.0%). Keep fail-closed pacing but diagnose this
+  case as `level-up pending`, not `XP progress unreadable`; allowing spawns before confirmation
+  would be a separate owner pacing decision. Evidence: `061-2-clothing-5.log` (+00:06:12 →
+  +00:06:27).
   (`ExperienceComponent`/`StatsComponent` are NOT valid EntityProxy
   component names — use `Experience`.)
 - ⚠️ **Obs031 exact entity read paths (2026-12-29):** for a runtime character GUID,
@@ -2046,9 +2055,9 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   build (`attempt to index a nil value (field 'ExtraData')`; live log preserved as
   obs055). Use `Ext.Stats.GetStatsManager().ExtraData` here; the guarded
   alias fallback remains only for other builds. Mid-save XP-curve
-  replacement is unsupported. The 0.34/0.67 thresholds are unchanged, but their
-  real pacing at level 7+ and engine behavior across level-up/at level 50 still
-  need live playtests.
+  replacement is unsupported. The 0.34/0.67 thresholds are unchanged. Obs061 has since
+  confirmed one pending-level-up/recovery case (§8); real pacing at level 7+ and engine
+  behavior at level 50 still need live playtests.
 - ⚠️ obs044 round 2 (log 044-2-limit-xp-options.log) — PRE-SPAWN SWAPS WORK:
   `run zero 1 pre` paid +0, `run custom 1 pre` paid +7 (the mod-pak
   CHAOS_XP_PROBE node merges + resolves), `van zero`/`van custom` on the vanilla
@@ -2262,3 +2271,11 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   Baseline env vars are optional in the test files, so retain the explicit byte-preservation and
   deterministic-generation logs rather than assuming a default pytest run exercised them. Evidence:
   `build/clothing-056/h4-gates/` and `tools/test_look_portrait_probes.py`.
+- Obs061 direct production-root captures resolved the candidate question: the three sampled
+  half-elf city-watch roots pass strict front/back clothing, while all three sampled halfling
+  refugee roots still show bare knee/thigh skin. All six sampled portraits mismatch as well.
+  `pack NONE` proves the exact root render without an equipment pack, not natural-roll or
+  production-`EquipMob` behavior; nevertheless the representative halfling failures are enough
+  to reject the current candidate as a completed fix. Do not automatically substitute HARPER:
+  that is a new owner-approved production scope. Full per-image map:
+  `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`.
