@@ -28,8 +28,8 @@
 --    nemesis fights are already at party parity and run long — no extra wave, not
 --    even the big escalation one, may stack on top).
 --  * Auto-triggers (phase 2, shipped v3.115): per-level budget + XP-paced
---    channels (ambush heartbeat / round-1 crash); !chaos_nemesis force remains
---    the console test route and never spends budget.
+--    channels (visible/ambush exploration heartbeat / round-1 crash);
+--    !chaos_nemesis force remains the console test route and never spends budget.
 --  * Phase-3 probe (below): !chaos_nemesis fleetest [kill] lifts the MMM
 --    death->resurrect->flee->despawn chain onto one neutral body. Owner
 --    2026-12-18: post-death resurrect is ONE-SHOT-PROOF, unlike an HP
@@ -71,12 +71,15 @@ local NEM_SIZE_RANGE = {
 
 -- Party tiers (owner 2026-12-30, in-game knob "Chaos Tune: Nemesis Tier" -> Tune.lua
 -- TuneNemesisTier(): 1 = Easy, 2 = Normal (default), 3 = Hard, 4 = Off (v4.8.1).
+-- Easy's legacy ambush=false flag now disables BOTH out-of-combat variants; Normal
+-- and Hard use the 80% visible / 20% hidden exploration roll.
 -- NORMAL IS THE PLAYTESTED SWEET SPOT (owner playtest 2026-12-30: "just about right for
 -- difficulty") - keep it the default so future tuning starts from it.
 --   bump   - team-level offset passed to teamLevelFor(base, bump); nil = the current
 --            random roll (host + rand(-1..+2)). Easy -2 / Hard +2 are fixed offsets.
 --   budget - per-level encounter budget roll range {lo, hi}.
---   ambush - false disables the ambush channel entirely (crash-into-combat only).
+--   ambush - false disables both out-of-combat variants (crash-into-combat only);
+--            the legacy field name is kept so existing tier/sim callers stay compatible.
 --   pity   - true arms the pity counter: a level that passed with no spawn forces the
 --            next level's budget roll to >= 1 (at most one full level without an
 --            encounter OPPORTUNITY - the 34% XP gate and channel conditions still
@@ -645,7 +648,7 @@ end
 -- CURRENT party size) around the host. Force-spawn shape: anchored CreateAtObject
 -- (the proven route in cramped interiors) + AppearAtPosition with a small jitter.
 -- `force` = the console test route: it deliberately bypasses the tutorial gate.
--- Optional centre (cx, cy, cz): the ambush channel spawns 30-40 m out instead
+-- Optional centre (cx, cy, cz): exploration channels spawn 30-40 m out instead
 -- of on top of the host. Returns the spawned guids plus the actual centre used.
 local function spawnParty(host, base, count, force, cx, cy, cz)
     if not nemesisEnabled() then   -- v4.4: dev-only (see nemesisEnabled)
@@ -683,7 +686,7 @@ local function spawnParty(host, base, count, force, cx, cy, cz)
         return {}
     end
     local hasCentre = cx ~= nil
-    if cx then px, py, pz = cx, cy, cz end   -- ambush channel: fixed centre
+    if cx then px, py, pz = cx, cy, cz end   -- exploration channel: fixed centre
     -- A raw forced-bearing fallback can be off the navmesh even when the host
     -- itself is valid. Validate an explicit centre once; automatic ambushes
     -- still skip, while a forced test spawn falls back to the host and returns
@@ -1121,28 +1124,33 @@ local function fleetest(arg)
 end
 
 -- ---------------------------------------------------------------------------
--- Phase-2 trigger channels (owner 2026-12-20: core mechanics verified, continue)
+-- Phase-2 trigger channels (owner 2026-12-20; visible/ambush split 2027-01-02)
 -- Per player level a budget of rand(1,2) nemesis encounters, spent by two
--- channels and paced by XP progress toward the next level:
---   crash  - CombatStarted: the party crashes into the ongoing fight in
---            round 1 (boss fights included - no safe zones). Members are
---            tagged CHAOS_Spawn, so Chaos.lua's reinforce() guard no-ops
---            any further wave for that fight ("fight vs our own patrol").
---   ambush - exploration heartbeat, OUT of combat, not at camp: the party
---            spawns 30-40 m out and aggros when the host comes within 12 m
---            (Wild.lua aggroGroup pattern: SetFaction(EVIL) +
---            SetHostileAndEnterCombat(EVIL, HERO, mob, host)).
+-- channel slots and paced by XP progress toward the next level:
+--   crash       - CombatStarted: the party crashes into the ongoing fight in
+--                 round 1 (boss fights included - no safe zones). Members are
+--                 tagged CHAOS_Spawn, so Chaos.lua's reinforce() guard no-ops
+--                 any further wave for that fight ("fight vs our own patrol").
+--   exploration - heartbeat, OUT of combat, not at camp: the party spawns 30-40 m
+--                 out and aggros when the host comes within 12 m (Wild.lua
+--                 aggroGroup pattern). One shared usage slot rolls 80% VISIBLE
+--                 exploration / 20% hidden AMBUSH (owner 2027-01-02). Visible
+--                 spawns have no AMBUSHING/INVISIBLE status and no Perception
+--                 reveal roll; hidden ambushes keep the vanilla detect behavior.
+--                 Both variants spend this slot ON AGGRO, never at placement.
 -- Gates: ^TUT_ tutorial block, one active party at a time (NEM_ACTIVE),
 -- load grace, camp quiet window (any camp event refreshes it - v3.35
 -- pattern), channel-used flags, budget, XP progress (trigger 1 at >= 34%,
 -- trigger 2 at >= 67% of CurrentLevelExperience / effective XPData LevelN).
 -- Console test routes bypass the gates like `force` does:
 --   !chaos_nemesis trigger          - state dump (budget, flags, XP %)
---   !chaos_nemesis trigger ambush   - force an ambush spawn now
+--   !chaos_nemesis trigger explore  - force a visible exploration spawn now
+--   !chaos_nemesis trigger ambush   - force a hidden ambush spawn now
 --   !chaos_nemesis trigger crash    - force a crash spawn now
 -- Spending + persistence (owner 2026-12-20): crash spends at spawn (= engagement,
--- the host is already in combat), ambush spends ON AGGRO; forced console routes
--- never spend. Per-level state persists in the ChaosNemesisTrigger ledger so
+-- the host is already in combat), either exploration variant spends ON AGGRO into
+-- the shared out-of-combat slot; forced console routes never spend. Per-level state
+-- persists in the ChaosNemesisTrigger ledger so
 -- save+load cannot re-roll or refund it. A party left out of combat is swept
 -- after NEM_PARTY_TTL_MS (last-resort gate cleanup). Obs #054 proved the live
 -- XP semantics: CurrentLevelExperience is progress inside the level, Total is
@@ -1167,13 +1175,14 @@ end
 --
 -- Party tiers (owner 2026-12-30, in-game knob "Chaos Tune: Nemesis Tier" -> Tune.lua
 -- TuneNemesisTier(), table NEM_TIERS above): Easy = -2 team levels, budget rand(0,1)
--- with the pity counter, ambush channel DISABLED (crash only). Normal = current
--- behavior = the PLAYTESTED SWEET SPOT - keep it the default. Hard = +2 team levels,
+-- with the pity counter, BOTH out-of-combat variants DISABLED (crash only). Normal =
+-- current behavior = the PLAYTESTED SWEET SPOT - keep it the default. Hard = +2 team levels,
 -- everything else as Normal. Off (v4.8.1) = the team fully inert (see NEM_TIERS note).
--- Both channels also pass the shared location gate
+-- Both channel slots also pass the shared location gate
 -- (Common.lua ChaosLocationGate - the wild rules; stopgap for the P1 town spawns).
 
 local NEM_XP_GATE_1, NEM_XP_GATE_2 = 0.34, 0.67
+local NEM_AMBUSH_CHANCE_PERCENT = 20   -- owner 2027-01-02: 80% visible / 20% hidden
 local NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M = 30, 40
 local NEM_AMBUSH_SPOT_TRIES = 8   -- WildFindSpot angle attempts for the centre
 local NEM_AGGRO_RANGE = 12
@@ -1194,7 +1203,10 @@ local NEM_PARTY_TTL_MS = 20 * 60 * 1000
 
 local NEM_TRIG = { level = 0, budget = 0, spent = 0,
                    ambushUsed = false, crashUsed = false }
-nemAmbush = nil                -- { members, cx, cy, cz, forced, revealed, inDetect } awaiting aggro
+-- ambushUsed is the legacy name for the shared OUT-OF-COMBAT usage slot: either
+-- visible exploration or hidden ambush spends it. Crash has its own slot. Keeping
+-- one shared slot preserves the old per-level behavior and the 80/20 distribution.
+nemAmbush = nil                -- legacy name: waiting exploration party; kind = explore|ambush
 local nemDetectPolling, nemDetectGen = false, 0   -- 1 s detect-poll chain (generation-guarded)
 local nemCampQuietUntil = 0
 local nemSessionMs = 0
@@ -1202,7 +1214,8 @@ local nemRawBearingWarned = false
 
 -- owner 2026-12-20: the per-level trigger state MUST survive save+load (the
 -- player reloads often) - one ledger line for the current level:
---   level|budget|spent|ambushUsed|crashUsed   (flags 1/0)
+--   level|budget|spent|explorationUsed|crashUsed   (flags 1/0; fourth field is
+--   the legacy ambushUsed Lua key and covers BOTH out-of-combat variants)
 -- Mod vars are per-save, so a different save starts with its own state.
 local NEM_TRIG_LEDGER = "ChaosNemesisTrigger"
 
@@ -1368,12 +1381,12 @@ local function nemTriggerGate(channel)
     if not host or host == "" then return false end
     -- Upkeep runs on EVERY attempt (before the tier/location/active checks): the
     -- per-level budget roll and the pity transition must happen even on tiers/channels
-    -- that refuse here (Easy disables ambush - without this the pity counter would
+    -- that refuse here (Easy disables exploration - without this the pity counter would
     -- never see a combat-free level).
     nemTrigUpkeep(host)
     local spec = nemTierSpec()
-    if channel == "ambush" and not spec.ambush then
-        log("nemesis:", channel, "gate: ambush channel disabled on tier", spec.name)
+    if (channel == "ambush" or channel == "exploration") and not spec.ambush then
+        log("nemesis:", channel, "gate: out-of-combat channels disabled on tier", spec.name)
         return false
     end
     -- Shared wild-rules pipeline (Common.lua); P1 stopgap. Missing helper is a
@@ -1395,7 +1408,10 @@ local function nemTriggerGate(channel)
         log("nemesis:", channel, "gate: level budget spent (", NEM_TRIG.spent,
             "/", NEM_TRIG.budget, ")") return false
     end
-    if channel == "ambush" and NEM_TRIG.ambushUsed then return false end
+    if (channel == "ambush" or channel == "exploration") and NEM_TRIG.ambushUsed then
+        log("nemesis:", channel, "gate: out-of-combat slot already used")
+        return false
+    end
     if channel == "crash" and NEM_TRIG.crashUsed then return false end
     local prog, _, _, _, err = xpProgress(host)
     if not prog then
@@ -1412,13 +1428,20 @@ local function nemTriggerGate(channel)
 end
 
 local function nemTriggerSpend(channel)
+    if channel ~= "ambush" and channel ~= "exploration" and channel ~= "crash" then
+        log("nemesis: unknown trigger channel refused:", tostring(channel))
+        return
+    end
     NEM_TRIG.spent = NEM_TRIG.spent + 1
     if pityOwed() > 0 then   -- a real spawn pays the pity debt
         nemPityOwed = 0
         pityLedgerWrite()
     end
-    if channel == "ambush" then NEM_TRIG.ambushUsed = true
-    else NEM_TRIG.crashUsed = true end
+    if channel == "crash" then
+        NEM_TRIG.crashUsed = true
+    else
+        NEM_TRIG.ambushUsed = true   -- shared out-of-combat slot (legacy ledger field)
+    end
     trigLedgerWrite()   -- persist at once: save+load must not refund the spend
     log("nemesis:", channel, "trigger spent (", NEM_TRIG.spent, "/",
         NEM_TRIG.budget, " this level )")
@@ -1445,6 +1468,21 @@ local function nemCrash(combatId, forced)
     log("nemesis: CRASH into combat", combatId,
         "- party joins in round 1; CHAOS_Spawn tag suppresses further waves")
     spawnParty(host, hostLevel(host), nil, false)
+end
+
+-- nemAmbush is the legacy waiting-party variable for BOTH exploration variants.
+-- Old sim/save fixtures have no kind field; default them to the original ambush.
+local function nemWaitingKind()
+    if not nemAmbush then return nil end
+    return nemAmbush.kind or "ambush"
+end
+
+local function nemWaitingIsAmbush()
+    return nemWaitingKind() == "ambush"
+end
+
+local function nemWaitingSpendChannel()
+    return nemWaitingIsAmbush() and "ambush" or "exploration"
 end
 
 -- Ambush state helpers (vanilla _Global_Ambush.txt idiom, ported to SE Lua) ------
@@ -1484,8 +1522,8 @@ end
 -- RollResult handler (registered at the bottom): passive Perception detect roll.
 local function nemRollResult(eventName, roller, subject, resultType, isActiveRoll, criticality)
     if tostring(eventName) ~= NEM_DETECT_EVENT then return end
-    if not nemAmbush then
-        log("nemesis: detect RollResult with no waiting ambush - ignored")
+    if not nemAmbush or not nemWaitingIsAmbush() then
+        log("nemesis: detect RollResult with no waiting hidden ambush - ignored")
         return
     end
     if nemAmbush.revealed then return end   -- a second in-flight roll result: already spotted
@@ -1505,7 +1543,8 @@ end
 -- re-arms it. No rolls mid-combat. Self-disarms when no ambush is waiting.
 local function nemDetectTick(gen)
     if gen ~= nemDetectGen then return end   -- stale chain
-    if not nemAmbush then nemDetectPolling = false return end
+    -- A stale detect timer must never turn a visible exploration party into an ambush.
+    if not nemAmbush or not nemWaitingIsAmbush() then nemDetectPolling = false return end
     local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
     if host and host ~= "" and not nemAmbush.revealed then
         local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
@@ -1541,19 +1580,21 @@ local function nemDetectEnsure()
     pcall(Ext.Timer.WaitForRealtime, NEM_DETECT_POLL_MS, function () nemDetectTick(gen) end)
 end
 
--- spawn the party 30-40 m out; they stay put until the host comes within
--- NEM_AGGRO_RANGE (aggro handled by the heartbeat). The centre comes from
--- Wild.lua's exported WildFindSpot: WALKABLE *and* REACHABLE from the host
--- (the v3.113 pocket guard) - the obs #018-8 Grimjaw fix at the source (a
--- member spawned outside the walkable area). Automatic channel: no pathable
--- spot -> skip this heartbeat (the budget is NOT spent before aggro). Forced
--- console route: the raw bearing is still an exact-validation candidate; if it
--- is rejected, spawnParty uses the host as a safe test-spawn fallback. Budget
--- spends ON AGGRO (engagement), not at spawn (owner 2026-12-20).
-local function nemAmbushSpawnAt(host, forced)
+-- Spawn either exploration variant 30-40 m out; both stay put until the host
+-- comes within NEM_AGGRO_RANGE (aggro handled by the heartbeat). The centre comes
+-- from Wild.lua's exported WildFindSpot: WALKABLE *and* REACHABLE from the host
+-- (the v3.113 pocket guard) - the obs #018-8 Grimjaw fix at the source. Automatic
+-- channel: no pathable spot -> skip this heartbeat (budget is NOT spent before
+-- aggro). Forced console route: the raw bearing is still an exact-validation
+-- candidate; if rejected, spawnParty uses the host as a safe test-spawn fallback.
+local function nemExplorationSpawnAt(host, forced, channel)
+    if channel ~= "explore" and channel ~= "ambush" then
+        log("nemesis: exploration: unknown variant refused:", tostring(channel))
+        return
+    end
     local okP, px, py, pz = pcall(Osi.GetPosition, host)
     if not okP or type(px) ~= "number" then
-        log("nemesis: ambush: host position unreadable") return
+        log("nemesis:", channel, "host position unreadable") return
     end
     local cx, cy, cz
     if type(WildFindSpot) == "function" then
@@ -1564,12 +1605,12 @@ local function nemAmbushSpawnAt(host, forced)
         if vx then
             cx, cy, cz = vx, vy, vz
         elseif forced then
-            log("nemesis: ambush: no pathable spot - FORCED raw-bearing candidate")
+            log("nemesis:", channel, "no pathable spot - FORCED raw-bearing candidate")
             local ang = math.random() * 2 * math.pi
             local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
             cx, cy, cz = px + math.cos(ang) * dist, py, pz + math.sin(ang) * dist
         else
-            log("nemesis: ambush: no pathable spot - skip heartbeat, retry later")
+            log("nemesis:", channel, "no pathable spot - skip heartbeat, retry later")
             return
         end
     else
@@ -1577,7 +1618,7 @@ local function nemAmbushSpawnAt(host, forced)
         -- when present, still applies; one-time log)
         if not nemRawBearingWarned then
             nemRawBearingWarned = true
-            log("nemesis: ambush: WildFindSpot unavailable - raw bearing candidate")
+            log("nemesis:", channel, "WildFindSpot unavailable - raw bearing candidate")
         end
         local ang = math.random() * 2 * math.pi
         local dist = rand(NEM_AMBUSH_MIN_M, NEM_AMBUSH_MAX_M)
@@ -1588,35 +1629,51 @@ local function nemAmbushSpawnAt(host, forced)
     if #spawned > 0 then
         nemAmbush = { members = spawned, cx = actualX or cx,
                       cy = actualY or cy, cz = actualZ or cz, forced = forced,
-                      revealed = false, inDetect = false }
-        nemAmbushHide(spawned)   -- AMBUSHING + INVISIBLE + CanJoinCombat 0 (vanilla idiom)
-        nemDetectEnsure()
-        log("nemesis: AMBUSH spawned", #spawned, "at (",
-            string.format("%.0f", actualX or cx), ",", string.format("%.0f", actualZ or cz),
-            ") - hidden; detect roll at", NEM_DETECT_RANGE, "m, aggro at", NEM_AGGRO_RANGE,
-            "m; budget spends on aggro")
+                      kind = channel, revealed = channel ~= "ambush", inDetect = false }
+        if channel == "ambush" then
+            nemAmbushHide(spawned)   -- AMBUSHING + INVISIBLE + CanJoinCombat 0
+            nemDetectEnsure()
+            log("nemesis: AMBUSH spawned", #spawned, "at (",
+                string.format("%.0f", actualX or cx), ",", string.format("%.0f", actualZ or cz),
+                ") - hidden; detect roll at", NEM_DETECT_RANGE, "m, aggro at", NEM_AGGRO_RANGE,
+                "m; budget spends on aggro")
+        else
+            -- Visible exploration deliberately has no hide statuses, CanJoinCombat 0,
+            -- detect timer or Perception roll. Proximity aggro is shared with ambush.
+            log("nemesis: EXPLORE spawned", #spawned, "at (",
+                string.format("%.0f", actualX or cx), ",", string.format("%.0f", actualZ or cz),
+                ") - visible; aggro at", NEM_AGGRO_RANGE,
+                "m; budget spends on aggro")
+        end
     end
 end
 
-local function nemAmbushSpawn(forced)
+local function nemExplorationSpawn(forced, forcedChannel)
     local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
-    if not host or host == "" then log("nemesis: ambush: no host") return end
+    if not host or host == "" then log("nemesis: exploration: no host") return end
+    local channel = forcedChannel
     if not forced then
-        local ok, h = nemTriggerGate("ambush")
+        -- Shared gates run BEFORE the variant roll: crime/location, active party,
+        -- budget, XP, load grace, camp quiet and combat state do not consume odds.
+        local ok, h = nemTriggerGate("exploration")
         if not ok then return end
         host = h
         if MonotonicMs() < nemSessionMs + NEM_LOAD_QUIET_MS then
-            log("nemesis: ambush gate: load grace") return
+            log("nemesis: exploration gate: load grace") return
         end
         if MonotonicMs() < nemCampQuietUntil then
-            log("nemesis: ambush gate: camp quiet window") return
+            log("nemesis: exploration gate: camp quiet window") return
         end
         local okI, inC = pcall(Osi.IsInCombat, host)
         if okI and inC == 1 then
-            log("nemesis: ambush gate: host in combat") return
+            log("nemesis: exploration gate: host in combat") return
         end
+        local roll = rand(1, 100)
+        channel = roll <= NEM_AMBUSH_CHANCE_PERCENT and "ambush" or "explore"
+        log("nemesis: exploration roll", roll, "->", channel,
+            "(ambush chance", NEM_AMBUSH_CHANCE_PERCENT .. "%)")
     end
-    nemAmbushSpawnAt(host, forced)
+    nemExplorationSpawnAt(host, forced, channel or "explore")
 end
 
 -- 018-18: engine retaliation can leave only the attacked member (or a nearby
@@ -1660,15 +1717,18 @@ local function nemAggroMembers(host, members)
 end
 
 local function nemAmbushHeartbeat()
-    -- v4.8.1: flipping the tier knob to Off cancels a WAITING (unengaged) ambush on the
-    -- next heartbeat - the party was never engaged, so it despawns cleanly and no budget
-    -- is spent (ambush budget spends on aggro, which never happens). An ACTIVE party
-    -- (already fighting) is deliberately left alone: a mid-combat despawn would break
-    -- the fight, and the usual disengage/TTL cleanup owns it once the player leaves
-    -- combat.
+    -- Legacy function name: this heartbeat owns BOTH waiting exploration variants.
+    -- v4.8.1: flipping the tier knob to Off cancels a WAITING (unengaged) party on the
+    -- next heartbeat - it was never engaged, so it despawns cleanly and no budget is
+    -- spent (exploration budget spends on aggro). An ACTIVE party (already fighting)
+    -- is deliberately left alone: a mid-combat despawn would break the fight, and the
+    -- usual disengage/TTL cleanup owns it once the player leaves combat.
     if nemTierOff() and nemAmbush then
         local members = nemAmbush.members
-        nemAmbushDrop(members, false)   -- drop AMBUSHING + INVISIBLE before the despawn
+        local kind = nemWaitingKind()
+        if kind == "ambush" then
+            nemAmbushDrop(members, false)   -- hidden variant: drop both statuses
+        end
         local n = 0
         for _, guid in ipairs(members) do
             FLEE_ARMED[guid] = nil
@@ -1681,25 +1741,28 @@ local function nemAmbushHeartbeat()
         end
         nemAmbush = nil
         if next(NEM_ACTIVE) == nil then nemPartySince = 0 end
-        log("nemesis: tier Off - waiting ambush cancelled,", n,
+        log("nemesis: tier Off - waiting", kind, "party cancelled,", n,
             "living member(s) despawned (no budget spent)")
     end
-    -- aggro check for a waiting ambush group (Wild.lua aggroGroup pattern)
+    -- Shared proximity aggro for visible exploration and hidden ambush.
     if nemAmbush then
         local aggroed = false
+        local kind = nemWaitingKind()
+        local spendChannel = nemWaitingSpendChannel()
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
         if host and host ~= "" then
             local okP, hx, hy, hz = pcall(Osi.GetPosition, host)
             if okP and type(hx) == "number" then
                 local dx, dz = hx - nemAmbush.cx, hz - nemAmbush.cz
                 if dx * dx + dz * dz <= NEM_AGGRO_RANGE * NEM_AGGRO_RANGE then
-                    -- owner spending rule: the ambush counts when ENGAGED
-                    -- (aggro = our combat-start detection), not at spawn; a
-                    -- party that times out unengaged leaves the budget intact
-                    if not nemAmbush.forced then nemTriggerSpend("ambush") end
-                    nemAmbushDrop(nemAmbush.members, false)   -- launch: drop both statuses
+                    -- Owner spending rule: either exploration variant counts when
+                    -- ENGAGED, not at spawn; an unengaged timeout leaves budget intact.
+                    if not nemAmbush.forced then nemTriggerSpend(spendChannel) end
+                    if kind == "ambush" then
+                        nemAmbushDrop(nemAmbush.members, false)   -- launch: drop both statuses
+                    end
                     nemAggroMembers(host, nemAmbush.members)
-                    log("nemesis: ambush AGGRO - host within", NEM_AGGRO_RANGE, "m")
+                    log("nemesis:", kind, "AGGRO - host within", NEM_AGGRO_RANGE, "m")
                     nemAmbush = nil
                     aggroed = true
                 end
@@ -1722,27 +1785,28 @@ local function nemAmbushHeartbeat()
             for _, guid in ipairs(nemAmbush.members) do
                 local okI, inC = pcall(Osi.IsInCombat, guid)
                 if okI and (inC == 1 or inC == true) then
-                    if not nemAmbush.forced then nemTriggerSpend("ambush") end
-                    -- ambush blown (vanilla scene-interrupt: everyone set visible)
-                    nemAmbushDrop(nemAmbush.members, false)
+                    if not nemAmbush.forced then nemTriggerSpend(spendChannel) end
+                    -- Hidden ambush blown: vanilla scene-interrupt makes everyone
+                    -- visible. Visible exploration needs no status removal.
+                    if kind == "ambush" then nemAmbushDrop(nemAmbush.members, false) end
                     if host and host ~= "" then
                         local okH, hostInC = pcall(Osi.IsInCombat, host)
                         if okH and (hostInC == 1 or hostInC == true) then
                             nemAggroMembers(host, nemAmbush.members)
                         else
-                            log("nemesis: ambush engagement host not in combat - leaving other-group fight alone")
+                            log("nemesis:", kind, "engagement host not in combat - leaving other-group fight alone")
                         end
                     else
-                        log("nemesis: ambush engagement host unavailable - group aggro skipped")
+                        log("nemesis:", kind, "engagement host unavailable - group aggro skipped")
                     end
-                    log("nemesis: ambush party engaged by others/player (member in combat) - treating as engaged")
+                    log("nemesis:", kind, "party engaged by others/player (member in combat) - treating as engaged")
                     nemAmbush = nil
                     break
                 end
             end
         end
     end
-    nemAmbushSpawn(false)
+    nemExplorationSpawn(false)
     pcall(Ext.Timer.WaitForRealtime, NEM_HEARTBEAT_MS, nemAmbushHeartbeat)
 end
 
@@ -1757,7 +1821,7 @@ end
 -- The per-level budget already accounts for future appearances, so fleeing is
 -- a valid strategy (owner decision: despawn is fine, no budget refund).
 -- Dead members are SKIPPED: their resurrect->flee->despawn chain owns them
--- (FLEE_ARMED still holds them until the chain starts). A waiting ambush
+-- (FLEE_ARMED still holds them until the chain starts). A waiting exploration
 -- party (nemAmbush set, not yet aggroed) is also skipped: the player was
 -- never engaged by it, and an unrelated fight ending must not cancel it.
 -- Detection is a dedicated 1 s poll on the player party's combat state (any
@@ -1785,7 +1849,7 @@ local function nemDisengageTick(gen)
     if gen ~= nemDisPollGen then return end   -- stale timer
     local nowIn = playerAnyInCombat()
     if nemWasInCombat and not nowIn then
-        if not nemAmbush then   -- a waiting ambush party was never engaged
+        if not nemAmbush then   -- a waiting exploration party was never engaged
             local n = 0
             for guid in pairs(NEM_ACTIVE) do
                 local okD, dead = pcall(Osi.IsDead, guid)
@@ -1812,7 +1876,7 @@ local function nemDisengageTick(gen)
     -- registries are cleared for ALL so the gate cannot stay blocked.
     if nemPartySince > 0 and not nowIn
        and MonotonicMs() - nemPartySince > NEM_PARTY_TTL_MS then
-        nemAmbush = nil   -- a waiting ambush also times out (unengaged: no spend)
+        nemAmbush = nil   -- a waiting exploration party also times out (unengaged: no spend)
         local n = 0
         for guid in pairs(NEM_ACTIVE) do
             local okD, dead = pcall(Osi.IsDead, guid)
@@ -1999,7 +2063,8 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
     if sub == "fleetest" then fleetest(arg) return end
     if sub == "reptest" then reptest(arg) return end
     if sub == "trigger" then
-        if arg == "ambush" then nemAmbushSpawn(true) return end
+        if arg == "explore" then nemExplorationSpawn(true, "explore") return end
+        if arg == "ambush" then nemExplorationSpawn(true, "ambush") return end
         if arg == "crash" then nemCrash("console", true) return end
         local host = Osi.GetHostCharacter and Osi.GetHostCharacter() or nil
         if nemTierOff() then   -- v4.8.1: no upkeep while the team is switched off
@@ -2015,14 +2080,15 @@ Ext.RegisterConsoleCommand("chaos_nemesis", function (cmd, sub, arg)
             xp = xp .. " (" .. err .. ")"
         end
         log("nemesis trigger state: level", NEM_TRIG.level, "budget", NEM_TRIG.budget,
-            "spent", NEM_TRIG.spent, "ambushUsed", tostring(NEM_TRIG.ambushUsed),
+            "spent", NEM_TRIG.spent, "explorationUsed", tostring(NEM_TRIG.ambushUsed),
             "crashUsed", tostring(NEM_TRIG.crashUsed), "xp", xp)
         if nemAmbush then
-            log("nemesis: waiting ambush -", #nemAmbush.members, "member(s), revealed",
-                tostring(nemAmbush.revealed), "inDetect", tostring(nemAmbush.inDetect),
+            log("nemesis: waiting", nemWaitingKind(), "party -", #nemAmbush.members,
+                "member(s), revealed", tostring(nemAmbush.revealed),
+                "inDetect", tostring(nemAmbush.inDetect),
                 "forced", tostring(nemAmbush.forced))
         else
-            log("nemesis: no waiting ambush")
+            log("nemesis: no waiting exploration party")
         end
         local spec = nemTierSpec()
         log("nemesis: tier", spec.name, "(knob index", nemTier() .. ")",
@@ -2068,7 +2134,7 @@ pcall(function ()
         NEM_TRIG.level = 0  -- force the next upkeep to restore from the ledger
         fleePolling = false
         fleePollGen = fleePollGen + 1   -- invalidate any pending poll timer
-        nemAmbush = nil     -- previous session's ambush guids are invalid
+        nemAmbush = nil     -- previous session's exploration guids are invalid
         nemDetectPolling = false   -- invalidate the detect-poll chain with it
         nemDetectGen = nemDetectGen + 1
         nemPityOwed = nil   -- pity ledger is per-save: re-read lazily on next upkeep
@@ -2102,11 +2168,11 @@ local okRollResult, errRollResult = pcall(Ext.Osiris.RegisterListener, "RollResu
 log("nemesis: RollResult listener",
     okRollResult and "registered" or ("threw: " .. tostring(errRollResult)))
 
-log("Nemesis.lua loaded (roster + forced spawn + XP-paced ambush/crash triggers + disengage cleanup)")
+log("Nemesis.lua loaded (roster + forced spawn + XP-paced explore/ambush/crash triggers + disengage cleanup)")
 
 -- v4.2 DESPAWN-ALL SWITCH export (docs/despawn-all-switch.md section 8) -------------------
 -- Read-only collection shared by the despawn sweep and !chaos_log. Keep this as the ONE
--- collection of active roster + waiting ambush + armed flee GUIDs; the sweep must collect
+-- collection of active roster + waiting exploration + armed flee GUIDs; the sweep must collect
 -- BEFORE resetting (the reset clears the tables), and disarm before any deletion so the
 -- death->resurrect->flee chain cannot resurrect a member the orchestrator just deleted.
 function NemesisGuidsSnapshot()
@@ -2123,7 +2189,7 @@ end
 -- roll (budget and ledgers cleared) - this switch RESETS the nemesis, it does not disable it.
 function NemesisSweepReset()
     local out = NemesisGuidsSnapshot()
-    nemAmbush = nil           -- nemesisReset does not clear the waiting ambush
+    nemAmbush = nil           -- nemesisReset does not clear the waiting exploration party
     nemesisReset()            -- disarms FLEE_ARMED/NEM_ACTIVE/nemPartySince + clears ledgers
     log("nemesis: despawn-all disarmed", #out, "member guid(s); roster + trigger reset")
     return out

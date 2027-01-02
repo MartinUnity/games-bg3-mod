@@ -25,8 +25,11 @@ Covers the pure/logic surface the MVP adds:
     ALWAYS resolving an exact template (the fixture mirrors the matrix's
     fixed-sex donor combos), pre-fix ledger members spawning via template
     substitution, and !chaos_nemesis reset clearing roster+ledger.
-  - phase-2 triggers (budget / XP gates / ambush aggro / crash / camp and
-    tutorial gates / forced console routes), and the obs #018-8 disengage
+  - phase-2 triggers (budget / XP gates / exploration aggro / crash / camp and
+    tutorial gates / forced console routes), including the owner 2027-01-02
+    d100 split (20% hidden ambush / 80% visible exploration), shared out-of-combat
+    spending, no hidden statuses/detect on visible spawns, stale-detect disarm,
+    and visible engaged-by-others behavior; plus the obs #018-8 disengage
     cleanup: a player combat true->false transition despawns LIVING members
     (SetOnStage 0 + both registries drained), skips dead members (their flee
     chain owns them), skips a waiting ambush party, never fires on a
@@ -71,6 +74,8 @@ COMBAT_GUIDS = {}   -- per-guid combat override (obs #018-9 engaged-by-others)
 COMBAT_DB_ROWS = {}  -- raw arity-2 DB_Is_InCombat rows for the read-only probe
 COMBAT_DB_CALLS = 0
 MONOTONIC_MS = 1000000   -- controllable clock for the trigger gates
+FORCE_CHANNEL_ROLL = 20  -- deterministic exploration variant; new tests override it
+CHANNEL_ROLL_RANGE = nil -- records the automatic roll's upper bound when consumed
 IN_COMBAT = false        -- stubbed Osi.IsInCombat state
 LEVEL_NOW = 5            -- stubbed host level
 MOB_LEVELS = {}          -- per-guid level overrides (v4.4 backstop test)
@@ -392,6 +397,9 @@ return {
     _xpProgress = xpProgress,
     _nemAmbush = function () return nemAmbush end,
     _nemDetectEvent = function () return NEM_DETECT_EVENT end,
+    _nemDetectState = function ()
+        return { polling = nemDetectPolling, gen = nemDetectGen }
+    end,
     _nemTier = function () return nemTier() end,
     _nemTierSpec = function () return nemTierSpec() end,
     _pityOwed = function () return pityOwed() end,
@@ -408,6 +416,20 @@ return {
 
 TESTS = r"""
 math.randomseed(20261218)
+-- Preserve every pre-existing ambush scenario by default (roll 20), while new
+-- visible-exploration scenarios force 21+. Record the range so a missing or
+-- changed channel roll cannot silently pass the boundary tests.
+local nativeRandom = math.random
+math.random = function (...)
+    local argc = select("#", ...)
+    local a, b = ...
+    if argc == 2 and a == 1 and (b == 100 or b == 99)
+       and FORCE_CHANNEL_ROLL ~= nil then
+        CHANNEL_ROLL_RANGE = b
+        return FORCE_CHANNEL_ROLL
+    end
+    return nativeRandom(...)
+end
 
 local function resetGlobals()
     LEDGER_STORE, LEDGER_WRITES, LEDGER_READS = {}, {}, 0
@@ -428,6 +450,7 @@ local function resetGlobals()
     MOB_LEVELS, SCHEDULE_DELETES = {}, {}
     HOST_X, HOST_Y, HOST_Z = 100, 5, 200
     MONOTONIC_MS = 1000000
+    FORCE_CHANNEL_ROLL, CHANNEL_ROLL_RANGE = 20, nil
     LISTENERS, SUBSCRIBERS, COMMANDS = {}, {}, {}   -- fresh() reload re-registers
 end
 -- a fresh chunk per scenario: the module's roster cache starts nil again
@@ -951,6 +974,194 @@ local capProg, _, capReq, _, capErr = mod._xpProgress("host-guid")
 check("synthetic level-50 curve read remains consistent",
       capProg == 0.5 and capReq == 100 and capErr == nil,
       tostring(capProg) .. " req=" .. tostring(capReq) .. " err=" .. tostring(capErr))
+
+-- 22c. exploration variant roll (owner 2027-01-02): one shared out-of-combat
+-- slot rolls d100 AFTER the shared gates; 1-20 = hidden ambush, 21-100 = visible.
+-- Both variants use the same placement/aggro path and spend only on engagement.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 20
+check("ambush boundary heartbeat fires", fireTimerMs(15000))
+local hiddenBoundary = mod._nemAmbush()
+check("roll 20 consumes d100 and spawns hidden ambush",
+      CHANNEL_ROLL_RANGE == 100 and #SPAWNED == 1 and hiddenBoundary ~= nil
+      and hiddenBoundary.kind == "ambush" and hiddenBoundary.revealed == false,
+      tostring(CHANNEL_ROLL_RANGE) .. "/" .. tostring(#SPAWNED))
+check("roll 20 keeps AMBUSHING + INVISIBLE hide",
+      #callsNamed("ApplyStatus") == 2, tostring(#callsNamed("ApplyStatus")))
+local hiddenJoin = callsNamed("SetCanJoinCombat")
+check("roll 20 keeps CanJoinCombat 0",
+      #hiddenJoin == 1 and hiddenJoin[1].args[2] == 0, tostring(#hiddenJoin))
+check("roll 20 does not spend at placement",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+check("visible boundary heartbeat fires", fireTimerMs(15000))
+local visibleBoundary = mod._nemAmbush()
+check("roll 21 consumes d100 and spawns visible exploration",
+      CHANNEL_ROLL_RANGE == 100 and #SPAWNED == 1 and visibleBoundary ~= nil
+      and visibleBoundary.kind == "explore" and visibleBoundary.revealed == true,
+      tostring(CHANNEL_ROLL_RANGE) .. "/" .. tostring(#SPAWNED))
+check("visible spawn applies no ambush statuses",
+      #callsNamed("ApplyStatus") == 0, tostring(#callsNamed("ApplyStatus")))
+check("visible spawn requests no Perception roll",
+      #callsNamed("RequestPassiveRoll") == 0,
+      tostring(#callsNamed("RequestPassiveRoll")))
+check("visible spawn does not disable combat joining",
+      #callsNamed("SetCanJoinCombat") == 0,
+      tostring(#callsNamed("SetCanJoinCombat")))
+check("visible spawn does not spend at placement",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+mod._nemTrig().budget = 2   -- ensure the second-gate/shared-slot check is reachable
+HOST_X, HOST_Z = visibleBoundary.cx, visibleBoundary.cz
+fireTimerMs(15000)
+check("visible proximity aggro uses the proven hostile path",
+      #callsNamed("SetHostileAndEnterCombat") == 1,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("visible aggro spends the shared out-of-combat slot",
+      mod._nemAmbush() == nil and mod._nemTrig().spent == 1
+      and mod._nemTrig().ambushUsed == true and mod._nemTrig().crashUsed == false)
+check("visible aggro removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+-- Simulate ordinary post-combat cleanup, then prove the shared slot blocks another
+-- out-of-combat variant without consuming a fresh roll (crash keeps its own slot).
+mod._setNemesisState({}, nil, {})
+HOST_X, HOST_Z = 100, 200
+XP_CUR = 70
+FORCE_CHANNEL_ROLL = 21
+CHANNEL_ROLL_RANGE = nil
+fireTimerMs(15000)
+check("shared out-of-combat slot blocks a second variant before reroll",
+      #SPAWNED == 1 and CHANNEL_ROLL_RANGE == nil,
+      tostring(#SPAWNED) .. "/range=" .. tostring(CHANNEL_ROLL_RANGE))
+
+-- Shared location refusal happens before the variant roll, so safe-haven gates do
+-- not consume or alter the 80/20 odds.
+mod = fresh()
+local savedLocationGate = ChaosLocationGate
+ChaosLocationGate = function () return false, "safe haven (region TEST)", "TEST", "" end
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+check("location refusal consumes no exploration variant roll",
+      #SPAWNED == 0 and CHANNEL_ROLL_RANGE == nil,
+      tostring(#SPAWNED) .. "/range=" .. tostring(CHANNEL_ROLL_RANGE))
+ChaosLocationGate = savedLocationGate
+
+-- Explicit visible test route bypasses the tutorial like the existing forced
+-- ambush/crash routes, but never spends budget and never applies hidden state.
+mod = fresh()
+LISTENERS.LevelLoaded("TUT_Test")
+COMMANDS.chaos_nemesis("chaos_nemesis", "trigger", "explore")
+local forcedVisible = mod._nemAmbush()
+check("forced explore bypasses tutorial and stays visible",
+      #SPAWNED == 1 and forcedVisible ~= nil and forcedVisible.kind == "explore"
+      and forcedVisible.forced == true, tostring(#SPAWNED))
+check("forced explore has no hidden statuses or detect roll",
+      #callsNamed("ApplyStatus") == 0 and #callsNamed("RequestPassiveRoll") == 0)
+check("forced explore does not spend budget",
+      mod._nemTrig().spent == 0 and mod._nemTrig().ambushUsed == false)
+
+-- Off cancels a waiting visible party through the same registry path, without
+-- pretending it had ambush statuses to remove or spending an unengaged budget.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+check("Off setup has a waiting visible party",
+      mod._nemAmbush() ~= nil and mod._nemAmbush().kind == "explore")
+TuneNemesisTier = function () return 4 end
+fireTimerMs(15000)
+check("Off cancels visible waiting party without budget spend",
+      mod._nemAmbush() == nil and mod._nemActive() == 0
+      and mod._nemTrig().spent == 0 and #callsNamed("SetOnStage") == 1)
+check("Off visible cancellation removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+TuneNemesisTier = nil
+
+-- Review follow-up: a detect chain armed by a hidden ambush can still be queued
+-- when Off clears that party and a visible variant spawns before the old 1 s tick.
+-- The cross-variant guard must disarm the stale chain without rolls/status changes.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 20
+fireTimerMs(15000)
+check("stale-detect setup arms a hidden detect chain",
+      mod._nemAmbush() ~= nil and mod._nemAmbush().kind == "ambush"
+      and mod._nemDetectState().polling == true)
+TuneNemesisTier = function () return 4 end
+fireTimerMs(15000)   -- Off clears hidden members but does not invalidate the queued tick
+TuneNemesisTier = nil
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+local staleVisible = mod._nemAmbush()
+check("stale-detect setup spawns visible before the old tick",
+      staleVisible ~= nil and staleVisible.kind == "explore"
+      and mod._nemDetectState().polling == true)
+HOST_X, HOST_Z = staleVisible.cx, staleVisible.cz   -- inside any hypothetical detect band
+local applyBeforeStale = #callsNamed("ApplyStatus")
+local removeBeforeStale = #callsNamed("RemoveStatus")
+local rollBeforeStale = #callsNamed("RequestPassiveRoll")
+check("stale-detect queue first fires disengage ensure", fireTimerMs(1000))
+check("stale-detect queue then fires the old detect tick", fireTimerMs(1000))
+check("stale detect tick disarms on a visible waiting party",
+      mod._nemDetectState().polling == false)
+check("stale detect tick causes no rolls or status changes",
+      #callsNamed("ApplyStatus") == applyBeforeStale
+      and #callsNamed("RemoveStatus") == removeBeforeStale
+      and #callsNamed("RequestPassiveRoll") == rollBeforeStale)
+
+-- Review follow-up: engaged-by-others is shared, but visible must not drop statuses.
+-- With the host OUT of combat, another group's fight spends once and is left alone.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+COMBAT_GUIDS["mob-1"] = true
+IN_COMBAT = false   -- host is far away and not in the other group's fight
+fireTimerMs(15000)
+check("visible engaged-by-others spends once and clears waiting",
+      mod._nemAmbush() == nil and mod._nemTrig().spent == 1
+      and mod._nemTrig().ambushUsed == true)
+check("visible other-group fight is left alone when host is not in combat",
+      #callsNamed("SetHostileAndEnterCombat") == 0 and #callsNamed("SetFaction") == 0)
+check("visible engaged-by-others removes no ambush statuses",
+      #callsNamed("RemoveStatus") == 0, tostring(#callsNamed("RemoveStatus")))
+fireTimerMs(15000)
+check("visible engaged-by-others does not spend twice", mod._nemTrig().spent == 1,
+      tostring(mod._nemTrig().spent))
+
+-- Same engagement path with the host IN combat: whole-party aggro is allowed,
+-- but the visible variant still has no hidden statuses to remove.
+mod = fresh()
+for _, fn in ipairs(SUBSCRIBERS) do fn() end
+MONOTONIC_MS = 1061000
+XP_CUR = 50
+FORCE_CHANNEL_ROLL = 21
+fireTimerMs(15000)
+COMBAT_GUIDS["mob-1"] = true
+IN_COMBAT = true
+fireTimerMs(15000)
+check("visible engaged-by-others aggros when host is in combat",
+      #callsNamed("SetHostileAndEnterCombat") == 1 and #callsNamed("SetFaction") == 1,
+      tostring(#callsNamed("SetHostileAndEnterCombat")))
+check("visible host-in-combat engagement spends once without status removal",
+      mod._nemTrig().spent == 1 and mod._nemAmbush() == nil
+      and #callsNamed("RemoveStatus") == 0)
 
 -- 23. ambush aggro: host within 12 m -> EVIL + hostile (Wild.lua pattern)
 mod = fresh()
@@ -1663,9 +1874,9 @@ check("launch aggros and clears the waiting state",
       and mod._nemTrig().spent == 1)
 
 -- 49. party tiers (owner 2026-12-30): TuneNemesisTier() 1 = Easy, 2 = Normal (default,
--- absent knob), 3 = Hard. Easy: bump -2, budget rand(0,1) + pity counter, ambush channel
--- disabled. Hard: bump +2, otherwise Normal. The shared location gate (ChaosLocationGate)
--- refuses both channels when it says no.
+-- absent knob), 3 = Hard. Easy: bump -2, budget rand(0,1) + pity counter, BOTH
+-- out-of-combat variants disabled. Hard: bump +2, otherwise Normal. The shared location
+-- gate (ChaosLocationGate) refuses both channel slots when it says no.
 TuneNemesisTier = nil   -- default: Normal
 mod = fresh()
 check("default tier is Normal (sweet spot)", mod._nemTier() == 2
@@ -1675,7 +1886,7 @@ check("default tier is Normal (sweet spot)", mod._nemTier() == 2
 TuneNemesisTier = function() return 1 end   -- Easy
 mod = fresh()
 local easySpec = mod._nemTierSpec()
-check("Easy spec: bump -2, budget 0-1, ambush off, pity on", mod._nemTier() == 1
+check("Easy spec: bump -2, budget 0-1, exploration off, pity on", mod._nemTier() == 1
       and easySpec.bump == -2 and easySpec.budget[1] == 0 and easySpec.budget[2] == 1
       and easySpec.ambush == false and easySpec.pity == true)
 PLAYERS = { "host-guid", "companion-guid" }
@@ -1683,9 +1894,10 @@ for _, fn in ipairs(SUBSCRIBERS) do fn() end
 MONOTONIC_MS = 1061000
 XP_CUR = 50
 LEVEL_NOW = 5
-fireTimers()   -- upkeep rolls the level-5 Easy budget; ambush channel refuses
-check("Easy: ambush channel disabled (no spawn at 50% XP)", #SPAWNED == 0
-      and mod._nemAmbush() == nil, tostring(#SPAWNED))
+FORCE_CHANNEL_ROLL = 21   -- would be visible on Normal; Easy must refuse before rolling
+fireTimers()   -- upkeep rolls the level-5 Easy budget; exploration gate refuses
+check("Easy: visible out-of-combat variant disabled (no spawn at 50% XP)", #SPAWNED == 0
+      and mod._nemAmbush() == nil and CHANNEL_ROLL_RANGE == nil, tostring(#SPAWNED))
 local b5 = mod._nemTrig().budget
 check("Easy budget rolls 0-1", b5 == 0 or b5 == 1, tostring(b5))
 LEVEL_NOW = 6
@@ -1705,7 +1917,7 @@ check("pity debt persisted to its own ledger", LEDGER_STORE.ChaosNemesisPity ~= 
 -- a real spawn pays the debt: force a crash spawn on Easy (host in combat)
 IN_COMBAT = true
 LISTENERS.CombatStarted("combat-easy")
-check("Easy crash channel still spawns (ambush off, crash on)", #SPAWNED >= 1,
+check("Easy crash channel still spawns (exploration off, crash on)", #SPAWNED >= 1,
       tostring(#SPAWNED))
 check("a real spawn pays the pity debt", mod._pityOwed() == 0, tostring(mod._pityOwed()))
 IN_COMBAT = false
