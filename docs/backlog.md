@@ -271,11 +271,12 @@ when they graduate. Date each entry; delete when done or rejected.
   filters / six paired-portrait probe templates (212 nodes / 136 filters), preserving all 206 old
   nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 dev pak `6409ca5f…`
   is installed (1,022,124 bytes); obs060 now completes the labelled H3/H4 A/B matrix with all
-  32 images reviewed, including the added HIGHCIV-PORTRAIT pair. Production inspection is prepared
-  and the owner approved one dev build+install with BG3 closed: `!chaos_packtest none
-  <full-template-id>` has 13/13 focused checks and the full suite is 40/40;
-  `build/clothing-056/production-inspection/` has the six-root core and optional 24-root matrices
-  and real-path runbook. The owner selected an **accumulated dev beta** after inspection, not a
+  32 images reviewed, including the added HIGHCIV-PORTRAIT pair. Production-inspection dev pak
+  **1,022,506 B / SHA256 `3f04439f966f34f95af7331721e05a47e867cb79d84e431b48a22692e89c9614`**
+  is installed and extraction-verified after one owner-approved build with BG3 closed;
+  `!chaos_packtest none <full-template-id>` has 13/13 focused checks and the full suite is 40/40.
+  `build/clothing-056/production-inspection/` has the six-root core and optional 24-root matrices,
+  real-path runbook and `install/install-verification.md`. The owner selected an **accumulated dev beta** after inspection, not a
   clean clothing-only release; Act2/crime/nemesis/curse open items therefore need resolution or
   explicit owner acceptance before release. Natural-production live evidence and any promotion
   still need separate exact-scope owner decisions. Current state and evidence: newest HANDOVER
