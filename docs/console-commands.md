@@ -41,7 +41,7 @@ the approved build/install noted in their entries.
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); v3.89 says up front whether that pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (132 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 17 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` remains idx 125; obs056 appended seven probe-only `H3*` filters at idx 126–132 — use names/fragments, not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (136 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 21 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` remains idx 125; obs056 appended seven probe-only `H3*` filters at idx 126–132; obs057 source appends four probe-only `H4*` paired-portrait filters at idx 133–136 (not installed) — use names/fragments, not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -482,19 +482,20 @@ VisualTemplate and spawn-time Equipment. A post-spawn `PACK` argument is only a 
 obs028 proved that equipped slots/AC can change while the body art stays identical.
 
 ```
-!chaos_look                  → refused when more than 3 entries match (132 entries now)
+!chaos_look                  → refused when more than 3 entries match (136 entries now)
 !chaos_look guard            → matching entries by fragment (or use the listed idx)
-!chaos_look Halfling         → matches 27 entries after obs056 (previous 23 + four H3Halfling* probes) - use exact names
+!chaos_look Halfling         → matches 29 entries after obs057 (previous 27 + two H4Halfling* probes) - use exact names
 !chaos_look HalflingF         → obs043 female-halfling ladder, NOW LIVE (pool spawns the FEMCIV winner): BARE + CIVILIAN + REFUGEE + FEMCIV (4 actors)
 !chaos_look HalflingFZhentarimCaster → one promoted root: BARE (vanilla root) + FEMCIV (the live winner)
 !chaos_look 5 EQP_Leather    → entry 5 by idx, pack afterwards (regression only; idx renumbered - prefer names)
 ```
 
 Use the exact `Halfling Team` filter name for the obs028 entry (the bare `Halfling` fragment now
-matches 27 entries after obs056); quoted multi-word console arguments are not proven. Promoted
-entries log `the pool spawns CHAOSDRESSED_...` (live) instead of `PROBE ONLY`. There are 16
-probe-only base entries: the nine frozen obs028/H2 ladders plus seven obs056 H3 ladders.
-`H2IconFemale` is an additional filter on the H2Female base, giving 17 probe-only filters total.
+matches 29 entries after obs057); quoted multi-word console arguments are not proven. Promoted
+entries log `the pool spawns CHAOSDRESSED_...` (live) instead of `PROBE ONLY`. There are 20
+probe-only base entries: the nine frozen obs028/H2 ladders, seven obs056 H3 ladders and four
+obs057 H4 paired-portrait ladders. `H2IconFemale` is an additional filter on the H2Female base,
+giving 21 probe-only filters total.
 The obs028 actors are labelled `LOOK BARE`, `LOOK EQ-UNDERWEAR` and `LOOK PARENT-BODY`.
 
 ```
@@ -690,7 +691,7 @@ production promotion or `EquipMob`/AC change; its approved probe pak builds/inst
 content-verified. Obs056 later used the selective 218-node LSX route below, **not** a full generator
 run. Any further promotion needs its own owner decision and representative eye tests.
 
-**Obs056 selective CHAOST donors + H3 append-only probes (dev pak installed; live eye tests pending).** The production patch changes exactly **218 / 1,958 CHAOST nodes**, CVRID only:
+**Obs056 selective CHAOST donors + H3 append-only probes (dev pak installed; obs057 reviewed, coverage gaps remain).** The production patch changes exactly **218 / 1,958 CHAOST nodes**, CVRID only:
 103 half-elf melee + 12 half-elf ranged to complete city-watch `c352110b-…`, and 103 halfling melee
 to the obs029-proven refugee `41332b02-…`. The other **1,740 nodes**, all MapKeys/icons/parents/
 stats/levels, half-elf caster, halfling ranged/caster, every female mapping, loca and
@@ -717,11 +718,40 @@ at a time**, capture front/back views and use `!chaos_gear <guid>` only for mech
 
 The female Drow roots already resolve to complete bodies; DROW-CONTROL tests that body on the
 high-elf parent rather than promoting anything. The player trailer is excluded, and the already
-complete `Halflings_Male_Harper_Melee` root is not remapped. **No H3 result is live or visually
-proven until the owner eye-tests it.** Installed dev pak: **1,020,395 bytes**, SHA256
+complete `Halflings_Male_Harper_Melee` root is not remapped. **H3 remains probe-only. Obs057
+visually reviewed only the captured labels in its manifest; uncaptured labels and natural production
+spawns remain unproven.** Installed pre-H4 dev pak: **1,020,395 bytes**, SHA256
 `5ff2a00e874e5ca4812aa779c57021ea0bb8e4ba8232f0af83c506d186188ec9`, exact-candidate `cmp` verified;
 see `build/clothing-056/install/install-verification.md` and `build/clothing-056/live-runbook.md`.
 Source scope and append-only preservation checks: `tools/test_look_append_probes.py`.
+
+**Obs057 review + H4 paired-portrait source (clothing picks only; NOT installed).** All 25
+screenshots were reviewed in `build/clothing-056/obs057-screenshot-manifest.md`. The owner accepted
+only provisional clothing picks: CITYWATCH for `H3HalfElfMCaster`, HARPER for
+`H3HalflingMRanged`/`H3HalflingMCaster`, and female HIGHCIV-CLEAR with DROW-CONTROL as the
+inherited-template alternative. Their real portraits are inherited and visibly mismatched; no
+reviewed shot proves a natural production spawn. `H3HalflingBase` has no acceptable pick (shadow
+portrait; REFUGEE also has bare knees), and `H3HalfElfFCaster` still needs screenshots.
+
+The follow-up source appends **four H4 filters / six probe-only templates** at indices **133–136**.
+All **206 old nodes, 115 live mappings and 132 old filter blocks are byte-identical**; new totals are
+**212 nodes / 136 filters**. Every H4 variant keeps its exact H3 parent, stats, CVRID and
+VisualTemplate shape and adds only the vanilla donor's paired `Icon` + `GeneratePortrait`. There is
+no `pool` key, parent override or production promotion. The current profile remains the pre-H4
+`5ff2a00e…` pak; no H4 pak has been built or installed.
+
+| H4 filter | probe-only variants / A/B question |
+|---|---|
+| `H4HalfElfMCasterPortrait` | CITYWATCH-PORTRAIT — same H3 CITYWATCH body; exact city-watch portrait pair |
+| `H4HalflingMRangedPortrait` | HARPER-PORTRAIT — same H3 ranged HARPER body; exact Harper portrait pair |
+| `H4HalflingMCasterPortrait` | HARPER-PORTRAIT — same H3 caster HARPER body; exact Harper portrait pair |
+| `H4HalfElfFMeleePortrait` | HIGHCIV-PORTRAIT / HIGHCIV-CLEAR-PORTRAIT / DROW-CONTROL-PORTRAIT — same three H3 body shapes with their exact female portrait pairs |
+
+Run the H3 control and H4 partner in one session; acceptance is unchanged body/clothing/stats with
+only the portrait changed. Missing natural-production and female-caster captures, exact acceptance
+steps and the next-observation rule are in `build/clothing-056/live-runbook-h4.md`. Vanilla donor
+chains: `build/clothing-056/obs057-portrait-donor-chains.txt`; regression checks:
+`tools/test_look_portrait_probes.py` and `tools/test_look_append_probes.py`.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 

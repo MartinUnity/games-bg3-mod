@@ -2213,7 +2213,7 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   aggro lines were followed by `EnterCombatFailed` bursts, so on-aggro budget spending is
   still unisolated. Evidence: `docs/disposable-text/observations_playing.md` #056.
 
-## 27. Selective visual-donor patches and append-only look probes (obs056, 2027-01-02)
+## 27. Selective visual-donor patches and append-only look probes (obs056/057, 2027-01-02)
 
 - A full `tools/gen_teams.py` run is still unsafe for a donor-only change: the obs029
   baseline review reproduced 46 `DefaultBoosts` re-rolls and duplication of all 144 loca
@@ -2239,3 +2239,26 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   `pool` key and no parent override; owner front/back eye tests are required before any
   promotion. The obs056 screenshots came from older installed pak `4975cc4e…`, before the
   clothing edits, so they are the baseline defect report—not a candidate failure.
+- Obs057 separated **portrait presence from portrait matching**. All 25 captured H3 images were
+  reviewed directly: several bodies were fully clothed with a real but inherited, visibly mismatched
+  portrait; `BASE_Halflings` still rendered the shadow placeholder, and REFUGEE variants could still
+  have bare knees. The H3 probes declare no explicit Icon/GeneratePortrait, so a real portrait does
+  not prove the donor body and portrait match. No reviewed image was an identified natural
+  production spawn; `H3HalfElfFCaster` had no screenshot. Owner verdict: clothing picks only, no
+  production promotion. Full matrix: `build/clothing-056/obs057-screenshot-manifest.md`.
+- Obs057 H4 uses a second append list, `APPEND_PORTRAIT_DRESSED`, combined as `ALL_APPEND_DRESSED`;
+  this lets H3/H4 share base IDs while preserving every H3 node/filter. Each H4 variant keeps the
+  exact H3 parent/stats/CVRID/VisualTemplate and adds only a vanilla-traced Icon + GeneratePortrait
+  pair. Verify the direct donor Icon and the donor/ancestor GeneratePortrait, and require the icon
+  name inside `_( )` to equal GeneratePortrait. CITYWATCH intentionally reuses the exact
+  equipment-infix key already owner-proven in obs043; §22's no-infix preference does not justify
+  inventing a different key. Direct parser verification passed 6/6 against 25,560 vanilla MapKeys,
+  but live rendering remains unproven.
+- Duplicate append bases also affect diagnostic code: plain `sorted(ALL_APPEND_DRESSED)` compares
+  the entry dicts when base IDs match and raises `TypeError`; the final print sort must key on
+  `(base_id, filter_name)`. Generation itself sorts on `(filter_name, base_id)`. Obs057 preserved
+  the old 206-node LSX as an exact byte prefix + six nodes and identical footer, plus the first 132
+  Lua filter blocks and all 115 live mappings byte-for-byte; totals are 212 nodes / 136 filters.
+  Baseline env vars are optional in the test files, so retain the explicit byte-preservation and
+  deterministic-generation logs rather than assuming a default pytest run exercised them. Evidence:
+  `build/clothing-056/h4-gates/` and `tools/test_look_portrait_probes.py`.

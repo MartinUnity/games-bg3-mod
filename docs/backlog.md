@@ -266,9 +266,14 @@ when they graduate. Date each entry; delete when done or rejected.
   `ChaosTeams.lsx`-only route; do not run the full generator accidentally. **Obs056 used that
   selective route on 2027-01-02**: exactly 218 / 1,958 CVRIDs changed, 1,740 nodes and every
   non-CVRID attribute preserved, with current-pass/pre-fix-fail tests in
-  `tools/test_team_visual_donors.py`. This does NOT make full regeneration safe. The 27 H3
-  probe-only variants and any later promotion remain owner-eye-test gated; current state and
-  evidence are in HANDOVER and `build/clothing-056/`.
+  `tools/test_team_visual_donors.py`. This does NOT make full regeneration safe. Obs057 reviewed all
+  25 screenshots and the owner selected **clothing picks only**. Follow-up source appends four H4
+  filters / six paired-portrait probe templates (212 nodes / 136 filters), preserving all 206 old
+  nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 is NOT built or installed;
+  natural-production and `H3HalfElfFCaster` captures remain, and any promotion needs a separate
+  exact-scope owner decision. Current state and evidence: newest HANDOVER entry,
+  `build/clothing-056/obs057-screenshot-manifest.md`, `build/clothing-056/h4-gates/` and
+  `build/clothing-056/live-runbook-h4.md`.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
   roster) but wants a soft deterrent: picking the exact same mob again within
