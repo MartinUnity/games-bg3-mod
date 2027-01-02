@@ -36,6 +36,19 @@ Per-version history: `git log --grep=v3`. Open items: `docs/HANDOVER.md`.
 
 ---
 
+## Shared spawn protection — Act 2 Shadow Curse (source `82661a6`, live pending)
+
+The damaging condition is a five-status chain (`SCL_SHADOW_CURSE` + `_1.._4`), not a
+single removable debuff. Hidden `CHAOS_SCL_CURSE_GUARD` carries five targeted
+`StatusImmunity` boosts and is applied immediately after `CreateAtObject` in reinforcement,
+wild, and nemesis gameplay spawns on exact `^SCL_` levels. Non-SCL levels, vanilla mobs,
+direct diagnostic probes, `SCL_AREA`, travel, Moonshield, and UNDEAD mechanics are unchanged;
+there is no plain `RemoveStatus` or runtime `SetTag`. Bounded active+applied readbacks allow
+one repair on confirmed failure and end in a persistent WARNING. Engine clearance, initial
+pre-Lua ticks, level transitions, and save persistence remain live-test items. Full mechanism:
+`GOTCHAS.md` §26; current evidence/runbook: newest `HANDOVER.md` entry and
+`build/scl-curse-guard/live-runbook.md`.
+
 ## Nemesis party (recurring named rival team — `Server/Nemesis.lua`)
 
 Roster-persisted named party (ledger `ChaosNemesis`, 12-member cap, identity continuity)

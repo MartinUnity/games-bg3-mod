@@ -2178,3 +2178,29 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   writes no ModVar or camp state. `tools/sim_camp_probe.py` covers restore success/failure,
   GUID normalization, flap protection, host-leave clearing, false-flag load, read-only output,
   and trail bounding (31/31); existing wild-monitor coverage remains 74/74.
+
+## 26. Act 2 Shadow Curse is a five-status reapplication chain (obs047 follow-up, 2027-01-02)
+
+- Vanilla `GustavDev/Stats/Generated/Data/Status_BOOST.txt` proves `SCL_AREA` applies
+  `SCL_SHADOW_CURSE` (`:491-500`). The base status's `OnRemoveFunctors` can immediately
+  apply `SCL_SHADOW_CURSE_1` while `SCL_AREA` remains (`:359`); `_1/_2/_3` tick onward
+  (`:517-550`), and `_4` deals **16d4 necrotic** on apply and EndTurn (`:364-375`).
+  `_1.._4` inherit the base, including its removal functor. Therefore a plain
+  `RemoveStatus(SCL_SHADOW_CURSE)` is not a durable fix and removing only the visible
+  top stack leaves the lower/reapplication routes alive.
+- Do not solve this with an invented runtime tag: OBS036 proved unknown `Osi.SetTag`
+  names are silently refused. `ACT2_SHADOW_CURSE_IMMUNE` also participates in Moonshield
+  aura logic, so the implementation deliberately does not alter that tag or `SCL_AREA`,
+  travel, Moonshield, or the separate `SCL_SHADOW_CURSE_UNDEAD` status.
+- Source snapshot `82661a6` adds hidden `CHAOS_SCL_CURSE_GUARD` with exactly five
+  `StatusImmunity` boosts (base + `_1.._4`) and applies it immediately after
+  `CreateAtObject` in the three gameplay spawn functions on exact `^SCL_` levels.
+  Non-SCL levels, vanilla mobs, and direct diagnostic probes are untouched. The
+  StatusImmunity clear-and-block mechanism is live-proven for HEALTHBOOST_HARDCORE
+  (obs027-10), but **curse-specific clearance is not yet live-proven**. Bounded 500 ms/2 s
+  active+applied readbacks check guard + all five statuses, allow at most one repair on
+  confirmed failure, never blindly repair uncertain reads, and end in a persistent WARNING.
+- Limits for the live runbook: the engine may apply a first tick before Lua regains
+  control; pre-feature actors get no retroactive load sweep; `currentLevel` transitions
+  and save persistence need in-game proof. `apply sent` is not success—require the
+  `scl curse guard verified` line and subsequent flat HP/end-turn behavior.

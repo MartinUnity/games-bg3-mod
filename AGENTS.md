@@ -75,6 +75,8 @@ file before acting on any of these.
   silently drop fields/actions — obs #019).
 - ⚠️ Stats categories are **file-name keyed** (`new equipment` only from `Equipment.txt`,
   loot only from `TreasureTable.txt`); SE has no read API — the pak listing is the witness.
+- ⚠️ Act 2 Shadow Curse is five reapplying statuses; use `CHAOS_SCL_CURSE_GUARD`, never
+  plain `RemoveStatus` (details: `docs/GOTCHAS.md` §26).
 - ⚠️ Spawn donors can carry binary `Treasures`/`TradeTreasures` nodes — mobs roll extra
   vanilla loot tables nobody wired (49 donors today; scan: `tools/scan_donor_treasures.py`,
   details: drop-chains.md §14, list: docs/donor-treasures.md).
