@@ -269,8 +269,9 @@ when they graduate. Date each entry; delete when done or rejected.
   `tools/test_team_visual_donors.py`. This does NOT make full regeneration safe. Obs057 reviewed all
   25 screenshots and the owner selected **clothing picks only**. Follow-up source appends four H4
   filters / six paired-portrait probe templates (212 nodes / 136 filters), preserving all 206 old
-  nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 is NOT built or installed;
-  natural-production and `H3HalfElfFCaster` captures remain, and any promotion needs a separate
+  nodes, 132 old filter blocks and 115 live mappings byte-for-byte. H4 dev pak `6409ca5f…`
+  is installed (1,022,124 bytes); obs058 now covers `H3HalfElfFCaster` and the Gith control,
+  but natural-production captures and H4 A/B rendering remain, and any promotion needs a separate
   exact-scope owner decision. Current state and evidence: newest HANDOVER entry,
   `build/clothing-056/obs057-screenshot-manifest.md`, `build/clothing-056/h4-gates/` and
   `build/clothing-056/live-runbook-h4.md`.
