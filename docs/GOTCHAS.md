@@ -2290,3 +2290,12 @@ screenshots: docs/disposable-text/screenshots/042-1/.
   212 old nodes, 136 old filters, 115 live mappings and `ChaosTeams.lsx` stay byte-identical.
   Spec: `tools/test_look_exact_root_probes.py`; scope proof:
   `build/clothing-056/h5-gates/scope-verification.log`.
+
+- Obs062 live labelled A/B/A validated the H5 probe shape on three exact halfling roots: HARPER
+  passed strict front/back clothing 3/3, BARE/REFUGEE-CONTROL controls matched, and level/race/
+  stats/HP/AC panels matched within each trio. The owner clarified that the controls' asymmetric
+  knee opening is intentional rags/commoner clothing. Inherited portraits still mismatch. This is
+  direct labelled-probe evidence only—not natural-roll, production-mapping or production-EquipMob
+  proof—and does not authorize remapping any of the 103 production roots. Evidence: observation
+  062, `docs/disposable-text/062-h5-exact-root-harper.log`, and
+  `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`.

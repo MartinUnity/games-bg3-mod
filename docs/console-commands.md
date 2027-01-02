@@ -41,7 +41,7 @@ the approved build/install noted in their entries.
 | `!chaos_wolf` | Spawn one vanilla wolf at the host (spawn-primitive smoke test) | n/a (direct spawn) |
 | `!chaos_root` | Count our CHAOST_* root templates registered in the live game (**expect 1958**) | n/a, read-only |
 | `!chaos_packtest [PACK] [TARGET]` | obs #007 A/B + look-set probe: spawn one CHAOST L4 fighter_brute at the host (TARGET = race token, default `dwarf_f`) — or, since v3.93, one CREATURE from `CHAOS_DB` (TARGET = stats name/id substring, e.g. `vampire`, or a full template id) — then apply an equipment pack post-spawn (default `EQP_Duergar_ScaleMail`); `PACK=none` skips both the pack and its stats witness for direct exact-root render inspection (not natural-roll or production-`EquipMob` proof); v3.89 says up front whether a real pack exists in the loaded stats; v3.93 also logs the spawn's race + default equipment set | n/a (direct spawn) |
-| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (139 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 24 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` remains idx 125; obs056 appended seven probe-only `H3*` filters at idx 126–132; obs057 source appends four probe-only `H4*` paired-portrait filters at idx 133–136 (installed dev `6409ca5f…`); obs061 source appends three probe-only `H5*` exact-root REFUGEE-control/HARPER filters at idx 137–139 (**installed dev `b3dc4d61…`; live A/B/A pending**) — use names/fragments, not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
+| `!chaos_look [n\|fragment] [PACK]` | Labelled visual probe: spawn the bare template plus every minted `CHAOSDRESSED_*` variant from `tools/gen_look_templates.py`, log CVRID / VisualTemplate / spawn-time Equipment, and say whether the entry is live or probe-only (139 filters: 115 live pool mappings — 13 pre-obs043 + 89 promoted obs043 roots + 13 obs043 cycle2 roots (11 DwarfF role-mapped + BASE_Dragonborn + BASE_Kobolds) — + 24 probe-only rows; the 14 obs043 body-family ladders `GithM`/`GithF`/`HalflingF`/`HalflingMGuild`/`HalfElfM`/`HalfElfMDrow`/`DwarfM`/`HumanF`/`TieflingM`/`TieflingF`/`ElfMCommoner`/`HalfOrcCommoner`/`GnomeCommoner`/`GoblinCommoner` are now LIVE with their eye-tested winners, and 75 per-root filters follow the scheme `<Family><Faction><Role>` e.g. `GithMGuardCaster`, `HalflingFZhentarimCaster`, `DwarfMGuardRanger`, `HumanFGuildMelee`; obs043 cycle2 (2026-12-31) added the `DwarfF`/`Dragonborn`/`Kobold` ladders, now LIVE with owner-confirmed winners (DwarfF role-mapped Melee→DEFENDER / Ranger→RANGERB / Caster→CASTERB, Dragonborn→CHAINMAIL-M, Kobold→MELEE) plus 10 per-root `DwarfF<Faction><Role>` filters; `H2IconFemale` remains idx 125; obs056 appended seven probe-only `H3*` filters at idx 126–132; obs057 source appends four probe-only `H4*` paired-portrait filters at idx 133–136 (installed dev `6409ca5f…`); obs061 source appends three probe-only `H5*` exact-root REFUGEE-control/HARPER filters at idx 137–139 (**installed dev `b3dc4d61…`; obs062 clothing pass 3/3; production remap pending**) — use names/fragments, not numbers); optional 2nd arg gives every actor a post-spawn pack as a regression check, **not visual proof** (§3.10c) | n/a (direct spawn) |
 | `!chaos_packs [PATTERN]` | dumps the equipment-set names our stats masters declare to `Chaos_equipment_sets.txt` — **the census/witness is dead on this SE build**: `GetStats` knows no `Equipment*` type and `Ext.Stats.Get` returns nil even for vanilla `EQP_Robe`, so it always prints `CHECKED 0` (v3.89, obs #009; witness removed v3.95) | n/a, read-only |
 | `!chaos_toggle wilds\|reinforce` | Flip an engine on/off (same as the two option shouts, which live behind the settings panel) | n/a |
 | `!chaos_menu [on\|off]` | Open/close the **Chaos settings panel** from the console (v3.91); argument-less prints OPEN/CLOSED + the host guid (§2) | n/a |
@@ -772,7 +772,7 @@ and Gith labelled controls. Exact acceptance steps and the next-observation rule
 chains: `build/clothing-056/obs057-portrait-donor-chains.txt`; regression checks:
 `tools/test_look_portrait_probes.py` and `tools/test_look_append_probes.py`.
 
-**Obs061 H5 exact-root HARPER A/B/A probes (installed dev `b3dc4d61…`; live A/B/A pending).** After all three
+**Obs062 H5 exact-root HARPER A/B/A probes (live clothing pass 3/3; probe-only; production remap pending).** After all three
 sampled production halfling roots still failed strict clothing with REFUGEE, the owner selected
 **Probe HARPER first**. `APPEND_EXACT_ROOT_DRESSED` adds three filters / six probe-only templates
 at indices **137–139**. Each filter spawns the exact production root as BARE, a minted-child
@@ -789,11 +789,13 @@ roots is promoted.
 | `H5FighterBruteL8` | `CHAOST_fighter_brute_L8_halfling_m_c83435e8…` — BARE / REFUGEE-CONTROL / HARPER |
 | `H5FighterDualL11` | `CHAOST_fighter_dual_L11_halfling_m_39a0ed84…` — BARE / REFUGEE-CONTROL / HARPER |
 
-Acceptance requires identical mechanics, BARE and REFUGEE-CONTROL reproducing the obs061 failure,
-and HARPER passing strict front/back clothing; any mechanical or control mismatch stops the probe
-as confounded. Portraits stay inherited and are judged separately. This remains direct probe
-evidence, not natural-roll or production-`EquipMob` proof. Live steps and optional one-actor
-commands: `build/clothing-056/production-inspection/live-runbook-h5-exact-root.md` and
+Obs062 acceptance passed: mechanics matched within each trio, BARE and REFUGEE-CONTROL reproduced
+the obs061 ragged/control appearance, and HARPER passed strict front/back clothing on all three
+roots. The owner clarified that the control knee opening is intentional rags/commoner clothing.
+Portraits stay inherited and still mismatch; they are judged separately. This remains direct probe
+evidence, not natural-roll or production-`EquipMob` proof. Evidence: observation 062 and
+`build/clothing-056/production-inspection/obs062-screenshot-manifest.md`. Live steps and optional
+one-actor commands: `build/clothing-056/production-inspection/live-runbook-h5-exact-root.md` and
 `h5-packtest-commands.txt`. Regression spec: `tools/test_look_exact_root_probes.py`.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)

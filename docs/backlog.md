@@ -286,10 +286,13 @@ when they graduate. Date each entry; delete when done or rejected.
   portrait promotion unless explicitly accepted with honest release notes. The owner then selected
   **Probe HARPER first**: three H5 exact-root A/B/A ladders / six probe-only templates are installed
   in dev pak `b3dc4d61…` and fresh-extraction verified, with every production mapping byte-identical.
-  Live A/B/A testing is next; any production remap remains a separate decision, and any later build/
-  install needs fresh owner approval with BG3 confirmed closed. Evidence:
-  `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md` and observation
-  061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
+  Obs062 live A/B/A passed: HARPER is fully clothed on all three exact roots, with valid controls
+  and mechanical identity; portraits still mismatch. The owner must choose whether to remap only
+  these three roots, a broader explicitly enumerated scope, or none. Any later build/install needs
+  fresh owner approval with BG3 confirmed closed. Evidence:
+  `build/clothing-056/production-inspection/obs062-screenshot-manifest.md`, observation 062's
+  preserved log, `build/clothing-056/production-inspection/obs061-step1-screenshot-manifest.md`
+  and observation 061's two preserved logs. Separately parked: obs061 confirmed pending-level-up XP recovery;
   changing the diagnostic to `level-up pending` is optional and unimplemented.
 - **Stacking duplicate-pick budget penalty (repetition diversification).** Owner
   rejected unique-per-group picking (repeats can be the only way to fill a
