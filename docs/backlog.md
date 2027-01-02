@@ -228,6 +228,19 @@ when they graduate. Date each entry; delete when done or rejected.
 
 ## PRIO 2 (owner 2026-12-29 — parked, test separately from P1 work)
 
+- **P2 — Clothing/portrait production-scope follow-up (owner parked 2027-01-02 after obs063
+  closure; revisit during open-item review).** The three approved halfling roots are HARPER,
+  direct-root verified and owner-closed; this item is not a blocker for the explicitly accepted
+  accumulated playtest beta. Remaining scope: inherited portrait/body mismatches on those roots,
+  the other **100 halfling-melee roots still on REFUGEE**, natural-roll/production-`EquipMob`
+  visual evidence, and any races/genders/roots not encountered during the owner/beta playthroughs.
+  The upcoming playthrough survey has **not run** and will cover only spawns actually encountered.
+  Revisit portrait remediation and any broader promotion together rather than implicitly sweeping
+  all roots. Future changes require a new owner decision, selective deltas only (never unsafe full
+  `tools/gen_teams.py` regeneration), regression gates, and fresh closed-game install approval.
+  Evidence: observation 063, `docs/disposable-text/063-clothing-6.log`,
+  `build/clothing-056/production-inspection/obs063-screenshot-manifest.md`, and HANDOVER's
+  owner-release-scope entry.
 - **Spawn identity / entity enumeration — LIVE API + registry/log PASS; tag repair gate and
   full metadata system remain P2 (owner idea 2026-12-30; installed `1734a16` / `e0fd58f`;
   local uninstalled `0734878` / `bd841a2`; resume: `docs/OBS034-RESUME.md`).** OBS034 proved
