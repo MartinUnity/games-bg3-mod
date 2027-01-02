@@ -690,8 +690,7 @@ production promotion or `EquipMob`/AC change; its approved probe pak builds/inst
 content-verified. Obs056 later used the selective 218-node LSX route below, **not** a full generator
 run. Any further promotion needs its own owner decision and representative eye tests.
 
-**Obs056 selective CHAOST donors + H3 append-only probes (source validated; no clothing pak built or
-installed yet).** The production patch changes exactly **218 / 1,958 CHAOST nodes**, CVRID only:
+**Obs056 selective CHAOST donors + H3 append-only probes (dev pak installed; live eye tests pending).** The production patch changes exactly **218 / 1,958 CHAOST nodes**, CVRID only:
 103 half-elf melee + 12 half-elf ranged to complete city-watch `c352110b-…`, and 103 halfling melee
 to the obs029-proven refugee `41332b02-…`. The other **1,740 nodes**, all MapKeys/icons/parents/
 stats/levels, half-elf caster, halfling ranged/caster, every female mapping, loca and
@@ -719,8 +718,10 @@ at a time**, capture front/back views and use `!chaos_gear <guid>` only for mech
 The female Drow roots already resolve to complete bodies; DROW-CONTROL tests that body on the
 high-elf parent rather than promoting anything. The player trailer is excluded, and the already
 complete `Halflings_Male_Harper_Melee` root is not remapped. **No H3 result is live or visually
-proven until the owner eye-tests it.** Source scope and append-only preservation checks:
-`tools/test_look_append_probes.py`.
+proven until the owner eye-tests it.** Installed dev pak: **1,020,395 bytes**, SHA256
+`5ff2a00e874e5ca4812aa779c57021ea0bb8e4ba8232f0af83c506d186188ec9`, exact-candidate `cmp` verified;
+see `build/clothing-056/install/install-verification.md` and `build/clothing-056/live-runbook.md`.
+Source scope and append-only preservation checks: `tools/test_look_append_probes.py`.
 
 ### 3.10d `!chaos_gear [guid]` — what is actually equipped? (obs028, read-only)
 
